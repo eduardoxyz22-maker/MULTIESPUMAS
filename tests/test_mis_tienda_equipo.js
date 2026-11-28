@@ -70,7 +70,7 @@ function PREPARAR(){
     var tie=document.querySelector('#mis-top .td-tie'), big=document.querySelector('#mis-top .td-big');
     return { tie:tie?tie.innerText.replace(/\s+/g,' '):'', big:big?big.textContent:'', chips:document.getElementById('mis-chips').innerText.replace(/\s+/g,' ') }; });
   chk('1a. «Tu día» tiene el renglón de tienda de octubre: Bs 2.000, 2 ventas, 4 artículos, falta cobrar Bs 200', /Ventas de tienda de octubre/i.test(r1.tie) && /2 ventas · 4 artículos · falta cobrar Bs 200/.test(r1.tie) && /Bs 2\.000/.test(r1.tie), r1);
-  chk('1b. «Vendido para octubre» sigue siendo solo lo que se entrega (Bs 6.000)', r1.big==='Bs 6.000', r1.big);
+  chk('1b. (28/11, dueño) «Vendido en octubre» = lo que se entrega (Bs 6.000) + la tienda de octubre (Bs 2.000)', r1.big==='Bs 8.000', r1.big);
   chk('1c. el chip «🏪 Ventas de tienda» cuenta sus 3 ventas de tienda', /🏪 Ventas de tienda 3/.test(r1.chips), r1.chips);
   const r1d = await ev(async () => { document.querySelector('#mis-top .td-tie').click(); await _esperar(250);
     return { f:MIS_FILTER, cards:document.querySelectorAll('#mis-lista .mis-card, #mis-lista > *').length, txt:document.getElementById('mis-lista').innerText.replace(/\s+/g,' ').slice(0,300) }; });

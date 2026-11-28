@@ -93,7 +93,7 @@ const PREPARAR = _src.slice(_src.indexOf('function PREPARAR(){'), _src.indexOf('
   await page.addInitScript(() => { window.TD_ENT_PRUEBA=1; });
   await page.evaluate(() => { window.TD_ENT_PRUEBA=1; });
   r = await page.evaluate(async () => { await _ver('Isabel Robledo');
-    var mine=STATE.filter(function(p){ return mismoVendedor(p.vendedor,'Isabel Robledo'); }), R=misAnilloDatos(mine), el=document.querySelector('#mis-top .td-part');
+    var mine=STATE.filter(function(p){ return mismoVendedor(p.vendedor,'Isabel Robledo'); }), R=misAnilloDatos(mine, true), el=document.querySelector('#mis-top .td-part');
     return { txt: el ? el.innerText : '', bs:R.bs, cer:R.bsCer, f:fmtBs0(R.bsCer), p:fmtBs0(r2(R.bs-R.bsCer)) }; });
   chk('7a. debajo de «Vendido para» dice cuánto está entregado o facturado y cuánto pendiente, y suman el monto', r.txt.indexOf('Entregado o facturado '+r.f)>=0 && r.txt.indexOf('Pendiente '+r.p)>=0 && r.cer>=0 && r.cer<=r.bs, r);
   r = await page.evaluate(() => { window.TD_ENT_PRUEBA=0; renderMis(); return !!document.querySelector('#mis-top .td-part'); });

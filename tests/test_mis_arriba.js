@@ -85,8 +85,8 @@ function PREPARAR(){
 
   /* 3 */
   const r3 = await ev(async () => _txt('mis-top'));
-  const esp = await ev(async () => fmtBs0(misAnilloDatos(STATE.filter(function(p){ return mismoVendedor(p.vendedor,'Isabel Robledo'); })).bsAnt));
-  chk('3a. «Tu día» dice lo vendido del mes y el mes anterior entero (la cuenta de siempre, misAnilloDatos)', /VENDIDO PARA OCTUBRE/i.test(r3) && r3.indexOf('Septiembre entero: '+esp)>=0 && esp!=='Bs 0', [esp, r3.slice(r3.indexOf('VENDIDO'), r3.indexOf('VENDIDO')+160)]);
+  const esp = await ev(async () => fmtBs0(misAnilloDatos(STATE.filter(function(p){ return mismoVendedor(p.vendedor,'Isabel Robledo'); }), true).bsAnt));
+  chk('3a. «Tu día» dice lo vendido del mes y el mes anterior entero (la cuenta de siempre, misAnilloDatos)', /VENDIDO EN OCTUBRE/i.test(r3) && r3.indexOf('Septiembre entero: '+esp)>=0 && esp!=='Bs 0', [esp, r3.slice(r3.indexOf('VENDIDO'), r3.indexOf('VENDIDO')+160)]);
   chk('3b. …y falta cobrar del mes Bs 500', /Falta cobrar del mes\s*Bs 500/i.test(r3), r3);
 
   /* 4 */
