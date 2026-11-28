@@ -3779,7 +3779,7 @@ var WA_TIPOS = {
   /* 🎯🏬 (2026-11-15-a, mejora 332) La v3 suma la meta de cada marca ({{8}}) y lo de hoy por tienda ({{9}}); los 7 primeros son los de la v2, que
      queda de respaldo (y después la primera). 🛍️ (mejora 339) Mientras dura Black Friday sale `bf` (los 9 + la campaña); si Meta no la aprobó, la
      v3 y después las de antes. */
-  cd:  { plantilla:'cierre_del_dia_v3', vieja:'cierre_del_dia_v2', nv:7, vieja2:'cierre_del_dia', nv2:7, bf:'cierre_del_dia_bf', txt:'Dueño: cierre del día' },
+  cd:  { plantilla:'cierre_del_dia_v3', vieja:'cierre_del_dia_v2', nv:7, vieja2:'cierre_del_dia', nv2:7, txt:'Dueño: cierre del día' },
   /* 📅 (2026-11-15-a, mejora 336) El día 1 a las 10:00, a todos los de WA_DUENO: el mes que cerró, con «Ver por vendedora» y «Ver por tienda».
      Sin respaldo: mientras Meta no la apruebe, no sale (queda anotado en la hoja). */
   cm:  { plantilla:'cierre_del_mes', txt:'Dueño: el mes cerrado' },
@@ -7186,11 +7186,11 @@ function probarBotI_(bien, ojo, vals) {
   if (typeof waCmDatos_ !== 'function' || !WA_TIPOS.cm || !WA_TIPOS.ext) { ojo('Este código no tiene el cierre con la meta y las tiendas, el mes cerrado ni el Excel de la tarde (2026-11-15-a): ¿es un pegado viejo?'); return; }
   var c = waConfig_(), prende = waActivo_() && c.ok ? '' : ' (sale con el bot de WhatsApp prendido: WA_ACTIVO, WA_TOKEN y WA_PHONE_ID)';
   var hay = {}; WA_PLANTILLAS.forEach(function (x) { hay[x.n] = 1; });
-  var faltan = ['cierre_del_dia_v3', 'cierre_del_dia_bf', 'cierre_del_mes', 'logistica_excel_tarde'].filter(function (n) { return !hay[n]; });
+  var faltan = ['cierre_del_dia_v3', 'cierre_del_mes', 'logistica_excel_tarde'].filter(function (n) { return !hay[n]; });
   if (faltan.length) ojo('Faltan en WA_PLANTILLAS: ' + faltan.join(', ') + ': crearPlantillasWhatsApp no las va a crear.');
-  else bien('🎯🛍️📅🌙 Las plantillas nuevas (cierre_del_dia_v3, cierre_del_dia_bf, cierre_del_mes y logistica_excel_tarde) están en el código: si todavía no están en Meta, ejecutá «crearPlantillasWhatsApp» (las que ya existen quedan como estaban). Mientras Meta no las apruebe, el cierre sale con la v2 y el Excel de la tarde con logistica_excel_falta; el mes cerrado no sale.');
+  else bien('🎯🛍️📅🌙 Las plantillas nuevas (cierre_del_dia_v3, cierre_del_mes y logistica_excel_tarde) están en el código: si todavía no están en Meta, ejecutá «crearPlantillasWhatsApp» (las que ya existen quedan como estaban). Mientras Meta no las apruebe, el cierre sale con la v2 y el Excel de la tarde con logistica_excel_falta; el mes cerrado no sale.');
   var B = waBo_(Date.now()), C = waBfCampana_(Number(B.hoy.slice(0, 4)));
-  bien('🛍️ Black Friday ' + C.y + ': del ' + waDiaTxt_(C.desde) + ' al ' + waDiaTxt_(C.hasta) + ' (el cierre de esos días suma la campaña; el ' + waDiaTxt_(C.viernes) + ' y el ' + waDiaTxt_(C.hasta) + ' sale también a las 15:00).');
+  bien('🛍️ Black Friday ' + C.y + ': del ' + waDiaTxt_(C.desde) + ' al ' + waDiaTxt_(C.hasta) + ' (desde la 2026-11-28-a el cierre del día no cambia por la campaña: sale con la v3 y solo a las 21:15).');
   var prox = (B.hoy.slice(8, 10) === '01' && B.hora < WA_HORA_CM + WA_VENTANA_H) ? B.hoy : waMesMas_(B.hoy.slice(0, 7), 1) + '-01';
   bien(c.dueno.length ? ('📅 El mes cerrado sale el día 1 a las 10:00 (el próximo: ' + waDiaTxt_(prox) + ') a: ' + c.dueno.map(function (x) { return x.nombre; }).join(', ') + prende + '.')
                       : '📅 El mes cerrado del día 1 no le llega a nadie: falta la propiedad WA_DUENO.');
@@ -10608,15 +10608,7 @@ var WA_PLANTILLAS = [
        'Heaven va 58 % de Bs 800.000 → se proyecta 95 %, faltan Bs 25.800 por día hábil (13) · Sueña va 48 % de Bs 250.000 → se proyecta 88 % ⚠️, faltan Bs 10.000 por día hábil (13)',
        'Tienda Banzer Bs 20.300 · Buenos Aires Bs 10.400 · Central Bs 9.300 · Mia Plaza Bs 9.200 · Charcas Bs 6.400 · Mutualista Bs 3.500 · 🟠 Carmelo Bs 0'],
     bt:[WA_CD_BOTON] },
-  /* 🛍️ (2026-11-15-a, mejora 339) La v3 + Black Friday ({{10}}), solo mientras dura la campaña. Su respaldo: la v3 (9 datos), después las de antes. */
-  { n:'cierre_del_dia_bf',
-    t:'🤖 🌙 *Cierre del día* ({{1}})\n\n🛒 Ventas cargadas hoy: *{{2}}*\n🏷️ Por marca: {{3}}\n🧑‍💼 Quién vendió: {{4}}\n🚚 Entregas de hoy: *{{5}}*\n📥 Kommo: {{6}}\n📈 El mes: {{7}}\n🎯 La meta: {{8}}\n🏬 Hoy por tienda: {{9}}\n\n🛍️ *Black Friday:* {{10}}\n\n👇 Tocá el botón para ver qué productos vendió cada uno.',
-    e:['sábado 14/11', 'Bs 58.900 · 16 ventas · 22 productos', 'Heaven Bs 49.100 · Sueña Bs 9.800', 'Carola: 5 prod., Bs 20.300 · Maria: 3 prod., Bs 10.400 · Isabel: 2 prod., Bs 9.300',
-       '22 de 25 con ✅ · 3 sin marcar', '31 leads nuevos · 6 sin responder hace más de 1 h', 'Bs 600.000 vendidos · proyección Bs 1.000.000 (cálculo de las 17:05)',
-       'Heaven va 58 % de Bs 800.000 → se proyecta 95 %, faltan Bs 25.800 por día hábil (13) · Sueña va 48 % de Bs 250.000 → se proyecta 88 % ⚠️, faltan Bs 10.000 por día hábil (13)',
-       'Tienda Banzer Bs 20.300 · Buenos Aires Bs 10.400 · Central Bs 9.300 · Mia Plaza Bs 9.200 · Charcas Bs 6.400 · Mutualista Bs 3.500 · 🟠 Carmelo Bs 0',
-       'día 2 de 15 · en la campaña Bs 100.000 (▲ 35 % contra los 2 días hábiles de antes, Bs 74.000) · Heaven ▲ 46 % · Sueña ▲ 5 % · lo más vendido: SOFT 140x190 (6)'],
-    bt:[WA_CD_BOTON] },
+  /* 🛍️🚫 (2026-11-28-a, dueño 28/11: «elimina lo de blackfriday de la plantilla») `cierre_del_dia_bf` (339) ya no se usa ni se crea en Meta. */
   /* 📅 (2026-11-15-a, mejora 336) El día 1 a las 10:00: el mes que cerró. Mismos datos y orden que `waCmParams_`. Los botones devuelven
      `cm|<mes>|v` y `cm|<mes>|t` (el detalle como texto: `waCmDetalle_`). */
   { n:'cierre_del_mes',

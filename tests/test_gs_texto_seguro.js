@@ -270,7 +270,7 @@ function cierreLleno(dia, props) {
 }
 seccion('7. El cierre del día y el del mes no pasan de 1.024 letras', () => {
   const S0 = servidor({});
-  ['cierre_del_dia_v3', 'cierre_del_dia_bf', 'cierre_del_mes', 'cierre_del_dia_v2', 'cierre_del_dia'].forEach(n =>
+  ['cierre_del_dia_v3', 'cierre_del_mes', 'cierre_del_dia_v2', 'cierre_del_dia'].forEach(n =>
     chk('7a ' + n + ': el texto fijo se mide (' + fijo(S0, n) + ' letras)', S0.ctx.waPlantillaFijo_(n) === fijo(S0, n) && fijo(S0, n) > 100));
   /* Sin el tope (WA_CUERPO_TOPE enorme), el mismo cierre se pasaba: la prueba no es de adorno. */
   poner('2026-11-12 21:20');

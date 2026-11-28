@@ -136,7 +136,7 @@ function PREPARAR(){
     chk('A06 · (la venta de tienda es de tienda)', r.tienda, r.tienda);
     /* 🏪 (28/11, el dueño cambió la decisión del 26/09: «¿no se supone que su dashboard muestra sus ventas totales?») «Tu día» SUMA la tienda */
     chk('A06 · decisión del dueño (28/11): «Tu día» muestra lo vendido TOTAL, con la venta de tienda (1.700); la dona sigue sin ella (1.000)', r.bs===1000 && r.n===1 && /1\.700/.test(r.big), [r.bs, r.n, r.big]);
-    chk('A06 · la dona lo dice: «por fecha de entrega, sin ventas de tienda, ATC ni reposiciones»', /por fecha de entrega, sin ventas de tienda, ATC ni reposiciones/.test(r.ani), r.ani.slice(0,160));
+    chk('A06 · la dona lo dice (28/11: con la tienda): «lo que se entrega en el mes más la venta de tienda, sin ATC ni reposiciones»', /lo que se entrega en el mes más la venta de tienda, sin ATC ni reposiciones/.test(r.ani), r.ani.slice(0,160));
     chk('A06 · «Vendido en octubre» lo explica al pasar el ratón (con la tienda: lo mismo que Contabilidad y Proyección)', /venta[s]? de tienda/i.test(r.tit) && /Proyección/.test(r.tit), r.tit);
     await page._ctx.close();
   }

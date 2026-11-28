@@ -191,7 +191,7 @@ const txt = (body) => ({ type: 'text', text: { body } });
   seccion('1. Las plantillas nuevas', () => {
     const S = servidor(ON), T = Array.from(S.ctx.WA_PLANTILLAS), W = S.ctx.WA_TIPOS, vars = (t) => (t.match(/\{\{\d+\}\}/g) || []);
     const seq = (n) => Array.from({ length: n }, (_, i) => '{{' + (i + 1) + '}}').join();
-    [['cierre_del_dia_v3', 9], ['cierre_del_dia_bf', 10], ['cierre_del_mes', 9], ['logistica_excel_tarde', 3]].forEach(([n, k]) => {
+    [['cierre_del_dia_v3', 9], ['cierre_del_mes', 9], ['logistica_excel_tarde', 3]].forEach(([n, k]) => {
       const pl = T.find(x => x.n === n);
       chk('1a ' + n + ': {{1}}…{{' + k + '}} en orden y un ejemplo por cada uno', !!pl && vars(pl.t).join() === seq(k) && pl.e.length === k, pl && vars(pl.t));
       chk('1b ' + n + ': no empieza ni termina con un dato, sin dos pegados', !!pl && !/^\{\{/.test(pl.t) && !/\}\}$/.test(pl.t.trim()) && !/\}\}\s*\{\{/.test(pl.t));
@@ -199,12 +199,13 @@ const txt = (body) => ({ type: 'text', text: { body } });
     });
     const v2 = T.find(x => x.n === 'cierre_del_dia_v2'), v3 = T.find(x => x.n === 'cierre_del_dia_v3'), bf = T.find(x => x.n === 'cierre_del_dia_bf'), cm = T.find(x => x.n === 'cierre_del_mes');
     chk('1d la v3 empieza igual que la v2 hasta «El mes: {{7}}» (los 7 primeros datos son los mismos: la v2 es el respaldo)', !!v3 && v3.t.indexOf(v2.t.split('📈 El mes: {{7}}')[0] + '📈 El mes: {{7}}') === 0, v3 && v3.t.slice(0, 120));
-    chk('1e la v3 dice «🎯 La meta: {{8}}» y «🏬 Hoy por tienda: {{9}}»; la de Black Friday además «🛍️ *Black Friday:* {{10}}»', /🎯 La meta: \{\{8\}\}/.test(v3.t) && /🏬 Hoy por tienda: \{\{9\}\}/.test(v3.t) && /🛍️ \*Black Friday:\* \{\{10\}\}/.test(bf.t) && bf.t.indexOf(v3.t.split('\n\n👇')[0]) === 0);
+    chk('1e0 (2026-11-28-a) cierre_del_dia_bf ya no está en WA_PLANTILLAS', !bf);
+    if (bf) chk('1e la v3 dice «🎯 La meta: {{8}}» y «🏬 Hoy por tienda: {{9}}»; la de Black Friday además «🛍️ *Black Friday:* {{10}}»', /🎯 La meta: \{\{8\}\}/.test(v3.t) && /🏬 Hoy por tienda: \{\{9\}\}/.test(v3.t) && /🛍️ \*Black Friday:\* \{\{10\}\}/.test(bf.t) && bf.t.indexOf(v3.t.split('\n\n👇')[0]) === 0);
     chk('1f los botones: la v3 y la de Black Friday «Ver qué vendió cada uno»; el mes cerrado «Ver por vendedora» y «Ver por tienda» (≤ 25 letras)',
-        JSON.stringify(v3.bt) === JSON.stringify(['Ver qué vendió cada uno']) && JSON.stringify(bf.bt) === JSON.stringify(['Ver qué vendió cada uno']) &&
-        JSON.stringify(cm.bt) === JSON.stringify(['Ver por vendedora', 'Ver por tienda']) && cm.bt.every(b => [...b].length <= 25), [v3.bt, bf.bt, cm.bt]);
+        JSON.stringify(v3.bt) === JSON.stringify(['Ver qué vendió cada uno']) &&
+        JSON.stringify(cm.bt) === JSON.stringify(['Ver por vendedora', 'Ver por tienda']) && cm.bt.every(b => [...b].length <= 25), [v3.bt, cm.bt]);
     chk('1g WA_TIPOS: cd = v3 (respaldo la v2 y la primera, con 7) y bf; cm = cierre_del_mes (sin respaldo); ext = logistica_excel_tarde (respaldo la del Excel de las 10:00, 3)',
-        W.cd.plantilla === 'cierre_del_dia_v3' && W.cd.vieja === 'cierre_del_dia_v2' && W.cd.nv === 7 && W.cd.vieja2 === 'cierre_del_dia' && W.cd.nv2 === 7 && W.cd.bf === 'cierre_del_dia_bf' &&
+        W.cd.plantilla === 'cierre_del_dia_v3' && W.cd.vieja === 'cierre_del_dia_v2' && W.cd.nv === 7 && W.cd.vieja2 === 'cierre_del_dia' && W.cd.nv2 === 7 && !W.cd.bf &&
         W.cm.plantilla === 'cierre_del_mes' && !W.cm.vieja && W.ext.plantilla === 'logistica_excel_tarde' && W.ext.vieja === 'logistica_excel_falta' && W.ext.nv === 3, [W.cd, W.cm, W.ext]);
     chk('1h la versión es la 2026-11-15-a o una posterior que la trae entera (16-a … 22-a), y ESTA_VERSION igual', /^2026-11-(1[5-9]|2[0-9])-[a-z]$/.test(S.ctx.SCRIPT_VERSION) && new RegExp("var ESTA_VERSION = '" + S.ctx.SCRIPT_VERSION + "'").test(SRC));
   });

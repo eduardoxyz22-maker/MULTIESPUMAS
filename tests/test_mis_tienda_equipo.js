@@ -90,8 +90,8 @@ function PREPARAR(){
     return { hidden:top.hidden, txt:_txt('mis-top'), filas:filas, big:(top.querySelector('.td-big')||{}).textContent, izq:getComputedStyle(document.getElementById('mis-izq')).display }; });
   chk('3a. «Ver todos»: «Para hacer · el equipo» y «El día del equipo», sin la dona', !r3.hidden && /Para hacer · el equipo/.test(r3.txt) && /El día del equipo/.test(r3.txt) && r3.izq==='none', r3.txt.slice(0,200));
   chk('3b. una fila por vendedora del equipo, sin Eduardo ni ROHO', r3.filas.length===2 && r3.filas[0][0]==='Carola Chavez' && r3.filas[1][0]==='Mirian Salazar' && !r3.filas.some(function(f){ return /Eduardo|ROHO/.test(f[0]); }), r3.filas);
-  chk('3c. la suma de las filas da lo de arriba: Bs 12.000 para octubre (sin los 50.000 de Eduardo)', r3.big==='Bs 12.000', r3.big);
-  chk('3d. la fila de Carola: Bs 6.000, 1 de 2 entregados, debe Bs 2.000, tienda Bs 2.000', /Bs 6\.000/.test(r3.filas[0][1]) && r3.filas[0][2]==='1 de 2' && r3.filas[0][3]==='Bs 2.000' && r3.filas[0][4]==='Bs 2.000', r3.filas[0]);
+  chk('3c. (28/11, con la tienda) la suma de las filas da lo de arriba: Bs 14.000 para octubre (12.000 + 2.000 de tienda, sin los 50.000 de Eduardo)', r3.big==='Bs 14.000', r3.big);
+  chk('3d. (28/11) la fila de Carola: Bs 8.000 con la tienda, 1 de 2 entregados, debe Bs 2.000, tienda Bs 2.000', /Bs 8\.000/.test(r3.filas[0][1]) && r3.filas[0][2]==='1 de 2' && r3.filas[0][3]==='Bs 2.000' && r3.filas[0][4]==='Bs 2.000', r3.filas[0]);
   chk('3e. «Para hacer · el equipo» dice de quién: el pedido sin ubicación es de Mirian', /Pedidos sin ubicación Mirian Salazar 1/.test(r3.txt), r3.txt.slice(0,600));
   chk('3f. la tienda del equipo = la de Carola (la de Eduardo no entra): 2 ventas, Bs 2.000', /Ventas de tienda de octubre 2 ventas · 4 artículos · falta cobrar Bs 200 Bs 2\.000/i.test(r3.txt), r3.txt);
 
