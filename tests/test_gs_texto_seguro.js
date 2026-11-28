@@ -288,8 +288,8 @@ seccion('7. El cierre del día y el del mes no pasan de 1.024 letras', () => {
   /* Black Friday: el sábado 14/11, la de la campaña (10 datos). */
   poner('2026-11-14 21:20');
   const B = cierreLleno('2026-11-14'); B.repaso();
-  const bf = B.salen('cierre_del_dia_bf')[0];
-  chk('7f Black Friday: la de la campaña con 10 datos y el cuerpo ≤ 1.024', !!bf && bf.p.length === 10 && cuerpo(B, bf) <= 1000, bf && [cuerpo(B, bf), bf.p.map(t => t.length)]);
+  const bf = B.salen('cierre_del_dia_v3')[0];   // 🚫 (2026-11-28-a) en Black Friday ya sale la v3, no la de la campaña
+  chk('7f Black Friday: la v3 de siempre con 9 datos y el cuerpo ≤ 1.024 (la de la campaña ya no se usa)', !!bf && bf.p.length === 9 && cuerpo(B, bf) <= 1000 && !B.salen('cierre_del_dia_bf').length, bf && [cuerpo(B, bf), bf.p.map(t => t.length)]);
   /* Las de respaldo (los primeros datos de la misma lista) también entran. */
   const C = S.ctx, prm = v3 ? v3.p : [];
   chk('7g y los respaldos con esos mismos datos también entran (v2 y la primera, con 7)', [['cierre_del_dia_v2', 7], ['cierre_del_dia', 7]].every(([n, k]) => fijo(S, n) + prm.slice(0, k).reduce((a, t) => a + t.length, 0) <= 1000));
