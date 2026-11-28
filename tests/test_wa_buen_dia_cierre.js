@@ -365,7 +365,7 @@ const eventos = (S) => S.kommo.llamadas.filter(u => /\/events/.test(u));
     const D = servidor(ON); kommoLleno(D); D.cargar([P('d1', 'Carola Chavez', { oc: '11-601', ts: TS('2026-11-15', '12:00'), saldo: 800, productos: DOC(9) })]);
     poner('2026-11-15 21:20'); D.repaso();
     /* 🛍️ (2026-11-15-a) el 15/11/2026 es de Black Friday (del 13 al 30/11): sale la de la campaña */
-    chk('5o el domingo, con una venta de tienda o de las que abren el domingo, sale', D.salen('cierre_del_dia_bf').length === 1 && D.salen('cierre_del_dia_bf')[0].p[1] === 'Bs 800 · 1 venta · 1 producto' && D.salen('cierre_del_dia_bf')[0].p[3] === 'Carola: 1 prod., Bs 800' && D.salen('cierre_del_dia_bf')[0].p[4] === 'no había entregas', D.salen('cierre_del_dia_bf'));
+    chk('5o el domingo, con una venta de tienda o de las que abren el domingo, sale', D.salen('cierre_del_dia_v3').length === 1 && D.salen('cierre_del_dia_v3')[0].p[1] === 'Bs 800 · 1 venta · 1 producto' && D.salen('cierre_del_dia_v3')[0].p[3] === 'Carola: 1 prod., Bs 800' && D.salen('cierre_del_dia_v3')[0].p[4] === 'no había entregas', D.salen('cierre_del_dia_v3'));
     const V = servidor(ON); V.cargar(FIX); poner('2026-11-16 21:20'); V.repaso();
     chk('5p un día sin ventas cargadas ni entregas no sale (y no queda como error en la hoja)', V.salen().filter(x => /^cierre_del_dia/.test(x.pl)).length === 0 && !V.hoja().some(f => f[3] === 'Dueño: cierre del día'), V.salen());
     const W = servidor(Object.assign({}, ON, { WA_DUENO: '' })); W.cargar(FIX); poner(HOY + ' 21:20'); W.repaso();

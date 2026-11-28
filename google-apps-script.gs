@@ -6297,6 +6297,7 @@ var WA_CCM_ID = '__cierre_comercial__';    // = CCM_ID de la página
 var WA_PRY_PRIMER_MES = '2026-08';         // = PRY_PRIMER_MES de la página
 var WA_BF_DIAS = [-14, 3];                 // = BF_DIAS del <head> de la página (y del dashboard)
 var WA_BF_DESPUES = 7;                     // = BFN_DIAS_DESPUES
+var WA_CD_15_ACTIVO = false;           // 🚫 (2026-11-28-a) el de las 15:00 del viernes de Black Friday y el último día, apagado (dueño 28/11: «A»)
 var WA_HORA_CD_BF = 15;                    // 339: el viernes de Black Friday y el último día, también a las 15:00
 var WA_HORA_CM = 10;                       // 336: el día 1 a las 10:00
 var WA_CM_BOTONES = ['Ver por vendedora', 'Ver por tienda'];   // ⚠️ el texto de los botones en Meta (máx. 25 letras)
@@ -7671,7 +7672,8 @@ function waArmar_(m, recs, cfg, B) {
       if (XC) out.params = out.params.concat([XC.meta, XC.tiendas]);
       else { out.plantilla = T.vieja; out.alts = [[T.vieja2, T.nv2]]; }
       if (medio) out.params[0] = waDiaTxt_(B.hoy) + ', a las ' + B.txt.slice(6);
-      if (XC && XC.bf) { out.params.push(XC.bf); out.plantilla = T.bf; out.alts = [[T.plantilla, 9], [T.vieja, T.nv], [T.vieja2, T.nv2]]; }
+      /* 🛍️🚫 (2026-11-28-a, dueño 28/11: «elimina lo de blackfriday de la plantilla») el cierre ya no sale con cierre_del_dia_bf: Meta la
+         trata como marketing y el viernes 27/11 no entregó la segunda del día (21:15). Sale siempre con la v3 (9 datos). */
       out.botones = ['cd|' + B.hoy];   // 🛏️ (2026-11-07-d) «Ver qué vendió cada uno» de ESTE día (aunque lo toque mañana)
     }
   } else if (m.k === 'cm') {
@@ -7879,7 +7881,7 @@ function waRepasoBot_() {
       hecho.cd = B.hoy; cambio = true;
     }
     /* 🛍️ (2026-11-15-a, mejora 339) El viernes de Black Friday y el último día de la campaña, el cierre sale también a las 15:00 (`m.h`). */
-    if (cfg.dueno.length && B.hora >= WA_HORA_CD_BF && B.hora < WA_HORA_CD_BF + WA_VENTANA_H && hecho.cd15 !== B.hoy && waBfMedio_(B.hoy)) {
+    if (cfg.dueno.length && B.hora >= WA_HORA_CD_BF && B.hora < WA_HORA_CD_BF + WA_VENTANA_H && hecho.cd15 !== B.hoy && WA_CD_15_ACTIVO && waBfMedio_(B.hoy)) {   // 🚫 (2026-11-28-a, dueño 28/11: «A») apagado: queda solo el de las 21:15
       cfg.dueno.forEach(function (L) { msgs.push({ k:'cd', a:L.nombre, dia:B.hoy, n:0, h:WA_HORA_CD_BF }); });
       hecho.cd15 = B.hoy; cambio = true;
     }

@@ -246,7 +246,7 @@ const txt = (body) => ({ type: 'text', text: { body } });
     chk('2i sin la v3 aprobada: la v2 con los 7 primeros datos (sin la meta ni las tiendas)', ll.length === 2 && ll[1].body.template.name === 'cierre_del_dia_v2' && ll[1].body.template.components[0].parameters.length === 7, ll.map(x => x.body.template.name));
     // El domingo: solo las tiendas que abren el domingo cuentan para el 🟠
     const D = servidor(ON); D.cargar(FIX.concat([V('d1', 'Mirian Salazar', '2026-11-20', TS('2026-11-15', '12:00'), 1000)])); poner('2026-11-15 21:20'); D.repaso();
-    const pd = (D.salen('cierre_del_dia_bf')[0] || { p: [] }).p;
+    const pd = (D.salen('cierre_del_dia_v3')[0] || { p: [] }).p;
     chk('2j el domingo 15/11 (Black Friday): Mia Plaza vendió; de las demás, solo la Tienda Banzer (abre el domingo) sale en 🟠', pd[8] === 'Mia Plaza Bs 1.000 · 🟠 Tienda Banzer Bs 0', pd[8]);
     chk('2k el domingo los días hábiles que quedan son desde el lunes (13)', /\(13\)/.test(pd[7] || ''), pd[7]);
     // Las piezas
@@ -284,35 +284,17 @@ const txt = (body) => ({ type: 'text', text: { body } });
 
   seccion('4. 339 · Black Friday en el cierre', () => {
     const S = lleno(); S.ctx.WA_CUERPO_TOPE = 1e9; poner('2026-11-14 21:20'); S.repaso();   // (16/11) lo que dice cada dato, sin el tope del cuerpo (ver 2f2 y 4b2)
-    const bf = S.salen('cierre_del_dia_bf');
-    chk('4a el sábado 14/11 sale la de Black Friday (10 datos) a los dos, y no la v3', bf.length === 2 && S.salen('cierre_del_dia_v3').length === 0 && bf[0].p.length === 10, S.salen().map(x => x.pl));
-    chk('4b {{10}}: el día de la campaña, lo vendido contra los 2 días hábiles de antes a esta hora, cada marca y lo más vendido',
-        (bf[0] || { p: [] }).p[9] === 'día 2 de 15 · en la campaña Bs 15.000 (▼ 78 % contra los 2 días hábiles de antes a esta hora, Bs 66.900) · Heaven ▼ 80 % · Sueña ▼ 60 % · lo más vendido: SOFT 140x190 (3)', (bf[0] || {}).p);
-    {
-      const C = lleno(); poner('2026-11-14 21:20'); C.repaso();
-      const q = ((C.salen('cierre_del_dia_bf')[0]) || { p: [] }).p, fijo = Array.from(C.ctx.WA_PLANTILLAS).find(x => x.n === 'cierre_del_dia_bf').t.replace(/\{\{\d+\}\}/g, '').length;
-      chk('4b2 (16/11) con el tope: la de Black Friday entra entera (≤ WA_CUERPO_TOPE), con los 10 datos', q.length === 10 && fijo + q.reduce((a, t) => a + t.length, 0) <= C.ctx.WA_CUERPO_TOPE, q.map(t => t.length));
-    }
-    const R = lleno(); R.meta.responder = (b) => (b.template && b.template.name === 'cierre_del_dia_bf') ? { code: 404, body: { error: { code: 132015, message: 'pausada' } } } : null;
-    poner('2026-11-14 21:20'); R.repaso();
-    const ll = R.meta.llamadas.filter(x => x.body && x.body.template && x.body.to === '59177000007');
-    chk('4c sin la de Black Friday aprobada: la v3 con los 9 datos', ll.length === 2 && ll[1].body.template.name === 'cierre_del_dia_v3' && ll[1].body.template.components[0].parameters.length === 9, ll.map(x => x.body.template.name));
-    // 15:00: el viernes 27 y el lunes 30, no los otros días
+    /* 🚫 (2026-11-28-a, dueño 28/11: «elimina lo de blackfriday de la plantilla» y «A») el cierre ya no usa la de Black Friday y el de
+       las 15:00 del viernes y el último día ya no sale. Antes (339): 4a-4c la de la campaña, 4e/4i el de las 15:00. */
+    chk('4a el sábado 14/11 (Black Friday) sale la v3 de siempre (9 datos) a los dos, y no la de la campaña', S.salen('cierre_del_dia_v3').length === 2 && S.salen('cierre_del_dia_bf').length === 0 && S.salen('cierre_del_dia_v3')[0].p.length === 9, S.salen().map(x => x.pl));
     const Q = lleno(); const X = [V('bf27', 'Carola Chavez', '2026-12-01', TS('2026-11-27', '10:00'), 8000), V('bf28', 'Carola Chavez', '2026-12-01', TS('2026-11-28', '10:00'), 8000), V('bf30', 'Carola Chavez', '2026-12-02', TS('2026-11-30', '10:00'), 8000)];
     Q.cargar(X);
-    poner('2026-11-27 14:55'); Q.repaso();
-    chk('4d el viernes de Black Friday a las 14:55: todavía no', Q.salen().filter(x => /^cierre_del_dia/.test(x.pl)).length === 0, Q.salen().map(x => x.pl));
     poner('2026-11-27 15:05'); Q.repaso();
-    const q = Q.salen('cierre_del_dia_bf');
-    chk('4e a las 15:05 sale (a los dos), con la hora en el día y contando hoy entre los que quedan', q.length === 2 && q[0].p[0] === 'viernes 27/11, a las 15:05' && /con hoy\)/.test(q[0].p[7]), q.map(x => [x.p[0], x.p[7]]));
-    Q.limpiar(); poner('2026-11-27 16:30'); Q.repaso();
-    chk('4f no se repite', Q.salen().filter(x => /^cierre_del_dia/.test(x.pl)).length === 0);
+    chk('4e el viernes de Black Friday a las 15:05: ya no sale', Q.salen().filter(x => /^cierre_del_dia/.test(x.pl)).length === 0, Q.salen().map(x => x.pl));
     poner('2026-11-27 21:20'); Q.repaso();
-    chk('4g a la noche sale el de siempre (sin la hora en el día y sin contar hoy)', Q.salen('cierre_del_dia_bf').length === 2 && Q.salen('cierre_del_dia_bf')[0].p[0] === 'viernes 27/11' && !/con hoy/.test(Q.salen('cierre_del_dia_bf')[0].p[7]), Q.salen('cierre_del_dia_bf').map(x => x.p[0]));
-    Q.limpiar(); poner('2026-11-28 15:05'); Q.repaso();
-    chk('4h el sábado 28 a las 15:00: no (solo el viernes y el último día)', Q.salen().filter(x => /^cierre_del_dia/.test(x.pl)).length === 0);
-    poner('2026-11-30 15:05'); Q.repaso();
-    chk('4i el lunes 30 (el último día) a las 15:00: sí', Q.salen('cierre_del_dia_bf').length === 2, Q.salen().map(x => x.pl));
+    chk('4g a la noche sale el de siempre (la v3, sin la hora en el día)', Q.salen('cierre_del_dia_v3').length === 2 && Q.salen('cierre_del_dia_v3')[0].p[0] === 'viernes 27/11' && Q.salen('cierre_del_dia_bf').length === 0, Q.salen().map(x => x.pl));
+    Q.limpiar(); poner('2026-11-30 15:05'); Q.repaso();
+    chk('4i el lunes 30 (el último día) a las 15:00: ya no sale', Q.salen().filter(x => /^cierre_del_dia/.test(x.pl)).length === 0, Q.salen().map(x => x.pl));
     Q.limpiar(); poner('2026-12-01 21:20'); Q.repaso();
     chk('4j el 01/12 (terminó la campaña): la v3 de siempre', Q.salen('cierre_del_dia_v3').length === 2 && Q.salen('cierre_del_dia_bf').length === 0, Q.salen().map(x => x.pl));
     const C = S.ctx;
