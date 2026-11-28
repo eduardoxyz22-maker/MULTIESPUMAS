@@ -69104,7 +69104,7 @@ function misAnilloDatos(mine, conTienda){
     if(conTienda && esVentaTienda(p)){
       var mt=String(contaFecha(p)||'').slice(0,7), vt=ventaTotal(p)||0;
       if(mt===ant){ R.bsAnt+=vt; R.bsAntTie=(R.bsAntTie||0)+vt; }
-      if(mt===mes){ R.bs+=vt; R.bsTie=(R.bsTie||0)+vt; R.nTie=(R.nTie||0)+1; if(pryEntCerrada(p)){ R.bsCer+=vt; R.nCer++; } if(!p.pagado) R.cobrarTie=r2((R.cobrarTie||0)+(Number(p.saldo)||0)); }
+      if(mt===mes){ R.bs+=vt; R.bsTie=(R.bsTie||0)+vt; R.nTie=(R.nTie||0)+1; if(pryEntCerrada(p)){ R.bsCer+=vt; R.nCer++; } }   /* la venta de tienda siempre sale pagada (dueño, 28/11): no suma a lo que falta cobrar */
       return;
     }
     var m=esVentaTienda(p) ? '' : ventaMes(p);
@@ -69138,7 +69138,7 @@ function misAnilloHtml(mine, todos){
     { f:R.bsAnt>0?R.bs/R.bsAnt:(R.bs>0?1:0), col:'#00B5AD', r:78, lbl:'Vendido en '+mesNombre(R.mes), val:fmtBs0(R.bs),
       sub:R.bsAnt>0?(Math.round(R.bs/R.bsAnt*100)+'% de '+mesNombre(R.ant)+' entero ('+fmtBs0(R.bsAnt)+')'):('sin ventas en '+mesNombre(R.ant)) },
     { f:R.n?R.ent/R.n:0, col:'#2d6fd6', r:58, lbl:'Entregados', val:R.ent+' de '+R.n, sub:'los de fecha pasada o con ✅' },
-    { f:R.bs>0?(R.bs-R.cobrar-(R.cobrarTie||0))/R.bs:0, col:'#e08a00', r:38, lbl:'Cobrado', val:fmtBs0(R.bs-R.cobrar-(R.cobrarTie||0)), sub:'falta cobrar '+fmtBs0(r2(R.cobrar+(R.cobrarTie||0))) }
+    { f:R.bs>0?(R.bs-R.cobrar)/R.bs:0, col:'#e08a00', r:38, lbl:'Cobrado', val:fmtBs0(R.bs-R.cobrar), sub:'falta cobrar '+fmtBs0(R.cobrar) }
   ];
   var anima=visAnimar('mis', C.map(function(c){ return c.f.toFixed(3); }).join('|'));
   var svg='<svg class="mis-ani'+(anima?' anima':'')+'" viewBox="0 0 190 190" role="img" aria-label="Tu mes">';
