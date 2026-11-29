@@ -12459,6 +12459,9 @@ function flushPending(){
       // (02/10, §4hg) El formulario ya está en cola ANTES del envío: no duplicar ese envío ni
       // poner su foto vieja detrás de una corrección que esté esperando turno.
       if(SAVE_EN_VUELO[rec.id] || SAVE_EN_ESPERA[rec.id] || (typeof REESCRITA_ESPERA!=='undefined' && REESCRITA_ESPERA[rec.id])) return;
+      /* 🗑 (29/11, auditoría de Jarvis #2) ¿Esta versión SIGUE en la cola? Mientras se mandaba lo de antes, la persona pudo borrar el pedido
+         (`realDelete` / `borrarEnServidor` lo sacan de la cola) o corregirlo: mandar la copia del principio lo volvía a CREAR en la planilla. */
+      if(!getPending().some(function(q){ return JSON.stringify(q)===enviado; }) || borradoAqui(rec.id)) return;
       /* (26/09) Los días cerrados y las tildes de la carga se reescriben ENTERAS: lo que quedó acá sin señal
          se rearma con la planilla de ahora (`mandarReescritaDeCola`); mandado tal cual pisaba lo que otra
          computadora cambió mientras tanto. Las demás filas, como siempre. */
@@ -22509,6 +22512,19 @@ function guardarRetiroAmbos(r){
                   'Si lo guardás así, lo que no da justo se reparte con la regla.' ],
          no:'✏️ Volver y corregir', si:'💾 Guardar igual' },
        function(){ guardarRetiroForm(); })) return false;
+  /* ⚠️ (29/11, auditoría de Jarvis #9) EL MISMO RETIRO DOS VECES también con «Las dos» (§4ek): cada mitad contra lo cargado y lo que
+     espera en la cola (misma vendedora, mismo monto y algún recibo en común). Antes, guardar dos veces el mismo par cargaba cuatro filas. */
+  var _vistosA={}, _candA=retirosTodos().concat(getPending().filter(function(q){ return q && esFilaRetiro(q); }).map(retiroDe))
+                                        .filter(function(x){ var k=String(x.id); if(_vistosA[k]) return false; _vistosA[k]=1; return true; });
+  var _dupDe=function(m, notas){ return _candA.filter(function(x){ return mismoVendedor(x.entrega, r.entrega) && r2(x.monto)===r2(m) &&
+      (x.notas||[]).some(function(n){ return notas.indexOf(n)>=0; }); })[0]; };
+  var dupA=_dupDe(mf, r.notas) || _dupDe(mr, r.notasR);
+  if(dupA && !preguntaYa('⚠️ YA HAY UN RETIRO IGUAL cargado: '+fmtBs(dupA.monto)+' de '+dupA.entrega+' del '+fmtFecha(dupA.fecha)+' (recibo '+(dupA.notas||[]).join(', ')+').\n\n'+
+                         'Si son los mismos dos recibos, NO los cargues de nuevo.\n\n¿Cargarlos igual, como retiros DISTINTOS?',
+      { titulo:'Ya hay un retiro igual cargado', icono:'⚠️', aviso:true, sub:fmtBs(dupA.monto)+' de '+dupA.entrega+' del '+fmtFecha(dupA.fecha)+' · recibo '+(dupA.notas||[]).join(', '),
+        lineas:[ 'Uno de los dos recibos ya está cargado con el mismo monto. Si es el mismo retiro, no lo cargues otra vez.' ],
+        no:'No, es el mismo', si:'Son otros: cargarlos igual' },
+      function(){ guardarRetiroForm(); })) return false;
   var base=String(r.obs||'');
   var mk=function(tipo, m, notas, tick, otro){ return filaDeRetiro({ id:RETIRO_PREF+uid()+'__', fecha:r.fecha, entrega:r.entrega, retira:r.retira, monto:m, notas:notas, tipo:tipo,
       fotos:r.fotos, obs:(base?(base+' · '):'')+'retiro en dos recibos: el otro es el '+otro.join(', '), tick:tick }); };
@@ -31144,6 +31160,17 @@ function deletePedido(id){
 }
 function realDelete(id){
   var loc=findById(id), copia=loc?JSON.parse(JSON.stringify(loc)):null;
+  /* 🗑 (29/11, auditoría de Jarvis #7) Lo que esperaba en la cola de ESTE pedido (una corrección sin señal) se aparta y, si el borrado
+     no salió («no hay conexión», un error firme), vuelve tal cual: antes la pantalla reponía la corrección pero la cola quedaba vacía y
+     la planilla se quedaba con lo de antes. */
+  var pendAntes=getPending().filter(function(p){ return String(p.id)===String(id); }).map(function(p){ return JSON.stringify(p); });
+  var reponerCola=function(){
+    if(!pendAntes.length) return;
+    var cola=getPending(), ya={}; cola.forEach(function(p){ ya[JSON.stringify(p)]=1; });
+    if(cola.some(function(p){ return String(p.id)===String(id); })) return;   // ya hay otra versión más nueva: esa manda
+    setPending(cola.concat(pendAntes.filter(function(t){ return !ya[t]; }).map(function(t){ return JSON.parse(t); })));
+    try{ updateFooter(); }catch(eF){}
+  };
   STATE=STATE.filter(function(p){return p.id!==id;});
   setPending(getPending().filter(function(p){return p.id!==id;}));
   BORRADO_AQUI[String(id)]=Date.now();      // (26/09) una lectura vieja no lo vuelve a poner (ver `borradoAqui`)
@@ -31177,11 +31204,11 @@ function realDelete(id){
       toast('⚠️ Google no confirmó el borrado ('+r.error+'). Se sacó de la pantalla: si sigue en la planilla, vuelve a aparecer sola en el próximo refresco y la podés borrar de nuevo. No la cargues otra vez.','err',14000);
       return r;
     }
-    volver(copia);
+    volver(copia); reponerCola();
     toast('No se pudo borrar en la planilla ('+motivoBorrar(r)+'): la venta sigue ahí. Probá de nuevo.','err',9000);
     return r;
   }, function(e){
-    volver(copia);
+    volver(copia); reponerCola();
     toast('No se borró de la planilla ('+motivoCorto(e)+'): la venta sigue ahí. Probá de nuevo con señal.','err',9000);
     return { ok:false, error:'red' };
   });
@@ -72572,7 +72599,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-11-29-b';
+var PANEL_V='2026-11-29-c';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

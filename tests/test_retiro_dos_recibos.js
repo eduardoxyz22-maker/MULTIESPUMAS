@@ -26,7 +26,7 @@ const L=[ P('f1','CLIENTE FACTURA UNO',1000,'2026-11-10','F'), P('f2','CLIENTE F
   const browser = await chromium.launch({ executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args:['--no-sandbox'] });
   const ctx = await browser.newContext({ viewport:{ width:1280, height:900 }, timezoneId:'America/La_Paz' });
   const page = await ctx.newPage();
-  const errores=[]; page.on('pageerror', e => errores.push(e.message)); page.on('dialog', d => d.accept());
+  const errores=[]; page.on('pageerror', e => errores.push(e.message)); let ACEPTAR=true; page.on('dialog', d => ACEPTAR ? d.accept() : d.dismiss());
   await ctx.route(/^https?:\/\//, r => r.abort());
   await page.clock.setFixedTime(new Date('2026-11-12T19:00:00-04:00'));
   await page.goto('file://' + PEDIDOS, { waitUntil:'load' });
@@ -77,6 +77,15 @@ const L=[ P('f1','CLIENTE FACTURA UNO',1000,'2026-11-10','F'), P('f2','CLIENTE F
   chk('4c. el no facturado: Bs 700, recibo 902, tilda la venta con remisión', N.monto===700 && N.notas==='902' && N.tick==='r1', N);
   chk('4d. la foto va en los dos y cada uno dice cuál es el otro recibo', F.fotos==='FOTO_RECIBOS' && N.fotos==='FOTO_RECIBOS' && /el otro es el 902/.test(F.obs) && /el otro es el 901/.test(N.obs), [F.obs, N.obs]);
   chk('4e. el formulario queda limpio', r.form==='Facturado' && r.notas===0, r);
+  /* ⚠️ (29/11, auditoría de Jarvis #9) guardar OTRA VEZ los mismos dos recibos pregunta; «No, es el mismo» no carga nada */
+  ACEPTAR=false;
+  r = await ev(async () => { abrirRetiros(); _fijar(2200); retSetTipo('Ambos'); _fijar(2200);
+    document.getElementById('ret-nota-nueva').value='901'; retAgregarNota(); document.getElementById('ret-nota-nueva-r').value='902'; retAgregarNotaR();
+    var mf=document.getElementById('ret-monto-f'); mf.value='1500'; retLeerForm(); RET_FORM.fotos=['FOTO_RECIBOS'];
+    window._g=[]; var ok=guardarRetiroForm(); await new Promise(function(x){ setTimeout(x, 200); });
+    return { ok:ok, g:_g.filter(function(x){ return /^__ret_/.test(x.id); }).length }; });
+  ACEPTAR=true;
+  chk('4f. los mismos dos recibos otra vez: pregunta y con «es el mismo» no carga nada (antes cargaba 2 filas más)', r.ok===false && r.g===0, r);
 
   console.log('\n── 6. A mano y editando ──');
   r = await ev(() => { abrirRetiros(); _fijar(2200); retSetTipo('Facturado'); _fijar(2200); return _tipoOn(); });
