@@ -1177,5 +1177,29 @@ console.log('\n── §4ok-95 · el celular se escribe como texto: «+591 …»
   chk('el bot le escribe al «+591 70111222»', S.salen().some(x => x.pl === 'confirmacion_pedido' && x.to === '59170111222') && S.hoja().some(f => f[1] === 'cela' && f[5] === '59170111222'));
 }
 
+
+// ══ 29. (2026-11-29-c, auditoría de Jarvis #8) Un celular corregido: el número viejo ya no recibe el pedido ni la vendedora ══════
+console.log('\n── 29. Se corrigió el celular: la respuesta automática al número viejo no nombra el pedido ──');
+{
+  poner('2026-10-14 10:00');
+  const S = servidor(Object.assign({ WA_HOOK_KEY: 'k' }, ON));
+  const p = ped({ id: 'cc1', cliente: 'MARTA CORREGIDA', vendedor: 'Carola Chavez', celular: '70111333' }); S.guardar(p);
+  pasar(3); S.repaso();
+  const wConf = (S.hoja().find(f => f[1] === 'cc1' && f[3] === 'Confirmación') || [])[8];
+  S.guardar(Object.assign({}, S.leer('cc1'), { celular: '70444555' }));        // el celular estaba mal: lo corrigen
+  S.limpiar();
+  const ts = () => String(Math.floor(RELOJ.ms / 1000));
+  S.ctx.doPost({ parameter: { wa: 'k' }, postData: { contents: JSON.stringify({ entry: [{ changes: [{ field: 'messages', value: { metadata: { phone_number_id: '1234567890' },
+    contacts: [{ wa_id: '59170111333', profile: { name: 'Otra Persona' } }],
+    messages: [{ id: 'wamid.cc1', from: '59170111333', timestamp: ts(), type: 'text', text: { body: '¿Quién es?' }, context: { id: wConf } }] } }] }] }) } });
+  const tx = S.meta.llamadas.filter(c => c.body && c.body.type === 'text');
+  const cuerpo = tx.length ? tx[0].body.text.body : '';
+  chk('29a el número viejo recibe la automática SIN la OC ni la vendedora del pedido corregido', !!wConf && tx.length === 1 && tx[0].body.to === '59170111333' && !/OC /.test(cuerpo) && !/Carola/.test(cuerpo) && /tu vendedora/.test(cuerpo), { wConf, cuerpo });
+  const pp = S.ctx.iaPedidoDe_({ de: '59170111333', filas: [{ id: 'cc1', oc: p.oc, txt: 'hola' }] }, S.ctx.readAll());
+  chk('29b iaPedidoDe_ no devuelve el id de la fila vieja cuando el pedido ya no es de ese número', !pp.p && pp.id === '' && pp.oc === '', pp);
+  const pq = S.ctx.iaPedidoDe_({ de: '59170444555', filas: [{ id: 'cc1', oc: p.oc, txt: 'hola' }] }, S.ctx.readAll());
+  chk('29c …y con el número nuevo sí lo encuentra', pq.p && pq.id === 'cc1', { id: pq.id });
+}
+
 console.log('\n' + PASS + ' bien · ' + FAIL + ' mal');
 process.exitCode = FAIL ? 1 : 0;
