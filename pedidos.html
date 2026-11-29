@@ -46741,7 +46741,7 @@ function misHacerDatos(v, mine){
   _cot.resto.forEach(add); if(_cot.ok) OK.push(_cot.ok);   // 🧾 (251) «📞 Llamar a N cotizaciones», las vencidas y «dice que ya compró»
   /* el saldo del mes: lo MISMO que la ficha «Por cobrar» de siempre (fecha de entrega de este mes, sin pagar); (§4nl, Astra A08) con el
      mes de Bolivia, como Tu día */
-  var mes=diaNegocio().slice(0,7), deben=mine.filter(function(p){ return (p.fecha||'').slice(0,7)===mes && !p.pagado && (Number(p.saldo)||0)>0 ; });
+  var mes=diaNegocio().slice(0,7), deben=mine.filter(function(p){ return misDebeDelMes(p, mes); });   // 💵 (29/11, Jarvis #15) la regla de «Falta cobrar» de Tu día
   var dBs=0; deben.forEach(function(p){ dBs=r2(dBs+(Number(p.saldo)||0)); });
   MIS_LISTAS.saldo={ t:'💵 Saldo por cobrar de este mes · '+fmtBs(dBs), L:deben, m:function(p){ return fmtBs(Number(p.saldo)||0); } };
   add({ sev:'a', ic:'💵', n:deben.length, t:'Saldo por cobrar de este mes', s:fmtBs(dBs)+' · '+misNom2(deben), b:'Ver', fn:"misVerLista('saldo')", ok:'Nada por cobrar este mes' });
@@ -47411,7 +47411,7 @@ function misEqHacerDatos(T){
   add({ sev:'a', ic:'📍', n:q.sinGps.length, t:'Pedidos sin ubicación', s:misEqQuienes(q.sinGps, pv), b:'Ver', fn:"misVerLista('eqGps')", ok:'Ubicaciones completas' });
   var br=borrPendientes((BORRADORES||[]).filter(function(p){ return !contaExcluido(vendedorDeBorrador(p)); }));   // ✅ (§81) sin las ya cargadas
   add({ sev:'a', ic:'📥', n:br.length, t:'Ventas de Kommo sin fecha de entrega', s:misEqQuienes(br, vendedorDeBorrador), b:'Ver ↓', fn:"misIrA('mis-borradores')", ok:'Sin ventas de Kommo pendientes' });
-  var mes=diaNegocio().slice(0,7), deben=T.filter(function(p){ return (p.fecha||'').slice(0,7)===mes && !p.pagado && (Number(p.saldo)||0)>0 && !esATC(p.oc) && !esRPT(p.oc) && !esBorrador(p); });
+  var mes=diaNegocio().slice(0,7), deben=T.filter(function(p){ return misDebeDelMes(p, mes); });   // 💵 (29/11, Jarvis #15)
   var dBs=0; deben.forEach(function(p){ dBs=r2(dBs+(Number(p.saldo)||0)); });
   MIS_LISTAS.eqSaldo={ t:'💵 Saldo por cobrar de este mes · '+fmtBs(dBs), L:deben, m:function(p){ return fmtBs(Number(p.saldo)||0); } };
   add({ sev:'a', ic:'💵', n:deben.length, t:'Saldo por cobrar de este mes', s:fmtBs(dBs)+' · '+misEqQuienes(deben, pv), b:'Ver', fn:"misVerLista('eqSaldo')", ok:'Nada por cobrar este mes' });
@@ -47508,7 +47508,7 @@ function misEqPintar(mine){
         return '<tr role="button" tabindex="0" data-v="'+esc(f.v)+'" onclick="misEqElegir(this.getAttribute(\'data-v\'))" title="Ver los pedidos de '+esc(f.v)+'"><td>'+esc(f.v)+'</td>'+
           '<td><div class="vt-bar"><b>'+fmtBs0(R.bs)+'</b><i><em style="width:'+Math.round(R.bs/max*100)+'%"></em></i><small>'+(pc!=null?(pc+'%'):'—')+'</small></div></td>'+
           '<td>'+R.ent+' de '+R.n+'</td>'+
-          '<td class="'+(R.cobrar>0.005?'vt-mal':'vt-ok')+'">'+(R.cobrar>0.005?fmtBs0(R.cobrar):'✓ al día')+'</td>'+
+          (function(){ var fc=r2(R.cobrar+(R.cobrarTie||0)); return '<td class="'+(fc>0.005?'vt-mal':'vt-ok')+'">'+(fc>0.005?fmtBs0(fc):'✓ al día')+'</td>'; })()+   // 💵 (29/11, Jarvis #14) con lo impago de tienda, como el total
           '<td class="vt-tie">'+(f.Ti.n?fmtBs0(f.Ti.bs):'—')+'</td><td class="vt-cash">'+(f.ef>0.005?fmtBs0(f.ef):'—')+'</td></tr>'; }).join('')+
       '</tbody></table></div>') : '<div class="ah-vacio"><span>📭</span><div><b>Ninguna vendedora tiene ventas este mes ni el anterior</b></div></div>')+
     '<div class="mis-eq-pie">Sin Eduardo, ROHO ni los pedidos internos: esos se ven eligiendo su nombre. La lista de abajo tiene los pedidos de todos.</div></div>';
@@ -69123,6 +69123,15 @@ function almTendFlechas(A){
 /* 🎟️ (17/11, captura del dueño: «Martes 17/11 · -1 libres · -2 libres») Un turno con más pedidos que lugares (forzado con la clave) dice
    «N de más», como el chip de Administración; lleno, «lleno». */
 function cupoLibresTxt(n){ n=Number(n)||0; return n<0 ? ((-n)+' de más') : (n===0 ? 'lleno' : (n+(n===1?' libre':' libres'))); }
+/* 💵 (29/11, auditoría de Jarvis #15) ¿Esta venta tiene saldo por cobrar de ESTE mes? La MISMA regla que «Falta cobrar del mes» de «Tu día»
+   (`misAnilloDatos` con la tienda): el mes de `ventaMes` (la entrega; sin fecha, el día de la carga; con «cuenta en <mes>», ese), la venta de
+   tienda impaga incluida, sin ATC, RPT, borradores ni filas del sistema. La usan las listas de «Para hacer» (de cada una y del equipo):
+   antes miraban solo `p.fecha` y con Bs 300 en el resumen abrían una lista vacía. */
+function misDebeDelMes(p, mes){
+  if(!p || esFilaSistema(p) || esBorrador(p) || esATC(p.oc) || esRPT(p.oc)) return false;
+  if(p.pagado || !((Number(p.saldo)||0)>0.005)) return false;
+  return ventaMes(p)===mes;
+}
 function misAnilloDatos(mine, conTienda){
   /* (§4nl, 27/10, Astra A08) El mes de la plata es el de Bolivia (`diaNegocio`, como el efectivo de Tu día y Proyección): con el aparato
      en otra zona, el 31/10 a las 22:00 de acá ya decía «Vendido para noviembre» al lado del efectivo de octubre. */
