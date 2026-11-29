@@ -60207,7 +60207,7 @@ function onExistArchivo(ev){
 function existPonerHora(r, delPie, delNombre){
   var h=delPie||delNombre; if(!r || !h) return r;
   r.hora=h.hora; r.sacado=h.f; r.horaDe=delPie?'pie':'nombre';
-  if(r.sinFecha && h.f){ r.fecha=h.f; r.sinFecha=false; r.fechaDeHora=true; }
+  if(r.sinFecha && h.f && !r.fechaMala){ r.fecha=h.f; r.sinFecha=false; r.fechaDeHora=true; }   // (29/11, Jarvis #20) una fecha escrita futura no es «sin fecha»
   return r;
 }
 /* Las diferencias de un corte (`h[].d`: [clave, dif, [[qué, ref, unidades, id]]]) más lo que se tildó en otra subida del MISMO
@@ -60248,6 +60248,7 @@ function existNoEsDeHoy(R){
   if(!R) return null;
   var hoy=isoDeTsBolivia(Date.now()), f=String(R.fecha||''), s=String(R.sacado||'');
   var de=function(x){ return (x===stockSumarDias(hoy,-1)?'de ayer, ':'del ')+saldoDiaTxt(x); };
+  if(R.fechaMala) return { txt:'Este Excel dice «existencias al» '+R.fechaMala+': es un día que todavía no llegó, o no se entiende. Solo se puede subir el de HOY, '+saldoDiaTxt(hoy)+'.' };   // (29/11, Jarvis #20)
   if(R.sinFecha && !s) return { txt:'El archivo no dice de qué día es (le falta «EXISTENCIAS ALMACEN AL …» y la fecha del pie). No se puede saber si es el de hoy.' };
   if(f!==hoy) return { f:f, txt:'Este Excel tiene las existencias '+de(f)+'. Solo se puede subir el de HOY, '+saldoDiaTxt(hoy)+'.' };
   if(s && s!==hoy) return { f:s, txt:'Este reporte se sacó '+de(s).replace(/^de /,'').replace(/^del /,'el ')+'. Solo se puede subir uno sacado HOY, '+saldoDiaTxt(hoy)+'.' };
@@ -60280,12 +60281,12 @@ function existLeer(filas, almForzado){
      justo el que más falta hace (§4cs). */
   var solo0=/EXISTENCIA\s*<>\s*0|CON EXISTENCIA/.test(cab);
 
-  var fecha='', almIni='', almFin='';
+  var fecha='', almIni='', almFin='', fechaMala='';
   for(var i=0;i<Math.min(filas.length,14);i++){
     var f=filas[i], ks=Object.keys(f).sort(function(a,b){ return colNum(a)-colNum(b); });
     for(var j=0;j<ks.length;j++){
       var v=String(f[ks[j]]||'').toUpperCase(), sig=(j+1<ks.length)?String(f[ks[j+1]]||''):'';
-      if(!fecha && /EXISTENCIAS ALMACEN\s*AL/.test(v)) fecha=existFecha(sig);
+      if(!fecha && /EXISTENCIAS ALMACEN\s*AL/.test(v)){ fecha=existFecha(sig); if(!fecha && String(sig).trim()) fechaMala=String(sig).trim(); else if(fecha) fechaMala=''; }
       if(!almIni && /ALMAC[ÉE]N INICIAL/.test(v)) almIni=sig;
       if(/ALMAC[ÉE]N FINAL/.test(v)) almFin=sig;
     }
@@ -60384,7 +60385,9 @@ function existLeer(filas, almForzado){
     total+=cant;
   }
   if(!items.length) return {error:'No encontré ningún producto con existencia en el archivo.'};
-  return { fecha:fecha||todayStr(), sinFecha:!fecha, almacen:alm, items:items, total:total,
+  /* 📅 (29/11, Jarvis #20) `fechaMala`: «existencias al» ESCRITA pero futura o ilegible. No es «sin fecha»: el pie no la reemplaza y
+     `existNoEsDeHoy` no la deja entrar. */
+  return { fecha:fecha||todayStr(), sinFecha:!fecha, fechaMala:fechaMala, almacen:alm, items:items, total:total,
            repetidos:repetidos, malos:malos, colCant:cCant, solo0:solo0, cods:cods, colisiones:colisiones,
            esLog: normNombre(alm)===normNombre(STOCK_ALM_LOG) || (STOCK.al||{})[alm]==='log',
            conocido: normNombre(alm)===normNombre(STOCK_ALM_LOG) || !!(STOCK.al||{})[alm] };
