@@ -37376,13 +37376,29 @@ function rptTiendasJuntar(s){
       no:'No, dejarlas', si:'📅 Mandarlas juntas' }, _otra)) return Promise.resolve([]);
   for(var i=0;i<mover.length;i++){ if(!reproStockConfirmar(mover[i], f, t, _otra)) return Promise.resolve([]); }
   if(av.length && !asegurarClaveAdmin(_otra)) return Promise.resolve([]);   // ❓ (16/11) con la clave en la ventana, sigue solo
-  var hechos=[];
+  /* 🏪 (29/11, Jarvis #29) Como §4hh: cuenta como movida SOLO la que la planilla aceptó (`ok`); la que quedó en la cola de este
+     dispositivo (`local`) y la que el servidor rechazó (`dia_cerrado`, `turno_lleno`…: sigue en su día) se dicen aparte. Antes todo
+     salía en verde «pasa al …: van juntas» aunque la hoja la tuviera en el día de antes. */
+  var hechos=[], pend=[], mal=[];
+  var et=function(x){ return (ocEtiq(x.q.oc)||'RPT')+(x.antes ? (' (sigue el '+x.antes+')') : ''); };
   return mover.reduce(function(pr, p){ return pr.then(function(){
     var q=findById(p.id); if(!q || q.entregado) return;
+    var antes=q.fecha ? (fmtFecha(q.fecha)+(turnoDe(q)?(' · '+turnoDe(q)):'')) : '';
     fhDonde('🏪 Reposiciones: mandarlas el mismo día');   // 📅 (mejora 212)
-    return reproAplicar(q, f, t, av.length>0).then(function(r){ hechos.push(q); return r; }, function(){});
+    return reproAplicar(q, f, t, av.length>0).then(function(r){
+      if(r && r.ok) hechos.push(q); else if(r && r.local) pend.push({ q:q }); else mal.push({ q:q, antes:antes, e:(r && r.error) || '' });
+      return r; }, function(){ mal.push({ q:q, antes:antes, e:'' }); });
   }); }, Promise.resolve()).then(function(){
-    toast('📅 '+hechos.length+' reposici'+(hechos.length===1?'ón':'ones')+' de '+s+' pasa'+(hechos.length===1?'':'n')+' al '+fmtFecha(f)+' · '+t+': van juntas.', 'ok', 6000);
+    var un=function(n){ return n+' reposici'+(n===1?'ón':'ones'); };
+    if(hechos.length && !pend.length && !mal.length)
+      toast('📅 '+un(hechos.length)+' de '+s+' pasa'+(hechos.length===1?'':'n')+' al '+fmtFecha(f)+' · '+t+': van juntas.', 'ok', 6000);
+    else if(hechos.length || pend.length || mal.length){
+      var L=[];
+      if(hechos.length) L.push('✓ '+un(hechos.length)+' pasa'+(hechos.length===1?'':'n')+' al '+fmtFecha(f)+' · '+t+' en la planilla');
+      if(pend.length) L.push('⏳ '+pend.map(et).join(', ')+': pendiente, quedó en la cola de este dispositivo (todavía NO está en la planilla)');
+      if(mal.length) L.push('❌ '+mal.map(et).join(', ')+': la planilla NO la aceptó'+(mal[0].e ? (' ('+mal[0].e+')') : ''));
+      toast('📅 Reposiciones de '+s+': '+L.join(' · ')+'.', 'err', 12000);   // siempre hay algo que NO está en la planilla
+    }
     try{ renderAdmin(); }catch(e){}
     return hechos;
   });
