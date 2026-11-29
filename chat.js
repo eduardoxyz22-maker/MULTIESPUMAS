@@ -32,7 +32,7 @@ var LS_YO='me_chat_yo', LS_COLA='me_chat_cola', LS_GRUPO='me_chat_grupo';
 var EDU_N='Eduardo Añez';
 var COLORES=['#2d6fd6','#7c3aed','#e9609a','#f08a24','#16a34a','#0369a1','#b45309','#c0392b','#0f766e','#9333ea','#ca8a04','#475569'];
 var C={ montado:false, abierto:false, cur:null, uno:false, msgs:{}, vistos:{}, vistoPend:{}, yoK:'', datos:false, leyendo:false, ultLeer:0, ultAhora:0,
-  ultMov:0, vSrv:'', srvN:0, srvNT:0, frio:false, necesitaLeer:false, cola:[], enviando:false, reintentoEn:0, resp:null, urg:false, ac:null, acI:0,
+  ultMov:0, vSrv:'', srvN:0, srvNT:0, frio:false, necesitaLeer:false, cola:[], colaFuera:{}, enviando:false, reintentoEn:0, resp:null, urg:false, ac:null, acI:0,
   fotos:[], corte:{}, gen:0, pintadoGen:-1, timer:null, desdeSrv:0, mas:{}, sinMas:{}, fichaDesdeChat:false, ultAviso:0 };
 window.CHAT=C;
 
@@ -216,7 +216,19 @@ function reset(Y){
   if(C.abierto){ C.cur=null; pintarTodo(); }
 }
 function colaLeer(){ try{ var a=JSON.parse(lsGet(LS_COLA)||'[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+/* (29/11, Jarvis #41) dos pestañas comparten la cola del aparato: antes de escribirla se suma lo que dejó la OTRA pestaña (por id),
+   menos lo que esta ya mandó o sacó (C.colaFuera). Si las dos lo mandan, el servidor no lo duplica (mismo id) y contesta su hora. */
+function colaQuitar(id){ C.colaFuera[id]=1; C.cola=C.cola.filter(function(y){ return y.id!==id; }); }
+function colaJuntar(){
+  var ya={}; C.cola.forEach(function(x){ ya[x.id]=1; });
+  colaLeer().forEach(function(x){
+    if(!x || !x.id || ya[x.id] || C.colaFuera[x.id]) return;
+    ya[x.id]=1; C.cola.push(x);
+    if(!C.msgs[x.id]) C.msgs[x.id]={ i:x.id, t:Date.now(), c:x.conv, d:x.de, r:x.rol, n:x.dn, x:x.txt, f:(x.fotos||[]).slice(), p:(x.ped||[]).slice(), q:x.resp||'', u:x.u?1:0, b:x.por||'', pend:1 };
+  });
+}
 function colaGuardar(){
+  colaJuntar();
   var txt=JSON.stringify(C.cola);
   var ok=(typeof lsPoner==='function') ? lsPoner(LS_COLA, txt) : lsSet(LS_COLA, txt);
   return ok;
@@ -276,7 +288,7 @@ function enviar(){
         if(ts[x.id]){ if(m){ m.t=Number(ts[x.id]); delete m.pend; delete m.err; } }
         else if(malo[x.id]){ if(m){ delete m.pend; m.err='No se pudo mandar ('+malo[x.id]+')'; } }
         else return;   // ni entró ni se rechazó: sigue en la cola
-        C.cola=C.cola.filter(function(y){ return y.id!==x.id; });
+        colaQuitar(x.id);
       });
       if(r.v){ /* la versión cambió: la lectura siguiente trae el mensaje con su hora */ }
       C.reintentoEn=0;
@@ -865,7 +877,7 @@ function abrirPedido(id){
 }
 function borrar(id){
   var m=C.msgs[id], Y=yo(); if(!m || !Y) return;
-  if(m.pend || m.err){ C.cola=C.cola.filter(function(x){ return x.id!==id; }); colaGuardar(); delete C.msgs[id]; C.gen++; pintarTodo(); return; }
+  if(m.pend || m.err){ colaQuitar(id); colaGuardar(); delete C.msgs[id]; C.gen++; pintarTodo(); return; }
   /* ❓ (16/11, la 282 en todo el panel) la ventana del panel (`preguntaYa` de pedidos.html): al contestar, vuelve a correr `borrar` */
   var _t='¿Borrar este mensaje? Lo deja de ver todo el que estaba en la conversación.';
   var _si=(typeof window.preguntaYa==='function')
