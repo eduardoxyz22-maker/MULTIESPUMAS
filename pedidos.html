@@ -60657,7 +60657,7 @@ function conocidasCol(hdr, txt){
    SUMADAS (1.648 en el del 16/10) y PTF y Banzer quedaban sin tocar. Devuelve los bloques que cierran con su «TOTAL :» del mismo
    almacén ({alm, desde, hasta, total, hdr}); un reporte sin bloques (o de forma desconocida) devuelve [] y se lee como siempre. */
 function existSecciones(filas){
-  var out=[]; out.totales=[]; out.sueltos=[]; out.general=null; if(!filas || !filas.length) return out;
+  var out=[]; out.totales=[]; out.sueltos=[]; out.abiertos=[]; out.general=null; if(!filas || !filas.length) return out;
   var iHdr=-1, cCod='', cNom='';
   for(var h=0;h<Math.min(filas.length,25) && iHdr<0;h++){
     var cod='', nom='';
@@ -60677,6 +60677,7 @@ function existSecciones(filas){
     var esNum=function(v){ return /^-?[\d.,]+$/.test(v) && isFinite(Number(v.replace(',','.'))); };
     if(/^TOTAL\s+GENERAL\s*:?$/i.test(vals[0])){                       // 🧮 (16/10, §4lr U30) el total de todo el archivo
       vals.slice(1).forEach(function(v){ if(esNum(v)) out.general=Number(v.replace(',','.')); });
+      if(cur) out.abiertos.push(cur.alm);   // (29/11, Jarvis #34) el total de todo llegó con un bloque sin cerrar
       cur=null; continue;
     }
     if(/^TOTAL\s*:?$/i.test(vals[0])){                                  // «TOTAL :» cierra el bloque (no «TOTAL GENERAL :»)
@@ -60684,7 +60685,7 @@ function existSecciones(filas){
       vals.slice(1).forEach(function(v){ if(esNum(v)) tot=Number(v.replace(',','.')); else if(!nomT) nomT=v; });
       if(nomT && out.totales.indexOf(nomT)<0) out.totales.push(nomT);
       if(cur && nomT && normNombre(nomT)===normNombre(cur.alm)){ cur.hasta=r; cur.total=tot; out.push(cur); }
-      else if(nomT) out.sueltos.push(nomT);                              // un almacén que cierra sin que se haya visto dónde empezó
+      else { if(nomT) out.sueltos.push(nomT); if(cur) out.abiertos.push(cur.alm); }   // un almacén que cierra sin que se haya visto dónde empezó
       cur=null; continue;
     }
     if(f[cCod] || f[cNom] || vals.length>3) continue;                  // un producto, una línea, un subtotal
@@ -60698,8 +60699,9 @@ function existSecciones(filas){
       else if(!nomA && /[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(v) && !/SUBTOTAL/i.test(v)) nomA=v;
     });
     var nNum=vals.filter(function(v){ return esNum(v) && !/^\d{2}-\d{2}-\d{3}$|^\d{5,7}(\.0+)?$/.test(v); }).length;
-    if(codA && nomA && nNum===0) cur={ alm:nomA, cod:codA, desde:r, hasta:-1, total:null, hdr:iHdr };
+    if(codA && nomA && nNum===0){ if(cur) out.abiertos.push(cur.alm); cur={ alm:nomA, cod:codA, desde:r, hasta:-1, total:null, hdr:iHdr }; }
   }
+  if(cur) out.abiertos.push(cur.alm);   // 🧮 (29/11, Jarvis #34) el bloque que empezó y nunca cerró con su «TOTAL :»
   return out;
 }
 /* 🧮 (16/10, §4lr U30) Lo que no cierra en un archivo de varios almacenes: nunca leerlo entero como UNO solo ni dejar un almacén afuera
@@ -60708,6 +60710,11 @@ function existSeccionesError(secs){
   if(!secs) return '';
   var tot=(secs.totales||[]);
   if(!secs.length && tot.length>=2) return 'este archivo trae '+tot.length+' almacenes ('+tot.join(', ')+') pero no encuentro dónde empieza cada uno. No lo leo entero como uno solo (sumaría los '+tot.length+'): avisale al dueño.';
+  /* 🧮 (29/11, Jarvis #34) Un almacén que EMPIEZA y no cierra con su «TOTAL :»: con otro bloque en el archivo (cerrado o abierto) no se lee
+     a medias (se usaba solo PTF y Moreno quedaba afuera callado) ni entero como uno solo (PTF + Moreno sumados como Moreno). Un reporte de
+     UN almacén sin su «TOTAL :» se sigue leyendo como siempre. */
+  var abi=(secs.abiertos||[]);
+  if(abi.length && (abi.length + secs.length)>=2) return 'en este archivo '+abi.join(', ')+' no cierra'+(abi.length===1?'':'n')+' con su «TOTAL :». No lo uso a medias ni lo leo entero como un solo almacén: sacalo de nuevo con los totales, o uno por vez.';
   if(secs.length && (secs.sueltos||[]).length) return 'en este archivo no encuentro dónde empieza '+secs.sueltos.join(', ')+' (sí '+secs.map(function(x){ return x.alm; }).join(', ')+'). No lo uso a medias: avisale al dueño.';
   /* El TOTAL GENERAL (`secs.general`) no frena: un bloque cuyo TOTAL no coincide con lo leído ya se avisa en su vista previa
      (`totalReporte`, §4lp), y un almacén que falta entero se ve arriba (su «TOTAL :» queda suelto). */
