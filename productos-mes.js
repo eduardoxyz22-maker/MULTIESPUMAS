@@ -92,6 +92,9 @@ function abrirProductosMes(){
     // Superpone pendientes por id sin modificar STATE, filtros, pagos ni filas del sistema.
     var lista=res.pedidos.slice(),pend=getPending();
     pend.forEach(function(p){lista=lista.filter(function(q){return q.id!==p.id;});lista.push(p);});
+    // (29/11, Jarvis #37) mismo corte que Contabilidad: lo que se está borrando acá (los 5 s de «Deshacer», o ya borrado y la lectura
+    // todavía lo trae) no entra, salvo que haya vuelto a la pantalla (deshecho o rechazado).
+    if(typeof borradoAqui==='function')lista=lista.filter(function(q){return !(q&&borradoAqui(q.id)&&!(typeof findById==='function'&&findById(q.id)));});
     PM_REPORTE=pmCalcular(lista,cfg,pend);pmRender();
   }).catch(function(e){if(turno!==PM_TURNO)return;pmMarco('<p role="alert">'+esc(e.message)+'</p><button class="btn btn-primary" onclick="abrirProductosMes()">Reintentar</button>');});
 }
