@@ -837,6 +837,12 @@ def _median(vals):
     mid = n // 2
     return s[mid] if (n % 2) else (s[mid - 1] + s[mid]) / 2.0
 
+def _tel_tapado(key):
+    """El celular para el dashboard público: «•••• 1234» (los últimos 4 dígitos), nunca entero."""
+    d = re.sub(r"\D", "", str(key or ""))
+    return ("•••• " + d[-4:]) if d else "—"
+
+
 def norm_phone(raw):
     """Teléfono → clave comparable, para que el detector de duplicados no trate
     '+591 69118641', '69118641' y '691-18641' como tres clientes distintos.
@@ -1049,6 +1055,8 @@ def aggregate(leads, stage_map, user_map, events, source_field_id, now_ts, won_l
         # fila de backlog real (lead estancado y abierto)
         if is_open and (stale_days > 3 or never):
             ld_name = (ld.get("name") or "").strip() or f"Lead #{ld.get('id')}"
+            if re.search(r"\d{7}", ld_name) and not ld_name.startswith("Lead #"):   # 🔐 (29/11) un lead con el celular por nombre: no al index.html público
+                ld_name = f"Lead #{ld.get('id')}"
             backlog_rows.append({"c": ld_name, "id": ld.get("id"), "e": st["name"], "r": name,
                                  "d": int(round(stale_days)), "nh": never, "ct": created})
 
@@ -1146,7 +1154,8 @@ def build_panel_data(cur, prev, stage_map, user_map, events, source_field_id, co
         if len(items) >= 2:
             vends = sorted(set(i[1] for i in items))
             stgs  = sorted(set(i[2] for i in items))
-            dup_rows.append({"phone": phone_shown.get(key, key), "phoneNorm": key,
+            # 🔐 (29/11, auditoría de Jarvis) el index.html es PÚBLICO: del celular solo salen los últimos 4 números
+            dup_rows.append({"phone": _tel_tapado(key), "_k": key,
                              "fichas": len(items),
                              "vendedoras": " · ".join(vends), "etapas": " · ".join(stgs),
                              "leadIds": [i[0] for i in items],
@@ -1158,7 +1167,9 @@ def build_panel_data(cur, prev, stage_map, user_map, events, source_field_id, co
                              "tipo": "Auto-duplicado" if len(vends) == 1 else "Choque",
                              "estado": "Fusionar" if "Compradores" in stgs else "Revisar"})
     # más fichas primero; a igual cantidad, los choques antes que los auto-duplicados
-    dup_rows.sort(key=lambda r: (-r["fichas"], r["tipo"] != "Choque", r["phone"]))
+    dup_rows.sort(key=lambda r: (-r["fichas"], r["tipo"] != "Choque", r["_k"]))
+    for r in dup_rows:
+        r.pop("_k", None)
     _dup_choques = sum(1 for r in dup_rows if r["tipo"] == "Choque")
     _dup_auto    = len(dup_rows) - _dup_choques
     if contact_phone:   # solo si pudimos leer teléfonos, sustituye el conteo por el real
