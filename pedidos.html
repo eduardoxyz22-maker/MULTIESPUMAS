@@ -54234,8 +54234,11 @@ function espDiasProduccion(desde){ var d=String(desde||todayStr()); return (d>=E
 /* El día en que logística y producción EMPIEZAN con lo que se pide ahora. */
 function horaCorteTxt(h){ var m=Math.round((h%1)*60); return Math.floor(h)+':'+('0'+m).slice(-2); }
 /* (§4jd) `cuando` (ms) opcional: el día en que arrancaba lo pedido a esa hora (el «✓ Ya pedí» guarda la suya). */
+/* 🕔 (29/11, Jarvis #22) El día y la hora del CORTE son los de Bolivia (UTC−4, sin horario de verano), sea cual sea la zona del aparato:
+   con la zona de Los Ángeles, el viernes 27/11 a las 17:15 de Bolivia (13:15 allá) arrancaba ese mismo viernes y prometía un día antes. */
 function diaArranque(cuando){
-  var ahora=cuando ? new Date(cuando) : new Date(), hoy=isoLocal(ahora), h=ahora.getHours()+ahora.getMinutes()/60;
+  var ms=cuando ? new Date(cuando).getTime() : Date.now(), b=new Date(ms-4*3600000);
+  var hoy=isoDeTsBolivia(ms), h=b.getUTCHours()+b.getUTCMinutes()/60;
   var corte=diaSabado(hoy) ? HORA_CORTE_SABADO : HORA_CORTE;
   return (diaHabil(hoy) && h<corte) ? hoy : sigDiaHabil(hoy);
 }
