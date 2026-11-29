@@ -471,8 +471,10 @@ if pd:
         pr.get("cierres") == 6 and pr.get("value") == 1910 and pr.get("valueFull") == 1910, pr)
     wk = (ana.get("weekly") or {})
     _h7 = int(_HOY[8:10]) <= 7          # la del mes anterior entregada HOY va a la semana de hoy
-    chk("21. la semana 1 (días 1-7) lleva los cierres de Kommo, los del panel cargados el 1° y la remisión anotada el 1°: 7, Bs 7.790 (+ la entregada hoy si hoy es de la semana 1)",
-        (wk.get("c") or [0])[0] == 7 + _h7 and (wk.get("m") or [0])[0] == 7790 + 300 * _h7, wk)
+    # (29/11, Jarvis #28, a conciencia) la semana es la del día en que se CERRÓ, también dentro del mes: a2 (cargada el 1°, ✅ con la
+    # fecha por delante = entregada hoy) ya no va a la semana 1 sino a la de hoy, como la a22. Antes: 7, Bs 7.790 (+ a22 si hoy ≤ 7).
+    chk("21. la semana 1 (días 1-7) lleva los cierres de Kommo, los del panel cerrados el 1° y la remisión anotada el 1°: 6, Bs 6.790 (+ las entregadas hoy, a2 y a22, si hoy es de la semana 1)",
+        (wk.get("c") or [0])[0] == 6 + 2 * _h7 and (wk.get("m") or [0])[0] == 6790 + 1300 * _h7, wk)
     chs = pd.get("channels") or []
     fp = next((c for c in chs if c.get("panel")), {})
     chk("22a. «🛒 Venta sin ficha en Kommo» en los canales (aparte, sin leads ni conversión): 6 cierres, 4 por entregar",
