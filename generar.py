@@ -597,11 +597,17 @@ def api_get(path, params=None, _retry=0):
             return api_get(path, params, _retry + 1)
         raise
 
-def fetch_paginated(path, base_params, key, max_pages=500, sleep=0.18, esencial=True):
+def fetch_paginated(path, base_params, key, max_pages=500, sleep=0.18, esencial=True, tope_ok=False):
     """`esencial=False` = lo que el panel puede mostrar vacío sin mentir (teléfonos para duplicados, razones de pérdida,
-    nombres de productos): si falla, el diagnóstico lo dice y el panel sale igual. Todo lo demás va a `_FALLAS`."""
+    nombres de productos): si falla, el diagnóstico lo dice y el panel sale igual. Todo lo demás va a `_FALLAS`.
+    (29/11, Jarvis #13) Llegar a `max_pages` con una página siguiente todavía por leer también es una lectura INCOMPLETA: esencial →
+    `_FALLAS` (no se publica). `tope_ok=True` solo para un recorte a propósito (la ventana amplia de leads), que va al diagnóstico."""
     out, page = [], 1
-    while page <= max_pages:
+    while True:
+        if page > max_pages:
+            (_DIAG if (tope_ok or not esencial) else _FALLAS).append(
+                f"{path}: {max_pages} páginas y Kommo tenía más (lectura incompleta, {len(out)} filas)")
+            break
         p = dict(base_params); p["page"] = page; p.setdefault("limit", 250)
         try:
             data = api_get(path, p)
@@ -2256,7 +2262,7 @@ def main():
         "with": "contacts,catalog_elements",
         "filter[created_at][from]": int(wide_start.timestamp()),
         "filter[created_at][to]":   int(m_end.timestamp())},
-        "leads", max_pages=40, sleep=0.12)
+        "leads", max_pages=40, sleep=0.12, tope_ok=True)   # recorte a propósito: lo viejo lo trae el refuerzo de abajo
     ms, me = int(m_start.timestamp()), int(m_end.timestamp())
     ps, pe = int(p_start.timestamp()), int(p_end.timestamp())
 
