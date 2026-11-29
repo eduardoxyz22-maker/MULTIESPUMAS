@@ -238,7 +238,7 @@ const txt = (body) => ({ type: 'text', text: { body } });
     chk('2g sin metas cargadas: lo dice y dónde se cargan', ((N.salen('cierre_del_dia_v3')[0] || { p: [] }).p[7]) === 'sin metas cargadas para noviembre (Proyección → 🎯 Metas)', N.salen('cierre_del_dia_v3').map(x => x.p[7]));
     // Una marca que ya llegó
     const S2 = servidor(ON); S2.cargar(FIX.map(x => x.id === '__metas__' ? SISTEMA('__metas__', { v: 1, m: { '2026-11': { suena: 90000 } } }) : x)); poner('2026-11-12 21:20'); S2.repaso();
-    chk('2h una marca sin meta y otra que ya llegó', ((S2.salen('cierre_del_dia_v3')[0] || { p: [] }).p[7]) === 'Heaven sin meta · Sueña ✅ llegó: Bs 104.000 de Bs 90.000', S2.salen('cierre_del_dia_v3').map(x => x.p[7]));
+    chk('2h una marca sin meta y otra que ya llegó', ((S2.salen('cierre_del_dia_v3')[0] || { p: [] }).p[7]) === 'Heaven sin meta · Sueña ✅ vendido Bs 104.000 (116%) · proy. oficial Bs 254.167 (282%)', S2.salen('cierre_del_dia_v3').map(x => x.p[7]));
     // Respaldos: sin la v3 aprobada, la v2 con los 7
     const R = lleno(); R.meta.responder = (b) => (b.template && b.template.name === 'cierre_del_dia_v3') ? { code: 404, body: { error: { code: 132001, message: 'no existe' } } } : null;
     poner('2026-11-12 21:20'); R.repaso();

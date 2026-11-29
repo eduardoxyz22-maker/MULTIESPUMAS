@@ -274,11 +274,12 @@ seccion('7. El cierre del día y el del mes no pasan de 1.024 letras', () => {
     chk('7a ' + n + ': el texto fijo se mide (' + fijo(S0, n) + ' letras)', S0.ctx.waPlantillaFijo_(n) === fijo(S0, n) && fijo(S0, n) > 100));
   /* Sin el tope (WA_CUERPO_TOPE enorme), el mismo cierre se pasaba: la prueba no es de adorno. */
   poner('2026-11-12 21:20');
-  const SIN = cierreLleno('2026-11-12'); SIN.ctx.WA_CUERPO_TOPE = 1e9; SIN.repaso();
+  // El contrato del recorte OFICIAL exige prefijos; el ensayo tiene formas equivalentes y se prueba en test_ensayo_capacidad.
+  const SIN = cierreLleno('2026-11-12'); SIN.ctx.waCdCapTxt_ = () => ''; SIN.ctx.WA_CUERPO_TOPE = 1e9; SIN.repaso();
   const sin = SIN.salen('cierre_del_dia_v3')[0];
   chk('7b sin el tope, este cierre de 10 vendedoras pasaba de 1.024 letras', !!sin && cuerpo(SIN, sin) > 1024, sin && cuerpo(SIN, sin));
   poner('2026-11-12 21:20');
-  const S = cierreLleno('2026-11-12'); S.repaso();
+  const S = cierreLleno('2026-11-12'); S.ctx.waCdCapTxt_ = () => ''; S.repaso();
   const v3 = S.salen('cierre_del_dia_v3')[0];
   chk('7c con el tope: sale la v3 con 9 datos y el cuerpo ≤ 1.024 (≤ WA_CUERPO_TOPE)', !!v3 && v3.p.length === 9 && cuerpo(S, v3) <= S.ctx.WA_CUERPO_TOPE, v3 && [cuerpo(S, v3), v3.p.map(t => t.length)]);
   chk('7d lo recortado termina en «…», ningún dato vacío ni de más de 250, y lo que entraba queda igual (el día, lo vendido, las entregas)',
