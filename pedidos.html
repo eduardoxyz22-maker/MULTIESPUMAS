@@ -71778,6 +71778,9 @@ function fdItemsCalc(){
                pedidas:Math.max(tot, lleg+falta), llegaron:lleg, falta:falta, cerro:String(q.r||''), q:q,
                mias:recs.filter(function(r){ return /^x[fm]:/.test(String(r.id)); }) });
   });
+  /* 🏭 (29/11, Jarvis #30) Dos renglones iguales del mismo pedido (mismo producto y día pedido) comparten `fdLineaClave`: lo anotado para
+     esa clave es UNA bolsa que se reparte entre ellos en orden (`usado`), no vale entero para cada uno; `n` = cuál de los iguales es. */
+  var usado={}, vez={};
   (STATE||[]).forEach(function(p){
     if(!p || !stockCuenta(p) || p.entregado || esVentaTienda(p)) return;
     /* Un pedido con la entrega de hace más de 2 semanas y sin ✅ es de antes de que se marcara la entrega (§4co): no se reclama. */
@@ -71786,10 +71789,13 @@ function fdItemsCalc(){
       if(!x || !enProduccionPendiente(x) || !x.prodF || esProdDeTienda(x) || recogeDeTienda(x)) return;
       if(String(x.prodF)<lim) return;
       var cant=Math.max(0, Math.round(Number(x.cant)||0)); if(!cant) return;
-      var l=fdLineaClave(p, x), k=stockClave(x), lleg=Math.min(cant, prodUnidEnStock(x)+fdLlegadosDe(l)), falta=cant-lleg, ult='';
+      var l=fdLineaClave(p, x), k=stockClave(x), enSt=Math.min(cant, prodUnidEnStock(x));
+      var deFd=Math.max(0, Math.min(cant-enSt, fdLlegadosDe(l)-(usado[l]||0))), n=vez[l]||0;
+      usado[l]=(usado[l]||0)+deFd; vez[l]=n+1;
+      var lleg=enSt+deFd, falta=cant-lleg, ult='';
       if(falta<=0){ ult=fdUltimoDe(l); if(!(ult && ult>=vis)) return; }
       out.push({ t:'prod', id:l, k:k, fab:fdFabDe(k, prodDondeSePide(x)), f:String(x.prodF), at:String(x.prodF)+'|00:00:00',
-                 esp:sigDiaHabil(saldoSaleDeFabrica(String(x.prodF))), pedidas:cant, llegaron:lleg, falta:falta, cerro:ult, p:p, idx:i, l:l });
+                 esp:sigDiaHabil(saldoSaleDeFabrica(String(x.prodF))), pedidas:cant, llegaron:lleg, falta:falta, cerro:ult, p:p, idx:i, l:l, n:n });
     });
   });
   return out;
@@ -72141,7 +72147,7 @@ function fdLoteAsignar(L, loteId, at){
     its.filter(function(it){ return it.k===k; }).sort(function(a,b){ return a.at<b.at?-1:(a.at>b.at?1:(a.id<b.id?-1:(a.id>b.id?1:0))); }).forEach(function(it){
       if(!(resto>0)) return;
       var u=Math.min(resto, it.falta); if(!(u>0)) return;
-      var rid='xf:'+huellaId(loteId+'|'+it.id);
+      var rid='xf:'+huellaId(loteId+'|'+it.id+(it.n ? ('|'+it.n) : ''));   // (29/11, Jarvis #30) el 2° renglón igual, su propio id
       if(it.t==='ya'){
         var q=it.q, recs=stockRecsDe(q); if(recs.some(function(r){ return r && r.id===rid; })) return;   // este mismo lote ya lo cerró
         q.total=q.total||(Math.round(Number(q.u)||0)+Math.round(Number(q.ru)||0));
