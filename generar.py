@@ -379,7 +379,9 @@ def _panel_clasificar(p, hoy, ym):
         cierres.append(dia(_panel_dia_entrega(p, hoy, carga)))
     if cierres:
         d = min(cierres)
-        return (d[:7], int(carga[8:10]) if d[:7] == cm else int(d[8:10]), True)
+        # (29/11, Jarvis #28) la semana es la del día en que se CERRÓ, también dentro del mismo mes: con el de la carga, una venta
+        # cargada el 2 y entregada el 23 caía en la semana 1 y «a esta altura» del 10 ya la contaba.
+        return (d[:7], int(d[8:10]), True)
     if cm > ym:
         return None
     return (ym, int(carga[8:10]) if cm == ym else 1, False)
