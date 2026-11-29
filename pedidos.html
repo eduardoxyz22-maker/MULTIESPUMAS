@@ -51760,8 +51760,10 @@ function stockPodarControl(S, hoy){
   /* 📤 (19/10, §4ls verificación final, CO-3) …también la de un depósito de salida (Banzer, `x.alm`, Man-VM5), contra SU Excel: antes
      solo se conservaba la de PTF y la de Banzer se borraba a los 3 días aunque su Excel fuera anterior y la siguiera restando (Banzer
      volvía a tener las 2 que ya salieron). Sin la foto de ese depósito (o sin fecha) no se guarda para siempre. */
+  /* 🪦 (29/11, Jarvis #21) La ANULADA también se queda mientras siga después del último Excel de su almacén: si se podaba, una copia
+     demorada sin base la traía de vuelta sin la lápida y el depósito volvía a bajar. Con un Excel posterior ya está adentro y se va. */
   var smViva=function(x){
-    if(x.pre || x.an) return false;
+    if(x.pre) return false;
     if(!x.alm) return stockMovDespuesDelCorte(S, x.f, x.ts);
     var cg=(S.g||{})[x.alm]; return !!(cg && cg.f) && stockMovDespuesDelCorte({ c:cg }, x.f, x.ts);
   };
