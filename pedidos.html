@@ -60386,6 +60386,7 @@ function existLeer(filas, almForzado){
      entero primero: si un nombre crudo lo tienen varios códigos desconocidos, se queda con la clave de siempre el que ya la tenía en el
      corte anterior de este almacén (o, la primera vez, el código menor) y los otros llevan su código en el nombre. Se avisa. */
   var _previo=(function(){ var esL=normNombre(alm)===normNombre(STOCK_ALM_LOG) || (STOCK.al||{})[alm]==='log'; var o=esL ? (STOCK.c||{}) : (((STOCK.g||{})[alm])||{}); return o.cod||{}; })();
+  var _previoU=(function(){ var esL=normNombre(alm)===normNombre(STOCK_ALM_LOG) || (STOCK.al||{})[alm]==='log'; var o=esL ? (STOCK.c||{}) : (((STOCK.g||{})[alm])||{}); return o.u||{}; })(), malosLista=[];   // 🔢 (29/11, #19)
   var _porCruda={};
   for(var q0=iHdr+1;q0<filas.length;q0++){
     var f0=filas[q0], c0=String(f0[cCod]==null?'':f0[cCod]).trim().toUpperCase(), n0=String(f0[cNom]==null?'':f0[cNom]).replace(/\s+/g,' ').trim();
@@ -60408,11 +60409,24 @@ function existLeer(filas, almForzado){
     var cod2=String(fq[cCod]==null?'':fq[cCod]).trim();
     var nom2=String(fq[cNom]==null?'':fq[cNom]).replace(/\s+/g,' ').trim();
     if(!cod2 || !nom2) continue;                       // agrupación, SUBTOTAL, TOTAL
-    /* 🔢 (29/11, Jarvis #19) Una cantidad EN BLANCO no es 0: `Number('')` daba 0 y el producto quedaba «agotado» como si el reporte lo
-       dijera. Es un renglón que no se puede leer (y con renglones así el archivo no se usa: ver `existMalosTxt`). */
+    /* 🔢 (29/11, Jarvis #19; dueño: «que avise») Una cantidad EN BLANCO no es 0: `Number('')` daba 0 y el producto quedaba «agotado»
+       como si el reporte lo dijera. El renglón que no se puede leer (en blanco o con letras) se avisa y ese producto CONSERVA la
+       cantidad que tenía en el corte anterior de este almacén (`mal:1`); si no tenía ninguna, se saltea. El archivo se usa igual. */
     var cantTxt=String(fq[cCant]==null?'':fq[cCant]).trim();
     var cant=cantTxt==='' ? NaN : Number(cantTxt.replace(',','.'));
-    if(!isFinite(cant) || cant<0){ malos++; continue; }
+    if(!isFinite(cant) || cant<0){
+      malos++;
+      var mCat=!!CODIGOS[String(cod2).toUpperCase()], mMed=medidaDeTexto(nom2);
+      var mK=mCat ? stockClave({desc:nom2, medida:mMed, codigo:cod2}) : (_claveDe[String(cod2).toUpperCase()] || stockClaveCruda({desc:nom2, medida:mMed}));
+      var mU=_previoU[mK];
+      malosLista.push({ cod:cod2, desc:nom2, queda:(mU!=null && isFinite(Number(mU))) ? Number(mU) : null });
+      if(mU==null || !isFinite(Number(mU)) || vistos[mK]!=null) continue;
+      cant=Number(mU);
+      var itM={ cod:cod2, desc:nom2, medida:mMed, cant:cant, unidad:String(fq[conocidasCol(conocidas,'UNIDAD')]||'').trim(), cat:mCat, k:mK, mal:1 };
+      if(cod2) cods[cod2.toUpperCase()]=mK;
+      vistos[mK]=items.length; items.push(itM); total+=cant;
+      continue;
+    }
     var it={ cod:cod2, desc:nom2, medida:medidaDeTexto(nom2), cant:cant,
              unidad:String(fq[conocidasCol(conocidas,'UNIDAD')]||'').trim() };
     /* ⚠️ UN CÓDIGO QUE EL CATÁLOGO NO CONOCE ES OTRO PRODUCTO (§4cy). Antes, un renglón con
@@ -60435,7 +60449,7 @@ function existLeer(filas, almForzado){
   /* 📅 (29/11, Jarvis #20) `fechaMala`: «existencias al» ESCRITA pero futura o ilegible. No es «sin fecha»: el pie no la reemplaza y
      `existNoEsDeHoy` no la deja entrar. */
   return { fecha:fecha||todayStr(), sinFecha:!fecha, fechaMala:fechaMala, almacen:alm, items:items, total:total,
-           repetidos:repetidos, malos:malos, colCant:cCant, solo0:solo0, cods:cods, colisiones:colisiones,
+           repetidos:repetidos, malos:malos, malosLista:malosLista, colCant:cCant, solo0:solo0, cods:cods, colisiones:colisiones,
            esLog: normNombre(alm)===normNombre(STOCK_ALM_LOG) || (STOCK.al||{})[alm]==='log',
            conocido: normNombre(alm)===normNombre(STOCK_ALM_LOG) || !!(STOCK.al||{})[alm] };
 }
@@ -61144,15 +61158,16 @@ function existCorteViejoTxt(C){
 }
 function existBotonUsar(){
   var b=document.getElementById('exist-usar'); if(!b) return;
-  var mal=existMalosTxt(EXIST_IMP);
-  var no=!!(EXIST_ULT_C && EXIST_ULT_C.corteViejo) || !!mal;
-  b.disabled=no; b.style.opacity=no?'.45':''; b.title=no?('Este Excel no entra: '+(mal||existCorteViejoTxt(EXIST_ULT_C))):'';
+  var no=!!(EXIST_ULT_C && EXIST_ULT_C.corteViejo);   // 🔢 (29/11, #19) los renglones sin cantidad solo avisan (`existMalosTxt`)
+  b.disabled=no; b.style.opacity=no?'.45':''; b.title=no?'Este Excel no entra: '+existCorteViejoTxt(EXIST_ULT_C):'';
 }
-/* 🔢 (29/11, Jarvis #19) Renglones con producto y sin una cantidad que se pueda leer (en blanco, texto): el archivo no se usa. Con el
-   reporte «existencia <> 0» lo que no figura queda en 0, y esos productos quedarían agotados sin que el Excel lo diga. */
+/* 🔢 (29/11, Jarvis #19; dueño: «que avise») Renglones con producto y sin una cantidad que se pueda leer (en blanco, texto): se AVISA,
+   con cuáles son, y cada uno queda con lo que tenía en el corte anterior (no se da por agotado). El Excel se usa igual. */
 function existMalosTxt(R){
   var n=Number(R && R.malos)||0; if(!(n>0)) return '';
-  return n+' renglón'+(n===1?'':'es')+' del Excel trae'+(n===1?'':'n')+' el producto sin una cantidad que se pueda leer (en blanco o con letras). No lo uso: el panel '+(n===1?'lo daría':'los daría')+' por agotado'+(n===1?'':'s')+'. Sacalo de nuevo del sistema.';
+  var L=(R.malosLista||[]).slice(0,6).map(function(m){ return m.cod+' '+m.desc+(m.queda!=null ? ' (queda en '+m.queda+')' : ' (sin dato anterior: no se toca)'); });
+  return n+' renglón'+(n===1?'':'es')+' del Excel trae'+(n===1?'':'n')+' el producto sin una cantidad que se pueda leer (en blanco o con letras): '+
+    (n===1?'queda':'quedan')+' con lo que tenía'+(n===1?'':'n')+' antes, no se da'+(n===1?'':'n')+' por agotado'+(n===1?'':'s')+'. Revisalo en el sistema. '+L.join(' · ')+((R.malosLista||[]).length>6?' · y '+((R.malosLista||[]).length-6)+' más':'');
 }
 function existControlTodas(){ EXIST_CTRL_TODAS=!EXIST_CTRL_TODAS; existRepintarControl(); }
 /* Lo tildado en la vista previa, aplicado DESPUÉS de reemplazar el conteo. Devuelve qué hizo, para el historial y el toast. */
@@ -61512,7 +61527,7 @@ function renderImportExist(){
       (R.repetidos?lin('<span style="color:var(--muted)">'+R.repetidos+' renglones eran del mismo producto: se sumaron</span>'):'')+
       ((R.colisiones||[]).length?lin('<span id="exist-colision" style="color:#9a4a07">🏷️ '+R.colisiones.map(function(c){ return esc(c.cods.join(' y '))+' ('+esc(stockNombreClave(c.k))+')'; }).join(' · ')+
         ': códigos que la lista no conoce con el mismo nombre. Se cuentan <b>aparte</b> (dos códigos son dos productos); si son el mismo, mandale los códigos al dueño para unirlos.</span>'):'')+
-      (R.malos?lin('<span id="exist-malos" style="color:#b91c1c;font-weight:700">⛔ '+esc(existMalosTxt(R))+'</span>'):'')+
+      (R.malos?lin('<span id="exist-malos" style="color:#b45309;font-weight:700">⚠️ '+esc(existMalosTxt(R))+'</span>'):'')+
       (totMal?lin('<span id="exist-total-mal" style="color:#b45309;font-weight:700">⚠️ El reporte dice '+stockUnid(R.totalReporte)+' unidades en este almacén y el panel leyó '+stockUnid(R.total)+': revisá antes de usarlo.</span>'):'')+
     '</div>'+
     '<div style="margin-bottom:12px"><label class="lb">¿Qué almacén es este?</label>'+
@@ -61558,7 +61573,6 @@ function confirmarImportExist(otraVez){
   var R=EXIST_IMP; if(!R){ closeModal(); return; }
   var noHoy=existNoEsDeHoy(R);                   // 📅 (06/10) solo el Excel del día (la vista previa ya no ofrece el botón)
   if(noHoy){ toast('⛔ '+noHoy.txt,'err',10000); return; }
-  var malTxt=existMalosTxt(R); if(malTxt){ toast('⛔ '+malTxt,'err',10000); return; }   // 🔢 (29/11, Jarvis #19)
   var rol=(document.getElementById('exist-rol')||{}).value||'otro';
   /* ⚠️ (26/09) Pasar a «depósito de fábrica» un almacén que NO lo es REEMPLAZA el conteo de «acá en fábrica»
      (de donde salen los camiones) por el suyo. Casi pasa con Banzer: se pregunta antes, nombrando los dos. */
@@ -72695,7 +72709,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-11-29-e';
+var PANEL_V='2026-11-29-f';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
