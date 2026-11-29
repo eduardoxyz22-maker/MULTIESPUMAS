@@ -19747,6 +19747,10 @@ function proyeccionMes(ym){
         if(!c.ok || drT===0) o.porque='historia';
         else{
           var K=0; Object.keys(filas).forEach(function(k){ if(filas[k].g===g) K+=r2(filas[k].a+filas[k].b); });
+          /* 📈 (29/11, Jarvis #17) Sin NADA vendido este mes la curva daba el promedio de los meses cerrados (K + (1−f)×prom) para la
+             marca y el equipo, pero 0 en cada vendedor (su parte de 0) y en el bot (`waPrLiveFoto_` usa la curva solo con algo vendido):
+             la misma cifra cambiaba según dónde se mirara. Queda con el ritmo (= la suma de sus filas, 0): como el bot y «Por vendedor». */
+          if(!(K>0.009)){ metodos[g]={ m:'ritmo', f:0, meses:[], porque:'cero' }; return; }
           /* (30/09, R3-1) La hora solo en un día hábil: un domingo o un feriado no se vende, y la curva «a esta hora» subía sola
              de la mañana a la noche (hasta 3,6 %) sin que entrara ninguna venta. */
           var f=pryCurvaF(c, drT, null), z=pryMezcla(K, f, c.prom), e=errores[g];
@@ -20589,6 +20593,7 @@ function renderProyeccion(){
       Math.round(mt.err.c*100)+'% de la curva).';
     else if(mt.porque==='mayor') t='📈 Con el ritmo: son pocas compras y grandes, y una curva con eso no dice nada.';
     else if(mt.porque==='sin') t='📈 Con el ritmo: no están en ninguna marca, así que no tienen una curva propia.';
+    else if(mt.porque==='cero') t='📈 Con el ritmo: '+nombre+' todavía no vendió nada este mes, y sin ventas la curva no tiene de dónde proyectar.';
     else t='📈 Con el ritmo: todavía no hay un mes cerrado con al menos '+PRY_MIN_VENTAS+' ventas de '+nombre+' para armar su curva.';
     return '<div class="pry-pie">'+esc(t)+'</div>';
   };
