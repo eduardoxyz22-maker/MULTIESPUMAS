@@ -19580,13 +19580,15 @@ function pryDomHasta(ym, f){ var n=0, fin=f||pryFinDeMes(ym); for(var g=ym+'-01'
    incluido) y `domMin` (hoy es domingo: el k-ésimo del otro mes, hasta esta hora). */
 function pryCorteAltura(hoy, cmp, min){
   var C=pryCorteHabil(hoy, cmp, min);
-  if(pryDomActivo(hoy)){ C.dom=pryDomHasta(hoy.slice(0,7), hoy); C.domMin=(pryEsDomingo(hoy) && min!=null) ? min : null; C.domCmp=Math.min(C.dom, pryDomHasta(cmp)); }
+  if(pryDomActivo(hoy)){ C.dom=pryDomHasta(hoy.slice(0,7), hoy); C.domMin=(pryEsDomingo(hoy) && min!=null) ? min : null; C.domCmp=Math.min(C.dom, pryDomHasta(cmp)); C.cmp=cmp; }
   return C;
 }
 /* ¿La venta `x` del otro mes entra a esta altura? (la usan «A esta altura», el MoM, «Tu mes», Bloki y «Dónde se vende») */
 function pryEnAltura(x, C){
   if(!C || C.entero || !C.lim) return true;
-  if(C.dom!=null){ var o=pryDomOrd(x.reg, x.st||''); if(o) return o<C.dom || (o===C.dom && (C.domMin==null || x.m<=C.domMin)); }
+  /* 📅 (29/11, Jarvis #26) El orden del domingo vale SOLO para un domingo del mes comparado: una venta de ese mes cargada un domingo de
+     OTRO mes (el 25/10 para noviembre, o el 06/12 ya pasado el corte) va por la fecha, como cualquier otra. Igual en `waEnAltura_`. */
+  if(C.dom!=null && (!C.cmp || String(x.reg||'').slice(0,7)===C.cmp)){ var o=pryDomOrd(x.reg, x.st||''); if(o) return o<C.dom || (o===C.dom && (C.domMin==null || x.m<=C.domMin)); }
   return pryCargadaAl(x, C.lim, C.min);
 }
 /* El texto del corte del otro mes: «al día 7 a las 08:00 (los mismos 6 días hábiles)» / «hasta el día 6 entero (…)» / «entero». */
