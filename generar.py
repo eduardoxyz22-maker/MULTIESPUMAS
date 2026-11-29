@@ -1041,7 +1041,8 @@ def aggregate(leads, stage_map, user_map, events, source_field_id, now_ts, won_l
         first_seg = ev.get("first") if ev else None
         # acción que ocurre en el mismo minuto de creación = automática (no es respuesta real)
         if first_seg and (first_seg - created) < 60:
-            first_seg = None
+            # (29/11, Jarvis #35) …pero la PRIMERA acción después de ese minuto sí es la respuesta: antes se perdía el lead entero
+            first_seg = min((t for t in ((ev or {}).get("segs") or []) if t and (t - created) >= 60), default=None)
         if first_seg:
             mins = max(0, (first_seg - created) / 60)                    # reloj de pared (disciplina <24h)
             biz = business_minutes(created, first_seg, sched_for(name))  # reloj laboral (tiempo de respuesta)
@@ -2237,6 +2238,7 @@ def main():
         # …pero 'first' (velocidad de 1ª acción) SOLO cuenta seguimiento real.
         if _t in SEGUIMIENTO:
             slot["first"] = min(slot.get("first", ts), ts)
+            slot.setdefault("segs", []).append(ts)   # (29/11, Jarvis #35) todos: el de antes del primer minuto no tapa al siguiente
     _top = sorted(_ev_tally.items(), key=lambda x: -(x[1][0] + x[1][1]))[:12]
     _DIAG.append("ev_types=" + ", ".join(f"{t}:h{h}/b{b}" for t, (h, b) in _top))
     _conf = sum(1 for v in events.values() if v.get("first"))
