@@ -5446,12 +5446,13 @@ function waDomOrd_(f, st) {
 function waDomHasta_(ym, f) { var n = 0, fin = f || waFinDeMes_(ym); for (var g = ym + '-01', i = 0; i < 31 && g <= fin; i++, g = waMasDias_(g, 1)) if (waEsDomingo_(g)) n++; return n; }
 function waVbCorte_(hoy, cmp, min) {
   var C = waVbCorteHabil_(hoy, cmp, min);
-  if (String(hoy) >= WA_DOM_DESDE) { C.dom = waDomHasta_(hoy.slice(0, 7), hoy); C.domMin = (waEsDomingo_(hoy) && min != null) ? min : null; C.domCmp = Math.min(C.dom, waDomHasta_(cmp)); }
+  if (String(hoy) >= WA_DOM_DESDE) { C.dom = waDomHasta_(hoy.slice(0, 7), hoy); C.domMin = (waEsDomingo_(hoy) && min != null) ? min : null; C.domCmp = Math.min(C.dom, waDomHasta_(cmp)); C.cmp = cmp; }
   return C;
 }
 function waEnAltura_(x, C) {
   if (!C || C.entero || !C.lim) return true;
-  if (C.dom != null) { var o = waDomOrd_(x.reg, x.st || ''); if (o) return o < C.dom || (o === C.dom && (C.domMin == null || x.m <= C.domMin)); }
+  /* (29/11, Jarvis #26) el orden del domingo solo para un domingo DEL MES COMPARADO; uno de otro mes va por la fecha (= pryEnAltura) */
+  if (C.dom != null && (!C.cmp || String(x.reg || '').slice(0, 7) === C.cmp)) { var o = waDomOrd_(x.reg, x.st || ''); if (o) return o < C.dom || (o === C.dom && (C.domMin == null || x.m <= C.domMin)); }
   return waCargadaAl_(x, C.lim, C.min);
 }
 function waDm_(f) { return String(f).slice(8, 10) + '/' + String(f).slice(5, 7); }
