@@ -53,7 +53,8 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve('pedidos.html');
     out.k18={ antes:k1, despues:k2 };
 
     // #19 · la cantidad en blanco
-    STOCK=stockVacio(); STOCK.c={ f:'2026-11-26', hora:'08:00:00', u:{ 'X|1':5 }, cod:{} };
+    STOCK=stockVacio(); var k19=stockClave({ desc:'TITANIO ICE 2.5PLZ 160X190CM', medida:medidaDeTexto('TITANIO ICE 2.5PLZ 160X190CM'), codigo:'CH1201' });
+    STOCK.c={ f:'2026-11-26', hora:'08:00:00', u:{ 'X|1':5 }, cod:{} }; STOCK.c.u[k19]=7; out.k19=k19;
     var L19=existLoteDe(cab().concat(bloque('105003', PTF, [['CH1201','TITANIO ICE 2.5PLZ 160X190CM',null],['CH1129','OTRO PRODUCTO 140X190',3]]), pie), '');
     var R19=L19 && L19.lista && L19.lista[0];
     out.malos19=R19 && R19.malos;
@@ -62,7 +63,8 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve('pedidos.html');
       EXIST_IMP=R19; EXIST_COLA=[]; try{ renderImportExist(); }catch(e){ out.err19=String(e); }
       var b=document.getElementById('exist-usar'); out.btn19=b ? !!b.disabled : null;
       t=[]; try{ confirmarImportExist(); }catch(e){ out.err19b=String(e); }
-      out.cf19=String(STOCK.c.f||''); out.toast19=t.join(' | ');
+      out.aviso19=((document.getElementById('exist-malos')||{}).textContent||'');
+      out.cf19=String(STOCK.c.f||''); out.toast19=t.join(' | '); out.u19=(STOCK.c.u||{})[k19];
       try{ closeModal(); }catch(e){}
       EXIST_IMP=null;
     }
@@ -111,9 +113,10 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve('pedidos.html');
   });
   chk('#18a. el primer corte: ZZ001 y ZZ002 con claves distintas', r.k18.antes.ZZ001 && r.k18.antes.ZZ002 && r.k18.antes.ZZ001!==r.k18.antes.ZZ002, r.k18.antes);
   chk('#18b. ZZ001 se agota: ZZ002 sigue con SU clave (antes pasaba a la de ZZ001)', r.k18.despues.ZZ002===r.k18.antes.ZZ002, r.k18);
-  chk('#19a. la cantidad en blanco no se lee como 0 (es un renglón ilegible)', r.malos19===1 && !(r.items19||[]).some(x=>/^CH1201=/.test(x)), { malos:r.malos19, items:r.items19 });
-  chk('#19b. el botón «Usar» queda apagado', r.btn19===true, r.btn19);
-  chk('#19c. confirmar no reemplaza el conteo y lo dice', r.cf19==='2026-11-26' && /cantidad/i.test(r.toast19||''), { f:r.cf19, t:r.toast19, e:r.err19||r.err19b });
+  /* (29/11, dueño: «que avise») el Excel se usa igual; el renglón sin cantidad avisa y queda con lo que tenía (7), nunca en 0 */
+  chk('#19a. la cantidad en blanco no se lee como 0: queda con la del corte anterior (7)', r.malos19===1 && (r.items19||[]).indexOf('CH1201=7')>=0, { malos:r.malos19, items:r.items19 });
+  chk('#19b. el botón «Usar» sigue prendido y la vista previa avisa cuál es', r.btn19===false && /CH1201/.test(r.aviso19||'') && /queda en 7/.test(r.aviso19||''), { btn:r.btn19, aviso:r.aviso19 });
+  chk('#19c. confirmar usa el Excel y ese producto sigue con 7', r.cf19!=='2026-11-26' && r.u19===7, { f:r.cf19, u:r.u19, t:r.toast19, e:r.err19||r.err19b });
   chk('#20a. «existencias al» de mañana no entra (antes quedaba como de hoy por el pie)', r.noHoy20 && r.noHoy20.txt, { fecha:r.fecha20, noHoy:r.noHoy20 });
   chk('#20b. el de hoy con el pie de hoy sigue entrando', r.noHoy20b===null, r.noHoy20b);
   chk('#34a. dos almacenes sin ningún «TOTAL :» no se leen enteros como uno', r.l34a && !!r.l34a.error, r.l34a);
