@@ -1,7 +1,10 @@
 # Para Astra: revisar «Tu día» con la venta de tienda y el cierre del día sin Black Friday (28/11/2026)
 
-Rama `claude/pedidos-fecha-entrega-bgt0em`. Hay dos cambios. El de la página **no está publicado**. Del cambio del servidor,
-solo la parte del cierre del día está publicada (en `main`, como `2026-11-28-a`).
+Rama `claude/pedidos-fecha-entrega-bgt0em`. Hay dos cambios, los dos **publicados** (29/11):
+- la página, en `main` como **2026-11-29-b** (`bbea8b84`);
+- el cierre del día del servidor, en `main` como **`2026-11-28-a`** (`a1d4e951`).
+
+La rama tiene además el login (sin publicar): revisá contra `main` o con los commits de abajo.
 
 ## 1. Qué pidió el dueño
 
@@ -21,15 +24,23 @@ solo la parte del cierre del día está publicada (en `main`, como `2026-11-28-a
 | `a1d4e951` (en `main`) | El mismo cambio sobre lo publicado (`2026-11-26-pry-b`), versión **`2026-11-28-a`**. Publicado con `publicar-gs.yml`; el servidor contesta esa versión. |
 | `159b3c42` | Página: «Tu día» suma la venta de tienda. |
 | `e0036da3` | Arreglos de la primera revisión de Fable (página) y `cierre_del_dia_bf` fuera de `WA_PLANTILLAS` y `WA_TIPOS` (servidor, solo en la rama). |
+| `c5f39122` | (Revertido por `5842ec59`.) Daba lo de tienda siempre por pagado. |
+| `5633eea2` (en `main`) | Página **2026-11-29-a**: lo de arriba publicado. |
+| `5a8eb975` | Arreglos de tu revisión anterior (Astra): la venta de tienda va por `ventaMes`, «Pendiente · N» no sale negativo, el pie de la comisión y «¡lo igualaste!». |
+| `5842ec59` → `bbea8b84` (en `main`) | Página **2026-11-29-b**: lo de tienda sin «pagado» **sí** está por cobrar (regla del dueño, abajo). |
 
 ## 3. La regla nueva (pedidos.html)
 
 - **`misAnilloDatos(mine, conTienda)`**, con `conTienda = true`:
-  - La venta de tienda (`esVentaTienda`) suma por el **día de la venta** (`contaFecha(p).slice(0,7)`, como `misTiendaDatos`) a
+  - La venta de tienda (`esVentaTienda`) suma al mes de `ventaMes(p)` (desde `5a8eb975`; también en `misTiendaDatos`) a
     `R.bs`, `R.bsAnt`, `R.bsTie` y `R.nTie`.
   - Si está cerrada (`pryEntCerrada`) suma también a `R.bsCer` y `R.nCer`. Lo de tienda sin «pagado» **sí** está por cobrar (dueño, 29/11:
     salir de tienda = entregada, no cobrada): suma a «Falta cobrar del mes» (`R.cobrarTie`).
-  - **No** cuenta para `R.n`, `R.ent` ni `R.cobrar`: «Entregados del mes» y «Falta cobrar del mes» siguen siendo de lo que se entrega.
+  - **No** cuenta para `R.n` ni `R.ent` («Entregados del mes» es de lo que se entrega). «Falta cobrar del mes» = `R.cobrar + R.cobrarTie`;
+    la dona («Cobrado»), la fila «🏪 Tienda» (`misTiendaDatos.cobrar`) y el total de «👑 Ver todos» también suman `cobrarTie`.
+- **La regla del dueño (29/11, textual):** *«si sale de tienda es 100% que se entregó… pero si anotan mal o que falta lo que debió pagar,
+  ¿cómo se darán cuenta que cobraron mal?… si no dice pagado lógico que es por cobrar»*. O sea: salir de tienda = **entregada**, no
+  **cobrada**. Nunca dar por cobrado lo que no se anotó como pagado.
   - Lo demás sigue igual que antes: `ventaMes(p)`, que incluye «el cliente avisa cuándo» (sin fecha) y la marca `vmes`.
   - Fuera ATC, RPT, borradores y filas del sistema.
 - **Quién lo usa con `conTienda`:**
@@ -44,7 +55,7 @@ solo la parte del cierre del día está publicada (en `main`, como `2026-11-28-a
 - **Cambiado a conciencia en las pruebas** (esperaban la regla del 26/09):
   - `test_astra_mis` A06 y A08.
   - `test_mis_ancha` 7a, `test_mis_arriba` 3a.
-  - `test_mis_tienda_equipo` 1b, 3c y 3d.
+  - `test_mis_tienda_equipo` 1b, 3c y 3d (y 1a/3f vuelven a esperar «falta cobrar Bs 200» con lo de tienda sin pagar).
 
 ## 4. El cierre del día (google-apps-script.gs)
 
@@ -85,6 +96,9 @@ montos por cliente en lo que escribas.
    (con tienda los dos meses)?
 3. **«Pendiente · N»:** ¿puede seguir saliendo negativo o de menos en algún caso (por ejemplo, una venta de tienda que
    `pryEntCerrada` no da por cerrada)?
+3b. **Lo por cobrar de tienda:** ¿«Falta cobrar del mes», la dona, la fila de tienda y «Ver todos» suman lo mismo? ¿Se cuenta dos
+   veces en algún lado (por ejemplo `cobrar` + `cobrarTie` en el total del equipo)? ¿Coincide con Contabilidad («Falta cobrar»,
+   filtrada por la vendedora)? ¿Una venta de tienda «PAGADA sin monto» o con pago parcial da el saldo correcto?
 4. **Otros usuarios:** Eduardo y ROHO (`esVendedorLite`: no ven la fila de tienda), una vendedora sin tienda, un mes en 0.
 5. **Servidor:** ¿queda algún camino que pida `cierre_del_dia_bf` o el envío de las 15:00, o que reviente sin `WA_TIPOS.cd.bf`?
 6. **Si el rechazo era de otra causa:** si el problema del 27/11 no era Meta con el marketing, ¿hay algo más en el envío de las
