@@ -7783,6 +7783,10 @@ function waAnotar_(filas) {
     /* (2026-10-14-b) De a una con appendRow: con «getLastRow + setValues», lo que el webhook anotaba en el medio (lo que escribió un
        cliente) quedaba pisado y nadie lo veía. */
     filas.forEach(function (f) { sh.appendRow(filaTexto_(f)); });
+    /* (29/11, Jarvis #23) El acuse que Meta mandó ANTES de que esta fila existiera (el bot manda el lote entero y anota al final) quedó
+       guardado por su wamid (`waMetaPreGuardar_`): se pasa ahora a la fila. Va DESPUÉS de anotarla: si el aviso llega en el medio, o lo
+       ve el webhook (la fila ya está) o lo ve esto (ya está guardado). */
+    filas.forEach(function (f) { var w = String((f && f[8]) || ''); if (w.indexOf('wamid.') === 0) { try { waMetaPreAplicar_(sh, w); } catch (eP) {} } });
     var last = sh.getLastRow();
     if (last > WA_HOJA_MAX + 500) sh.deleteRows(2, last - WA_HOJA_MAX);
   } catch (e) {}
@@ -8156,6 +8160,26 @@ function waHookTxtMsg_(m) {
   var cap = String(((m[t] || {}).caption) || '');
   return '[' + (NOM[t] || t || 'mensaje') + ']' + (cap ? ' ' + cap : '');
 }
+/* (29/11, Jarvis #23) EL ACUSE TEMPRANO. Meta puede avisar «entregado», «leído» o «falló» mientras el bot todavía manda el resto del lote,
+   antes de que `waAnotar_` escriba la fila de ese mensaje: el aviso se perdía (o el «falló» quedaba solo en una fila aparte y la del mensaje
+   decía «enviado»). Se guarda en la CACHÉ (6 h, una clave por wamid: dos avisos a la vez no se pisan, y no gasta el cupo de Propiedades)
+   y `waAnotar_` lo pasa a la fila. Nunca para atrás (el mismo orden que la columna). */
+var WA_META_PRE_SEG = 21600;
+function waMetaRango_(txt) { var r = 0; txt = String(txt || ''); for (var k in WA_META_TXT) if (txt.indexOf(WA_META_TXT[k]) === 0) r = WA_META_RANGO[k]; return r; }
+function waMetaPreGuardar_(w, txt, r) {
+  var c = CacheService.getScriptCache(), k = 'wmp|' + w, ya = c.get(k);
+  if (!ya || r > waMetaRango_(ya)) c.put(k, String(txt), WA_META_PRE_SEG);
+}
+/** Pone en la columna «Meta dice» de la fila del mensaje (la última con ese wamid que no sea un «Aviso de Meta») lo guardado, si es más nuevo. */
+function waMetaPreAplicar_(sh, w) {
+  var txt = CacheService.getScriptCache().get('wmp|' + w); if (!txt) return false;
+  var fs = iaFilas_(sh, w), f = 0;
+  for (var i = fs.length - 1; i >= 0 && !f; i--) if (String(sh.getRange(fs[i], 4).getValue() || '') !== 'Aviso de Meta') f = fs[i];
+  if (!f) return false;
+  var c = sh.getRange(f, WA_META_COL);
+  if (waMetaRango_(txt) > waMetaRango_(c.getValue())) c.setValue(celdaTexto_(txt));
+  return true;
+}
 function waHookAnotar_(est, resp) {
   var sh = waHoja_(), last = sh.getLastRow();
   try { if (String(sh.getRange(1, WA_META_COL).getValue() || '') === '') sh.getRange(1, WA_META_COL).setValue('Meta dice').setFontWeight('bold'); } catch (er) {}
@@ -8174,6 +8198,10 @@ function waHookAnotar_(est, resp) {
     }
     var f = fila[String(s.id || '')];
     if (!f) {
+      /* (29/11, Jarvis #23) Puede ser de un mensaje que el bot mandó y todavía no anotó: se guarda por su wamid y, si la fila apareció
+         mientras tanto, se pasa ya (waMetaPreAplicar_). */
+      var wP = String(s.id || '');
+      if (wP.indexOf('wamid.') === 0) { try { waMetaPreGuardar_(wP, txt, r); if (waMetaPreAplicar_(sh, wP)) return; } catch (eP) {} }
       if (st !== 'failed') return;   // de un mensaje que la hoja ya no tiene (o de antes de la ventana): solo importa si falló
       sh.appendRow(filaTexto_([waHookHora_(s.timestamp), '', '', 'Aviso de Meta', '', String(s.recipient_id || ''), '', '❌ falló', String(s.id || ''), txt]));
       fila[String(s.id || '')] = sh.getLastRow(); return;
