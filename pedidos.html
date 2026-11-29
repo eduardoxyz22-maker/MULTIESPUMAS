@@ -35785,7 +35785,7 @@ function semanaEntra(p){
    (`saldoVeredictoFab`): lo pedido a producción sale de fábrica `DIAS_PRODUCCION` días hábiles después (48 h) y ese día se recoge;
    se entrega desde el día hábil siguiente. Lo que se pide AHORA arranca hoy antes del corte (`diaArranque`: `HORA_CORTE` 16:30, el
    sábado `HORA_CORTE_SABADO`) y si no, el día hábil siguiente. */
-function semanaLlega(x){ var f=String((x&&x.prodF)||'').slice(0,10); return /^\d{4}-\d{2}-\d{2}$/.test(f) ? saldoSaleDeFabrica(f) : ''; }
+function semanaLlega(x){ var f=String((x&&x.prodF)||'').slice(0,10); return /^\d{4}-\d{2}-\d{2}$/.test(f) ? prodSaleDeFabrica(x, f) : ''; }   // 📐 (29/11, Jarvis #31)
 function semanaEntregaDesde(sale){ return sale ? sigDiaHabil(sale) : ''; }
 /* lo que se pide ahora (A) y lo que se pide en la próxima ocasión: hasta cuándo se puede esperar para pedir */
 function semanaPlazos(){
@@ -54224,6 +54224,13 @@ function diaHabilMas(f, n){ for(var i=0; i<n; i++) f=sigDiaHabil(f); return f; }
 function saldoDiaRecoge(){ return diaHabilMas(todayStr(), STOCK_DIAS_RECOGIDA); }
 /* 🏭 El día en que sale de la fábrica (y se recoge) lo que arrancó `desde`. */
 function saldoSaleDeFabrica(desde){ return diaHabilMas(desde, DIAS_PRODUCCION); }
+/* 📐 (29/11, Jarvis #31) Lo que ya se mandó a fabricar para un renglón: una MEDIDA ESPECIAL tarda lo de la temporada (`espDiasProduccion`,
+   como en `saldoVeredictoEspecial`), lo demás las 48 h. `esp` (opcional): ya se sabe si es especial. Lo usan el cuadrito del renglón
+   🏭 (`saldoVeredictoFab`), «Lo que nos debe la fábrica» (`fdItemsCalc`) y «Semana» (`semanaLlega`). */
+function prodSaleDeFabrica(x, desde, esp){
+  if(esp==null){ try{ esp=saldoMedidaEspecial(x); }catch(e){ esp=false; } }
+  return esp ? diaHabilMas(desde, espDiasProduccion(desde)) : saldoSaleDeFabrica(desde);
+}
 /* 📐 (18/11, el dueño: «cambia las medidas especiales a 5 días, este mes y diciembre») Hasta `ESP_TEMPORADA.hasta` la medida especial
    tarda más: `ESP_TEMPORADA.dias` días hábiles de producción, así el plazo al cliente es ~5 días (sale de fábrica, ese día se recoge y
    se entrega desde el siguiente). Pasada la fecha vuelve sola a las 48 h de siempre (`DIAS_PRODUCCION`). */
@@ -54809,7 +54816,7 @@ function saldoVeredictoFab(f, sinId, fecha){
   if(x.prodR || x.chk==='ok'){ v.yaLlego=true; v.llego=String(x.prodR||''); v.color='verde'; min=proximoDiaEntrega(); }
   else if(v.pedidoF){
     v.parcial=prodUnidEnStock(x);   // (05/10, Codex H2) llegaron 3 de 10: sigue en producción, y se dice
-    v.llega=saldoSaleDeFabrica(v.pedidoF);
+    v.llega=prodSaleDeFabrica(x, v.pedidoF, !!f.esp);   // 📐 (29/11, Jarvis #31) la especial, con su plazo
     v.atrasada=(v.llega<hoy);
     min=saldoMax(proximoDiaEntrega(), stockSumarDias(saldoMax(v.llega, hoy), 1));
   }
@@ -71795,7 +71802,7 @@ function fdItemsCalc(){
       var lleg=enSt+deFd, falta=cant-lleg, ult='';
       if(falta<=0){ ult=fdUltimoDe(l); if(!(ult && ult>=vis)) return; }
       out.push({ t:'prod', id:l, k:k, fab:fdFabDe(k, prodDondeSePide(x)), f:String(x.prodF), at:String(x.prodF)+'|00:00:00',
-                 esp:sigDiaHabil(saldoSaleDeFabrica(String(x.prodF))), pedidas:cant, llegaron:lleg, falta:falta, cerro:ult, p:p, idx:i, l:l, n:n });
+                 esp:sigDiaHabil(prodSaleDeFabrica(x, String(x.prodF))), pedidas:cant, llegaron:lleg, falta:falta, cerro:ult, p:p, idx:i, l:l, n:n });
     });
   });
   return out;
