@@ -106,7 +106,8 @@ function PREPARAR() {
     r = await page.evaluate(() => ({ m: _modal(), filas: [].slice.call(document.querySelectorAll('#modal-box .t2-f')).map(function (f) { return f.innerText.replace(/\s+/g, ' ').trim(); }) }));
     const fila = r.filas.filter(f => f.indexOf(cli) === 0)[0] || '';
     chk('5 ' + k + ': el renglón de ' + cli + ' dice «💵 Cobrar Bs ' + monto + '»', fila.indexOf('💵 Cobrar Bs ' + monto) > 0, r.filas);
-    if (k === 'saldo') chk('5 saldo: el de la ATC (la lista lo trae) no tiene «Cobrar»: una ATC no se cobra', r.filas.some(f => /^CARLA ATC/.test(f) && !/Cobrar/.test(f)), r.filas);
+    /* (29/11, Jarvis #15, a conciencia) la lista sigue la regla de «Falta cobrar» de Tu día (`misDebeDelMes`): una ATC no se cobra y ya no entra */
+    if (k === 'saldo') chk('5 saldo: la ATC no está en la lista (no se cobra, como en «Tu día»)', !r.filas.some(f => /^CARLA ATC/.test(f)) && !r.filas.some(f => /CARLA ATC/.test(f) && /Cobrar/.test(f)), r.filas);
     await page.click('#modal-box .t2-f .mcb-btn'); await page.waitForTimeout(120);
     r = await page.evaluate(() => _modal());
     chk('5 ' + k + ': «Cobrar» abre la de Contabilidad (no la ficha de Mis pedidos)', r.kind === 'conta' && r.h.indexOf(cli) >= 0, r.h);
