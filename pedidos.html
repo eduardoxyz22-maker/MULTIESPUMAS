@@ -17884,7 +17884,8 @@ function metaPieTxt(ym, m){
 function metaMarcaDatos(R, m){
   var M=metaDe(R.ym, m.g.k); if(!M) return null;
   var v=m.tot.vendido, p=(R.estado==='cerrado') ? v : m.tot.proy, hoy=R.hoy;
-  var dq=(R.estado==='curso') ? (R.dr+(diaHabil(hoy)?1:0)) : (R.estado==='futuro' ? R.dr : 0);
+  /* (29/11, Jarvis #16) las jornadas que quedan son las del pronóstico (`drPronostico`): pasadas las 21:00 hoy ya no cuenta, como en el bot */
+  var dq=(R.estado==='curso') ? (R.drPronostico!=null ? R.drPronostico : (R.dr+(diaHabil(hoy)?1:0))) : (R.estado==='futuro' ? R.dr : 0);
   var falta=r2(M-v), porDia=(falta>0.009 && dq>0) ? falta/dq : 0;
   var est = v>=M-0.005 ? 'llego' : (R.estado==='cerrado' ? 'no' : (p>=M-0.005 ? 'va' : (p>=0.9*M ? 'cerca' : 'lejos')));
   return { M:M, v:v, p:p, pv:metaPct(v,M), pp:metaPct(p,M), falta:falta, dq:dq, porDia:porDia, est:est, faltaP:r2(Math.max(0, M-p)) };
@@ -20945,7 +20946,7 @@ function pryHistLeer(fila){
 function pryHistEntrada(R){
   var hb=horaBolivia(), z=function(n){ return (n<10?'0':'')+n; }, b={};
   R.marcas.forEach(function(m){ var mt=R.metodos[m.g.k]||{}; b[m.g.k]=[Math.round(m.tot.vendido), Math.round(m.tot.proy), mt.m==='curva' ? 'c' : 'r']; });
-  return { h:z(hb.getHours())+':'+z(hb.getMinutes()), dt:R.dt, dr:R.dr, v:Math.round(R.equipo.vendido), p:Math.round(R.equipo.proy), b:b,
+  return { h:z(hb.getHours())+':'+z(hb.getMinutes()), dt:R.dt, dr:R.dr, dp:R.drPronostico, v:Math.round(R.equipo.vendido), p:Math.round(R.equipo.proy), b:b,
            mp:Math.round((R.mayor && R.mayor.tot.proy)||0), ru:(R.roho && R.roho.tot.proyU)||0, t:pryHistTiendas(R) };
 }
 /* 🏬 (15/11, para el WhatsApp de la 341: «tiendas» / «tienda <nombre>» del dueño) Lo vendido y la proyección de cada tienda, tal cual las fichas
@@ -21027,7 +21028,7 @@ function pryHistHtml(R){
     var x=d[k]||{}, eE=err(x.p, real.eq); anota('eq', eE);
     var mov = (!cerrado && antes && antes.p!=null && x.p!=null && Math.round(x.p-antes.p)!==0) ? ('<small class="pry-va">'+(x.p>antes.p ? '▲ ' : '▼ ')+fmtBs0(Math.abs(x.p-antes.p))+'</small>') : '';
     antes=x;
-    return '<tr><td>'+esc(pryDiaTxt(k))+'<small>'+esc((x.h ? 'a las '+x.h : '')+(x.dr!=null ? ' · '+pryFaltanTxt(x.dr, true) : ''))+'</small></td>'+
+    return '<tr><td>'+esc(pryDiaTxt(k))+'<small>'+esc((x.h ? 'a las '+x.h : '')+((x.dp!=null ? x.dp : x.dr)!=null ? ' · '+pryFaltanTxt(x.dp!=null ? x.dp : x.dr, true) : ''))+'</small></td>'+
       '<td>'+fmtBs0(x.v)+'</td>'+
       '<td><b>'+fmtBs0(x.p)+'</b>'+pryErrHtml(eE)+mov+'</td>'+
       gs.map(function(g){
