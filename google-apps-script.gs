@@ -14369,7 +14369,7 @@ var LOGIN_SES_DIAS = 30, LOGIN_FALLAS_MAX = 5, LOGIN_FALLAS_USU = 25, LOGIN_BLOQ
 var USU_VE_AJENO = { id:1, fecha:1, oc:1, vendedor:1, turno:1, estado:1, entregado:1, vehiculo:1, chofer:1, nroDia:1, verificado:1, ts:1, rev:1, productos:1, saldo:1, acuenta:1, pagado:1 };
 /* Lo que se saca de cada producto de un pedido ajeno: precios, pagos, quién cambió qué y lo que nombra al cliente. (`avisa` queda: sin
    él una venta «el cliente avisa cuándo» parecía un pedido sin fecha, y el cuadrito de stock contaba mal — revisión de Fable 28/11). */
-var USU_PROD_TAPA = { pH:1, prH:1, dsc:1, crv:1, opdf:1, oia:1, cmp:1, atc:1, robs:1, sinwa:1, rc:1, mod:1, fH:1, eH:1 };
+var USU_PROD_TAPA = { pH:1, prH:1, dsc:1, crv:1, opdf:1, oia:1, cmp:1, atc:1, robs:1, sinwa:1, rc:1, mod:1, fH:1, eH:1, oref:1 };   // (29/11, Jarvis #5) el N° de OC del mayorista tampoco
 /* Lo que una vendedora NO puede pedir (es de Administración, Contabilidad o logística, y trae datos de todos). */
 var USU_SOLO_TODO = { rechazos:1, getlog:1, compsCarpeta:1, gpsHist:1, iaSemana:1, iaPorque:1, iaEquipo:1, iaEquipoHable:1,
   iaAtc:1, iaStockSemana:1, histStock:1 };
