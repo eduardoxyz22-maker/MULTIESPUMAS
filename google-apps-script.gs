@@ -14459,30 +14459,47 @@ function usuTapar_(rec) {
 }
 /* 📋 (revisión de Fable 28/11) Las filas del sistema que traen cosas de cada vendedora: a una vendedora, solo lo suyo. */
 function usuSisJson_(rec) { try { var o = JSON.parse(String(rec.observaciones || '') || '{}'); return (o && typeof o === 'object') ? o : null; } catch (e) { return null; } }
+function usuObj_(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+/* 🛡️ (29/11, Jarvis #11) Ante un formato que no se entiende (texto cortado, un formato viejo, tipos cambiados), a una vendedora le llega la
+   fila VACÍA (`USU_SIS_VACIA_`, con su id y su sello), nunca tal cual: antes salía entera, con lo de todas. Lo que adentro no tiene la forma
+   esperada también se vacía en vez de pasar. Las filas del sistema que no traen cosas de cada vendedora siguen tal cual. */
+var USU_SIS_VACIA_ = { '__avisos_conta__':{ v:1, a:[] }, '__destinos__':{ v:1, k:[] }, '__metas__':{ v:1, m:{} }, '__cierre_comercial__':{ v:1, m:{} } };
+/* ¿La fila del sistema de esta planilla tiene un formato que el filtro entiende? (para no dejar que una vendedora la pise con su vacía) */
+function usuSisLegible_(id, rec) {
+  var o = usuSisJson_(rec); if (!usuObj_(o)) return false;
+  if (id === '__avisos_conta__') return Array.isArray(o.a);
+  if (id === '__destinos__') return Array.isArray(o.k);
+  if (id === '__metas__' || id === '__cierre_comercial__') return usuObj_(o.m);
+  return true;
+}
 function usuSisFiltrar_(U, rec) {
   if (!U || U.r === 't' || !rec) return rec;
   var id = String(rec.id || ''), yo = usuVend_(U.n), o, c;
   var poner = function (obj) { c = JSON.parse(JSON.stringify(rec)); c.observaciones = JSON.stringify(obj); c.filtrada = 1; return c; };
+  if (USU_SIS_VACIA_[id] && !usuSisLegible_(id, rec)) return poner(JSON.parse(JSON.stringify(USU_SIS_VACIA_[id])));
   if (id === '__avisos_conta__') {
-    o = usuSisJson_(rec); if (!o || !Array.isArray(o.a)) return rec;
-    o.a = o.a.filter(function (a) { return a && usuVend_(a.vend) === yo; }); return poner(o);
+    o = usuSisJson_(rec);
+    o.a = o.a.filter(function (a) { return usuObj_(a) && usuVend_(a.vend) === yo; }); return poner(o);
   }
   if (id === '__destinos__') {
-    o = usuSisJson_(rec); if (!o || !Array.isArray(o.k)) return rec;
-    o.k = o.k.filter(function (k) { try { var a = JSON.parse(k); return usuVend_(a[2]) === yo || usuVend_(a[8]) === yo; } catch (e) { return false; } }); return poner(o);
+    o = usuSisJson_(rec);
+    o.k = o.k.filter(function (k) { try { var a = JSON.parse(k); return Array.isArray(a) && (usuVend_(a[2]) === yo || usuVend_(a[8]) === yo); } catch (e) { return false; } }); return poner(o);
   }
   if (id === '__metas__') {
-    o = usuSisJson_(rec); if (!o || !o.m || typeof o.m !== 'object') return rec;
-    Object.keys(o.m).forEach(function (ym) { var M = o.m[ym]; if (M && M.vd && typeof M.vd === 'object') { var vd = {}; Object.keys(M.vd).forEach(function (n) { if (usuVend_(n) === yo) vd[n] = M.vd[n]; }); M.vd = vd; } });
+    o = usuSisJson_(rec);
+    Object.keys(o.m).forEach(function (ym) {
+      var M = o.m[ym]; if (!usuObj_(M)) { delete o.m[ym]; return; }
+      if ('vd' in M) { var vd = {}; if (usuObj_(M.vd)) Object.keys(M.vd).forEach(function (n) { if (usuVend_(n) === yo) vd[n] = M.vd[n]; }); M.vd = vd; }
+    });
     return poner(o);
   }
   if (id === '__cierre_comercial__') {
-    o = usuSisJson_(rec); if (!o || !o.m || typeof o.m !== 'object') return rec;
+    o = usuSisJson_(rec);
     Object.keys(o.m).forEach(function (ym) {
-      var C = o.m[ym]; if (!C) return;
+      var C = o.m[ym]; if (!usuObj_(C)) { delete o.m[ym]; return; }
       var vt = Array.isArray(C.vt) ? C.vt : [], mio = {};
-      C.vt = vt.map(function (r, i) { if (r && usuVend_(r.v) === yo) { mio[i] = 1; return r; } return { v:'', g:(r && r.g) || '' }; });
-      ['s', 'aj'].forEach(function (q) { if (C[q] && typeof C[q] === 'object') { var z = {}; Object.keys(C[q]).forEach(function (pid) { var a = C[q][pid]; if (a && mio[a[0]]) z[pid] = a; }); C[q] = z; } });
+      C.vt = vt.map(function (r, i) { if (usuObj_(r) && usuVend_(r.v) === yo) { mio[i] = 1; return r; } return { v:'', g:(usuObj_(r) && r.g) || '' }; });
+      ['s', 'aj'].forEach(function (q) { if (q in C) { var z = {}; if (usuObj_(C[q])) Object.keys(C[q]).forEach(function (pid) { var a = C[q][pid]; if (Array.isArray(a) && mio[a[0]]) z[pid] = a; }); C[q] = z; } });
     });
     return poner(o);
   }
@@ -14577,7 +14594,11 @@ function usuPuedeEscribir_(U, action, body) {
     if (USU_SIS_NO_ESCRIBE[id]) return 'permiso';
     if (esBorrar) return 'permiso';
     if (!/^__[a-z0-9_]+__$/.test(id) && !usuFilaDe_(id)) return 'permiso';   // un «__algo» inventado no es una fila del sistema
-    if (id === '__avisos_conta__' || id === '__destinos__') usuSisJuntar_(U, p);
+    if (id === '__avisos_conta__' || id === '__destinos__') {
+      /* 🛡️ (29/11, Jarvis #11) Si la de la planilla no se entiende, le llegó vacía: no la pisa con eso. */
+      var fs_ = usuFilaDe_(id); if (fs_ && !usuSisLegible_(id, fs_.rec)) return 'permiso';
+      usuSisJuntar_(U, p);
+    }
     return '';
   }
   var f = usuFilaDe_(id), yo = usuVend_(U.n);
