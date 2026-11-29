@@ -22393,12 +22393,15 @@ function filaDeRetiro(r){
   f.garantia = retTicksTxt(r.tick);   // 💵 (07/11) los cobros que entrega (`efe:id|día|monto;…`); vacío = la regla
   return f;
 }
-/* La fecha elegida, al mediodía, para que el huso horario no la corra un día. */
+/* La fecha elegida, al mediodía, para que el huso horario no la corra un día.
+   💵 (29/11, Jarvis #24) El mediodía es el de BOLIVIA (16:00 UTC), no el del navegador: desde una compu en UTC quedaba a las 08:00 de
+   Bolivia, `efeHoraRet` ya no lo leía como «sin hora» (= el final de ese día, §4ox) y dejaba afuera un cobro de la tarde de ese día. Y
+   «hoy» es el día de Bolivia (`diaNegocio`), no el del reloj de quien carga. Lo mismo lee `waEfeHoraRet_` en el .gs. */
 function retTs(fecha){
   var m=String(fecha||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if(!m) return Date.now();
-  var hoy=todayStr();
-  return (fecha===hoy) ? Date.now() : new Date(+m[1], +m[2]-1, +m[3], 12, 0, 0).getTime();
+  var hoy=diaNegocio();
+  return (fecha===hoy) ? Date.now() : Date.UTC(+m[1], +m[2]-1, +m[3], 16, 0, 0);
 }
 function saveRetirosMirror(){ try{ localStorage.setItem(LS_RETIROS, JSON.stringify(RETIROS)); }catch(e){} }
 function loadRetirosMirror(){
@@ -22564,7 +22567,10 @@ function retCruzados(R){
 function retCobrosDatos(R){
   var monto=parseMonto(R.monto||'');
   if(!R.entrega || !R.fecha) return null;
-  var sim=efeSimular(R.entrega, R.fecha, monto>0 ? monto : 0, R.id);
+  /* 💵 (29/11, Jarvis #36) Al CORREGIR un retiro con la misma fecha, la simulación usa SU hora (no «el final del día»): si no, tildaba
+     solo un cobro que entró después del retiro y lo guardaba como entregado. */
+  var _fR=R.id ? retDocFila(R.id) : null, _tR=Number(_fR && _fR.ts)||0;
+  var sim=efeSimular(R.entrega, R.fecha, monto>0 ? monto : 0, R.id, (_tR && isoDeTsBolivia(_tR)===String(R.fecha||'')) ? efeHoraRet(_tR) : undefined);
   var auto=sim.tapa.filter(function(t){ return !efeCerrado(t.c.f); }).map(function(t){ return retTickDe(t.c); });
   var tick=(R.tickMano && R.tick) ? R.tick : auto, set={};
   tick.forEach(function(k){ set[retTickClave(k)]=1; });
@@ -22922,6 +22928,12 @@ function guardarRetiroForm(){
     var _revR=Math.max(Number(r.rev)||0, Number(SAVE_REV[fila.id])||0);
     if(r.rev==null) _revR=Math.max(_revR, Number(_prevR && _prevR.rev)||0);
     if(_revR>0) fila.rev=_revR;
+    /* 💵 (29/11, Jarvis #36) Corregir algo que no es la fecha (la observación, el recibo, la foto…) NO le cambia la hora: `filaDeRetiro`
+       la rearma (mediodía-marca u hora de ahora) y un retiro del 27 a las 10:00 pasaba a cubrir cobros que entraron después (§4ox). Con
+       la MISMA fecha (de Bolivia) queda la hora de antes, como en `retDocGuardar`. */
+    var _tsPrev=Number(_prevR && _prevR.ts)||0;
+    if(!_tsPrev){ getPending().forEach(function(q){ if(q && String(q.id)===String(fila.id)) _tsPrev=Number(q.ts)||_tsPrev; }); }
+    if(_tsPrev && isoDeTsBolivia(_tsPrev)===String(r.fecha||'')) fila.ts=_tsPrev;
   }
   var guardando=persistRetiro(fila);
   RET_FORM=retFormVacio();
@@ -23186,12 +23198,12 @@ function efeTapar(L, x){
 var efeSinRetiro='';
 /* Para el formulario del retiro: qué cobros se llevaría un retiro NUEVO (o el que se corrige, `sinId`) de `quien`, de `monto`, con fecha `f`
    cargado ahora. Devuelve { pend:[cobros sin tapar de su mes y el anterior, sin octubre cerrado], tapa:[{c,u}] }. */
-function efeSimular(quien, f, monto, sinId){
+function efeSimular(quien, f, monto, sinId, hora){   // `hora`: la del retiro que se corrige (29/11, Jarvis #36); sin ella, ahora o el final del día
   efeSinRetiro=String(sinId||'');
   var PAR; try{ PAR=efePareo(); } finally { efeSinRetiro=''; }
   var L=PAR.cob[normNombre(quien)]||[], R=String(f||'').slice(0,7), P=efeMesAnt(R);
   var pend=L.filter(function(c){ var ym=c.f.slice(0,7); return r2(c.m-c.cub)>0.005 && !efeCerrado(c.f) && c.f<=f && (ym===R || ym===P); });
-  var x={ f:f, t:(f===todayStr() ? Date.now() : Infinity), m:r2(monto), tick:[], tapa:[], sobra:0 };
+  var x={ f:f, t:(hora!==undefined ? hora : (f===diaNegocio() ? Date.now() : Infinity)), m:r2(monto), tick:[], tapa:[], sobra:0 };   // 29/11, Jarvis #24: el día de Bolivia
   /* sobre una copia: no tocar la cuenta */
   var copia=L.map(function(c){ return { f:c.f, t:c.t, m:c.m, cub:c.cub, id:c.id, j:c.j, orig:c }; });
   if(x.m>0.005) efeTapar(copia, x);
