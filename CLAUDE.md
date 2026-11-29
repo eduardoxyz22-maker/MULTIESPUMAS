@@ -2340,6 +2340,13 @@ cobraron mal?»*): lo de tienda sin «pagado» suma a «Falta cobrar del mes» (
 🌙 **El cierre del día sin Black Friday** (28/11, dueño: «elimina lo de blackfriday de la plantilla» y «A»): servidor **2026-11-28-a** (publicado con
 `publicar-gs.yml` desde `main` `a1d4e951` = la 26-pry-b + esto): sale siempre con `cierre_del_dia_v3` y solo a las 21:15 (`WA_CD_15_ACTIVO=false`).
 En la rama, además, `cierre_del_dia_bf` salió de `WA_PLANTILLAS`/`WA_TIPOS` (el .gs de la rama sigue nombrado 27-a: renombrarlo antes de publicarlo).
+🧪 **La «Prueba Heaven» en el cierre de las 21:15** (29/11, parche de Jarvis; dueño: *«la de prueba no toma en cuenta que las entregas son con 24 horas…
+solo podría entrar venta de tienda… o con entrega lunes si hay cupos»* → «Publica si consideras que sí»): servidor **2026-11-29-b** PUBLICADO 29/11 con
+`publicar-gs.yml` (contesta `2026-11-29-b`; `main` `c381181f` = la 28-a + esto). `waCdCapDatos_`: lo vendido de la foto + la tienda promedio de 7 jornadas
+hábiles (domingo aparte, solo tiendas que abren) + entregas nuevas para el día hábil siguiente SOLO hasta los cupos libres que cuenta el portero (extras,
+cerrados, apartados de `CUPO_APARTADOS`; sin poder verificarlos, sin entregas). Sin días que queden = lo vendido. Solo calcula: no reserva ni escribe.
+El dato 7 conserva el «▲ … desde ayer» (corto si hace falta) y una marca que pasó la meta dice «vendido X (N%) · proy. oficial Y (M%)». La oficial no cambia.
+⚠️ La rama NO tiene la 29-b (su .gs es la 27-a del login): al publicar el login, traerla. `tests/test_ensayo_capacidad.js` (14).
 
 ## 👤 El login de cada usuario (27/11; dueño: *«cada usuario de los vendedores debe tener su propio ingreso de login y clave y no pueden ver lo del otro»*; eligió «correo + contraseña del panel» y «solo números, sin clientes»; Administración, Eduardo, Contabilidad, logística y ROHO ven todo; servidor `2026-11-27-a` y página 2026-11-27-j, EN LA RAMA)
 - 🔒 **Lo que cuida es el SERVIDOR** («USUARIOS Y SESIONES» al final del `.gs`): propiedades `USUARIOS` (`{usuario:{n, r:'v'|'t', s, h, k}}`, la contraseña con sal y
