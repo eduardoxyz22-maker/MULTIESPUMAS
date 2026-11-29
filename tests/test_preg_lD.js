@@ -255,7 +255,7 @@ function PREPARAR(){
     const r = await page.evaluate(() => ({ api:JSON.parse(JSON.stringify(window._chat)), bt:__chatC.msgs['m1'].bt }));
     chk('11 · chat: «Sí, borrarlo» lo borra UNA vez', r.api.length===1 && r.api[0].action==='chatBorrar' && r.api[0].id==='m1' && r.bt>0, r);
     const v = fs.readFileSync(PEDIDOS, 'utf8').match(/<script src="chat\.js\?v=([^"]+)"/);
-    chk('11 · pedidos.html carga chat.js con el ?v= nuevo', v && v[1]==='20261116b', v && v[1]); }
+    chk('11 · pedidos.html carga chat.js con el ?v= nuevo', v && v[1]>='20261116b', v && v[1]); } // (29/11, Jarvis #32/#40/#41, a conciencia) chat.js subió a 20261129a: vale el 16b o uno más nuevo
 
   chk('1-11 · ninguna ventanita del navegador con la bandera', page._dialogos.length===0, page._dialogos);
   await ctx.close();

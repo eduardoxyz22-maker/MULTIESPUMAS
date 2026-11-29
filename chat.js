@@ -380,13 +380,18 @@ function nuevoId(){
 }
 function aparatoTxt(){ try{ return entAparato(); }catch(e){ return ''; } }
 /** Los pedidos nombrados con «#11-188»: el id fijo del pedido (el más nuevo con esa OC en los últimos 12 meses). */
-function pedidoDeOc(oc){
+/* (29/11, Jarvis #32) OC, ATC y RPT son tres series aparte: «#ATC 11-005» es la ATC, «#11-005» la venta; nunca la RPT de igual número */
+function pedTipoDe(p){ var x=/^(ATC|RPT)\s*/i.exec(String((p&&p.oc)||'').replace(/^OC\s*/i,'').trim()); return x ? x[1].toUpperCase() : ''; }
+function pedTipoPre(pre){ return String(pre||'').trim().toUpperCase(); }
+function pedClave(tipo, oc){ return (tipo ? tipo+' ' : '')+oc; }
+function pedidoDeOc(oc, tipo){
+  tipo=pedTipoPre(tipo);
   var lim=new Date(Date.now()-365*864e5).toISOString().slice(0,10), mejor=null;
   (typeof STATE!=='undefined' ? STATE : []).forEach(function(p){
     if(!p || !p.oc) return;
     try{ if(esFilaSistema(p) || esBorrador(p)) return; }catch(e){}
     var o=String(p.oc).replace(/^OC\s*/i,'').trim();
-    if(o!==oc && o.replace(/^(ATC|RPT)\s+/i,'')!==oc) return;
+    if(o.replace(/^(ATC|RPT)\s*/i,'')!==oc || pedTipoDe(p)!==tipo) return;
     var f=String(p.fecha||'')||String(new Date(Number(p.ts)||0).toISOString().slice(0,10));
     if(f && f<lim) return;
     if(!mejor || (Number(p.ts)||0)>(Number(mejor.ts)||0)) mejor=p;
@@ -396,7 +401,7 @@ function pedidoDeOc(oc){
 var RE_OC=/#((?:ATC|RPT)\s?)?(\d{2}-\d{3,4})\b/gi;
 function pedsDe(txt){
   var out=[], ya={}; String(txt||'').replace(RE_OC, function(x, pre, oc){
-    var p=pedidoDeOc(oc); if(p && !ya[p.id]){ ya[p.id]=1; out.push(String(p.id).replace(/[~;]/g,'')+'~'+oc); } return x; });
+    var p=pedidoDeOc(oc, pre); if(p && !ya[p.id]){ ya[p.id]=1; out.push(String(p.id).replace(/[~;]/g,'')+'~'+pedClave(pedTipoPre(pre), oc)); } return x; });
   return out.slice(0, 6);
 }
 function encolar(m){
@@ -664,18 +669,19 @@ function pintarLista(){
   if(box._h!==h){ var st=box.scrollTop; box.innerHTML=h; box._h=h; box.scrollTop=st; }
 }
 /* el texto de un mensaje: #pedido = su ficha, @nombre en color, enlaces */
-function pedChip(m, oc){
-  var id='';
-  (m.p||[]).forEach(function(x){ var k=String(x).split('~'); if(k[1]===oc && !id) id=k[0]; });
-  var p=null; try{ if(id) p=findById(id); }catch(e){}
-  if(!p) p=pedidoDeOc(oc);
+function pedChip(m, oc, pre){
+  var tipo=pedTipoPre(pre), cl=pedClave(tipo, oc), p=null;
+  /* el id guardado al mandarlo, del MISMO tipo (los de antes guardaban solo el número: valen si la ficha es de ese tipo) */
+  (m.p||[]).forEach(function(x){ if(p) return; var k=String(x).split('~'); if(k[1]!==cl && k[1]!==oc) return;
+    var q=null; try{ q=findById(k[0]); }catch(e){} if(q && pedTipoDe(q)===tipo) p=q; });
+  if(!p) p=pedidoDeOc(oc, tipo);
   if(!p) return null;
   var dia=''; try{ if(p.fecha) dia=['dom','lun','mar','mié','jue','vie','sáb'][new Date(p.fecha+'T12:00:00Z').getUTCDay()]; }catch(e){}
-  return '<button type="button" class="cht-ped" data-pid="'+E(p.id)+'">📄 '+E(oc)+' · '+E(String(p.cliente||'').split(/\s+/)[0]||'—')+(dia?(' · '+dia):'')+(p.entregado?' · ✅':'')+'</button>';
+  return '<button type="button" class="cht-ped" data-pid="'+E(p.id)+'">📄 '+E(cl)+' · '+E(String(p.cliente||'').split(/\s+/)[0]||'—')+(dia?(' · '+dia):'')+(p.entregado?' · ✅':'')+'</button>';
 }
 function texto(m){
   var t=E(m.x||'');
-  t=t.replace(/#((?:ATC|RPT)\s?)?(\d{2}-\d{3,4})\b/gi, function(x, pre, oc){ var c=pedChip(m, oc); return c || (x+' <small>(no lo encuentro)</small>'); });
+  t=t.replace(/#((?:ATC|RPT)\s?)?(\d{2}-\d{3,4})\b/gi, function(x, pre, oc){ var c=pedChip(m, oc, pre); return c || (x+' <small>(no lo encuentro)</small>'); });
   t=t.replace(/(^|[\s(])(@[A-Za-zÁÉÍÓÚáéíóúÑñ]{2,20}(?:\s·\s[A-Za-zÁÉÍÓÚáéíóúÑñ]+)?)/g, '$1<span class="cht-men">$2</span>');
   t=t.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
   return t.replace(/\n/g,'<br>');
@@ -809,8 +815,8 @@ function acMirar(){
       return hay.indexOf(q)>=0 || hay.replace(/[\s-]/g,'').indexOf(q.replace(/[\s-]/g,''))>=0;
     });
     ps.sort(function(a2, b2){ return String(b2.fecha||'').localeCompare(String(a2.fecha||'')) || (Number(b2.ts)||0)-(Number(a2.ts)||0); });
-    ps.slice(0, 7).forEach(function(p){ var oc=String(p.oc).replace(/^OC\s*/i,'').replace(/^(ATC|RPT)\s+/i,'');
-      L.push({ v:'#'+oc, h:'<b>📄 '+E(p.oc)+'</b> · '+E(p.cliente||'')+' <small>· '+E((p.fecha?fmtFechaCorta(p.fecha):'sin fecha')+' · '+(p.vendedor||''))+'</small>' }); });
+    ps.slice(0, 7).forEach(function(p){ var oc=String(p.oc).replace(/^OC\s*/i,'').replace(/^(ATC|RPT)\s*/i,'');
+      L.push({ v:'#'+pedClave(pedTipoDe(p), oc), h:'<b>📄 '+E(p.oc)+'</b> · '+E(p.cliente||'')+' <small>· '+E((p.fecha?fmtFechaCorta(p.fecha):'sin fecha')+' · '+(p.vendedor||''))+'</small>' }); });
   } else {
     L.push({ v:'@Bloki', h:'<b>🧽 Bloki</b> <small>· te contesta con los números del panel</small>' });
     miembros(C.cur).forEach(function(p){ if(p===Y.k) return; var nn=p==='log' ? 'Logística' : (p==='conta' ? 'Contabilidad' : nombreDe(p).split(' ')[0]);
