@@ -46705,7 +46705,7 @@ function misHacerDatos(v, mine){
   _cot.resto.forEach(add); if(_cot.ok) OK.push(_cot.ok);   // 🧾 (251) «📞 Llamar a N cotizaciones», las vencidas y «dice que ya compró»
   /* el saldo del mes: lo MISMO que la ficha «Por cobrar» de siempre (fecha de entrega de este mes, sin pagar); (§4nl, Astra A08) con el
      mes de Bolivia, como Tu día */
-  var mes=diaNegocio().slice(0,7), deben=mine.filter(function(p){ return (p.fecha||'').slice(0,7)===mes && !p.pagado && (Number(p.saldo)||0)>0; });
+  var mes=diaNegocio().slice(0,7), deben=mine.filter(function(p){ return (p.fecha||'').slice(0,7)===mes && !p.pagado && (Number(p.saldo)||0)>0 && !esVentaTienda(p); });   // la tienda siempre sale pagada (dueño, 28/11)
   var dBs=0; deben.forEach(function(p){ dBs=r2(dBs+(Number(p.saldo)||0)); });
   MIS_LISTAS.saldo={ t:'💵 Saldo por cobrar de este mes · '+fmtBs(dBs), L:deben, m:function(p){ return fmtBs(Number(p.saldo)||0); } };
   add({ sev:'a', ic:'💵', n:deben.length, t:'Saldo por cobrar de este mes', s:fmtBs(dBs)+' · '+misNom2(deben), b:'Ver', fn:"misVerLista('saldo')", ok:'Nada por cobrar este mes' });
@@ -46835,7 +46835,7 @@ function misMesLineaHtml(mine, R, pct){
     if(!p || esFilaSistema(p) || esBorrador(p) || esATC(p.oc) || esRPT(p.oc)) return;
     /* 🏪 (28/11, Fable) la MISMA regla de `misAnilloDatos`: lo que se entrega por `ventaMes` (también «el cliente avisa cuándo», sin fecha), la
        tienda por el día de la venta y solo con `conTie` */
-    var m=esVentaTienda(p) ? (R.conTie ? String(contaFecha(p)||'').slice(0,7) : '') : ventaMes(p);
+    var m=esVentaTienda(p) ? (R.conTie ? ventaMes(p) : '') : ventaMes(p);
     if(m!==R.mes && m!==R.ant) return;   // 📅 (08/11) con la marca del mes, como `misAnilloDatos`
     var ts=Number(p.ts)||0;
     xs.push({ ym:m, reg:(contaFecha(p)||p.fecha), m:(ts ? pryMinBo(ts) : 1440), bs:ventaTotal(p)||0, st:(sucursalDeVendedor(p.vendedor, m+'-01')||'') });   // `m` = la hora de carga, como `pryVentas`
@@ -47278,7 +47278,7 @@ function misTopPintar(v, mine){
       ((R.bsTie||0)>0.005 ? ('<div class="td-tiesep">🚚 Entregas '+fmtBs0(r2(R.bs-R.bsTie))+' · 🏪 Tienda '+fmtBs0(R.bsTie)+'</div>') : '')+
       misPartHtml(R)+   // ✅⏳ (17/11) debajo del monto: cuánto ya está entregado o facturado y cuánto falta
       '<div class="td-mes">'+misMesLineaHtml(mine, R, pct)+'</div>'+   // 📈 (§4ni, 11) la línea de «Tu mes» en vez de la barrita
-      '<div class="td-meta">'+(R.bsAnt>0 ? (esc(may(mesN(R.ant)))+' entero: <b>'+fmtBs0(R.bsAnt)+'</b>'+(R.bsAnt>R.bs?(' · te faltan <b>'+fmtBs0(r2(R.bsAnt-R.bs))+'</b> para igualarlo'):' · <b>¡ya lo pasaste!</b>')) : ('Sin ventas en '+esc(mesN(R.ant))))+'</div></div>'+
+      '<div class="td-meta">'+(R.bsAnt>0 ? (esc(may(mesN(R.ant)))+' entero: <b>'+fmtBs0(R.bsAnt)+'</b>'+(R.bsAnt-R.bs>0.005?(' · te faltan <b>'+fmtBs0(r2(R.bsAnt-R.bs))+'</b> para igualarlo'):(R.bs-R.bsAnt>0.005?' · <b>¡ya lo pasaste!</b>':' · <b>¡lo igualaste!</b>'))) : ('Sin ventas en '+esc(mesN(R.ant))))+'</div></div>'+
     '<div class="td-filas">'+
       cel('📅','Hoy', nHoy+(nHoy===1?' entrega':' entregas'))+
       cel('🌅', esc(may(nxDiaTxt(prox))), nPx+(nPx===1?' entrega':' entregas'))+
@@ -47325,12 +47325,12 @@ function misTiendaDatos(mine){
   var R={ mes:mes, bs:0, n:0, art:0, cobrar:0 };
   mine.forEach(function(p){
     if(!p || esFilaSistema(p) || esBorrador(p) || esATC(p.oc) || esRPT(p.oc) || !esVentaTienda(p)) return;
-    if(contaFecha(p).slice(0,7)!==mes) return;
+    if(ventaMes(p)!==mes) return;   // (29/11, Astra) el mismo mes que «Tu día» y Proyección
     R.n++; R.bs=r2(R.bs+(ventaTotal(p)||0));
     (p.productos||[]).forEach(function(x){ R.art+=Number(x.cant)||0; });
-    if(!p.pagado) R.cobrar=r2(R.cobrar+(Number(p.saldo)||0));
+    /* la venta de tienda siempre sale pagada (dueño, 28/11): nunca «falta cobrar» */
   });
-  R.cobrar=Math.max(0, Math.min(R.cobrar, R.bs));
+  R.cobrar=0;
   return R;
 }
 function misTiendaFila(T, todos){
@@ -47375,7 +47375,7 @@ function misEqHacerDatos(T){
   add({ sev:'a', ic:'📍', n:q.sinGps.length, t:'Pedidos sin ubicación', s:misEqQuienes(q.sinGps, pv), b:'Ver', fn:"misVerLista('eqGps')", ok:'Ubicaciones completas' });
   var br=borrPendientes((BORRADORES||[]).filter(function(p){ return !contaExcluido(vendedorDeBorrador(p)); }));   // ✅ (§81) sin las ya cargadas
   add({ sev:'a', ic:'📥', n:br.length, t:'Ventas de Kommo sin fecha de entrega', s:misEqQuienes(br, vendedorDeBorrador), b:'Ver ↓', fn:"misIrA('mis-borradores')", ok:'Sin ventas de Kommo pendientes' });
-  var mes=diaNegocio().slice(0,7), deben=T.filter(function(p){ return (p.fecha||'').slice(0,7)===mes && !p.pagado && (Number(p.saldo)||0)>0 && !esATC(p.oc) && !esRPT(p.oc) && !esBorrador(p); });
+  var mes=diaNegocio().slice(0,7), deben=T.filter(function(p){ return (p.fecha||'').slice(0,7)===mes && !p.pagado && (Number(p.saldo)||0)>0 && !esATC(p.oc) && !esRPT(p.oc) && !esBorrador(p) && !esVentaTienda(p); });
   var dBs=0; deben.forEach(function(p){ dBs=r2(dBs+(Number(p.saldo)||0)); });
   MIS_LISTAS.eqSaldo={ t:'💵 Saldo por cobrar de este mes · '+fmtBs(dBs), L:deben, m:function(p){ return fmtBs(Number(p.saldo)||0); } };
   add({ sev:'a', ic:'💵', n:deben.length, t:'Saldo por cobrar de este mes', s:fmtBs(dBs)+' · '+misEqQuienes(deben, pv), b:'Ver', fn:"misVerLista('eqSaldo')", ok:'Nada por cobrar este mes' });
@@ -47450,7 +47450,7 @@ function misEqPintar(mine){
   var der='<div class="td"><div class="td-top"><div class="td-cab"><span>👑 El día del equipo</span><small>'+hora+'</small></div>'+
       '<div class="td-lbl" title="'+esc('Lo que el equipo entrega en '+mesN(tot.mes)+' (por la fecha de entrega) más sus ventas de tienda del mes, sin ATC ni reposiciones, y sin Eduardo, ROHO ni pedidos internos: la suma de las filas de abajo.')+'">Vendido en '+esc(mesN(tot.mes))+' · todo el equipo</div><div class="td-big">'+fmtBs0(tot.bs)+'</div>'+
       '<div class="td-mes">'+misMesLineaHtml(T, tot, pct)+'</div>'+
-      '<div class="td-meta">'+(tot.bsAnt>0 ? (esc(may(mesN(tot.ant)))+' entero: <b>'+fmtBs0(tot.bsAnt)+'</b>'+(tot.bsAnt>tot.bs?(' · faltan <b>'+fmtBs0(r2(tot.bsAnt-tot.bs))+'</b> para igualarlo'):' · <b>¡ya lo pasaron!</b>')) : ('Sin ventas en '+esc(mesN(tot.ant))))+'</div></div>'+
+      '<div class="td-meta">'+(tot.bsAnt>0 ? (esc(may(mesN(tot.ant)))+' entero: <b>'+fmtBs0(tot.bsAnt)+'</b>'+(tot.bsAnt-tot.bs>0.005?(' · faltan <b>'+fmtBs0(r2(tot.bsAnt-tot.bs))+'</b> para igualarlo'):(tot.bs-tot.bsAnt>0.005?' · <b>¡ya lo pasaron!</b>':' · <b>¡lo igualaron!</b>'))) : ('Sin ventas en '+esc(mesN(tot.ant))))+'</div></div>'+
     '<div class="td-filas">'+
       cel('📅','Hoy', nHoy+(nHoy===1?' entrega':' entregas'))+
       cel('🌅', esc(may(nxDiaTxt(prox))), nPx+(nPx===1?' entrega':' entregas'))+
@@ -69102,7 +69102,7 @@ function misAnilloDatos(mine, conTienda){
        la venta de tienda SUMA, por el día de la venta (`contaFecha`, como `misTiendaDatos`): lo vendido = entregas + tienda, lo mismo que
        Contabilidad y Proyección. No cuenta para «Entregados del mes» ni para «Falta cobrar» (esos siguen siendo de lo que se entrega). */
     if(conTienda && esVentaTienda(p)){
-      var mt=String(contaFecha(p)||'').slice(0,7), vt=ventaTotal(p)||0;
+      var mt=ventaMes(p), vt=ventaTotal(p)||0;   // (29/11, Astra) el mes de `ventaMes`, como Proyección: con fecha de entrega, el de la entrega; sin ella, el día de la venta
       if(mt===ant){ R.bsAnt+=vt; R.bsAntTie=(R.bsAntTie||0)+vt; }
       if(mt===mes){ R.bs+=vt; R.bsTie=(R.bsTie||0)+vt; R.nTie=(R.nTie||0)+1; if(pryEntCerrada(p)){ R.bsCer+=vt; R.nCer++; } }   /* la venta de tienda siempre sale pagada (dueño, 28/11): no suma a lo que falta cobrar */
       return;
