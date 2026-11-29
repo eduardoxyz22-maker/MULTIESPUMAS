@@ -69,7 +69,7 @@ function PREPARAR(){
   const r1 = await ev(async () => { await _ver('Carola Chavez', false);
     var tie=document.querySelector('#mis-top .td-tie'), big=document.querySelector('#mis-top .td-big');
     return { tie:tie?tie.innerText.replace(/\s+/g,' '):'', big:big?big.textContent:'', chips:document.getElementById('mis-chips').innerText.replace(/\s+/g,' ') }; });
-  chk('1a. (29/11: la tienda siempre sale pagada) «Tu día» tiene el renglón de tienda de octubre: Bs 2.000, 2 ventas, 4 artículos, todo cobrado', /Ventas de tienda de octubre/i.test(r1.tie) && /2 ventas · 4 artículos · todo cobrado/.test(r1.tie) && /Bs 2\.000/.test(r1.tie), r1);
+  chk('1a. «Tu día» tiene el renglón de tienda de octubre: Bs 2.000, 2 ventas, 4 artículos, falta cobrar Bs 200 (lo no anotado como pagado está por cobrar, dueño 29/11)', /Ventas de tienda de octubre/i.test(r1.tie) && /2 ventas · 4 artículos · falta cobrar Bs 200/.test(r1.tie) && /Bs 2\.000/.test(r1.tie), r1);
   chk('1b. (28/11, dueño) «Vendido en octubre» = lo que se entrega (Bs 6.000) + la tienda de octubre (Bs 2.000)', r1.big==='Bs 8.000', r1.big);
   chk('1c. el chip «🏪 Ventas de tienda» cuenta sus 3 ventas de tienda', /🏪 Ventas de tienda 3/.test(r1.chips), r1.chips);
   const r1d = await ev(async () => { document.querySelector('#mis-top .td-tie').click(); await _esperar(250);
@@ -93,7 +93,7 @@ function PREPARAR(){
   chk('3c. (28/11, con la tienda) la suma de las filas da lo de arriba: Bs 14.000 para octubre (12.000 + 2.000 de tienda, sin los 50.000 de Eduardo)', r3.big==='Bs 14.000', r3.big);
   chk('3d. (28/11) la fila de Carola: Bs 8.000 con la tienda, 1 de 2 entregados, debe Bs 2.000, tienda Bs 2.000', /Bs 8\.000/.test(r3.filas[0][1]) && r3.filas[0][2]==='1 de 2' && r3.filas[0][3]==='Bs 2.000' && r3.filas[0][4]==='Bs 2.000', r3.filas[0]);
   chk('3e. «Para hacer · el equipo» dice de quién: el pedido sin ubicación es de Mirian', /Pedidos sin ubicación Mirian Salazar 1/.test(r3.txt), r3.txt.slice(0,600));
-  chk('3f. la tienda del equipo = la de Carola (la de Eduardo no entra): 2 ventas, Bs 2.000', /Ventas de tienda de octubre 2 ventas · 4 artículos · todo cobrado Bs 2\.000/i.test(r3.txt)   /* (29/11) la tienda siempre sale pagada */, r3.txt);
+  chk('3f. la tienda del equipo = la de Carola (la de Eduardo no entra): 2 ventas, Bs 2.000', /Ventas de tienda de octubre 2 ventas · 4 artículos · falta cobrar Bs 200 Bs 2\.000/i.test(r3.txt), r3.txt);
 
   /* 4 */
   const r4 = await ev(() => { var E=MIS_EQ_EF; var cash=document.querySelector('#mis-top .td-cash'); return { tot:E&&E.tot, nV:E&&E.nV, nC:E&&E.nC, txt:cash?cash.innerText.replace(/\s+/g,' '):'', ef:misEfectivoDatos('Carola Chavez').tot }; });
