@@ -1059,6 +1059,8 @@ def aggregate(leads, stage_map, user_map, events, source_field_id, now_ts, won_l
         # fila de backlog real (lead estancado y abierto)
         if is_open and (stale_days > 3 or never):
             ld_name = (ld.get("name") or "").strip() or f"Lead #{ld.get('id')}"
+            if re.search(r"\d{7}", ld_name) and not ld_name.startswith("Lead #"):   # 🔐 (29/11) un lead con el celular por nombre: no al index.html público
+                ld_name = f"Lead #{ld.get('id')}"
             backlog_rows.append({"c": ld_name, "id": ld.get("id"), "e": st["name"], "r": name,
                                  "d": int(round(stale_days)), "nh": never, "ct": created})
 
