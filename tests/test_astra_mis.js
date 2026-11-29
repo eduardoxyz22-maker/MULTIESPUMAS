@@ -103,7 +103,7 @@ function PREPARAR(){
     chk('A08 · el escenario: el aparato ya está en noviembre y Bolivia todavía en octubre', r.aparato==='2026-11-01' && r.bolivia==='2026-10-31', [r.aparato, r.bolivia]);
     chk('A08 · el efectivo ya era de octubre (diaNegocio, §4mk)', r.efMes==='2026-10', r.efMes);
     chk('A08 · misAnilloDatos: el mes de octubre contra septiembre', r.mes==='2026-10' && r.ant==='2026-09' && r.bs===1000, [r.mes, r.ant, r.bs]);
-    chk('A08 · Tu día: «Vendido para octubre» Bs 1.000, al lado del efectivo de octubre', /Vendido para octubre/i.test(r.lbl) && /1\.000/.test(r.big), [r.lbl, r.big]);
+    chk('A08 · Tu día: «Vendido en octubre» Bs 1.000, al lado del efectivo de octubre', /Vendido en octubre/i.test(r.lbl) && /1\.000/.test(r.big), [r.lbl, r.big]);
     chk('A08 · …«Falta cobrar del mes» Bs 1.000 (el de octubre, no los 500 de noviembre)', /Falta cobrar del mes\s*Bs 1\.000/.test(r.top), r.top.slice(r.top.indexOf('Falta'), r.top.indexOf('Falta')+40));
     chk('A08 · …y «a esta altura» es el 31: septiembre entero (800) → «▲ 25% más que septiembre»', /▲ 25% más que septiembre a esta altura/.test(r.alt), r.alt);
     chk('A08 · la ficha «Por cobrar» dice lo mismo (Bs 1.000 de octubre)', r.fichas.some(function(f){ return /Por cobrar/.test(f) && /1\.000/.test(f); }), r.fichas);
@@ -134,9 +134,10 @@ function PREPARAR(){
       return { bs:R.bs, n:R.n, tienda:esVentaTienda(STATE[2]), ani:ani.replace(/<[^>]+>/g,' ').replace(/\s+/g,' '), big:_txt('#mis-top .td-big'), tit:l ? (l.getAttribute('title')||'') : '' };
     });
     chk('A06 · (la venta de tienda es de tienda)', r.tienda, r.tienda);
-    chk('A06 · decisión del dueño: lo vendido del mes sigue SIN la venta de tienda (1.000, no 1.700)', r.bs===1000 && r.n===1 && /1\.000/.test(r.big) && !/1\.700/.test(r.big), [r.bs, r.n, r.big]);
-    chk('A06 · la dona lo dice: «por fecha de entrega, sin ventas de tienda, ATC ni reposiciones»', /por fecha de entrega, sin ventas de tienda, ATC ni reposiciones/.test(r.ani), r.ani.slice(0,160));
-    chk('A06 · «Vendido para octubre» lo explica al pasar el ratón (sin tienda: puede dar menos que Contabilidad y Proyección)', /venta[s]? de tienda/i.test(r.tit) && /Proyección/.test(r.tit), r.tit);
+    /* 🏪 (28/11, el dueño cambió la decisión del 26/09: «¿no se supone que su dashboard muestra sus ventas totales?») «Tu día» SUMA la tienda */
+    chk('A06 · decisión del dueño (28/11): «Tu día» muestra lo vendido TOTAL, con la venta de tienda (1.700); la dona sigue sin ella (1.000)', r.bs===1000 && r.n===1 && /1\.700/.test(r.big), [r.bs, r.n, r.big]);
+    chk('A06 · la dona lo dice (28/11: con la tienda): «lo que se entrega en el mes más la venta de tienda, sin ATC ni reposiciones»', /lo que se entrega en el mes más la venta de tienda, sin ATC ni reposiciones/.test(r.ani), r.ani.slice(0,160));
+    chk('A06 · «Vendido en octubre» lo explica al pasar el ratón (con la tienda: lo mismo que Contabilidad y Proyección)', /venta[s]? de tienda/i.test(r.tit) && /Proyección/.test(r.tit), r.tit);
     await page._ctx.close();
   }
 
