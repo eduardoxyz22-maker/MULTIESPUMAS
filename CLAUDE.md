@@ -2329,6 +2329,16 @@ cierre y el «N prod.» de cada vendedor) y «Qué vendió cada uno» las lista 
 cambia. Sábanas, protectores y lo demás siguen contando (el dueño solo nombró las almohadas). `test_wa_buen_dia_cierre` 5k2, 5a-alm, 5b13.
 Volver atrás: ✏️ a la versión anotada Y pegar la 11-a de `0bd8588…`.
 
+## 🏪 «Tu día» con la venta de tienda (28-29/11; dueño: *«¿no se supone que su dashboard muestra sus ventas totales?»*; PÁGINA PUBLICADA 29/11, versión 2026-11-29-a, `5633eea2`)
+«Vendido en <mes>» de «Tu día» = lo que se entrega en el mes + la venta de tienda (`misAnilloDatos(mine, true)`; la tienda va al mes de `ventaMes`,
+como Proyección y Contabilidad en «🚚 Entrega agendada»), con el desglose «🚚 Entregas · 🏪 Tienda». La línea, «a esta altura», «te faltan / ¡lo
+igualaste!», la dona, el festejo (`nxM3`) y «👑 Ver todos» usan la misma regla. «Entregados» y «Falta cobrar» siguen siendo de lo que se entrega;
+la venta de tienda **siempre sale pagada** (dueño): nunca figura como deuda (`misTiendaDatos.cobrar`=0, fuera de «Saldo por cobrar»).
+`misPartHtml`: `nP = n + nTie − nCer`. Cambia la decisión del 26/09 (§4nl A06). Revisado por Fable y Astra. `test_mis_tienda_equipo`, `test_astra_mis`.
+🌙 **El cierre del día sin Black Friday** (28/11, dueño: «elimina lo de blackfriday de la plantilla» y «A»): servidor **2026-11-28-a** (publicado con
+`publicar-gs.yml` desde `main` `a1d4e951` = la 26-pry-b + esto): sale siempre con `cierre_del_dia_v3` y solo a las 21:15 (`WA_CD_15_ACTIVO=false`).
+En la rama, además, `cierre_del_dia_bf` salió de `WA_PLANTILLAS`/`WA_TIPOS` (el .gs de la rama sigue nombrado 27-a: renombrarlo antes de publicarlo).
+
 ## 👤 El login de cada usuario (27/11; dueño: *«cada usuario de los vendedores debe tener su propio ingreso de login y clave y no pueden ver lo del otro»*; eligió «correo + contraseña del panel» y «solo números, sin clientes»; Administración, Eduardo, Contabilidad, logística y ROHO ven todo; servidor `2026-11-27-a` y página 2026-11-27-j, EN LA RAMA)
 - 🔒 **Lo que cuida es el SERVIDOR** («USUARIOS Y SESIONES» al final del `.gs`): propiedades `USUARIOS` (`{usuario:{n, r:'v'|'t', s, h, k}}`, la contraseña con sal y
   `USU_VUELTAS` SHA-256, nunca en claro) y `SESIONES` (`{token:[usuario, vence]}`, `LOGIN_SES_DIAS`=30). Acciones `login` / `salir` / `miClave` / `usuarios` (esta con
