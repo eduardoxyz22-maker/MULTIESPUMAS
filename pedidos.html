@@ -12341,9 +12341,10 @@ function rechazoFirme(rec, res, colaTxt){
     // Una clave de administración que el servidor rechazó no sirve: que la vuelva a pedir.
     if(res.error==='admin' && res.motivo==='clave_mal'){ ADMIN_KEY_LOCAL=''; try{ localStorage.removeItem(LS_ADMIN_KEY); }catch(e){} }
     if(res.error==='borrado' && !BORRADO_FUERA[String(rec.id)]) BORRADO_FUERA[String(rec.id)]={ t:Date.now(), cliente:String(rec.cliente||'') };   // (28/09) el formulario lo dice así
-    var m={cupos_llenos:'el turno '+(res.turno||'')+' del '+fmtFecha(res.fecha)+' está lleno',
-           dia_cerrado:'el '+fmtFecha(res.fecha)+' está cerrado',
-           feriado:'el '+fmtFecha(res.fecha)+' es feriado'+(res.nombre?(' ('+res.nombre+')'):'')+' y el camión no sale',   // (30/09) el portero del servidor 2026-09-30-a
+    var _fr=res.fecha||rec.fecha||'';   // (29/11) si el servidor no manda la fecha, la del pedido: decía «el  está cerrado»
+    var m={cupos_llenos:'el turno '+(res.turno||rec.turno||'')+' del '+fmtFecha(_fr)+' está lleno',
+           dia_cerrado:'el '+fmtFecha(_fr)+' está cerrado',
+           feriado:'el '+fmtFecha(_fr)+' es feriado'+(res.nombre?(' ('+res.nombre+')'):'')+' y el camión no sale',   // (30/09) el portero del servidor 2026-09-30-a
            oc_repetida:'la OC '+(res.oc||'')+' ya la tiene '+((res.otro&&res.otro.cliente)||'otro pedido'),
            borrado:(String(rec.id||'').indexOf('__ret_')===0 ? 'ese retiro' : 'ese pedido')+' ya no está en la planilla: lo borraron desde otro equipo (o en la hoja), y el servidor no lo vuelve a crear. Antes de volver a cargarlo, confirmá con administración que de verdad lo borraron',
            admin:(res.motivo==='sin_clave'
@@ -72101,7 +72102,7 @@ function fdItemsCalc(){
       var lleg=enSt+deFd, falta=cant-lleg, ult='';
       if(falta<=0){ ult=fdUltimoDe(l); if(!(ult && ult>=vis)) return; }
       out.push({ t:'prod', id:l, k:k, fab:fdFabDe(k, prodDondeSePide(x)), f:String(x.prodF), at:String(x.prodF)+'|00:00:00',
-                 esp:sigDiaHabil(prodSaleDeFabrica(x, String(x.prodF))), pedidas:cant, llegaron:lleg, falta:falta, cerro:ult, p:p, idx:i, l:l, n:n });
+                 esp:sigDiaHabil(prodSaleDeFabrica(x, String(x.prodF))), pedidas:cant, llegaron:lleg, falta:falta, cerro:ult, p:p, idx:i, l:l, n:n, deFd:deFd });
     });
   });
   return out;
@@ -72159,7 +72160,8 @@ function fdItemHtml(it){
       b('🔎 Ver', 'fdAbrirPedido', it.p.id, 'Abre el pedido.');
     if(it.falta>0) h+=b('✓ Llegó', 'fdProdLlego', it.p.id+'|'+it.idx, 'Llegó lo hecho a pedido: queda anotado en el pedido (como apagar el 🏭).')+
                      b('✕ No se pidió', 'fdProdNoSePidio', it.p.id+'|'+it.idx, 'No se mandó a fabricar: se le saca el 🏭 al pedido.');
-    if(fdLlegadosDe(it.l)>0) h+=b('↩️ No llegó', 'fdProdNoLlego', it.l, 'Lo que el Excel mostró no era de este pedido: vuelve a faltar.');
+    /* (29/11) con dos renglones iguales, cada uno anula SOLO lo que le tocó a él (`deFd`), no lo anotado de los dos */
+    if(it.deFd>0) h+=b('↩️ No llegó', 'fdProdNoLlego', it.l+'#u='+it.deFd, 'Lo que el Excel mostró no era de este pedido: vuelve a faltar.');
   }
   return h+'</span></div>';
 }
@@ -72369,9 +72371,12 @@ function fdProdNoSePidio(arg){
   stockOlvidarIndice(); fdRepintar(); try{ renderAdmin(); }catch(e){}
   toast('Anotado: a '+ocEtiq(R.p.oc)+' se le sacó el 🏭.','ok',5000);
 }
-function fdProdNoLlego(l){
+function fdProdNoLlego(arg){
+  /* (29/11) `l#u=N`: anula hasta N unidades, de lo más nuevo a lo más viejo (lo de ESE renglón); sin «#u=», todo lo de la clave, como antes */
+  var s0=String(arg||''), j=s0.lastIndexOf('#u='), l=j>=0 ? s0.slice(0, j) : s0, tope=j>=0 ? Math.round(Number(s0.slice(j+3))||0) : Infinity;
   var n=0, ts=Date.now();
-  (STOCK.fd||[]).forEach(function(x){ if(x && x.l===l && !x.an){ x.an={ t:ts, q:cierreEntQuien()||'' }; n+=Math.round(Number(x.u)||0); } });   // 🪦 lápida
+  var L=(STOCK.fd||[]).filter(function(x){ return x && x.l===l && !x.an; }).sort(function(a, b){ return String(b.f||'').localeCompare(String(a.f||'')) || ((Number(b.t)||0)-(Number(a.t)||0)); });
+  L.forEach(function(x){ if(n>=tope) return; x.an={ t:ts, q:cierreEntQuien()||'' }; n+=Math.round(Number(x.u)||0); });   // 🪦 lápida
   if(!n) return;
   stockNormalizarDetecciones(STOCK); stockOlvidarIndice(); guardarStock(); fdRepintar();
   toast('↩️ Listo: vuelve a faltar.','ok',5000);

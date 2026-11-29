@@ -34,6 +34,13 @@ const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'),
     out.faltaDos = fdItemsCalc().filter(function(it){ return it.t === 'prod'; }).reduce(function(s, it){ return s + it.falta; }, 0);
     /* El mismo lote otra vez no anota nada más. */
     var R2 = fdLoteAsignar(L, 'loteprueba', '2026-11-28|12:00:00'); out.otraVez = (STOCK.fd || []).length;
+    /* (29/11) «↩️ No llegó» en UNO de los dos renglones anula solo su unidad: el otro sigue llegado. */
+    guardarStock = function(){}; fdRepintar = function(){};
+    var it0 = fdItemsCalc().filter(function(it){ return it.t === 'prod'; })[0];
+    out.arg = it0.l + '#u=' + it0.deFd;
+    fdProdNoLlego(out.arg);
+    out.trasNoLlego = fdItemsCalc().filter(function(it){ return it.t === 'prod'; }).map(function(it){ return it.falta; });
+    out.anulados = (STOCK.fd || []).filter(function(x){ return x.an; }).length;
     return out;
   });
   chk('los dos renglones comparten la clave (lo que se quiere probar)', r.misma, r);
@@ -41,5 +48,6 @@ const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'),
   chk('un lote de 2 anota una unidad a cada renglón, con ids distintos', r.anotados === 2 && r.u === 2 && r.ids[0] !== r.ids[1], r);
   chk('…y ya no falta nada', r.faltaDos === 0, r);
   chk('el mismo lote otra vez no anota de más', r.otraVez === 2, r);
+  chk('«↩️ No llegó» de un renglón anula solo su unidad: falta 1 y el otro sigue llegado', r.anulados === 1 && r.trasNoLlego.reduce((a, x) => a + x, 0) === 1, r);
   console.log(`\n${PASS} bien · ${FAIL} mal`); await b.close(); process.exit(FAIL ? 1 : 0);
 })();
