@@ -60610,7 +60610,10 @@ function existLeer(filas, almForzado){
     var cod2=String(fq[cCod]==null?'':fq[cCod]).trim();
     var nom2=String(fq[cNom]==null?'':fq[cNom]).replace(/\s+/g,' ').trim();
     if(!cod2 || !nom2) continue;                       // agrupación, SUBTOTAL, TOTAL
-    var cant=Number(String(fq[cCant]==null?'':fq[cCant]).replace(',','.'));
+    /* 🔢 (29/11, Jarvis #19) Una cantidad EN BLANCO no es 0: `Number('')` daba 0 y el producto quedaba «agotado» como si el reporte lo
+       dijera. Es un renglón que no se puede leer (y con renglones así el archivo no se usa: ver `existMalosTxt`). */
+    var cantTxt=String(fq[cCant]==null?'':fq[cCant]).trim();
+    var cant=cantTxt==='' ? NaN : Number(cantTxt.replace(',','.'));
     if(!isFinite(cant) || cant<0){ malos++; continue; }
     var it={ cod:cod2, desc:nom2, medida:medidaDeTexto(nom2), cant:cant,
              unidad:String(fq[conocidasCol(conocidas,'UNIDAD')]||'').trim() };
@@ -61334,8 +61337,15 @@ function existCorteViejoTxt(C){
 }
 function existBotonUsar(){
   var b=document.getElementById('exist-usar'); if(!b) return;
-  var no=!!(EXIST_ULT_C && EXIST_ULT_C.corteViejo);
-  b.disabled=no; b.style.opacity=no?'.45':''; b.title=no?'Este Excel no entra: '+existCorteViejoTxt(EXIST_ULT_C):'';
+  var mal=existMalosTxt(EXIST_IMP);
+  var no=!!(EXIST_ULT_C && EXIST_ULT_C.corteViejo) || !!mal;
+  b.disabled=no; b.style.opacity=no?'.45':''; b.title=no?('Este Excel no entra: '+(mal||existCorteViejoTxt(EXIST_ULT_C))):'';
+}
+/* 🔢 (29/11, Jarvis #19) Renglones con producto y sin una cantidad que se pueda leer (en blanco, texto): el archivo no se usa. Con el
+   reporte «existencia <> 0» lo que no figura queda en 0, y esos productos quedarían agotados sin que el Excel lo diga. */
+function existMalosTxt(R){
+  var n=Number(R && R.malos)||0; if(!(n>0)) return '';
+  return n+' renglón'+(n===1?'':'es')+' del Excel trae'+(n===1?'':'n')+' el producto sin una cantidad que se pueda leer (en blanco o con letras). No lo uso: el panel '+(n===1?'lo daría':'los daría')+' por agotado'+(n===1?'':'s')+'. Sacalo de nuevo del sistema.';
 }
 function existControlTodas(){ EXIST_CTRL_TODAS=!EXIST_CTRL_TODAS; existRepintarControl(); }
 /* Lo tildado en la vista previa, aplicado DESPUÉS de reemplazar el conteo. Devuelve qué hizo, para el historial y el toast. */
@@ -61695,7 +61705,7 @@ function renderImportExist(){
       (R.repetidos?lin('<span style="color:var(--muted)">'+R.repetidos+' renglones eran del mismo producto: se sumaron</span>'):'')+
       ((R.colisiones||[]).length?lin('<span id="exist-colision" style="color:#9a4a07">🏷️ '+R.colisiones.map(function(c){ return esc(c.cods.join(' y '))+' ('+esc(stockNombreClave(c.k))+')'; }).join(' · ')+
         ': códigos que la lista no conoce con el mismo nombre. Se cuentan <b>aparte</b> (dos códigos son dos productos); si son el mismo, mandale los códigos al dueño para unirlos.</span>'):'')+
-      (R.malos?lin('<span style="color:var(--amber)">'+R.malos+' renglones sin cantidad legible: se saltean</span>'):'')+
+      (R.malos?lin('<span id="exist-malos" style="color:#b91c1c;font-weight:700">⛔ '+esc(existMalosTxt(R))+'</span>'):'')+
       (totMal?lin('<span id="exist-total-mal" style="color:#b45309;font-weight:700">⚠️ El reporte dice '+stockUnid(R.totalReporte)+' unidades en este almacén y el panel leyó '+stockUnid(R.total)+': revisá antes de usarlo.</span>'):'')+
     '</div>'+
     '<div style="margin-bottom:12px"><label class="lb">¿Qué almacén es este?</label>'+
@@ -61741,6 +61751,7 @@ function confirmarImportExist(otraVez){
   var R=EXIST_IMP; if(!R){ closeModal(); return; }
   var noHoy=existNoEsDeHoy(R);                   // 📅 (06/10) solo el Excel del día (la vista previa ya no ofrece el botón)
   if(noHoy){ toast('⛔ '+noHoy.txt,'err',10000); return; }
+  var malTxt=existMalosTxt(R); if(malTxt){ toast('⛔ '+malTxt,'err',10000); return; }   // 🔢 (29/11, Jarvis #19)
   var rol=(document.getElementById('exist-rol')||{}).value||'otro';
   /* ⚠️ (26/09) Pasar a «depósito de fábrica» un almacén que NO lo es REEMPLAZA el conteo de «acá en fábrica»
      (de donde salen los camiones) por el suyo. Casi pasa con Banzer: se pregunta antes, nombrando los dos. */
