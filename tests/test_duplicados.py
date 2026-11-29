@@ -20,7 +20,7 @@ No toca la red: arma leads y contactos de mentira y llama a la función de verda
 Se corre solo (no es Playwright, no entra en ./tests/correr.sh):
     python3 tests/test_duplicados.py
 """
-import os, sys, time
+import json, os, sys, time
 
 os.environ.setdefault("KOMMO_TOKEN", "tok_de_mentira_1234567890")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -59,7 +59,7 @@ def correr(leads, contact_phone):
 
 def fila(pd, tel):
     for r in pd["dupRows"]:
-        if r["phoneNorm"] == tel:
+        if r["phone"] == generar._tel_tapado(tel):   # 🔐 (29/11) el dashboard es público: solo los últimos 4
             return r
     return None
 
@@ -80,8 +80,8 @@ pd = correr(leads, telefonos)
 ok("dos fichas con el mismo número escrito distinto salen como UN duplicado",
    len(pd["dupRows"]) == 1 and pd["dupRows"][0]["fichas"] == 2,
    f"dupRows={pd['dupRows']}")
-ok("y el panel muestra el teléfono como lo escribieron, no la clave pelada",
-   pd["dupRows"][0]["phone"] == "+591 69118641", pd["dupRows"][0]["phone"])
+ok("🔐 el dashboard (público) muestra solo los últimos 4 números del celular, nunca entero",
+   pd["dupRows"][0]["phone"] == "•••• 8641" and "69118641" not in json.dumps(pd, ensure_ascii=False), pd["dupRows"][0]["phone"])
 
 # ── 2. Dice qué ficha es de quién ────────────────────────────────────────────
 print("\n── Dice qué ficha es de quién ──")
