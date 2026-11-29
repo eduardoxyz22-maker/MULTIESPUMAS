@@ -281,9 +281,13 @@ chk(typeof gs.quienAtiende_ === 'function' && typeof gs.cruceOtros_ === 'functio
       'la etapa histórica se informa desde la primera consulta y las cuatro preguntas se deciden en ' + mk);
     K[mk].falla['/leads/pipelines'] = 503;
     const sinEtapas = resumen();
-    chk(todasNo(sinEtapas) && sinEtapas.infoEtapas[mk]['catálogo de etapas no disponible'] === 1 &&
-      V.salidaDe(sinEtapas) === 0 && V.informe(sinEtapas).some((l) => l.includes('catálogo de etapas no disponible 1')),
-      'el catálogo ausente se informa aunque las cuatro preguntas estén decididas en ' + mk);
+    /* (29/11, Jarvis #25, a conciencia) Sin el catálogo no se sabe si el lead ya compró: el veredicto de la página (qaVeredicto) queda
+       «sin dato» (nunca «Libre») y la pregunta independiente pendiente; el cruce, el cartel y el WhatsApp siguen decididos. */
+    chk(['marca', 'cartel', 'wa'].every((k) => sinEtapas[k].no === 1 && sinEtapas[k].pend === 0) &&
+      sinEtapas.ind.pend === 1 && sinEtapas.ind.motivos['nose · incompleto'] === 1 &&
+      sinEtapas.infoEtapas[mk]['catálogo de etapas no disponible'] === 1 &&
+      V.salidaDe(sinEtapas) === 1 && V.informe(sinEtapas).some((l) => l.includes('catálogo de etapas no disponible 1')),
+      'el catálogo ausente se informa; el veredicto queda pendiente y las otras tres preguntas decididas en ' + mk);
     delete K[mk].falla['/leads/pipelines'];
     const recuperada = resumen();
     chk(recuperada.infoEtapas[mk]['estado histórico'] === 1 && !recuperada.infoEtapas[mk]['catálogo de etapas no disponible'],
