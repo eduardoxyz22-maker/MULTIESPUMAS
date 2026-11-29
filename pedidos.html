@@ -40723,12 +40723,21 @@ function adelantoTildesAM(p){
     var lugares=Object.keys(sm).map(function(l){ en+=sm[l]; return l; });
     if(c-en>0) lugares.push('');
     lugares.forEach(function(l){
-      if(!isCargaChk(cargaChkKey(f,v,kk,l,'PM'))) return;
+      var kP=cargaChkKey(f,v,kk,l,'PM');
+      if(!isCargaChk(kP)) return;
+      var uL=l ? (sm[l]||0) : (c-en);
+      /* (29/11, Jarvis #10) Lo que pasó a la mañana sale de la tilde de la tarde: si no, la tilde de 1 seguía en la tarde y un pedido
+         NUEVO igual del mismo camión figuraba cargado y se adelantaba en la próxima salida. Sin cantidad (tilde de antes) = todo lo de
+         la tarde de ahora + lo que se fue. */
+      var qP=cargaChkQty(kP); if(qP==null) qP=(cargaChkTotal(kP)||0)+uL;
+      var resto=qP-uL;
+      if(resto>0) cargaChkPoner(kP, true, resto); else cargaChkPoner(kP, false);
+      n++;
       var k=cargaChkKey(f,v,kk,l,'AM'); if(isCargaChk(k)) return;
       /* (21/11) La mañana queda cargada con lo que ya tenía cargado + lo de este pedido: si la mañana tenía otro igual SIN cargar, sigue pendiente */
-      var uL=l ? (sm[l]||0) : (c-en), tot=cargaChkTotal(k), antes=0;
+      var tot=cargaChkTotal(k), antes=0;
       if(CARGA_CHK[k]){ var qa=cargaChkQty(k); antes=(qa!=null) ? qa : Math.max(0, (tot||0)-uL); }
-      cargaChkPoner(k, true, antes+uL); n++;
+      cargaChkPoner(k, true, antes+uL);
     });
   });
   return n;
