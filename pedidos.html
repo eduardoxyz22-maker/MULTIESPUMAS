@@ -74088,7 +74088,7 @@ function qaPanelPedidos(c8, nom){
   }).sort(function(a,b){ return (Number(b.ts)||0)-(Number(a.ts)||0); });
 }
 /** ¿Kommo contestó TODO? (= qaIncompleto_ del .gs) Si no, el cartel nunca dice «Libre» en verde (revisión de Fable, A1). */
-function qaIncompleto(r){ return ((r && r.cuentas)||[]).some(function(c){ return c.error || c.msgOk===false || c.tareasOk===false || c.notasOk===false || c.sinToken || c.cortado || c.usOk===false; }); }
+function qaIncompleto(r){ return ((r && r.cuentas)||[]).some(function(c){ return c.error || c.msgOk===false || c.tareasOk===false || c.notasOk===false || c.sinToken || c.cortado || c.usOk===false || c.etOk===false; }); }   // + etapas (29/11, Jarvis #25)
 function qaN(n){ return String(n||'').trim() || '(sin asignar)'; }
 /** ✍️ (23/11) «creó el lead el 19/11 y anotó el 21/11 10:00: «…»» (sin HTML: quien lo usa lo escapa) */
 function qaCreoTxt(o){ return 'creó el lead'+(o.cre?' el '+fmtFechaCorta(isoDeTsBolivia(o.cre*1000)):'')+' y anotó en Kommo el '+qaFecha(o.ts)+(o.txt?': «'+o.txt+'»':''); }
@@ -74188,7 +74188,7 @@ function cruceOtros(r, v, mk){
 /** ¿La cuenta de Kommo de la marca `mk` vino con una falla que puede arreglarse sola al rato? (sin la cuenta = falla; `sinToken`/`cortado` no) */
 function cruceCuentaFalla(r, mk){
   var cm=((r && r.cuentas)||[]).filter(function(c){ return c.marca===mk; });
-  return !cm.length || cm.some(function(c){ return c.error || c.msgOk===false || c.tareasOk===false || c.notasOk===false || c.usOk===false; });
+  return !cm.length || cm.some(function(c){ return c.error || c.msgOk===false || c.tareasOk===false || c.notasOk===false || c.usOk===false; });   // (29/11, Jarvis #25) `etOk` no: el cruce no depende de la etapa (sí el cartel, por qaIncompleto)
 }
 /** Pinta el cartel con lo que ya se sabe (sin red). Si cambió el celular o la vendedora, programa la consulta. */
 function cruceFormPintar(){
@@ -74808,6 +74808,7 @@ function qaPintar(){
       if(c.notasOk===false) html+='<div class="qa-nota qa-ojo">⚠️ Kommo de '+esc(QA_MARCA[c.marca]||c.marca)+' no devolvió las notas: puede faltar una nota de visita o compra.</div>';
       if(c.sinToken) html+='<div class="qa-nota qa-ojo">⚠️ El Kommo de '+esc(QA_MARCA[c.marca]||c.marca)+' no se consultó (el servidor no tiene su acceso): avisale a Eduardo.</div>';
       if(c.cortado) html+='<div class="qa-nota qa-ojo">⚠️ En el Kommo de '+esc(QA_MARCA[c.marca]||c.marca)+' hay más contactos con '+(r.nombre?'ese nombre':'ese número')+' de los que se pudieron mirar'+(r.nombre?': buscalo por el celular.':'.')+'</div>';
+      if(c.etOk===false) html+='<div class="qa-nota qa-ojo">⚠️ No se pudieron leer las etapas del Kommo de '+esc(QA_MARCA[c.marca]||c.marca)+': no se sabe si alguno ya compró. Probá de nuevo en un rato.</div>';   // (29/11, Jarvis #25)
       if(c.usOk===false) html+='<div class="qa-nota qa-ojo">⚠️ No se pudieron leer los nombres de las vendedoras del Kommo de '+esc(QA_MARCA[c.marca]||c.marca)+' (salen como «usuario N»): probá de nuevo en un rato.</div>';
       (c.leads||[]).forEach(function(l, li){
         var k=r.nombre ? (l.g || l.t4 || (c.marca+'|'+(l.cli||li))) : 'uno';   // `g` = el celular entero (revisión 3 de Jarvis)

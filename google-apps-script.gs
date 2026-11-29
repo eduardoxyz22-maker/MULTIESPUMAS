@@ -13760,14 +13760,17 @@ function qaUsuarios_() {
 function qaEtapas_() {
   var cache = null, k = 'qa_et2' + KC_CTA;
   try { cache = CacheService.getScriptCache(); var c = cache.get(k); if (c) return JSON.parse(c); } catch (e) { cache = null; }
-  var out = {}, r = kPedir_('get', '/leads/pipelines');
-  if (r.code === 200 && r.o) kEmb_(r.o, 'pipelines').forEach(function (p) {
+  var out = {}, r = kPedir_('get', '/leads/pipelines'), ok = r.code === 200 && !!r.o;
+  if (ok) kEmb_(r.o, 'pipelines').forEach(function (p) {
     kEmb_(p, 'statuses').forEach(function (st) {
       var nn = kcNorm_(st.name);
       out[String(p.id) + '|' + String(st.id)] = { n:String(st.name || ''), e:String(p.name || ''), g:(String(st.id) === '142' || nn === 'compradores' || nn === 'compro') ? 1 : 0 };
     });
   });
-  try { if (cache && Object.keys(out).length) cache.put(k, JSON.stringify(out), 21600); } catch (e) {}
+  try { if (cache && ok && Object.keys(out).length) cache.put(k, JSON.stringify(out), 21600); } catch (e) {}
+  /* (29/11, Jarvis #25) Sin el catálogo de etapas no se sabe si una etapa propia es la de los que COMPRARON: la consulta queda
+     INCOMPLETA (nunca «Libre»), como sin los nombres de los usuarios. Una falla no se guarda en la caché. */
+  if (!ok || !Object.keys(out).length) out._falla = 1;
   return out;
 }
 /** Los mensajes de chat de esos CONTACTOS entre `desde` y `hasta` (s; hasta 0 = ahora), repartidos por lead:
@@ -13900,6 +13903,7 @@ function qaCuenta_(q, marca, ahoraS) {
   var hist = !!q.hist;
   var us = qaUsuarios_(), et = qaEtapas_(), lim = ahoraS - QA_DIAS * 86400;
   if (us._falla) res.usOk = false;
+  if (et._falla) res.etOk = false;   // (29/11, Jarvis #25)
   function nom(u) { var x = us[String(u)]; return x ? x.n : (u ? 'usuario ' + u : ''); }
   function suc(u) { var x = us[String(u)]; return x ? x.s : ''; }
   /* Las tareas ABIERTAS de esos leads y contactos con fecha futura (≤ QA_TAREA_MAX_DIAS) puestas por una PERSONA = la fecha acordada,
@@ -13988,6 +13992,8 @@ function qaCuenta_(q, marca, ahoraS) {
   L.forEach(function (l) {
     var id = String(l.id), cid = cdeL[id], x = deMsgs((M.m[id] || []).concat(Hh.m[id] || []));
     var e = et[String(l.pipeline_id) + '|' + String(l.status_id)] || {}, st = String(l.status_id);
+    /* (29/11, Jarvis #25) Una etapa que el catálogo no trae (caché de hasta 6 h y una etapa nueva) puede ser la de los que compraron: sin dato. */
+    if (!et[String(l.pipeline_id) + '|' + st] && st !== '142' && st !== '143') res.etOk = false;
     /* «Compró»: el 142 de Kommo (lead CERRADO) o la etapa «Compradores» / «COMPRO» (lead VIVO: ahí siguen llegando sus mensajes; la
        fecha de la compra es «Fecha contrato», la que pone el cierre del panel y cuenta el dashboard). */
     var gan = st === '142' || !!e.g, vivo = gan && st !== '142', fcon = 0;
@@ -14037,7 +14043,7 @@ function qaHoja_() {
 function qaIncompleto_(out) {
   /* + la cuenta que NO se consultó (sin su token), la búsqueda cortada (más contactos de los que se miran) y los nombres de las
      vendedoras que no se pudieron leer (revisión 2 de Fable). */
-  return (out.cuentas || []).some(function (c) { return c.error || c.msgOk === false || c.tareasOk === false || c.notasOk === false || c.sinToken || c.cortado || c.usOk === false; });
+  return (out.cuentas || []).some(function (c) { return c.error || c.msgOk === false || c.tareasOk === false || c.notasOk === false || c.sinToken || c.cortado || c.usOk === false || c.etOk === false; });   // + etapas (29/11, Jarvis #25)
 }
 /** (revisión de Jarvis, 23/11) ¿Este lead, aunque no se muestre por el tope, retiene al cliente? Lo mismo que cuentan qaResumenDe_ y qaVeredicto. */
 /** (revisión 3 de Jarvis) El cliente de un lead en una búsqueda por NOMBRE: el número entero (en `g`, una huella corta: el celular no viaja),
@@ -14300,6 +14306,8 @@ function cruceElegir_(tomados, planilla) {
     if (cuenta && cuenta.sinToken) { hecho[x.id] = { t:ahoraS, s:'sin token' }; cambio = true; return; }   // sin token no va a cambiar
     /* (Fable 4) Sin los nombres de los usuarios (`usOk` false) no se sabe quién es quién: falla, como si Kommo no contestara. */
     var fallo = !cuenta || cuenta.error || cuenta.msgOk === false || cuenta.tareasOk === false || cuenta.notasOk === false || cuenta.usOk === false;   // + las tareas (revisión 3 de Fable)
+    /* (29/11, Jarvis #25) Sin el catálogo de etapas (`etOk` false) el cruce NO falla: cruceOtros_ cuenta igual las charlas, tareas y notas de un
+       lead en «Compradores» que de uno abierto (la etapa solo cambia «libre» por «compró», sin cruce), como el verificador. */
     var otros = (cuenta && cuenta.usOk !== false) ? cruceOtros_(cuenta, p.vendedor, alVender, mk) : [];
     if (!otros.length && fallo) {
       if ((Number(x.n) || 0) + 1 < CRUCE_INTENTOS) { devolver.push({ id:x.id, ms:x.ms, n:(Number(x.n) || 0) + 1 }); return; }
