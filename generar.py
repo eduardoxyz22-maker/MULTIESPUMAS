@@ -410,6 +410,39 @@ def kommo_tels(leads, contact_phone, user_map):
                     "t": int(_js_num(ld.get("_contract_ts"))) * 1000, "bs": _js_num(ld.get("price"))})
     return out
 
+def _phones_de_contacto(c):
+    """[(clave_normalizada, tel_como_lo_escribieron), …]: TODOS los teléfonos del contacto (móvil, casa, trabajo)."""
+    phones = []
+    for fld in (c.get("custom_fields_values") or []):
+        if fld.get("field_code") != "PHONE":
+            continue
+        for v in (fld.get("values") or []):
+            shown = str(v.get("value") or "").strip()
+            key = norm_phone(shown)
+            if key and key not in [k for k, _ in phones]:
+                phones.append((key, shown))
+    return phones
+
+def contactos_de_cierres(leads, ya, lote=50):
+    """(29/11, Jarvis #12) Los teléfonos de los contactos de las ventas que la lectura «contactos del mes» no trajo (un cliente creado
+    en otro mes que compra en este): se piden por id. SOLO para el proceso privado de no contar dos veces una venta (kommo_tels); no
+    van a `contact_phone` (duplicados) ni a nada que se publique. No esencial: si falla, queda como antes."""
+    faltan = []
+    for ld in (leads or []):
+        for c in ((ld.get("_embedded", {}) or {}).get("contacts") or []):
+            cid = c.get("id")
+            if cid and cid not in ya and cid not in faltan:
+                faltan.append(cid)
+    out = {}
+    for i in range(0, len(faltan), lote):
+        q = {f"filter[id][{j}]": cid for j, cid in enumerate(faltan[i:i + lote])}
+        q["limit"] = lote
+        for c in fetch_paginated("/contacts", q, "contacts", max_pages=2, esencial=False):
+            ph = _phones_de_contacto(c)
+            if c.get("id") and ph:
+                out[c.get("id")] = ph
+    return out
+
 def ventas_panel_sin_ficha(filas, year, month, hoy, kommo_leads=None):
     """Las ventas del panel sin ficha en Kommo de ese mes y del anterior, por vendedora: ({"cur"|"prev": {clave: {name, ventas:
     [[día, Bs, entregada]]}}, "tot": {"cur"|"prev": {c, bs, p, pbs, sm}}, "n": {conLead, parecen}}, línea para el registro).
@@ -2387,15 +2420,7 @@ def main():
                 continue
             # TODOS los teléfonos del contacto (Kommo guarda varios valores en el
             # mismo campo PHONE: móvil, casa, trabajo), no solo el primero.
-            phones = []
-            for fld in (c.get("custom_fields_values") or []):
-                if fld.get("field_code") != "PHONE":
-                    continue
-                for v in (fld.get("values") or []):
-                    shown = str(v.get("value") or "").strip()
-                    key = norm_phone(shown)
-                    if key and key not in [k for k, _ in phones]:
-                        phones.append((key, shown))
+            phones = _phones_de_contacto(c)
             if phones:
                 contact_phone[cid] = phones
         print(f"     → {len(contact_phone)} con teléfono")
@@ -2430,8 +2455,13 @@ def main():
         if _lectura[0] is None:
             panel_ventas, _pv_txt = None, f"{_lectura[1]}: el dashboard cuenta solo Kommo"
         else:
+            _won_todo = list(won) + list(won_prev)
+            try:   # (29/11, Jarvis #12) los contactos de las ventas que no son del mes, por id (solo acá, en el proceso privado)
+                _cph = dict(contact_phone); _cph.update(contactos_de_cierres(_won_todo, contact_phone))
+            except Exception as _ce:
+                _cph = contact_phone; _DIAG.append(f"contactos_de_cierres: {type(_ce).__name__}")
             panel_ventas, _pv_txt = ventas_panel_sin_ficha(_lectura[0], YEAR, MONTH, now.strftime("%Y-%m-%d"),
-                                                           kommo_tels(list(won) + list(won_prev), contact_phone, user_map))
+                                                           kommo_tels(_won_todo, _cph, user_map))
     except Exception as _pve:      # tampoco esto: sin él, el dashboard cuenta solo Kommo, como antes
         panel_ventas, _pv_txt = None, f"error al contar las ventas del panel ({type(_pve).__name__}): el dashboard cuenta solo Kommo"
     print("     → " + _pv_txt)
