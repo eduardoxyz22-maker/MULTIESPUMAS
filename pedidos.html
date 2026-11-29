@@ -46705,7 +46705,7 @@ function misHacerDatos(v, mine){
   _cot.resto.forEach(add); if(_cot.ok) OK.push(_cot.ok);   // 🧾 (251) «📞 Llamar a N cotizaciones», las vencidas y «dice que ya compró»
   /* el saldo del mes: lo MISMO que la ficha «Por cobrar» de siempre (fecha de entrega de este mes, sin pagar); (§4nl, Astra A08) con el
      mes de Bolivia, como Tu día */
-  var mes=diaNegocio().slice(0,7), deben=mine.filter(function(p){ return (p.fecha||'').slice(0,7)===mes && !p.pagado && (Number(p.saldo)||0)>0 && !esVentaTienda(p); });   // la tienda siempre sale pagada (dueño, 28/11)
+  var mes=diaNegocio().slice(0,7), deben=mine.filter(function(p){ return (p.fecha||'').slice(0,7)===mes && !p.pagado && (Number(p.saldo)||0)>0 ; });
   var dBs=0; deben.forEach(function(p){ dBs=r2(dBs+(Number(p.saldo)||0)); });
   MIS_LISTAS.saldo={ t:'💵 Saldo por cobrar de este mes · '+fmtBs(dBs), L:deben, m:function(p){ return fmtBs(Number(p.saldo)||0); } };
   add({ sev:'a', ic:'💵', n:deben.length, t:'Saldo por cobrar de este mes', s:fmtBs(dBs)+' · '+misNom2(deben), b:'Ver', fn:"misVerLista('saldo')", ok:'Nada por cobrar este mes' });
@@ -47283,7 +47283,7 @@ function misTopPintar(v, mine){
       cel('📅','Hoy', nHoy+(nHoy===1?' entrega':' entregas'))+
       cel('🌅', esc(may(nxDiaTxt(prox))), nPx+(nPx===1?' entrega':' entregas'))+
       cel('🚚','Entregados del mes', R.ent+' de '+R.n)+
-      cel('⏳','Falta cobrar del mes', fmtBs0(R.cobrar), R.cobrar>0?'td-mal':'td-cero')+
+      cel('⏳','Falta cobrar del mes', fmtBs0(r2(R.cobrar+(R.cobrarTie||0))), (R.cobrar+(R.cobrarTie||0))>0.005?'td-mal':'td-cero')+   // (29/11) con lo impago de tienda, como lo vendido
       '<div class="td-f td-cash" onclick="MIS_EF_ABIERTO=!MIS_EF_ABIERTO;renderMis()" title="Ver los cobros"><span class="td-i">💵</span><span class="td-t">Efectivo en tu mano<small>'+
         (!E.cobrado && !E.retirado ? ('sin efectivo en '+esc(mesN(E.mes)))
           : ('de '+esc(mesN(E.mes))+': recibiste '+fmtBs0(E.cobrado)+', rendiste '+fmtBs0(E.retirado)+
@@ -47328,9 +47328,9 @@ function misTiendaDatos(mine){
     if(ventaMes(p)!==mes) return;   // (29/11, Astra) el mismo mes que «Tu día» y Proyección
     R.n++; R.bs=r2(R.bs+(ventaTotal(p)||0));
     (p.productos||[]).forEach(function(x){ R.art+=Number(x.cant)||0; });
-    /* la venta de tienda siempre sale pagada (dueño, 28/11): nunca «falta cobrar» */
+    if(!p.pagado) R.cobrar=r2(R.cobrar+(Number(p.saldo)||0));   // (29/11, dueño) lo que no anotaron como pagado está por cobrar
   });
-  R.cobrar=0;
+  R.cobrar=Math.max(0, Math.min(R.cobrar, R.bs));
   return R;
 }
 function misTiendaFila(T, todos){
@@ -47375,7 +47375,7 @@ function misEqHacerDatos(T){
   add({ sev:'a', ic:'📍', n:q.sinGps.length, t:'Pedidos sin ubicación', s:misEqQuienes(q.sinGps, pv), b:'Ver', fn:"misVerLista('eqGps')", ok:'Ubicaciones completas' });
   var br=borrPendientes((BORRADORES||[]).filter(function(p){ return !contaExcluido(vendedorDeBorrador(p)); }));   // ✅ (§81) sin las ya cargadas
   add({ sev:'a', ic:'📥', n:br.length, t:'Ventas de Kommo sin fecha de entrega', s:misEqQuienes(br, vendedorDeBorrador), b:'Ver ↓', fn:"misIrA('mis-borradores')", ok:'Sin ventas de Kommo pendientes' });
-  var mes=diaNegocio().slice(0,7), deben=T.filter(function(p){ return (p.fecha||'').slice(0,7)===mes && !p.pagado && (Number(p.saldo)||0)>0 && !esATC(p.oc) && !esRPT(p.oc) && !esBorrador(p) && !esVentaTienda(p); });
+  var mes=diaNegocio().slice(0,7), deben=T.filter(function(p){ return (p.fecha||'').slice(0,7)===mes && !p.pagado && (Number(p.saldo)||0)>0 && !esATC(p.oc) && !esRPT(p.oc) && !esBorrador(p); });
   var dBs=0; deben.forEach(function(p){ dBs=r2(dBs+(Number(p.saldo)||0)); });
   MIS_LISTAS.eqSaldo={ t:'💵 Saldo por cobrar de este mes · '+fmtBs(dBs), L:deben, m:function(p){ return fmtBs(Number(p.saldo)||0); } };
   add({ sev:'a', ic:'💵', n:deben.length, t:'Saldo por cobrar de este mes', s:fmtBs(dBs)+' · '+misEqQuienes(deben, pv), b:'Ver', fn:"misVerLista('eqSaldo')", ok:'Nada por cobrar este mes' });
@@ -47425,7 +47425,7 @@ function misEqPintar(mine){
   var filas=vends.map(function(v){
     var P=T.filter(function(p){ return mismoVendedor(p.vendedor, v); }), R=misAnilloDatos(P, true), Ti=misTiendaDatos(P), ef=0;   // 🏪 (28/11) con la tienda, como «Tu día» de cada una
     EF.F.forEach(function(f){ if(!f.cho && mismoVendedor(f.v, v)) ef=f.t; });
-    tot.ant=R.ant; tot.bs=r2(tot.bs+R.bs); tot.bsAnt=r2(tot.bsAnt+R.bsAnt); tot.n+=R.n; tot.ent+=R.ent; tot.cobrar=r2(tot.cobrar+R.cobrar);
+    tot.ant=R.ant; tot.bs=r2(tot.bs+R.bs); tot.bsAnt=r2(tot.bsAnt+R.bsAnt); tot.n+=R.n; tot.ent+=R.ent; tot.cobrar=r2(tot.cobrar+R.cobrar+(R.cobrarTie||0));
     tie.bs=r2(tie.bs+Ti.bs); tie.n+=Ti.n; tie.art+=Ti.art; tie.cobrar=r2(tie.cobrar+Ti.cobrar);
     return { v:v, R:R, Ti:Ti, ef:ef };
   }).filter(function(f){ return f.R.n || f.R.bsAnt>0.005 || f.Ti.n || f.ef>0.005; });
@@ -69104,7 +69104,7 @@ function misAnilloDatos(mine, conTienda){
     if(conTienda && esVentaTienda(p)){
       var mt=ventaMes(p), vt=ventaTotal(p)||0;   // (29/11, Astra) el mes de `ventaMes`, como Proyección: con fecha de entrega, el de la entrega; sin ella, el día de la venta
       if(mt===ant){ R.bsAnt+=vt; R.bsAntTie=(R.bsAntTie||0)+vt; }
-      if(mt===mes){ R.bs+=vt; R.bsTie=(R.bsTie||0)+vt; R.nTie=(R.nTie||0)+1; if(pryEntCerrada(p)){ R.bsCer+=vt; R.nCer++; } }   /* la venta de tienda siempre sale pagada (dueño, 28/11): no suma a lo que falta cobrar */
+      if(mt===mes){ R.bs+=vt; R.bsTie=(R.bsTie||0)+vt; R.nTie=(R.nTie||0)+1; if(pryEntCerrada(p)){ R.bsCer+=vt; R.nCer++; } if(!p.pagado) R.cobrarTie=r2((R.cobrarTie||0)+(Number(p.saldo)||0)); }   /* (29/11, dueño: «si sale de tienda es que se entregó; lo cobrado es lo que anotan») lo impago de tienda SÍ falta cobrar */
       return;
     }
     var m=esVentaTienda(p) ? '' : ventaMes(p);
@@ -69138,7 +69138,7 @@ function misAnilloHtml(mine, todos){
     { f:R.bsAnt>0?R.bs/R.bsAnt:(R.bs>0?1:0), col:'#00B5AD', r:78, lbl:'Vendido en '+mesNombre(R.mes), val:fmtBs0(R.bs),
       sub:R.bsAnt>0?(Math.round(R.bs/R.bsAnt*100)+'% de '+mesNombre(R.ant)+' entero ('+fmtBs0(R.bsAnt)+')'):('sin ventas en '+mesNombre(R.ant)) },
     { f:R.n?R.ent/R.n:0, col:'#2d6fd6', r:58, lbl:'Entregados', val:R.ent+' de '+R.n, sub:'los de fecha pasada o con ✅' },
-    { f:R.bs>0?(R.bs-R.cobrar)/R.bs:0, col:'#e08a00', r:38, lbl:'Cobrado', val:fmtBs0(R.bs-R.cobrar), sub:'falta cobrar '+fmtBs0(R.cobrar) }
+    { f:R.bs>0?(R.bs-R.cobrar-(R.cobrarTie||0))/R.bs:0, col:'#e08a00', r:38, lbl:'Cobrado', val:fmtBs0(R.bs-R.cobrar-(R.cobrarTie||0)), sub:'falta cobrar '+fmtBs0(r2(R.cobrar+(R.cobrarTie||0))) }
   ];
   var anima=visAnimar('mis', C.map(function(c){ return c.f.toFixed(3); }).join('|'));
   var svg='<svg class="mis-ani'+(anima?' anima':'')+'" viewBox="0 0 190 190" role="img" aria-label="Tu mes">';

@@ -27,8 +27,8 @@ solo la parte del cierre del día está publicada (en `main`, como `2026-11-28-a
 - **`misAnilloDatos(mine, conTienda)`**, con `conTienda = true`:
   - La venta de tienda (`esVentaTienda`) suma por el **día de la venta** (`contaFecha(p).slice(0,7)`, como `misTiendaDatos`) a
     `R.bs`, `R.bsAnt`, `R.bsTie` y `R.nTie`.
-  - Si está cerrada (`pryEntCerrada`) suma también a `R.bsCer` y `R.nCer`. La venta de tienda **siempre sale pagada** (dueño, 28/11):
-    no suma a nada de «falta cobrar».
+  - Si está cerrada (`pryEntCerrada`) suma también a `R.bsCer` y `R.nCer`. Lo de tienda sin «pagado» **sí** está por cobrar (dueño, 29/11:
+    salir de tienda = entregada, no cobrada): suma a «Falta cobrar del mes» (`R.cobrarTie`).
   - **No** cuenta para `R.n`, `R.ent` ni `R.cobrar`: «Entregados del mes» y «Falta cobrar del mes» siguen siendo de lo que se entrega.
   - Lo demás sigue igual que antes: `ventaMes(p)`, que incluye «el cliente avisa cuándo» (sin fecha) y la marca `vmes`.
   - Fuera ATC, RPT, borradores y filas del sistema.

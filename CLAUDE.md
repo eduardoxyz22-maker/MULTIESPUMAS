@@ -2332,8 +2332,10 @@ Volver atrás: ✏️ a la versión anotada Y pegar la 11-a de `0bd8588…`.
 ## 🏪 «Tu día» con la venta de tienda (28-29/11; dueño: *«¿no se supone que su dashboard muestra sus ventas totales?»*; PÁGINA PUBLICADA 29/11, versión 2026-11-29-a, `5633eea2`)
 «Vendido en <mes>» de «Tu día» = lo que se entrega en el mes + la venta de tienda (`misAnilloDatos(mine, true)`; la tienda va al mes de `ventaMes`,
 como Proyección y Contabilidad en «🚚 Entrega agendada»), con el desglose «🚚 Entregas · 🏪 Tienda». La línea, «a esta altura», «te faltan / ¡lo
-igualaste!», la dona, el festejo (`nxM3`) y «👑 Ver todos» usan la misma regla. «Entregados» y «Falta cobrar» siguen siendo de lo que se entrega;
-la venta de tienda **siempre sale pagada** (dueño): nunca figura como deuda (`misTiendaDatos.cobrar`=0, fuera de «Saldo por cobrar»).
+igualaste!», la dona, el festejo (`nxM3`) y «👑 Ver todos» usan la misma regla. «Entregados» es de lo que se entrega.
+⚠️ **Que salga de tienda = ENTREGADA, no cobrada** (dueño, 29/11: *«si no dice pagado lógico que es por cobrar… si no, ¿cómo se darán cuenta que
+cobraron mal?»*): lo de tienda sin «pagado» suma a «Falta cobrar del mes» (`R.cobrarTie`), a la dona, al total de «Ver todos» y a la fila de tienda
+(`misTiendaDatos.cobrar`). Nunca dar por cobrado lo que no se anotó como pagado (página 2026-11-29-b).
 `misPartHtml`: `nP = n + nTie − nCer`. Cambia la decisión del 26/09 (§4nl A06). Revisado por Fable y Astra. `test_mis_tienda_equipo`, `test_astra_mis`.
 🌙 **El cierre del día sin Black Friday** (28/11, dueño: «elimina lo de blackfriday de la plantilla» y «A»): servidor **2026-11-28-a** (publicado con
 `publicar-gs.yml` desde `main` `a1d4e951` = la 26-pry-b + esto): sale siempre con `cierre_del_dia_v3` y solo a las 21:15 (`WA_CD_15_ACTIVO=false`).
