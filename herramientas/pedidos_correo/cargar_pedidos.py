@@ -234,17 +234,68 @@ def next_dia(P, f):
     return max(mx, n) + 1
 
 
-def ya_esta(P, clave, nota):
-    """¿Ya está cargado? (21/11, revisión de Fable) Solo entre los pedidos de EDUARDO (cada vendedor tiene su numeración de notas, §4jd) y
-    con el número ENTERO: «33278» no es la nota «133278», ni el celular «73327811», ni la OC de ROHO «260332781»."""
+def emisor(cliente):
+    """🏷️ (29/11, Jarvis #3) Quién mandó la orden, por el cliente: los mayoristas con varios nombres van juntos (como `cbzMayCliente` y
+    `usuClaseCli_`); los demás, por el nombre sin tildes. '' = no se sabe (vacío o un nombre que no alcanza, `CLF_GENERICO`)."""
+    s = re.sub(r'\s+', ' ', nn(cliente))
+    if re.search(r'MULTI ?CENTER', s):
+        return 'MULTICENTER'
+    if re.search(r'TIENDA ?AMIGA', s):
+        return 'TIENDA AMIGA'
+    if re.search(r'CO(?:PA|AP)CABA', s):
+        return 'COPACABA'
+    if 'LUIS FRANCO' in s:
+        return 'LUIS FRANCO'
+    if re.search(r'\bROHO\b', s):
+        return 'ROHO'
+    if not s or CLF_GENERICO.match(norm_nombre(cliente)):
+        return ''
+    return s
+
+
+def oref_de(p):
+    """La referencia del correo guardada en el pedido (`oref` = {"e": emisor, "r": clave} en el primer producto), o None."""
+    for x in prods_de(p):
+        if isinstance(x, dict) and isinstance(x.get('oref'), dict) and x['oref'].get('r'):
+            return x['oref']
+    return None
+
+
+def ya_esta(P, clave, nota, em=None):
+    """¿Ya está cargado? Devuelve (pedido, '') si es la MISMA orden, (pedido, 'revisar') si no se puede saber, o (None, '').
+    (21/11, revisión de Fable) Solo entre los pedidos de EDUARDO (cada vendedor tiene su numeración de notas, §4jd) y con el número ENTERO:
+    «33278» no es la nota «133278», ni el celular «73327811», ni la OC de ROHO «260332781».
+    (29/11, Jarvis #3 y #5) Y del MISMO emisor: primero la referencia guardada (`oref`); en un pedido de antes (sin `oref`), el número en la
+    nota o las observaciones vale solo si el cliente es del mismo emisor y su nota, si tiene, es esa (un «Marketplace 33278» en las
+    observaciones de una de Tienda Amiga con otra nota es OTRA referencia). Con un cliente que no dice de quién es: 'revisar'."""
+    clave = str(clave or '').strip()
+    nota = str(nota or '').strip()
     pat = re.compile(r'(?<![0-9A-Za-z])' + re.escape(clave) + r'(?![0-9A-Za-z])', re.I) if clave else None
+    duda = None
     for p in P:
         if nn(p.get('vendedor')) != nn(VENDEDOR):
             continue
-        txt = str(p.get('nota') or '') + ' ' + str(p.get('observaciones') or '')
-        if (pat and pat.search(txt)) or (nota and str(p.get('nota') or '').strip() == nota):
-            return p
-    return None
+        o = oref_de(p)
+        if o:
+            if clave and nn(o.get('r')) == nn(clave) and (em is None or str(o.get('e') or '') == em):
+                return p, ''
+            continue
+        nota_p = str(p.get('nota') or '').strip()
+        txt = nota_p + ' ' + str(p.get('observaciones') or '')
+        if not ((pat and pat.search(txt)) or (nota and nota_p == nota)):
+            continue
+        if em is None:
+            return p, ''
+        ep = emisor(p.get('cliente'))
+        if not ep or not em:
+            duda = duda or p
+            continue
+        if ep != em:
+            continue
+        if nota_p and nn(nota_p) not in (nn(clave), nn(nota)):
+            continue
+        return p, ''
+    return (duda, 'revisar') if duda else (None, '')
 
 
 # 📌 (mejora 384) Los lugares de entrega guardados en el panel (`__destinos__`, §4ok-110). Las mismas cuentas que la página:
@@ -309,6 +360,9 @@ def siguiente_habil(f):
 
 def armar(d, P):
     prods = []
+    # 🧾 (29/11, Jarvis #4) Sin productos no se arma nada: antes se guardaba una fila vacía y el resumen se caía (IndexError) y cortaba la vuelta.
+    if not isinstance(d.get('productos'), list) or not d['productos']:
+        raise ValueError('sin productos')
     for x in d['productos']:
         cant = int(x['cant'])
         precio = round(float(x['precio']), 2)
@@ -322,6 +376,12 @@ def armar(d, P):
             raise ValueError('renglón incompleto: %r' % x)
         prods.append({"desc": str(x['desc']).strip(), "medida": str(x.get('medida') or '').strip(),
                       "codigo": str(x.get('codigo') or '').strip().upper(), "cant": cant, "precio": precio})
+    if not prods:
+        raise ValueError('sin productos')
+    # 🏷️ (29/11, Jarvis #5) La referencia del correo va GUARDADA en el pedido (aunque no esté en la nota ni en las observaciones): así la
+    # próxima vuelta lo reconoce por ese campo y no lo carga dos veces.
+    if str(d.get('clave') or '').strip():
+        prods[0]['oref'] = {"e": emisor(d.get('cliente')), "r": str(d['clave']).strip()}
     suma = round(sum(x['cant'] * x['precio'] for x in prods), 2)
     # 🧹 (20/11, dueño: «¿por qué los pedidos que le doy copiar WhatsApp salen así? …hasta con tu instrucción»): las OBSERVACIONES las lee
     # logística y van en el «📋 Copiar para WhatsApp»: solo lo que sirve para entregar. Lo que es para el dueño (el total del PDF que no da,
@@ -364,7 +424,12 @@ def main():
     P = leer()
     for d in pedidos:
         clave = str(d.get('clave') or '').strip()
-        ya = ya_esta(P, clave, str(d.get('nota') or '').strip())
+        ya, duda = ya_esta(P, clave, str(d.get('nota') or '').strip(), emisor(d.get('cliente')))
+        if duda:
+            # (29/11, Jarvis #3) Un pedido viejo de Eduardo nombra ese número pero no se sabe de quién es: ni se carga ni se le pega el PDF.
+            resumen.append({"clave": clave, "resultado": "REVISAR a mano: el %s (%s) nombra el mismo número y no se sabe si es la misma orden; "
+                            "no se cargó ni se adjuntó nada" % (ya.get('oc'), ya.get('fecha')), "oc": ya.get('oc')})
+            continue
         if ya:
             # 📄 (27/11, dueño: «todos los pedidos que se ingresan por correo y traen PDF… se adjunte en el panel») Si ya estaba cargado
             # SIN el PDF y la vuelta trae el PDF, se le agrega (solo eso: el pedido queda como estaba, con su sello).

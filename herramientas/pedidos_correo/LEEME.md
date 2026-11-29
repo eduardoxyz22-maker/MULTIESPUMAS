@@ -24,6 +24,9 @@ nueva con el conector de Gmail (cuenta **mithoseg@gmail.com**). No hace falta ni
    ingresan por correo y traen PDF… se adjunte en el panel… para que Ernesto lo pueda descargar»*). En el JSON de cada pedido va `"pdf": "<carpeta>/adjunto_N.pdf"` — el archivo que dejó `extraer_pdf.py` de ESA orden (no el de otra) — y `"pdf_nombre": "<el nombre original que imprimió extraer_pdf>"` (así se ve «OC 34036 - MULTIESPUMAS.pdf» y no «adjunto_0.pdf»). Sin botón nuevo en la página (dueño, 27/11): el PDF se ve en la ficha con «👁 Ver» y «⬇️ Descargar». Hasta el 27/11 este paso no estaba escrito acá y de ~30 pedidos de noviembre solo 2 quedaron con el PDF.
    · En el resumen de `--guardar` cada CARGADO tiene que decir `"pdf_en_el_pedido": true`; si dice `false`, la nota dice por qué: decirlo
      en el resumen final.
+   · 🏷️ (29/11, Jarvis #3-#5) «Ya estaba» = el MISMO emisor y la misma referencia: el script guarda la `clave` en el pedido (`oref`) y, en
+     los de antes, mira el cliente. Un «REVISAR a mano» (un pedido viejo de Eduardo con un cliente que no dice de quién es nombra ese
+     número) no carga ni adjunta nada: decirlo en el resumen. Un pedido sin productos sale «NO cargado» y la vuelta sigue.
    · Si el pedido «ya estaba» y no tenía PDF, el mismo script se lo AGREGA (`"pdf": "PDF agregado"`): por eso hay que mandar el `"pdf"`
      también en lo que ya estaba. No toca nada más del pedido.
 4. Terminar con un resumen corto: qué se cargó (N° del panel, cliente, fecha, total), qué ya estaba y qué NO se pudo cargar y por qué.

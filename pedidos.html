@@ -13827,10 +13827,12 @@ function heredarMarcas(nuevos, viejos){
   var oiaV=null; (viejos||[]).some(function(x){ if(x && x.oia && Array.isArray(x.oia.a)){ oiaV=x.oia; return true; } return false; });
   /* 📄 (20/11) …y el PDF del pedido del cliente (`opdf`): es del pedido. */
   var opdfV=null; (viejos||[]).some(function(x){ if(x && Array.isArray(x.opdf) && x.opdf.length){ opdfV=x.opdf; return true; } return false; });
+  /* 🏷️ (29/11, Jarvis #5) …y la referencia del pedido que llegó por correo (`oref`, la pone cargar_pedidos.py): sin ella la próxima vuelta lo cargaba otra vez. */
+  var orefV=null; (viejos||[]).some(function(x){ if(x && x.oref && x.oref.r){ orefV=x.oref; return true; } return false; });
   /* 🔎 (20/11) …y el pedido de revisión de de quién es el cliente (`crv`): es del pedido. */
   var crvV=null; (viejos||[]).some(function(x){ if(x && x.crv && x.crv.t){ crvV=x.crv; return true; } return false; });
   var conReg=function(x){ if(reg){ x.eF=reg.eF; x.eT=reg.eT; x.eQ=reg.eQ; } if(rpf) x.rpf=rpf; if(fmov) x.fmov=fmov; if(eH) x.eH=eH.slice(); if(fH) x.fH=fH.slice(); if(cotV) x.cot=cotV;
-    if(rcV && !(Array.isArray(x.rc) && x.rc.length)) x.rc=JSON.parse(JSON.stringify(rcV)); if(pHV && !(Array.isArray(x.pH) && x.pH.length)) x.pH=JSON.parse(JSON.stringify(pHV)); if(prHV && !(Array.isArray(x.prH) && x.prH.length)) x.prH=JSON.parse(JSON.stringify(prHV)); if(cmpV) x.cmp=cmpV.map(function(c){ return Object.assign({}, c); }); if(oiaV) x.oia=JSON.parse(JSON.stringify(oiaV)); if(opdfV && !(Array.isArray(x.opdf) && x.opdf.length)) x.opdf=JSON.parse(JSON.stringify(opdfV)); if(crvV && !(x.crv && x.crv.t)) x.crv=JSON.parse(JSON.stringify(crvV)); return x; };
+    if(rcV && !(Array.isArray(x.rc) && x.rc.length)) x.rc=JSON.parse(JSON.stringify(rcV)); if(pHV && !(Array.isArray(x.pH) && x.pH.length)) x.pH=JSON.parse(JSON.stringify(pHV)); if(prHV && !(Array.isArray(x.prH) && x.prH.length)) x.prH=JSON.parse(JSON.stringify(prHV)); if(cmpV) x.cmp=cmpV.map(function(c){ return Object.assign({}, c); }); if(oiaV) x.oia=JSON.parse(JSON.stringify(oiaV)); if(opdfV && !(Array.isArray(x.opdf) && x.opdf.length)) x.opdf=JSON.parse(JSON.stringify(opdfV)); if(orefV && !(x.oref && x.oref.r)) x.oref=JSON.parse(JSON.stringify(orefV)); if(crvV && !(x.crv && x.crv.t)) x.crv=JSON.parse(JSON.stringify(crvV)); return x; };
   return (nuevos||[]).map(function(x){
     var v=porClave[prodClave(x)];
     if(!v) return conReg(x);                           // producto nuevo: nadie lo revisó
