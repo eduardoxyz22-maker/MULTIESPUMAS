@@ -60347,7 +60347,10 @@ function existLeer(filas, almForzado){
   }
   var _claveDe={}, colisiones=[];
   Object.keys(_porCruda).forEach(function(b){
-    var cs=Object.keys(_porCruda[b]).sort(); if(cs.length<2) return;
+    var cs=Object.keys(_porCruda[b]).sort();
+    /* 🏷️ (29/11, Jarvis #18) El que hoy viene SOLO porque su homónimo se agotó (el reporte no trae lo que está en 0) sigue con la clave
+       que tenía en el corte anterior (la de su código en el nombre): antes pasaba a la del otro, sin aviso, y le heredaba la historia. */
+    if(cs.length<2){ var pa1=b.split('|'), suya=(pa1[0]+' '+cs[0])+'|'+(pa1[1]||''); if(_previo[cs[0]]===suya) _claveDe[cs[0]]=suya; return; }
     var dueno=cs.filter(function(c){ return _previo[c]===b; })[0] || cs[0];
     cs.forEach(function(c){ if(c!==dueno){ var pa=b.split('|'); _claveDe[c]=(pa[0]+' '+c)+'|'+(pa[1]||''); } });
     colisiones.push({ k:b, cods:cs, dueno:dueno });
