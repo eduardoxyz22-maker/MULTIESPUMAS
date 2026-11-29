@@ -753,9 +753,19 @@ function pintarConvEntera(envio){
         (urgVa ? '<button type="button" id="cht-turg" class="u'+(C.urg?' on':'')+'" title="Le aparece en rojo y el aviso de Windows queda fijo">🔴 Urgente</button>' : '')+'</div>'+
         '<div class="cht-ew"><textarea id="cht-tx" rows="1" maxlength="'+CHAT_TXT_MAX+'" placeholder="Escribí… (Enter manda)" title="Enter manda · Shift + Enter, otra línea" aria-label="Mensaje"></textarea>'+
         '<button type="button" class="cht-bt" id="cht-env">Enviar ➤</button></div></div>';
-    C.pintadoGen=-1;
+    C.pintadoGen=-1; cc._uno=C.uno;
   } else {
     var sub=cc.querySelector('.cht-cch .cht-itt small'); if(sub && sub.textContent!==n.sub) sub.textContent=n.sub;
+    /* (29/11, Jarvis #40) al girar el iPad (o cambiar el ancho) la cabecera cambia de «←» a «✕» sin rearmar la conversación (lo escrito queda) */
+    var cch=cc.querySelector('.cht-cch');
+    if(cch && cc._uno!==C.uno){
+      cc._uno=C.uno;
+      var at=cch.querySelector('#cht-atras'), x2=cch.querySelector('#cht-x2');
+      if(at) at.remove(); if(x2) x2.remove();
+      var bt=document.createElement('button'); bt.type='button'; bt.className='cht-ix';
+      if(C.uno){ bt.id='cht-atras'; bt.setAttribute('aria-label','Volver a la lista'); bt.textContent='←'; cch.insertBefore(bt, cch.firstChild); }
+      else { bt.id='cht-x2'; bt.setAttribute('aria-label','Cerrar el chat'); bt.textContent='✕'; cch.appendChild(bt); }
+    }
   }
   var rb=$('cht-rb');
   if(rb){ var r=C.resp && C.msgs[C.resp]; var hr=r ? '<div class="cht-rb"><div class="cht-cita">↩️ '+E(r.r==='b'?'Bloki':corto(r.d, r))+': '+E(String(r.x||'📷 Foto').slice(0,80))+'</div><button type="button" class="cht-ix" id="cht-rbx" aria-label="No responder">✕</button></div>' : '';
