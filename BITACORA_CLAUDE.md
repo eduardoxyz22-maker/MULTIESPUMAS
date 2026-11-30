@@ -19033,3 +19033,9 @@ entregado y lo pendiente… en ese espacio en blanco»* y *«dijimos que ENTREGA
 - `tests/test_comision_escalones.js` (27; contra la página de antes no corre: no existen las funciones). Cambiadas a conciencia: `test_cierre_comercial`
   3 (el texto de arriba es más largo), `test_metas_vendedoras` 6 (`ccmMetaDe` devuelve 3 cosas), `test_wa_cierre_metas` 1h y con
   `CCM_TRAMOS_PRUEBA`, `test_servidor` l (la versión).
+
+## ⚠️ Al publicar el login (30/11): traer de main el servidor 2026-11-30-a
+`main` tiene el .gs 2026-11-30-a (= 29-d + «el aviso interno que Meta no entrega, #131049, sale como texto» + la plantilla
+`cierre_del_dia_v4`, commit `38caa88e`, prueba `tests/test_wa_reenvio131.js`). No se pasó a esta rama porque su .gs (27-a del login)
+ya no tiene `cierre_del_dia_bf` y choca en WA_PLANTILLAS, las versiones y test_wa_bot/test_servidor. Al integrar el login, juntar el
+.gs de main entero con el login, no commit por commit.
