@@ -358,6 +358,72 @@ def siguiente_habil(f):
     return d.isoformat()
 
 
+def _dir_n(d):
+    return re.sub(r'(santacruz(delasierra)?|scz|bolivia)+$', '', re.sub(r'[^a-z0-9]+', '', nn(d).lower()))   # «…, Santa Cruz» = «…, Santa Cruz de la Sierra.»
+
+
+def _stock_libre(P, cod):
+    """Unidades de `cod` en PTF + Banzer (el Excel del día de `__stock__`) MENOS todo lo vendido sin entregar de ese producto
+    (cualquier día): una cuenta a la baja, para no adelantar algo que después falte. None = no se sabe (sin stock o sin el código)."""
+    st = next((p for p in P if p.get('id') == '__stock__'), None)
+    if not st:
+        return None
+    try:
+        S = json.loads(st.get('observaciones') or '{}')
+    except Exception:
+        return None
+    c = S.get('c') or {}
+    k = (c.get('cod') or {}).get(cod)
+    hay = None
+    if k:
+        hay = int((c.get('u') or {}).get(k) or 0)
+    for nm, g in (S.get('g') or {}).items():
+        if 'BANZER' not in nn(nm):
+            continue
+        kg = (g.get('cod') or {}).get(cod) or k
+        if kg:
+            hay = (hay or 0) + int((g.get('u') or {}).get(kg) or 0)
+            k = k or kg
+    if hay is None:
+        return None
+    hoy = hoy_bo().isoformat()
+    usado = 0
+    for p in P:
+        if p.get('entregado') or str(p.get('id', '')).startswith('__') or re.match(r'^(ATC|RPT)\b', str(p.get('oc') or '')):
+            continue
+        if p.get('fecha') and p['fecha'] < hoy:
+            continue
+        for x in prods_de(p):
+            if isinstance(x, dict) and str(x.get('codigo') or '').upper().strip() == cod:
+                usado += int(x.get('cant') or 0)
+    return hay - usado
+
+
+def juntar_con(P, rec):
+    """🔗 (30/11, dueño: «la idea es adelantar y hacer 1 solo viaje… debe especificar que son distintas OC») Una OC NUEVA de Multicenter o
+    Tienda Amiga se adelanta a la entrega que ese cliente YA tiene pendiente (sin entregar, de mañana en adelante, ANTES del día que le
+    tocaría, a la MISMA dirección), si cada producto tiene stock libre en PTF + Banzer. Queda su propio pedido (su N°, su OC, su PDF), con el
+    mismo día y turno; `adel` = el día que le tocaba. Devuelve el pedido con el que va, o None. El panel los muestra juntos (`jntDe`)."""
+    e = emisor(rec.get('cliente'))
+    if e not in ('MULTICENTER', 'TIENDA AMIGA'):
+        return None
+    dn = _dir_n(rec.get('direccion'))
+    hoy = hoy_bo().isoformat()
+    if not dn:
+        return None
+    cand = [p for p in P if emisor(p.get('cliente')) == e and not p.get('entregado') and p.get('fecha')
+            and hoy < p['fecha'] < rec['fecha'] and _dir_n(p.get('direccion')) == dn
+            and not re.match(r'^(ATC|RPT)\b', str(p.get('oc') or '')) and not str(p.get('id', '')).startswith('__')]
+    if not cand:
+        return None
+    for x in rec['productos']:
+        lib = _stock_libre(P, x['codigo']) if x.get('codigo') else None
+        if lib is None or lib < int(x['cant']):
+            return None
+    cand.sort(key=lambda p: (p['fecha'], 0 if (p.get('turno') or 'AM') == 'AM' else 1))
+    return cand[0]
+
+
 def armar(d, P):
     prods = []
     # 🧾 (29/11, Jarvis #4) Sin productos no se arma nada: antes se guardaba una fila vacía y el resumen se caía (IndexError) y cortaba la vuelta.
@@ -444,6 +510,18 @@ def main():
             resumen.append({"clave": clave, "resultado": "NO cargado: " + str(e)})
             continue
         notas = rec.pop('_notas', [])
+        junto = juntar_con(P, rec)
+        orig = (rec['fecha'], rec['turno'], rec['observaciones'])
+        if junto:
+            antes = rec['fecha']
+            rec['fecha'] = junto['fecha']
+            rec['turno'] = junto.get('turno') or 'AM'
+            rec['nroDia'] = next_dia(P, rec['fecha'])
+            rec['productos'][0]['adel'] = antes
+            rec['observaciones'] = ((rec['observaciones'] + ' ') if rec['observaciones'] else '') + (
+                '🔗 Va en la MISMA entrega que %s (OC %s): adelantada del %s para ir en el mismo viaje. OC distinta: su propio recibo y factura.'
+                % (junto.get('oc'), junto.get('nota') or '—', antes[8:10] + '/' + antes[5:7]))
+            notas.append('🔗 Adelantado del %s al %s %s para ir junto con %s (hay stock en PTF/Banzer).' % (antes, rec['fecha'], rec['turno'], junto.get('oc')))
         if not guardar:
             resumen.append({"clave": clave, "resultado": "se cargaría", "oc": rec['oc'], "fecha": rec['fecha'],
                             "turno": rec['turno'], "total": rec['saldo'], "lugar_guardado": bool(rec['maps']), "notas": notas,
@@ -471,6 +549,23 @@ def main():
                 break
             if res.get('error') not in REINTENTA:
                 break
+            # 🔗 (30/11) Va en una entrega que ya estaba: es la MISMA parada, así que entra aunque el turno esté lleno (`forzar`).
+            # Nunca a un día sin camión (cupos 0).
+            if junto and res.get('error') == 'cupos_llenos' and int(res.get('cupos') or 0) > 0:
+                res = post({"action": "save", "pedido": rec, "forzar": True, "av": 1, "tr4": 1})
+                if res.get('error') == 'conflicto' and str((res.get('pedido') or {}).get('id') or '') == rec['id']:
+                    res = {"ok": True, "pedido": res.get('pedido')}
+                if res.get('ok'):
+                    notas.append('🔗 El turno estaba lleno: entró igual porque es la misma parada.')
+                    break
+                junto = None
+                notas.append('🔗 No se pudo poner en la misma entrega (%s): va a su día.' % (res.get('error') or '?'))
+                rec['fecha'], rec['turno'], rec['observaciones'] = orig
+                pedida, turno0 = rec['fecha'], rec['turno']
+                rec['productos'][0].pop('adel', None)
+                P = leer()
+                rec['nroDia'] = next_dia(P, rec['fecha'])
+                continue
             # (21/11, revisión de Fable) Con 0 cupos (domingo, sábado a la tarde: no sale camión) NO es «lleno»: no se fuerza nunca.
             if intento == 0 and res.get('error') == 'cupos_llenos' and d.get('dia_del_dueno') is True and int(res.get('cupos') or 0) > 0:
                 lleno = {"usados": res.get('usados'), "cupos": res.get('cupos')}
@@ -512,7 +607,7 @@ def main():
             g = res.get('pedido') or {}
             resumen.append({"clave": clave, "resultado": "CARGADO", "oc": g.get('oc') or rec['oc'], "fecha": rec['fecha'],
                             "turno": rec['turno'], "nroDia": g.get('nroDia') or rec['nroDia'], "total": rec['saldo'],
-                            "pedida": pedida, "lugar_guardado": bool(rec['maps']), "notas": notas,
+                            "pedida": pedida, **({"junto_con": junto.get('oc')} if junto else {}), "lugar_guardado": bool(rec['maps']), "notas": notas,
                             "pdf_en_el_pedido": bool(rec['productos'][0].get('opdf')),
                             **({"dia_lleno_forzado": forzado} if forzado else {})})
         else:
