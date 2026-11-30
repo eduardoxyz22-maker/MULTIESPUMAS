@@ -25,6 +25,7 @@ ok(C.juntar_con(P, nuevo(cli="COPACABA")) is None, "5 solo Multicenter y Tienda 
 ok(C.juntar_con([STK, ped("11-358", "2026-12-01", ent=True)], nuevo()) is None, "6 una entrega ya hecha no cuenta")
 ok(C.juntar_con([STK, ped("11-358", "2026-11-30")], nuevo()) is None, "7 la de hoy no (puede haber salido)")
 ok(C.juntar_con([STK, ped("11-358", "2026-12-05")], nuevo()) is None, "8 solo ADELANTAR: una entrega después del día que le toca no cuenta")
+ok(bool(C.juntar_con([STK, ped("11-358", "2026-12-04")], nuevo())), "8b el MISMO día (otro turno) también va junto")
 ok(C.juntar_con([ped("11-358", "2026-12-01")], nuevo()) is None, "9 sin Excel de stock no se adelanta")
 ok(C.juntar_con([STK, ped("ATC 11-001", "2026-12-01")], nuevo()) is None, "10 una ATC no es una entrega para juntar")
 print("\n%d bien · %d mal" % (bien, mal)); sys.exit(1 if mal else 0)

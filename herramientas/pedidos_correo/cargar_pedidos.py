@@ -412,7 +412,7 @@ def juntar_con(P, rec):
     if not dn:
         return None
     cand = [p for p in P if emisor(p.get('cliente')) == e and not p.get('entregado') and p.get('fecha')
-            and hoy < p['fecha'] < rec['fecha'] and _dir_n(p.get('direccion')) == dn
+            and hoy < p['fecha'] <= rec['fecha'] and _dir_n(p.get('direccion')) == dn
             and not re.match(r'^(ATC|RPT)\b', str(p.get('oc') or '')) and not str(p.get('id', '')).startswith('__')]
     if not cand:
         return None
@@ -517,11 +517,14 @@ def main():
             rec['fecha'] = junto['fecha']
             rec['turno'] = junto.get('turno') or 'AM'
             rec['nroDia'] = next_dia(P, rec['fecha'])
-            rec['productos'][0]['adel'] = antes
+            if antes != rec['fecha']:
+                rec['productos'][0]['adel'] = antes
             rec['observaciones'] = ((rec['observaciones'] + ' ') if rec['observaciones'] else '') + (
-                '🔗 Va en la MISMA entrega que %s (OC %s): adelantada del %s para ir en el mismo viaje. OC distinta: su propio recibo y factura.'
-                % (junto.get('oc'), junto.get('nota') or '—', antes[8:10] + '/' + antes[5:7]))
-            notas.append('🔗 Adelantado del %s al %s %s para ir junto con %s (hay stock en PTF/Banzer).' % (antes, rec['fecha'], rec['turno'], junto.get('oc')))
+                '🔗 Va en la MISMA entrega que %s (OC %s)%s. OC distinta: su propio recibo y factura.'
+                % (junto.get('oc'), junto.get('nota') or '—',
+                   (': adelantada del %s para ir en el mismo viaje' % (antes[8:10] + '/' + antes[5:7])) if antes != rec['fecha'] else ''))
+            notas.append(('🔗 Adelantado del %s al %s %s' % (antes, rec['fecha'], rec['turno']) if antes != rec['fecha'] else
+                          '🔗 Va el %s %s' % (rec['fecha'], rec['turno'])) + ' junto con %s, la misma entrega (hay stock en PTF/Banzer).' % junto.get('oc'))
         if not guardar:
             resumen.append({"clave": clave, "resultado": "se cargaría", "oc": rec['oc'], "fecha": rec['fecha'],
                             "turno": rec['turno'], "total": rec['saldo'], "lugar_guardado": bool(rec['maps']), "notas": notas,
