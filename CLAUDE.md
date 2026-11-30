@@ -269,6 +269,11 @@ Propiedades del script.
     dicen COLCHON (TITANIO LATEX, MEMORY FLEX), así que una lista blanca no sirve.
     ⚠️ MDF lleva guarda `PROD_MUEBLE`: una **cabecera/respaldar de MDF sí se fabrica**.
     🛍️ **Las BOLSAS (empaque) tampoco** (§4iu, dueño 09/10: *«sacalas del stock»*): `PROD_EMPAQUE=/^BOLSAS?\b/`, solo al EMPEZAR el nombre.
+  - 🛏️ **Los MILA de ROHO son uno solo** (30/11, dueño: *«los códigos de los colchones balance mila si lo tenés… unilo en el panel»*; página
+    2026-11-30-a): en `CODIGOS` CH2481/CH2482 «MILA» 105/140, DCHRPCM160181 «MILA» 160 (código de ROHO: no está en el almacén), CH2492/CH2493
+    «SOMIER ROHO MILA» 140/160 (nombres del Excel: la clave del stock no cambia) y en `PROD_ALIAS` los nombres de ROHO («BALANCE ORTOPEDICO …
+    MILA», «BALANCE ORT 2 PLZ …», «COLCHON MILA 2.0», «SOMIER 2 PLZ … MILA», «… AZUL … MILA»). Antes el Balance 140 decía stock 0 con 11 en
+    PTF + Banzer. `tests/test_mila_unir.js` (9; 5 rojas contra lo de antes).
   - **Dos códigos son dos productos** (§4cy): un renglón del Excel con un código que
     `CODIGOS` no conoce queda con su **nombre crudo** (`stockClaveCruda`: sin medida adentro,
     sin relleno, medida aparte) y nunca se suma «por parecerse». `stockEnCatalogo` exige
