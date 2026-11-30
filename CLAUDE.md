@@ -1235,6 +1235,16 @@ guarda igual (la venta nunca se frena; el servidor manda el WhatsApp al minuto).
   camión siguen afuera. Página 2026-11-20-e PUBLICADA (`5a17cf1`). Las notas de días pasados van a SU fecha sin ✅ (dueño: logística verifica o
   reprograma); las ya cargadas se saltean por N° de nota. `tests/test_roho_forzar_servidor.js` (12; 5 rojas contra la 20-c).
 
+## 🔗 Varias OC, una entrega (30/11; dueño: *«la idea es adelantar y hacer 1 solo viaje… debe especificar que son distintas OC»* → *«si armalo y mueve los de hoy y publica»*; página 2026-11-30-b; muestra: https://claude.ai/artifact/9s4kJbmk9AqGbxjFjSgD2N)
+Pedidos del mismo cliente (`cbzMayCliente`), el mismo día y turno y la misma dirección (`jntDir`: sin tildes ni signos, «…, Santa Cruz» = «…, Santa Cruz
+de la Sierra.») son UNA parada: `jntDe(p)`. Administración en fichas los pone en una caja violeta (`jntFichasHtml` → `jntCabHtml`: «1 entrega · N OC
+distintas», cada N° con su OC, «adelantada del …» de `adel`, el camión de todas o «⚠️ camiones distintos»), la ficha dice con cuáles va (`jntFichaHtml`,
+Administración y Mis pedidos) y la Lista de carga lo dice arriba (`jntCargaHtml`). Cada OC sigue siendo su pedido: no cambia cupos, camiones ni nada
+guardado. Sin ATC, RPT, venta de tienda, retiros, borradores ni lo que retira el cliente. `adel` (el día que le tocaba) pasa por `heredarMarcas`. La rutina
+de los correos adelanta sola una OC nueva de Multicenter o Tienda Amiga a la entrega pendiente si hay stock (`juntar_con` en `cargar_pedidos.py`, en la
+rama; LEEME). Una caja con fichas adentro deja ese turno sin el acomodo sin huecos (`afMasonry` no toca un grupo que no sea solo fichas). Playwright:
+`JNT_PRUEBA`. `tests/test_una_entrega.js` (11).
+
 ## 💵💵 «Pagó con dos métodos» en Contabilidad y editar un pago sin perder fotos (20/11; dueño: *«en la pestaña cargar pago no sale la opción de 2 métodos como en el "pedido"»* y el «SE GUARDÓ INCOMPLETO» al partir un QR en QR + efectivo; PUBLICADO 20/11, versión 2026-11-20-d, `5aff719`)
 - Registrar pago → «➕ Pagó con dos métodos» (`CTA_PAGO.mx`, `ctaMx*`, `ctaMxHtml`): Pago 2 con su monto, método, banco e imagen; `ctaRegistrarPago` anota
   DOS renglones (frena el mismo método, `mixtoMismoMetodo`); el efectivo de cualquiera de los dos pide quién lo recibió (`ctaHayEfe`). `tests/test_cta_dos_metodos.js` (13).

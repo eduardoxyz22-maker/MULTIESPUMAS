@@ -6051,6 +6051,22 @@ tr.stk-late td{ animation:stkLate 1.1s ease-in-out 4; }
   .adm-top,.adm-secs,.adm-avisos,#admin-content .adm-sec[data-sec="cam"],#admin-content .adm-sec[data-sec="her"]{display:none!important}
   #admin-content .adm-sec[data-sec="ped"]{display:block!important}
 }
+.jnt-box{grid-column:1/-1;border:2px solid #6d28d9;border-radius:14px;background:#faf7ff;padding:10px;display:flex;flex-direction:column;gap:10px}
+.jnt-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:.86rem;color:#3b2a63}
+.jnt-h>b{font-size:1rem;color:#6d28d9}
+.jnt-big{background:#6d28d9;color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;font-size:.76rem;text-transform:uppercase;letter-spacing:.03em}
+.jnt-lug{color:#4b5563}
+.jnt-ocs{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
+.jnt-ocs i{font-style:normal;background:#fff;border:1px solid #d9ccf5;border-radius:8px;padding:2px 8px;font-weight:700}
+.jnt-ocs em,.jnt-ficha em{font-style:normal;color:#b45309;background:#fff4df;border-radius:6px;padding:0 5px;font-weight:600;font-size:.92em}
+.jnt-pie{flex-basis:100%;font-size:.78rem;color:#6b5b8f}
+.jnt-mal{color:#b91c1c}
+.jnt-in{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(285px,100%),1fr));gap:10px;align-items:start}
+.jnt-ficha{background:#f3edff;border:1px solid #d9ccf5;border-left:5px solid #6d28d9;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:.88rem;color:#2d2250}
+.jnt-ficha ul{margin:6px 0 0;padding-left:18px}
+.jnt-carga{background:#f3edff;border:1px solid #d9ccf5;border-left:5px solid #6d28d9;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:.88rem;color:#2d2250}
+.jnt-carga-g{margin-top:6px}
+.jnt-carga-g ul{margin:4px 0 0;padding-left:18px}
 .af-cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(285px,100%),1fr));gap:12px;align-items:stretch}
 /* 🧱 (15/11, mejora 292) sin huecos: las mismas columnas, cada ficha de su alto */
 .af-cg.af-mz{display:flex;align-items:flex-start;gap:12px}
@@ -13583,7 +13599,9 @@ function heredarMarcas(nuevos, viejos){
   var opdfV=null; (viejos||[]).some(function(x){ if(x && Array.isArray(x.opdf) && x.opdf.length){ opdfV=x.opdf; return true; } return false; });
   /* 🔎 (20/11) …y el pedido de revisión de de quién es el cliente (`crv`): es del pedido. */
   var crvV=null; (viejos||[]).some(function(x){ if(x && x.crv && x.crv.t){ crvV=x.crv; return true; } return false; });
-  var conReg=function(x){ if(reg){ x.eF=reg.eF; x.eT=reg.eT; x.eQ=reg.eQ; } if(rpf) x.rpf=rpf; if(fmov) x.fmov=fmov; if(eH) x.eH=eH.slice(); if(fH) x.fH=fH.slice(); if(cotV) x.cot=cotV;
+  /* 🔗 (30/11) …y el día que le tocaba a una OC adelantada para ir en la misma entrega (`adel`): es del pedido. */
+  var adelV=''; (viejos||[]).some(function(x){ if(x && x.adel){ adelV=String(x.adel); return true; } return false; });
+  var conReg=function(x){ if(reg){ x.eF=reg.eF; x.eT=reg.eT; x.eQ=reg.eQ; } if(rpf) x.rpf=rpf; if(fmov) x.fmov=fmov; if(adelV && !x.adel) x.adel=adelV; if(eH) x.eH=eH.slice(); if(fH) x.fH=fH.slice(); if(cotV) x.cot=cotV;
     if(rcV && !(Array.isArray(x.rc) && x.rc.length)) x.rc=JSON.parse(JSON.stringify(rcV)); if(pHV && !(Array.isArray(x.pH) && x.pH.length)) x.pH=JSON.parse(JSON.stringify(pHV)); if(prHV && !(Array.isArray(x.prH) && x.prH.length)) x.prH=JSON.parse(JSON.stringify(prHV)); if(cmpV) x.cmp=cmpV.map(function(c){ return Object.assign({}, c); }); if(oiaV) x.oia=JSON.parse(JSON.stringify(oiaV)); if(opdfV && !(Array.isArray(x.opdf) && x.opdf.length)) x.opdf=JSON.parse(JSON.stringify(opdfV)); if(crvV && !(x.crv && x.crv.t)) x.crv=JSON.parse(JSON.stringify(crvV)); return x; };
   return (nuevos||[]).map(function(x){
     var v=porClave[prodClave(x)];
@@ -15785,6 +15803,69 @@ function cbzMayCliente(p){
 /* Clientes de un mayorista cargados con su propio nombre (el nombre como lo deja `cbzMayCliente`: sin tildes, en mayúsculas). */
 var CBZ_MAY_ALIAS={ 'VILLAREAL':'Multicenter', 'SENORA VILLAREAL':'Multicenter' };
 var CBZ_MAY_FIJOS=['Multicenter','Tienda Amiga','ROHO','Copacaba','Luis Franco'];
+/* ============================================================================
+   🔗 (30/11, dueño: «la idea es adelantar y hacer 1 solo viaje… debe especificar que son distintas OC») VARIAS OC, UNA ENTREGA.
+   Dos o más pedidos del MISMO cliente (`cbzMayCliente`: Multicenter con sus nombres, Tienda Amiga…), el MISMO día y turno y la MISMA
+   dirección son una sola parada del camión. Cada OC sigue siendo su pedido (su número, su PDF, su factura y su recibo): esto solo los
+   muestra juntos en Administración (una caja violeta con un renglón por OC), en la ficha («🔗 Va en la misma entrega que…») y arriba de
+   la Lista de carga. La rutina de los correos adelanta una OC nueva a la entrega que ya estaba si hay stock y la marca con `adel` (el día
+   que le tocaba) en el primer producto: «adelantada del vie 04/12». No cambia cupos, camiones ni nada guardado. Sin ATC, RPT, venta de
+   tienda, retiros, borradores ni lo que retira el cliente. En Playwright apagado salvo `window.JNT_PRUEBA`. `tests/test_una_entrega.js`. */
+function jntVa(){ try{ return !navigator.webdriver || !!window.JNT_PRUEBA; }catch(e){ return true; } }
+function jntDir(d){ return sinTildes(String(d||'')).toLowerCase().replace(/[^a-z0-9]+/g,'').replace(/(santacruz(delasierra)?|scz|bolivia)+$/,''); }   // «…, Santa Cruz» = «…, Santa Cruz de la Sierra.»
+function jntClave(p){
+  if(!p || !p.fecha || esFilaSistema(p) || esATC(p.oc) || esRPT(p.oc) || esVentaTienda(p) || /^__/.test(String(p.id||''))) return '';
+  if(String(p.estado||'')==='Borrador Kommo' || /^kommo-/.test(String(p.id||''))) return '';
+  try{ if(fichaRetira(p)) return ''; }catch(e){}
+  var d=jntDir(p.direccion); if(!d) return '';
+  return cbzMayCliente(p)+'|'+p.fecha+'|'+normTurno(p.turno)+'|'+d;
+}
+var JNT_MEMO={ gen:-1, n:-1, m:null };
+function jntMapa(){
+  var L=(typeof STATE!=='undefined' && STATE) ? STATE : [], gen=(typeof STATE_GEN!=='undefined') ? STATE_GEN : 0;
+  if(JNT_MEMO.m && JNT_MEMO.gen===gen && JNT_MEMO.n===L.length) return JNT_MEMO.m;
+  var M={};
+  L.forEach(function(p){ var k=jntClave(p); if(!k) return; (M[k]||(M[k]=[])).push(p); });
+  Object.keys(M).forEach(function(k){ if(M[k].length<2) delete M[k]; else M[k].sort(function(a,b){ return String(a.oc||'')<String(b.oc||'')?-1:1; }); });
+  JNT_MEMO={ gen:gen, n:L.length, m:M };
+  return M;
+}
+function jntDe(p){ if(!jntVa()) return null; var k=jntClave(p); if(!k) return null; var g=jntMapa()[k]; return (g && g.length>1) ? { k:k, ps:g } : null; }
+function jntOcTxt(p){ var n=String(p.nota||'').trim(); return n ? ('OC '+n) : 'sin N° de OC'; }
+function jntAdel(p){ var a=''; (p.productos||[]).some(function(x){ if(x && x.adel){ a=String(x.adel); return true; } return false; }); return a; }
+function jntAdelTxt(p){ var a=jntAdel(p); if(!a || a===p.fecha) return ''; return 'adelantada del '+nxDiaTxt(a); }
+function jntProdsTxt(p){ return (p.productos||[]).filter(function(x){ return !deTiendaNoViaja(p, x); }).map(function(x){ var m=String(x.medida||'').trim(); return (Number(x.cant)||0)+' '+String(x.desc||'—').trim()+(m?(' '+m):''); }).join(' · ')||'—'; }
+function jntCabHtml(g){
+  var p0=g.ps[0], n=g.ps.length;
+  return '<div class="jnt-h"><b>🔗 '+esc(cbzMayCliente(p0))+'</b><span class="jnt-big">1 entrega · '+n+' OC distintas</span>'+
+    '<span class="jnt-lug">📍 '+esc(p0.direccion||'')+(p0.zona?(' · '+esc(p0.zona)):'')+'</span>'+
+    '<span class="jnt-ocs">'+g.ps.map(function(p){ var a=jntAdelTxt(p); return '<i>'+esc(p.oc||'—')+' · '+esc(jntOcTxt(p))+(a?(' <em>'+esc(a)+'</em>'):'')+'</i>'; }).join('')+'</span>'+
+    '<span class="jnt-pie">'+jntCamTxt(g.ps)+' · misma parada · cada OC lleva su recibo y su factura</span></div>';
+}
+/* El camión de la entrega: tiene que ser el mismo para todas (se asigna en cada pedido); si no, se avisa en rojo. */
+function jntCamTxt(ps){
+  var v={}; ps.forEach(function(p){ v[String(p.vehiculo||'')]=1; }); var k=Object.keys(v);
+  if(k.length>1) return '<b class="jnt-mal">⚠️ Van en camiones distintos: '+esc(k.map(function(x){ return x||'sin camión'; }).join(' / '))+'. Asigná el mismo a todas</b>';
+  return k[0] ? ('🚛 <b>'+esc(k[0])+'</b> para las '+ps.length) : ('🚛 Sin camión todavía: asigná el mismo a las '+ps.length);
+}
+function jntFichaHtml(p){
+  var g=jntDe(p); if(!g) return '';
+  var otros=g.ps.filter(function(q){ return q.id!==p.id; }), a=jntAdelTxt(p);
+  return '<div class="jnt-ficha"><b>🔗 Va en la MISMA entrega que '+(otros.length===1?'otra OC':('otras '+otros.length+' OC'))+' de '+esc(cbzMayCliente(p))+'</b> (mismo camión, misma parada). '+
+    'Son OC distintas: cada una lleva su recibo y se factura aparte.'+(a?(' Esta OC fue <b>'+esc(a)+'</b> para ir en este viaje.'):'')+
+    '<ul>'+otros.map(function(q){ return '<li><b>'+esc(q.oc||'—')+'</b> · '+esc(jntOcTxt(q))+' · '+esc(jntProdsTxt(q))+(jntAdelTxt(q)?(' · <em>'+esc(jntAdelTxt(q))+'</em>'):'')+'</li>'; }).join('')+'</ul></div>';
+}
+function jntCargaHtml(list){
+  if(!jntVa()) return '';
+  var vistos={}, G=[];
+  (list||[]).forEach(function(p){ var g=jntDe(p); if(!g || vistos[g.k]) return; vistos[g.k]=1; G.push(g); });
+  if(!G.length) return '';
+  return '<div class="jnt-carga"><b>🔗 Van juntas (una parada, OC distintas: cada una con su recibo)</b>'+G.map(function(g){
+    var p0=g.ps[0];
+    return '<div class="jnt-carga-g"><span>'+esc(cbzMayCliente(p0))+' · '+esc(nxDiaTxt(p0.fecha))+' '+(normTurno(p0.turno)==='PM'?'🌆':'🌅')+' · 📍 '+esc(p0.direccion||'')+
+      (p0.vehiculo?(' · 🚛 '+esc(p0.vehiculo)):'')+'</span><ul>'+g.ps.map(function(p){ return '<li><b>'+esc(p.oc||'—')+'</b> · '+esc(jntOcTxt(p))+' · '+esc(jntProdsTxt(p))+'</li>'; }).join('')+'</ul></div>';
+  }).join('')+'</div>';
+}
 function cbzMayDatos(){
   var hoy=diaNegocio(), M={};
   cbzVentas().forEach(function(p){
@@ -36509,6 +36590,19 @@ function admTurnoCambiar(id){
 }
 var ADM_PASADOS_VER=false;   // (§4mo) ver los días pasados con todo entregado (por visita)
 function admPasadosVer(si){ ADM_PASADOS_VER=!!si; renderAdmin(); }
+/* 🔗 (30/11) Las fichas de un turno, con las OC que van juntas (`jntDe`) en UNA caja violeta, en el lugar de la primera. */
+function jntFichasHtml(ps, dn){
+  var hechos={};
+  return ps.map(function(p){
+    var g=jntDe(p);
+    if(!g) return admFichaHtml(p, dn);
+    if(hechos[g.k]) return '';
+    hechos[g.k]=1;
+    var aca=ps.filter(function(q){ var g2=jntDe(q); return g2 && g2.k===g.k; });
+    if(aca.length<2) return admFichaHtml(p, dn);
+    return '<div class="jnt-box">'+jntCabHtml({ k:g.k, ps:aca })+'<div class="jnt-in">'+aca.map(function(q){ return admFichaHtml(q, dn); }).join('')+'</div></div>';
+  }).join('');
+}
 function admFichasPintar(list, dn){
   var box=document.getElementById('adm-fichas'), tw=document.getElementById('tbl-pedidos-w'), sw=document.getElementById('adm-vista');
   var v=admVista(), cmp=(v==='compacta');
@@ -36571,7 +36665,7 @@ function admFichasPintar(list, dn){
     var sal=g.ps.filter(function(p){ return p.entregado || (p.vehiculo && p.fecha===todayStr() && camionSalio(p.fecha, p.vehiculo)); }).length;
     var tt=g.t===0?'🌅 Mañana':g.t===1?'🌆 Tarde':'sin turno';
     var cuerpo=function(){ return cmp ? ('<div class="acp-l">'+g.ver.map(function(p){ return admCompactaHtml(p, dn); }).join('')+'</div>')
-                                      : ('<div class="af-cg">'+g.ver.map(function(p){ return admFichaHtml(p, dn); }).join('')+'</div>'); };   // ▤ (mejora 469)
+                                      : ('<div class="af-cg">'+jntFichasHtml(g.ver, dn)+'</div>'); };   // ▤ (mejora 469) · 🔗 (30/11) las OC que van juntas, en una caja
     if(g.av) return afPegG('', '<div class="af-g"><span class="af-gt">📦 El cliente avisa cuándo</span><i>'+n+' pedido'+(n===1?'':'s')+'</i>'+
       '<span class="af-gc af-gc-gris">sin día · no ocupan cupo · el stock queda apartado</span></div>'+
       cuerpo());   // 📦 (propuesta 76) · 📌 (mejora 286) afPegG
@@ -41063,7 +41157,7 @@ function renderCarga(){
     } finally { CARGA_SR=null; }
   }
   var sinCam=sinCamionHtml();   // (30/09, R1-2) arriba de la carga: los que quedaron en un feriado o domingo
-  document.getElementById('carga-body').innerHTML=sinCam+(html||'<div style="text-align:center;color:#888;padding:40px">No hay pedidos para este día.</div>');
+  document.getElementById('carga-body').innerHTML=sinCam+(list.length?jntCargaHtml(list):'')+(html||'<div style="text-align:center;color:#888;padding:40px">No hay pedidos para este día.</div>');
   cargaCamionesPintar();   // 🚛 (§4im)
   cargaResumenPintar();    // ✨ (§4kc) la tira de camiones de arriba
 }
@@ -47978,7 +48072,7 @@ function showMisModal(id){
   var html='<div class="modal-h"><h3>'+esc(p.cliente||'Pedido')+(p.oc?(' · '+esc(ocEtiq(p.oc))):'')+
       ((misVeNota() && p.nota && !esATC(p.oc) && !esRPT(p.oc)) ? (' · Nota '+esc(p.nota)) : '')+   // (07/10) solo a Eduardo
     '</h3><button class="modal-x" onclick="closeModal()">✕</button></div>'+
-    '<div class="modal-b">'+clfVolverHtml(p.id)+pedidoViajeHtml(p)+alertas+body+fleteSec+ubicSec+pdfPedidoHtml(p)+crvFichaHtml(p)+entHistHtml(p)+pedHistHtml(p)+botonesRpt(p)+clfBotonHtml(p, 'mis')+   // 🛤️ (§4im)
+    '<div class="modal-b">'+clfVolverHtml(p.id)+pedidoViajeHtml(p)+alertas+jntFichaHtml(p)+body+fleteSec+ubicSec+pdfPedidoHtml(p)+crvFichaHtml(p)+entHistHtml(p)+pedHistHtml(p)+botonesRpt(p)+clfBotonHtml(p, 'mis')+   // 🛤️ (§4im)
       certBloqueHtml(p)+   // 🛡️ (14/11, 264) el certificado de garantía
       '<div class="modal-actions" style="margin-top:16px">'+
         misCobrarBtnHtml(p, 'btn btn-sm', 'ficha')+   // 💵 (295) la ficha de Contabilidad, ya en «💵 Pago»
@@ -63870,7 +63964,7 @@ function showPedidoModal(id){
   var nav=(vec && vec.n>1) ? ('<div class="fl-nav">'+navB(vec.prev,-1)+'<span class="fl-navt">'+vec.i+' de '+vec.n+' · '+esc(nxDiaTxt(p.fecha))+'</span>'+navB(vec.next,1)+'</div>') : '';
   var html='<div class="modal-h fl-h"><h3>'+(atc?'ATC':rpt?'Reposición':'Pedido')+(p.oc?(' N° '+esc(p.oc)):'')+'</h3>'+nav+'<button class="modal-x" onclick="closeModal()">✕</button></div>'+
     '<div class="modal-b fl-b">'+clfVolverHtml(p.id)+((REV_VOLVER && REV_VOLVER.id===String(p.id)) ? '<button type="button" id="rev-volver" class="btn btn-ghost btn-sm" style="width:auto;margin-bottom:10px" onclick="revVolver()">← Volver a la revisión</button>' : '')+   // 👆 (19/10, §4ls PA-9)
-      top+modHtml+pdfPedidoHtml(p)+crvFichaHtml(p)+rdFichaHtml(p)+fichaQueHacer(p, N, ret)+atcFichaBoxHtml(p)+   // 📅 (14/11, mejora 217) el cliente pidió otro día por el bot · 🎧 (19/11) la ATC
+      top+modHtml+jntFichaHtml(p)+pdfPedidoHtml(p)+crvFichaHtml(p)+rdFichaHtml(p)+fichaQueHacer(p, N, ret)+atcFichaBoxHtml(p)+   // 📅 (14/11, mejora 217) el cliente pidió otro día por el bot · 🎧 (19/11) la ATC
       /* (24/10, dueño con un dibujo: «optimizar aún más el espacio») dos columnas desde arriba: a la izquierda «Antes de cargar» + lo que
          se carga; a la derecha dónde + camión. Así no queda el hueco debajo de los productos. */
       '<div class="fl-g"><div class="fl-izq">'+obsHtml+colCarga+'</div><div class="fl-lado">'+colDonde+colCamion+'</div></div>'+stockHtml+
@@ -72721,7 +72815,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-11-30-a';
+var PANEL_V='2026-11-30-b';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
