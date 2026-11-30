@@ -250,6 +250,24 @@ const textos = (S) => S.meta.llamadas.filter(c => c.body && c.body.type === 'tex
     chk('3c sin WA_CD_V4, la v3 como siempre', U.salen('cierre_del_dia_v3').length === 1 && U.salen('cierre_del_dia_v4').length === 0);
     chk('3d la v4 está en WA_PLANTILLAS con 9 datos de ejemplo', (() => { const p = Array.from(U.ctx.WA_PLANTILLAS).find(x => x.n === 'cierre_del_dia_v4'); return !!p && p.e.length === 9 && /\{\{9\}\}/.test(p.t); })());
   });
+  seccion('4. Las «_v2» de reporte interno, solo con WA_UTIL_V2 = 1', () => {
+    const tipos = (S) => S.ctx.WA_TIPOS;
+    const U = lleno(); cacheDe(U);
+    const cfg = U.ctx.waConfig_(), B = U.ctx.waBo_(Date.parse('2026-12-01T10:05:00-04:00'));
+    const arm = (S, k) => { const T = tipos(S)[k]; return T; };
+    chk('4a cm, ph, al, alv y vb tienen su «_v2» en WA_PLANTILLAS con los mismos datos que la de siempre',
+      ['cm', 'ph', 'al', 'alv', 'vb'].every(k => { const T = arm(U, k), P = Array.from(U.ctx.WA_PLANTILLAS); const a = P.find(x => x.n === T.plantilla), b = P.find(x => x.n === T.util);
+        const n = t => (t.match(/\{\{\d+\}\}/g) || []).length; return !!a && !!b && n(a.t) === n(b.t) && JSON.stringify(a.bt || null) === JSON.stringify(b.bt || null); }));
+    /* el vigía de leads (al) a las 14:10 de un martes: se fuerza con su mensaje directo */
+    const enviar = (S) => { S.limpiar(); const m = { k: 'al', a: 'Eduardo', n: 0, ld: { t: Date.now(), n: 1, n7: 23 } };
+      const a = S.ctx.waArmar_ ? S.ctx.waArmar_(m, {}, S.ctx.waConfig_(), S.ctx.waBo_(Date.now())) : null; return a; };
+    poner(HOY + ' 14:10');
+    const a0 = enviar(U);
+    const V = lleno({ WA_UTIL_V2: '1' }); cacheDe(V);
+    const a1 = enviar(V);
+    chk('4b sin WA_UTIL_V2 sale la de siempre; con WA_UTIL_V2 la «_v2», con la de siempre de respaldo',
+      a0 && a0.plantilla === 'alerta_leads' && a1 && a1.plantilla === 'alerta_leads_v2' && JSON.stringify(a1.alts) === JSON.stringify([['alerta_leads', 4]]), { a0: a0 && a0.plantilla, a1: a1 && a1.plantilla, alts: a1 && a1.alts });
+  });
   console.log('\n' + PASS + ' bien · ' + FAIL + ' mal');
   process.exit(FAIL ? 1 : 0);
 })();
