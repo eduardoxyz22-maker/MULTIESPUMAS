@@ -82,6 +82,8 @@ function servidor(props) {
   };
   ctx.globalThis = ctx; vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(GS, 'utf8'), ctx);
+  /* 🚫 (2026-12-01-a) «pedir hoy» viene APAGADO (WA_PH_ACTIVO = false); estas pruebas lo prenden salvo `_phApagado`. */
+  if (!(props && props._phApagado)) ctx.WA_PH_ACTIVO = true;
   /* Las filas van directo a la hoja (sin pasar por «guardar»: así no se encolan las confirmaciones de cada pedido). */
   const cargar = (lista) => { lista.forEach(p => sh._datos.push(ctx.recToRow(p))); };
   const hoja = () => (hojas['Bot WhatsApp'] ? hojas['Bot WhatsApp']._datos.slice(1) : []);
@@ -188,6 +190,14 @@ async function pagina(browser, cuando, errores) {
     const S = servidor(ON);
     chk('un «VARIOS» CON código cuenta en el servidor (la diferencia anotada: la página mira si el código es del catálogo)',
       S.ctx.waPhNoCuenta_({ desc: 'VARIOS', codigo: 'CH1201' }) === false && S.ctx.waPhNoCuenta_({ desc: 'VARIOS' }) === true);
+  }
+
+  console.log('\n── 0. Apagado por el dueño (01/12) ──');
+  {
+    const S = servidor(Object.assign({}, ON, { _phApagado: 1 })); S.cargar(FIX);
+    chk('WA_PH_ACTIVO viene en false', S.ctx.WA_PH_ACTIVO === false);
+    poner('2026-10-29 16:05'); S.repaso();
+    chk('16:05 con pendientes: «pedir hoy» NO sale', S.salen().filter(x => /pedir_hoy/.test(x.pl)).length === 0, S.salen());
   }
 
   // ══ 3. El envío ══════════════════════════════════════════════════════════════

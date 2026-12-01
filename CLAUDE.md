@@ -1865,6 +1865,8 @@ tarde grita en el primer tic. El anuncio va primero (`anuncioTic` = `anuncioTicA
   Alba), plantilla **`logistica_pedir_hoy`** (5 datos). La regla es `semanaUrgentes` pasada al `.gs` (`waPh*`); ⚠️ si cambia `semanaLinea`,
   `semanaEntra`, `esProdDeTienda`, los `PROD_*` o los plazos, cambia el `.gs` también: **`tests/test_wa_pedir_hoy.js` (64) compara los dos**.
   Volver atrás del servidor: ✏️ a la versión anotada Y pegar la 26-b de `d41ae21b7198a0b4014e144d07ab8f38f706574f` (4.714 líneas).
+  🚫 **APAGADO desde el `.gs` 2026-12-01-a** (dueño, 01/12: *«lo de pedir hoy eliminemosla, nadie le tira pelota»*): `WA_PH_ACTIVO=false` y no sale;
+  la regla y la plantilla quedan (true lo prende). No volver a prenderlo sin que lo pida.
 - **🏭 «En producción» automático sigue APAGADO**, con la Prioridad 0 lista: para prenderlo, `STOCK_AUTO_ACTIVO=true` y
   `STOCK_AUTO_DESDE='<ese día>'` (al lado de `STOCK_PV`, que pasa solo a 4); el `.gs` 27-a ya no deja que un formato de stock más viejo pise uno
   más nuevo (`stockPvGuardado_`). Poda solo por fecha, «Ya pedí» en `STOCK.ap` (un solo reparto), lo del camión que nadie vio salir no es
