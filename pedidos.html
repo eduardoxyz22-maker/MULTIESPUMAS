@@ -72828,7 +72828,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-01-a';
+var PANEL_V='2026-12-01-b';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -86476,8 +86476,12 @@ function atcCalorChipPintar(){
 <script>
 /* ❄️ (27/11, dueño: «¡Que haya nieve en todo!») La nieve que cae por encima de todo en diciembre (tema de Navidad). Solo dibujo. En las
    pruebas (navigator.webdriver) no sale salvo window.NIEVE_PRUEBA. */
+/* 🙈 (01/12, dueño: «se ve todo raro porque la nieve es blanca y todos los fondos son blancos… lastima la vista») La nieve por ENCIMA de
+   las tarjetas se apagó: queda la del fondo (detrás de las tarjetas) y la del encabezado. Para volver a prenderla, `NIEVE_ENCIMA=true`. */
+var NIEVE_ENCIMA=false;
 function nieveTodoPoner(){
   try{
+    if(!NIEVE_ENCIMA && !window.NIEVE_PRUEBA) return;
     if(!document.documentElement.classList.contains('tema-navidad')) return;
     if(navigator.webdriver && !window.NIEVE_PRUEBA) return;
     if(!document.body || document.getElementById('nv-todo')) return;
