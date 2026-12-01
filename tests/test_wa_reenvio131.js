@@ -213,7 +213,7 @@ const aviso = (S, w, cod) => S.ctx.doPost({ parameter: { wa: 'clave-hook' }, pos
 const textos = (S) => S.meta.llamadas.filter(c => c.body && c.body.type === 'text');
 (async () => {
   seccion('1. El cierre que Meta frena con #131049 sale como texto, una vez', () => {
-    const S = lleno({ WA_HOOK_KEY: 'clave-hook' }); cacheDe(S);
+    const S = lleno({ WA_HOOK_KEY: 'clave-hook', WA_CD_V4: '0' }); cacheDe(S);
     poner(HOY + ' 21:20'); S.repaso();
     const f = S.hoja().find(x => x[3] === 'Dueño: cierre del día');
     const w = f && f[8];
@@ -226,7 +226,7 @@ const textos = (S) => S.meta.llamadas.filter(c => c.body && c.body.type === 'tex
     chk('1d Meta repite el aviso: no sale otro', textos(S).length === 0);
   });
   seccion('2. Otro error, o un mensaje a un cliente: no se reenvía', () => {
-    const S = lleno({ WA_HOOK_KEY: 'clave-hook' }); cacheDe(S);
+    const S = lleno({ WA_HOOK_KEY: 'clave-hook', WA_CD_V4: '0' }); cacheDe(S);
     poner(HOY + ' 21:20'); S.repaso();
     const w = (S.hoja().find(x => x[3] === 'Dueño: cierre del día') || [])[8];
     S.limpiar(); aviso(S, w, 131026);
@@ -238,7 +238,7 @@ const textos = (S) => S.meta.llamadas.filter(c => c.body && c.body.type === 'tex
     S.limpiar(); if (wc) aviso(S, wc, 131049);
     chk('2b un mensaje a un cliente (pedir la ubicación) con #131049 no se reenvía (ni se guarda su texto)', !!wc && textos(S).length === 0 && !C2['wa_re|' + wc], { wc });
   });
-  seccion('3. La v4 solo con WA_CD_V4 = 1, con la v3 de respaldo', () => {
+  seccion('3. La v4 de entrada (12-01-a), con la v3 de respaldo; WA_CD_V4 = 0 vuelve a la v3', () => {
     const S = lleno({ WA_CD_V4: '1' }); cacheDe(S);
     poner(HOY + ' 21:20'); S.repaso();
     chk('3a con WA_CD_V4 sale cierre_del_dia_v4 con 9 datos', S.salen('cierre_del_dia_v4').length === 1 && S.salen('cierre_del_dia_v4')[0].p.length === 9, S.salen().map(x => x.pl));
@@ -246,13 +246,15 @@ const textos = (S) => S.meta.llamadas.filter(c => c.body && c.body.type === 'tex
     T.meta.responder = (b) => (b && b.template && b.template.name === 'cierre_del_dia_v4') ? { code: 404, body: { error: { code: 132001, message: 'Template name does not exist' } } } : null;
     poner(HOY + ' 21:20'); T.repaso();
     chk('3b si Meta no tiene la v4, sale la v3', T.salen('cierre_del_dia_v3').length === 1, T.salen().map(x => x.pl));
-    const U = lleno(); cacheDe(U); poner(HOY + ' 21:20'); U.repaso();
-    chk('3c sin WA_CD_V4, la v3 como siempre', U.salen('cierre_del_dia_v3').length === 1 && U.salen('cierre_del_dia_v4').length === 0);
+    const U = lleno({ WA_CD_V4: '0' }); cacheDe(U); poner(HOY + ' 21:20'); U.repaso();
+    const U0 = lleno(); cacheDe(U0); poner(HOY + ' 21:20'); U0.repaso();
+    chk('3c0 sin la propiedad sale la v4 sola', U0.salen('cierre_del_dia_v4').length === 1 && U0.salen('cierre_del_dia_v3').length === 0, U0.salen().map(x => x.pl));
+    chk('3c con WA_CD_V4 = 0, la v3 como antes', U.salen('cierre_del_dia_v3').length === 1 && U.salen('cierre_del_dia_v4').length === 0);
     chk('3d la v4 está en WA_PLANTILLAS con 9 datos de ejemplo', (() => { const p = Array.from(U.ctx.WA_PLANTILLAS).find(x => x.n === 'cierre_del_dia_v4'); return !!p && p.e.length === 9 && /\{\{9\}\}/.test(p.t); })());
   });
-  seccion('4. Las «_v2» de reporte interno, solo con WA_UTIL_V2 = 1', () => {
+  seccion('4. Las «_v2» de reporte interno de entrada (12-01-a); WA_UTIL_V2 = 0 vuelve a las de siempre', () => {
     const tipos = (S) => S.ctx.WA_TIPOS;
-    const U = lleno(); cacheDe(U);
+    const U = lleno({ WA_UTIL_V2: '0' }); cacheDe(U);
     const cfg = U.ctx.waConfig_(), B = U.ctx.waBo_(Date.parse('2026-12-01T10:05:00-04:00'));
     const arm = (S, k) => { const T = tipos(S)[k]; return T; };
     chk('4a cm, ph, al, alv y vb tienen su «_v2» en WA_PLANTILLAS con los mismos datos que la de siempre',
@@ -263,9 +265,9 @@ const textos = (S) => S.meta.llamadas.filter(c => c.body && c.body.type === 'tex
       const a = S.ctx.waArmar_ ? S.ctx.waArmar_(m, {}, S.ctx.waConfig_(), S.ctx.waBo_(Date.now())) : null; return a; };
     poner(HOY + ' 14:10');
     const a0 = enviar(U);
-    const V = lleno({ WA_UTIL_V2: '1' }); cacheDe(V);
+    const V = lleno(); cacheDe(V);
     const a1 = enviar(V);
-    chk('4b sin WA_UTIL_V2 sale la de siempre; con WA_UTIL_V2 la «_v2», con la de siempre de respaldo',
+    chk('4b con WA_UTIL_V2 = 0 sale la de siempre; sin la propiedad la «_v2», con la de siempre de respaldo',
       a0 && a0.plantilla === 'alerta_leads' && a1 && a1.plantilla === 'alerta_leads_v2' && JSON.stringify(a1.alts) === JSON.stringify([['alerta_leads', 4]]), { a0: a0 && a0.plantilla, a1: a1 && a1.plantilla, alts: a1 && a1.alts });
   });
   console.log('\n' + PASS + ' bien · ' + FAIL + ' mal');

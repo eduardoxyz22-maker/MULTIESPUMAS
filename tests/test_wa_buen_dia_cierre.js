@@ -59,7 +59,7 @@ class FakeDate extends Date {
 const SRC = fs.readFileSync(GS, 'utf8');
 function servidor(props, op) {
   op = op || {};
-  const sh = hacerPlanilla([HDR]), hojas = {}, P = Object.assign({}, props || {});
+  const sh = hacerPlanilla([HDR]), hojas = {}, P = Object.assign({ WA_CD_V4: '0', WA_UTIL_V2: '0' }, props || {});   /* (12-01-a) acá se miran los datos con las plantillas de antes; las nuevas salen solas: test_wa_reenvio131 §3-4 */
   const meta = { llamadas: [], responder: null, n: 0 };
   const kommo = { leads: [], eventos: [], usuarios: [], resp: {}, llamadas: [], falla: false };
   const claude = { llamadas: [], responder: null };

@@ -1867,6 +1867,9 @@ tarde grita en el primer tic. El anuncio va primero (`anuncioTic` = `anuncioTicA
   Volver atrás del servidor: ✏️ a la versión anotada Y pegar la 26-b de `d41ae21b7198a0b4014e144d07ab8f38f706574f` (4.714 líneas).
   🚫 **APAGADO desde el `.gs` 2026-12-01-a** (dueño, 01/12: *«lo de pedir hoy eliminemosla, nadie le tira pelota»*): `WA_PH_ACTIVO=false` y no sale;
   la regla y la plantilla quedan (true lo prende). No volver a prenderlo sin que lo pida.
+  🔁 En la misma 12-01-a (dueño: *«¿no deberían salir solas y ya no las de marketing viejas?»*): `cierre_del_dia_v4` y las «_v2» de reporte interno
+  (cierre del mes, cómo va cada vendedor, alertas de leads) salen DE ENTRADA, con la vieja de respaldo si Meta no tiene la nueva; `WA_CD_V4=0` /
+  `WA_UTIL_V2=0` (▶ `noUsar…UnaVez`) vuelven a las de antes. `test_wa_reenvio131` §3-4.
 - **🏭 «En producción» automático sigue APAGADO**, con la Prioridad 0 lista: para prenderlo, `STOCK_AUTO_ACTIVO=true` y
   `STOCK_AUTO_DESDE='<ese día>'` (al lado de `STOCK_PV`, que pasa solo a 4); el `.gs` 27-a ya no deja que un formato de stock más viejo pise uno
   más nuevo (`stockPvGuardado_`). Poda solo por fecha, «Ya pedí» en `STOCK.ap` (un solo reparto), lo del camión que nadie vio salir no es
