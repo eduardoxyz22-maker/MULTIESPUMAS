@@ -3128,8 +3128,21 @@ html.wco.practica .pr-franja{padding-left:calc(14px + var(--wco-l,0px));padding-
     return { y:a, viernes:iso(0), desde:iso(BF_DIAS[0]), hasta:iso(BF_DIAS[1]) };
   };
   if(BF_DIAS && m===10){ var bfC=window.bfCampana(y), bfHoy=d.toISOString().slice(0,10); if(bfHoy>=bfC.desde && bfHoy<=bfC.hasta) t='black-friday'; }
+  /* 🚚 (01/12, dueño: «logística no le gusta el fondo navideño, quieren el fondo oscuro de Black Friday») En diciembre, el aparato de
+     LOGÍSTICA o ADMINISTRACIÓN (lo que eligió en «¿Quién está usando el panel?», `me_quien_rol`) ve el tema de Black Friday; vendedoras y
+     Contabilidad, Navidad. Al elegir o dejar ese rol cambia en el momento (`temaRolAplicar`, desde `quienRol`). */
+  window.TEMA_MES=t;
+  var TEMA_OSCURO_ROLES={ logistica:1, admin:1 };   // (01/12, dueño: «logística y administración»)
+  try{ if(t==='navidad' && TEMA_OSCURO_ROLES[localStorage.getItem('me_quien_rol')||'']) t='black-friday'; }catch(e){}
   var q=/[?&]tema=([a-z-]+)/.exec(location.search||''); if(q) t=q[1];
   document.documentElement.classList.add('tema-'+t);
+  window.temaRolAplicar=function(){
+    if(window.TEMA_MES!=='navidad' || q) return;
+    var lg=false; try{ lg=!!TEMA_OSCURO_ROLES[localStorage.getItem('me_quien_rol')||'']; }catch(e){}
+    var cl=document.documentElement.classList; cl.toggle('tema-black-friday', lg); cl.toggle('tema-navidad', !lg);
+    var mt=document.querySelector('meta[name="theme-color"]'); if(mt) mt.setAttribute('content', lg ? '#0a0a0a' : '#0b3b2c');
+    try{ if(typeof blokiPoner==='function') blokiPoner(); }catch(e){}
+  };
   /* 🪟 (30/10, §4ny) La barra de la ventana del panel instalado (y la caja de los botones de Windows sin barra) toma el color oscuro del
      encabezado del tema. Un tema nuevo va acá también (si no, queda el de Espuma). */
   var BARRA={ halloween:'#1a0b2e', 'todos-santos':'#1e0a35', navidad:'#0b3b2c', 'anio-nuevo':'#0b1d3a', carnaval:'#5b21b6', madre:'#831843',
@@ -44025,7 +44038,7 @@ function atctTraer(){
 var QUIEN_LS_OK='me_quien_ok', QUIEN_LS_ROL='me_quien_rol';
 function quienActivo(){ return !(navigator.webdriver && !window.QUIEN_PRUEBA); }
 function quienSesion(v){ try{ if(arguments.length){ if(v) sessionStorage.setItem(QUIEN_LS_OK, v); else sessionStorage.removeItem(QUIEN_LS_OK); } return sessionStorage.getItem(QUIEN_LS_OK)||''; }catch(e){ return ''; } }
-function quienRol(v){ try{ if(arguments.length){ if(v) localStorage.setItem(QUIEN_LS_ROL, v); else localStorage.removeItem(QUIEN_LS_ROL); } return localStorage.getItem(QUIEN_LS_ROL)||''; }catch(e){ return ''; } }
+function quienRol(v){ try{ if(arguments.length){ if(v) localStorage.setItem(QUIEN_LS_ROL, v); else localStorage.removeItem(QUIEN_LS_ROL); try{ if(window.temaRolAplicar) window.temaRolAplicar(); }catch(e2){} } return localStorage.getItem(QUIEN_LS_ROL)||''; }catch(e){ return ''; } }
 function quienLista(){
   var vistos={}, L=[];
   (typeof VENDEDORES!=='undefined'?VENDEDORES:[]).forEach(function(v){ var k=normNombre(v); if(k && !vistos[k]){ vistos[k]=1; L.push(v); } });
@@ -72815,7 +72828,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-11-30-b';
+var PANEL_V='2026-12-01-a';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
