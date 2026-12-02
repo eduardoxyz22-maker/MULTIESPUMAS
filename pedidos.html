@@ -23024,9 +23024,18 @@ function efeTapar(L, x){
   var falta=function(c){ return r2(c.m-c.cub); };
   var tomar=function(c, u){ u=r2(u); if(u<=0.005) return; c.cub=r2(c.cub+u); if(c.de) c.de.push({ x:x, u:u }); x.tapa.push({ c:c, u:u }); resto=r2(resto-u); };
   var vale=function(c){ var ym=c.f.slice(0,7); return falta(c)>0.005 && (ym===R || ym===P) && (c.f<x.f || (c.f===x.f && (c.t==null || c.t<=x.t))); };
-  (x.tick||[]).forEach(function(k){                                                                         // 0. los que se tildaron
+  /* 0. los que se tildaron. 🗓️ (02/12, el retiro de Ysrael del 30/11) si después le corrigieron la FECHA a ese cobro, el tilde ya no
+     coincide por el día: en una segunda vuelta vale el MISMO pedido con el MISMO monto, sin mirar el día (si no, «mismo monto» le daba
+     el retiro a otro cobro viejo y el bot volvía a pedir esa plata). Igual en `waEfeTapar_` del .gs. */
+  var sinT=[];
+  (x.tick||[]).forEach(function(k){
     if(resto<=0.005) return;
     for(var j=0;j<L.length;j++){ var c=L[j]; if(c.id===k.id && c.f===k.f && Math.abs(c.m-k.m)<0.005 && falta(c)>0.005){ tomar(c, Math.min(resto, falta(c))); return; } }
+    sinT.push(k);
+  });
+  sinT.forEach(function(k){
+    if(resto<=0.005) return;
+    for(var j=0;j<L.length;j++){ var c=L[j]; if(c.id===k.id && Math.abs(c.m-k.m)<0.005 && falta(c)>0.005){ tomar(c, Math.min(resto, falta(c))); return; } }
   });
   if(resto>0.005){ var ex=null; for(i=0;i<L.length;i++) if(vale(L[i]) && Math.abs(falta(L[i])-resto)<0.005) ex=L[i]; if(ex) tomar(ex, falta(ex)); }   // 1. el mismo monto
   for(var e=L.length-1; e>=0 && resto>0.005; e--){                                                          // 2. una tira seguida que dé justo
@@ -72830,7 +72839,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-02-a';
+var PANEL_V='2026-12-02-b';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
