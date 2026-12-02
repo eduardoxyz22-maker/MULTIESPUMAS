@@ -430,7 +430,7 @@ console.log('\n── Las plantillas: crearPlantillasWhatsApp / verPlantillasWha
      alerta_leads, alerta_leads_volvieron, reclamo_fabrica y las «_ubic» de confirmación y recordatorio (`ubic` en WA_TIPOS). */
   /* 🛏️ (2026-11-07-d) + `cierre_del_dia`: la de antes del botón sigue en la lista (es el respaldo de `cierre_del_dia_v2` y se creó desde acá). */
   /* 🎯🛍️ (2026-11-15-a) la v3 es la del cierre; la v2 y la primera quedan de respaldo, y la de Black Friday va en `bf`. */
-  const nombresU = nombres.concat(Object.keys(tipos).map(k => tipos[k].ubic).filter(Boolean)).concat(Object.keys(tipos).map(k => tipos[k].bf).filter(Boolean)).concat(Object.keys(tipos).map(k => tipos[k].util).filter(Boolean))
+  const nombresU = nombres.concat(Object.keys(tipos).map(k => tipos[k].ubic).filter(Boolean)).concat(Object.keys(tipos).map(k => tipos[k].bf).filter(Boolean)).concat(Object.keys(tipos).map(k => tipos[k].util).filter(Boolean)).concat(Object.keys(tipos).map(k => tipos[k].flota).filter(Boolean))   /* 🚌 (12-02-a) */
     .concat(['cierre_del_dia', 'cierre_del_dia_v2', 'cierre_del_dia_v4']).filter((n, i, a) => a.indexOf(n) === i).sort();
   chk('son las de WA_TIPOS (y sus «_ubic»), con el mismo nombre, sin repetir', JSON.stringify(T.map(x => x.n).sort()) === JSON.stringify(nombresU), T.map(x => x.n));
   const nVars = (t) => (t.match(/\{\{\d+\}\}/g) || []).length;
@@ -445,6 +445,7 @@ console.log('\n── Las plantillas: crearPlantillasWhatsApp / verPlantillasWha
                      venta_grande: 4,
                      cotizacion_seguimiento: 7, vendedora_llamar_cliente: 3, cotizacion_sin_llamar: 4,
                      porque_semana: 4,
+                     confirmacion_flota: 8, recordatorio_flota: 8,   // 🚌 (2026-12-02-a)
                      asesora_cliente_compro: 7 };   // 🔀 (2026-11-20-c) a la vendedora que atendía al cliente, cuando otra de su marca le carga una venta   // 🧠 (2026-11-16-a, mejora 356) el porqué de la semana, los lunes al dueño   // 🧾🤖 (2026-11-14-b, mejora 274) las cotizaciones a las 48 h   // 💰 (2026-11-14-b, mejora 277) al dueño, la venta grande   // 🏭⏳ (2026-11-13-b, mejora 181) a Contabilidad, los lunes: lo vencido de los mayoristas   // 💵✅ (2026-11-07-f) a Contabilidad, con «Ya lo recibí»   // 📥 (2026-11-07-f) al dueño, el pedido que cargó la revisión de correos (subirlo al TR4)   // 📍📉 (2026-11-07-f) la ubicación 2 días antes y «cómo va cada vendedor» de los lunes
   chk('cada una tiene tantos {{n}} como datos arma waArmar_, y un ejemplo por cada uno', T.every(x => nVars(x.t) === esperado[x.n] && x.e.length === esperado[x.n]), T.map(x => x.n + ':' + nVars(x.t) + '/' + x.e.length));
   chk('ninguna empieza ni termina con un {{n}} ni tiene dos pegados (Meta las rechaza)', T.every(x => !/^\{\{/.test(x.t) && !/\}\}$/.test(x.t.trim()) && !/\}\}\s*\{\{/.test(x.t)));
@@ -1200,6 +1201,32 @@ console.log('\n── 29. Se corrigió el celular: la respuesta automática al n
   chk('29b iaPedidoDe_ no devuelve el id de la fila vieja cuando el pedido ya no es de ese número', !pp.p && pp.id === '' && pp.oc === '', pp);
   const pq = S.ctx.iaPedidoDe_({ de: '59170444555', filas: [{ id: 'cc1', oc: p.oc, txt: 'hola' }] }, S.ctx.readAll());
   chk('29c …y con el número nuevo sí lo encuentra', pq.p && pq.id === 'cc1', { id: pq.id });
+}
+
+
+// ══ 30. Por flota (2026-12-02-a) ═══════════════════════════════════════════════
+console.log('\n── 30. Un pedido que va por flota al interior ──');
+{
+  const FL = { e: 'Divino Niño', c: 'TRINIDAD - BENI', r: 'SABRINA 70000000', p: 'X' };
+  const fped = (id, cel) => ped({ id, oc: '10-09' + id.slice(-1), cliente: 'sabrina natusch', maps: '', direccion: 'Av. Tres Pasos al Frente', celular: cel,
+    productos: [{ desc: 'TITANIO LATEX', medida: '140x190', codigo: 'CH1', cant: 1, precio: 3200, flota: Object.assign({}, FL) }] });
+  poner('2026-10-14 10:00');
+  const T = servidor(ON);
+  T.meta.responder = (b) => (b && b.template && /_flota$/.test(b.template.name)) ? { code: 404, body: { error: { code: 132001, message: 'Template name does not exist' } } } : null;
+  T.guardar(fped('fl2', '70333444')); pasar(3); T.ctx.waDespierta();
+  const c2 = T.salen().filter(x => x.to === '59170333444' && x.pl === 'confirmacion_pedido');
+  chk('30c si Meta todavía no aprobó la de flota, sale la de siempre con «por flota…» en la dirección', c2.length === 1 && /^🚌 por flota Divino Niño a TRINIDAD - BENI/.test(c2[0].p[4]), T.salen().map(x => [x.to, x.pl, x.p[4]]));
+  poner('2026-10-14 11:00');
+  const S = servidor(ON);
+  const fp = fped('fl1', '70111222');
+  S.guardar(fp); pasar(3); S.ctx.waDespierta();
+  const c = S.salen().filter(x => x.to === '59170111222');
+  chk('30a la confirmación sale con confirmacion_flota (no la «_ubic» aunque no tenga pin)', c.length === 1 && c[0].pl === 'confirmacion_flota', c.map(x => x.pl));
+  chk('30b dice la flota, la ciudad, quién lo recibe y el flete', c[0] && c[0].p.length === 8 && /flota Divino Niño a TRINIDAD - BENI/.test(c[0].p[4]) && /lo recibe allá SABRINA/.test(c[0].p[4]) && /por pagar allá/.test(c[0].p[4]), c[0] && c[0].p);
+  const txt = S.ctx.iaPedidoTxt_(fp, S.ctx.waBo_(RELOJ.ms));
+  chk('30d Claude sabe que va por flota y que no lo llevamos a su casa', /va POR FLOTA/.test(txt) && /NO lo llevamos a su casa/.test(txt), txt);
+  chk('30e no se le pide la ubicación (pedir_ubicacion)', S.ctx.waUbToca_(Object.assign({}, fp, { fecha: '2026-10-16' }), '2026-10-14', ['2026-10-16'], {}) === false &&
+      S.ctx.waUbToca_(Object.assign({}, fp, { fecha: '2026-10-16', productos: [{ desc: 'X', cant: 1 }] }), '2026-10-14', ['2026-10-16'], {}) !== false);
 }
 
 console.log('\n' + PASS + ' bien · ' + FAIL + ' mal');

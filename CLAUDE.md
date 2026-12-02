@@ -1870,6 +1870,10 @@ tarde grita en el primer tic. El anuncio va primero (`anuncioTic` = `anuncioTicA
   🔁 En la misma 12-01-a (dueño: *«¿no deberían salir solas y ya no las de marketing viejas?»*): `cierre_del_dia_v4` y las «_v2» de reporte interno
   (cierre del mes, cómo va cada vendedor, alertas de leads) salen DE ENTRADA, con la vieja de respaldo si Meta no tiene la nueva; `WA_CD_V4=0` /
   `WA_UTIL_V2=0` (▶ `noUsar…UnaVez`) vuelven a las de antes. `test_wa_reenvio131` §3-4.
+  🚌 **Por flota** (`.gs` 2026-12-02-a, dueño 02/12: *«el bot informa la dirección pero no que es por flota»*): con `flota` en los productos (`waFlota_` = `flotaDe`
+  de la página), la confirmación y el recordatorio salen con `confirmacion_flota` / `recordatorio_flota` (8 datos, sin «el camión pasa»; `T.flota` en WA_TIPOS) y, si Meta
+  no las tiene, la de siempre con «🚌 por flota…» en la dirección o los productos (`out.viejos`); Claude lo sabe (`iaPedidoTxt_`) y no se pide la ubicación (`waUbToca_`).
+  `test_wa_bot` §30.
 - **🏭 «En producción» automático sigue APAGADO**, con la Prioridad 0 lista: para prenderlo, `STOCK_AUTO_ACTIVO=true` y
   `STOCK_AUTO_DESDE='<ese día>'` (al lado de `STOCK_PV`, que pasa solo a 4); el `.gs` 27-a ya no deja que un formato de stock más viejo pise uno
   más nuevo (`stockPvGuardado_`). Poda solo por fecha, «Ya pedí» en `STOCK.ap` (un solo reparto), lo del camión que nadie vio salir no es
