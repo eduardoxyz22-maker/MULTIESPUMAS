@@ -274,6 +274,16 @@ const FIX = [
   poner('2026-11-06 09:05'); S2d.repaso();
   const e2d = S2d.salen().filter(x => /^efectivo_del_dia(_boton)?$/.test(x.pl));
   chk('3i3 sin WA_CONTABILIDAD lo de los choferes NO va al dueño (dueño: «no a Eduardo»)', e2d.length === 1 && e2d[0].to === '59177000007' && !/Luis Pierre/.test(e2d[0].p[4]), e2d.map(x => x.to + ' ' + x.p[4]));
+  /* 💵 (12-03-a, dueño 03/12) WA_EFECTIVO: el efectivo de los VENDEDORES le llega también a ese número; lo de los choferes no. */
+  const S2e = servidor(Object.assign({}, ON, { WA_EFECTIVO: 'Tiendas:59177000099, Eduardo:59177000007', WA_CONTABILIDAD: 'Contabilidad:59177000008' })); S2e.cargar(FIX);
+  poner('2026-11-06 09:05'); S2e.repaso();
+  const e2e = S2e.salen().filter(x => /^efectivo_del_dia(_boton)?$/.test(x.pl));
+  chk('3i5 💵 con WA_EFECTIVO el de los vendedores sale al dueño Y al nuevo número (sin repetir al dueño); lo de los choferes, solo a Contabilidad',
+      e2e.filter(x => x.pl === 'efectivo_del_dia' && !/chofer/.test(x.p[3])).map(x => x.to).sort().join() === '59177000007,59177000099' &&
+      e2e.filter(x => x.pl === 'efectivo_del_dia_boton').map(x => x.to).join() === '59177000008', e2e.map(x => x.pl + '→' + x.to + ' ' + x.p[3]));
+  const lect = e2e.filter(x => x.pl === 'efectivo_del_dia' && /chofer/.test(x.p[3]));
+  chk('3i6 💵 (12-03-a, «solo lectura») lo de los CHOFERES también al número de WA_EFECTIVO, sin el botón «Ya lo recibí», y NO al dueño aunque esté en WA_EFECTIVO',
+      lect.length === 1 && lect[0].to === '59177000099' && !(lect[0].bt || []).length && /Luis Pierre/.test(lect[0].p[4]), e2e.map(x => x.pl + '→' + x.to + ' ' + x.p[3] + ' ' + JSON.stringify(x.bt||null)));
   const S3 = servidor(ON); S3.cargar(FIX.filter(p => /^[mx]/.test(p.id) || /^__ret_m/.test(p.id)));
   poner('2026-11-06 09:05'); S3.repaso();
   const e3 = S3.salen().filter(x => /^efectivo_del_dia(_boton)?$/.test(x.pl));
