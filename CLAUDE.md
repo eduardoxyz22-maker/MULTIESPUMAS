@@ -3521,6 +3521,8 @@ correos NO llegaban al Gmail conectado (mithoseg@gmail.com): el dueño tiene que
 y recordarme de que lo debo subir al TR4»*; `.gs` 07-f IMPLEMENTADO 09/11): `cargar_pedidos.py` guarda con `tr4:1` → solo un pedido NUEVO → plantilla
 `pedido_correo_tr4` al PRIMERO de WA_DUENO (`cfg.duenoEfe`, el jefe no), con N° del panel y del día, cliente, su número (nota u «OP-…»), productos
 con código/cantidad/precio, total y entrega (`waTr4Params_`). `tests/test_wa_tr4.js`.
+📥 **Y a Ernesto** (`.gs` 2026-12-03-b, dueño 03/12: *«que le llegue a Ernesto… a veces no se entera que entraron pedidos»*): `cfg.tr4` = el dueño +
+los de la propiedad opcional `WA_TR4`; sin ella, los de WA_LOGISTICA/WA_PEDIR_HOY que se llaman Ernesto. Sin repetir un número.
 
 ## 🧾💵🚚 Factura o remisión, el efectivo sin retirar y los recargos por vendedor (§4ol, 06/11; PÁGINA PUBLICADA 06/11, `51b4896`, versión 2026-11-06-c; servidor `2026-11-06-e` lo implementa el dueño, enlace fijo `92714a6…`, 6.263 líneas)
 - 🧾 **Factura o nota de remisión obligatoria, la anota la vendedora DESPUÉS, en Contabilidad** (dueño: *«aún no saben qué nro de factura o nota
