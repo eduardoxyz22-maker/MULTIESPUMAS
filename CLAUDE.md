@@ -2943,6 +2943,10 @@ de mes… no me interesa el efectivo ingresado sino el vendido en el período»*
   cerrado, el error de cada día. El `.gs` no cambió. En Playwright no escribe salvo `PRY_HIST_PRUEBA`. `tests/test_pry_hist.js` (21).
   ⚠️ **Ninguna fila del sistema es una venta**: `fueraDeConta` devuelve true para `esFilaSistema(p)` (el `__anuncio__` contaba como venta de
   Bs 0 en Ventas y «1 sin monto» en Proyección). Una fila del sistema NUEVA va en `esFilaSistema`.
+- 📊 **Cada tienda contra el mes anterior** (03/12, dueño: *«¿y el MoM por tiendas? No sé si subieron o bajaron»*): cada ficha de «🏬 Por tienda»
+  lleva «▲/▼ N% vs <mes>» con lo vendido, ventas y unidades del otro mes (`cxPryTiendasMom` / `cxPryTiendaMomHtml`): el corte de `pryAltura`
+  (a esta altura con `pryEnAltura`, entero si cerró) y las mismas ventas `R.V`. La tienda es el LUGAR: la del otro mes es la de quien vendía ahí
+  ese mes (`x.st`) y, si cambió la gente, lo dice («en octubre vendían ahí: …»). `tests/test_pry_tiendas_mom.js`.
 - 🎯 **Metas por marca**: muestra para el dueño (https://claude.ai/artifact/5btePeM2nYNDbWdrYhuiaj), nada hecho en el panel todavía.
 - **🏬 Por tienda y 📅 la venta que cuenta en el mes en que se cargó** (§4pb, 08/11; PUBLICADO 09/11 con la 07-f, versión 2026-11-09-a, `9c78e8f`): debajo de las fichas de
   marca, una ficha por tienda con el MISMO diseño (`cxPryTiendas`; cada venta lleva su tienda en `pryVentas` → `st` = la de quien vendió en ESE

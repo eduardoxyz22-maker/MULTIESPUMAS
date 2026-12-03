@@ -17198,7 +17198,7 @@ function cxPryPintar(R){
       '<line x1="4" x2="'+(W-4)+'" y1="'+(H-4)+'" y2="'+(H-4)+'" stroke="#e5e9eb"/>'+(m4 ? m4.linea : '')+linea+punt+hoy+'</svg>';
     if(m4) svg='<div class="m417-w">'+svg+m4.lab+'</div>';
     return '<div class="cx-kf'+(o.cls ? ' '+o.cls : '')+'" style="--c:'+o.col+';--t:'+(o.txt||o.col)+'"><div class="cx-kf-h"><b>'+o.ico+' '+esc(o.lbl)+'</b><span>'+o.n+' venta'+(o.n===1?'':'s')+' · '+o.u+' u.</span></div>'+
-      (o.sub ? '<div class="cx-kf-s">'+esc(o.sub)+'</div>' : '')+
+      (o.sub ? '<div class="cx-kf-s">'+esc(o.sub)+'</div>' : '')+(o.mom||'')+
       '<div class="cx-kf-n'+(m4 ? ' m417-n' : '')+'"><div><small>Vendido</small><b>'+fmtBs0(vend)+'</b></div>'+(conProy?('<div><small>📈 Llegaría a</small><b class="cx-kf-p">'+fmtBs0(proy)+'</b></div>'):'')+(m4 ? m4.pill : '')+'</div>'+
       (o.ent ? pryEntMini(o.ent) : '')+
       svg+'<div class="cx-kf-x"><span>1</span><span>'+N+'</span></div>'+
@@ -17218,9 +17218,11 @@ function cxPryPintar(R){
   if(T.length){
     var animaT=visAnimar('cxPryT', R.ym+'|'+T.map(function(t){ return t.k+t.vendido; }).join('|'));
     var tMt={}; if(cM){ try{ var TD=pryTMetaDatos(R, T); if(TD.ok) TD.filas.forEach(function(e){ tMt[e.st]=e.meta; }); }catch(e){} }   // 🎨 (mejora 417) la meta de cada tienda (333)
+    var TM={}; try{ TM=cxPryTiendasMom(R); }catch(e){ TM={}; }   // 📊 (03/12) cada tienda contra el mes anterior
     tiendasHtml='<div class="cx-kt" id="cx-pry-tiendas"><b>🏬 Por tienda</b><span>cada vendedor en su tienda de ese mes'+(conProy ? '; las tiendas suman el equipo' : '')+'</span></div>'+
       '<div class="cx-kfs cx-kfs-t">'+T.map(function(t){
         return ficha({ ico:'🏬', lbl:t.k, col:t.col, txt:t.txt, n:t.n, u:t.u, vendido:t.vendido, proy:t.proy, cls:'cx-kf-t', meta:(tMt[t.st]||0), ent:(EN ? EN['st|'+(t.st||'')] : null),
+                       mom:cxPryTiendaMomHtml(TM, t),
                        entra:function(x){ return (x.st||'')===t.st; }, sub:t.vendedores.join(' · '),
                        pie:(t.vendedores.length===1 ? 'Su proyección es la de '+t.vendedores[0] : 'La suma de la proyección de sus vendedores') }, animaT);
       }).join('')+'</div>';
@@ -17231,6 +17233,35 @@ function cxPryPintar(R){
   var _pt=(typeof pfcVa==='function' && pfcVa()) ? document.getElementById('pry-tiendas') : null;   // 📈 (17/11) con la Proyección completa, las tiendas van en su sección
   if(_pt){ box.innerHTML=(cards ? '<div class="cx-kfs">'+cards+'</div>' : ''); _pt.innerHTML=tiendasHtml+tMeta+tNueva; }
   else box.innerHTML=(cards ? '<div class="cx-kfs">'+cards+'</div>' : '')+tiendasHtml+tMeta+tNueva;
+}
+/* 📊 (03/12, dueño con la captura de «Por tienda» de noviembre: «¿y el MoM por tiendas? No sé si subieron o bajaron las tiendas») CADA TIENDA
+   CONTRA EL MES ANTERIOR. El mismo corte que el MoM de cada vendedor y «A esta altura» (`pryAltura`: el mes de «Comparar con», a los mismos días
+   hábiles y a la misma hora si el mes está en curso; entero si cerró), y las mismas ventas (`R.V` = `pryVentas`, el equipo de tiendas). La tienda
+   del otro mes es la de quien vendió EN ESE MES (`x.st`), como las fichas. Solo mira. */
+function cxPryTiendasMom(R){
+  var A=pryAltura(R); if(!A || !A.cmp) return null;
+  var C=A.curso ? A.corte : null, out={ cmp:A.cmp, altura:!!(C && !C.entero), act:{}, ant:{} };
+  (R.V||[]).forEach(function(x){
+    if(x.amb!=='tienda') return;
+    var st=x.st||'', o;
+    if(x.ym===R.ym) o=out.act;
+    else if(x.ym===A.cmp && (!out.altura || pryEnAltura(x, C))) o=out.ant;
+    else return;
+    var e=o[st]||(o[st]={ bs:0, n:0, u:0, vs:[] }); e.bs=r2(e.bs+x.bs); e.n++; e.u+=Number(x.u)||0; if(e.vs.indexOf(x.v)<0) e.vs.push(x.v);
+  });
+  return out;
+}
+function cxPryTiendaMomHtml(TM, t){
+  if(!TM) return '';
+  var a=TM.act[t.st||'']||{ bs:0, n:0, u:0, vs:t.vendedores }, b=TM.ant[t.st||''], mes=pryMesCorto(TM.cmp), que=TM.altura ? (mes+' a esta altura') : mes;
+  if(!b || !(b.bs>0.009)) return '<div class="cx-kf-mom" style="font-size:.78rem;color:var(--muted);margin:4px 0 2px">🆕 Sin ventas en '+esc(que)+' para comparar</div>';
+  var p=Math.round((a.bs/b.bs-1)*100), col=p>0 ? '#15803d' : (p<0 ? '#b91c1c' : 'var(--muted)'), fl=p>0 ? '▲' : (p<0 ? '▼' : '＝');
+  var du=a.u-b.u;
+  return '<div class="cx-kf-mom" style="font-size:.8rem;margin:4px 0 2px;line-height:1.35" title="'+esc('Lo vendido en el mes contra '+que+': las mismas ventas de la ficha, la tienda de cada vendedor en ese mes')+'">'+
+    '<b style="color:'+col+'">'+fl+' '+Math.abs(p)+'%</b> vs '+esc(que)+' <span style="color:var(--muted)">('+fmtBs0(b.bs)+' · '+b.n+' venta'+(b.n===1?'':'s')+' · '+b.u+' u.; '+
+    (du>0 ? '+'+du : (du<0 ? '−'+Math.abs(du) : '＝'))+' u.)</span>'+
+    /* la tienda es el lugar: si en ese mes vendía otra gente ahí (los cambios del 01/11), se dice quién */
+    ((b.vs.slice().sort().join('|')!==(a.vs||t.vendedores).slice().sort().join('|')) ? ('<div style="color:var(--muted);font-size:.74rem">en '+esc(mes)+' vendía'+(b.vs.length>1?'n':'')+' ahí: '+esc(b.vs.sort(function(x,y){ return x.localeCompare(y,'es'); }).join(' · '))+'</div>') : '')+'</div>';
 }
 /* 🏬 (§4pb) Las tiendas del mes de `R` (la cuenta de `proyeccionMes`): por tienda (la de cada vendedor en ese mes, `pryVentas` → `st`: cada
    vendedor entero en una; el reparto por lo vendido queda para quien no tiene tienda en la lista), ventas, unidades, lo vendido, la proyección,
@@ -72847,7 +72878,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-03-a';
+var PANEL_V='2026-12-03-b';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
