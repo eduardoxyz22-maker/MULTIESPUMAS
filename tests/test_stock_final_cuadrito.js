@@ -190,8 +190,8 @@ function PREPARAR(){
   chk('FCU2e. (control) sin el día lleno: «📥 HAY EN MORENO · se trae en 1 día: programá desde el viernes 23/10», como siempre',
       r2d && r2d.tipo==='moreno' && !r2d.soloFecha && /programá desde el viernes 23\/10/.test(r2d.titulo), r2d && r2d.titulo);
   const r2e = await lleno({ aca:{ TIT:1 } }, null, ['2026-10-22','2026-10-23']);
-  chk('FCU2f. (control) «✅» ya lo hacía y sigue igual (jueves y viernes llenos): «✅ DISPONIBLE para el viernes 23/10 (la fecha elegida) · para el sábado 24/10 ya no alcanza»',
-      r2e.el23 && r2e.el23.tipo==='hay' && /DISPONIBLE para el viernes 23\/10 \(la fecha elegida\) · para el sábado 24\/10 ya no alcanza/.test(r2e.el23.titulo), r2e.el23 && r2e.el23.titulo);
+  chk('FCU2f. (control; 03/12, dueño: «¿hay o no hay?») jueves y viernes llenos: «⚠️ HAY 1, PERO YA ESTÁ VENDIDO PARA OTRA ENTREGA · solo sale si … el viernes 23/10 … desde el sábado 24/10 ya no hay»',
+      r2e.el23 && r2e.el23.tipo==='hay' && /HAY 1, PERO YA ESTÁ VENDIDO PARA OTRA ENTREGA · solo sale si este pedido se entrega el viernes 23\/10 \(la fecha elegida\); desde el sábado 24\/10 ya no hay/.test(r2e.el23.titulo), r2e.el23 && r2e.el23.titulo);
 
   /* ── FCU3 (CD-3) · una medida estándar escrita con «CM» en «Otros» ── */
   const r3 = await ev(async ()=>{

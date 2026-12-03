@@ -141,8 +141,8 @@ function PREPARAR(){
     _renglon(0, Object.assign({}, PR.ALM, { cant:2 }));
     return { caja:_caja(0), v:_v('ALM', 2, '2026-10-22') };
   });
-  chk('CF1a. ALMOHADA 50x70 (35 a mano, 4 vendidas para mañana y 30 para el 30/10), 2 más para mañana: «✅ DISPONIBLE», verde',
-      cf1.caja && /✅ DISPONIBLE/.test(cf1.caja.txt) && /ps-verde/.test(cf1.caja.cls) && cf1.v.tipo==='hay', cf1);
+  chk('CF1a. ALMOHADA 50x70 (35 a mano, 4 vendidas para mañana y 30 para el 30/10), 2 más para mañana: hay, pero se lo quita a lo del 30/10 → «⚠️ HAY 31, PERO SE LO QUITA A OTRA VENTA», ámbar (03/12, dueño: «¿hay o no hay?»)',
+      cf1.caja && /⚠️ HAY 31, PERO SE LO QUITA A OTRA VENTA · podés programar/.test(cf1.caja.txt) && /ps-ambar/.test(cf1.caja.cls) && cf1.v.tipo==='hay', cf1);
   chk('CF1b. …los números dicen que son A LA FECHA: «Pendientes hasta el 22/10 4 · Libres para el 22/10 31»',
       cf1.caja && /En almacén 35 · Pendientes hasta el 22\/10 4 · Libres para el 22\/10 31/.test(cf1.caja.txt), cf1.caja && cf1.caja.txt);
   chk('CF1c. …y la segunda línea dice el total: «Pendiente en total: 34 (30 para después del 22/10)»',
@@ -313,7 +313,7 @@ function PREPARAR(){
   chk('CF13a. ⏳ EN PRODUCCIÓN con lo vendido para después: el aviso de que a lo de después le va a faltar SÍ sale (antes, nada)',
       cf13.prod && cf13.prod.tipo==='prod' && cf13.prod.despues && cf13.prod.despues.u===1 && /le va a faltar 1/.test(cf13.prod.html||''), cf13.prod);
   chk('CF13b. la fecha elegida (hoy) antes del primer día con cupo: «✅ DISPONIBLE para el … (la fecha elegida) · para el jue 22/10 ya no alcanza» (antes prometía «desde mañana»)',
-      cf13.hoy && cf13.hoy.tipo==='hay' && /\(la fecha elegida\)/.test(cf13.hoy.titulo||'') && /ya no alcanza/.test(cf13.hoy.titulo||'') && !/podés programar/.test(cf13.hoy.titulo||''), cf13.hoy && cf13.hoy.titulo);
+      cf13.hoy && cf13.hoy.tipo==='hay' && /\(la fecha elegida\)/.test(cf13.hoy.titulo||'') && /PERO YA ESTÁ VENDIDO PARA OTRA ENTREGA/.test(cf13.hoy.titulo||'') && /ya no hay/.test(cf13.hoy.titulo||'') && !/podés programar/.test(cf13.hoy.titulo||''), cf13.hoy && cf13.hoy.titulo);
   chk('CF13c. con el nombre a medio escribir («TITANIO ICE 1», «TITANIO ICE 160X19») no hay cuadrito; con «TITANIO ICE 160X190» sí',
       cf13.medio1 && (!cf13.medio1.existe || cf13.medio1.hidden) && cf13.medio2 && (!cf13.medio2.existe || cf13.medio2.hidden) && cf13.entero && cf13.entero.existe && !cf13.entero.hidden && cf13.entero.tipo==='hay',
       [cf13.medio1, cf13.medio2, cf13.entero && cf13.entero.tipo]);

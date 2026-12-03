@@ -2809,6 +2809,13 @@ o si pueden agendar directamente»*. Primero pidió una pestaña; después, **en
   (`FAB_FRENO_TIPOS`): el formulario (`fabFrenoGuardar`, con `saldoFilasAGuardar`: solo si cambia la fecha o el producto) y 📅 Reprogramar
   (`reproStockConfirmar` → `fabFrenoPedido`, los cuatro caminos) no dejan una fecha antes del «desde» del cuadrito. Libres: `esVendedorLite` y
   `UNLOCKED`. Moreno y la recogida siguen solo avisando. Playwright solo con `FAB_FRENO_PRUEBA`. `tests/test_fab_freno.js` (12).
+- ⚠️ **«Hay, pero ya está comprometido»** (03/12, dueño con la captura del CH1943: *«¿hay o no hay? dice que hay y luego que no»*): un «✅ hay»
+  cuyo libre ya está contado para otra venta (`v.soloFecha` o `v.despues`) queda `v.compro` → ámbar y el título empieza «⚠️ HAY N, PERO YA ESTÁ
+  VENDIDO PARA OTRA ENTREGA · solo sale si…» o «⚠️ HAY N, PERO SE LO QUITA A OTRA VENTA». Los números no cambian. `test_stock_final_cuadrito` FCU2f,
+  `test_stock_rev2_cuadrito_fecha` CF1a/CF13b cambiaron a conciencia.
+- 🎨 **Los respaldares Praga, uno por color** (03/12, tabla del dueño): CH194x CAFE, CH195x PLOMO, CH244x BEIGE, CH245x NEGRO llevan el color en
+  `CODIGOS[k].d` («RESPALDAR PRAG. CAFE»); antes los 12 eran «RESPALDAR PRAG.» y el stock los sumaba. Lo del Excel anterior queda en una fila sin
+  color hasta el siguiente Excel. `tests/test_respaldar_color.js`.
 - **Ventana que quedaba** (dicha al dueño): dos que guardan la última unidad en los mismos 1-3 s la venden dos veces (el
   servidor no revisa stock); la lectura siguiente muestra «Faltan» a todos. **Desde §4hj (02/10, dueño: «hazlo») el servidor
   `2026-10-02-a` lleva el libro de reservas y el que guarda segundo se entera** (ver «📦 Servidor `2026-10-02-a`» más abajo).
