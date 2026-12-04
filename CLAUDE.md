@@ -3330,7 +3330,8 @@ y `CLASPRC_JSON` (`~/.clasprc.json` tras `npx @google/clasp@2.4.2 login`), más 
 
 ## 🛍️ Lo que va por transportadora lleva doble bolsa (04/12; dueño: *«los productos marcados para transportadora siempre llevan doble bolsa»*)
 `fichaObsChips` pone «🛍️ Doble bolsa» (o cambia «Con bolsa» a doble) cuando `fichaVaPorTransporte(p)`: la flota marcada (`flotaDe`) o TRANSPORTADORA /
-BIMODAL / FLOTA en la dirección, la zona o la nota (Copacaba y Luis Franco van a «TRANSPORTADORA ZONA BIMODAL»). Sale en «Antes de cargar» y en la ficha rápida.
+BIMODAL / FLOTA en la dirección, la zona o la nota (Copacaba y Luis Franco van a «TRANSPORTADORA ZONA BIMODAL»). Sale en «Antes de cargar» y en la ficha rápida
+en rojo y PARPADEANDO hasta que se tilda (`c.tr` → `.fl-chip-tr`; dueño: *«que parpadee… para que no se olviden»*), y en el WhatsApp del pedido (`pedidoText`): «🛍️ *DOBLE BOLSA*». `test_flota_wa_texto`.
 
 ## Etapas del pipeline
 `Incoming leads` → `Nueva consulta` → `Atendido` → `Interesado` → `Cotizacion enviada` → `Agendado / Visita` → `Compradores` → `No Responden`

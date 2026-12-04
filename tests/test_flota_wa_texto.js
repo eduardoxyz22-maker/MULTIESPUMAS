@@ -16,6 +16,12 @@ let PASS = 0, FAIL = 0; const chk = (n, ok, d) => { if (ok) PASS++; else FAIL++;
   chk('va justo después de la dirección', /📍 Este — AV\. TRES PASOS\n🚌/.test(r.con));
   chk('flete pagado', /flete pagado/.test(r.pag));
   chk('sin flota: no hay línea', !/FLOTA/.test(r.sin));
+  const r2 = await p.evaluate(() => ({ bim: pedidoText({ id:'x2', oc:'12-046', fecha:'2026-12-09', turno:'AM', cliente:'LUIS FRANCO VILLAMONTES', vendedor:'Eduardo Añez', zona:'BIMODAL', direccion:'TRANSPORTADORA ZONA BIMODAL — enviar a VILLAMONTES', productos:[{desc:'X', cant:1, precio:10}], saldo:10 }),
+    chips: (function(){ var d=document.createElement('div'); return fichaObsChips({ id:'x3', observaciones:'', productos:[{ desc:'X', flota:{ e:'Divino Niño', c:'TRINIDAD', p:'X' } }] }).filter(function(c){ return c.tr; }).length; })() }));
+  chk('🛍️ (04/12) con flota el WhatsApp dice DOBLE BOLSA', /🛍️ \*DOBLE BOLSA\* \(va por transportadora\)/.test(r.con), r.con);
+  chk('🛍️ por transportadora (BIMODAL) también', /DOBLE BOLSA/.test(r2.bim), r2.bim);
+  chk('🛍️ sin transportadora no lo dice', !/DOBLE BOLSA/.test(r.sin));
+  chk('🛍️ en la ficha la etiqueta va marcada para parpadear', r2.chips===1, r2.chips);
   chk('sin errores de la página', errs.length === 0, errs);
   console.log('\n' + PASS + ' bien · ' + FAIL + ' mal'); await b.close(); process.exit(FAIL ? 1 : 0);
 })();

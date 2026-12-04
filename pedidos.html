@@ -1102,6 +1102,10 @@ body.ficha-costado .wrap{ max-width:none; margin-left:0; margin-right:min(900px,
 .fl-contra ul{margin:0;padding-left:18px;display:grid;gap:3px}.fl-contra li{font-weight:700}
 button.fl-chip{cursor:pointer;font-family:inherit}
 .fl-chip.ok{background:#e8f7ee;border-color:#16a34a;color:#166534}
+/* 🛍️ (04/12, dueño: «que parpadee, recalque… para que no se olviden») la doble bolsa de lo que va por transportadora late hasta que se tilda */
+.fl-chip-tr:not(.ok){background:#fee2e2!important;border-color:#dc2626!important;color:#991b1b!important;animation:flTrLate 1.1s ease-in-out infinite}
+@keyframes flTrLate{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}50%{box-shadow:0 0 0 6px rgba(220,38,38,0);background:#fecaca}}
+@media (prefers-reduced-motion:reduce){.fl-chip-tr:not(.ok){animation:none;outline:2px solid #dc2626}}
 .fl-chips-ay{font-size:.74rem;color:#8a6400;align-self:center}
 .fl-orig{margin-top:6px;font-size:.8rem;color:#8a6400}.fl-orig summary{cursor:pointer;font-weight:700}.fl-orig div{white-space:pre-wrap;margin-top:4px;color:#5a4100}
 .fl-bultos{background:#12302e;color:#fff;border-radius:10px;padding:7px 12px;font-size:.92rem;margin-bottom:6px}
@@ -36756,7 +36760,7 @@ function admFichaHtml(p, dn){
   }).join('')+(carga.length>MAX?('<div class="af-mas">+'+(carga.length-MAX)+' producto'+(carga.length-MAX===1?'':'s')+' más</div>'):'')+
     '';   // (24/10, dueño) lo de tienda NO va en la ficha rápida (se confundía con «recoger de tienda»): se ve al abrirla
   var chips=[]; try{ chips=fichaObsChips(p).filter(function(c){ return c.k!=='cobra'; }); }catch(e){}   // (24/10, dueño) lo de cobrar no va en la ficha rápida
-  var nt=chips.length ? ('<div class="af-nt">'+chips.slice(0,4).map(function(c){ return '<span>'+esc(c.i+' '+c.t)+'</span>'; }).join('')+(chips.length>4?'<span>+'+(chips.length-4)+'</span>':'')+'</div>') : '';
+  var nt=chips.length ? ('<div class="af-nt">'+chips.slice(0,4).map(function(c){ return '<span'+(c.tr?' class="fl-chip-tr"':'')+'>'+esc(c.i+' '+c.t)+'</span>'; }).join('')+(chips.length>4?'<span>+'+(chips.length-4)+'</span>':'')+'</div>') : '';
   var ret=null; try{ ret=fichaRetira(p); }catch(e){}
   var dir=ret ? ('<div>🏪 <b>Lo retira el cliente</b> · '+esc(ret.donde)+'</div>')
               : ('<div>'+(p.maps ? ('<a class="af-pin" href="'+esc(p.maps)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Abrir la ubicación en el mapa">📍</a>')
@@ -50870,6 +50874,7 @@ function pedidoText(p){
     p.maps?('🗺️ '+p.maps):'',
     /* 🚌 (02/12, dueño: «si colocan flota o transportadora el mensaje de WhatsApp no lo dice») la flota que marcó la vendedora. */
     (function(){ try{ var f=flotaDe(p); return f ? ('🚌 *VA POR FLOTA:* '+[String(f.e||'').trim(), f.c?('→ '+String(f.c).trim()):''].filter(Boolean).join(' ')+(f.r?(' · lo recibe allá '+String(f.r).trim()):'')+' · flete '+(f.p==='P'?'pagado':'por pagar')) : ''; }catch(e){ return ''; } })(),
+    (function(){ try{ return fichaVaPorTransporte(p) ? '🛍️ *DOBLE BOLSA* (va por transportadora)' : ''; }catch(e){ return ''; } })(),   // 🛍️ (04/12, dueño: «para que no se olviden»)
     p.observaciones?('📝 '+p.observaciones):'',
     p.garantia?('🛡️ Garantía a: '+p.garantia):'',
     (p.facturarA||p.nit)?('🧾 Facturar a: '+(p.facturarA||'—')+(p.nit?('  NIT '+p.nit):'')):'',
@@ -63503,7 +63508,7 @@ function fichaObsChips(p){
   /* 🛍️ (04/12, dueño: «los productos marcados para transportadora siempre llevan doble bolsa») Va por transportadora (la flota marcada, o
      TRANSPORTADORA / BIMODAL / FLOTA en la dirección, la zona o la nota): «Doble bolsa» siempre, aunque la nota no lo diga. */
   try{ if(fichaVaPorTransporte(p)){ var _b=out.filter(function(c){ return c.k==='bolsa'; })[0];
-    if(_b){ _b.i='🛍️'; _b.t='Doble bolsa'; } else out.unshift({ i:'🛍️', t:'Doble bolsa', k:'bolsa' }); } }catch(e){}
+    if(_b){ _b.i='🛍️'; _b.t='Doble bolsa'; _b.tr=1; } else out.unshift({ i:'🛍️', t:'Doble bolsa', k:'bolsa', tr:1 }); } }catch(e){}
   return out;
 }
 function fichaVaPorTransporte(p){
@@ -63530,9 +63535,9 @@ function fichaChipsHtml(ch, id){
   if(!ch.length) return '';
   var t=id!=null ? fichaTildes(id) : {};
   return '<div class="fl-chips">'+ch.map(function(c){
-    if(id==null) return '<span class="fl-chip fl-chip-'+c.k+'">'+c.i+' '+esc(c.t)+'</span>';
+    if(id==null) return '<span class="fl-chip fl-chip-'+c.k+(c.tr?' fl-chip-tr':'')+'">'+c.i+' '+esc(c.t)+'</span>';
     var ok=!!t[c.k];
-    return '<button type="button" class="fl-chip fl-chip-'+c.k+(ok?' ok':'')+'" aria-pressed="'+ok+'" title="'+(ok?'Hecho (tocá para destildar)':'Tocá cuando esté hecho')+'" onclick="fichaTildar(\''+String(id).replace(/'/g,"\\'")+'\',\''+c.k+'\')">'+(ok?'✓ ':'')+c.i+' '+esc(c.t)+'</button>';
+    return '<button type="button" class="fl-chip fl-chip-'+c.k+(c.tr?' fl-chip-tr':'')+(ok?' ok':'')+'" aria-pressed="'+ok+'" title="'+(ok?'Hecho (tocá para destildar)':'Tocá cuando esté hecho')+'" onclick="fichaTildar(\''+String(id).replace(/'/g,"\\'")+'\',\''+c.k+'\')">'+(ok?'✓ ':'')+c.i+' '+esc(c.t)+'</button>';
   }).join('')+(id!=null?'<span class="fl-chips-ay">tocá cada una cuando esté hecha</span>':'')+'</div>';
 }
 /* B · El cliente lo retira: lo dice la DIRECCIÓN («RECOGERÁ DE ALMACÉN … BANZER», «retira en tienda») o las observaciones con el cliente
