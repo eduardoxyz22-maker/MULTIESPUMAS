@@ -5536,6 +5536,10 @@ tr.stk-late td{ animation:stkLate 1.1s ease-in-out 4; }
 .td-part-bar>i{display:block;height:100%;background:#fff;border-radius:6px}
 .td-part-l{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin-top:5px;font-size:.8rem;color:rgba(255,255,255,.92)}
 .td-part-l b{color:#fff;font-weight:800}
+.td-tap{cursor:pointer;border-radius:8px}.td-tap:hover{background:rgba(255,255,255,.12)}.td-ver{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:99px;padding:2px 10px;font:inherit;font-size:.74rem;font-weight:700;cursor:pointer;margin:2px 0 4px}
+.tdl{display:flex;flex-direction:column;gap:6px;max-height:calc(60vh / var(--vz,1));overflow:auto}.tdl-tot{font-size:.95rem;margin-bottom:8px}
+.tdl-r{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:1px solid var(--gray-lt,#e5e7eb);border-radius:10px;padding:9px 12px;cursor:pointer;font:inherit;width:100%}
+.tdl-r:hover{border-color:var(--teal,#00B5AD)}.tdl-a{flex:1;min-width:0;display:flex;flex-direction:column}.tdl-a small{color:var(--muted);font-size:.76rem}.tdl-m{white-space:nowrap;font-variant-numeric:tabular-nums}
 .mis-nuevo .filters{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;background:#f3f8f8;border:1px solid #e1ebea;border-radius:14px;padding:8px 10px;margin-bottom:12px}
 .mis-nuevo .filters .field{margin:0}
 .mis-nuevo .filters #mis-busca{flex:2 1 260px;margin:0!important;align-self:flex-end}
@@ -47454,6 +47458,7 @@ function misTopPintar(v, mine){
       : '<div class="ah-vacio"><span>✅</span><div><b>No tenés nada pendiente. ¡Bien ahí!</b><small>Ni productos que no hay, ni atrasados, ni ubicaciones, ni saldos, ni clientes por avisar.</small></div></div>')+
     ((I.length && I.ok.length)?('<div class="ph-ok"><div class="ph-ok-t">✅ Al día</div><div class="ph-ok-l">'+I.ok.map(function(t){ return '<span>✓ '+esc(t)+'</span>'; }).join('')+'</div></div>'):'')+'</div>';
   var R=misAnilloDatos(mine, true), prox=proximoDiaEntrega(), hoy=todayStr();
+  TD_LISTA={ R:R, v:v };   // 🧾 (04/12) para «ver ›»
   var nHoy=mine.filter(function(p){ return p.fecha===hoy && !esVentaTienda(p); }).length, nPx=mine.filter(function(p){ return p.fecha===prox && !esVentaTienda(p); }).length;
   var mesN=function(ym){ return mesNombre(ym).replace(/ de \d{4}$/,''); }, may=function(t){ return String(t).replace(/^./,function(c){ return c.toUpperCase(); }); };
   var pct=R.bsAnt>0 ? Math.min(1, R.bs/R.bsAnt) : (R.bs>0?1:0);
@@ -47463,7 +47468,7 @@ function misTopPintar(v, mine){
   var cel=function(ic,t,val,cls){ return '<div class="td-f'+(cls?(' '+cls):'')+'"><span class="td-i">'+ic+'</span><span class="td-t">'+t+'</span><b>'+val+'</b></div>'; };
   var der='<div class="td"><div class="td-top"><div class="td-cab"><span>☀️ Tu día, '+esc(String(v).split(' ')[0])+'</span><small>'+hora+'</small></div>'+
       /* 🏪 (28/11, dueño) TODO lo vendido: lo que se entrega en el mes + la venta de tienda del mes (antes, desde §4nl, sin la tienda) */
-      '<div class="td-lbl" title="'+esc('Lo que se entrega en '+mesN(R.mes)+' (por la fecha de entrega) más las ventas de tienda del mes, sin ATC ni reposiciones: lo mismo que Proyección y que Contabilidad con «🚚 Entrega agendada» (con «📝 Ingreso» cuenta por el día de carga y puede dar otro número).')+'">Vendido en '+esc(mesN(R.mes))+'</div><div class="td-big">'+fmtBs0(R.bs)+'</div>'+
+      '<div class="td-lbl" title="'+esc('Lo que se entrega en '+mesN(R.mes)+' (por la fecha de entrega) más las ventas de tienda del mes, sin ATC ni reposiciones: lo mismo que Proyección y que Contabilidad con «🚚 Entrega agendada» (con «📝 Ingreso» cuenta por el día de carga y puede dar otro número).')+'">Vendido en '+esc(mesN(R.mes))+'</div><div class="td-big td-tap" role="button" tabindex="0" onclick="tdLista(\'todo\')" title="Ver lo vendido">'+fmtBs0(R.bs)+'</div><button type="button" class="td-ver" onclick="tdLista(\'todo\')">Ver la lista ›</button>'+
       ((R.bsTie||0)>0.005 ? ('<div class="td-tiesep">🚚 Entregas '+fmtBs0(r2(R.bs-R.bsTie))+' · 🏪 Tienda '+fmtBs0(R.bsTie)+'</div>') : '')+
       misPartHtml(R)+   // ✅⏳ (17/11) debajo del monto: cuánto ya está entregado o facturado y cuánto falta
       '<div class="td-mes">'+misMesLineaHtml(mine, R, pct)+'</div>'+   // 📈 (§4ni, 11) la línea de «Tu mes» en vez de la barrita
@@ -69368,7 +69373,7 @@ function misAnilloDatos(mine, conTienda){
      en otra zona, el 31/10 a las 22:00 de acá ya decía «Vendido para noviembre» al lado del efectivo de octubre. */
   var hoy=diaNegocio(), mes=hoy.slice(0,7), d=new Date(hoy.slice(0,8)+'01T12:00:00'); d.setMonth(d.getMonth()-1);
   var ant=isoLocal(d).slice(0,7);
-  var R={ mes:mes, ant:ant, bs:0, bsAnt:0, n:0, ent:0, cobrar:0, bsCer:0, nCer:0 };
+  var R={ mes:mes, ant:ant, bs:0, bsAnt:0, n:0, ent:0, cobrar:0, bsCer:0, nCer:0, ids:[] };   // `ids`: las ventas de «Vendido en» (04/12: se tocan y se listan)
   mine.forEach(function(p){
     if(!p || esFilaSistema(p) || esBorrador(p) || esATC(p.oc) || esRPT(p.oc)) return;
     /* 📅 (08/11) el mes de la entrega, o el que marcó Contabilidad. (17/11, auditoría con la planilla real) Una venta SIN fecha («el cliente
@@ -69380,13 +69385,13 @@ function misAnilloDatos(mine, conTienda){
     if(conTienda && esVentaTienda(p)){
       var mt=ventaMes(p), vt=ventaTotal(p)||0;   // (29/11, Astra) el mes de `ventaMes`, como Proyección: con fecha de entrega, el de la entrega; sin ella, el día de la venta
       if(mt===ant){ R.bsAnt+=vt; R.bsAntTie=(R.bsAntTie||0)+vt; }
-      if(mt===mes){ R.bs+=vt; R.bsTie=(R.bsTie||0)+vt; R.nTie=(R.nTie||0)+1; if(pryEntCerrada(p)){ R.bsCer+=vt; R.nCer++; } if(!p.pagado) R.cobrarTie=r2((R.cobrarTie||0)+(Number(p.saldo)||0)); }   /* (29/11, dueño: «si sale de tienda es que se entregó; lo cobrado es lo que anotan») lo impago de tienda SÍ falta cobrar */
+      if(mt===mes){ R.ids.push(String(p.id)); R.bs+=vt; R.bsTie=(R.bsTie||0)+vt; R.nTie=(R.nTie||0)+1; if(pryEntCerrada(p)){ R.bsCer+=vt; R.nCer++; } if(!p.pagado) R.cobrarTie=r2((R.cobrarTie||0)+(Number(p.saldo)||0)); }   /* (29/11, dueño: «si sale de tienda es que se entregó; lo cobrado es lo que anotan») lo impago de tienda SÍ falta cobrar */
       return;
     }
     var m=esVentaTienda(p) ? '' : ventaMes(p);
     if(m===ant) R.bsAnt+=ventaTotal(p)||0;
     if(m!==mes) return;
-    R.n++; R.bs+=ventaTotal(p)||0;
+    R.n++; R.bs+=ventaTotal(p)||0; R.ids.push(String(p.id));
     if(pryEntCerrada(p)){ R.bsCer+=ventaTotal(p)||0; R.nCer++; }   // ✅ (17/11) entregado o facturado: la MISMA regla de Proyección → «Por vendedor»
     if(p.entregado) R.ent++;   // (12/10, dueño) solo con el ✅ de logística
     if(!p.pagado) R.cobrar+=Number(p.saldo)||0;
@@ -69405,7 +69410,33 @@ function misPartHtml(R){
   var c=Math.max(0, Math.min(R.bsCer||0, R.bs)), pe=r2(R.bs-c), nP=Math.max(0, (R.n+(R.nTie||0))-(R.nCer||0)),   /* 🏪 (28/11, Fable) la venta de tienda cuenta en nCer y en nTie, no en n */ f=R.bs>0 ? Math.round(c/R.bs*100) : 0;
   return '<div class="td-part" title="'+esc('Entregado o facturado = con ✅, venta de tienda, o con su N° de factura o nota de remisión anotado. Pendiente = lo demás de «Vendido en».')+'">'+
     '<div class="td-part-bar"><i style="width:'+f+'%"></i></div>'+
-    '<div class="td-part-l"><span>✅ Entregado o facturado <b>'+fmtBs0(c)+'</b> · '+(R.nCer||0)+'</span><span>⏳ Pendiente <b>'+fmtBs0(pe)+'</b> · '+nP+'</span></div></div>';
+    '<div class="td-part-l"><span class="td-tap" role="button" tabindex="0" onclick="tdLista(\'cer\')" title="Ver cuáles">✅ Entregado o facturado <b>'+fmtBs0(c)+'</b> · '+(R.nCer||0)+' ›</span><span class="td-tap" role="button" tabindex="0" onclick="tdLista(\'pen\')" title="Ver cuáles">⏳ Pendiente <b>'+fmtBs0(pe)+'</b> · '+nP+' ›</span></div></div>';
+}
+/* 🧾 (04/12, dueño: «al dar click debería mostrar la lista de lo vendido, y en pendientes, lo pendiente») «Tu día»: el monto de «Vendido en»,
+   «✅ Entregado o facturado» y «⏳ Pendiente» se tocan y abren la lista de ESAS ventas (las mismas de `misAnilloDatos`: suman lo de arriba).
+   Cada una abre su ficha de Mis pedidos. Solo mira. */
+var TD_LISTA=null;
+function tdLista(q){
+  var L=TD_LISTA; if(!L || !L.R) return;
+  var ps=(L.R.ids||[]).map(findById).filter(Boolean);
+  if(q==='cer') ps=ps.filter(pryEntCerrada); else if(q==='pen') ps=ps.filter(function(p){ return !pryEntCerrada(p); });
+  ps.sort(function(a,b){ return String(fechaSalida(a)||'').localeCompare(String(fechaSalida(b)||'')); });
+  var tot=0; ps.forEach(function(p){ tot+=ventaTotal(p)||0; }); tot=r2(tot);
+  var mesN=mesNombre(L.R.mes).replace(/ de \d{4}$/,'');
+  var tit=q==='cer' ? '✅ Entregado o facturado' : (q==='pen' ? '⏳ Pendiente' : ('🧾 Vendido en '+mesN));
+  var porque=function(p){
+    if(esVentaTienda(p)) return '🏪 venta de tienda';
+    if(p.entregado) return '✅ entregado';
+    var d=''; try{ d=docVentaDe(p); }catch(e){}
+    if(d && docNumDe(p)) return (d==='F'?'🧾 factura ':'📄 remisión ')+docNumDe(p);
+    var f=fechaSalida(p)||''; return f ? ('📅 entrega '+fmtFechaCorta(f)+(f<diaNegocio()?' · sin ✅':'')) : '📞 el cliente avisa cuándo';
+  };
+  var filas=ps.map(function(p){ var id=esc(String(p.id));
+    return '<button type="button" class="tdl-r" onclick="closeModal();showMisModal(\''+id+'\')"><span class="tdl-a"><b>'+esc(p.cliente||'—')+'</b><small>'+esc(ocEtiq(p.oc)||p.oc||'')+(p.nota?(' · nota '+esc(p.nota)):'')+' · '+esc(porque(p))+'</small></span><b class="tdl-m">'+fmtBs0(ventaTotal(p))+'</b></button>'; }).join('');
+  openModal('<div class="modal-h"><h3>'+esc(tit)+'</h3><button class="modal-x" onclick="closeModal()" aria-label="Cerrar">✕</button></div>'+
+    '<div class="modal-b"><div class="tdl-tot">'+ps.length+' venta'+(ps.length===1?'':'s')+' · <b>'+fmtBs0(tot)+'</b></div>'+
+    (ps.length ? ('<div class="tdl">'+filas+'</div>') : '<div style="color:var(--muted);padding:10px 0">No hay ventas acá.</div>')+
+    '<div style="font-size:.76rem;color:var(--muted);margin-top:8px">Tocá una venta para ver su ficha. Entregado o facturado = con ✅, venta de tienda, o con el N° de factura o nota de remisión anotado.</div></div>');
 }
 function misAnilloHtml(mine, todos){
   var R=misAnilloDatos(mine, true); if(!R.n && !R.bsAnt && !R.nTie) return '';   // 🏪 (28/11) con la tienda, como «Tu día»
@@ -73106,7 +73137,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-04-e';
+var PANEL_V='2026-12-04-f';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

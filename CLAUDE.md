@@ -3333,6 +3333,10 @@ y `CLASPRC_JSON` (`~/.clasprc.json` tras `npx @google/clasp@2.4.2 login`), más 
 BIMODAL / FLOTA en la dirección, la zona o la nota (Copacaba y Luis Franco van a «TRANSPORTADORA ZONA BIMODAL»). Sale en «Antes de cargar» y en la ficha rápida
 en rojo y PARPADEANDO hasta que se tilda (`c.tr` → `.fl-chip-tr`; dueño: *«que parpadee… para que no se olviden»*), y en el WhatsApp del pedido (`pedidoText`): «🛍️ *DOBLE BOLSA*». `test_flota_wa_texto`.
 
+## 🧾 «Tu día»: lo vendido, lo entregado y lo pendiente se tocan (04/12; dueño: *«al dar click debería mostrar la lista de lo vendido, y en pendientes, lo pendiente»*)
+El monto de «Vendido en» (y «Ver la lista ›»), «✅ Entregado o facturado» y «⏳ Pendiente» abren `tdLista('todo'|'cer'|'pen')`: las MISMAS ventas de
+`misAnilloDatos` (`R.ids`, guardado en `TD_LISTA`), partidas con `pryEntCerrada`; cada una abre su ficha de Mis pedidos. Solo mira.
+
 ## Etapas del pipeline
 `Incoming leads` → `Nueva consulta` → `Atendido` → `Interesado` → `Cotizacion enviada` → `Agendado / Visita` → `Compradores` → `No Responden`
 ("Atendido" = consulta respondida; cuenta para el tiempo de 1ª respuesta pero NO como calificado)
