@@ -5575,9 +5575,10 @@ tr.stk-late td{ animation:stkLate 1.1s ease-in-out 4; }
 .lb-barra i{display:block}
 .lb-sep{font-size:.7rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#6b8584;margin:14px 4px 0;padding-bottom:4px;border-bottom:2px solid #e1ebea}
 .lb-f{display:flex;align-items:baseline;gap:12px;padding:9px 4px;border-bottom:1px solid #edf3f2}
+.lb-stc{display:flex;align-items:baseline;gap:12px;padding:9px 4px;border-bottom:1px solid #edf3f2;cursor:pointer;border-radius:8px}.lb-stc:hover{background:#f5f7ff}.lb-stc>b{color:#4338ca}
 .lb-t{flex:1;min-width:0;font-weight:800;color:#17302f;font-size:.92rem;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .lb-t small{font-weight:600;color:#6b8584;font-size:.76rem}.lb-t small em{font-style:normal;color:#CE2939;font-weight:800}
-.lb-f>b{font-size:1.18rem;font-weight:900;font-variant-numeric:tabular-nums;color:#13302e;white-space:nowrap}
+.lb-f>b,.lb-stc>b{font-size:1.18rem;font-weight:900;font-variant-numeric:tabular-nums;color:#13302e;white-space:nowrap}
 .lb-pt{display:inline-block;width:10px;height:10px;border-radius:50%;align-self:center;flex:none}
 .cx-libro .lb-acc{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:12px}
 @media (min-width:701px) and (max-width:980px){ .adm-top .ph-ok-l{grid-template-columns:1fr 1fr} }
@@ -16341,10 +16342,17 @@ function cxTopPintar(list, vSel, R){
   MARCAS.forEach(function(g){ if(K.suya && g.k!==K.suya) return; var d=K.M[g.k]; if(!d) return; mks+=lin(g.col, g.lbl, d, g.k); partes.push({ c:g.col, v:d.bs }); });
   if(K.sin && K.sin.n && !K.suya){ mks+=lin('#94a3b8', 'Sin marca', K.sin, 'sin'); partes.push({ c:'#94a3b8', v:K.sin.bs }); }
   var tot=0; partes.forEach(function(x){ tot+=Math.max(0,x.v); });
+  /* 🔧 (04/12, dueño: «falta una línea que diga xxxx monto sumando cobrado por ATC… no se les paga comisión pero contabilidad sí lo ve en el
+     sistema porque se facturó») Lo cobrado por ATC contra costo en el período (la MISMA cuenta de «🔧 ATC contra costo» de abajo, `ctaStcDatos`),
+     en su propia línea, aparte de las marcas: no suma a «Vendido». Tocarla abre el detalle. */
+  var stc=null; try{ stc=ctaStcDatos(); }catch(e){ stc=null; }
+  var stcLin=stc ? ('<div class="lb-sep">Aparte</div><div class="lb-stc" role="button" tabindex="0" onclick="cxStcIr()" title="Ver el detalle"><span class="lb-t"><i class="lb-pt" style="background:#4338ca"></i>🔧 Cobrado por ATC contra costo<small>'+
+      (stc.n ? (stc.n+' pago'+(stc.n===1?'':'s')) : 'ningún pago')+(stc.sinPago?(' · <em>'+stc.sinPago+' sin pago</em>'):'')+' · no suma a las ventas ni a la comisión · sí se factura y entra a la caja</small></span><b>'+fmtBs0(stc.bs)+'</b></div>') : '';
   var der='<div class="ah-card cx-libro"><div class="ah-cab"><span class="ah-ico">💰</span><h4>'+esc(cxTopPeriodo())+' · '+esc(quien)+'</h4><span class="ah-sp"></span><small>'+(contaBase()==='entrega'?'por entrega agendada':'por fecha de ingreso')+'</small></div>'+
     (q?('<div class="lb-q">🔎 Solo lo que coincide con «'+esc(q)+'»</div>'):'')+
     tres+barra+
     (mks?('<div class="lb-sep">Por marca</div>'+mks+((partes.length>1 && tot>0.009)?('<div class="lb-barra">'+partes.map(function(x){ return '<i style="flex:'+Math.max(0,x.v)+';background:'+x.c+'"></i>'; }).join('')+'</div>'):'')):'')+
+    stcLin+
     '<div class="lb-acc"><button type="button" class="ah-go ah-go-p" onclick="abrirVentaTienda()">🏪 Venta de tienda</button><button type="button" class="ah-go ah-go-p" onclick="abrirRetiros()">💵 Retiro de efectivo</button>'+
       '<button type="button" class="ah-go" onclick="nxCierreAbrir()">🗂️ Cierre del mes</button>'+
       '<button type="button" class="ah-go" onclick="exportConta()">⬇️ Excel</button><button type="button" class="ah-go" onclick="exportRecargos()">🚚 Recargos por vendedor</button><button type="button" class="ah-go" onclick="abrirProductosMes()">📦 Productos del mes</button>'+
@@ -16437,6 +16445,7 @@ function ctaStcDatos(){
   return D;
 }
 var CTA_STC_AB=false;
+function cxStcIr(){ CTA_STC_AB=true; try{ ctaStcPintar(); }catch(e){} var b=document.getElementById('cta-stc'); if(b && b.firstChild){ try{ b.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){ b.scrollIntoView(); } } }
 function ctaStcPintar(){
   var box=document.getElementById('cta-stc'); if(!box) return;
   var D=null; try{ D=ctaStcDatos(); }catch(e){ D=null; }
@@ -72878,7 +72887,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-03-b';
+var PANEL_V='2026-12-04-a';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
