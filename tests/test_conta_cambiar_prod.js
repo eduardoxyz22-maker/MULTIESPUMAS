@@ -1,8 +1,8 @@
-/* ✏️ «CAMBIAR PRODUCTOS» DESDE CONTABILIDAD (04/12; dueño: «quiero desde Contabilidad editar un producto / precio, para hacer ajuste, por si
-   hubo cambio, error o devolución… no me deja cambiar producto o editar producto, solo corregir precio»). La ficha de Contabilidad trae
-   «✏️ Cambiar productos»: abre el pedido en el formulario de siempre (`editPedido`). Se cambia el producto, se saca un renglón (devolución) o
-   se corrige el precio; los pagos registrados quedan tal cual; guardar o «Cancelar edición» vuelve a Contabilidad.
-   Banco de pruebas de test_rev6_plata_form.js (el panel contra el .gs real). Reloj clavado en el 16/09/2026. Solo datos sintéticos. */
+/* ✏️ CAMBIAR PRODUCTOS AHÍ MISMO EN CONTABILIDAD (04/12; dueño: «¿por qué manda a Pedidos a editar? por error podrían mover la entrega…
+   ¿no hay manera de editar ahí mismo precio y producto?» y «sale que ya está pagado… debería salir para poner la clave para forzar»).
+   «Corregir precios y montos» edita producto, medida, código, cantidad y precio; ✕ saca, ＋ agrega; la entrega no se toca; con pagos
+   registrados, cambiar productos pide la contraseña del candado. Banco de pruebas de test_rev6_plata_form.js (el .gs real).
+   Reloj clavado en el 16/09/2026. Solo datos sintéticos. */
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const fs = require('fs'), vm = require('vm'), path = require('path');
 let PASS=0, FAIL=0;
@@ -146,7 +146,7 @@ function AYUDAS(){
     const page = await context.newPage();
     page.__dialogos = []; page.__respuestas = [];
     page.on('pageerror', e => errores.push(e.message));
-    page.on('dialog', d => { page.__dialogos.push(d.message()); const si = page.__respuestas.length ? page.__respuestas.shift() : true; if (si) d.accept(); else d.dismiss(); });
+    page.on('dialog', d => { page.__dialogos.push(d.message()); const si = page.__respuestas.length ? page.__respuestas.shift() : true; if (typeof si==='string') d.accept(si); else if (si) d.accept(); else d.dismiss(); });
     await page.clock.setFixedTime(new Date(RELOJ));
     await page.goto('file://' + PEDIDOS, { waitUntil:'load' });
     await page.waitForTimeout(350);
@@ -168,72 +168,90 @@ function AYUDAS(){
   const cerrar = async () => { for (const c of contextos) { try { await c.close(); } catch(e){} } contextos = []; };
   const esc = async (titulo, fn) => { console.log('\n── '+titulo+' ──'); try { await fn(); } catch(e) { chk('(el escenario no terminó) '+titulo, false, String(e && e.stack || e).slice(0,300)); } await cerrar(); };
   const MP = '~Efectivo 500 @'+DIA_X+' #1101 %IMGA1 + QR BISA 1000 @'+DIA_Q+' #1750 %IMGQ1';
-  const abrirFicha = async (A, id) => A.evaluate(async (id) => { showView('conta'); await esperar(150); showContaModal(id); await esperar(100);
-    var b=[].slice.call(document.querySelectorAll('#modal-box button')).find(function(x){ return /Cambiar productos/.test(x.textContent); });
-    return { boton:!!b }; }, id);
-  const tocarCambiar = async (A) => A.evaluate(async () => { window._toasts=[]; window.__ctl.log=[];
-    var b=[].slice.call(document.querySelectorAll('#modal-box button')).find(function(x){ return /Cambiar productos/.test(x.textContent); });
-    b.click(); await esperar(300);
-    return { form:document.getElementById('view-form').classList.contains('active'), edit:String(EDIT_ID), desde:EDIT_DESDE,
-             modal:document.getElementById('modal').classList.contains('on'), n:document.querySelectorAll('#f-productos .prod-card').length }; });
+  const abrirFicha = (A, id) => A.evaluate(async (id) => { showView('conta'); await esperar(150); showContaModal(id); await esperar(120);
+    var d=document.getElementById('cta-mas'); if(d) d.open=true; return !!document.querySelector('#cta-edit .cta-pd'); }, id);
+  const guardar = (A, id) => A.evaluate(async (id) => { window._toasts=[]; window.__ctl.log=[]; ctaGuardarMontos(id); await esperar(400); await quieto();
+    return { saves:window.__ctl.log.filter(function(x){ return x.act==='save'; }).length, toasts:window._toasts.slice(), conta:document.getElementById('view-conta').classList.contains('active') }; }, id);
+  const fila = (A, i, o) => A.evaluate(({i,o}) => { var f=document.querySelectorAll('#cta-prods-ed .cta-pf')[i];
+    var put=function(c,v){ if(v==null) return; var e=f.querySelector('.'+c); e.value=v; e.dispatchEvent(new Event('input',{bubbles:true})); };
+    put('cta-pd',o.d); put('cta-pm',o.m); put('cta-pc',o.c); put('cta-pq',o.q); put('cta-pr',o.p); if(o.fuera) f.querySelector('.cta-pdel').click(); }, {i,o});
 
-  await esc('1. Cambiar el producto por otro (cambio o error de carga)', async () => {
+  await esc('1. Cambiar el producto AHÍ MISMO, sin tocar la entrega', async () => {
     const S = servidor();
     S.guardar(pedido({ id:'c1', cliente:'CAMBIO UNO', oc:'09-101', metodoPago:MP, acuenta:500, saldo:1500 }));
     const A = await abrir(S);
-    const f0 = await abrirFicha(A, 'c1');
-    chk('la ficha de Contabilidad trae «✏️ Cambiar productos»', f0.boton, f0);
-    const t = await tocarCambiar(A);
-    chk('tocarlo abre el pedido en el formulario, para editar (desde Contabilidad)', t.form && t.edit==='c1' && t.desde==='conta' && !t.modal && t.n===1, t);
-    const r = await A.evaluate(async () => {
-      var c=document.querySelector('#f-productos .prod-card');
-      c.querySelector('.prod-desc').value='TITANIO ICE'; c.querySelector('.prod-codigo').value='';
-      c.querySelector('.prod-precio').value='2800'; document.getElementById('f-saldo').value='1300';
-      var o=await guardarEd(); o.vista=document.getElementById('view-conta').classList.contains('active'); return o; });
+    chk('la ficha de Contabilidad trae los productos para editar (producto, medida, código, cantidad, precio)', await abrirFicha(A, 'c1'));
+    const b = await A.evaluate(async () => { var b=[].slice.call(document.querySelectorAll('#modal-box button')).find(function(x){ return /Cambiar productos/.test(x.textContent); }); b.click(); await esperar(300);
+      return { form:document.getElementById('view-form').classList.contains('active'), modal:document.getElementById('modal').classList.contains('on'), edit:EDIT_ID }; });
+    chk('«✏️ Cambiar productos» NO manda al formulario de Pedidos: se queda en la ficha', !b.form && b.modal && !b.edit, b);
+    await fila(A, 0, { d:'TITANIO ICE', c:'', p:'2800' });
+    await A.evaluate(() => { ctaUsarSuma(); });
+    const r = await guardar(A, 'c1');
     const f = S.fila('c1');
-    chk('se guarda una vez, sin errores', r.guardados===1 && !r.rojos.length, r);
+    chk('se guarda una vez', r.saves===1, r);
     chk('el producto quedó cambiado (TITANIO ICE, Bs 2.800)', f.productos.length===1 && f.productos[0].desc==='TITANIO ICE' && f.productos[0].precio===2800, f.productos);
-    chk('los pagos registrados quedan tal cual (adelanto 10/09 y QR 14/09, con sus fotos)', f.metodoPago===MP, f.metodoPago);
-    chk('el saldo se recalcula: 1.300, no pagada', Number(f.saldo)===1300 && f.pagado===false, { saldo:f.saldo, pagado:f.pagado });
-    chk('al guardar vuelve a Contabilidad', r.vista, r);
+    chk('la entrega NO se movió (misma fecha y turno)', f.fecha==='2026-09-18' && f.turno==='AM', { fecha:f.fecha, turno:f.turno });
+    chk('los pagos registrados quedan tal cual', f.metodoPago===MP, f.metodoPago);
+    chk('«Usar la suma» dejó el saldo en 1.300', Number(f.saldo)===1300, f.saldo);
   });
 
-  await esc('2. Devolución: se saca un producto de la venta', async () => {
+  await esc('2. Devolución: ✕ saca un producto', async () => {
     const S = servidor();
     S.guardar(pedido({ id:'d1', cliente:'DEVOLUCION', oc:'09-102', metodoPago:MP, acuenta:500, saldo:2200,
       productos:[{desc:'TITANIO LATEX', medida:'140x190', codigo:'CH1129', cant:1, precio:3000},{desc:'ALMOHADA', medida:'50x70', codigo:'CD1403', cant:2, precio:350}] }));
     const A = await abrir(S);
     await abrirFicha(A, 'd1');
-    const t = await tocarCambiar(A);
-    chk('el formulario trae los DOS productos', t.n===2, t);
-    const r = await A.evaluate(async () => {
-      var c=document.querySelectorAll('#f-productos .prod-card')[1];
-      c.querySelector('.prod-desc').value=''; c.querySelector('.prod-codigo').value=''; c.querySelector('.prod-precio').value='';
-      document.getElementById('f-saldo').value='1500';
-      return guardarEd(); });
+    await fila(A, 1, { fuera:true });
+    await A.evaluate(() => { ctaUsarSuma(); });
+    const r = await guardar(A, 'd1');
     const f = S.fila('d1');
-    chk('se guarda sin errores', r.guardados===1 && !r.rojos.length, r);
-    chk('quedó solo el colchón (las almohadas devueltas salieron)', f.productos.length===1 && f.productos[0].desc==='TITANIO LATEX', f.productos);
-    chk('los pagos quedan tal cual y el saldo baja a 1.500', f.metodoPago===MP && Number(f.saldo)===1500, { mp:f.metodoPago, saldo:f.saldo });
+    chk('quedó solo el colchón y el saldo baja a 1.500', r.saves===1 && f.productos.length===1 && f.productos[0].desc==='TITANIO LATEX' && Number(f.saldo)===1500, { p:f.productos, s:f.saldo });
+    chk('los pagos quedan tal cual', f.metodoPago===MP);
   });
 
-  await esc('3. «Cancelar edición» vuelve a Contabilidad sin tocar nada', async () => {
+  await esc('3. Agregar un producto y cambiar la cantidad', async () => {
     const S = servidor();
-    S.guardar(pedido({ id:'e1', cliente:'CANCELA', oc:'09-103', metodoPago:MP, acuenta:500, saldo:1500 }));
+    S.guardar(pedido({ id:'g1', cliente:'AGREGA', oc:'09-103', metodoPago:MP, acuenta:500, saldo:1500 }));
     const A = await abrir(S);
-    await abrirFicha(A, 'e1');
-    await tocarCambiar(A);
-    const r = await A.evaluate(async () => { window.__ctl.log=[]; cancelEdit(); await esperar(200);
-      return { conta:document.getElementById('view-conta').classList.contains('active'), edit:EDIT_ID, saves:window.__ctl.log.filter(function(x){ return x.act==='save'; }).length }; });
-    chk('vuelve a Contabilidad, sin edición abierta ni guardado', r.conta && !r.edit && r.saves===0, r);
-    chk('la venta quedó igual', S.fila('e1').metodoPago===MP && Number(S.fila('e1').saldo)===1500);
+    await abrirFicha(A, 'g1');
+    await A.evaluate(() => ctaProdAgregar());
+    await fila(A, 1, { d:'ALMOHADA', m:'50x70', c:'CD1403', q:'2', p:'350' });
+    await A.evaluate(() => { ctaUsarSuma(); });
+    await guardar(A, 'g1');
+    const f = S.fila('g1');
+    chk('quedan los dos productos, la almohada × 2 a Bs 350', f.productos.length===2 && f.productos[1].desc==='ALMOHADA' && f.productos[1].cant===2 && f.productos[1].precio===350, f.productos);
+    chk('el saldo sube a 2.200 y los pagos quedan', Number(f.saldo)===2200 && f.metodoPago===MP, { s:f.saldo });
   });
 
-  await esc('4. Lo que no es una venta no trae el botón', async () => {
+  await esc('4. Venta con pagos: cambiar productos pide la contraseña del candado', async () => {
     const S = servidor();
+    S.guardar(pedido({ id:'k1', cliente:'CLAVE', oc:'09-104', metodoPago:'~QR BISA 3000 @'+DIA_X+' #1104 %IMGK1', acuenta:3000, saldo:0, pagado:true }));
     const A = await abrir(S);
-    const r = await A.evaluate(() => ({ sis:ctaCambiarProdHtml({ id:'__dias_cerrados__', oc:'', productos:[] }), ok:!!ctaCambiarProdHtml({ id:'x9', oc:'09-109', productos:[] }) }));
-    chk('una fila del sistema no lo trae; una venta sí', r.sis==='' && r.ok, r);
+    await A.evaluate(() => { UNLOCKED=false; try{ localStorage.setItem(LS_ADMIN, sha256('clave-de-prueba')); }catch(e){} });
+    await abrirFicha(A, 'k1');
+    await fila(A, 0, { d:'TITANIO ICE', c:'', p:'2500' });
+    A.__dialogos.length=0; A.__respuestas=['otra-cosa'];
+    let r = await guardar(A, 'k1');
+    chk('con una contraseña equivocada NO se guarda', r.saves===0 && S.fila('k1').productos[0].desc==='TITANIO LATEX' && A.__dialogos.some(d=>/contraseña|pagos registrados/i.test(d)), { r, dlg:A.__dialogos.map(d=>d.slice(0,60)) });
+    A.__respuestas=['clave-de-prueba'];
+    r = await guardar(A, 'k1');
+    const f = S.fila('k1');
+    chk('con la contraseña buena se guarda el cambio', r.saves===1 && f.productos[0].desc==='TITANIO ICE', { r, p:f.productos });
+    chk('…y avisa que quedó cobrada de más (para corregir el pago devuelto)', r.toasts.some(t=>/cobrada de M[ÁA]S/i.test(t)), r.toasts);
+    await A.evaluate(() => { UNLOCKED=true; });
+  });
+
+  await esc('5. Solo cambiar un precio no pide contraseña', async () => {
+    const S = servidor();
+    S.guardar(pedido({ id:'p1', cliente:'PRECIO', oc:'09-105', metodoPago:MP, acuenta:500, saldo:1500 }));
+    const A = await abrir(S);
+    await A.evaluate(() => { UNLOCKED=false; });
+    await abrirFicha(A, 'p1');
+    A.__dialogos.length=0;
+    await fila(A, 0, { p:'3200' });
+    await A.evaluate(() => { document.getElementById('cta-saldo').value='1700'; });
+    const r = await guardar(A, 'p1');
+    chk('se guarda sin preguntar contraseña', r.saves===1 && S.fila('p1').productos[0].precio===3200 && !A.__dialogos.some(d=>/contraseña/i.test(d)), { r, dlg:A.__dialogos });
   });
 
   console.log('\n'+(errores.length ? ('Errores de la página: '+errores.slice(0,3).join(' | ')) : 'Sin errores de la página'));
