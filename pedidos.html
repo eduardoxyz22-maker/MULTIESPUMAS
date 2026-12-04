@@ -63500,7 +63500,16 @@ function fichaObsChips(p){
   /* 💳🚌 (15/11, 308 y 311) lo que marcó la vendedora: llevar el POS o el QR, y la flota (sin montos) */
   try{ var _pc=pcobCobra(p) ? pcobDe(p) : ''; if(_pc==='T' && !out.some(function(c){ return c.k==='tarj'; })) add('💳','Llevar el POS (paga con tarjeta)','tarj'); else if(_pc==='Q') add('📱','Llevar el QR de la empresa','qr'); }catch(e){}
   try{ var _fl=flotaDe(p); if(_fl) add('🚌', flotaTxt(_fl), 'flota'); }catch(e){}
+  /* 🛍️ (04/12, dueño: «los productos marcados para transportadora siempre llevan doble bolsa») Va por transportadora (la flota marcada, o
+     TRANSPORTADORA / BIMODAL / FLOTA en la dirección, la zona o la nota): «Doble bolsa» siempre, aunque la nota no lo diga. */
+  try{ if(fichaVaPorTransporte(p)){ var _b=out.filter(function(c){ return c.k==='bolsa'; })[0];
+    if(_b){ _b.i='🛍️'; _b.t='Doble bolsa'; } else out.unshift({ i:'🛍️', t:'Doble bolsa', k:'bolsa' }); } }catch(e){}
   return out;
+}
+function fichaVaPorTransporte(p){
+  if(!p) return false;
+  try{ if(flotaDe(p)) return true; }catch(e){}
+  return /TRANSPORTADORA|BIMODAL|\bFLOTA\b/.test(' '+flMay([p.direccion, p.zona, p.observaciones].join(' . '))+' ');
 }
 /* 6 · (24/10) Con `id`, cada etiqueta se TOCA y queda «✓ hecha» en ESE aparato (`me_ficha_tilde`; no va a la planilla). Al prender
    «Listo para cargar», si están todas tildadas no pregunta; si no, pregunta solo por las que faltan. */
@@ -73092,7 +73101,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-04-d';
+var PANEL_V='2026-12-04-e';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

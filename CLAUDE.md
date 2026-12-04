@@ -3328,6 +3328,10 @@ y `CLASPRC_JSON` (`~/.clasprc.json` tras `npx @google/clasp@2.4.2 login`), más 
   uno, tarjetas y la caja de la tienda la saltean. ⚠️ El `.gs` (cierre del día, efectivo) todavía no conoce `dvl`.
 - El libro de Ventas (`cxTopPintar`) suma «🔧 Cobrado por ATC contra costo» (`.lb-stc`, la cuenta de `ctaStcDatos`; tocarla = `cxStcIr`) y «🧮 Total con ATC» (vendido + ATC; cobrado + ATC). No suma a «Vendido», metas ni comisión.
 
+## 🛍️ Lo que va por transportadora lleva doble bolsa (04/12; dueño: *«los productos marcados para transportadora siempre llevan doble bolsa»*)
+`fichaObsChips` pone «🛍️ Doble bolsa» (o cambia «Con bolsa» a doble) cuando `fichaVaPorTransporte(p)`: la flota marcada (`flotaDe`) o TRANSPORTADORA /
+BIMODAL / FLOTA en la dirección, la zona o la nota (Copacaba y Luis Franco van a «TRANSPORTADORA ZONA BIMODAL»). Sale en «Antes de cargar» y en la ficha rápida.
+
 ## Etapas del pipeline
 `Incoming leads` → `Nueva consulta` → `Atendido` → `Interesado` → `Cotizacion enviada` → `Agendado / Visita` → `Compradores` → `No Responden`
 ("Atendido" = consulta respondida; cuenta para el tiempo de 1ª respuesta pero NO como calificado)
