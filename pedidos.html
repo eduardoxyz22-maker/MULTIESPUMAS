@@ -5576,6 +5576,7 @@ tr.stk-late td{ animation:stkLate 1.1s ease-in-out 4; }
 .lb-sep{font-size:.7rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#6b8584;margin:14px 4px 0;padding-bottom:4px;border-bottom:2px solid #e1ebea}
 .lb-f{display:flex;align-items:baseline;gap:12px;padding:9px 4px;border-bottom:1px solid #edf3f2}
 .lb-stc{display:flex;align-items:baseline;gap:12px;padding:9px 4px;border-bottom:1px solid #edf3f2;cursor:pointer;border-radius:8px}.lb-stc:hover{background:#f5f7ff}.lb-stc>b{color:#4338ca}
+.cta-cprod{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0 10px}.cta-cprod-b{width:auto!important;background:#fff;border:1px solid #f59e0b;color:#b45309;font-weight:800}.cta-cprod small{color:var(--muted);font-size:.74rem}
 .lb-tot{display:flex;align-items:baseline;gap:12px;padding:10px 4px;border-top:2px solid #e1ebea;margin-top:2px}.lb-tot>b{font-size:1.18rem;font-weight:900;font-variant-numeric:tabular-nums;color:#13302e;white-space:nowrap}
 .lb-t{flex:1;min-width:0;font-weight:800;color:#17302f;font-size:.92rem;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .lb-t small{font-weight:600;color:#6b8584;font-size:.76rem}.lb-t small em{font-style:normal;color:#CE2939;font-weight:800}
@@ -25218,9 +25219,27 @@ function ctaRegDiasTxt(p){
     return n<=0 ? (q+' hoy') : (q+' hace '+n+(n===1 ? ' día' : ' días'));
   }catch(e){ return ''; }
 }
+/* ✏️ (04/12, dueño: «quiero desde Contabilidad editar un producto / precio, para hacer ajuste, por si hubo cambio, error o devolución… no me
+   deja cambiar producto o editar producto, solo corregir precio») «Cambiar productos» abre el pedido en el formulario de siempre
+   (`editPedido`, el mismo ✏️ Editar de Administración y Mis pedidos): se cambia el producto, la medida, la cantidad, se saca un renglón por
+   una devolución o se corrige el precio. Los pagos registrados quedan como están (`_soloPrecio`, §4gh) y el saldo se recalcula; si el total
+   queda por debajo de lo cobrado, el formulario lo dice («cobrada de más»). Guardar o «Cancelar edición» vuelve a Contabilidad. */
+function ctaCambiarProdHtml(p){
+  if(!p || esFilaSistema(p) || borradorDe(p.id)) return '';
+  return '<div class="cta-cprod"><button type="button" class="btn btn-sm cta-cprod-b" onclick="ctaCambiarProductos(\''+esc(String(p.id))+'\')">✏️ Cambiar productos</button>'+
+    '<small>cambio, error o devolución · los pagos no se tocan</small></div>';
+}
+function ctaCambiarProductos(id){
+  if(!findById(id)) return;
+  try{ ctaPagoRecordar(); }catch(e){}
+  closeModal(); EDIT_DESDE='conta'; editPedido(id);
+  if(String(EDIT_ID)!==String(id)) return;   // preguntó antes de reemplazar un pedido a medio escribir: sigue al contestar
+  EDIT_DESDE='conta';
+  if(!document.getElementById('view-form').classList.contains('active')) showView('form');
+}
 function ctaAnchaHtml(p, o){
   var rw=ctaAnchaRow, reg=regEnSistema(p);
-  var izq='@@REG@@<div class="cta-t">🛏️ Qué compró</div><div class="cta-prods">'+contaProdHtml(p.productos)+'</div>'+
+  var izq='@@REG@@<div class="cta-t">🛏️ Qué compró</div><div class="cta-prods">'+contaProdHtml(p.productos)+'</div>'+ctaCambiarProdHtml(p)+
     ((esATC(p.oc) || esRPT(p.oc)) ? '' : ('<div class="cta-t">🧾 Factura o remisión</div>'+ctaDocHtml(p)))+
     ((ventaMesPuede(p) || ventaMesMarca(p)) ? ('<div class="cta-t">📅 Mes de la venta</div>'+ctaVentaMesHtml(p)) : '')+
     '<div class="cta-t">📋 Datos</div><div class="cta-dl cta-dl2">'+
@@ -25391,7 +25410,7 @@ function showContaModal(id){
       row('Cliente', '<b>'+esc(p.cliente)+'</b>'+(function(){ var b=clfBotonHtml(p, 'conta'); return b ? ('<div style="margin-top:5px">'+b+'</div>') : ''; })())+
       row('Entrega', tipoVentaHtml(p))+
       row('Celular', esc(p.celular))+
-      row('Productos', prods)+
+      row('Productos', prods+ctaCambiarProdHtml(p))+
       ((esATC(p.oc) || esRPT(p.oc)) ? '' : row('Factura o remisión', ctaDocHtml(p)))+   // 🧾 (06/11) la anota Contabilidad
       ((ventaMesPuede(p) || ventaMesMarca(p)) ? row('📅 Mes de la venta', ctaVentaMesHtml(p)) : '')+   // 📅 (08/11) se entrega el mes siguiente
       row('Facturar a', esc(p.facturarA)||'—')+
@@ -31248,7 +31267,7 @@ function editPedido(id){
   fxFormPintar();   // ✨ (§4if) el camión con el pedido ya adentro, sin la barra del mes
   try{ cliDebePintar(); }catch(e){}   // ⚠️ (22/11, 465) ¿ese cliente debe otra venta o tiene una ATC abierta?
 }
-function cancelEdit(){ resetForm(); }
+function cancelEdit(){ var _d=EDIT_ID ? EDIT_DESDE : ''; resetForm(); if(_d==='conta') volverDeEdicion('conta'); }   // ✏️ (04/12) abierto desde Contabilidad: vuelve ahí
 /* ✏️ (27/09, revisión en el celular) «＋ NUEVO PEDIDO» CON UNA EDICIÓN QUE QUEDÓ ABIERTA. La vendedora abre ✏️ Editar, se
    arrepiente y vuelve a Mis pedidos con la pestaña (sin «Cancelar edición»); más tarde toca «＋ Nuevo pedido» para cargar
    otra venta y el formulario seguía siendo la EDICIÓN de la anterior: escribía el cliente nuevo encima, «Guardar cambios», y
@@ -31282,6 +31301,7 @@ function volverDeEdicion(desde){
   /* 🎧 Editando desde la matriz de ATC se vuelve a la matriz, no al candado (§4bq).
      No pide UNLOCKED: la pestaña ATC no tiene contraseña. */
   if(desde==='atc'){ showView('atc'); return; }
+  if(desde==='conta'){ showView('conta'); return; }   // ✏️ (04/12) «Cambiar productos» de la ficha de Contabilidad
   showView('mis'); renderMis();
 }
 /* La confirmación de que el cambio SÍ se guardó, con qué cambió. Y el botón para volver a
@@ -72890,7 +72910,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-04-a';
+var PANEL_V='2026-12-04-b';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
