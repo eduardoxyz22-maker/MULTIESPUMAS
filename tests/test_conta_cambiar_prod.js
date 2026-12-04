@@ -254,6 +254,45 @@ function AYUDAS(){
     chk('se guarda sin preguntar contraseña', r.saves===1 && S.fila('p1').productos[0].precio===3200 && !A.__dialogos.some(d=>/contraseña/i.test(d)), { r, dlg:A.__dialogos });
   });
 
+  await esc('6. «↩️ Se devolvió la diferencia»: una salida el día de hoy', async () => {
+    const S = servidor();
+    S.guardar(pedido({ id:'v1', cliente:'DEVUELVE', oc:'09-106', metodoPago:'~QR BISA 3400 @'+DIA_X+' #1106 %IMGV1', acuenta:3400, saldo:0, pagado:true,
+      productos:[{desc:'TITANIO LATEX', medida:'140x190', codigo:'CH1129', cant:1, precio:3400}] }));
+    const A = await abrir(S);
+    await abrirFicha(A, 'v1');
+    await fila(A, 0, { d:'TITANIO ICE', c:'', p:'2800' });
+    await guardar(A, 'v1');
+    const r0 = await A.evaluate(async () => { await refrescarEstado(); var p=findById('v1'); showContaModal('v1'); await esperar(100);
+      return { total:ventaTotal(p), cob:contaCobrado(p), btn:!!document.querySelector('.cdv-b'), txt:(document.querySelector('.cdv-av')||{}).textContent||'' }; });
+    chk('con los productos en 2.800 y 3.400 cobrados, la ficha ofrece «↩️ Se devolvió la diferencia» (600)', r0.btn && /600/.test(r0.txt), r0);
+    const r1 = await A.evaluate(async ({hoy}) => { document.querySelector('.cdv-b').click(); await esperar(150);
+      document.getElementById('cdv-n').value='cambio de producto'; ctaDevGuardar('v1'); await esperar(400); await quieto(); await refrescarEstado();
+      var p=findById('v1'); return { total:ventaTotal(p), cob:contaCobrado(p), falta:contaFaltaCobrar(p), dvl:devolucionesDe(p), hoy:cuadreDia(hoy,'v1') }; }, {hoy:HOY});
+    const f = S.fila('v1');
+    chk('queda guardada (600, hoy, efectivo, Contabilidad, el motivo) en el pedido', f.productos[0].dvl && f.productos[0].dvl.length===1 && f.productos[0].dvl[0].bs===600 && f.productos[0].dvl[0].f===HOY && f.productos[0].dvl[0].e==='Contabilidad' && /cambio/.test(f.productos[0].dvl[0].n), f.productos[0].dvl);
+    chk('el pago original NO se toca (QR 3.400 del 10/09)', f.metodoPago==='~QR BISA 3400 @'+DIA_X+' #1106 %IMGV1', f.metodoPago);
+    chk('la venta queda en 2.800 cobrados y vendidos, sin saldo', r1.total===2800 && r1.cob===2800 && r1.falta===0, r1);
+    chk('el Cuadre de HOY tiene la salida de −600', JSON.stringify(r1.hoy)===JSON.stringify([['Efectivo',-600]]), r1.hoy);
+    const cx = await A.evaluate(({x}) => cuadreDia(x,'v1'), {x:DIA_X});
+    chk('el Cuadre del día del pago sigue con el QR de 3.400', JSON.stringify(cx)===JSON.stringify([['QR BISA',3400]]), cx);
+    const r2 = await A.evaluate(async () => { showContaModal('v1'); await esperar(100); return { btn:!!document.querySelector('.cdv-b'), lista:(document.querySelector('.cdv-r')||{}).textContent||'' }; });
+    chk('ya no ofrece devolver más y muestra la devolución en los pagos', !r2.btn && /Devolución al cliente/.test(r2.lista) && /600/.test(r2.lista), r2);
+    const r3 = await A.evaluate(async () => { ctaDevAnular('v1', 0); await esperar(400); await quieto(); await refrescarEstado(); var p=findById('v1'); return { total:ventaTotal(p), dvl:devolucionesDe(p).length }; });
+    chk('🗑 la anula: la venta vuelve a 3.400 cobrados', r3.total===3400 && r3.dvl===0 && !(S.fila('v1').productos[0].dvl||[]).length, r3);
+  });
+
+  await esc('7. Sin la contraseña, la devolución no se anota', async () => {
+    const S = servidor();
+    S.guardar(pedido({ id:'w1', cliente:'SIN CLAVE', oc:'09-107', metodoPago:'~QR BISA 3400 @'+DIA_X+' #1107 %IMGW1', acuenta:3400, saldo:0, pagado:true,
+      productos:[{desc:'TITANIO LATEX', medida:'140x190', codigo:'CH1129', cant:1, precio:2800}] }));
+    const A = await abrir(S);
+    await A.evaluate(() => { UNLOCKED=false; try{ localStorage.setItem(LS_ADMIN, sha256('clave-de-prueba')); }catch(e){} });
+    A.__respuestas=['equivocada'];
+    const r = await A.evaluate(async () => { CTA_DEV_AB='w1'; showContaModal('w1'); await esperar(150); window.__ctl.log=[]; ctaDevGuardar('w1'); await esperar(300);
+      return window.__ctl.log.filter(function(x){ return x.act==='save'; }).length; });
+    chk('con la contraseña equivocada no se guarda nada', r===0 && !(S.fila('w1').productos[0].dvl||[]).length, r);
+  });
+
   console.log('\n'+(errores.length ? ('Errores de la página: '+errores.slice(0,3).join(' | ')) : 'Sin errores de la página'));
   console.log(PASS+' bien · '+FAIL+' mal');
   await browser.close();

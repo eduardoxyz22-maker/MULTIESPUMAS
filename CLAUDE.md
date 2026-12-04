@@ -3319,7 +3319,13 @@ y `CLASPRC_JSON` (`~/.clasprc.json` tras `npx @google/clasp@2.4.2 login`), más 
   (devolución), «＋ Agregar producto» (`ctaProdAgregar`), «Usar la suma» (`ctaUsarSuma`). Guardar (`ctaGuardarMontos` → `ctaProdsLeer`, `heredarMarcas`)
   no toca fecha, turno ni dirección (dueño: *«por error podrían mover la entrega»*: NO volver a mandar al formulario de Pedidos). «✏️ Cambiar productos»
   (`ctaCambiarProductos`) abre ese editor. Con pagos registrados, cambiar PRODUCTOS pide la contraseña del candado (`ctaProdsClave`); solo un precio,
-  no. Si los productos suman menos que lo cobrado, avisa «cobrada de más» (lo devuelto se corrige en el pago). `tests/test_conta_cambiar_prod.js` (15).
+  no. `tests/test_conta_cambiar_prod.js` (24).
+- ↩️ **Lo devuelto al cliente** (dueño: *«pagó 3.400 y el producto le quiero poner 2.800… un botón que diga se devolvió la diferencia»* → «Salida el día
+  de hoy»): con lo cobrado por encima de lo que suman los productos (`ctaDevDif`), la ficha ofrece «↩️ Se devolvió la diferencia» (`ctaDevHtml`,
+  `ctaDevGuardar`, con la contraseña del candado; 🗑 `ctaDevAnular`). Va en `dvl` [{t, f, bs, m, b, e, q, n}] en TODOS los productos (`heredarMarcas` lo pasa).
+  Los pagos NO se tocan: `contaCobrado` y `ventaTotal` restan `devueltoDe(p)`; `objetivoCobro`/`totalCobrado` siguen brutos y `ventaBruta` es la base
+  de los pagos (lo que antes usaba `ventaTotal` para el objetivo). El Cuadre la pone ese día en negativo (`cuadrePagos`, `dev:true`); el efectivo de cada
+  uno, tarjetas y la caja de la tienda la saltean. ⚠️ El `.gs` (cierre del día, efectivo) todavía no conoce `dvl`.
 - El libro de Ventas (`cxTopPintar`) suma «🔧 Cobrado por ATC contra costo» (`.lb-stc`, la cuenta de `ctaStcDatos`; tocarla = `cxStcIr`) y «🧮 Total con ATC» (vendido + ATC; cobrado + ATC). No suma a «Vendido», metas ni comisión.
 
 ## Etapas del pipeline
