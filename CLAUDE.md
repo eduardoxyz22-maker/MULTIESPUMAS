@@ -3314,6 +3314,11 @@ cambia SOLO el archivo principal (el de `function doPost(`, con su nombre en Goo
 y `CLASPRC_JSON` (`~/.clasprc.json` tras `npx @google/clasp@2.4.2 login`), más `PANEL_URL` que ya existe; en Google, la API de Apps Script activada. Un permiso nuevo del `.gs` sigue pidiendo aprobarse en el editor.
 `tests/test_gs_publicar.py` (13). ⚠️ clasp 2.x BAJA los archivos como `.js` (no `.gs`): `preparar.py` busca el principal en los dos; `node --check` no abre `.gs` (el workflow copia a `.js`). El proyecto del dueño tiene solo 2 archivos (el principal y `appsscript.json`): `herramientas/clave_equipo.gs` y demás archivos aparte NO están ahí; si se agregan al proyecto, `preparar.py` los conserva. Secretos `CLASPRC_JSON` y `APPS_SCRIPT_ID` cargados el 27/11.
 
+## ✏️ «Cambiar productos» desde Contabilidad y 🔧 lo cobrado por ATC en el libro (04/12; dueño: *«desde contabilidad editar un producto / precio… por si hubo cambio, error o devolución»*, *«falta una línea… cobrado por ATC»*; la línea y el total PUBLICADOS 04/12, versión 2026-12-04-a)
+- La ficha de Contabilidad (ancha y angosta) trae «✏️ Cambiar productos» (`ctaCambiarProdHtml`/`ctaCambiarProductos`): abre el pedido con `editPedido` y `EDIT_DESDE='conta'`;
+  guardar o «Cancelar edición» (`cancelEdit`) vuelven a Contabilidad (`volverDeEdicion`). Los pagos quedan tal cual (`_soloPrecio`, §4gh). Sin filas del sistema ni borradores. `tests/test_conta_cambiar_prod.js` (14).
+- El libro de Ventas (`cxTopPintar`) suma «🔧 Cobrado por ATC contra costo» (`.lb-stc`, la cuenta de `ctaStcDatos`; tocarla = `cxStcIr`) y «🧮 Total con ATC» (vendido + ATC; cobrado + ATC). No suma a «Vendido», metas ni comisión.
+
 ## Etapas del pipeline
 `Incoming leads` → `Nueva consulta` → `Atendido` → `Interesado` → `Cotizacion enviada` → `Agendado / Visita` → `Compradores` → `No Responden`
 ("Atendido" = consulta respondida; cuenta para el tiempo de 1ª respuesta pero NO como calificado)
