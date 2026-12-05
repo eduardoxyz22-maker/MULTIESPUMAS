@@ -8,6 +8,7 @@
    2. Con algo de noviembre todavía sin retirar: el total al cierre suma las dos partes y dice cuánto sigue en la mano (ámbar).
    3. Diciembre de Mirian: la ficha de siempre (no «al cierre»), con lo de noviembre como retirado de antes.
    4. Un mes con todo retirado DENTRO del mes: la ficha de siempre, sin «al cierre».
+   6. El total «al cierre» es el saldo del Mayor al último día del período (`mysSaldos`), por vendedora y del equipo.
    Se corre:  node tests/test_cuadre_al_cierre.js   (PEDIDOS=… para correrla contra otra versión) */
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const path = require('path');
@@ -63,6 +64,7 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
     ver('2026-12', 'Mirian Salazar'); await esperar(80); out.mirDic=leer();
     ver('2026-11', 'Jonathan Monje'); await esperar(80); out.jonNov=leer();
     ver('2026-11', ''); await esperar(80); out.todosNov=leer();
+    var S=mysSaldos('2026-11-30'); out.mayor={ tot:S.tot.pos }; S.filas.forEach(function(o){ out.mayor[o.nombre]=o.saldo; });
     return out;
   });
   const n=s=>s?s.txt:'';
@@ -76,6 +78,9 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
   chk('4. Jonathan, todo retirado dentro de noviembre: sin «al cierre»', r.jonNov && !/al cierre/i.test(n(r.jonNov)), r.jonNov);
   chk('5. todo el equipo en noviembre: al cierre 3.760 (2.560 + 1.200), sigue en la mano 500',
     /por retirar al cierre/i.test(n(r.todosNov)) && /3\.760/.test(n(r.todosNov)) && /sigue en la mano.*500/.test(n(r.todosNov)), r.todosNov);
+  const bs=s=>{ const m=n(s).match(/Bs ([\d.]+,\d\d)/); return m?parseFloat(m[1].replace(/\./g,'').replace(',','.')):NaN; };
+  chk('6. la ficha al cierre = el saldo del Mayor al 30/11 (Mirian, Isabel y el equipo)',
+    bs(r.mirNov)===r.mayor['Mirian Salazar'] && bs(r.isaNov)===r.mayor['Isabel Robledo'] && bs(r.todosNov)===r.mayor.tot, { mir:[bs(r.mirNov), r.mayor['Mirian Salazar']], isa:[bs(r.isaNov), r.mayor['Isabel Robledo']], tot:[bs(r.todosNov), r.mayor.tot] });
   chk('sin errores de la página', !errores.length, errores);
   await browser.close();
   console.log('\n'+PASS+' bien · '+FAIL+' mal'); process.exit(FAIL?1:0);
