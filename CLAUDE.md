@@ -2290,6 +2290,10 @@ retiro tapó, el día de gracia): nunca negativo y hoy = el Cuadre. El saldo de 
 cuenta (pantalla y hoja «Sin recoger») = `x.saldo` de `efdDatos` + `mysExtras` (antes del 01/10 − retirado de más): SUMA su saldo. Un retiro que no tapa
 nada deja la cuenta en negativo y va APARTE del total (`tot.pos`/`tot.neg`). El Mayor lista las cuentas con `mysCuentas(D, desde)`. ⚠️ Si cambia la regla
 del efectivo, esto cambia solo; si el emparejamiento deja de ir en orden de fecha, ya no vale cortarlo por fecha. `tests/test_efectivo_fecha.js` (47).
+📅 **«Efectivo por retirar al cierre»** (05/12, dueño, con noviembre de Mirian: *«¿en noviembre no debería quedar mostrando un saldo por retirar… así
+como muestra el libro?»*; versión 2026-12-05-a): en el Cuadre de un período cerrado, lo cobrado en él que se retiró DESPUÉS (`o.despues` de `cuadreEfectivo`)
+era plata por retirar al cierre: la ficha dice ese total (= el saldo del Mayor al último día) con «✅ X se retiró después, en <mes>» (verde) y, si algo sigue
+sin retirar, «sigue en la mano» (ámbar); se toca → `abrirEfectivo('')`. Solo presentación. `tests/test_cuadre_al_cierre.js` (9; 6 rojas contra la 04-f).
 **💵✅ «Ya lo recibí»: Contabilidad anota por WhatsApp la plata de un chofer** (§4oz, 08/11, dueño: *«Si así está bien / No, sólo para contabilidad»*; va en el
 `.gs` 07-f, IMPLEMENTADO 09/11): el efectivo de los choferes a Contabilidad sale con `efectivo_del_dia_boton` (botón «Ya lo recibí», `WA_ER_BOTON`; sin aprobar,
 `efectivo_del_dia` sin botón). Tocarlo o escribir «recibí» → «¿De quién?» (`waErPend_` = lo sin recoger del mensaje; botones ≤ 2, lista ≥ 3) → el bot

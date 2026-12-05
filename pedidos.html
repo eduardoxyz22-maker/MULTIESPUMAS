@@ -21829,8 +21829,9 @@ function renderCuadre(){
   var porRetirar=r2(efectivo-enChofer-retirado);
   /* 💵🔗 (07/11) Desde octubre, lo mismo que la tabla de abajo: lo cobrado en el período que todavía no tapó ningún retiro (`efePareo`). Un
      retiro de este mes por plata del mes pasado ya no da «Se retiró de más» (Juan Pablo y Mirian, noviembre). */
-  var retAntes=0, retAntesM={}, retSobra=0, retFaltAnt=0, retFaltAntMes='';
+  var retAntes=0, retAntesM={}, retSobra=0, retFaltAnt=0, retFaltAntMes='', retDesp=0, retDespM={};
   if(_E.pareo){ porRetirar=0; _E.filas.forEach(function(o){ porRetirar=r2(porRetirar+o.falta); retAntes=r2(retAntes+o.antes); retSobra=r2(retSobra+o.sobra); Object.keys(o.antesM).forEach(function(k){ retAntesM[k]=1; });
+    retDesp=r2(retDesp+(o.despues||0)); Object.keys(o.despuesM||{}).forEach(function(k){ retDespM[k]=1; });
     retFaltAnt=r2(retFaltAnt+(o.faltAnt||0)); if(o.faltAntMes) retFaltAntMes=o.faltAntMes; }); }
   var chTxt=enChofer>0.005?(' · '+fmtBs(enChofer)+' lo tiene el chofer (ver en Todos)'):'';
   var deQuien=vendSel?('de '+vendSel):'del equipo';
@@ -21849,6 +21850,13 @@ function renderCuadre(){
                    : 'todavía no se retiró nada')+
     /* 👆 (13/11, dueño: «al dar clic ahí no pasa nada… ¿quién tiene la plata? ¿cuándo, dónde se cobró o qué cliente?») Con algo por recoger
        abre SOLO lo que sigue en la mano (`abrirEfectivo('', 'mano')`); retirado de más, la lista entera con los retiros. */
+    /* 📅 (05/12, dueño, con noviembre de Mirian: «¿en noviembre no debería quedar mostrando un saldo por retirar… así como muestra el libro?») Lo del
+       período que se retiró DESPUÉS (`o.despues`) era plata por retirar AL CIERRE del período: la ficha la muestra (el mismo saldo del Mayor al último día) y
+       dice cuándo se retiró. Con todo eso ya retirado, en verde. */
+    (retDesp>0.005 && porRetirar>-0.005 ? mcToca(porRetirar>0.005?'var(--amber)':'var(--teal)', 'Efectivo por retirar al cierre', fmtBs(r2(porRetirar+retDesp)),
+       (porRetirar>0.005 ? ('sigue en la mano '+esc(deQuien)+': '+fmtBs(porRetirar)+' · ') : '')+'✅ '+fmtBs(retDesp)+' se retiró después, en '+esc(efeMesesTxt(retDespM))+chTxt+
+         (retFaltAnt>0.005?('<br>⚠️ + '+fmtBs(retFaltAnt)+' faltante de '+esc(mesNombre(retFaltAntMes).replace(/ de \d{4}$/, ''))):''),
+       "abrirEfectivo('')", '👆 Tocá para ver de qué clientes era y qué retiro lo tapó') :
     (porRetirar>0.005 || enChofer>0.005 || retFaltAnt>0.005 || retSobra>0.005 || porRetirar<-0.005 ? function(c,l,v,s){
        return mcToca(c,l,v,s, porRetirar<-0.005 ? "abrirEfectivo('')" : "abrirEfectivo('','mano')",
          porRetirar<-0.005 ? '👆 Tocá para ver los retiros y qué tapó cada uno' : '👆 Tocá para ver quién la tiene, de qué clientes y desde cuándo'); } : mc)(
@@ -21859,7 +21867,7 @@ function renderCuadre(){
          : (porRetirar>0 ? ('sigue en la mano '+esc(deQuien)+' — hay que recogerlo'+chTxt)
                          : 'se retiró más de lo que se cobró en efectivo')+
          (retSobra>0.005?('<br>⚠️ '+fmtBs(retSobra)+' de retiros sin cobro anotado que tapar'):'')+
-         (retFaltAnt>0.005?('<br>⚠️ + '+fmtBs(retFaltAnt)+' faltante de '+esc(mesNombre(retFaltAntMes).replace(/ de \d{4}$/, ''))):''))+
+         (retFaltAnt>0.005?('<br>⚠️ + '+fmtBs(retFaltAnt)+' faltante de '+esc(mesNombre(retFaltAntMes).replace(/ de \d{4}$/, ''))):'')))+
     mc(recargos>0?'#0d9488':'var(--muted)','🚚 Transporte cobrado',fmtBs(recargos),
        recargos>0?'flete que ya entró — va aparte de la venta':'no entró nada de flete en el período')+
     mc(fletePend>0.005?'var(--red)':'var(--green)','🚚 Transporte por cobrar',
@@ -73137,7 +73145,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-04-f';
+var PANEL_V='2026-12-05-a';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
