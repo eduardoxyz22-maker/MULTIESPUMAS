@@ -2295,6 +2295,7 @@ como muestra el libro?»*; versión 2026-12-05-a): en el Cuadre de un período c
 era plata por retirar al cierre: la ficha dice ese total (= el saldo del Mayor al último día) con «✅ X se retiró después, en <mes>» (verde) y, si algo sigue
 sin retirar, «sigue en la mano» (ámbar); se toca → `abrirEfectivo('')` (verde) o `abrirEfectivo('','mano')` (ámbar, lo que sigue en la mano). Mirando un DÍA,
 el mes del retiro que es el mismo del período no se nombra («se retiró después»); en «Todo» no hay «al cierre». Solo presentación. El texto copiado y el Excel ya lo decían por persona («📅 … se retiró en <mes>», columna al final). Con la planilla del 05/12 la ficha = el Mayor al 30/11 en cada vendedora y en el equipo. `tests/test_cuadre_al_cierre.js` (15; revisión de Fable: Día, Todo, el toque en ámbar y lo que cobró un chofer).
+🧾 **«Tu día» se toca** (04/12, dueño): «Vendido en», «✅ Entregado o facturado» y «⏳ Pendiente» abren la lista de esas ventas (`tdLista`, las de `misAnilloDatos`: suman lo de arriba); cada una abre su ficha. Solo mira. `tests/test_tu_dia_listas.js` (6; con `TD_ENT_PRUEBA`).
 **💵✅ «Ya lo recibí»: Contabilidad anota por WhatsApp la plata de un chofer** (§4oz, 08/11, dueño: *«Si así está bien / No, sólo para contabilidad»*; va en el
 `.gs` 07-f, IMPLEMENTADO 09/11): el efectivo de los choferes a Contabilidad sale con `efectivo_del_dia_boton` (botón «Ya lo recibí», `WA_ER_BOTON`; sin aprobar,
 `efectivo_del_dia` sin botón). Tocarlo o escribir «recibí» → «¿De quién?» (`waErPend_` = lo sin recoger del mensaje; botones ≤ 2, lista ≥ 3) → el bot
