@@ -2134,6 +2134,7 @@ CSS). `tests/test_adm_tools.js`. Bitácora §4kb.
 Una vez por pestaña (`sessionStorage` `me_quien_ok`) sale «¿Quién está usando el panel?»: vendedores, logística, administración. Elegir
 usa `setVendedorMem` (el mismo «Tu nombre») y llena el formulario y Mis pedidos; se cambia con «¿No sos …?» en la ventana de Eduardo.
 No es control de acceso. En Playwright no sale salvo `QUIEN_PRUEBA`. `tests/test_quien.js`.
+🔒 **Elegir Administración, Contabilidad, Logística o Eduardo pide la CONTRASEÑA DEL PANEL** (05/12, dueño: *«al momento de elegir quién soy… aparezca directamente la opción para colocar la contraseña»*; versión 2026-12-05-b): `quienPassPedir` (desde `quienElegir`) abre la ventana del panel con la contraseña de Administración (`LS_ADMIN`): bien → `admAbrirSesion`, mal → la pide otra vez, «Ahora no» → sigue cerrado. Ya abierta (`UNLOCKED`) no sale; una vendedora no la ve. La 🛡️ Clave de administración del servidor (`quienClaveAdmPedir`, la del 27/11, solo si el aparato no la tiene) va DESPUÉS. En Playwright solo con `QUIEN_PASS_PRUEBA`. `tests/test_quien_clave_panel.js` (10).
 
 ## 🎧 ATC con el estilo nuevo y 🙈 Chofer escondida (§4jz, 11/10; PUBLICADA 23:21, `7a6085f`)
 `#tab-chofer` va `hidden` (la vista sigue). ATC: fichas vivas (`cxFichasVivas(…, atvIcoDe)`), «🛤️ El viaje» (`atcLista(true)` = sin el
