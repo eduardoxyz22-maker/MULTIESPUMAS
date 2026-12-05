@@ -2776,6 +2776,7 @@ html.tema-halloween .h-ruta::after{content:'';position:absolute;left:-50%;width:
 .admdia-chk{display:flex;gap:8px;align-items:center;justify-content:center;margin:2px 0 12px;font-size:.9rem;cursor:pointer}
 .admdia-chk input{width:auto!important;height:auto!important}
 .admdia-chk small{display:block;color:var(--muted);font-size:.74rem}
+.qpass-chk{display:flex;flex-direction:column;gap:4px;padding:10px 20px 0 78px}@media (max-width:520px){.qpass-chk{padding-left:20px}}.qpass-chk .admdia-chk{justify-content:flex-start;margin:0;text-align:left}
 .admdia-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:linear-gradient(90deg,#00B5AD,#00A09A);color:#fff;border-radius:10px;padding:6px 10px;margin:0 0 10px;font-weight:700;font-size:.84rem}
 .admdia-bar button{border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;min-height:32px}
 .admdia-bar button:hover{background:rgba(255,255,255,.34)}
@@ -44435,7 +44436,17 @@ function quienElegir(v, rol){
    Eduardo en «¿Quién está usando el panel?», sale la ventana de la CONTRASEÑA DEL PANEL (la misma de Administración, `LS_ADMIN`): bien →
    `admAbrirSesion` (lo mismo que ponerla en Administración); mal → la pide de nuevo; «Ahora no» → el panel sigue como antes. Ya abierta
    (`UNLOCKED`, también la recordada del día) no sale. La 🛡️ Clave de administración del servidor (`quienClaveAdmPedir`) es otra y va después.
-   En Playwright solo con QUIEN_PASS_PRUEBA. */
+   En Playwright solo con QUIEN_PASS_PRUEBA.
+   (05/12, revisión de Fable → dueño: «Hazlo») La ventana trae dos casillas: «Recordar en esta compu hasta la noche» (la misma de Administración,
+   `ADM_DIA_LS`: al reabrir el panel ese día se abre sola) y «No preguntar más en este aparato» (vale con «Ahora no»; queda por aparato y por
+   rol/nombre en `me_quien_pass_no`, y se borra cuando alguien pone la contraseña bien en ese aparato). */
+var QUIEN_PASS_NO_LS='me_quien_pass_no';
+function quienPassClave(v, rol){ return rol ? ('r:'+rol) : ('v:'+normNombre(v)); }
+function quienPassNo(k, poner){
+  var o={}; try{ o=JSON.parse(localStorage.getItem(QUIEN_PASS_NO_LS)||'{}')||{}; }catch(e){ o={}; }
+  if(arguments.length<2) return !!o[k];
+  try{ if(poner===null) localStorage.removeItem(QUIEN_PASS_NO_LS); else { o[k]=1; localStorage.setItem(QUIEN_PASS_NO_LS, JSON.stringify(o)); } }catch(e){}
+}
 function quienPassQuiere(v, rol){
   if(rol==='admin' || rol==='conta' || rol==='logistica') return true;
   return !!v && /^eduardo\b/i.test(String(v).trim());
@@ -44443,15 +44454,33 @@ function quienPassQuiere(v, rol){
 function quienPassPedir(v, rol, despues, mal){
   var seguir=function(){ if(typeof despues==='function') try{ despues(); }catch(e){} };
   try{ if(navigator.webdriver && !window.QUIEN_PASS_PRUEBA){ seguir(); return; } }catch(e){}
-  if(UNLOCKED || !quienPassQuiere(v, rol)){ seguir(); return; }
+  if(UNLOCKED || !quienPassQuiere(v, rol) || quienPassNo(quienPassClave(v, rol))){ seguir(); return; }
   var quien=rol==='admin' ? 'Administración' : rol==='conta' ? 'Contabilidad' : rol==='logistica' ? 'Logística' : String(v).split(' ')[0];
+  var CH={ dia:false, no:false };
+  setTimeout(function(){ try{
+    var cp=[].slice.call(document.querySelectorAll('.preg-c .preg-cp')).pop(); if(!cp || cp.parentNode.querySelector('.qpass-chk')) return;
+    var w=document.createElement('div'); w.className='qpass-chk';
+    w.innerHTML=(admDiaVa() ? '<label class="admdia-chk"><input type="checkbox" data-k="dia"><span>Recordar en esta compu hasta la noche<small>Mañana la pide otra vez.</small></span></label>' : '')+
+      '<label class="admdia-chk"><input type="checkbox" data-k="no"><span>No preguntar más en este aparato<small>Vale con «Ahora no». Para abrir todo, Administración → contraseña.</small></span></label>';
+    [].forEach.call(w.querySelectorAll('input'), function(i){ i.addEventListener('change', function(){ CH[i.getAttribute('data-k')]=i.checked; }); });
+    cp.parentNode.insertBefore(w, cp.nextSibling);
+  }catch(e){} }, 0);
   preguntar({ icono:'🔒', titulo:'Contraseña del panel', sub:'Para entrar como '+quien+' con todo abierto',
     lineas: mal ? ['❌ Esa no es la contraseña. Probá de nuevo.'] : ['Es la misma contraseña que ponés en Administración. Si ahora no la tenés, tocá «Ahora no»: el panel sigue igual.'],
     campo:true, campoClave:true, campoAyuda:'contraseña del panel', si:'🔓 Entrar', no:'Ahora no' }).then(function(pass){
-    if(pass==null || UNLOCKED){ seguir(); return; }
+    if(pass==null){
+      if(CH.no){ quienPassNo(quienPassClave(v, rol), true); toast('Listo: en este aparato no te la pido más. Para abrir todo, entrá a Administración y poné la contraseña.','ok',7000); }
+      seguir(); return;
+    }
+    if(UNLOCKED){ seguir(); return; }
     var stored=localStorage.getItem(LS_ADMIN)||DEFAULT_HASH;
     if(sha256(String(pass))!==stored){ quienPassPedir(v, rol, despues, true); return; }
     admAbrirSesion(false);
+    quienPassNo('', null);   // con la contraseña puesta, este aparato vuelve a preguntar la próxima vez
+    if(CH.dia){ var d=diaNegocio();
+      try{ localStorage.setItem(ADM_DIA_LS, JSON.stringify({ d:d, h:admDiaHuella(stored, d), t:Date.now() })); ADM_DIA={ on:true, d:d }; }
+      catch(e){ toast('No se pudo recordar la contraseña en esta compu (el navegador no deja guardar): igual quedó abierta.','err',7000); }
+      try{ admDiaBarra(); }catch(e){} }
     try{ if(document.getElementById('view-mis').classList.contains('active')) renderMis(); }catch(e){}
     try{ if(document.getElementById('view-conta').classList.contains('active')) renderConta(); }catch(e){}
     try{ if(typeof ASIS!=='undefined' && ASIS.montado) asisRefrescar(); }catch(e){}
@@ -73179,7 +73208,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-05-b';
+var PANEL_V='2026-12-05-c';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

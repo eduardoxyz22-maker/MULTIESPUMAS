@@ -6,6 +6,9 @@
    2. Contabilidad, Logística y Eduardo también la piden; «Ahora no» la cierra y el panel sigue cerrado, sin romper nada.
    3. Una vendedora no la ve. Con el panel ya abierto no sale.
    4. La 🛡️ Clave de administración del servidor sigue pidiéndose DESPUÉS (si falta), no al mismo tiempo.
+   5. (revisión de Fable → dueño: «Hazlo») «No preguntar más en este aparato» + «Ahora no»: ese rol ya no la ve en ese aparato (los otros sí);
+      poner la contraseña bien la vuelve a activar.
+   6. «Recordar en esta compu hasta la noche» + la contraseña buena: queda recordada para hoy (`admDiaVale`), como en Administración.
    Se corre:  node tests/test_quien_clave_panel.js */
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const path = require('path');
@@ -53,6 +56,18 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
     UNLOCKED=false; ADMIN_KEY_LOCAL=''; var pidio=0; var _p=pedirClaveAdmin; pedirClaveAdmin=function(){ pidio++; };
     quienElegir('', 'conta'); await esperar(600); o.antes=pidio; o.primero=/Contraseña del panel/.test(ventana());
     await ahoraNo(); await esperar(600); o.despues=pidio; pedirClaveAdmin=_p;
+    ADMIN_KEY_LOCAL='x'; window.ADM_DIA_PRUEBA=1;
+    var tildar=function(k){ var i=document.querySelector('.qpass-chk input[data-k="'+k+'"]'); if(!i) return false; i.checked=true; i.dispatchEvent(new Event('change')); return true; };
+    /* 5 */
+    UNLOCKED=false; quienElegir('', 'logistica'); await esperar(200); o.hayNo=tildar('no'); await ahoraNo();
+    UNLOCKED=false; quienElegir('', 'logistica'); await esperar(200); o.logOtraVez=ventana(); await ahoraNo();
+    UNLOCKED=false; quienElegir('', 'conta'); await esperar(200); o.contaSigue=/Contraseña del panel/.test(ventana());
+    await escribir('clave-de-prueba'); o.contaUnl=UNLOCKED;
+    UNLOCKED=false; quienElegir('', 'logistica'); await esperar(200); o.logVuelve=/Contraseña del panel/.test(ventana()); await ahoraNo();
+    /* 6 */
+    try{ localStorage.removeItem(ADM_DIA_LS); }catch(e){}
+    UNLOCKED=false; quienElegir('', 'admin'); await esperar(200); o.hayDia=tildar('dia'); await escribir('clave-de-prueba');
+    o.diaUnl=UNLOCKED; o.diaVale=admDiaVale();
     return o; });
   chk('1a. Administración: sale la ventana de la contraseña del panel', /Contraseña del panel/.test(r.adm) && /Administración/.test(r.adm), r.adm);
   chk('1b. contraseña mala: la vuelve a pedir y dice que no es', /Esa no es la contraseña/.test(r.mal) && r.malUnl===false, r.mal);
@@ -62,6 +77,9 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
   chk('3a. una vendedora no la ve', r.vend==='', r.vend);
   chk('3b. con el panel ya abierto no sale', r.yaAbierto==='', r.yaAbierto);
   chk('4. la 🛡️ del servidor espera a que se conteste la del panel', r.primero && r.antes===0 && r.despues===1, [r.primero, r.antes, r.despues]);
+  chk('5a. «No preguntar más» + «Ahora no»: Logística ya no la ve en este aparato', r.hayNo && r.logOtraVez==='', [r.hayNo, r.logOtraVez]);
+  chk('5b. …pero Contabilidad sí, y con la contraseña buena Logística vuelve a verla', r.contaSigue && r.contaUnl===true && r.logVuelve, [r.contaSigue, r.contaUnl, r.logVuelve]);
+  chk('6. «Recordar hasta la noche» + contraseña buena: queda recordada para hoy', r.hayDia && r.diaUnl===true && r.diaVale===true, [r.hayDia, r.diaUnl, r.diaVale]);
   chk('sin errores de la página', !errores.length, errores);
   await browser.close();
   console.log('\n'+PASS+' bien · '+FAIL+' mal'); process.exit(FAIL?1:0);
