@@ -21853,10 +21853,15 @@ function renderCuadre(){
     /* 📅 (05/12, dueño, con noviembre de Mirian: «¿en noviembre no debería quedar mostrando un saldo por retirar… así como muestra el libro?») Lo del
        período que se retiró DESPUÉS (`o.despues`) era plata por retirar AL CIERRE del período: la ficha la muestra (el mismo saldo del Mayor al último día) y
        dice cuándo se retiró. Con todo eso ya retirado, en verde. */
+    /* (05/12, revisión de Fable) Mirando un DÍA, el mes del retiro puede ser el mismo del período: ahí no se nombra («se retiró después»). Con plata
+       todavía en la mano (ámbar) el toque lleva a la lista de quién la tiene, como la ficha de siempre; todo retirado (turquesa), a la de los retiros. */
     (retDesp>0.005 && porRetirar>-0.005 ? mcToca(porRetirar>0.005?'var(--amber)':'var(--teal)', 'Efectivo por retirar al cierre', fmtBs(r2(porRetirar+retDesp)),
-       (porRetirar>0.005 ? ('sigue en la mano '+esc(deQuien)+': '+fmtBs(porRetirar)+' · ') : '')+'✅ '+fmtBs(retDesp)+' se retiró después, en '+esc(efeMesesTxt(retDespM))+chTxt+
+       (porRetirar>0.005 ? ('sigue en la mano '+esc(deQuien)+': '+fmtBs(porRetirar)+' · ') : '')+'✅ '+fmtBs(retDesp)+' se retiró después'+
+         (function(){ var M={}; Object.keys(retDespM).forEach(function(k){ if(!(pe.modo!=='mes' && pe.val && k===String(pe.val).slice(0,7))) M[k]=1; }); return Object.keys(M).length ? (', en '+esc(efeMesesTxt(M))) : ''; })()+chTxt+
+         (retSobra>0.005?('<br>⚠️ '+fmtBs(retSobra)+' de retiros sin cobro anotado que tapar'):'')+
          (retFaltAnt>0.005?('<br>⚠️ + '+fmtBs(retFaltAnt)+' faltante de '+esc(mesNombre(retFaltAntMes).replace(/ de \d{4}$/, ''))):''),
-       "abrirEfectivo('')", '👆 Tocá para ver de qué clientes era y qué retiro lo tapó') :
+       porRetirar>0.005 ? "abrirEfectivo('','mano')" : "abrirEfectivo('')",
+       porRetirar>0.005 ? '👆 Tocá para ver quién la tiene, de qué clientes y desde cuándo' : '👆 Tocá para ver de qué clientes era y qué retiro lo tapó') :
     (porRetirar>0.005 || enChofer>0.005 || retFaltAnt>0.005 || retSobra>0.005 || porRetirar<-0.005 ? function(c,l,v,s){
        return mcToca(c,l,v,s, porRetirar<-0.005 ? "abrirEfectivo('')" : "abrirEfectivo('','mano')",
          porRetirar<-0.005 ? '👆 Tocá para ver los retiros y qué tapó cada uno' : '👆 Tocá para ver quién la tiene, de qué clientes y desde cuándo'); } : mc)(

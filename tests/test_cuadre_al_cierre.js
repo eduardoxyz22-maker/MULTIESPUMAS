@@ -9,6 +9,8 @@
    3. Diciembre de Mirian: la ficha de siempre (no «al cierre»), con lo de noviembre como retirado de antes.
    4. Un mes con todo retirado DENTRO del mes: la ficha de siempre, sin «al cierre».
    6. El total «al cierre» es el saldo del Mayor al último día del período (`mysSaldos`), por vendedora y del equipo.
+   7-10 (05/12, revisión de Fable): con plata todavía en la mano (Isabel) el toque lleva a la lista de quién la tiene; mirando un DÍA, un retiro del
+   mismo mes no dice «en diciembre»; en «Todo» no hay «al cierre»; lo que cobró un CHOFER por una venta de Mirian no se suma a lo de ella.
    Se corre:  node tests/test_cuadre_al_cierre.js   (PEDIDOS=… para correrla contra otra versión) */
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const path = require('path');
@@ -46,7 +48,11 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
       P('i2', 'Isabel Robledo', 'CLIENTE CUATRO', [{ monto:500, fecha:'2026-11-28' }], '2026-11-28'),
       R('i1', 'Isabel Robledo', 700, '2026-12-01'),
       P('j1', 'Jonathan Monje', 'CLIENTE CINCO', [{ monto:900, fecha:'2026-11-10' }], '2026-11-10'),
-      R('j1', 'Jonathan Monje', 900, '2026-11-12')
+      R('j1', 'Jonathan Monje', 900, '2026-11-12'),
+      P('c1', 'Carola Chavez', 'CLIENTE SIETE', [{ monto:400, fecha:'2026-12-03' }], '2026-12-03'),
+      R('c1', 'Carola Chavez', 400, '2026-12-04'),
+      P('m3', 'Mirian Salazar', 'CLIENTE SEIS', [{ monto:800, fecha:'2026-11-28', recibio:'Omar' }], '2026-11-28'),
+      R('o1', 'Omar', 800, '2026-12-03')
     ];
     apiList=function(){ return Promise.resolve({ ok:true, pedidos:JSON.parse(JSON.stringify(L)) }); };
     apiSave=function(x){ return Promise.resolve({ ok:true, pedido:x }); };
@@ -61,6 +67,13 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
     var mo=document.getElementById('modal-box'); out.modal=mo ? mo.innerText.replace(/\s+/g,' ').slice(0,400) : '';
     try{ closeModal(); }catch(e){}
     ver('2026-11', 'Isabel Robledo'); await esperar(80); out.isaNov=leer();
+    var fi=ficha(); if(fi) fi.click(); await esperar(150);
+    mo=document.getElementById('modal-box'); out.modalIsa=mo ? mo.innerText.replace(/\s+/g,' ').slice(0,600) : '';
+    try{ closeModal(); }catch(e){}
+    var verDia=function(d, v){ segSet('cua-mode', 'dia'); document.getElementById('cua-dia').value=d; document.getElementById('cua-vendedor').value=v||''; renderCuadre(); };
+    verDia('2026-12-03', 'Carola Chavez'); await esperar(80); out.carDia=leer();
+    verDia('2026-11-29', 'Mirian Salazar'); await esperar(80); out.mirDia=leer();
+    segSet('cua-mode', 'todo'); document.getElementById('cua-vendedor').value=''; renderCuadre(); await esperar(80); out.todo=leer();
     ver('2026-12', 'Mirian Salazar'); await esperar(80); out.mirDic=leer();
     ver('2026-11', 'Jonathan Monje'); await esperar(80); out.jonNov=leer();
     ver('2026-11', ''); await esperar(80); out.todosNov=leer();
@@ -76,11 +89,18 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
     /por retirar al cierre/i.test(n(r.isaNov)) && /1\.200/.test(n(r.isaNov)) && /sigue en la mano.*500/.test(n(r.isaNov)) && /700,00 se retiró después/.test(n(r.isaNov)) && /amber/.test(r.isaNov.color), r.isaNov);
   chk('3. diciembre de Mirian: la ficha de siempre (no «al cierre»)', r.mirDic && !/al cierre/i.test(n(r.mirDic)), r.mirDic);
   chk('4. Jonathan, todo retirado dentro de noviembre: sin «al cierre»', r.jonNov && !/al cierre/i.test(n(r.jonNov)), r.jonNov);
-  chk('5. todo el equipo en noviembre: al cierre 3.760 (2.560 + 1.200), sigue en la mano 500',
-    /por retirar al cierre/i.test(n(r.todosNov)) && /3\.760/.test(n(r.todosNov)) && /sigue en la mano.*500/.test(n(r.todosNov)), r.todosNov);
+  chk('5. todo el equipo en noviembre: al cierre 4.560 (2.560 + 1.200 + 800 del chofer), sigue en la mano 500',
+    /por retirar al cierre/i.test(n(r.todosNov)) && /4\.560/.test(n(r.todosNov)) && /sigue en la mano.*500/.test(n(r.todosNov)), r.todosNov);
   const bs=s=>{ const m=n(s).match(/Bs ([\d.]+,\d\d)/); return m?parseFloat(m[1].replace(/\./g,'').replace(',','.')):NaN; };
   chk('6. la ficha al cierre = el saldo del Mayor al 30/11 (Mirian, Isabel y el equipo)',
     bs(r.mirNov)===r.mayor['Mirian Salazar'] && bs(r.isaNov)===r.mayor['Isabel Robledo'] && bs(r.todosNov)===r.mayor.tot, { mir:[bs(r.mirNov), r.mayor['Mirian Salazar']], isa:[bs(r.isaNov), r.mayor['Isabel Robledo']], tot:[bs(r.todosNov), r.mayor.tot] });
+  chk('7. Isabel (ámbar): tocar la ficha abre lo que sigue en la mano (CLIENTE CUATRO, no CLIENTE TRES ya retirado)',
+    /CLIENTE CUATRO/.test(r.modalIsa) && !/CLIENTE TRES/.test(r.modalIsa), r.modalIsa);
+  chk('8. mirando el día 03/12 de Carola (retirado el 04/12): «al cierre» y «se retiró después», sin «en diciembre»',
+    /por retirar al cierre/i.test(n(r.carDia)) && /400,00 se retiró después/.test(n(r.carDia)) && !/en diciembre/i.test(n(r.carDia)), r.carDia);
+  chk('9. mirando el día 29/11 de Mirian: «se retiró después, en diciembre»', /se retiró después, en diciembre/i.test(n(r.mirDia)) && /1\.000/.test(n(r.mirDia)), r.mirDia);
+  chk('10. en «Todo» no hay «al cierre»', !r.todo || !/al cierre/i.test(n(r.todo)), r.todo);
+  chk('11. lo que cobró el chofer por la venta de Mirian no se le suma a ella (sigue 2.560 = su Mayor)', bs(r.mirNov)===2560 && r.mayor['Mirian Salazar']===2560, [n(r.mirNov), r.mayor]);
   chk('sin errores de la página', !errores.length, errores);
   await browser.close();
   console.log('\n'+PASS+' bien · '+FAIL+' mal'); process.exit(FAIL?1:0);
