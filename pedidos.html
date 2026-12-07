@@ -37255,6 +37255,93 @@ function admMesMover(d){
 /* ---------- 📋 Para hacer ---------- */
 function admNombres(L, n){ n=n||3; var t=L.slice(0,n).map(function(p){ return String(p.cliente||'—').trim().split(/\s+/).slice(0,2).join(' '); });
   return t.join(', ')+(L.length>n?(' y '+(L.length-n)+' más'):''); }
+/* ⏰🏭 EL ÚLTIMO DÍA PARA MANDAR A PRODUCIR (07/12, dueño, con el 11-337 de Fabián —Titanio Ice 200x200 que el cliente pidió para el 08/12 y
+   nadie mandó a fabricar hasta el 07/12—: «si un producto… no hay stock… se supone que debe tomar en cuenta la producción» → «si armalo y
+   publica»). Cada renglón de un pedido con fecha (de hoy en adelante, sin ✅) que NO tiene stock (⬜ sin revisar o 🔴 no hay, `semanaLinea`, y
+   la revisión automática no lo cubre con ningún almacén, `stockAsignar`), o que es medida especial, y que nadie marcó 🏭: el ÚLTIMO día en que
+   se puede mandar a producir para llegar a esa fecha, con los plazos del cuadrito (`diaArranque`, `prodSaleDeFabrica`: 48 h, la medida
+   especial lo de la temporada; sale de fábrica, ese día se recoge y se entrega desde el día hábil siguiente). Rojo desde el día hábil antes de
+   ese límite (dueño: «1 día»); sin día posible, «ya no llega». Lo ve logística en «Para hacer» (`lmpHacer` → `lmpAbrir`) y la vendedora en su
+   pedido (`lmpMisHtml`). Solo mira: lo marca logística con 🏭 en el pedido. ⚠️ Si cambian los plazos o `semanaLinea`, esto cambia solo. */
+var LMP_MEMO={ k:'', s:null, d:null };
+function lmpUltimoDia(x, fecha, esp){
+  var A=diaArranque(), ult='';
+  for(var i=0; i<160; i++){ var s=prodSaleDeFabrica(x, A, esp); if(sigDiaHabil(s)<=fecha) ult=A; else break; A=sigDiaHabil(A); }
+  return ult;
+}
+function lmpDatos(){
+  var hoy=todayStr(), k=(typeof STATE_GEN!=='undefined'?STATE_GEN:0)+'|'+((STATE||[]).length)+'|'+diaArranque()+'|'+hoy;
+  if(LMP_MEMO.d && LMP_MEMO.k===k && LMP_MEMO.s===STOCK) return LMP_MEMO.d;
+  var prop={}, hayStock=false;
+  try{ var A=stockAsignar(); hayStock=true; (A.pedidos||[]).forEach(function(o){ (o.lineas||[]).forEach(function(l){ prop[o.p.id+'|'+l.i]=l; }); }); }catch(e){}
+  var man=sigDiaHabil(hoy), L=[];
+  (STATE||[]).forEach(function(p){
+    if(!p || !p.fecha || p.fecha<hoy || p.entregado || esATC(p.oc) || esFilaSistema(p) || esBorrador(p) || esVentaTienda(p)) return;
+    try{ if(entregaAConfirmar(p)) return; }catch(e){}
+    (p.productos||[]).forEach(function(x, i){
+      var e=semanaLinea(p, x); if(e!=='rev' && e!=='nohay') return;
+      var esp=false; try{ esp=saldoMedidaEspecial(x); }catch(er){}
+      var pr=prop[p.id+'|'+i];
+      if(!esp){
+        if(pr && pr.ahora && pr.ahora!=='no') return;            // un almacén lo cubre: es revisar el stock, no producir
+        if(!pr && (e==='rev' || !hayStock)) return;              // sin dato del stock: no se adivina (lo dice «Semana»)
+      }
+      var ult=lmpUltimoDia(x, p.fecha, esp);
+      L.push({ p:p, x:x, i:i, e:e, esp:esp, ult:ult, rojo:(!ult || ult<=man), tarde:!ult });
+    });
+  });
+  L.sort(function(a,b){ var ua=a.ult||'0000', ub=b.ult||'0000'; if(ua!==ub) return ua<ub?-1:1; return a.p.fecha<b.p.fecha?-1:a.p.fecha>b.p.fecha?1:0; });
+  var d={ L:L, rojo:L.filter(function(l){ return l.rojo; }).length, tarde:L.filter(function(l){ return l.tarde; }).length, hoy:hoy };
+  LMP_MEMO={ k:k, s:STOCK, d:d };
+  return d;
+}
+function lmpCuandoTxt(l){
+  if(l.tarde) return 'ya no llega para el '+nxDiaTxt(l.p.fecha);
+  return (l.ult<=todayStr() ? 'HOY es el último día' : ('a más tardar el '+nxDiaTxt(l.ult)));
+}
+function lmpHacer(){
+  var D=lmpDatos(); if(!D.L.length) return null;
+  var r=D.rojo, n=D.L.length;
+  return { k:'lmp', sev:(r?'r':'a'), ic:'🏭', n:(r||n), t:(r ? (r===1?'Hay que mandar a producir HOY o mañana':(r+' productos hay que mandar a producir HOY o mañana'))
+                                                    : (n===1?'Un producto hay que mandarlo a producir':(n+' productos hay que mandarlos a producir'))),
+           s:D.L.slice(0,3).map(function(l){ return (l.p.oc||'')+' '+semanaProdTxt(l.x)+' · '+lmpCuandoTxt(l); }).join(' · ')+(n>3?(' · y '+(n-3)+' más'):'')+
+             (D.tarde?(' · ⚠️ '+D.tarde+' ya no llega'+(D.tarde===1?'':'n')+' a la fecha'):''),
+           b:'🏭 Ver cuáles', fn:'lmpAbrir()', tag:'mandar a producir' };
+}
+function lmpAbrir(){
+  var D=lmpDatos(), hoy=todayStr();
+  var fila=function(l){
+    var p=l.p, cod=String(l.x.codigo||'').toUpperCase();
+    return '<tr><td style="white-space:nowrap"><b>'+esc(p.oc||'')+'</b><br><span style="color:var(--muted);font-size:.86em">'+esc(String(p.vendedor||''))+'</span></td>'+
+      '<td><b>'+esc(semanaProdTxt(l.x))+'</b>'+(cod?(' <span style="color:var(--muted)">'+esc(cod)+'</span>'):'')+(l.esp?' <span class="badge b-amber" style="font-size:.6rem">📐 medida especial</span>':'')+
+        '<br><span style="color:var(--muted);font-size:.86em">'+esc(semanaCliente(p))+' · '+(l.e==='nohay'?'🔴 marcado «no hay»':'⬜ sin revisar y sin stock')+'</span></td>'+
+      '<td style="white-space:nowrap">'+esc(nxDiaTxt(p.fecha))+' '+esc(normTurno(p.turno)||'')+'</td>'+
+      '<td style="white-space:nowrap;font-weight:800;color:'+(l.rojo?'var(--red)':'#7c4b00')+'">'+(l.tarde?'⚠️ ya no llega':(l.ult<=hoy?'🔴 HOY':esc(nxDiaTxt(l.ult))))+'</td>'+
+      '<td><button type="button" class="btn btn-ghost btn-sm" style="width:auto" data-id="'+esc(String(p.id))+'" onclick="closeModal();showPedidoModal(this.getAttribute(\'data-id\'))">📦 Abrir</button></td></tr>';
+  };
+  var html='<div class="modal-h" style="background:var(--red)"><h3>🏭 Mandar a producir · '+D.L.length+'</h3><button class="modal-x" onclick="closeModal()">✕</button></div>'+
+    '<div class="modal-b" id="lmp-lista">'+
+      '<div style="font-size:.86rem;margin-bottom:6px">Productos de pedidos con fecha que <b>no hay en ningún almacén</b> (o son medida especial) y nadie marcó 🏭. «Pedir a más tardar» = el último día para mandarlo a producir y llegar a la entrega ('+
+        (DIAS_PRODUCCION*24)+' h de fábrica, ese día se recoge y se entrega desde el siguiente). En rojo: hoy o mañana es el último día.</div>'+
+      '<div style="font-size:.76rem;color:var(--muted);margin-bottom:8px">Abrí el pedido y marcalo 🏭 cuando lo mandes a producir: ahí sale de esta lista. '+esc(semanaPlazoTxt())+'</div>'+
+      (D.L.length ? '<div class="tw" style="max-height:calc(62vh / var(--vz,1));overflow:auto"><table class="mini"><thead><tr><th>Pedido</th><th>Producto</th><th>Entrega</th><th>Pedir a más tardar</th><th></th></tr></thead><tbody>'+
+                    D.L.map(fila).join('')+'</tbody></table></div>'
+                  : '<div class="empty" style="padding:18px 0">✅ No hay nada que mandar a producir.</div>')+
+      '<div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" style="width:auto;margin-left:auto" onclick="closeModal()">Cerrar</button></div>'+
+    '</div>';
+  openModal(html, true);
+}
+/* En el pedido de la vendedora (Mis pedidos): «⏳ Esperando que logística lo mande a producir» hasta que lo marquen 🏭. */
+function lmpMisHtml(p){
+  try{
+    var D=lmpDatos(), L=D.L.filter(function(l){ return l.p===p || String(l.p.id)===String(p.id); }); if(!L.length) return '';
+    return L.map(function(l){
+      return '<div class="lmp-mis" style="margin:6px 0;padding:7px 10px;border-radius:9px;font-size:.8rem;font-weight:700;'+(l.rojo?'background:#fde8e8;color:#9b1c1c':'background:#fff4d6;color:#7c4b00')+'">⏳ '+esc(semanaProdTxt(l.x))+': '+
+        (l.tarde ? 'no hay stock y ya no llega a fabricarse para el '+esc(nxDiaTxt(l.p.fecha))+' · avisale al cliente y cambiá el día'
+                 : 'esperando que logística lo mande a producir ('+esc(lmpCuandoTxt(l))+')')+'</div>';
+    }).join('');
+  }catch(e){ return ''; }
+}
 function admHacerDatos(){
   var I=[], hoy=todayStr(), prox=proximoDiaEntrega();
   var add=function(o){ if(o && o.n>0) I.push(o); };
@@ -37271,6 +37358,8 @@ function admHacerDatos(){
     add({ k:'semana', sev:'r', ic:'🗓️', n:Sm.tot.alerta, t:'Falta revisar el stock de los próximos '+Sm.dias.length+' días hábiles', s:semanaAlertaFrase(Sm.tot)+' · '+semanaAlertaTxt(Sm), b:'🗓️ Ver la semana', fn:"admVerSemana('alerta')", tag:'stock de la semana' });
     add({ k:'semana-t', sev:'a', ic:'⚠️', n:Sm.tot.tarde, t:'Pedido a producción que puede no llegar a tiempo', s:'con '+(DIAS_PRODUCCION*24)+' h de producción y el día de recogerlo llega después de la entrega, o ya debía haber salido de fábrica', b:'Ver cuáles', fn:"admVerSemana('tarde')", tag:'puede no llegar' });
   }catch(e){}
+  // 🏭 (07/12) lo que hay que mandar a producir y el último día para hacerlo
+  try{ add(lmpHacer()); }catch(e){}
   // 📈 (14/11, mejora 266) los turnos que se llenan en los próximos días hábiles: los números del cartel `#adm-cupos-pron` (`cupPronAdmPintar`)
   var Cp=ADM_AV.cupos||{};
   add({ k:'cupos', sev:(Cp.rojo?'r':'a'), ic:'🎟️', n:Cp.n||0, t:(Cp.n===1?'Un turno se va a llenar':(Cp.n+' turnos se van a llenar'))+' en los próximos días', s:Cp.txt||'', b:'🎟️ Ver y abrir cupos', fn:"admIrA('adm-cupos-pron')", tag:'cupos que se llenan' });
@@ -48120,6 +48209,7 @@ function misCardHtmlBase(p, n, todos, verNota){
       atrasoBadge(p)+
       avisoModifHtml(p, true)+
     '</div>'+
+    lmpMisHtml(p)+   // ⏳🏭 (07/12) esperando que logística lo mande a producir
     pedidoViajeHtml(p, true)+   // 🛤️ (§4im) dónde está, de un vistazo — 🚚 (§4ip) con el camioncito
     /* 🧾 (§4ip) Íconos en vez de «PRODUCTOS / DIRECCIÓN / COBRO / CHOFER»: el título queda para quien lo pase por arriba. */
     '<div class="mis-ico">'+
@@ -73300,7 +73390,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-07-e';
+var PANEL_V='2026-12-07-f';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
