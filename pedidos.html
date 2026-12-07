@@ -4733,6 +4733,9 @@ function glSigue(){
         <div class="field" id="mis-todos-wrap" style="display:none">
           <button class="btn btn-sm todos-b" id="mis-todos-btn" onclick="toggleMisTodos()">👑 Ver todos</button>
         </div>
+        <div class="field" id="mis-tr4-wrap" style="display:none">
+          <button class="btn btn-sm" id="mis-tr4-btn" onclick="tr4Abrir()" style="background:#0f766e;color:#fff">📥 TR4</button>
+        </div>
         <div class="field">
           <button class="btn btn-ghost btn-sm" onclick="refreshMis()">🔄 Actualizar</button>
         </div>
@@ -13637,7 +13640,9 @@ function heredarMarcas(nuevos, viejos){
   var crvV=null; (viejos||[]).some(function(x){ if(x && x.crv && x.crv.t){ crvV=x.crv; return true; } return false; });
   /* 🔗 (30/11) …y el día que le tocaba a una OC adelantada para ir en la misma entrega (`adel`): es del pedido. */
   var adelV=''; (viejos||[]).some(function(x){ if(x && x.adel){ adelV=String(x.adel); return true; } return false; });
-  var conReg=function(x){ if(reg){ x.eF=reg.eF; x.eT=reg.eT; x.eQ=reg.eQ; } if(rpf) x.rpf=rpf; if(fmov) x.fmov=fmov; if(adelV && !x.adel) x.adel=adelV; if(eH) x.eH=eH.slice(); if(fH) x.fH=fH.slice(); if(cotV) x.cot=cotV;
+  /* 📥 (07/12) …y la marca «cargado al TR4» de Eduardo (`tr4c`): es del pedido. */
+  var tr4V=null; (viejos||[]).some(function(x){ if(x && x.tr4c && x.tr4c.t){ tr4V=x.tr4c; return true; } return false; });
+  var conReg=function(x){ if(reg){ x.eF=reg.eF; x.eT=reg.eT; x.eQ=reg.eQ; } if(rpf) x.rpf=rpf; if(fmov) x.fmov=fmov; if(adelV && !x.adel) x.adel=adelV; if(tr4V && !x.tr4c) x.tr4c=tr4V; if(eH) x.eH=eH.slice(); if(fH) x.fH=fH.slice(); if(cotV) x.cot=cotV;
     if(rcV && !(Array.isArray(x.rc) && x.rc.length)) x.rc=JSON.parse(JSON.stringify(rcV)); if(pHV && !(Array.isArray(x.pH) && x.pH.length)) x.pH=JSON.parse(JSON.stringify(pHV)); if(prHV && !(Array.isArray(x.prH) && x.prH.length)) x.prH=JSON.parse(JSON.stringify(prHV)); if(dvlV && !(Array.isArray(x.dvl) && x.dvl.length)) x.dvl=JSON.parse(JSON.stringify(dvlV)); if(cmpV) x.cmp=cmpV.map(function(c){ return Object.assign({}, c); }); if(oiaV) x.oia=JSON.parse(JSON.stringify(oiaV)); if(opdfV && !(Array.isArray(x.opdf) && x.opdf.length)) x.opdf=JSON.parse(JSON.stringify(opdfV)); if(crvV && !(x.crv && x.crv.t)) x.crv=JSON.parse(JSON.stringify(crvV)); return x; };
   return (nuevos||[]).map(function(x){
     var v=porClave[prodClave(x)];
@@ -47102,7 +47107,8 @@ function misHacerDatos(v, mine){
   var _sr=null; try{ _sr=sinRespHacerVend(v); }catch(e){ _sr=null; } add(_sr);
   _cot.arriba.forEach(add);
   try{ add(crxHacer(v)); }catch(e){}   // 🔀 (20/11) otra vendedora le vendió a un cliente que atendía: puede pedir revisión
-  try{ add(fcvHacerItem(v, mine)); }catch(e){}   // 📅 (27/11) otra persona le cambió el día o el turno de una entrega suya
+  try{ add(fcvHacerItem(v, mine)); }catch(e){}
+  try{ add(tr4HacerItem(v)); }catch(e){}   // 📥 (07/12) solo Eduardo: lo que falta cargar al TR4   // 📅 (27/11) otra persona le cambió el día o el turno de una entrega suya
   /* 📣 (26/10) lo que Contabilidad le pidió revisar de sus pagos (`ctaAvAbiertos`), primero */
   /* 📅 (30/10, §78) lo que es SOLO de la fecha de la foto no es plata: va aparte, en ámbar (`ctaAvSoloFecha`) */
   try{ var av0=ctaAvCuentan(v), avV=ctaAvViejos(v), av=av0.filter(function(a){ return !ctaAvSoloFecha(a); }), avF=av0.filter(ctaAvSoloFecha), _avFn="ctaAvVer('"+esc(String(v||'').replace(/'/g,''))+"')";
@@ -47973,6 +47979,7 @@ function borrBandejaCompacta(lista, todos){
       grupo('gem','✋','Parecen ya cargadas','confirmá y se van de acá', gem)+grupo('nue','🆕','Nuevas','falta ponerles la fecha de entrega', nue)))+'</div>';
 }
 function renderMis(){
+  try{ tr4BotonPintar(); }catch(eT){}   // 📥 (07/12) el botón del TR4, solo con Eduardo
   try{ misClaveBtnPintar(); }catch(eK){}   // 🔐 (23/11) el botón de la clave dice si este aparato ya la tiene
   var mv=document.getElementById('mis-vendedor'); if(!mv) return;
   var v=misVendedorSel(mv);
@@ -48089,6 +48096,84 @@ function enColaLocal(id){ var a=getPending(); for(var i=0;i<a.length;i++) if(a[i
    Que solo a Eduardo muestre también número de nota») La «OC 10-050» de la tarjeta es la serie del panel; el número que
    él busca es el que se carga en «N° Nota de venta». Lo ven en la tarjeta y en la ficha de Mis pedidos SOLO los nombres
    de esta lista (el que está elegido en Mis pedidos); las vendedoras siguen viendo lo de siempre. */
+/* 📥 CARGADO AL TR4 (07/12, dueño: «Necesito un botón en mis pedidos, exactamente en el perfil de Eduardo, en el cual yo tique lo que ya he
+   cargado al TR4 y lo que no… únicamente para mí»). Solo con Eduardo elegido en Mis pedidos (`misVeNota`): cada pedido suyo cargado desde
+   `TR4_DESDE` (ventas: sin ATC, RPT, internos, borradores ni filas del sistema) tiene su casilla «Cargado al TR4». La marca va adentro del
+   pedido (`tr4c` {t, q} en el primer producto; `heredarMarcas` la pasa al editar), por `guardarDurable`: se ve igual en cualquier aparato.
+   Lo sin cargar sale en «Para hacer» y en el botón «📥 TR4» de arriba (`tr4Abrir`). No toca nada más del pedido. */
+var TR4_DESDE='2026-12-01';
+function tr4Entra(p){
+  if(!p) return false;
+  try{ if(esFilaSistema(p) || esBorrador(p) || esATC(p.oc) || esRPT(p.oc)) return false; }catch(e){ return false; }
+  if(!mismoVendedor(p.vendedor, 'Eduardo Añez')) return false;
+  try{ if(cliEsInterno(p.cliente)) return false; }catch(e){}
+  return isoDeTsBolivia(Number(p.ts)||0) >= TR4_DESDE;
+}
+function tr4De(p){ var m=null; ((p&&p.productos)||[]).some(function(x){ if(x && x.tr4c && x.tr4c.t){ m=x.tr4c; return true; } return false; }); return m; }
+function tr4Lista(){
+  var L=(STATE||[]).filter(tr4Entra);
+  L.sort(function(a,b){ var fa=a.fecha||'9999', fb=b.fecha||'9999'; if(fa!==fb) return fa<fb?-1:1; return String(a.oc||'')<String(b.oc||'')?-1:1; });
+  return { sin:L.filter(function(p){ return !tr4De(p); }), con:L.filter(function(p){ return !!tr4De(p); }) };
+}
+function tr4Total(p){ var t=0; (p.productos||[]).forEach(function(x){ t=r2(t+(Number(x.precio)||0)*(Number(x.cant)||0)); }); return t; }
+function tr4Marcar(id, si){
+  var p=findById(id); if(!p || !(p.productos||[]).length) return;
+  (p.productos||[]).forEach(function(x){ if(x) delete x.tr4c; });
+  if(si) p.productos[0].tr4c={ t:Date.now(), q:(typeof quienEdita==='function' ? quienEdita() : '') };
+  upsert(p); saveMirror(); guardarDurable(p);
+  toast(si ? ('📥 '+(ocEtiq(p.oc||'')||'')+' marcado: cargado al TR4') : 'Sacada la marca del TR4', 'ok');
+  try{ renderMis(); }catch(e){}
+  if(document.getElementById('tr4-lista')) tr4Abrir();
+}
+function tr4CasillaHtml(p){
+  if(!misVeNota() || !tr4Entra(p)) return '';
+  var m=tr4De(p), pid=esc(String(p.id));
+  return '<label class="tr4-c" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;gap:6px;margin:6px 0;padding:5px 10px;border-radius:9px;font-size:.8rem;font-weight:800;cursor:pointer;'+
+    (m?'background:#e6f7ef;color:#0a6b47;border:1px solid #9fd9bd':'background:#fff4d6;color:#7c4b00;border:1px solid #f3cf7a')+'">'+
+    '<input type="checkbox" '+(m?'checked ':'')+'onchange="tr4Marcar(\''+pid+'\', this.checked)" style="width:16px;height:16px"> '+
+    (m ? ('📥 Cargado al TR4 <span style="font-weight:600">· '+esc(tsFmt(m.t))+'</span>') : '📥 Sin cargar al TR4')+'</label>';
+}
+function tr4HacerItem(v){
+  if(!misVeNota(v)) return null;
+  var T=tr4Lista();
+  return { sev:'a', ic:'📥', n:T.sin.length, t:(T.sin.length===1?'Un pedido sin cargar al TR4':(T.sin.length+' pedidos sin cargar al TR4')), s:misNom2(T.sin)+' · tildalos cuando los cargues',
+           b:'📥 Ver y tildar', p:1, fn:'tr4Abrir()', ok:'Todo cargado al TR4' };
+}
+function tr4BotonPintar(){
+  var w=document.getElementById('mis-tr4-wrap'), b=document.getElementById('mis-tr4-btn'); if(!w || !b) return;
+  var ve=false; try{ ve=misVeNota() && !(typeof MIS_TODOS!=='undefined' && MIS_TODOS); }catch(e){}
+  w.style.display=ve?'':'none'; if(!ve) return;
+  var n=tr4Lista().sin.length;
+  b.innerHTML='📥 TR4'+(n?(' <span style="background:var(--red);color:#fff;border-radius:999px;padding:0 7px;margin-left:4px">'+n+' sin cargar</span>'):' ✓');
+}
+function tr4Abrir(){
+  var T=tr4Lista();
+  var fila=function(p, hecho){
+    var m=tr4De(p), pid=esc(String(p.id)), prods=(p.productos||[]).map(function(x){ return (Number(x.cant)||1)+'× '+String(x.desc||'').trim()+(x.medida?(' '+x.medida):'')+(x.codigo?(' · '+x.codigo):''); }).join(' + ');
+    return '<tr'+(hecho?' style="opacity:.7"':'')+'><td style="text-align:center"><input type="checkbox" '+(hecho?'checked ':'')+'onchange="tr4Marcar(\''+pid+'\', this.checked)" style="width:20px;height:20px;cursor:pointer" title="Cargado al TR4"></td>'+
+      '<td style="white-space:nowrap"><b>'+esc(ocEtiq(p.oc||'')||'')+'</b><br><span style="color:var(--muted);font-size:.86em">'+(p.fecha?esc(fmtFechaCorta(p.fecha)):'sin fecha')+(p.entregado?' · ✅':'')+'</span></td>'+
+      '<td><b>'+esc(p.cliente||'—')+'</b>'+(p.nota?('<br><span style="color:var(--muted);font-size:.86em">OC / ref. '+esc(p.nota)+'</span>'):'')+'<br><span style="font-size:.82em">'+esc(prods)+'</span></td>'+
+      '<td style="text-align:right;white-space:nowrap"><b>'+(tr4Total(p)>0.005?fmtBs(tr4Total(p)):'<span style="color:var(--red)">sin precio</span>')+'</b>'+(m?('<br><span style="color:#0a6b47;font-size:.82em">cargado '+esc(tsFmt(m.t))+'</span>'):'')+'</td></tr>';
+  };
+  var tabla=function(L, hecho){ return '<div class="tw"><table class="mini"><thead><tr><th style="width:44px">TR4</th><th>Pedido</th><th>Cliente y productos</th><th style="text-align:right">Total</th></tr></thead><tbody>'+L.map(function(p){ return fila(p, hecho); }).join('')+'</tbody></table></div>'; };
+  var sinT=0; T.sin.forEach(function(p){ sinT=r2(sinT+tr4Total(p)); });
+  var html='<div class="modal-h" style="background:#0f766e"><h3>📥 Cargar al TR4 · '+T.sin.length+' sin cargar</h3><button class="modal-x" onclick="closeModal()">✕</button></div>'+
+    '<div class="modal-b" id="tr4-lista">'+
+      '<div style="font-size:.86rem;margin-bottom:8px">Tus pedidos cargados en el panel desde el '+esc(fmtFechaCorta(TR4_DESDE))+'. Tildá cada uno cuando lo cargues al TR4 (se guarda en el pedido y se ve en cualquier aparato).</div>'+
+      '<div style="max-height:calc(64vh / var(--vz,1));overflow:auto">'+
+        '<div style="font-weight:800;margin:6px 0;color:#7c4b00">⏳ Sin cargar ('+T.sin.length+(sinT>0.005?(' · '+fmtBs(sinT)):'')+')</div>'+
+        (T.sin.length ? tabla(T.sin, false) : '<div class="empty" style="padding:10px 0">✅ Todo cargado al TR4.</div>')+
+        (T.con.length ? ('<div style="font-weight:800;margin:14px 0 6px;color:#0a6b47">✅ Ya cargados ('+T.con.length+')</div>'+tabla(T.con, true)) : '')+
+      '</div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+(T.sin.length?'<button type="button" class="btn btn-ghost btn-sm" style="width:auto" onclick="tr4Copiar()">📋 Copiar los sin cargar</button>':'')+
+        '<button type="button" class="btn btn-ghost btn-sm" style="width:auto;margin-left:auto" onclick="closeModal()">Cerrar</button></div>'+
+    '</div>';
+  openModal(html, true);
+}
+function tr4Copiar(){
+  var T=tr4Lista();
+  copyText('📥 Sin cargar al TR4 ('+T.sin.length+')\n'+T.sin.map(function(p){ return '• '+(ocEtiq(p.oc||'')||'')+' · '+(p.fecha?fmtFechaCorta(p.fecha):'sin fecha')+' · '+(p.cliente||'—')+(p.nota?(' · OC '+p.nota):'')+' · '+(tr4Total(p)>0.005?fmtBs(tr4Total(p)):'sin precio'); }).join('\n'));
+}
 var MIS_VE_NOTA=['Eduardo Añez'];
 function misVeNota(v){
   if(v===undefined) v=misVendedorSel();
@@ -48214,6 +48299,7 @@ function misCardHtmlBase(p, n, todos, verNota){
       atrasoBadge(p)+
       avisoModifHtml(p, true)+
     '</div>'+
+    tr4CasillaHtml(p)+   // 📥 (07/12) solo con Eduardo: cargado al TR4
     lmpMisHtml(p)+   // ⏳🏭 (07/12) esperando que logística lo mande a producir
     pedidoViajeHtml(p, true)+   // 🛤️ (§4im) dónde está, de un vistazo — 🚚 (§4ip) con el camioncito
     /* 🧾 (§4ip) Íconos en vez de «PRODUCTOS / DIRECCIÓN / COBRO / CHOFER»: el título queda para quien lo pase por arriba. */
@@ -73395,7 +73481,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-07-h';
+var PANEL_V='2026-12-07-i';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

@@ -2319,6 +2319,9 @@ el día hábil antes del límite (dueño: «1 día»); sin día posible, «ya no
 tardar» + «📦 Abrir») y en Mis pedidos, en el pedido de la vendedora, «⏳ esperando que logística lo mande a producir» (`lmpMisHtml`). Sale de la lista
 cuando logística lo marca 🏭. Chip **«🏭 Producir»** al lado de «Semana» (`QUICK_DEFS` k `producir`, todo, parpadea con `lmpDatos().rojo`; versión 2026-12-07-g). Solo mira. Falta el WhatsApp de las 8 y las 14 a Ernesto, David y el dueño (servidor). `tests/test_mandar_producir.js` (8).
 
+## 📥 «Cargado al TR4», solo para Eduardo (07/12, dueño: *«un botón en mis pedidos, exactamente en el perfil de Eduardo… tique lo que ya he cargado al TR4 y lo que no… únicamente para mí»*; versión 2026-12-07-i)
+Con Eduardo elegido en Mis pedidos (`misVeNota`): botón «📥 TR4 (N sin cargar)» arriba (`tr4BotonPintar` → `tr4Abrir`: «Sin cargar» y «Ya cargados» con su casilla, «📋 Copiar»), la casilla en cada pedido (`tr4CasillaHtml`) y «Para hacer» (`tr4HacerItem`). Entran sus pedidos cargados desde `TR4_DESDE` (01/12), sin ATC/RPT/internos/borradores. La marca es `tr4c` {t, q} en los productos, por `guardarDurable`; `heredarMarcas` la pasa al editar. ⚠️ No confundir con `tr4:1`, que es el aviso por WhatsApp de la revisión de correos (va en el pedido de guardar, no en el pedido). `tests/test_tr4_eduardo.js` (8).
+
 ## 🚫🔑 Sin autocompletar del navegador (07/12, dueño: *«cómo quito esos llenados de autocompletar… se me escriben nombres, claves que no son»*; PUBLICADO 07/12, versión 2026-12-07-h)
 Un script al final de `pedidos.html` pone `autocomplete="new-password"` a toda contraseña y `off` a todo campo de texto, también a los que se arman después (`MutationObserver`, `window.sinAutocompletar`). Chrome rellenaba el buscador de Mis pedidos con «2026» porque lo tomaba como «usuario» de una contraseña guardada. Un campo que SÍ quiera autocompletar lleva `data-autocompletar`. `tests/test_sin_autocompletar.js` (5).
 
