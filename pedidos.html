@@ -52686,6 +52686,9 @@ var PROD_ALIAS=[
   /* (16/10, §4lr U24) ROHO también escribe pegado el DYNAMIC PEDIC (CH2297…): «COLCHON DYNAMICPEDIC 2.5P 160X190CM HEAVEN» quedaba en
      una fila aparte, en el bloque de Heaven, con «🚨 Pedí» propio, y el DYNAMIC PEDIC de verdad decía «0 vendido sin entregar». */
   { de:/\bDYNAMICPEDIC\b/g,             a:'DYNAMIC PEDIC' },
+  /* (07/12, dueño: «sí, uní los pillow pedic») ROHO escribe pegado «COLCHON PILLOWPEDIC 2.5P 160X190CM HEAVEN»: quedaba en una fila aparte
+     y no tomaba el stock del PILLOW PEDIC del catálogo (CH1683 160, CH1684 180). */
+  { de:/\bPILLOWPEDIC\b/g,             a:'PILLOW PEDIC' },
   /* (§4iy, dueño 09/10: «somier 2p heaven es el somier oro») Así lo escribe ROHO; la medida va aparte (140x190). */
   /* (§4iy/§4iz, dueño 09/10: «somier 2p heaven es el somier oro», «sí» al 3P y al KING, y *«si tú ya sabes las medidas, roho somier
      Heaven es el oro»*). TODO «SOMIER <plazas> … HEAVEN» de ROHO es el SOMIER ORO: 2P, 2 PLZ, 2.5P, 3P, 3 PLAZAS KING, 3.5P, con o sin la
@@ -73279,7 +73282,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-07-c';
+var PANEL_V='2026-12-07-d';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

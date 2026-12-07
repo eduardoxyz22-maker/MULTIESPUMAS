@@ -457,6 +457,7 @@ Propiedades del script.
       Moreno pero pueden estar guardadas en Banzer o Multiespumas. La fábrica sale de
       `MARCA_FABRICA`, el lugar de `STOCK.g` + `x.chkDe`. No se mezclan.
     `tests/test_banzer.js` (55).
+  - **🛏️ «PILLOWPEDIC» de ROHO = PILLOW PEDIC** (07/12, dueño: «sí, uní los pillow pedic»; versión 2026-12-07-a): un renglón más en `PROD_ALIAS`, como FORTEFLEX/PILLOWFLEX/DYNAMICPEDIC. Los 42 códigos DCHRP… de ROHO ya caían en nuestro producto; quedan sin unir el MILA 160 (sin código nuestro), «ANTIALERGICO 180x190» y «CARIOCA BAHIA 140X190» sin código (el dueño pasa los códigos). `tests/test_alias_pillowpedic.js` (5).
   - **🔎 El buscador del stock vive en la barra de arriba** (§4hp, 05/10, PUBLICADO 06/10 12:37, `3443703`; dueño: *«no hay un buscado en stock»*): el
     `<input id="stk-q">` está en la barra fija de `#stock-overlay`, fuera de `#stock-body`, y `renderStockFiltros` NO lo dibuja
     (deja un chip «🔎 «q»»). Con algo escrito, `renderStock` esconde los cuadros grandes (`renderStockHoy`, `renderRevisionFija`,
