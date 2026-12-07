@@ -5547,6 +5547,8 @@ tr.stk-late td{ animation:stkLate 1.1s ease-in-out 4; }
 .mis-nuevo .filters{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;background:#f3f8f8;border:1px solid #e1ebea;border-radius:14px;padding:8px 10px;margin-bottom:12px}
 .mis-nuevo .filters .field{margin:0}
 .mis-nuevo .filters #mis-busca{flex:2 1 260px;margin:0!important;align-self:flex-end}
+#mis-busca.mis-busca-pega{position:sticky;top:calc(var(--hdr-h,0px) + 6px);z-index:6;background:#f3f8f8;border:1px solid #e1ebea;border-radius:12px;padding:6px 8px;margin:0 0 8px!important;box-shadow:0 4px 14px rgba(15,23,42,.08)}
+#mis-busca .field{margin:0}#mis-busca #mis-tr4-btn{white-space:nowrap}
 .mis-nuevo .filters #mis-q{background:#fff}
 .mis-nuevo #mis-ubic-aviso,.mis-nuevo #mis-izq{display:none}
 .mis-nuevo #mis-arriba:not(.con-dep){display:none}
@@ -47010,10 +47012,15 @@ function choDeshacerCobro(id){
    `borradoresDe`, `gemeloDe`, `revisarBorrador`, `waRespDeVend`): no se calcula nada aparte. En Playwright sigue lo de antes salvo
    `window.MIS_TOP_PRUEBA` (las pruebas de siempre leen las fichas). «👑 Ver todos» tampoco cambia. */
 function misBuscaLugar(nuevo){
+  /* 🔎 (07/12, dueño: «esta vaina está hasta arriba y para buscar tengo que subir de nuevo… debería estar arriba de mis pedidos» y
+     «lo mismo los vendedores»): el buscador va SIEMPRE justo arriba de los filtros (Hoy · Mañana · … · Todos), pegado arriba de la pantalla
+     mientras se baja por la lista (`.mis-busca-pega`), y con Eduardo el botón «📥 TR4» va al lado. Antes, con el diseño nuevo, subía a la
+     barra de «Tu nombre». Sigue FUERA de la lista que se redibuja (§4jf: escribir no le saca el foco). */
   var b=document.getElementById('mis-busca'), mv=document.getElementById('mis-vendedor'); if(!b || !mv) return;
-  var fil=mv.closest('.filters'), info=document.getElementById('mis-q-info');
-  if(nuevo){ if(fil && b.parentNode!==fil) fil.insertBefore(b, fil.children[1]||null); }
-  else if(info && b.parentNode!==info.parentNode) info.parentNode.insertBefore(b, info);
+  var info=document.getElementById('mis-q-info');
+  if(info && b.parentNode!==info.parentNode) info.parentNode.insertBefore(b, info);
+  b.classList.toggle('mis-busca-pega', !!nuevo);
+  var t=document.getElementById('mis-tr4-wrap'); if(t && t.parentNode!==b) b.appendChild(t);
 }
 /* 🫥 (25/10, §4mg, V7; dueño: «aprobado») Cuando un filtro de Mis pedidos queda vacío: un dibujo, la frase de siempre y qué hacer
    (cargar un pedido, ver todos, borrar la búsqueda). La frase es LA MISMA que antes (las pruebas la leen); con la vista de antes
@@ -73483,7 +73490,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-07-j';
+var PANEL_V='2026-12-07-k';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

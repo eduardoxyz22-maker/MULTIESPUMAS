@@ -69,10 +69,10 @@ function PREPARAR(){
 
   /* 1 */
   const r1 = await ev(async () => { await _ver('Isabel Robledo'); var t=document.getElementById('mis-top');
-    return { visible:!t.hidden, hacer:_txt('mis-top'), viejo:getComputedStyle(document.getElementById('mis-izq')).display, buscaEnBarra:!!document.querySelector('.filters #mis-busca') }; });
+    return { visible:!t.hidden, hacer:_txt('mis-top'), viejo:getComputedStyle(document.getElementById('mis-izq')).display, buscaEnBarra:(function(){ var b=document.getElementById('mis-busca'), c=document.getElementById('mis-chips'); return !document.querySelector('.filters #mis-busca') && b.classList.contains('mis-busca-pega') && !!(b.compareDocumentPosition(c) & 4); })() }; });
   chk('1a. con un vendedor elegido salen «Para hacer» y «Tu día»', r1.visible && /Para hacer/.test(r1.hacer) && /Tu día, Isabel/.test(r1.hacer), r1.hacer.slice(0,200));
   chk('1b. la dona y las 4 fichas de antes no se ven', r1.viejo==='none', r1.viejo);
-  chk('6a. el buscador sube a la barra del nombre', r1.buscaEnBarra, r1);
+  chk('6a. el buscador va justo arriba de los filtros, pegado al bajar (07/12, dueño)', r1.buscaEnBarra, r1);
 
   /* 2 */
   const r2 = await ev(async () => { MIS_HACER_MAS=true; renderMis(); var it=[].map.call(document.querySelectorAll('#mis-top .ah-it'), function(x){ return x.className.replace('ah-it ','')+'|'+x.querySelector('.ah-n').textContent+'|'+x.querySelector('.ah-tx b').textContent; });
@@ -100,9 +100,9 @@ function PREPARAR(){
   chk('5b. la que ya está cargada ofrece «Sí, es la misma» (borrEsLaMisma) y la nueva «Completar» (completarBorrador)', r5.fs.some(f=>/ya está cargada como 10-a3/.test(f) && /borrEsLaMisma\('kommo-111'/.test(f)) && r5.fs.some(f=>/NUEVO KOMMO/.test(f) && /completarBorrador\('kommo-222'\)/.test(f)), r5.fs);
 
   /* 1c y 6b: «Ver todos» con el diseño del equipo (§4nn, 27/10: el dueño aprobó la muestra; antes quedaba como antes, a conciencia) */
-  const r6 = await ev(async () => { await _ver('Isabel Robledo', true); return { top:document.getElementById('mis-top').hidden, txt:_txt('mis-top'), izq:getComputedStyle(document.getElementById('mis-izq')).display, busca:!!document.querySelector('.filters #mis-busca') }; });
+  const r6 = await ev(async () => { await _ver('Isabel Robledo', true); return { top:document.getElementById('mis-top').hidden, txt:_txt('mis-top'), izq:getComputedStyle(document.getElementById('mis-izq')).display, busca:(function(){ var b=document.getElementById('mis-busca'); return !document.querySelector('.filters #mis-busca') && b.classList.contains('mis-busca-pega'); })() }; });
   chk('1c. con «👑 Ver todos» sale el diseño del equipo (Para hacer · el equipo + El día del equipo), sin la dona', !r6.top && r6.izq==='none' && /Para hacer · el equipo/.test(r6.txt) && /El día del equipo/.test(r6.txt), r6);
-  chk('6b. …y el buscador queda en la barra de arriba, como con un nombre', r6.busca, r6);
+  chk('6b. …y el buscador queda arriba de los filtros, como con un nombre', r6.busca, r6);
 
   chk('sin errores de la página', errores.length===0, errores);
   console.log('\n'+PASS+' bien · '+FAIL+' mal');
