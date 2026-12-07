@@ -44,6 +44,10 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
     tr4Abrir(); out.lista=(document.getElementById('tr4-lista')||{}).innerText||''; closeModal();
     var p=findById('e1'); var nuevos=heredarMarcas([{ desc:'ESPECIAL SEMIORTOPEDICO', medida:'140x190', codigo:'CH1107', cant:1, precio:1641.5 }], p.productos);
     out.hereda=!!(nuevos[0] && nuevos[0].tr4c);
+    tr4Marcar('e1', false); await esperar(80);
+    showMisModal('e1'); await esperar(80); var fc=document.querySelector('#modal-box .tr4-c'); out.fichaCas=!!fc && /Sin cargar al TR4/.test(fc.innerText);
+    if(fc){ var cb=fc.querySelector('input'); cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true})); await esperar(80); }
+    var fc2=document.querySelector('#modal-box .tr4-c'); out.fichaCas2=!!fc2 && /Cargado al TR4/.test(fc2.innerText); closeModal();
     tr4Marcar('e1', false); await esperar(80); out.sin3=tr4Lista().sin.map(function(p){ return p.id; }).sort();
     return out;
   });
@@ -53,6 +57,7 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
   chk('3a. tildar guarda la marca en el pedido (tr4c) y lo pasa a «Ya cargados»', r.guardo && JSON.stringify(r.sin2)==='["e2"]' && JSON.stringify(r.con2)==='["e1"]', r);
   chk('3b. la lista muestra «Sin cargar» y «Ya cargados»', /Sin cargar \(1/.test(r.lista) && /Ya cargados \(1\)/.test(r.lista), r.lista.slice(0,300));
   chk('4. editar el pedido no pierde la marca (heredarMarcas)', r.hereda, r);
+  chk('5. la casilla está también en la ficha del pedido y se repinta al tildarla', r.fichaCas && r.fichaCas2, r);
   chk('3c. destildar lo vuelve a «sin cargar»', JSON.stringify(r.sin3)==='["e1","e2"]', r.sin3);
   chk('sin errores de la página', err.length===0, err);
   console.log('\n'+PASS+' bien · '+FAIL+' mal'); await b.close(); process.exit(FAIL?1:0);

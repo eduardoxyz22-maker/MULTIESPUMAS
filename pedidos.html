@@ -48123,12 +48123,14 @@ function tr4Marcar(id, si){
   upsert(p); saveMirror(); guardarDurable(p);
   toast(si ? ('📥 '+(ocEtiq(p.oc||'')||'')+' marcado: cargado al TR4') : 'Sacada la marca del TR4', 'ok');
   try{ renderMis(); }catch(e){}
+  /* 📥 (07/12) la casilla también está en la ficha del pedido: se repinta ahí mismo */
+  try{ document.querySelectorAll('.tr4-c[data-tr4-id]').forEach(function(el){ if(el.getAttribute('data-tr4-id')===String(p.id)){ var t=document.createElement('div'); t.innerHTML=tr4CasillaHtml(p); if(t.firstChild) el.replaceWith(t.firstChild); } }); }catch(e){}
   if(document.getElementById('tr4-lista')) tr4Abrir();
 }
 function tr4CasillaHtml(p){
   if(!misVeNota() || !tr4Entra(p)) return '';
   var m=tr4De(p), pid=esc(String(p.id));
-  return '<label class="tr4-c" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;gap:6px;margin:6px 0;padding:5px 10px;border-radius:9px;font-size:.8rem;font-weight:800;cursor:pointer;'+
+  return '<label class="tr4-c" data-tr4-id="'+pid+'" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;gap:6px;margin:6px 0;padding:5px 10px;border-radius:9px;font-size:.8rem;font-weight:800;cursor:pointer;'+
     (m?'background:#e6f7ef;color:#0a6b47;border:1px solid #9fd9bd':'background:#fff4d6;color:#7c4b00;border:1px solid #f3cf7a')+'">'+
     '<input type="checkbox" '+(m?'checked ':'')+'onchange="tr4Marcar(\''+pid+'\', this.checked)" style="width:16px;height:16px"> '+
     (m ? ('📥 Cargado al TR4 <span style="font-weight:600">· '+esc(tsFmt(m.t))+'</span>') : '📥 Sin cargar al TR4')+'</label>';
@@ -48597,7 +48599,7 @@ function misAnchaFichaHtml(p, o){
     '<div class="modal-b cta-anc">'+clfVolverHtml(p.id)+pedidoViajeHtml(p)+o.alertas+
       (noSeCobra(p) ? '' : ctaK3Html(p, contaFaltaCobrar(p)))+
       '<div class="cta-g"><section class="cta-c1">'+izq+'</section><section class="cta-c2">'+der+'</section></div>'+
-      pdfPedidoHtml(p)+crvFichaHtml(p)+entHistHtml(p)+pedHistHtml(p)+botonesRpt(p)+clfBotonHtml(p, 'mis')+certBloqueHtml(p)+
+      tr4CasillaHtml(p)+pdfPedidoHtml(p)+crvFichaHtml(p)+entHistHtml(p)+pedHistHtml(p)+botonesRpt(p)+clfBotonHtml(p, 'mis')+certBloqueHtml(p)+
       '<div class="modal-actions" style="margin-top:16px">'+
         misCobrarBtnHtml(p, 'btn btn-sm', 'ficha')+
         '<button class="btn btn-sm" style="background:var(--teal);color:#fff;font-weight:700" onclick="editarDesdeMis(\''+p.id+'\')">✏️ Editar el pedido</button>'+
@@ -48673,7 +48675,7 @@ function showMisModal(id){
   var html='<div class="modal-h"><h3>'+esc(p.cliente||'Pedido')+(p.oc?(' · '+esc(ocEtiq(p.oc))):'')+
       ((misVeNota() && p.nota && !esATC(p.oc) && !esRPT(p.oc)) ? (' · Nota '+esc(p.nota)) : '')+   // (07/10) solo a Eduardo
     '</h3><button class="modal-x" onclick="closeModal()">✕</button></div>'+
-    '<div class="modal-b">'+clfVolverHtml(p.id)+pedidoViajeHtml(p)+alertas+jntFichaHtml(p)+body+fleteSec+ubicSec+pdfPedidoHtml(p)+crvFichaHtml(p)+entHistHtml(p)+pedHistHtml(p)+botonesRpt(p)+clfBotonHtml(p, 'mis')+   // 🛤️ (§4im)
+    '<div class="modal-b">'+clfVolverHtml(p.id)+pedidoViajeHtml(p)+alertas+jntFichaHtml(p)+body+fleteSec+ubicSec+tr4CasillaHtml(p)+pdfPedidoHtml(p)+crvFichaHtml(p)+entHistHtml(p)+pedHistHtml(p)+botonesRpt(p)+clfBotonHtml(p, 'mis')+   // 🛤️ (§4im)
       certBloqueHtml(p)+   // 🛡️ (14/11, 264) el certificado de garantía
       '<div class="modal-actions" style="margin-top:16px">'+
         misCobrarBtnHtml(p, 'btn btn-sm', 'ficha')+   // 💵 (295) la ficha de Contabilidad, ya en «💵 Pago»
@@ -73481,7 +73483,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-07-i';
+var PANEL_V='2026-12-07-j';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
