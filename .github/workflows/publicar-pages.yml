@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry_1.outputs.page_url || steps.deploy_retry_2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -79,6 +79,45 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: ${{ runner.temp }}/sitio
-      - id: deploy
+      # Pages puede fallar después de aceptar el artifact. Se reutiliza la misma
+      # subida en hasta tres intentos; si ninguno funciona, la corrida queda roja.
+      - name: Publicar en GitHub Pages
+        id: deploy
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - name: Esperar antes del segundo intento
+        if: ${{ !cancelled() && steps.deploy.outcome == 'failure' }}
+        run: sleep 30
+      - name: Publicar en GitHub Pages (segundo intento)
+        id: deploy_retry_1
+        if: ${{ !cancelled() && steps.deploy.outcome == 'failure' }}
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - name: Esperar antes del tercer intento
+        if: ${{ !cancelled() && steps.deploy_retry_1.outcome == 'failure' }}
+        run: sleep 60
+      - name: Publicar en GitHub Pages (tercer intento)
+        id: deploy_retry_2
+        if: ${{ !cancelled() && steps.deploy_retry_1.outcome == 'failure' }}
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - name: Comprobar el resultado de la publicación
+        if: ${{ !cancelled() }}
+        env:
+          PRIMER_INTENTO: ${{ steps.deploy.outcome }}
+          SEGUNDO_INTENTO: ${{ steps.deploy_retry_1.outcome }}
+          TERCER_INTENTO: ${{ steps.deploy_retry_2.outcome }}
+        run: |
+          if [ "$PRIMER_INTENTO" != success ] && [ "$SEGUNDO_INTENTO" != success ] && [ "$TERCER_INTENTO" != success ]; then
+            echo "::error::GitHub Pages no completó la publicación. Revisa el error de los intentos anteriores."
+            exit 1
+          fi
+          echo "GitHub Pages confirmó la publicación del sitio." >> "$GITHUB_STEP_SUMMARY"
