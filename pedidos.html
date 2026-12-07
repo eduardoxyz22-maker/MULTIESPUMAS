@@ -73395,7 +73395,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-07-g';
+var PANEL_V='2026-12-07-h';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -87058,6 +87058,32 @@ function nieveTodoPoner(){
   }catch(e){}
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', nieveTodoPoner); else nieveTodoPoner();
+</script>
+<script>
+/* 🚫🔑 SIN AUTOCOMPLETAR DEL NAVEGADOR (07/12, dueño, con la captura de Mis pedidos: el buscador lleno con «2026» solo — *«cómo quito esos llenados de
+   autocompletar en el panel, se me escriben nombres, claves que no son»*). Chrome toma el campo de texto que está antes de una contraseña como
+   «usuario» y lo rellena con lo que guardó, aunque diga `autocomplete="off"`. Arreglo: toda contraseña va con `new-password` (Chrome no rellena ni
+   propone guardar nada ahí, y deja de tomar otro campo como «usuario») y todo campo de texto con `off`; también los que se arman después
+   (`MutationObserver`). La plata ya tenía su propio cuidado (`formPlataAutollenada`). ⚠️ Un campo NUEVO que SÍ quiera autocompletar tiene que
+   llevar `data-autocompletar` (hoy ninguno). */
+(function(){
+  function arreglar(el){
+    if(!el || el.tagName!=='INPUT' || el.hasAttribute('data-autocompletar')) return;
+    var t=String(el.getAttribute('type')||'text').toLowerCase();
+    if(t==='password'){ if(el.getAttribute('autocomplete')!=='new-password') el.setAttribute('autocomplete','new-password'); return; }
+    if(!/^(text|search|tel|number|email|url)$/.test(t)) return;
+    if(el.getAttribute('autocomplete')!=='off') el.setAttribute('autocomplete','off');
+  }
+  function en(n){
+    if(!n || n.nodeType!==1) return;
+    if(n.tagName==='INPUT'){ arreglar(n); return; }
+    if(n.getElementsByTagName){ var L=n.getElementsByTagName('input'); for(var i=0;i<L.length;i++) arreglar(L[i]); }
+  }
+  window.sinAutocompletar=en;
+  en(document.documentElement);
+  try{ new MutationObserver(function(M){ for(var i=0;i<M.length;i++){ var A=M[i].addedNodes; for(var j=0;j<A.length;j++) en(A[j]); } })
+         .observe(document.documentElement, { childList:true, subtree:true }); }catch(e){}
+})();
 </script>
 </body>
 </html>

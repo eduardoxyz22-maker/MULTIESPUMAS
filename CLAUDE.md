@@ -2319,6 +2319,9 @@ el día hábil antes del límite (dueño: «1 día»); sin día posible, «ya no
 tardar» + «📦 Abrir») y en Mis pedidos, en el pedido de la vendedora, «⏳ esperando que logística lo mande a producir» (`lmpMisHtml`). Sale de la lista
 cuando logística lo marca 🏭. Chip **«🏭 Producir»** al lado de «Semana» (`QUICK_DEFS` k `producir`, todo, parpadea con `lmpDatos().rojo`; versión 2026-12-07-g). Solo mira. Falta el WhatsApp de las 8 y las 14 a Ernesto, David y el dueño (servidor). `tests/test_mandar_producir.js` (8).
 
+## 🚫🔑 Sin autocompletar del navegador (07/12, dueño: *«cómo quito esos llenados de autocompletar… se me escriben nombres, claves que no son»*; PUBLICADO 07/12, versión 2026-12-07-h)
+Un script al final de `pedidos.html` pone `autocomplete="new-password"` a toda contraseña y `off` a todo campo de texto, también a los que se arman después (`MutationObserver`, `window.sinAutocompletar`). Chrome rellenaba el buscador de Mis pedidos con «2026» porque lo tomaba como «usuario» de una contraseña guardada. Un campo que SÍ quiera autocompletar lleva `data-autocompletar`. `tests/test_sin_autocompletar.js` (5).
+
 ## 🔗 Entregas juntas: APAGADO
 🚫 (07/12, dueño: *«deja de juntar las entregas, se están confundiendo… que entren individual y no las junten»*; pasó con Multicenter: las OC 34239, 34318 y 34214 se adelantaron por correo al 01/12, el panel las dejó en su día y se entregaron y facturaron DOS veces; PUBLICADO 07/12, versión 2026-12-07-e): el cargador de correos no adelanta ni junta (`JUNTAR_ACTIVO = False` en `cargar_pedidos.py`, rama de trabajo) y el panel no muestra la caja violeta (`JNT_ACTIVO=false`; las pruebas con `JNT_PRUEBA`). No prenderlo sin que el dueño lo pida.
 
