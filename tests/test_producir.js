@@ -125,7 +125,7 @@ function columnas(R, aca, moreno, hoy, finActual, ini, fin, fer){
     var H=function(n){ return [{desc:'TITANIO ICE',medida:'160x190',codigo:'CH1201',cant:n}]; };
     var S=function(n){ return [{desc:'COLCHON SOFT',medida:'140x190',codigo:'COLT0048',cant:n}]; };
     var M=function(n){ return [{desc:'MORFEO',medida:'140x190',codigo:'',cant:n}]; };
-    var C=function(n){ return [{desc:'COLCHON CARIOCA PREMIER',medida:'140x190',codigo:'CH1672',cant:n}]; };
+    var C=function(n){ return [{desc:'ESPECIAL JUNIOR',medida:'140x190',codigo:'CH1078',cant:n}]; };
     var T=function(n){ return [{desc:'PROTECTOR DE COLCHON',medida:'140x190',codigo:'',cant:n}]; };
     var F=function(n){ return [{desc:'PILLOW FLEX',medida:'140x190',codigo:'CH2103',cant:n}]; };
     STATE=[];
@@ -246,7 +246,7 @@ function columnas(R, aca, moreno, hoy, finActual, ini, fin, fer){
   /* 21/09: el dueño dijo dónde se hacen las líneas de ROHO — *«flex pedic de roho se
      fabrica en industrias moreno»*. Antes caían en «❓ Sin fábrica asignada». */
   chk('⚠️ …y va al bloque de ROHO en Industrias Moreno, por su NOMBRE (ya no a «sin asignar»)', r.F && r.F.bloque==='roho' && r.F.por==='marca', r.F && JSON.stringify([r.F.bloque, r.F.por]));
-  chk('lo discontinuado (CARIOCA PREMIER), lo de tienda (PROTECTOR) y la ATC no aparecen en ningún bloque', !r.claves.some(function(k){ return /CARIOCA|PROTECTOR/.test(k); }), r.claves.join(' | '));
+  chk('lo discontinuado (ESPECIAL JUNIOR), lo de tienda (PROTECTOR) y la ATC no aparecen en ningún bloque', !r.claves.some(function(k){ return /JUNIOR|PROTECTOR/.test(k); }), r.claves.join(' | '));
   chk('la quincena nunca pide menos que la semana', [r.H,r.S,r.M,r.F].every(function(f){ return f && f.quin>=f.sem; }));
   /* XYZ PLUS: 4 en 4 entregas en 15 días (rota). Antes: 0,27/día × 8 = 2,1 → 3; × 20 = 5,3 → 6; mes 0,13 × 31 → 5 − lo que quedaba → 2 (1+1).
      🎯 (§4ls) Ahora: 4 en 26 días hábiles (μ 0,15), objetivo 2, punto de pedido 0; con 0 en el depósito se pide hasta el objetivo → 2; 15

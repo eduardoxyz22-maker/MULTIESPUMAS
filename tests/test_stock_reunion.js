@@ -473,7 +473,8 @@ function PREPARAR(){
   chk('RN-U43a. «📋 15 días» copia las DOS fábricas, cada una con su lista', ch.u43 && ch.u43.n===2 && /MULTI/i.test(ch.u43.cap) && /MORENO/i.test(ch.u43.cap), ch.u43 && { n:ch.u43.n, cap:(ch.u43.cap||'').slice(0,300) });
   chk('RN-U43b. el Plan tiene los tres botones (7 días, 15 días, el mes)', ch.u43 && ch.u43.bots.length===3 && /7 días/.test(ch.u43.bots[0]) && /15 días/.test(ch.u43.bots[1]), ch.u43 && ch.u43.bots);
   chk('RN-U50. CH2441 es el 105x190 (como el Excel) y CH2453 (160 negro) está en la lista', ch.u50 && ch.u50.ch2441==='105x190' && ch.u50.ch2453 && ch.u50.ch2453.m==='160x190', ch.u50);
-  chk('RN-U51. el colchón Bahía con la clave cruda «BAHIA» también es descontinuado (y «BAHIA BLANCA» no)', ch.u51 && ch.u51.bahia===true && ch.u51.colchon===true && ch.u51.otro===false, ch.u51);
+  /* (07/12, dueño) el Carioca Bahía se sigue vendiendo: ya no es descontinuado, ni con la clave cruda. */
+  chk('RN-U51. el colchón Bahía (también con la clave cruda «BAHIA») ya NO es descontinuado, ni «BAHIA BLANCA»', ch.u51 && ch.u51.bahia===false && ch.u51.colchon===false && ch.u51.otro===false, ch.u51);
   chk('RN-U37. la leyenda de «Vende por día» dice lo que cuenta (el equipo y Eduardo, sin los mayoristas; con las reglas)', ch.u37===true, ch.u37);
 
   chk('ningún error de JavaScript', errores.length===0, errores.slice(0,3));

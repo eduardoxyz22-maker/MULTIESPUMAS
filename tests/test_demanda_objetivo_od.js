@@ -386,11 +386,11 @@ function PREPARAR(){
   /* ── F2. SOMIER BAHIA BEIGE / NEGRO ── */
   const f2 = await E(() => {
     var D=stockDescontinuadoK;
-    return { si:[ D('SOMIER BAHIA BEIGE|140X190'), D('SOMIER BAHIA BEIGE|193X203'), D('SOMIER BAHIA NEGRO|105X190'), D('SOMIER BAHIA NEGRO T.A|158X198'), D('somier bahia negro t.a.|158x198'), D('SOMIER BAHIA|140X190'), D('BAHIA|105X190') ],
-             no:[ D('SOMIER NEGRO|140X190'), D('SOMIER ORO|140X190'), D('TITANIO LATEX|140X190'), D('BAHIA BEIGE SOMIER|140X190') ], lista:Array.isArray(STOCK_DESC_NOMBRES) && STOCK_DESC_NOMBRES.length>=3 };
+    return { si:[ D('SOMIER BAHIA BEIGE|140X190'), D('SOMIER BAHIA BEIGE|193X203'), D('SOMIER BAHIA NEGRO|105X190'), D('SOMIER BAHIA NEGRO T.A|158X198'), D('somier bahia negro t.a.|158x198') ],
+             no:[ D('SOMIER BAHIA|140X190'), D('BAHIA|105X190'), D('SOMIER NEGRO|140X190'), D('SOMIER ORO|140X190'), D('TITANIO LATEX|140X190'), D('BAHIA BEIGE SOMIER|140X190') ], lista:Array.isArray(STOCK_DESC_NOMBRES) && STOCK_DESC_NOMBRES.length>=1 };
   });
-  chk('F2a. SOMIER BAHIA BEIGE y SOMIER BAHIA NEGRO (todas las medidas, también «T.A») están discontinuados; SOMIER BAHIA y la clave cruda BAHIA siguen', f2.si && f2.si.every(Boolean), f2.si);
-  chk('F2b. el SOMIER NEGRO (ROHO), el ORO y los demás no; la lista por nombre es una constante', f2.no && f2.no.every(function(x){ return x===false; }) && f2.lista, f2);
+  chk('F2a. SOMIER BAHIA BEIGE y SOMIER BAHIA NEGRO (todas las medidas, también «T.A») están discontinuados (07/12, dueño: el negro se hace a pedido para Tienda Amiga)', f2.si && f2.si.every(Boolean), f2.si);
+  chk('F2b. el SOMIER BAHIA y la clave cruda BAHIA se venden (07/12, dueño), el SOMIER NEGRO (ROHO), el ORO y los demás no; la lista por nombre es una constante', f2.no && f2.no.every(function(x){ return x===false; }) && f2.lista, f2);
   const f2b = await E(async () => {
     var K='SOMIER BAHIA NEGRO T.A|158X198';
     var ped=_ventas('CD2054','SOMIER BAHIA NEGRO T.A','158X198', [{f:'2026-10-20',u:1},{f:'2026-10-23',u:1},{f:'2026-10-27',u:1}]);

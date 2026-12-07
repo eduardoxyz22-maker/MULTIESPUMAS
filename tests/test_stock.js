@@ -167,8 +167,9 @@ const chk=(l,c,e)=>{ c?PASS++:FAIL++; console.log((c?'✓':'✗'), l, e!=null?('
   chk('un SOMIER FLEX no es un ECO FLEX', r.somier!==r.k1 && /SOMIER FLEX/.test(r.somier), r.somier);
   chk('«ESPECIAL ORTOPEDICO D/C» y «ESPECIAL ORTOPEDICO» son dos productos (el más específico gana)',
       r.dc!==r.sinDc && /D\/C/.test(r.dc) && !/D\/C/.test(r.sinDc), r.dc+' · '+r.sinDc);
-  chk('«Colchón Bahía 140x190» (medida adentro del nombre, con tilde) es el COLCHON BAHIA del catálogo',
-      r.bahia==='COLCHON BAHIA|140X190' && r.somierBahia==='SOMIER BAHIA|140X190', r.bahia+' · '+r.somierBahia);
+  /* (07/12, dueño: «el carioca bahía se sigue vendiendo… con su nombre actual») el colchón Bahía es hoy el SUEÑA PREMIER DELUXE. */
+  chk('«Colchón Bahía 140x190» (medida adentro del nombre, con tilde) es el SUEÑA PREMIER DELUXE del catálogo (su nombre actual)',
+      r.bahia==='COLCHON SUENA PREMIER DELUXE|140X190' && r.somierBahia==='SOMIER BAHIA|140X190', r.bahia+' · '+r.somierBahia);
 
   // ── 1b. Plazas y centímetros, y el nombre al que le falta una palabra (§4cu) ──
   console.log('\n── 1b. «2,5 plz» es «160x190», y se une solo ──');

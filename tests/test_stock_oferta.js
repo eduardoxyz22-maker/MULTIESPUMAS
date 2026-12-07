@@ -31,7 +31,7 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
    · TITANIO LATEX 140 (CH1129): PTF 6, 1 vendido hoy para el 20/11 (sin entregar); 3 viejas a 4000 → libres 5, 10 meses, Bs 20.000.
    · PILLOW PEDIC 140 (CH1682): PTF 6, solo 3 a TIENDA AMIGA hace 10 días (a 2000/2000/2100) → sin ventas que cuenten, Bs 12.000.
    · SOMIER ORO 140 (CH1144): PTF 4, ninguna venta en 60 días (3 de hace 90 a 1500/1600/1700) → somier, Bs 6.400.
-   · COLCHON CARIOCA PREMIER 140 (CH1672, ya no se fabrica): PTF 3, 3 vendidos hace 5-15 días SIN precio → 2 meses, liquidar, sin precio.
+   · ESPECIAL JUNIOR 140 (CH1078, ya no se fabrica; hasta el 07/12 era el CARIOCA PREMIER, que se sigue vendiendo): PTF 3, 3 vendidos hace 5-15 días SIN precio → 2 meses, liquidar, sin precio.
    · COLCHON SOFT 140 (COLT0048): PTF 5 y 10 entregas en 15 días → rota: NO entra.
    · ESPECIAL SEMIORTOPEDICO 105 (CH1098): PTF 1 sin ventas → 1 sola unidad: NO entra.
    · ORO ORTOPEDICO 140 (CH1051): PTF 2, 2 vendidos sin entregar → nada libre: NO entra. */
@@ -59,8 +59,8 @@ const ARMAR = () => {
   [2000,2000,2100].forEach(function(pr){ STATE.push(P(dia(-10), [X('PILLOW PEDIC','140x190','CH1682',1,pr)], { vendedor:'Eduardo Añez', cliente:'TIENDA AMIGA ER S.A.' })); });
   // SOMIER ORO 140
   [1500,1600,1700].forEach(function(pr){ STATE.push(P(dia(-90), [X('SOMIER ORO','140x190','CH1144',1,pr)])); });
-  // CARIOCA PREMIER 140 (ya no se fabrica), sin precio
-  [-5,-10,-15].forEach(function(d){ STATE.push(P(dia(d), [X('COLCHON CARIOCA PREMIER','140x190','CH1672',1)])); });
+  // ESPECIAL JUNIOR 140 (ya no se fabrica), sin precio
+  [-5,-10,-15].forEach(function(d){ STATE.push(P(dia(d), [X('ESPECIAL JUNIOR','140x190','CH1078',1)])); });
   // SOFT 140: rota
   for(var i=1;i<=10;i++) STATE.push(P(dia(-i), [X('COLCHON SOFT','140x190','COLT0048',1,1800)]));
   // ORO ORTOPEDICO 140: todo vendido
@@ -68,12 +68,12 @@ const ARMAR = () => {
   STOCK={ c:{ f:hoy, hora:'09:10', u:{} }, e:[], p:[], a:{}, g:{ 'Banzer':{ f:hoy, hora:'09:00', u:{} } }, al:{ 'Banzer':'sale' } };
   var K=function(c){ return stockClave({ codigo:c }); };
   STOCK.c.u[K('CH1201')]=8; STOCK.g.Banzer.u[K('CH1201')]=2;
-  STOCK.c.u[K('CH1129')]=6; STOCK.c.u[K('CH1682')]=6; STOCK.c.u[K('CH1144')]=4; STOCK.c.u[K('CH1672')]=3;
+  STOCK.c.u[K('CH1129')]=6; STOCK.c.u[K('CH1682')]=6; STOCK.c.u[K('CH1144')]=4; STOCK.c.u[K('CH1078')]=3;
   STOCK.c.u[K('COLT0048')]=5; STOCK.c.u[K('CH1098')]=1; STOCK.c.u[K('CH1051')]=2;
   STOCK_FILTRO={ q:'', aviso:'', marca:'', medida:'', orden:'', dir:1 };
   window._vis=function(el){ return !!(el && getComputedStyle(el).display!=='none' && el.offsetParent!==null); };
   if(typeof OFERTA_MESES!=='undefined') OFERTA_S={ tipo:'todo', meses:OFERTA_MESES };
-  return { K:{ ice:K('CH1201'), latex:K('CH1129'), pillow:K('CH1682'), oro:K('CH1144'), carioca:K('CH1672'), soft:K('COLT0048'), esp:K('CH1098'), orto:K('CH1051') } };
+  return { K:{ ice:K('CH1201'), latex:K('CH1129'), pillow:K('CH1682'), oro:K('CH1144'), carioca:K('CH1078'), soft:K('COLT0048'), esp:K('CH1098'), orto:K('CH1051') } };
 };
 
 (async()=>{
@@ -138,7 +138,7 @@ const ARMAR = () => {
     var ice=est[K.ice], mesIce=stockMesesSobra(Object.assign({}, ice.o, { porDiaTodo:1/60 }));
     return { ks:D.filas.map(function(f){ return f.k; }), por:por, tot:D.tot,
       soft:{ rota:est[K.soft].rota, hay:est[K.soft].hay }, iceHay:ice.hay, mesIce:mesIce, latexComp:est[K.latex].comp,
-      pt:{ ice:precioTipico('CH1201'), latex:precioTipico('CH1129'), oro:precioTipico('CH1144'), pillow:precioTipico('CH1682'), carioca:precioTipico('CH1672') } };
+      pt:{ ice:precioTipico('CH1201'), latex:precioTipico('CH1129'), oro:precioTipico('CH1144'), pillow:precioTipico('CH1682'), carioca:precioTipico('CH1078') } };
   }, K);
   const F = (r3 && r3.por) || {}; const KS = (r3 && r3.ks) || [];
   chk('OF3a. lo que casi no se vende aparece: TITANIO ICE (20 meses), TITANIO LATEX (10), PILLOW (solo mayorista), SOMIER ORO (sin ventas)',
@@ -152,7 +152,7 @@ const ARMAR = () => {
   chk('OF4c. meses guardados = la cuenta de `stockMesesSobra` con el ritmo de 60 días: 10 / (1/60) / 30 = 20', Math.abs(ice.meses-20)<1e-9 && Math.abs(r3.mesIce-20)<1e-9, { meses:ice.meses, stockMesesSobra:r3.mesIce });
   chk('OF4d. precio típico = `precioTipico` (la mediana): 3100 con 4 ventas (3000/3100/3100/3200); plata = 10 × 3100', ice.precio===3100 && !!r3.pt && ice.precio===r3.pt.ice && ice.nPrecio===4 && ice.plata===31000, ice);
   chk('OF4e. lo vendido sin entregar no se oferta: TITANIO LATEX hay 6, 1 ya vendido → libres 5, Bs 20.000', lat.hay===6 && lat.comp===1 && r3.latexComp===1 && lat.libre===5 && lat.plata===20000 && Math.abs(lat.meses-10)<1e-9, lat);
-  chk('OF5a. orden por plata parada: ICE (31.000) → LATEX (20.000) → PILLOW (12.000) → SOMIER ORO (6.400) → CARIOCA (sin precio, al final)',
+  chk('OF5a. orden por plata parada: ICE (31.000) → LATEX (20.000) → PILLOW (12.000) → SOMIER ORO (6.400) → ESPECIAL JUNIOR (sin precio, al final)',
     JSON.stringify(KS)===JSON.stringify([K.ice, K.latex, K.pillow, K.oro, K.carioca]), KS.map(function(k){ return k+' '+(F[k]&&F[k].plata); }));
   chk('OF5b. sin 3 ventas con precio no hay precio típico: «sin precio» y no suma plata', F[K.carioca] && F[K.carioca].precio===0 && F[K.carioca].plata===0 && !!r3.pt && r3.pt.carioca===0, F[K.carioca]);
   chk('OF6. 🛑 lo que ya no se fabrica entra aunque se venda (3 en 60 días, 2 meses) y va marcado', F[K.carioca] && F[K.carioca].descont===true && F[K.carioca].v60===3 && Math.abs(F[K.carioca].meses-2)<1e-9, F[K.carioca]);
@@ -165,7 +165,7 @@ const ARMAR = () => {
     return { filas:filas, res:res, pie:pie, chips:[].map.call(document.querySelectorAll('#oft-overlay .oft-chip[aria-pressed="true"]'), function(b){ return b.textContent; }) };
   });
   const T0 = (r4 && r4.filas) || []; const T = [0,1,2,3,4].map(function(i){ return T0[i] || { k:'', t:'' }; });
-  chk('OF6b. en la pantalla, la marca «🛑 ya no se fabrica: liquidar» solo en el CARIOCA', T0.length===5 && /ya no se fabrica: liquidar/.test(T[4].t) && T.slice(0,4).every(function(f){ return !/liquidar/.test(f.t); }), T0.map(function(f){ return f.t.slice(0,90); }));
+  chk('OF6b. en la pantalla, la marca «🛑 ya no se fabrica: liquidar» solo en el ESPECIAL JUNIOR', T0.length===5 && /ya no se fabrica: liquidar/.test(T[4].t) && T.slice(0,4).every(function(f){ return !/liquidar/.test(f.t); }), T0.map(function(f){ return f.t.slice(0,90); }));
   chk('OF6c. cada fila dice hay con PTF / Banzer, vendidos, meses y precio («sin ventas», «sin precio», «+3 que no cuentan»)',
     /10\s*PTF 8 · Banzer 2/.test(T[0].t) && /1 en 1 entrega/.test(T[0].t) && /\b20\b/.test(T[0].t) && /1 ya vendida: libres 5/.test(T[1].t) &&
     /\+3 que no cuentan/.test(T[2].t) && /sin ventas/.test(T[3].t) && /sin precio/.test(T[4].t), T0.map(function(f){ return f.t; }));
@@ -206,7 +206,7 @@ const ARMAR = () => {
       igual:antes.st===despues.st && antes.sk===despues.sk && antes.cola===despues.cola, guardados:window.__guardados };
   });
   chk('OF9a. «Copiar la lista»: título, resumen, criterio y una línea por producto en orden', /🏷️ \*Qué ofertar\*/.test(r9.txt||'') && /5 productos · 28 unidades libres · \*Bs 69\.400 parados\*/.test(r9.txt||'') &&
-    /\n1\. TITANIO ICE 160x190 — hay 10 \(PTF 8 · Banzer 2\)/.test(r9.txt||'') && /5\. 🛑 COLCHON CARIOCA PREMIER 140x190 .*sin precio · ya no se fabrica: liquidar/.test(r9.txt||''), r9.txt);
+    /\n1\. TITANIO ICE 160x190 — hay 10 \(PTF 8 · Banzer 2\)/.test(r9.txt||'') && /5\. 🛑 ESPECIAL JUNIOR 140x190 .*sin precio · ya no se fabrica: liquidar/.test(r9.txt||''), r9.txt);
   chk('OF9b. el Excel: una hoja con las columnas y un nombre con la fecha', r9.cab && r9.cab[0]==='PRODUCTO' && r9.cab.indexOf('PLATA PARADA (Bs)')===12 && r9.cab.indexOf('YA NO SE FABRICA')===13 && r9.nombre==='que-ofertar-2026-11-13.xlsx' && r9.ok===true, { cab:r9.cab, nombre:r9.nombre, ok:r9.ok });
   const f1 = (r9.f1 || []).concat([{},{},{},{},{},{},{},{},{},{},{},{},{},{}]);
   chk('OF9c. los números van como números (PTF, Banzer, hay, libres, vendidos, meses) y la plata con formato Bs (s:2)',

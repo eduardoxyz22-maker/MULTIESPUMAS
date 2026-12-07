@@ -21,7 +21,7 @@ const checks=await p.evaluate(()=>{
  reset();STATE=[order('p','Fernando',5,1)];STOCK.c.u[k]=1;STOCK.g={Moreno:{f:h,u:{[k]:2}}};o=data();ck('faltante separa recogida de fabricación',o.recoger===2&&o.fabricar===2&&o.pedir===4);
  r=stockAsignar();ck('revisión incluye recogida parcial y solo fabrica déficit',r.traerIM[0].u===2&&r.faltan[0].u===2);let copiado='';copyText=t=>copiado=t;copiarRevStkFabricar();ck('copiar revisión coincide con la cantidad visible',copiado.includes('× 2'));
  reset();STATE=[order('p','Fernando',4,1)];STOCK.p=[{id:'t',k,u:4,f:h,esp:stockSumarDias(h,-1),r:''}];o=data();ck('llegada vencida sigue pendiente sin duplicar fabricación',o.deposito===0&&o.pedir===0&&o.enCamino===4&&o.corte);r=stockAsignar();ck('revisión no repite fabricación ya encargada',r.faltan.length===0);
- ck('Carioca Río, Premier y Bahía no se fabrican',['COLCHON CARIOCA RIO|140x190','COLCHON CARIOCA PREMIER|140x190','COLCHON CARIOCA BAHIA|140x190'].every(stockCariocaDescontinuado));
+ ck('Carioca Río, Premier y Bahía se siguen vendiendo (dueño, 07/12); el SOMIER BAHIA NEGRO no se fabrica para stock',!['COLCHON CARIOCA RIO|140x190','COLCHON CARIOCA PREMIER|140x190','COLCHON CARIOCA BAHIA|140x190'].some(stockCariocaDescontinuado)&&stockCariocaDescontinuado('SOMIER BAHIA NEGRO|140x190'));
  return out;
 });checks.forEach(([n,v])=>console.log((v?'OK ':'FALLO ')+n));assert(checks.every(x=>x[1]));assert.deepEqual(errors,[]);console.log(checks.length+' comprobaciones sin errores JS');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1);});
