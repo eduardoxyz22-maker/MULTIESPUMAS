@@ -104,8 +104,11 @@ TIENDA AMIGA ER S.A. con UN «Nro. Doc.» de 9 dígitos (ej. `260600230`):
 - `clave` y `nota` = ese Nro. Doc. · `cliente` y `facturarA` = `TIENDA AMIGA ER S.A.` · `celular` vacío ·
   `direccion` = `Almacenes Ferrotodo, Bodega 14, Parque Industrial, Santa Cruz` · `zona` = `PARQUE INDUSTRIAL`.
 - Fecha: la OC dice «24 Hrs. posterior a la emisión» → el día hábil siguiente, turno AM (reciben de 09:00 a 16:00; si está lleno, el script lo pasa).
-- ⚠️ **El PDF trae DOS precios encimados en el mismo casillero** (ej. `510.00` y `679.99`; `630.00` y `840.00`): el de venta al público y el
-  que nos pagan (el 75 %). **Vale el MENOR**, como en todos los cargados antes (510, 630, 654, 1.170…). `total_impreso` = ese mismo.
+- ⚠️ **El PDF trae DOS precios encimados en el mismo casillero**: el primero queda TAPADO por un recuadro blanco con el segundo encima.
+  **Vale el que SE VE** = el que el PDF dibuja ÚLTIMO = el SEGUNDO en `pdftotext -raw <pdf> -` (y en el `.txt` de `extraer_pdf.py`, el de
+  abajo). Hasta noviembre el que se veía era el menor (679.99 tapado, 510 a la vista); desde diciembre el que se ve es el MAYOR (482.82
+  tapado, 510 a la vista). 🚫 **Nunca «el menor»** (dueño, 07/12: *«¿por qué cargas el pedido con un precio que no dice la OC?»*: 12-040,
+  12-042, 12-043 y 12-081 entraron con el tapado). Si hay duda, mirar la página con `pdftoppm -png` y leer el número. `total_impreso` = ese mismo.
 - El código viene como `PN20309-<código>`. Si lo que sigue es un código nuestro (`CH1473`, `CH1803`, `COLT44` = `COLT0044`) se usa ese. Los
   `COLT00N` cortos son de ELLOS, no nuestros: `COLT002` = `COLT0029` COLCHON ORTOPEDICO SUEÑA 105x190 · `COLT003` = `COLT0037` COLCHON
   SEMIORTOP. 105x190 · `COLT006` = `COLT0069` COLCHON SEMIORTOP. 180x190. Uno que no esté en esta lista: por el NOMBRE y la medida contra
