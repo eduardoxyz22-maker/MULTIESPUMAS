@@ -60,6 +60,8 @@ cargues no olvides responder el email con los datos de para qué día fue cargad
   panel»*): no se carga ni se responde solo. Se le dice al dueño en el resumen (qué pide, cantidades, qué alcanza del stock) y se le piden los
   precios; la respuesta con los precios se manda recién cuando él los da.
 
+🚫 **APAGADO desde el 07/12** (dueño: *«deja de juntar las entregas, se están confundiendo… que entren individual y no las junten»*): `JUNTAR_ACTIVO = False` en `cargar_pedidos.py`; cada OC va a su propio día por cupo, sin adelantarla ni forzar el turno, y el correo de respuesta ya no dice «va junto con». Lo de abajo queda por si el dueño lo vuelve a pedir.
+
 🔗 **Una OC nueva va en la entrega que ya estaba (un solo viaje)** (30/11, dueño: *«la idea es adelantar y hacer 1 solo viaje… debe especificar
 que son distintas OC»* → *«si armalo»*). Lo hace `cargar_pedidos.py` solo (`juntar_con`): una OC NUEVA de **Multicenter o Tienda Amiga** que tiene
 una entrega pendiente del mismo cliente, a la MISMA dirección, de mañana en adelante y ANTES del día que le tocaría, se carga con el día y turno

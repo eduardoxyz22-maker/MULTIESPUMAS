@@ -17,6 +17,9 @@ def ped(oc, f, cli="MULTICENTER", dir_=CD, cod="CH1107", cant=1, ent=False):
 nuevo = lambda cant=1, cli="MULTICENTER", dir_=CD: {"cliente": cli, "direccion": dir_, "fecha": "2026-12-04", "turno": "AM",
                                                     "productos": [{"codigo": "CH1107", "cant": cant}]}
 P = [STK, ped("11-358", "2026-12-01")]
+# 🚫 (07/12, dueño: «deja de juntar las entregas… que entren individual») apagado por defecto: cada OC va a su propio día.
+ok(C.JUNTAR_ACTIVO is False and C.juntar_con(P, nuevo()) is None, "0 APAGADO (07/12): con una entrega pendiente al mismo lugar y stock, igual NO se junta")
+C.JUNTAR_ACTIVO = True   # lo de abajo prueba la regla, por si el dueño la vuelve a prender
 j = C.juntar_con(P, nuevo()); ok(bool(j) and j["oc"] == "11-358", "1 hay entrega pendiente al mismo lugar y stock: va junto con 11-358")
 ok(C._stock_libre(P, "CH1107") == 3, "2 libre = PTF 3 + Banzer 1 − 1 vendido sin entregar (IM no cuenta)")
 ok(C.juntar_con(P, nuevo(cant=4)) is None, "3 sin stock libre suficiente: no se adelanta")

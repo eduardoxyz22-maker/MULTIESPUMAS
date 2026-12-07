@@ -399,11 +399,18 @@ def _stock_libre(P, cod):
     return hay - usado
 
 
+# 🚫 (07/12, dueño: «deja de juntar las entregas, se están confundiendo… que entren individual y no las junten») APAGADO: cada OC va a su
+# propio día (el que le toca por cupo), sin adelantarla a otra entrega ni forzar el turno. Prender = True, solo si el dueño lo pide.
+JUNTAR_ACTIVO = False
+
+
 def juntar_con(P, rec):
     """🔗 (30/11, dueño: «la idea es adelantar y hacer 1 solo viaje… debe especificar que son distintas OC») Una OC NUEVA de Multicenter o
     Tienda Amiga se adelanta a la entrega que ese cliente YA tiene pendiente (sin entregar, de mañana en adelante, ANTES del día que le
     tocaría, a la MISMA dirección), si cada producto tiene stock libre en PTF + Banzer. Queda su propio pedido (su N°, su OC, su PDF), con el
     mismo día y turno; `adel` = el día que le tocaba. Devuelve el pedido con el que va, o None. El panel los muestra juntos (`jntDe`)."""
+    if not JUNTAR_ACTIVO:
+        return None
     e = emisor(rec.get('cliente'))
     if e not in ('MULTICENTER', 'TIENDA AMIGA'):
         return None
