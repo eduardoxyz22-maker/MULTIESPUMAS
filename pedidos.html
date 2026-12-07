@@ -21779,6 +21779,56 @@ function alertaDetHtml(det, k){
   }
   return html;
 }
+/* ↩️ «por Transferencia BNB el 20/11» / «Transferencia BNB 770 · Efectivo 100» — cómo salió lo devuelto. */
+function cuadreDevFormasTxt(devs, conEfe){
+  var M={}, O=[];
+  (devs||[]).forEach(function(c){ if(!conEfe && c.metodo==='Efectivo') return; var k=cuadreForma(c); if(!M[k]){ M[k]={m:0, f:{}}; O.push(k); } M[k].m=r2(M[k].m-c.monto); M[k].f[fmtFechaCorta(c.fecha)]=1; });
+  return O.map(function(k){ return k+' '+fmtBs(M[k].m)+' el '+Object.keys(M[k].f).join(', '); }).join(' · ');
+}
+/* 🏦👆 (07/12, dueño: «al dar clic debería mostrarme las ventas que entraron por banco y tarjeta») La lista de la ficha «Bancos y tarjeta»: cada pago
+   que no es efectivo, agrupado por forma (QR BISA, Tarjeta…) como se concilia con cada extracto, y abajo lo que SALIÓ por devolución. Con
+   `solo==='dev'` (la ficha «↩️ Dinero devuelto»), primero las devoluciones. Son los MISMOS pagos de `cuadrePagos`: no cuenta nada aparte. */
+var BCO_VER='';
+function abrirBancos(solo){
+  BCO_VER = solo==='dev' ? 'dev' : '';
+  if(typeof POR_COBRAR_VOLVER!=='undefined') POR_COBRAR_VOLVER=null;
+  var pagos=cuadrePagos(), mesTxt=cuadrePeriodoTxt(), vSel=cuadreVendedor();
+  var entro=pagos.filter(function(c){ return !c.dev && c.metodo && c.metodo!=='Efectivo'; }), devs=pagos.filter(function(c){ return c.dev; });
+  var G={}, O=[], tot=0;
+  entro.forEach(function(c){ var k=cuadreForma(c); if(!G[k]){ G[k]={k:k, L:[], m:0}; O.push(k); } G[k].L.push(c); G[k].m=r2(G[k].m+c.monto); tot=r2(tot+c.monto); });
+  O.sort(function(a,b){ var pa=a.indexOf('QR')===0?0:a.indexOf('Tarjeta')===0?1:2, pb=b.indexOf('QR')===0?0:b.indexOf('Tarjeta')===0?1:2; return pa!==pb?pa-pb:a.localeCompare(b,'es'); });
+  var devTot=0; devs.forEach(function(c){ devTot=r2(devTot-c.monto); });
+  var fila=function(c, dev){
+    var p=c.p, ref=[p.oc?(ocEtiq(p.oc)||''):'', p.nota?('nota '+p.nota):'', c.nota?('recibo '+c.nota):'', c.anticipo?'adelanto':'', c.envio?'🚚 flete':''].filter(Boolean).join(' · ');
+    return '<tr class="efe-fila" data-id="'+esc(String(p.id))+'" onclick="bcoAbrirVenta(this.getAttribute(\'data-id\'))" style="cursor:pointer" title="Abrir esta venta">'+
+      '<td style="white-space:nowrap">'+esc(fmtFechaCorta(c.fecha))+'</td>'+
+      '<td><b>'+esc(p.cliente||'—')+'</b>'+(ref?('<br><span style="color:var(--muted);font-size:.86em">'+esc(dev?String(c.nota||'').replace(/^↩️ DEVOLUCIÓN ?·? ?/,''):ref)+'</span>'):'')+'</td>'+
+      (dev?('<td>'+esc(cuadreForma(c))+'</td>'):'')+
+      (vSel?'':'<td>'+esc(p.vendedor||'—')+'</td>')+
+      '<td style="text-align:right;white-space:nowrap"><b'+(dev?' style="color:var(--red)"':'')+'>'+(dev?'−':'')+fmtBs(Math.abs(c.monto))+'</b></td></tr>';
+  };
+  var ord=function(a,b){ return a.fecha<b.fecha?-1:a.fecha>b.fecha?1:String(a.p.cliente||'').localeCompare(String(b.p.cliente||''),'es'); };
+  var bloqueDev = devs.length ? ('<div class="efe-blq" style="margin-top:12px"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px"><b style="font-size:.95rem;color:#be123c">↩️ Dinero devuelto</b>'+
+      '<span style="font-size:.82rem;color:var(--muted)">'+devs.length+' devolución'+(devs.length===1?'':'es')+' · <b>−'+fmtBs(devTot)+'</b> · sale el día en que se devolvió</span></div>'+
+      '<div class="tw"><table class="mini"><thead><tr><th>Día</th><th>Cliente · motivo</th><th>Por</th>'+(vSel?'':'<th>Vendedor</th>')+'<th style="text-align:right">Devuelto</th></tr></thead><tbody>'+
+      devs.slice().sort(ord).map(function(c){ return fila(c, true); }).join('')+'</tbody></table></div></div>') : '';
+  var bloques = O.map(function(k){ var g=G[k];
+    return '<div class="efe-blq" style="margin-top:12px"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px"><b style="font-size:.95rem">🏦 '+esc(k)+'</b>'+
+      '<span style="font-size:.82rem;color:var(--muted)">'+g.L.length+' pago'+(g.L.length===1?'':'s')+' · <b>'+fmtBs(g.m)+'</b></span></div>'+
+      '<div class="tw"><table class="mini"><thead><tr><th>Día</th><th>Cliente</th>'+(vSel?'':'<th>Vendedor</th>')+'<th style="text-align:right">Pagó</th></tr></thead><tbody>'+
+      g.L.slice().sort(ord).map(function(c){ return fila(c, false); }).join('')+'</tbody></table></div></div>'; }).join('');
+  var html='<div class="modal-h" style="background:var(--teal-dk)"><h3>'+(BCO_VER==='dev'?'↩️ Dinero devuelto · −'+fmtBs(devTot):'🏦 Bancos y tarjeta · '+fmtBs(tot))+'</h3><button class="modal-x" onclick="closeModal()">✕</button></div>'+
+    '<div class="modal-b" id="bco-lista">'+
+      '<div style="font-size:.86rem;margin-bottom:6px">'+esc(mesTxt)+(vSel?(' · ventas de '+esc(vSel)):'')+' · entró <b>'+fmtBs(tot)+'</b> en '+entro.length+' pago'+(entro.length===1?'':'s')+
+        (devTot>0.005?(' · ↩️ salió <b>'+fmtBs(devTot)+'</b> devuelto · neto <b>'+fmtBs(r2(tot-devs.filter(function(c){ return c.metodo!=='Efectivo'; }).reduce(function(s,c){ return r2(s-c.monto); },0)))+'</b> en el banco'):'')+'</div>'+
+      '<div style="font-size:.76rem;color:var(--muted)">👆 Tocá un cliente para abrir su venta. Cada grupo es un extracto: lo que entró por esa forma de pago.</div>'+
+      ((O.length||devs.length) ? '<div style="max-height:calc(64vh / var(--vz,1));overflow:auto">'+(BCO_VER==='dev'?(bloqueDev+bloques):(bloques+bloqueDev))+'</div>'
+                    : '<div class="empty" style="padding:18px 0">No entró nada por banco ni tarjeta en '+esc(mesTxt)+'.</div>')+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" style="width:auto;margin-left:auto" onclick="closeModal()">Cerrar</button></div>'+
+    '</div>';
+  openModal(html, true);
+}
+function bcoAbrirVenta(id){ POR_COBRAR_VOLVER={ origen:'bco', id:String(id) }; showContaModal(id); }
 function renderCuadre(){
   var box=document.getElementById('cua-metrics'); if(!box) return;
   // 26/09: el campo del arqueo en que se está tipeando (se le devuelve el foco al final, ver setCuadreArqueo).
@@ -21786,14 +21836,21 @@ function renderCuadre(){
     ? { f:_ae.getAttribute('data-forma'), v:_ae.value, s:_ae.selectionStart, e:_ae.selectionEnd } : null;
   var pagos=cuadrePagos(), formas=cuadrePorForma(pagos);
   var total=0; pagos.forEach(function(c){ total=r2(total+c.monto); });
-  var ventas={}; pagos.forEach(function(c){ if(!c.stc) ventas[c.p.id]=1; });   // 🔧 (20/11) una ATC contra costo no es una venta
+  /* ↩️ (07/12, dueño, con noviembre de Andrea: «¿le quitaste los 770 devueltos?… no cuadra lo que ingresó y lo que se devolvió, es como si no
+     hubiera entrado ese dinero») Las fichas muestran lo que ENTRÓ (sin restar las devoluciones) y lo devuelto va en su propia ficha
+     «↩️ Dinero devuelto», con el neto. `total` (neto) y `formas` siguen como antes para el cierre por forma de pago, el texto y el Excel:
+     el extracto del banco sí muestra la salida. */
+  var entro=pagos.filter(function(c){ return !c.dev; }), devs=pagos.filter(function(c){ return c.dev; });
+  var totalEntro=0; entro.forEach(function(c){ totalEntro=r2(totalEntro+c.monto); });
+  var devuelto=0, devBanco=0, devEfe=0; devs.forEach(function(c){ var m=-c.monto; devuelto=r2(devuelto+m); if(c.metodo==='Efectivo') devEfe=r2(devEfe+m); else devBanco=r2(devBanco+m); });
+  var ventas={}; entro.forEach(function(c){ if(!c.stc) ventas[c.p.id]=1; });   // 🔧 (20/11) una ATC contra costo no es una venta
   /* ⚠️ «Sin método anotado» NO es banco (§4ft). Todo lo que no era Efectivo caía en «Bancos
      y tarjeta — para conciliar con el extracto»: un «A cuenta» viejo sin método (casi seguro
      efectivo en la mano de la vendedora) aparecía como plata que tiene que estar en un
      extracto donde nunca va a estar, y no aparecía en el efectivo por retirar. Va aparte y
      se dice que falta anotar con qué se pagó. */
   var efectivo=0, banco=0, sinMet=0;
-  formas.forEach(function(f){
+  cuadrePorForma(entro).forEach(function(f){
     if(f.efectivo) efectivo=r2(efectivo+f.monto);
     else if(f.sinMetodo) sinMet=r2(sinMet+f.monto);
     else banco=r2(banco+f.monto);
@@ -21838,12 +21895,16 @@ function renderCuadre(){
   var deQuien=vendSel?('de '+vendSel):'del equipo';
 
   box.innerHTML=
-    mc('var(--teal)','Entró en el período',fmtBs(total), pagos.length+' pago'+(pagos.length===1?'':'s')+' · '+Object.keys(ventas).length+' venta'+(Object.keys(ventas).length===1?'':'s')+
+    mc('var(--teal)','Entró en el período',fmtBs(totalEntro), entro.length+' pago'+(entro.length===1?'':'s')+' · '+Object.keys(ventas).length+' venta'+(Object.keys(ventas).length===1?'':'s')+
+       (devuelto>0.005?('<br>↩️ '+fmtBs(devuelto)+' devuelto · neto <b>'+fmtBs(total)+'</b>'):'')+
        (recargos>0?(' · 🚚 '+fmtBs(recargos)+' de recargos'):'')+
        (function(){ var t=0; pagos.forEach(function(c){ if(c.stc) t=r2(t+c.monto); }); return t>0.005 ? (' · 🔧 '+fmtBs(t)+' de ATC contra costo (no son ventas)') : ''; })())+   // 🔧 (20/11)
-    (efectivo>0.005 ? mcToca('var(--green)','Efectivo (caja)',fmtBs(efectivo),'lo que se cobró en efectivo',"abrirEfectivo(cuadreVendedor())",'👆 Tocá para ver qué clientes pagaron y cuánto')
+    (efectivo>0.005 ? mcToca('var(--green)','Efectivo (caja)',fmtBs(efectivo),'lo que se cobró en efectivo'+(devEfe>0.005?('<br>↩️ '+fmtBs(devEfe)+' se devolvió en efectivo (sale de la caja)'):''),"abrirEfectivo(cuadreVendedor())",'👆 Tocá para ver qué clientes pagaron y cuánto')
                     : mc('var(--green)','Efectivo (caja)',fmtBs(efectivo),'lo que se cobró en efectivo'))+
-    mc('var(--teal-dk)','Bancos y tarjeta',fmtBs(banco),'para conciliar con el extracto')+
+    ((banco>0.005 || devBanco>0.005) ? mcToca('var(--teal-dk)','Bancos y tarjeta',fmtBs(banco),'lo que entró al banco · para conciliar con el extracto'+
+         (devBanco>0.005?('<br>↩️ '+fmtBs(devBanco)+' salió por devolución ('+esc(cuadreDevFormasTxt(devs, false))+')'):''),
+         "abrirBancos()", '👆 Tocá para ver qué ventas entraron por banco y tarjeta')
+       : mc('var(--teal-dk)','Bancos y tarjeta',fmtBs(banco),'para conciliar con el extracto'))+
     (sinMet>0.005 ? mc('var(--amber)','⚠️ Sin método anotado',fmtBs(sinMet),'no se sabe si fue caja o banco — abrí la venta y anotá con qué pagó','#7c4b00') : '')+
     mc('#7c3aed','Efectivo retirado',fmtBs(retirado),
        rets.length ? (rets.length+' retiro'+(rets.length===1?'':'s')+' · 🧾 '+fmtBs(retirosPorTipo(rets,'Facturado'))+' facturado'+
@@ -21883,15 +21944,23 @@ function renderCuadre(){
     /* 🛏️💚 Las dos marcas. Van juntas y con el % para que se lea de un vistazo cuánto
        aportó cada caja — y si no suman 100, es que hay plata de alguien sin marca. */
     (function(){
-      var M=totalPorMarca(pagos), out='';
-      var pc=function(bs){ return total>0.005 ? (Math.round(bs/total*100)+'% de lo que entró') : 'sin movimientos'; };
+      var M=totalPorMarca(entro), out='';
+      var pc=function(bs){ return totalEntro>0.005 ? (Math.round(bs/totalEntro*100)+'% de lo que entró') : 'sin movimientos'; };
       MARCAS.forEach(function(g){
         var d=M[g.k];
+        /* ↩️ (07/12, dueño: «a los vendedores de Heaven en vez de mostrar la ficha Sueña debería mostrar dinero devuelto») Con una vendedora
+           elegida, la marca que no es la suya (vacía) deja su lugar a «Dinero devuelto». */
+        if(vendSel && !d.nv && Math.abs(d.bs)<0.005) return;
         out+=mc(g.col, g.ico+' '+g.lbl, fmtBs(d.bs),
           d.nv ? (d.nv+' venta'+(d.nv===1?'':'s')+' · '+pc(d.bs)) : 'sin ventas en el período', g.txt);
       });
       if(M.otros.bs>0.005) out+=mc('var(--amber)','⚠️ Sin marca',fmtBs(M.otros.bs),
         M.otros.nv+' venta'+(M.otros.nv===1?'':'s')+' de vendedores que no están en ninguna marca');
+      if(vendSel || devuelto>0.005) out+= devuelto>0.005
+        ? mcToca('#be123c','↩️ Dinero devuelto',fmtBs(devuelto),
+            devs.length+' devolución'+(devs.length===1?'':'es')+' · '+esc(cuadreDevFormasTxt(devs, true))+'<br>entró '+fmtBs(totalEntro)+' − devuelto '+fmtBs(devuelto)+' = neto <b>'+fmtBs(total)+'</b>',
+            "abrirBancos('dev')", '👆 Tocá para ver a quién y por qué')
+        : mc('var(--green)','↩️ Dinero devuelto','✅ Nada','no se le devolvió plata a ningún cliente en '+esc(cuadrePeriodoTxt()));
       return out;
     })()+
     (anotadas
@@ -25427,6 +25496,8 @@ function showContaModal(id){
       clfVolverHtml(p.id)+(POR_COBRAR_VOLVER ? (POR_COBRAR_VOLVER.origen==='mis' ? misCobrarVolverHtml()   // 💵 (295)
           : POR_COBRAR_VOLVER.origen==='efe'
           ? ('<button type="button" id="pc-volver" class="btn btn-ghost btn-sm" style="width:auto;margin-bottom:10px" onclick="abrirEfectivo(EFE_VER_QUIEN, EFE_VER_SOLO)">← Volver al '+(EFE_VER_SOLO?'efectivo por retirar':'efectivo cobrado')+'</button>')
+          : POR_COBRAR_VOLVER.origen==='bco'
+          ? ('<button type="button" id="pc-volver" class="btn btn-ghost btn-sm" style="width:auto;margin-bottom:10px" onclick="abrirBancos(BCO_VER)">← Volver a '+(BCO_VER==='dev'?'lo devuelto':'bancos y tarjeta')+'</button>')
           : POR_COBRAR_VOLVER.origen==='cbz'
           ? ('<button type="button" id="pc-volver" class="btn btn-ghost btn-sm" style="width:auto;margin-bottom:10px" onclick="cbzVolver()">← Volver a la cobranza</button>')
           : POR_COBRAR_VOLVER.origen==='efd'
@@ -73208,7 +73279,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-05-c';
+var PANEL_V='2026-12-07-c';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
