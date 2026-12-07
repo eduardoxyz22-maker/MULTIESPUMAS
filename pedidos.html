@@ -36180,6 +36180,11 @@ var QUICK_DEFS=[
   /* 🗓️ (26-27/10) El stock de los próximos 5 días hábiles, desde HOY (`semanaDias`). Parpadea en rojo si hay productos sin revisar o sin pedir. */
   {k:'semana',      lbl:'🗓️ Semana',        todo:true, test:function(p){ return semanaEntra(p); },
                                           alerta:function(){ return semanaDatos().tot.alerta; }, alertaTxt:'por revisar', tit:semanaTitulo},
+  /* 🏭 (07/12, dueño, con el 11-337: «logística filtra por los chips») Los pedidos con algo que hay que mandar a producir (`lmpDatos`, sin límite
+     de días). Parpadea en rojo con lo que llega a su último día (hoy o mañana) o ya no llega. */
+  {k:'producir',    lbl:'🏭 Producir',      todo:true, test:function(p){ try{ return lmpDatos().L.some(function(l){ return l.p===p || String(l.p.id)===String(p.id); }); }catch(e){ return false; } },
+                                          alerta:function(){ try{ return lmpDatos().rojo; }catch(e){ return 0; } }, alertaTxt:'último día',
+                                          tit:function(n){ return n ? (n+' producto'+(n===1?'':'s')+' llega'+(n===1?'':'n')+' a su último día para mandar a producir (o ya no llega'+(n===1?'':'n')+')') : 'Lo que hay que mandar a producir, con su último día'; }},
   {k:'cobrar',     lbl:'💰 Por cobrar',    test:function(p){return !p.pagado && !noSeCobra(p);}},   // (25/09) ATC/RPT no se cobran (§4fy)
   {k:'sinchofer',   lbl:'🚚 Sin chofer',    test:function(p){return !(p.chofer||p.vehiculo) && !entregaAConfirmar(p);}},   // 📦 (propuesta 76) sin día no espera camión
   {k:'noentregado', lbl:'📦 No entregados', test:function(p){return !p.entregado;}},
@@ -73390,7 +73395,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-07-f';
+var PANEL_V='2026-12-07-g';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

@@ -41,7 +41,9 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
     lmpAbrir(); var lista=(document.getElementById('lmp-lista')||{}).innerText||''; closeModal();
     var div=document.createElement('div'); div.innerHTML=lmpMisHtml(STATE.find(function(p){ return p.id==='102'; })); var mis=div.innerText;
     var card=misCardHtmlBase(STATE.find(function(p){ return p.id==='101'; }), 1);
-    return { ids:D.L.map(function(l){ return l.p.id; }).sort(), u101:por['101']&&por['101'].ult, r101:por['101']&&por['101'].rojo, u102:por['102']&&por['102'].ult, r102:por['102']&&por['102'].rojo,
+    var qd=QUICK_DEFS.find(function(d){ return d.k==='producir'; }), qi=QUICK_DEFS.findIndex(function(d){ return d.k==='producir'; }), si=QUICK_DEFS.findIndex(function(d){ return d.k==='semana'; });
+    var chip={ al:qd&&qd.alerta(), n:STATE.filter(function(p){ return qd.test(p); }).map(function(p){ return p.id; }).sort(), junto:qi===si+1 };
+    return { chip:chip, ids:D.L.map(function(l){ return l.p.id; }).sort(), u101:por['101']&&por['101'].ult, r101:por['101']&&por['101'].rojo, u102:por['102']&&por['102'].ult, r102:por['102']&&por['102'].rojo,
              t103:por['103']&&por['103'].tarde, H:H&&{ sev:H.sev, n:H.n, t:H.t }, lista:lista, mis:mis, card:/esperando que logística lo mande a producir/.test(card) };
   });
   chk('1. sin stock, entrega 15/12: «pedir a más tardar» el viernes 11/12, ámbar', r.u101==='2026-12-11' && r.r101===false, r);
@@ -51,6 +53,7 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
   chk('5a. «Para hacer» de logística: rojo, cuenta los 2 de hoy/mañana o que ya no llegan', r.H && r.H.sev==='r' && r.H.n===2, r.H);
   chk('5b. la lista dice el último día y abre el pedido', /Pedir a más tardar/.test(r.lista) && /12-101/.test(r.lista) && /HOY/.test(r.lista) && /ya no llega/.test(r.lista), r.lista.slice(0,400));
   chk('6. la vendedora lo ve en su pedido: «esperando que logística lo mande a producir»', /esperando que logística lo mande a producir \(HOY es el último día\)/.test(r.mis) && r.card, r.mis);
+  chk('7. el chip «🏭 Producir» va al lado de «Semana», muestra esos pedidos y parpadea con los 2 del último día', r.chip.junto && JSON.stringify(r.chip.n)==='["101","102","103"]' && r.chip.al===2, r.chip);
   chk('sin errores de la página', errores.length===0, errores);
   console.log('\n'+PASS+' bien · '+FAIL+' mal'); await browser.close(); process.exit(FAIL?1:0);
 })();
