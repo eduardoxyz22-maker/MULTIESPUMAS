@@ -15858,7 +15858,10 @@ var CBZ_MAY_FIJOS=['Multicenter','Tienda Amiga','ROHO','Copacaba','Luis Franco']
    la Lista de carga. La rutina de los correos adelanta una OC nueva a la entrega que ya estaba si hay stock y la marca con `adel` (el día
    que le tocaba) en el primer producto: «adelantada del vie 04/12». No cambia cupos, camiones ni nada guardado. Sin ATC, RPT, venta de
    tienda, retiros, borradores ni lo que retira el cliente. En Playwright apagado salvo `window.JNT_PRUEBA`. `tests/test_una_entrega.js`. */
-function jntVa(){ try{ return !navigator.webdriver || !!window.JNT_PRUEBA; }catch(e){ return true; } }
+/* 🚫 (07/12, dueño: «deja de juntar las entregas, se están confundiendo… que entren individual y no las junten») APAGADO: cada OC se ve sola, sin
+   la caja violeta. `JNT_ACTIVO=true` la vuelve a prender (solo si el dueño lo pide). Las pruebas la miran con `JNT_PRUEBA`. */
+var JNT_ACTIVO=false;
+function jntVa(){ try{ if(window.JNT_PRUEBA) return true; return JNT_ACTIVO && !navigator.webdriver; }catch(e){ return false; } }
 function jntDir(d){ return sinTildes(String(d||'')).toLowerCase().replace(/[^a-z0-9]+/g,'').replace(/(santacruz(delasierra)?|scz|bolivia)+$/,''); }   // «…, Santa Cruz» = «…, Santa Cruz de la Sierra.»
 function jntClave(p){
   if(!p || !p.fecha || esFilaSistema(p) || esATC(p.oc) || esRPT(p.oc) || esVentaTienda(p) || /^__/.test(String(p.id||''))) return '';
@@ -73297,7 +73300,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-07-d';
+var PANEL_V='2026-12-07-e';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

@@ -58,6 +58,8 @@ const L=[
   chk('8. la Lista de carga lo dice arriba, una OC por renglón', /Van juntas/.test(R.carga) && /11-402 · OC 34318/.test(R.carga) && /11-403 · OC 260600294/.test(R.carga), R.carga);
   chk('9. un pedido solo no muestra nada', R.sinFicha==='', R.sinFicha);
   chk('10. editar el pedido conserva «adelantada» (heredarMarcas pasa `adel`)', R.adel==='2026-12-04', R.adel);
+  const apagado = await p.evaluate(()=>{ var p=window.JNT_PRUEBA; window.JNT_PRUEBA=0; var r={ act:JNT_ACTIVO, va:jntVa() }; window.JNT_PRUEBA=p; return r; });
+  chk('11. APAGADO (07/12, dueño: «que entren individual y no las junten»): sin la bandera de prueba no se junta nada', apagado.act===false && apagado.va===false, apagado);
   chk('sin errores en la página', !errs.length, errs);
   console.log(`\n${PASS} bien, ${FAIL} mal`); await b.close(); process.exit(FAIL?1:0);
 })();

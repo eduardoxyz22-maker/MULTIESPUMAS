@@ -2311,6 +2311,9 @@ hasta el monto y lleva en `nota` las notas de venta y recibos (`waErNotas_`). La
 `test_wa_er` §10f) ni al cliente del próximo día con camión (le llega el recordatorio). 📅 P1 decidido (dueño, 08/11: «A»): «cómo va cada vendedor» y
 todo «a esta altura» del panel comparan los mismos días hábiles (`waVbCorte_` = `pryCorteAltura`); el lunes 09/11 bajan Jonathan y Mirian, no 5.
 
+## 🔗 Entregas juntas: APAGADO
+🚫 (07/12, dueño: *«deja de juntar las entregas, se están confundiendo… que entren individual y no las junten»*; pasó con Multicenter: las OC 34239, 34318 y 34214 se adelantaron por correo al 01/12, el panel las dejó en su día y se entregaron y facturaron DOS veces; PUBLICADO 07/12, versión 2026-12-07-e): el cargador de correos no adelanta ni junta (`JUNTAR_ACTIVO = False` en `cargar_pedidos.py`, rama de trabajo) y el panel no muestra la caja violeta (`JNT_ACTIVO=false`; las pruebas con `JNT_PRUEBA`). No prenderlo sin que el dueño lo pida.
+
 ## 🚚 Los choferes de cada camión, que rotan (§4om, 06/11; dueño: *«Carry Omar-Ysrael · Fotón nuevo Fernando-Luis Pierre · Fotón encarpado
 Cristhian-Diego · Fotón insumo Miguel Melgar… Es rotativo sí»*; PUBLICADO 06/11, versión 2026-11-06-d)
 - `VEHICULOS` con la lista del dueño; el PRIMERO de cada camión es el que se pone solo al elegir el camión (Carry → Omar). Luis Eyzaguirre YA NO
