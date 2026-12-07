@@ -97,6 +97,9 @@ function servidor(props, K, ops) {
   };
   ctx.globalThis = ctx; vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(GS, 'utf8'), ctx);
+  /* 🔕 (07/12, dueño) el servidor 12-07-a ya no manda el WhatsApp (CRUCE_WA_ACTIVO = false); estas pruebas lo prenden para seguir
+     cuidando la regla, salvo `ops.sinWa` (§14). */
+  if (!(ops && ops.sinWa) && 'CRUCE_WA_ACTIVO' in ctx) ctx.CRUCE_WA_ACTIVO = true;
   const post = (b) => JSON.parse(ctx.doPost({ postData:{ contents:JSON.stringify(b) }, parameter:{} })._t);
   const guardar = (rec) => { const r = post({ action:'save', pedido:rec }); if (r.ok) rec.rev = r.pedido.rev; return r; };
   const cola = () => JSON.parse(P.CRUCE_COLA || '[]');
@@ -272,6 +275,18 @@ console.log('\n── 12. La lectura dice qué ventas nombraron a quién (para p
   chk('⚠️ la venta de Isabel nombra a Carola en `cx` (aunque a Carola no le llegue el WhatsApp), sin celular ni cliente', cx && cx.n[0] === 'Carola Chavez' && cx.v === 'Isabel Robledo' && !('c' in cx) && !JSON.stringify(cx).includes('70011122'), cx);
   const pl = A.ctx.WA_PLANTILLAS.filter(x => x.n === 'asesora_cliente_compro')[0];
   chk('el WhatsApp a la asesora le dice que puede pedir revisión en Mis pedidos → Para hacer', /pedí revisión desde el panel/.test(pl.t) && /Mis pedidos → Para hacer/.test(pl.t), pl.t.slice(-160));
+}
+
+console.log('\n── 14. 🔕 Sin WhatsApp (dueño, 07/12): queda solo en el panel ──');
+{
+  const A = servidor(VEND, kommoHeaven(), { sinWa:true });
+  A.ctx.CRUCE_WA_ACTIVO = false;
+  const p1 = ped(); A.guardar(p1);
+  pasar(2); A.ctx.waRepaso();
+  const L = A.ctx.cruceParaLista_();
+  chk('⚠️ 14a. con CRUCE_WA_ACTIVO apagado no sale ningún WhatsApp a Carola', A.cx().length === 0, A.cx().map(x => x.to));
+  chk('⚠️ 14b. …pero la venta queda para el panel: la lectura `cx` nombra a Carola (Para hacer → Pedir revisión)', L.some(x => x.id === p1.id && x.n.indexOf('Carola Chavez') >= 0), L);
+  chk('14c. el servidor viene con el WhatsApp apagado', /var CRUCE_WA_ACTIVO = false;/.test(fs.readFileSync(GS, 'utf8')));
 }
 
 console.log('\n── 13. Podar CRUCE_HECHO no se lleva lo que una asesora todavía puede reclamar ──');

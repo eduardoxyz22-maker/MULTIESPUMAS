@@ -1205,6 +1205,11 @@ guarda igual (la venta nunca se frena; el servidor manda el WhatsApp al minuto).
 - Al guardar una venta, `doSave` → `cruceAlGuardar_` → `CRUCE_COLA`; `waRepasoBot_` (`cruceTomar_` en el candado, `cruceElegir_` afuera) mira con
   «¿Quién lo atiende?» si OTRA asesora de la MISMA marca atiende a ese cliente y le manda UNA vez `asesora_cliente_compro` (termina con «pedí
   revisión desde el panel: Mis pedidos → Para hacer»). Nunca frena la venta. `CRUCE_HECHO` {t, v, n, c, a}; `list.cx` (`cruceParaLista_`, 20 días).
+- 🔕 **Sin WhatsApp desde el servidor `2026-12-07-a`** (07/12, dueño: *«quita del bot que envíe mensaje por WhatsApp si otro asesor está atendiendo tu
+  cliente o lo cerró, muchos conflictos, que aparezca nomás en el panel»*): `CRUCE_WA_ACTIVO = false` → el cruce se sigue mirando en Kommo y queda en
+  CRUCE_HECHO (`n`, la lectura `list.cx`), así que la asesora lo ve en «Para hacer» → Pedir revisión, pero `asesora_cliente_compro` ya no sale. Volver a
+  prenderlo = `true`. Los textos de la página dicen «le aparece en su panel» con un servidor ≥ 12-07-a. `test_cruce_ventas` prende el WhatsApp para
+  seguir cuidando la regla y §14 prueba el apagado.
 - Formulario: cartel que SOLO avisa («Este cliente puede ser de X… que haya mensajes no significa que lo haya atendido»), sin botón (`cruceFormPintar`).
 - «Pedir revisión» la pide SOLO la asesora que reclama (la del WhatsApp), desde Mis pedidos → Para hacer (`crxMios`/`crxHacer`, `crvFormAbrir`):
   TODO obligatorio (gestión, cuándo, la excepción de la 032 si va, detalle) y mínimo 2 capturas, al menos 1 de Kommo (`CRV_FOTOS_MIN`, ≤ 15 días).

@@ -73490,7 +73490,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-07-k';
+var PANEL_V='2026-12-07-l';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -74807,7 +74807,7 @@ function cruceFormPintar(){
     if(o.por==='creo') return esc(o.n)+' '+esc(qaCreoTxt(o))+' ('+qaHace(o.ts, o.ahora)+')';
     return o.por==='fecha' ? esc(o.n)+' tiene una fecha acordada con el cliente para el '+esc(qaFecha(o.ts)) : esc(o.n)+' conversó con el cliente el '+esc(qaFecha(o.ts))+' ('+qaHace(o.ts, o.ahora)+')';
   }).join(' · ');
-  var wa=servidorTiene(CRUCE_SERVIDOR) ? ' Al guardar, a '+esc(nombres)+' se le avisa por WhatsApp que su cliente compró y que la venta la cargaste vos.' : '';
+  var wa=servidorTiene(CRUCE_SERVIDOR) ? (servidorTiene('2026-12-07-a') ? ' Al guardar, a '+esc(nombres)+' le aparece en su panel que su cliente compró y que la venta la cargaste vos.' : ' Al guardar, a '+esc(nombres)+' se le avisa por WhatsApp que su cliente compró y que la venta la cargaste vos.') : '';   // 🔕 (07/12) desde el servidor 12-07-a, sin WhatsApp
   /* (dueño, 20/11) «Puede ser de»: que haya mensajes en Kommo no prueba que lo atendió de verdad → la vendedora puede pedir revisión
      (queda en Administración al guardar la venta, `crv`). */
   var h='⚠️ <b>Este cliente puede ser de '+esc(nombres)+'</b> (según Kommo, en los últimos '+QA_DIAS+' días). '+
@@ -75136,7 +75136,7 @@ function crvCruceHtml(x){
   var est=!c ? '<span class="crv-est">sin reclamo</span>'
     : (c.r ? '<span class="crv-est dec">decidido: es de '+esc(c.r)+'</span>' : '<span class="crv-est pend">revisión pedida por '+esc(c.por||'—')+'</span>');
   return '<div class="crv-it crv-cx"><b>'+esc(ocEtiq(p.oc))+' · '+esc(String(p.cliente||'—').trim())+'</b>'+est+
-    '<span class="crv-s">La cargó <b>'+esc(p.vendedor||x.v||'—')+'</b> · según Kommo lo atendía <b>'+esc(x.n.join(', ')||'—')+'</b> (se le avisó por WhatsApp el '+
+    '<span class="crv-s">La cargó <b>'+esc(p.vendedor||x.v||'—')+'</b> · según Kommo lo atendía <b>'+esc(x.n.join(', ')||'—')+'</b> (se le avisó el '+
       esc(fmtFechaCorta(isoDeTsBolivia(x.t*1000)))+')</span>'+
     '<div class="crv-b"><button type="button" class="btn btn-sm btn-ghost" onclick="closeModal();showPedidoModal(\''+id+'\')">📄 Abrir el pedido</button></div></div>';
 }
@@ -75148,7 +75148,7 @@ function crvCuerpoHtml(){
     (L.length ? L.map(crvItemHtml).join('') : '<p class="rd-vacio">✅ No queda ningún pedido de revisión.</p>')+
     (function(){ var D=crvDecididas(); return D.length ? '<details style="margin-top:10px"><summary><b>Ya decididas</b> (últimos 30 días: '+D.length+')</summary>'+D.map(crvItemHtml).join('')+'</details>' : ''; })()+
     (function(){ var X=crvCruces(); return '<details class="crv-cxs" style="margin-top:10px"'+(L.length?'':' open')+'><summary><b>🔀 Cruces avisados</b> (últimos '+CRX_DIAS+' días: '+X.length+')</summary>'+
-      '<p class="crv-s" style="margin:6px 0 8px">Todas las ventas en las que, al guardarlas, Kommo mostraba que otra asesora de la misma marca atendía al cliente. A esa asesora se le avisó por WhatsApp; si no pidió revisión, queda como «sin reclamo».</p>'+
+      '<p class="crv-s" style="margin:6px 0 8px">Todas las ventas en las que, al guardarlas, Kommo mostraba que otra asesora de la misma marca atendía al cliente. A esa asesora le aparece en su panel («Para hacer»; hasta el 07/12 también le llegaba un WhatsApp); si no pidió revisión, queda como «sin reclamo».</p>'+
       (X.length ? X.map(crvCruceHtml).join('') : '<p class="rd-vacio">No hubo cruces en estos días.</p>')+'</details>'; })()+
     crvRevHtml();
 }
