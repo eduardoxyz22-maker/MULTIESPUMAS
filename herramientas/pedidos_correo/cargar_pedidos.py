@@ -22,7 +22,9 @@ Eduardo Añez. Antes de cada uno relee la planilla:
     cargar, `stock_fecha.js` le pregunta a la página publicada (sin red, solo lee) el primer día en que cada producto se puede entregar,
     con la MISMA cuenta del cuadrito del formulario de las vendedoras (lo libre en PTF/Banzer/Moreno, lo que viene de fábrica, y si no hay,
     el plazo de producción). El pedido va al MÁS TARDE entre el día pedido, ese día y el primero con cupo. Solo `dia_del_dueno` lo salta.
-    Si no se puede revisar el stock, NO se carga nada (la próxima vuelta lo vuelve a intentar).
+    Si no se puede revisar el stock (la página no baja, la planilla no trae el stock o ningún Excel), NO se carga nada (la próxima vuelta
+    lo vuelve a intentar). Discontinuado y sin stock: no se carga. Un producto que el panel no reconoce o que ningún Excel cuenta: se carga
+    el día pedido con «⚠️ REVISAR» y `stock_sin_revisar` en el resumen (a ese cliente NO se le confirma por correo: se le avisa al dueño).
   · cada guardado va con `tr4:1` (08/11, dueño: «por cada pedido que generes en el panel… un mensaje únicamente a mí… y recordarme
     que lo debo subir al TR4»): desde el servidor 2026-11-07-f, a los ~2 minutos el bot le manda `pedido_correo_tr4` al PRIMERO de
     WA_DUENO con los datos del pedido. Un servidor anterior lo ignora.
@@ -581,10 +583,20 @@ def main():
             if stock is None:
                 resumen.append({"clave": clave, "resultado": "NO cargado: " + stock_mal + ' (no se carga sin revisar el stock; la próxima vuelta lo intenta de nuevo)'})
                 continue
-            st = stock.get(clave or ('#%d' % i)) or {}
-            for x in st.get('det') or []:
-                if not x.get('desde'):
-                    notas.append('⚠️ No pude revisar el stock de %s (%s): quedó el día pedido.' % (x.get('nom'), x.get('tipo')))
+            st = stock.get(clave or ('#%d' % i))
+            if st is None:
+                resumen.append({"clave": clave, "resultado": "NO cargado: la revisión del stock no devolvió este pedido (la próxima vuelta lo intenta de nuevo)"})
+                continue
+            nofab = [x for x in st.get('det') or [] if x.get('tipo') == 'nofab']
+            if nofab:
+                # 🛑 Discontinuado y sin stock: no hay día que prometer. Se le dice al dueño; no se carga.
+                resumen.append({"clave": clave, "resultado": "NO cargado: %s ya no se fabrica y no queda stock (preguntale al dueño qué hacer)"
+                                % ', '.join('%s ×%s' % (x.get('nom'), x.get('cant')) for x in nofab)})
+                continue
+            sin_rev = [x for x in st.get('det') or [] if not x.get('desde')]
+            for x in sin_rev:
+                notas.append('⚠️ REVISAR: no sé el stock de %s (%s): quedó el día pedido, sin confirmar que haya.' % (
+                    x.get('nom'), {'desconocido': 'el panel no reconoce el producto', 'sincontar': 'no está contado en los Excel'}.get(x.get('tipo'), x.get('tipo'))))
             desde = st.get('desde') or ''
             if desde and desde > rec['fecha']:
                 faltan = [x for x in (st.get('det') or []) if x.get('desde') and x['desde'] > rec['fecha']]
@@ -596,6 +608,8 @@ def main():
                 if datetime.date.fromisoformat(desde).weekday() == 5 and rec['turno'] == 'PM':
                     rec['turno'] = 'AM'   # el sábado el camión sale solo a la mañana
                 rec['nroDia'] = next_dia(P, desde)
+            if sin_rev:
+                rec['_stock_sin_revisar'] = True
         junto = juntar_con(P, rec)
         orig = (rec['fecha'], rec['turno'], rec['observaciones'])
         if junto:
@@ -612,7 +626,8 @@ def main():
             notas.append(('🔗 Adelantado del %s al %s %s' % (antes, rec['fecha'], rec['turno']) if antes != rec['fecha'] else
                           '🔗 Va el %s %s' % (rec['fecha'], rec['turno'])) + ' junto con %s, la misma entrega (hay stock en PTF/Banzer).' % junto.get('oc'))
         if not guardar:
-            resumen.append({"clave": clave, "resultado": "se cargaría", "oc": rec['oc'], "fecha": rec['fecha'],
+            sr = rec.pop('_stock_sin_revisar', False)
+            resumen.append({"clave": clave, "resultado": "se cargaría", "oc": rec['oc'], "fecha": rec['fecha'], **({"stock_sin_revisar": True} if sr else {}),
                             "turno": rec['turno'], "total": rec['saldo'], "lugar_guardado": bool(rec['maps']), "notas": notas,
                             **({"pdf": d['pdf']} if d.get('pdf') else {})})
             continue
@@ -624,6 +639,7 @@ def main():
                 rec['productos'][0]['opdf'] = [f]
             else:
                 notas.append('📄 El PDF no quedó en el pedido: ' + motivo + '.')
+        stock_sin_rev = rec.pop('_stock_sin_revisar', False)
         pedida = rec['fecha']
         turno0 = rec['turno']
         res = None
@@ -696,7 +712,7 @@ def main():
             g = res.get('pedido') or {}
             resumen.append({"clave": clave, "resultado": "CARGADO", "oc": g.get('oc') or rec['oc'], "fecha": rec['fecha'],
                             "turno": rec['turno'], "nroDia": g.get('nroDia') or rec['nroDia'], "total": rec['saldo'],
-                            "pedida": pedida, **({"junto_con": junto.get('oc')} if junto else {}), "lugar_guardado": bool(rec['maps']), "notas": notas,
+                            "pedida": pedida, **({"junto_con": junto.get('oc')} if junto else {}), **({"stock_sin_revisar": True} if stock_sin_rev else {}), "lugar_guardado": bool(rec['maps']), "notas": notas,
                             "pdf_en_el_pedido": bool(rec['productos'][0].get('opdf')),
                             **({"dia_lleno_forzado": forzado} if forzado else {})})
         else:

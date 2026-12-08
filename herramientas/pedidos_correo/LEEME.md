@@ -35,8 +35,10 @@ nueva con el conector de Gmail (cuenta **mithoseg@gmail.com**). No hace falta ni
    la MISMA cuenta del cuadrito del formulario de las vendedoras): el pedido queda el MÁS TARDE entre el día pedido, el primer día que el
    stock permite y el primero con cupo. La nota «📦 Por stock: se pidió para el … y quedó el …» dice por qué: va al resumen y, en la
    respuesta a Multicenter/Tienda Amiga, se da la fecha NUEVA. Si la revisión del stock falla, el pedido sale «NO cargado» (no se carga a
-   ciegas): decirlo en el resumen; la próxima vuelta lo vuelve a intentar. «⚠️ No pude revisar el stock de …» (un producto que el panel no
-   reconoce) = quedó el día pedido: decirlo en el resumen. `dia_del_dueno` NUNCA lo pone la vuelta: solo cuando el dueño lo dice en el chat.
+   ciegas): decirlo en el resumen; la próxima vuelta lo vuelve a intentar (lo mismo si la planilla no trae el stock o ningún Excel).
+   Discontinuado y sin stock: «NO cargado… ya no se fabrica»: decírselo al dueño. «⚠️ REVISAR: no sé el stock de …» + `"stock_sin_revisar":
+   true` (un producto que el panel no reconoce o que ningún Excel cuenta) = quedó cargado el día pedido SIN confirmar que haya: a ese cliente
+   NO se le responde el correo (se le dice al dueño en el resumen, para que confirme él). `dia_del_dueno` NUNCA lo pone la vuelta: solo cuando el dueño lo dice en el chat.
 4. Terminar con un resumen corto: qué se cargó (N° del panel, cliente, fecha, total), qué ya estaba y qué NO se pudo cargar y por qué.
 
 📥 **El aviso al dueño para subirlo al TR4** (08/11, dueño: *«por cada pedido que generes en el panel, necesito que el bot me envíe un mensaje

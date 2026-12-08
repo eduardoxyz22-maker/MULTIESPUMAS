@@ -27,9 +27,13 @@ let pw; try { pw = require('playwright'); } catch (e) { pw = require('/opt/node2
     apiSave = function () { return Promise.reject(new Error('solo lectura')); };
     apiPost = function () { return Promise.reject(new Error('solo lectura')); };
     await refrescarEstado();
-    var out = {};
+    /* Sin el stock leído o sin ningún Excel de almacén, la revisión NO vale: el cargador no carga nada (no a ciegas). */
+    if (!STOCK_CARGADO || !(L || []).some(function (p) { return p && p.id === '__stock__'; })) return { _error: 'la planilla no trae el stock' };
+    if (typeof stockHayAlgunExcel === 'function' && !stockHayAlgunExcel()) return { _error: 'no hay ningún Excel de almacén cargado' };
+    var out = {}, hoy = todayStr();
     D.forEach(function (d, i) {
-      var clave = String(d.clave || ('#' + i)), fecha = String(d.fecha || todayStr());
+      var clave = String(d.clave || ('#' + i)), fecha = String(d.fecha || hoy);
+      if (fecha < hoy) fecha = hoy;   // una fecha pasada aparta desde hoy (el cargador la pasa a un día que viene)
       var p = { id: 'stockfecha-' + i, fecha: fecha, turno: d.turno || 'AM', oc: '99-999', vendedor: 'Eduardo Añez', cliente: String(d.cliente || ''),
         entregado: false, estado: '', ts: Date.now(),
         productos: (d.productos || []).map(function (x) { return { desc: String(x.desc || ''), medida: String(x.medida || ''), codigo: String(x.codigo || '').toUpperCase(),
@@ -48,6 +52,9 @@ let pw; try { pw = require('playwright'); } catch (e) { pw = require('/opt/node2
         var o = por[g], v; o.f.total = o.total;
         try { v = saldoVeredictoFila(o.f, '', fecha); } catch (e) { v = null; }
         var t = v ? v.tipo : 'error', dd = (v && v.desde) || '';
+        /* Sin día con cupo en la ventana (`sinCupo`): vale el día que permite el STOCK (`minimo`); el cupo lo busca después el cargador. */
+        if (!dd && v && v.sinCupo && v.minimo) dd = v.minimo;
+        if (v && v.desconocido) t = 'desconocido';
         det.push({ nom: o.nom, cant: o.total, tipo: t, desde: dd, libres: v && v.libres != null ? v.libres : null });
         if (dd && dd > desde) desde = dd;
       });
@@ -58,6 +65,7 @@ let pw; try { pw = require('playwright'); } catch (e) { pw = require('/opt/node2
     });
     return out;
   }, { L, D });
+  if (r && r._error) { console.error('stock_fecha: ' + r._error); await b.close(); process.exit(1); }
   console.log(JSON.stringify(r));
   await b.close();
 })().catch(e => { console.error('stock_fecha: ' + (e && e.message || e)); process.exit(1); });

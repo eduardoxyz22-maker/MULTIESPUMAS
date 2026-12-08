@@ -18,6 +18,9 @@ os.environ['PEDIDOS_PAGINA'] = os.path.join(RAIZ, 'pedidos.html')   # 📦 la re
 spec = importlib.util.spec_from_file_location('cargar_pedidos', os.path.join(RAIZ, 'herramientas', 'pedidos_correo', 'cargar_pedidos.py'))
 cp = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cp)
+# 📦 Estas pruebas no miran el stock (lo prueba test_correo_cargar §9): la revisión contesta «nada que mover» para cada pedido.
+STOCK_REAL = cp.fechas_por_stock
+cp.fechas_por_stock = lambda P, peds: ({d['clave']: {'desde': '', 'det': []} for d in peds}, '')
 
 BIEN = MAL = 0
 

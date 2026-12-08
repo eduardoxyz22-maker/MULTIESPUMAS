@@ -18,6 +18,9 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec = importlib.util.spec_from_file_location('cargar_pedidos', os.path.join(RAIZ, 'herramientas', 'pedidos_correo', 'cargar_pedidos.py'))
 c = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(c)
+# 📦 Estas pruebas no miran el stock (lo prueba test_correo_cargar §9): la revisión contesta «nada que mover» para cada pedido.
+STOCK_REAL = c.fechas_por_stock
+c.fechas_por_stock = lambda P, peds: ({d['clave']: {'desde': '', 'det': []} for d in peds}, '')
 HTTP = os.path.join(RAIZ, 'tests', 'correo_gs_http.js')
 TMP = tempfile.mkdtemp(prefix='correo_cargar_')
 _dormir = time.sleep
@@ -156,10 +159,14 @@ o, f = caso('pdf_sin', [ya], [mc('80002')])
 ok('8d sin PDF en la vuelta: «ya estaba» y nada más', o[0][0]['resultado'] == 'ya estaba' and 'pdf' not in o[0][0], o)
 
 print('— 9. 📦 el stock (08/12, dueño: «debes meter según la disponibilidad del camión y la disponibilidad de stock») —')
-o, f = caso('stock0', [base()], [mc('90000')])
-ok('9a la revisión de verdad (página del repo, planilla sin Excel): carga el día pedido y dice que no pudo revisar', o[0][0]['resultado'] == 'CARGADO'
-   and any('No pude revisar el stock' in n for n in o[0][0]['notas']), o)
 _fps = c.fechas_por_stock
+c.fechas_por_stock = STOCK_REAL
+try:
+    o, f = caso('stock0', [base()], [mc('90000')])
+finally:
+    c.fechas_por_stock = _fps
+ok('9a la revisión de verdad (página del repo) con una planilla SIN el stock: NO carga (nunca a ciegas) y lo dice', o[0][0]['resultado'].startswith('NO cargado')
+   and 'stock' in o[0][0]['resultado'] and not [x for x in f if x['cliente'] == 'MULTICENTER'], o)
 vistos = []
 D2, D5 = dia(2), dia(5)
 def _falso(P, peds):
@@ -183,6 +190,19 @@ finally:
     c.fechas_por_stock = _fps
 ok('9e si no se puede revisar el stock, NO se carga (y lo dice)', o[0][0]['resultado'].startswith('NO cargado') and 'stock' in o[0][0]['resultado']
    and not [x for x in f if x['cliente'] == 'MULTICENTER'], (o, f))
+
+c.fechas_por_stock = lambda P, peds: ({d['clave']: {"desde": "", "det": [{"nom": "COLCHON ESPECIAL JUNIOR 90x190", "cant": 1, "tipo": "nofab", "desde": ""}] if d['clave'] == '90005' else
+    [{"nom": "COLCHON RARO 140x190", "cant": 1, "tipo": "desconocido", "desde": ""}]} for d in peds}, '')
+try:
+    o, f = caso('stock3', [base()], [mc('90005'), mc('90006')])
+finally:
+    c.fechas_por_stock = _fps
+r = {x['clave']: x for x in o[0]}
+ok('9f discontinuado y sin stock: NO se carga y dice que ya no se fabrica', r['90005']['resultado'].startswith('NO cargado') and 'no se fabrica' in r['90005']['resultado'], r['90005'])
+ok('9g producto que el panel no reconoce: se carga el día pedido con «⚠️ REVISAR» y stock_sin_revisar (no se le confirma al cliente)',
+   r['90006']['resultado'] == 'CARGADO' and r['90006'].get('stock_sin_revisar') is True and any('REVISAR' in n for n in r['90006']['notas']), r['90006'])
+m = [x for x in f if x['cliente'] == 'MULTICENTER']
+ok('9h la marca interna no viaja a la planilla', len(m) == 1 and '_stock_sin_revisar' not in json.dumps(m), m)
 
 print('\n%d bien · %d mal' % (BIEN, MAL))
 sys.exit(1 if MAL else 0)
