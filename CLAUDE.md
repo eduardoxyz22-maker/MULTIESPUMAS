@@ -3472,6 +3472,11 @@ Salieron de mirar SOLO octubre (`scratchpad/reales`, el dueño rechazó 34-73 po
   el teléfono por `field_code` PHONE (`kCampoCod_`), el precio por PRICE, la dirección por el nombre del campo (`kCampoNom_`), la vendedora con
   `kSuenaVendedor_` (KC_SUENA_USUARIOS). Mismas reglas de no duplicar. El resumen va en `KOMMO_REPASO_ULTIMO.suena` (solo cantidades). Mira las últimas
   `KOMMO_REPASO_MIN` (6 h): lo de antes de implementar no entra. ▶️ `probarKommoSuenaBandeja` (solo lee). `test_kommo_cierre` §11.
+- 🚚 **Lo hecho a pedido de un pedido con la entrega YA PASADA no se reclama** (08/12, dueño: *«veo que hay pedidos ya entregados y el bot sigue
+  diciendo que nos deben»*; página 2026-12-08-b): el mensaje (`reclamoFabDatos`, filtro `tarde`) saltea el 🏭 de un pedido con `fechaSalida` < hoy
+  aunque no tenga ✅ (§4co: salió). ⚠️ `fdItemsCalc` NO cambia a propósito: de esa lista sale a qué pedido se asigna lo que entra en un Excel
+  (`fdLoteAsignar`, `fdRepasoAplicar`), y la vista «Lo que nos debe la fábrica» los sigue mostrando. Con la planilla del 07/12 el reclamo de las 10:00 bajó de 17 renglones a 4 (16 de 21 eran pedidos ya entregados).
+  El reclamo (`reclamo_fabrica`) le llega al dueño y su jefe (WA_DUENO) y a WA_AVISOS (si no, WA_PEDIR_HOY).
 - **Bot**: 97 `logistica_hoy_falta` 08:45 (la de las 16:00 ya no sale) · 102 vigía de leads en `waRepaso` → `WA_DUENO`
   (propiedad nueva) · 105 `__reclamo_fab__` (en `esFilaSistema`; Playwright solo `RECLAMO_FAB_PRUEBA`) → `reclamo_fabrica` 10:00 · 108 la
   ubicación del cliente = `&wa=1` (`esUbicWa`), «Bot WhatsApp» tiene 17 columnas (Q = ubicación).

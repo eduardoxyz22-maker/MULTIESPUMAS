@@ -73043,7 +73043,12 @@ function reclamoFabDatos(){
     var pre=g.fab==='MORENO' ? '' : (g.info.corto+' · ');
     g.prods.forEach(function(pr){
       /* lo que falta y tenía que llegar hace 2 días hábiles o más (día hábil + 2 ≤ hoy) */
-      var tarde=pr.items.filter(function(it){ return it.falta>0 && it.esp && diaHabilMas(it.esp, 2)<=hoy; });
+      /* 🚚 (08/12, dueño: «veo que hay pedidos ya entregados y el bot sigue diciendo que nos deben») lo hecho a pedido para un pedido con la
+         entrega YA PASADA y sin ✅ salió (§4co; dueño 05/10: «lo que no entregan lo reprograman»): no se reclama. Solo acá, en el mensaje:
+         `fdItemsCalc` no cambia (de esa lista sale a qué pedido se le asigna lo que entra en un Excel). El 07/12, 16 de 21 renglones eran así. */
+      var tarde=pr.items.filter(function(it){
+        if(it.t==='prod' && it.p){ var fs=String(fechaSalida(it.p)||it.p.fecha||''); if(fs && fs<hoy) return false; }
+        return it.falta>0 && it.esp && diaHabilMas(it.esp, 2)<=hoy; });
       if(!tarde.length) return;
       var falta=0, ped=0, esp=tarde.map(function(it){ return it.esp; }).sort()[0];
       tarde.forEach(function(it){ falta+=it.falta; ped+=it.pedidas; });
@@ -73515,7 +73520,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-08-a';
+var PANEL_V='2026-12-08-b';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
