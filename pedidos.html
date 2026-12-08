@@ -67331,9 +67331,20 @@ function exportScopeInfo(scope){
   if(scope==='todo') return {list:STATE.slice(), lbl:'todo el histórico', tag:'todos'};
   return null;
 }
+/* ⚠️ (08/12, dueño: «descarga su planilla de Excel para ver el día o mañana… pero no salen los atrasados; deberían salir en rojo… lleva 4
+   días») Los ATRASADOS = los de la lista del ✅ Cierre de entregas: fecha ya pasada (hasta CIERRE_ENT_ATRASO_DIAS) y sin ✅. En el Excel de hoy
+   y el de mañana van ARRIBA de todo; en cualquier Excel, en rojo y con «⚠️ ATRASADO N días» en la fecha. */
+function exportAtrasados(){ try{ return cierreEntAtrasados(diaNegocio()).slice().sort(function(a,b){ return a.fecha<b.fecha?-1:(a.fecha>b.fecha?1:cierreEntOrden(a,b)); }); }catch(e){ return []; } }
 function exportExcel(scope){
   var info = scope ? exportScopeInfo(scope) : null;
   var list = info ? admSort(info.list) : admFilter();
+  var atr=exportAtrasados(), atrId={}, hoyX=diaNegocio();
+  atr.forEach(function(p){ atrId[p.id]=1; });
+  if(scope==='hoy' || scope==='manana'){
+    var ya={}; list.forEach(function(p){ ya[p.id]=1; });
+    list=atr.filter(function(p){ return !ya[p.id]; }).concat(list);
+  }
+  var nAtr=list.filter(function(p){ return atrId[p.id]; }).length;
   if(list.length===0){ toast('No hay pedidos para exportar'+(info?(' — '+info.lbl):''),'err'); return; }
   var H=1, C=2;
   var dn=dayNumMap();
@@ -67345,7 +67356,10 @@ function exportExcel(scope){
   list.forEach(function(p){
     // Mismo criterio de color que la tabla (rowKind): falta stock > recoger IM > 50x70 > especial > estado
     var K={ nohay:[5,8], im:[16,17], '5070':[11,12], especial:[9,10], stock:[3,6], prod:[4,7] }[rowKind(p)] || [0,C];
+    var esAtr=!!atrId[p.id];
+    if(esAtr) K=[13,8];   // ⚠️ atrasado: rojo
     var fs = K[0], fc = K[1];
+    var dAtr=esAtr ? Math.round((Date.parse(hoyX+'T12:00:00Z')-Date.parse(p.fecha+'T12:00:00Z'))/86400000) : 0;
     var cl=function(v){ return {v:v, s:fs}; };
     var E={v:'',s:fs};
     // ROHO factura por N° de OC: en la columna va la OC, no el nombre del vendedor.
@@ -67366,7 +67380,7 @@ function exportExcel(scope){
       if(enProduccion(x)) revTxt=(revTxt?revTxt+' · ':'')+'🏭 EN PRODUCCIÓN'+prodLugarTxt(x);
       var revCell={v:revTxt, s:rs};
       if(idx===0){
-        rows.push([ cl(p.fecha||''),cl(vendCli),prodCell,cantCell,revCell,cl(x.codigo||''),cl(p.celular||''),cl(p.turno||''),cl(p.direccion||''),cl(p.maps||''),cl(p.observaciones||''),
+        rows.push([ cl(esAtr ? ('⚠️ ATRASADO '+dAtr+' día'+(dAtr===1?'':'s')+' ('+fmtFechaCorta(p.fecha)+')') : (p.fecha||'')),cl(vendCli),prodCell,cantCell,revCell,cl(x.codigo||''),cl(p.celular||''),cl(p.turno||''),cl(p.direccion||''),cl(p.maps||''),cl(p.observaciones||''),
           cl(p.verificado?'SÍ':'NO'),
           cl(dn[p.id]||''),cl(tsFmt(p.ts)),cl(p.nota||''),cl(p.oc||''),cl(p.vendedor||''),cl(p.cliente||''),cl(p.zona||''),cl(p.pagado?'SÍ':'NO'),cl(p.metodoPago||''),
           {v:(Number(p.acuenta)||0),t:'n',s:fc},{v:(Number(p.saldo)||0),t:'n',s:fc},
@@ -67383,13 +67397,14 @@ function exportExcel(scope){
   var byV={};
   list.forEach(function(p){ var k=p.vendedor||'(sin vendedor)'; if(!byV[k])byV[k]={n:0,u:0,saldo:0}; byV[k].n++; (p.productos||[]).forEach(function(x){byV[k].u+=Number(x.cant)||0;}); if(!p.pagado)byV[k].saldo+=Number(p.saldo)||0; });
   var res=[['Vendedor','Pedidos','Unidades','Saldo pendiente (Bs)'].map(function(t){return {v:t,s:H};})];
+  if(nAtr) res.push([{v:'⚠️ Atrasados sin entregar (fecha pasada, sin ✅): '+nAtr+' — van en rojo'+((scope==='hoy'||scope==='manana')?', arriba de todo':''),s:13},{v:''},{v:''},{v:''}]);
   Object.keys(byV).sort(function(a,b){return byV[b].n-byV[a].n;}).forEach(function(k){ res.push([k,{v:byV[k].n,t:'n'},{v:byV[k].u,t:'n'},{v:byV[k].saldo,t:'n',s:C}]); });
   var bytes=buildXlsx([{name:'Pedidos',cols:[{w:14},{w:30},{w:32},{w:9},{w:12},{w:12,h:1},{w:13},{w:8},{w:36},{w:28},{w:36},{w:12},{w:6,h:1},{w:17,h:1},{w:14,h:1},{w:12,h:1},{w:18,h:1},{w:20,h:1},{w:14,h:1},{w:9,h:1},{w:13,h:1},{w:14,h:1},{w:14,h:1},{w:18,h:1},{w:20,h:1},{w:14,h:1},{w:16,h:1},{w:10,h:1},{w:16,h:1},{w:16,h:1}],matrix:rows,merges:merges},{name:'Resumen',cols:[24,10,10,20],matrix:res}]);
   var tag;
   if(info){ tag=info.tag; }
   else { var mode=segVal('adm-mode'); tag=mode==='dia'?(document.getElementById('adm-dia').value||'dia'):mode==='mes'?(document.getElementById('adm-mes').value||'mes'):'todos'; }
   downloadBlob(bytes,'pedidos-'+tag+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-  toast('Excel de '+(info?info.lbl:'la vista actual')+' descargado — '+list.length+(list.length===1?' pedido':' pedidos')+' ✓','ok');
+  toast('Excel de '+(info?info.lbl:'la vista actual')+' descargado — '+list.length+(list.length===1?' pedido':' pedidos')+(nAtr?(', '+nAtr+' atrasado'+(nAtr===1?'':'s')+' en rojo'):'')+' ✓','ok');
 }
 /* ============================================================================
    🏪 EL EXCEL DE LA REPOSICIÓN DE TIENDA (§4dk)
@@ -73734,7 +73749,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-08-d';
+var PANEL_V='2026-12-08-e';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
