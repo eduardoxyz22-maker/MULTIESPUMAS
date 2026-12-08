@@ -845,7 +845,7 @@ Revisión de 81 agentes con la planilla real (59 hallazgos, cada uno verificado 
   que llamar a `renderStock` de nuevo. `stockSalidas(k)` lee de `stockSalidasMapa` (una pasada). La hoja «Historial stock» guarda `it`
   (qué turnos traía cada Excel). Lo 🏭 de otro ya salido de fábrica lo apartan el cuadrito y la revisión (`stockFabVencidoU`), el Plan NO.
 
-## 🏭📲 Lo que logística tiene que pedir a producción, dos veces por día (08/12; dueño: *«pedidos que entran para de aquí a 5, 7 o 10 días, logística no lo ve… la idea es que ellos presionen a producción»* y *«una bola de nieve»*; diseño con Fable; PUBLICADO 08/12 (página 2026-12-08-c, servidor `2026-12-08-a`); con la revisión de Astra: página 2026-12-08-d y servidor `2026-12-08-b`, EN LA RAMA)
+## 🏭📲 Lo que logística tiene que pedir a producción, dos veces por día (08/12; dueño: *«pedidos que entran para de aquí a 5, 7 o 10 días, logística no lo ve… la idea es que ellos presionen a producción»* y *«una bola de nieve»*; diseño con Fable; PUBLICADO 08/12 (página 2026-12-08-c, servidor `2026-12-08-a`); con la revisión de Astra: página 2026-12-08-d y servidor `2026-12-08-b` PUBLICADOS 08/12, `701b36a9`; volver atrás del servidor: publicar-gs con la 08-a de `912499a9`)
 - La PÁGINA arma la cuenta (`plogDatos`) y la deja en la fila del sistema **`__prod_log__`** (`PLOG_ID`, en `esFilaSistema`; `plogGuardar`: al terminar los Excel
   —olvida la cuenta de antes, `plogOlvidar`— y, en los aparatos que ven todo (`asisVeAdm`), en el tic de 1 minuto cuando cambió, cada 5 min como mucho; sin cambios,
   cada hora). POR PRODUCTO con el saldo de los Excel y NO con las marcas («✔ hay» sin stock igual falta), RENGLÓN POR RENGLÓN (`compIds` lleva `i` y `fab`):
