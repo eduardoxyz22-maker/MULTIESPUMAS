@@ -29,6 +29,7 @@ c.URL = 'https://ninguna-parte.invalid/'   # nunca la planilla real
 for k in ('http_proxy', 'HTTP_PROXY'):
     os.environ.pop(k, None)
 os.environ['no_proxy'] = os.environ['NO_PROXY'] = '127.0.0.1,localhost'
+os.environ['PEDIDOS_PAGINA'] = os.path.join(RAIZ, 'pedidos.html')   # 📦 la revisión del stock con la página del repo
 BIEN = MAL = 0
 
 

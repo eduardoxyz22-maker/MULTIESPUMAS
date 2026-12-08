@@ -17,6 +17,12 @@ Eduardo Añez. Antes de cada uno relee la planilla:
     nuevo en un turno lleno, así que se guarda en el primer día con lugar y en el acto se MUEVE al día pedido con `forzar` (lo mismo que
     hace Administración con la clave). El bot junta «nuevo + cambio» en UN aviso de pedido nuevo con el día final. Cerrado, feriado o
     domingo no se fuerzan nunca.
+  · 📦 (08/12, dueño: «no nos podemos comprometer en entregar una fecha que ellos piden si nosotros no tenemos el stock… salvo que yo
+    te dé la orden de que fuerces un día, debes meter según la disponibilidad del camión y la disponibilidad de stock») EL STOCK: antes de
+    cargar, `stock_fecha.js` le pregunta a la página publicada (sin red, solo lee) el primer día en que cada producto se puede entregar,
+    con la MISMA cuenta del cuadrito del formulario de las vendedoras (lo libre en PTF/Banzer/Moreno, lo que viene de fábrica, y si no hay,
+    el plazo de producción). El pedido va al MÁS TARDE entre el día pedido, ese día y el primero con cupo. Solo `dia_del_dueno` lo salta.
+    Si no se puede revisar el stock, NO se carga nada (la próxima vuelta lo vuelve a intentar).
   · cada guardado va con `tr4:1` (08/11, dueño: «por cada pedido que generes en el panel… un mensaje únicamente a mí… y recordarme
     que lo debo subir al TR4»): desde el servidor 2026-11-07-f, a los ~2 minutos el bot le manda `pedido_correo_tr4` al PRIMERO de
     WA_DUENO con los datos del pedido. Un servidor anterior lo ignora.
@@ -35,7 +41,7 @@ Formato de cada pedido del JSON:
    "productos": [{"desc": "COLCHON TITANIO ICE", "medida": "140x190", "codigo": "CH1220", "cant": 1, "precio": 4275}],
    "pdf": "<ruta del PDF de la orden>"}   ← opcional (Multicenter, Tienda Amiga): se sube y queda en el pedido para descargarlo
 """
-import base64, json, os, re, sys, time, random, datetime, subprocess, unicodedata
+import base64, json, os, re, shutil, sys, tempfile, time, random, datetime, subprocess, unicodedata
 
 URL = "https://script.google.com/macros/s/AKfycbw3IUxaRvdpvFJOzbuZ78CZIlZNWzMnKbdb91hD27vZfemnWs64fIOYs1-0SV0b8aYkQQ/exec"
 BO = datetime.timezone(datetime.timedelta(hours=-4))
@@ -431,6 +437,50 @@ def juntar_con(P, rec):
     return cand[0]
 
 
+# 📦 (08/12) El día por el stock: ver la cabecera. `PEDIDOS_PAGINA` = una copia local de pedidos.html (las pruebas); si no, la publicada.
+PAGINA_URL = "https://eduardoxyz22-maker.github.io/MULTIESPUMAS/pedidos.html"
+STOCK_JS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stock_fecha.js')
+
+
+def fechas_por_stock(P, pedidos):
+    """{clave: {"desde": "AAAA-MM-DD" o "", "det": [{nom, cant, tipo, desde, libres}]}} o (None, motivo). La planilla va a un archivo
+    temporal con permisos solo para el dueño y se borra al terminar (tiene datos de clientes)."""
+    if not pedidos:
+        return {}, ''
+    d = tempfile.mkdtemp(prefix='stockfecha_')
+    try:
+        pag = os.environ.get('PEDIDOS_PAGINA') or ''
+        if not pag:
+            pag = os.path.join(d, 'pedidos.html')
+            r = subprocess.run(['curl', '-sfL', '--max-time', '60', '-o', pag, PAGINA_URL + '?x=%d' % int(time.time())],
+                               capture_output=True, timeout=90)
+            if r.returncode != 0 or not os.path.exists(pag) or os.path.getsize(pag) < 100000:
+                return None, 'no se pudo bajar la página del panel'
+        pl, pe = os.path.join(d, 'planilla.json'), os.path.join(d, 'pedidos.json')
+        fd = os.open(pl, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            json.dump(P, f, ensure_ascii=False)
+        with open(pe, 'w', encoding='utf-8') as f:
+            json.dump(pedidos, f, ensure_ascii=False)
+        r = subprocess.run(['node', STOCK_JS, pag, pl, pe], capture_output=True, text=True, timeout=300)
+        if r.returncode != 0:
+            return None, 'la revisión del stock falló (%s)' % (r.stderr.strip()[-160:] or r.returncode)
+        out = json.loads(r.stdout.strip().splitlines()[-1])
+        return out, ''
+    except Exception as e:
+        return None, 'la revisión del stock falló (%s)' % str(e)[:160]
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def _dia_corto(f):
+    try:
+        x = datetime.date.fromisoformat(f)
+        return '%s %s' % (('lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom')[x.weekday()], x.strftime('%d/%m'))
+    except Exception:
+        return f
+
+
 def armar(d, P):
     prods = []
     # 🧾 (29/11, Jarvis #4) Sin productos no se arma nada: antes se guardaba una fila vacía y el resumen se caía (IndexError) y cortaba la vuelta.
@@ -495,7 +545,17 @@ def main():
     pedidos = json.load(open(sys.argv[1], encoding='utf-8'))
     resumen = []
     P = leer()
-    for d in pedidos:
+    # 📦 Los que se van a cargar (no los que ya están ni los del día que dijo el dueño) se miran juntos y en orden: cada uno aparta su stock.
+    a_mirar = []
+    for i, d in enumerate(pedidos):
+        if d.get('dia_del_dueno') is True:
+            continue
+        ya, duda = ya_esta(P, str(d.get('clave') or '').strip(), str(d.get('nota') or '').strip(), emisor(d.get('cliente')))
+        if ya or duda:
+            continue
+        a_mirar.append(dict(d, clave=str(d.get('clave') or '').strip() or ('#%d' % i)))
+    stock, stock_mal = fechas_por_stock(P, a_mirar)
+    for i, d in enumerate(pedidos):
         clave = str(d.get('clave') or '').strip()
         ya, duda = ya_esta(P, clave, str(d.get('nota') or '').strip(), emisor(d.get('cliente')))
         if duda:
@@ -517,6 +577,25 @@ def main():
             resumen.append({"clave": clave, "resultado": "NO cargado: " + str(e)})
             continue
         notas = rec.pop('_notas', [])
+        if d.get('dia_del_dueno') is not True:
+            if stock is None:
+                resumen.append({"clave": clave, "resultado": "NO cargado: " + stock_mal + ' (no se carga sin revisar el stock; la próxima vuelta lo intenta de nuevo)'})
+                continue
+            st = stock.get(clave or ('#%d' % i)) or {}
+            for x in st.get('det') or []:
+                if not x.get('desde'):
+                    notas.append('⚠️ No pude revisar el stock de %s (%s): quedó el día pedido.' % (x.get('nom'), x.get('tipo')))
+            desde = st.get('desde') or ''
+            if desde and desde > rec['fecha']:
+                faltan = [x for x in (st.get('det') or []) if x.get('desde') and x['desde'] > rec['fecha']]
+                notas.append('📦 Por stock: se pidió para el %s y quedó el %s (%s).' % (_dia_corto(rec['fecha']), _dia_corto(desde), '; '.join(
+                    '%s ×%s: %s desde el %s' % (x.get('nom'), x.get('cant'), {'pedir': 'no hay, hay que producirlo', 'prod': 'viene de fábrica',
+                     'moreno': 'hay en Moreno, se trae', 'recogida': 'viene de Moreno', 'especial': 'medida especial, se fabrica'}.get(x.get('tipo'), x.get('tipo')),
+                     _dia_corto(x['desde'])) for x in faltan)))
+                rec['fecha'] = desde
+                if datetime.date.fromisoformat(desde).weekday() == 5 and rec['turno'] == 'PM':
+                    rec['turno'] = 'AM'   # el sábado el camión sale solo a la mañana
+                rec['nroDia'] = next_dia(P, desde)
         junto = juntar_con(P, rec)
         orig = (rec['fecha'], rec['turno'], rec['observaciones'])
         if junto:

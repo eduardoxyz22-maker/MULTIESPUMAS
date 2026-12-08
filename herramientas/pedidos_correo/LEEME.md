@@ -29,6 +29,14 @@ nueva con el conector de Gmail (cuenta **mithoseg@gmail.com**). No hace falta ni
      número) no carga ni adjunta nada: decirlo en el resumen. Un pedido sin productos sale «NO cargado» y la vuelta sigue.
    · Si el pedido «ya estaba» y no tenía PDF, el mismo script se lo AGREGA (`"pdf": "PDF agregado"`): por eso hay que mandar el `"pdf"`
      también en lo que ya estaba. No toca nada más del pedido.
+   📦 **EL STOCK MANDA SOBRE LA FECHA QUE PIDEN** (08/12, dueño: *«no nos podemos comprometer en entregar una fecha que ellos piden si
+   nosotros no tenemos el stock. Lo de forzar un día de entrega, eso es solamente cuando yo meto manual… salvo que yo te dé la orden de que
+   fuerces un día, debes meter según la disponibilidad del camión y la disponibilidad de stock»*). El script lo hace solo (`stock_fecha.js`:
+   la MISMA cuenta del cuadrito del formulario de las vendedoras): el pedido queda el MÁS TARDE entre el día pedido, el primer día que el
+   stock permite y el primero con cupo. La nota «📦 Por stock: se pidió para el … y quedó el …» dice por qué: va al resumen y, en la
+   respuesta a Multicenter/Tienda Amiga, se da la fecha NUEVA. Si la revisión del stock falla, el pedido sale «NO cargado» (no se carga a
+   ciegas): decirlo en el resumen; la próxima vuelta lo vuelve a intentar. «⚠️ No pude revisar el stock de …» (un producto que el panel no
+   reconoce) = quedó el día pedido: decirlo en el resumen. `dia_del_dueno` NUNCA lo pone la vuelta: solo cuando el dueño lo dice en el chat.
 4. Terminar con un resumen corto: qué se cargó (N° del panel, cliente, fecha, total), qué ya estaba y qué NO se pudo cargar y por qué.
 
 📥 **El aviso al dueño para subirlo al TR4** (08/11, dueño: *«por cada pedido que generes en el panel, necesito que el bot me envíe un mensaje
@@ -53,7 +61,7 @@ cargues no olvides responder el email con los datos de para qué día fue cargad
   (sin destinatarios) → `get_draft` → en el `htmlBody` tiene que estar `gmail_signature` con «Eduardo Añez» y «Jefe de ventas»; borrar ese
   borrador (`delete_draft`). Si la firma no aparece, NO mandar: dejar la respuesta como borrador en el hilo (`create_draft` con
   `replyToMessageId`) y decirlo en el resumen.
-  Si el script pasó el pedido a otro día (lleno, cerrado, feriado), se dice la fecha NUEVA, sin explicar el panel. Sin precios ni montos.
+  Si el script pasó el pedido a otro día (stock, lleno, cerrado, feriado), se dice la fecha NUEVA, sin explicar el panel. Sin precios ni montos.
 - Una sola respuesta por pedido: antes de responder, mirar que en el hilo no haya ya una respuesta nuestra que confirme ese pedido.
 - 📝 **Un «pedido sugerido» que pide precios NO es una OC** (11/11, Maricruz Ventura, maricruz.ventura@tiendaamiga.com.bo: 45 somieres
   BAHÍA, *«favor enviarme los precios actualizados»*; dueño: *«preguntarle a Eduardo precios para luego responder con los precios, no se carga al

@@ -26,6 +26,7 @@ c.URL = 'https://ninguna-parte.invalid/'   # nunca la planilla real
 for k in ('http_proxy', 'HTTP_PROXY'):
     os.environ.pop(k, None)
 os.environ['no_proxy'] = os.environ['NO_PROXY'] = '127.0.0.1,localhost'
+os.environ['PEDIDOS_PAGINA'] = os.path.join(RAIZ, 'pedidos.html')   # 📦 la revisión del stock usa la página del repo, nunca la publicada
 BIEN = MAL = 0
 
 
@@ -139,7 +140,7 @@ o, f = caso('doble', [base()], [mc('60001'), mc('60001')])
 ok('6a una sola fila', len([x for x in f if x['cliente'] == 'MULTICENTER']) == 1, o)
 print('— 7. fecha pasada / renglón sin precio / cantidad 0 —')
 o, f = caso('varios', [base()], [mc('70001', fecha='2026-01-05'), mc('70002', productos=[{"desc": "X", "medida": "1", "codigo": "CH1", "cant": 1, "precio": 0}]), mc('70003', productos=[{"desc": "X", "medida": "1", "codigo": "", "cant": 2, "precio": 10}])])
-ok('7a fecha pasada → un día que viene; sin precio y sin código NO se cargan', o[0][0]['resultado'] == 'CARGADO' and o[0][0]['fecha'] > datetime.date.today().isoformat() and o[0][1]['resultado'].startswith('NO') and o[0][2]['resultado'].startswith('NO'), o)
+ok('7a fecha pasada → un día que viene; sin precio y sin código NO se cargan', o[0][0]['resultado'] == 'CARGADO' and o[0][0]['fecha'] > datetime.datetime.now(c.BO).date().isoformat() and o[0][1]['resultado'].startswith('NO') and o[0][2]['resultado'].startswith('NO'), o)
 
 print('— 8. el PDF: se pega al cargar y se AGREGA a uno ya cargado sin PDF —')
 pdf = os.path.join(TMP, 'orden.pdf'); open(pdf, 'wb').write(b'%PDF-1.4 inventado')
@@ -153,6 +154,35 @@ ok('8b ya cargado sin PDF: «ya estaba» + «PDF agregado», sigue UNA fila con 
 ok('8c la segunda vuelta no lo vuelve a subir (ya lo tiene)', 'pdf' not in o[1][0], o[1])
 o, f = caso('pdf_sin', [ya], [mc('80002')])
 ok('8d sin PDF en la vuelta: «ya estaba» y nada más', o[0][0]['resultado'] == 'ya estaba' and 'pdf' not in o[0][0], o)
+
+print('— 9. 📦 el stock (08/12, dueño: «debes meter según la disponibilidad del camión y la disponibilidad de stock») —')
+o, f = caso('stock0', [base()], [mc('90000')])
+ok('9a la revisión de verdad (página del repo, planilla sin Excel): carga el día pedido y dice que no pudo revisar', o[0][0]['resultado'] == 'CARGADO'
+   and any('No pude revisar el stock' in n for n in o[0][0]['notas']), o)
+_fps = c.fechas_por_stock
+vistos = []
+D2, D5 = dia(2), dia(5)
+def _falso(P, peds):
+    vistos.append([d['clave'] for d in peds])
+    return ({d['clave']: {"desde": D5 if d['clave'] == '90001' else D2, "det": [{"nom": "COLCHON TITANIO ICE 140x190", "cant": 1, "tipo": "pedir" if d['clave'] == '90001' else 'hay',
+             "desde": D5 if d['clave'] == '90001' else D2}]} for d in peds}, '')
+c.fechas_por_stock = _falso
+try:
+    o, f = caso('stock1', [base()], [mc('90001', fecha=D2), mc('90002', fecha=D2), mc('90003', fecha=D2, dia_del_dueno=True)])
+finally:
+    c.fechas_por_stock = _fps
+r = {x['clave']: x for x in o[0]}
+ok('9b sin stock: se corre al primer día que el stock permite y lo dice', r['90001']['resultado'] == 'CARGADO' and r['90001']['fecha'] == D5
+   and any('Por stock' in n for n in r['90001']['notas']), r['90001'])
+ok('9c con stock: queda el día pedido', r['90002']['fecha'] == D2 and not any('Por stock' in n for n in r['90002']['notas']), r['90002'])
+ok('9d «día del dueño»: no se revisa (va el día que dijo)', vistos == [['90001', '90002']] and r['90003']['fecha'] == D2, (vistos, r['90003']))
+c.fechas_por_stock = lambda P, peds: (None, 'la revisión del stock falló (prueba)')
+try:
+    o, f = caso('stock2', [base()], [mc('90004')])
+finally:
+    c.fechas_por_stock = _fps
+ok('9e si no se puede revisar el stock, NO se carga (y lo dice)', o[0][0]['resultado'].startswith('NO cargado') and 'stock' in o[0][0]['resultado']
+   and not [x for x in f if x['cliente'] == 'MULTICENTER'], (o, f))
 
 print('\n%d bien · %d mal' % (BIEN, MAL))
 sys.exit(1 if MAL else 0)

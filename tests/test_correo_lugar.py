@@ -14,6 +14,7 @@ Se corre solo:  python3 tests/test_correo_lugar.py
 import importlib.util, json, os, re, subprocess, sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.environ['PEDIDOS_PAGINA'] = os.path.join(RAIZ, 'pedidos.html')   # 📦 la revisión del stock con la página del repo
 spec = importlib.util.spec_from_file_location('cargar_pedidos', os.path.join(RAIZ, 'herramientas', 'pedidos_correo', 'cargar_pedidos.py'))
 cp = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cp)
