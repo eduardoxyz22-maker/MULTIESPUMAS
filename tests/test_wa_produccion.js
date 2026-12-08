@@ -67,7 +67,9 @@ function servidor(props) {
         return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ _embedded: { leads: L } }) };
       }
       const body = o.payload ? JSON.parse(o.payload) : null; meta.llamadas.push({ url, o, body });
-      const r = meta.responder ? meta.responder(body, meta.llamadas.length) : null;
+      /* (2026-12-08-d) Las «_v2» de producción, sin aprobar salvo `meta.v2ok`: lo de las secciones 1-8 prueba el respaldo (la de antes). */
+      const sinV2 = (b) => (!meta.v2ok && b && b.template && /^logistica_produccion(_tarde)?_v2$/.test(b.template.name)) ? { code:400, body:{ error:{ code:132001, message:'no existe' } } } : null;
+      const r = sinV2(body) || (meta.responder ? meta.responder(body, meta.llamadas.length) : null);
       const code = r ? r.code : 200, txt = r ? JSON.stringify(r.body || {}) : JSON.stringify({ messages: [{ id: 'wamid.' + (++meta.n) }] });
       return { getResponseCode: () => code, getContentText: () => txt };
     } },
@@ -188,7 +190,7 @@ console.log('\n── 2e. El reintento recibe la MISMA foto aunque la fila cambi
   const S = servidor(ON);
   poner('2026-12-08 07:00'); S.cargar([stock('2026-12-08'), fila(con({ t:RELOJ.ms }))]);
   let veces = 0;
-  S.meta.responder = (b) => (b && b.to === '59173000003' && b.template && b.template.name === 'logistica_produccion' && ++veces === 1) ? { code:500, body:{ error:{ code:2, message:'pasajero' } } } : null;
+  S.meta.responder = (b) => (b && b.to === '59173000003' && b.template && /^logistica_produccion(_v2)?$/.test(b.template.name) && ++veces === 1) ? { code:500, body:{ error:{ code:2, message:'pasajero' } } } : null;
   poner('2026-12-08 08:25'); S.repaso();
   const e1 = S.salen('logistica_produccion').filter(x => x.to === '59171000001');
   ponerFila(S, fila(con({ t:RELOJ.ms, lec:900, L:[L1] })));   // en el medio, la cuenta cambia
@@ -204,7 +206,7 @@ console.log('\n── 4. Sin la plantilla aprobada; listas largas; 🛑 solo ─
   poner('2026-12-08 07:00');
   const largo = []; for (let i = 0; i < 30; i++) largo.push(['q' + i + '|0', 'PRODUCTO DE PRUEBA NUMERO ' + i + ' 140×190', i + 1, '2026-12-08', '', 'ta']);
   S.cargar([stock('2026-12-08'), fila(con({ t:RELOJ.ms, L:largo, Ln:30, ap:largo.map(e => [e[1], e[2]]) }))]);
-  S.meta.responder = (b) => (b && b.template && b.template.name === 'logistica_produccion') ? { code:400, body:{ error:{ code:132001, message:'no existe' } } } : null;
+  S.meta.responder = (b) => (b && b.template && /^logistica_produccion(_v2)?$/.test(b.template.name)) ? { code:400, body:{ error:{ code:132001, message:'no existe' } } } : null;
   poner('2026-12-08 08:30'); S.repaso();
   const v = S.salen('logistica_pedir_hoy_v2').concat(S.salen('logistica_pedir_hoy')), err = S.hoja().filter(r => /producción \(mañana\)/.test(String(r[3])));
   chk('4a. sin la plantilla aprobada no sale con la de «pedir hoy» (que mandaba a Semana)', v.length === 0, S.salen());
@@ -293,7 +295,7 @@ console.log('\n── 7. La hoja de verdad, la página de antes, el aviso que no
   chk('7b. la página de antes: ok (con la fila que ya estaba) y la hoja no cambia', r2.ok && r2.ignorado && JSON.parse(S2.leer('__prod_log__').observaciones).lec === 5000, r2);
   /* La mañana no le llegó a nadie (Meta sin la plantilla): la tarde no la toma como «el aviso de la mañana». */
   const S3 = servidor(ON); poner('2026-12-08 07:00'); S3.cargar([stock('2026-12-08'), fila(con({ t:RELOJ.ms }))]);
-  S3.meta.responder = (b) => (b && b.template && b.template.name === 'logistica_produccion') ? { code:400, body:{ error:{ code:132001, message:'no existe' } } } : null;
+  S3.meta.responder = (b) => (b && b.template && /^logistica_produccion(_v2)?$/.test(b.template.name)) ? { code:400, body:{ error:{ code:132001, message:'no existe' } } } : null;
   poner('2026-12-08 08:25'); S3.repaso(); S3.meta.responder = null;
   poner('2026-12-08 14:30'); S3.limpiar(); S3.repaso();
   const q3 = ((S3.salen('logistica_produccion_tarde')[0]) || {}).p || [];
@@ -327,5 +329,29 @@ console.log('\n── 8. La prueba (`probarProduccion`): solo al dueño, sin gua
   chk('8e. con la plantilla sin aprobar dice «sinAprobar» (no sale nada)', r3.ok && !r3.enviado && r3.sinAprobar && r3.plantilla === 'logistica_produccion_tarde', r3);
   S.meta.responder = null; S.limpiar(); poner('2026-12-08 08:30'); S.repaso();
   chk('8f. la mañana de verdad sale igual después a Ernesto y Alba', S.salen('logistica_produccion').length === 2, S.salen());
+}
+
+console.log('\n── 9. Las plantillas nuevas (_v2, la «B»): lo de hoy primero, cada producto con su día ──');
+{
+  const S = servidor(ON); S.meta.v2ok = true;
+  poner('2026-12-08 07:00'); S.cargar([stock('2026-12-08'), fila(con({ t:RELOJ.ms, ap:[['ORO ORTOPEDICO 105×190', 2], ['NUEVO ECO FLEX 105×190', 26]] }))]);
+  poner('2026-12-08 08:25'); S.repaso();
+  const m = S.salen('logistica_produccion_v2'), p = (m[0] || {}).p || [];
+  chk('9a. sale la «_v2» a los dos (y no la de antes)', m.length === 2 && S.salen('logistica_produccion').length === 0, S.salen().map(x => x.pl));
+  chk('9b. 🟠 pedir HOY con su día de entrega; 🆕 con «(hasta el 11/12)»; corte 16:30', p[1] === '16:30' && /SOMIER ORO 160×190 ×1 \(11\/12\)/.test(p[2]) && /TITANIO ICE 160×190 ×2 \(hasta el 11\/12\)/.test(p[4]), p);
+  chk('9c. 🔴 con su día y, si ya se pidió, «ya pedido, atrasado en fábrica»', /TITANIO ICE 200×200 ×1 \(08\/12\)/.test(p[3]) && /ORO ORTOPEDICO 105×190 ×2 \(12\/12, ya pedido, atrasado en fábrica\)/.test(p[3]), p[3]);
+  chk('9d. cabe (≤ 1.000 letras) y ningún dato pasa de 250', llenar(S, 'logistica_produccion_v2', p).length <= 1000 && p.every(x => x.length <= 250), llenar(S, 'logistica_produccion_v2', p).length);
+  ponerFila(S, fila(con({ h:'14:10', t:RELOJ.ms, lec:200, L:[L1, L3, ['p7|0', 'CLOUD 140×190', 1, '2026-12-18', '2026-12-15', 'nu']], Ln:3, ph:[['SOMIER ORO 160×190', 1]] })));
+  poner('2026-12-08 14:30'); S.limpiar(); S.repaso();
+  const q = ((S.salen('logistica_produccion_tarde_v2')[0]) || {}).p || [];
+  chk('9e. la tarde «_v2»: vencen hoy · ya no llegan (con su día) · próximos días · entraron · resuelto · pedido hoy · arranca', q.length === 9 && /TITANIO ICE 200×200 ×1 \(08\/12\)/.test(q[3]) && /ORO ORTOPEDICO 105×190 ×2/.test(q[3]) && /CLOUD 140×190 ×1/.test(q[5]) && /SOMIER ORO 160×190 ×1/.test(q[6]) && /SOMIER ORO 160×190 ×1/.test(q[7]) && q[8] === 'el miércoles 09/12', q);
+  chk('9f. cabe (≤ 1.000 letras)', llenar(S, 'logistica_produccion_tarde_v2', q).length <= 1000, llenar(S, 'logistica_produccion_tarde_v2', q).length);
+  const pl = S.ctx.WA_PLANTILLAS.filter(x => /^logistica_produccion(_tarde)?_v2$/.test(x.n));
+  chk('9g. las dos «_v2» están en WA_PLANTILLAS (crearPlantillasWhatsApp las pide) con 7 datos y su ejemplo', pl.length === 2 && pl.every(x => { const n = (x.t.match(/\{\{\d+\}\}/g) || []).length; return n === (/tarde/.test(x.n) ? 9 : 7) && x.e.length === n; }));
+  /* La prueba (`probarProduccion`) también prueba la «_v2» primero. */
+  const S2 = servidor(Object.assign({}, ON, { WA_DUENO:'Eduardo:59170000009' })); S2.meta.v2ok = true;
+  poner('2026-12-08 07:00'); S2.cargar([stock('2026-12-08'), fila(con({ t:RELOJ.ms }))]);
+  const r = S2.post({ action:'probarProduccion', mandar:1 });
+  chk('9h. la prueba manda la «_v2» si está aprobada', r.enviado && r.plantilla === 'logistica_produccion_v2', r);
 }
 console.log('\n' + PASS + ' bien · ' + FAIL + ' mal'); process.exit(FAIL ? 1 : 0);

@@ -870,6 +870,13 @@ Revisión de 81 agentes con la planilla real (59 hallazgos, cada uno verificado 
   escriben con «'» y se leen con `waPlogCelda_` (Sheets las convierte en fecha). Una foto que no le llegó a nadie (sin la plantilla aprobada) no es «el aviso
   anterior». El encabezado va por `waPlogCab_` (≤ 245 letras: `waParam_` corta en 250). «Sin contar» (`sc`) se dice en el panel y en el encabezado.
   Solo avisa: no marca nada.
+- 🧪 **`probarProduccion`** (servidor 08-c, con la clave de Administración): arma el aviso de la mañana (`turno:'pm'`) o la tarde (`'pt'`) con la cuenta de
+  ahora y, con `mandar:1`, lo manda SOLO al primero de WA_DUENO; no guarda la foto ni toca WA_HECHO. Desde acá: `cargar_pedidos.post({'action':'probarProduccion', …})`.
+- 🏭 **Las «_v2»** (servidor 08-d, dueño 08/12: *«le falta orden»* → «la B y mientras la A»): `logistica_produccion_v2` (7 datos: lo de HOY primero, después ya no
+  llegan, próximos días, atrasado en fábrica y llegó, con títulos) y `logistica_produccion_tarde_v2` (9: vencen hoy / ya no llegan / próximos días, entraron, resuelto,
+  pedido hoy). La foto guarda `params` (las de antes) y `params2`; sale la «_v2» y, si Meta no la tiene, la de antes (`alts`). Cada producto con su día
+  (`waPlogItemCat_`): «(11/12)», «(hasta el 10/12)», «(ya pedido, atrasado en fábrica)» si está en «apurar». Cada dato ≤ 250 letras y el cuerpo ≤ 1.000: lo que no
+  entra dice «y N más» (el panel tiene todo).
 - Hueco conocido (dicho al dueño): lo que entra entre las 14:35 y el corte (16:30) no avisa hasta la mañana siguiente. Primera vez: sin la fila de la página nueva,
   la mañana espera (un aparato de logística o Administración con la página nueva la deja).
 - Pendiente: que «en producción» se apague solo con el Excel (commit aparte), la línea al dueño en el cierre de las 21:15 y la medición de los lunes.

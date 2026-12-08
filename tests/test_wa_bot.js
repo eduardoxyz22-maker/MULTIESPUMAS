@@ -431,7 +431,7 @@ console.log('\n── Las plantillas: crearPlantillasWhatsApp / verPlantillasWha
   /* 🛏️ (2026-11-07-d) + `cierre_del_dia`: la de antes del botón sigue en la lista (es el respaldo de `cierre_del_dia_v2` y se creó desde acá). */
   /* 🎯🛍️ (2026-11-15-a) la v3 es la del cierre; la v2 y la primera quedan de respaldo, y la de Black Friday va en `bf`. */
   const nombresU = nombres.concat(Object.keys(tipos).map(k => tipos[k].ubic).filter(Boolean)).concat(Object.keys(tipos).map(k => tipos[k].bf).filter(Boolean)).concat(Object.keys(tipos).map(k => tipos[k].util).filter(Boolean)).concat(Object.keys(tipos).map(k => tipos[k].flota).filter(Boolean))   /* 🚌 (12-02-a) */
-    .concat(['cierre_del_dia', 'cierre_del_dia_v2', 'cierre_del_dia_v4']).filter((n, i, a) => a.indexOf(n) === i).sort();
+    .concat(['cierre_del_dia', 'cierre_del_dia_v2', 'cierre_del_dia_v4', 'logistica_produccion', 'logistica_produccion_tarde'])   /* 🏭 (2026-12-08-d) las de antes, respaldo de las «_v2» */.filter((n, i, a) => a.indexOf(n) === i).sort();
   chk('son las de WA_TIPOS (y sus «_ubic»), con el mismo nombre, sin repetir', JSON.stringify(T.map(x => x.n).sort()) === JSON.stringify(nombresU), T.map(x => x.n));
   const nVars = (t) => (t.match(/\{\{\d+\}\}/g) || []).length;
   const esperado = { confirmacion_pedido_v2: 9, cambio_entrega_v2: 6, recordatorio_entrega_v2: 9, logistica_pedido_nuevo_v2: 6, logistica_cambio_v2: 3, logistica_hoy_falta: 5, pedido_en_camino: 6, logistica_pedir_hoy: 5, logistica_excel_falta: 3, logistica_cierre_falta: 3,
@@ -446,7 +446,7 @@ console.log('\n── Las plantillas: crearPlantillasWhatsApp / verPlantillasWha
                      cotizacion_seguimiento: 7, vendedora_llamar_cliente: 3, cotizacion_sin_llamar: 4,
                      porque_semana: 4,
                      confirmacion_flota: 8, recordatorio_flota: 8,   // 🚌 (2026-12-02-a)
-                     logistica_produccion: 7, logistica_produccion_tarde: 7,   // 🏭📲 (2026-12-08-a) lo que hay que pedir a producción
+                     logistica_produccion: 7, logistica_produccion_tarde: 7, logistica_produccion_v2: 7, logistica_produccion_tarde_v2: 9,   // 🏭📲 (2026-12-08-a) lo que hay que pedir a producción · (08-d) las «_v2»
                      asesora_cliente_compro: 7 };   // 🔀 (2026-11-20-c) a la vendedora que atendía al cliente, cuando otra de su marca le carga una venta   // 🧠 (2026-11-16-a, mejora 356) el porqué de la semana, los lunes al dueño   // 🧾🤖 (2026-11-14-b, mejora 274) las cotizaciones a las 48 h   // 💰 (2026-11-14-b, mejora 277) al dueño, la venta grande   // 🏭⏳ (2026-11-13-b, mejora 181) a Contabilidad, los lunes: lo vencido de los mayoristas   // 💵✅ (2026-11-07-f) a Contabilidad, con «Ya lo recibí»   // 📥 (2026-11-07-f) al dueño, el pedido que cargó la revisión de correos (subirlo al TR4)   // 📍📉 (2026-11-07-f) la ubicación 2 días antes y «cómo va cada vendedor» de los lunes
   chk('cada una tiene tantos {{n}} como datos arma waArmar_, y un ejemplo por cada uno', T.every(x => nVars(x.t) === esperado[x.n] && x.e.length === esperado[x.n]), T.map(x => x.n + ':' + nVars(x.t) + '/' + x.e.length));
   chk('ninguna empieza ni termina con un {{n}} ni tiene dos pegados (Meta las rechaza)', T.every(x => !/^\{\{/.test(x.t) && !/\}\}$/.test(x.t.trim()) && !/\}\}\s*\{\{/.test(x.t)));
