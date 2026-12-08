@@ -67335,7 +67335,8 @@ function exportScopeInfo(scope){
 /* ⚠️ (08/12, dueño: «descarga su planilla de Excel para ver el día o mañana… pero no salen los atrasados; deberían salir en rojo… lleva 4
    días») Los ATRASADOS = los de la lista del ✅ Cierre de entregas: fecha ya pasada (hasta CIERRE_ENT_ATRASO_DIAS) y sin ✅. En el Excel de hoy
    y el de mañana van ARRIBA de todo; en cualquier Excel, en rojo y con «⚠️ ATRASADO N días» en la fecha. */
-function exportAtrasados(){ try{ return cierreEntAtrasados(diaNegocio()).slice().sort(function(a,b){ return a.fecha<b.fecha?-1:(a.fecha>b.fecha?1:cierreEntOrden(a,b)); }); }catch(e){ return []; } }
+/* (08/12, dueño: «los atrasados solo a partir de este mes… que estén atrasados este mes, no de octubre… así empezamos limpios»): solo los de fecha DE ESTE MES. */
+function exportAtrasados(){ try{ var h=diaNegocio(), m0=h.slice(0,7)+'-01'; return cierreEntAtrasados(h).filter(function(p){ return String(p.fecha||'')>=m0; }).sort(function(a,b){ return a.fecha<b.fecha?-1:(a.fecha>b.fecha?1:cierreEntOrden(a,b)); }); }catch(e){ return []; } }
 function exportExcel(scope){
   var info = scope ? exportScopeInfo(scope) : null;
   var list = info ? admSort(info.list) : admFilter();
@@ -67381,7 +67382,7 @@ function exportExcel(scope){
       if(enProduccion(x)) revTxt=(revTxt?revTxt+' · ':'')+'🏭 EN PRODUCCIÓN'+prodLugarTxt(x);
       var revCell={v:revTxt, s:rs};
       if(idx===0){
-        rows.push([ cl(esAtr ? ('⚠️ ATRASADO '+dAtr+' día'+(dAtr===1?'':'s')+' ('+fmtFechaCorta(p.fecha)+')') : (p.fecha||'')),cl(vendCli),prodCell,cantCell,revCell,cl(x.codigo||''),cl(p.celular||''),cl(p.turno||''),cl(p.direccion||''),cl(p.maps||''),cl(p.observaciones||''),
+        rows.push([ cl(esAtr ? ((p.fecha||'')+' ⚠️ ATRASADO '+dAtr+' día'+(dAtr===1?'':'s')) : (p.fecha||'')),cl(vendCli),prodCell,cantCell,revCell,cl(x.codigo||''),cl(p.celular||''),cl(p.turno||''),cl(p.direccion||''),cl(p.maps||''),cl(p.observaciones||''),
           cl(p.verificado?'SÍ':'NO'),
           cl(dn[p.id]||''),cl(tsFmt(p.ts)),cl(p.nota||''),cl(p.oc||''),cl(p.vendedor||''),cl(p.cliente||''),cl(p.zona||''),cl(p.pagado?'SÍ':'NO'),cl(p.metodoPago||''),
           {v:(Number(p.acuenta)||0),t:'n',s:fc},{v:(Number(p.saldo)||0),t:'n',s:fc},
@@ -73750,7 +73751,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-08-f';
+var PANEL_V='2026-12-08-g';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

@@ -882,7 +882,9 @@ Revisión de 81 agentes con la planilla real (59 hallazgos, cada uno verificado 
 - 📋 **El ⬇ Excel de Administración trae los atrasados en rojo** (08/12, dueño: *«descarga su planilla de Excel… no le sale los atrasados, debería salir en
   rojo… lleva 4 días»* → «1» = todos; PUBLICADO 08/12, versión 2026-12-08-e, `28e4fda0`): `exportAtrasados()` = `cierreEntAtrasados(diaNegocio())` (los MISMOS
   atrasados del ✅ Cierre de entregas: fecha pasada ≤ 14 días, sin ✅), ordenados por fecha. En el Excel de Hoy y de Mañana van ARRIBA de todo (los que no estén
-  ya en la lista); en los demás (semana, mes) se pintan donde caen. Fila en rojo (estilo 13, la plata 8) y la fecha dice «⚠️ ATRASADO N día(s) (dd/mm)»; la
+  ya en la lista); en los demás (semana, mes) se pintan donde caen. Fila en rojo (estilo 13, la plata 8) y la fecha dice «AAAA-MM-DD ⚠️ ATRASADO N día(s)» (el día
+  adelante: el dueño quiere ver de qué día es). 🧹 Solo los de fecha de ESTE MES (08/12, dueño: *«que estén atrasados este mes, no de octubre… así empezamos limpios»*;
+  página 2026-12-08-g): el día 1 arranca de cero. El Cierre de entregas no cambió (sigue con sus 14 días). La
   hoja «Resumen» y el aviso dicen cuántos. Con la planilla del 08/12 eran 48: muchos ya entregados sin cerrar; se sacan tildándolos en el Cierre o
   reprogramándolos. ⚠️ Si cambia qué es «atrasado» en el cierre, cambia acá solo. `tests/test_excel_atrasados.js` (7).
 - Pendiente: que «en producción» se apague solo con el Excel (commit aparte), la línea al dueño en el cierre de las 21:15 y la medición de los lunes.
