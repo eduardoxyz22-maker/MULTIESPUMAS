@@ -879,14 +879,12 @@ Revisión de 81 agentes con la planilla real (59 hallazgos, cada uno verificado 
   entra dice «y N más» (el panel tiene todo).
 - Hueco conocido (dicho al dueño): lo que entra entre las 14:35 y el corte (16:30) no avisa hasta la mañana siguiente. Primera vez: sin la fila de la página nueva,
   la mañana espera (un aparato de logística o Administración con la página nueva la deja).
-- 📋 **El ⬇ Excel de Administración trae los atrasados en rojo** (08/12, dueño: *«descarga su planilla de Excel… no le sale los atrasados, debería salir en
-  rojo… lleva 4 días»* → «1» = todos; PUBLICADO 08/12, versión 2026-12-08-e, `28e4fda0`): `exportAtrasados()` = `cierreEntAtrasados(diaNegocio())` (los MISMOS
-  atrasados del ✅ Cierre de entregas: fecha pasada ≤ 14 días, sin ✅), ordenados por fecha. En el Excel de Hoy y de Mañana van ARRIBA de todo (los que no estén
-  ya en la lista); en los demás (semana, mes) se pintan donde caen. Fila en rojo (estilo 13, la plata 8) y la fecha dice «AAAA-MM-DD ⚠️ ATRASADO N día(s)» (el día
-  adelante: el dueño quiere ver de qué día es). 🧹 Solo los de fecha de ESTE MES (08/12, dueño: *«que estén atrasados este mes, no de octubre… así empezamos limpios»*;
-  página 2026-12-08-g): el día 1 arranca de cero. El Cierre de entregas no cambió (sigue con sus 14 días). La
-  hoja «Resumen» y el aviso dicen cuántos. Con la planilla del 08/12 eran 48: muchos ya entregados sin cerrar; se sacan tildándolos en el Cierre o
-  reprogramándolos. ⚠️ Si cambia qué es «atrasado» en el cierre, cambia acá solo. `tests/test_excel_atrasados.js` (7).
+- 📋 **Los atrasados del ⬇ Excel de Administración, en una pestaña aparte «ATRASADOS»** (08/12; el dueño pidió primero «en rojo», después «solo los de
+  este mes… así empezamos limpios» y al final *«revierte todo y deja como estaba y adicional crea una pestaña que diga ATRASADOS así no se mezcla»*:
+  logística arma su planilla copiando la hoja «Pedidos»; página 2026-12-08-h). La hoja «Pedidos» y el «Resumen» salen IGUAL que antes (comparado
+  byte a byte con la de `701b36a9`); `exportExcel` arma las filas con `armar(L, atr)` y suma la pestaña «ATRASADOS» (en rojo, la fecha con
+  «· ⚠️ atrasado N días», `exportDiasAtraso`) con `exportAtrasados()` = `cierreEntAtrasados(diaNegocio())` de fecha de ESTE MES (el día 1 arranca de
+  cero), en cualquier alcance (Hoy, Mañana, Este mes, Todo). Sin atrasados no sale. 🚫 No volver a mezclarlos en «Pedidos». `tests/test_excel_atrasados.js` (7).
 - Pendiente: que «en producción» se apague solo con el Excel (commit aparte), la línea al dueño en el cierre de las 21:15 y la medición de los lunes.
   `tests/test_plog_pagina.js` (23), `tests/test_wa_produccion.js` (47).
 

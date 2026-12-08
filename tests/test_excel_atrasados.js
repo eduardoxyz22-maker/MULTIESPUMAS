@@ -1,6 +1,7 @@
 /* ⚠️ EL EXCEL DE ADMINISTRACIÓN CON LOS ATRASADOS (08/12/2026; dueño: «descarga su planilla de Excel para ver el día o mañana… pero no salen los
    atrasados; deberían salir en rojo… lleva 4 días»). Los atrasados = los del ✅ Cierre de entregas (fecha pasada, hasta 14 días, sin ✅).
-   1. El Excel de hoy y el de mañana los traen ARRIBA, en rojo, con su día y «⚠️ ATRASADO N días»; solo los de fecha de ESTE mes (08/12).
+   Al final (08/12, dueño: «revierte todo… y crea una pestaña que diga ATRASADOS así no se mezcla»): la hoja «Pedidos» sale como antes y
+   los atrasados de ESTE mes van en la pestaña aparte «ATRASADOS».
    2. Lo entregado (✅) y lo de más de 14 días no. 3. El de «Este mes» los pinta en rojo donde estén. 4. El resumen y el aviso lo dicen.
    Datos inventados; reloj clavado el martes 08/12/2026 10:00 de Bolivia.  Se corre:  node tests/test_excel_atrasados.js */
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
@@ -35,17 +36,18 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
     exportExcel('hoy'); exportExcel('mes');
     buildXlsx=_b; downloadBlob=_d; toast=_t;
     var filas=function(c){ return c[0].matrix.slice(1).filter(function(r){ return r[0] && r[0].v!=='' ; }).map(function(r){ return { f:String(r[0].v), oc:String(r[15].v), s:r[0].s, sp:r[2].s }; }); };
-    return { hoy:filas(cap[0]), mes:filas(cap[1]), res:JSON.stringify(cap[0][1].matrix), toasts:toasts };
+    var hoja=function(c, n){ var h=c[0].find? null : null; for(var k=0;k<c.length;k++) if(c[k].name===n) return c[k]; return null; };
+    var filasDe=function(h){ return h ? h.matrix.slice(1).filter(function(r){ return r[0] && r[0].v!=='' ; }).map(function(r){ return { f:String(r[0].v), oc:String(r[15].v), s:r[0].s, sp:r[2].s }; }) : null; };
+    return { nombres:cap.map(function(c){ return c.map(function(h){ return h.name; }); }), hoy:filasDe(hoja(cap[0],'Pedidos')), atr:filasDe(hoja(cap[0],'ATRASADOS')),
+             mes:filasDe(hoja(cap[1],'Pedidos')), atrMes:filasDe(hoja(cap[1],'ATRASADOS')), res:JSON.stringify(hoja(cap[0],'Resumen').matrix), toasts:toasts };
   });
-  const oc = L => L.map(x => x.oc);
-  chk('1a. el Excel de HOY trae los atrasados ARRIBA (el más viejo primero) y después lo de hoy', JSON.stringify(oc(r.hoy))===JSON.stringify(['12-301','12-302','12-305']), r.hoy);
-  chk('1b. …en rojo (la fila y el producto), con su día adelante: «2026-12-04 ⚠️ ATRASADO 4 días»', r.hoy[0] && r.hoy[0].s===13 && r.hoy[0].sp===13 && r.hoy[0].f==='2026-12-04 ⚠️ ATRASADO 4 días' && r.hoy[1].f==='2026-12-07 ⚠️ ATRASADO 1 día', r.hoy);
-  chk('1c. lo de hoy NO va en rojo', r.hoy[2] && r.hoy[2].s!==13 && r.hoy[2].f==='2026-12-08', r.hoy[2]);
-  chk('2. lo entregado (303) y lo de más de 14 días (304) no son atrasados', !oc(r.hoy).includes('12-303') && !oc(r.hoy).includes('12-304'), oc(r.hoy));
-  chk('2b. lo del mes pasado (307, 28/11, dentro de los 14 días) tampoco: solo los de ESTE mes (dueño, 08/12: «así empezamos limpios»)', !oc(r.hoy).includes('12-307'), oc(r.hoy));
-  const m303 = r.mes.find(x=>x.oc==='12-303'), m301 = r.mes.find(x=>x.oc==='12-301');
-  chk('3. en «Este mes» el atrasado va en rojo donde está y el entregado no', m301 && m301.s===13 && m303 && m303.s!==13, r.mes);
-  chk('4. el resumen y el aviso lo dicen', /Atrasados sin entregar \(fecha pasada, sin ✅\): 2 — van en rojo, arriba de todo/.test(r.res) && /2 atrasados en rojo/.test(r.toasts[0]||''), { res:r.res.slice(0,300), t:r.toasts });
+  const oc = L => (L||[]).map(x => x.oc);
+  chk('1. la hoja «Pedidos» de HOY sale como ANTES: solo lo de hoy, sin atrasados mezclados, sin rojo y con su fecha tal cual', JSON.stringify(oc(r.hoy))===JSON.stringify(['12-305']) && r.hoy[0].s!==13 && r.hoy[0].f==='2026-12-08', r.hoy);
+  chk('2. hay una pestaña aparte «ATRASADOS» (Pedidos, Resumen, ATRASADOS)', JSON.stringify(r.nombres[0])===JSON.stringify(['Pedidos','Resumen','ATRASADOS']), r.nombres);
+  chk('3. en ATRASADOS: los de este mes sin ✅, el más viejo primero, en rojo, con «2026-12-04 · ⚠️ atrasado 4 días»', JSON.stringify(oc(r.atr))===JSON.stringify(['12-301','12-302']) && r.atr[0].s===13 && r.atr[0].sp===13 && r.atr[0].f==='2026-12-04 · ⚠️ atrasado 4 días' && r.atr[1].f==='2026-12-07 · ⚠️ atrasado 1 día', r.atr);
+  chk('4. ni lo entregado (303), ni lo de noviembre (304 del 10/11, 307 del 28/11): «así empezamos limpios»', !oc(r.atr).includes('12-303') && !oc(r.atr).includes('12-304') && !oc(r.atr).includes('12-307'), oc(r.atr));
+  chk('5. «Este mes» también: la hoja Pedidos sin rojo y la pestaña ATRASADOS igual', r.mes.every(x=>x.s!==13 && !/atrasado/i.test(x.f)) && JSON.stringify(oc(r.atrMes))===JSON.stringify(['12-301','12-302']), { mes:r.mes, atr:oc(r.atrMes) });
+  chk('6. el Resumen no cambió (sin el renglón de atrasados) y el aviso dice cuántos hay en la pestaña', !/Atrasados/.test(r.res) && /2 atrasados en la pestaña ATRASADOS/.test(r.toasts[0]||''), { t:r.toasts });
   chk('sin errores de la página', errores.length===0, errores);
   console.log('\n'+PASS+' bien · '+FAIL+' mal'); await browser.close(); process.exit(FAIL?1:0);
 })();
