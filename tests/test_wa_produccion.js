@@ -308,4 +308,24 @@ console.log('\n── 7. La hoja de verdad, la página de antes, el aviso que no
   chk('7d. el encabezado más largo entra en 250 letras sin cortarse («…») y dice lo de sin contar', p4[0] && p4[0].length <= 250 && !/…$/.test(p4[0]) && /desde el aviso de ayer a la tarde/.test(p4[0]) && /12 productos escritos a mano sin contar/.test(p4[0]), p4[0]);
   chk('7d2. ningún dato pasa de 250 letras y el cuerpo ≤ 1.000', p4.every(x => String(x).length <= 250) && llenar(S4, 'logistica_produccion', p4).length <= 1000, p4.map(x => String(x).length));
 }
+
+console.log('\n── 8. La prueba (`probarProduccion`): solo al dueño, sin guardar nada ──');
+{
+  const S = servidor(Object.assign({}, ON, { WA_DUENO:'Eduardo:59170000009, Jefe:59170000008', PANEL_KEY:'clave-equipo', ADMIN_KEY:'clave-admin' }));
+  poner('2026-12-08 07:00'); S.cargar([stock('2026-12-08'), fila(con({ t:RELOJ.ms }))]);
+  poner('2026-12-08 09:00');
+  const r0 = S.post({ action:'probarProduccion', key:'clave-equipo', mandar:1 });
+  chk('8a. sin la clave de Administración no hace nada', !r0.ok && r0.error === 'admin' && S.meta.llamadas.length === 0, r0);
+  const r1 = S.post({ action:'probarProduccion', key:'clave-equipo', adminKey:'clave-admin' });
+  chk('8b. sin «mandar» solo muestra lo que diría', r1.ok && !r1.enviado && r1.params && /TITANIO ICE 200×200/.test(r1.params[1]) && S.meta.llamadas.length === 0, r1);
+  const r2 = S.post({ action:'probarProduccion', key:'clave-equipo', adminKey:'clave-admin', mandar:1 });
+  const m = S.salen('logistica_produccion');
+  chk('8c. con «mandar» le llega SOLO al dueño (el primero de WA_DUENO), no a Ernesto, Alba ni al jefe', r2.ok && r2.enviado && m.length === 1 && m[0].to === '59170000009', { r2, m:m.map(x => x.to) });
+  chk('8d. no guarda la foto ni marca la mañana como hecha', !fotos(S).length && !/"pm":"2026-12-08"/.test(S.P.WA_HECHO || ''), { f:fotos(S).length, h:S.P.WA_HECHO });
+  S.limpiar(); S.meta.responder = () => ({ code:400, body:{ error:{ code:132001, message:'no existe' } } });
+  const r3 = S.post({ action:'probarProduccion', key:'clave-equipo', adminKey:'clave-admin', mandar:1, turno:'pt' });
+  chk('8e. con la plantilla sin aprobar dice «sinAprobar» (no sale nada)', r3.ok && !r3.enviado && r3.sinAprobar && r3.plantilla === 'logistica_produccion_tarde', r3);
+  S.meta.responder = null; S.limpiar(); poner('2026-12-08 08:30'); S.repaso();
+  chk('8f. la mañana de verdad sale igual después a Ernesto y Alba', S.salen('logistica_produccion').length === 2, S.salen());
+}
 console.log('\n' + PASS + ' bien · ' + FAIL + ' mal'); process.exit(FAIL ? 1 : 0);
