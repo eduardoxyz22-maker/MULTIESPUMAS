@@ -85,8 +85,17 @@ function BASE() {
   r = await ev(() => { var p = findById('a1'); var n0 = (phDe(p) || []).length;
     p.metodoPago = p.metodoPago + ' + Efectivo 300 @2026-11-21 #2010 %CMP9'; persistPedido(p); var e1 = window._env[window._env.length - 1];
     var q = findById('a1'); q.metodoPago = String(q.metodoPago).replace('%CMP9', '%CMP9 %CMP10'); persistPedido(q); var e2 = window._env[window._env.length - 1];
-    return { antes: n0, n1: phDe(e1).length, n2: phDe(e2).length }; });
-  chk('3 · sumar un pago nuevo o una foto más no anota corrección', r.n1 === r.antes && r.n2 === r.antes, r);
+    var H1 = phDe(e1), H2 = phDe(e2), corr = function (H) { return H.filter(function (e) { return e.tp !== 'nuevo'; }).length; };
+    return { antes: n0, n1: corr(H1), n2: corr(H2), nuevo: H1.filter(function (e) { return e.tp === 'nuevo'; }).map(function (e) { return { a: e.a, ak: e.ak, q: e.q }; }), n2t: H2.length, n1t: H1.length }; });
+  chk('3 · sumar un pago nuevo o una foto más no anota CORRECCIÓN', r.n1 === r.antes && r.n2 === r.antes, r);
+  /* 📥 (08/12, dueño) …pero el pago nuevo sí deja cuándo se cargó (`tp:'nuevo'`, con su clave en `ak`); una foto más, nada. */
+  chk('3b · el pago nuevo deja «cargado» (tp nuevo, Efectivo 300 del 21/11, quién) y la foto más no agrega otro renglón',
+    r.nuevo.length === 1 && /Efectivo Bs 300/.test(r.nuevo[0].a[0]) && r.nuevo[0].ak[0] === '2026-11-21|Efectivo||300.00' && r.n2t === r.n1t, r);
+  r = await ev(() => { var p = findById('a1'); var c = contaPagos(p).filter(function (x) { return x.metodo === 'Efectivo'; })[0], c0 = contaPagos(p)[0];
+    UNLOCKED = false; var sin = contaPagosHtml(p); UNLOCKED = true; var con = contaPagosHtml(p); UNLOCKED = false;
+    return { sin: /pg-carga/.test(sin), con: (con.match(/class="pg-carga"[^>]*>([^<]*)/g) || []).map(function (x) { return x.replace(/.*>/, ''); }) }; });
+  chk('3c · la ficha de Contabilidad dice cuándo se cargó cada pago SOLO con la contraseña (sin ella, nada)', !r.sin && r.con.length >= 2 &&
+    r.con.some(function (t) { return /cargado el 21\/11/.test(t); }) && r.con.some(function (t) { return /corregido por última vez el 21\/11/.test(t); }), r);
   await espera();
 
   console.log('\n── 4. la historia del pedido ──');

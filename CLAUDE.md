@@ -1041,6 +1041,12 @@ habla con el servidor nuevo, solo con `servidorTiene('2026-11-16-a')`.
   vez que borré una letra me salió ese aviso como 10 veces»*): `renderMis` corre con cada tecla de «Tu nombre» y cada pedazo («Isabel Robled»,
   «I») era otra vendedora sin verlo hoy. `antesIrteQuizas` exige `antesIrteConocido(v)` (de `VENDEDORES` o con pedidos) y, con el campo en uso,
   espera `ANTES_IRTE_QUIETO_MS`=1,5 s con el mismo nombre. ⚠️ Algo NUEVO que salga solo desde `renderMis` por vendedora, igual. `test_antes_irte` 5c-5e.
+- **📥 Cuándo se cargó cada pago, solo con la contraseña** (08/12, dueño, con la ficha de Isabel: dos pagos «del 02/12» y uno se cargó el 07/12;
+  *«quiero que esos historial se puedan ver, pero solo cuando se colocan la contraseña»*; página 2026-12-08-a): `pagHistAnotar` también anota un pago
+  NUEVO en `pH` (`tp:'nuevo'`) y cada renglón guarda las claves de lo que quedó (`ak` = `pagClaveDe`: fecha|método|banco|monto). La ficha de
+  Contabilidad (`contaPagosHtml` → `pagCargaHtml`) dice debajo de cada pago «🔒 📥 cargado el … · quién · desde dónde» (o «corregido por última
+  vez», o «con la venta» para el anticipo y las ventas desde `PAG_CARGA_DESDE`; lo de antes: «no quedó anotado»), y la 🕓 Historia del pedido
+  «cargó un pago», las dos SOLO con `UNLOCKED`. ⚠️ `tp:'nuevo'` NO es una corrección: `phSemanaDatos` lo saltea. `test_pago_corrigieron` 3-3c.
 - **Funcionales**: 379 factura/remisión al marcar «cargada» · 380 una venta cargada que cambia vuelve a «sin cargar» (`rc`) · 386 quién corrigió cada pago (`pH`) ·
   387 lo atrasado que el GPS vio, aparte · 389 «🧹 Ordenar mi bandeja» · 384 el lugar guardado en los pedidos por correo (`cargar_pedidos.py` lee `__destinos__`) y
   la zona de ROHO · 381/382 Bloki enseña y «📊 Uso del panel» (fila `__ensena__`) · 383 las ventas de tienda salen de «Por cargar» (dueño: «cada tienda carga al sistema

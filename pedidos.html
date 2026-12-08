@@ -14000,8 +14000,10 @@ function pagHistAnotar(rec){
   var ahora=Date.now(), q=quienEdita()||'?', d=(PAG_DONDE && ahora-PAG_DONDE.t<20000) ? PAG_DONDE.d : entVista(), k=(typeof UNLOCKED!=='undefined' && UNLOCKED) ? 1 : 0;
   if(pagPhActivo()){
     var D=pagDiff(base.f.pg, F.pg);
-    if(D.R.length){
-      var e={ t:ahora, q:q, d:d, tp:D.tp, de:D.R.map(pagTxt), a:D.A.map(pagTxt) }; if(k) e.k=1;
+    /* 📥 (08/12, dueño: «quiero que esos historial se puedan ver, pero solo cuando se colocan la contraseña») también un pago NUEVO deja su
+       renglón (`tp:'nuevo'`), y cada renglón guarda las claves de los pagos que quedaron (`ak`): así la ficha dice cuándo se cargó cada uno. */
+    if(D.R.length || D.A.length){
+      var e={ t:ahora, q:q, d:d, tp:D.R.length?D.tp:'nuevo', de:D.R.map(pagTxt), a:D.A.map(pagTxt), ak:D.A.map(function(x){ return x.k; }) }; if(k) e.k=1;
       if(lp && e.t<=(Number(lp.t)||0)) e.t=(Number(lp.t)||0)+1;
       pagPonerEn(rec, 'pH', Hp.concat([e]).slice(-PH_MAX));
     }
@@ -14074,12 +14076,33 @@ var PH_CONSEJO={ banco:'mirá el logo del banco en la foto antes de elegir', mon
   metodo:'si pagó con QR elegí QR; efectivo solo si recibiste los billetes', fecha:'el primer pago va con el día en que cargaste la venta; los demás, con el día en que entró la plata',
   partido:'si el cliente pagó con dos cosas (QR y efectivo), anotá dos pagos', borrado:'antes de guardar un pago, fijate que no esté ya anotado', varios:'antes de guardar, mirá la foto: monto, banco y fecha' };
 function phLinea(e){ return (e.de||[]).join(' + ')+' → '+((e.a&&e.a.length)?e.a.join(' + '):'🗑 lo borraron'); }
+/* 📥 (08/12) Cuándo y quién cargó (o corrigió por última vez) un pago: el renglón más nuevo de `pH` que lo nombra (`ak`). Sin renglón: el
+   anticipo, o cualquier pago de una venta cargada desde PAG_CARGA_DESDE, entró con la venta (`p.ts`); lo de antes no quedó anotado. */
+var PAG_CARGA_DESDE='2026-12-08';
+function pagClaveDe(c){ var m=r2(Number(c && c.monto)||0); return [c.fecha||'', c.metodo||'', c.banco||'', m.toFixed(2)].join('|'); }
+function pagCargaDe(p, c){
+  if(!p || !c) return null;
+  var k=pagClaveDe(c), H=phDe(p), hit=null;
+  for(var i=H.length-1;i>=0;i--){ var e=H[i]; if(e && Array.isArray(e.ak) && e.ak.indexOf(k)>=0){ hit=e; break; } }
+  if(hit) return { t:Number(hit.t)||0, q:hit.q||'', d:hit.d||'', k:!!hit.k, nuevo:hit.tp==='nuevo' };
+  var ts=Number(p.ts)||0;
+  if(ts && (c.anticipo || isoDeTsBolivia(ts)>=PAG_CARGA_DESDE)) return { t:ts, q:'', d:'', venta:true };
+  return null;
+}
+function pagCargaHtml(p, c){
+  if(!(typeof UNLOCKED!=='undefined' && UNLOCKED) || !p || !c || pagNoVa(p)) return '';
+  var x=pagCargaDe(p, c);
+  var txt = !x ? 'cuándo se cargó: no quedó anotado (antes del '+fmtFechaCorta(PAG_CARGA_DESDE)+')'
+    : x.venta ? ('cargado con la venta el '+entTs(x.t)+(p.vendedor?(' · '+p.vendedor):''))
+    : ((x.nuevo?'cargado el ':'corregido por última vez el ')+entTs(x.t)+(x.q?(' · '+phxQuien(x.q)):'')+(x.d?(' · desde '+x.d):'')+(x.k?' 🔑':''));
+  return '<div class="pg-carga" style="font-size:.74rem;color:var(--muted);margin-top:2px">🔒 📥 '+esc(txt)+'</div>';
+}
 /* La semana (desde el lunes, día de Bolivia) de lo que OTRA persona le corrigió a esta vendedora. */
 function phSemanaDatos(v, mine){
   var hoy=diaNegocio(), dw=dowDe(hoy), lun=hoy; for(var i=0;i<((dw+6)%7);i++) lun=fechaMenos1(lun);
   var desde=Date.parse(lun+'T00:00:00-04:00'), L=[], por={};
   (mine||[]).forEach(function(p){ if(pagNoVa(p) || !mismoVendedor(p.vendedor, v)) return;
-    phDe(p).forEach(function(e){ if(!e || !(Number(e.t)>=desde) || mismoVendedor(e.q, v)) return;
+    phDe(p).forEach(function(e){ if(!e || e.tp==='nuevo' || !(Number(e.t)>=desde) || mismoVendedor(e.q, v)) return;
       L.push({ p:p, e:e }); por[e.tp||'varios']=(por[e.tp||'varios']||0)+1; }); });
   L.sort(function(a,b){ return (Number(b.e.t)||0)-(Number(a.e.t)||0); });
   var top=Object.keys(por).sort(function(a,b){ return por[b]-por[a]; })[0]||'';
@@ -14435,6 +14458,8 @@ function pedHistDatos(p){
   });
   /* 💵 (mejora 386) quién corrigió cada pago · 🔁 (mejora 380) lo que cambió después de cargarla al sistema */
   try{ phDe(p).forEach(function(e){ if(!e) return;
+    if(e.tp==='nuevo'){ if(!(typeof UNLOCKED!=='undefined' && UNLOCKED)) return;   // 📥 (08/12) cuándo se cargó cada pago: solo con la contraseña
+      poner({ t:Number(e.t), h:true, k:'pagoN', ico:'📥', html:'<b>'+esc(phxQuien(e.q))+'</b> cargó un pago: '+esc((e.a||[]).join(' + '))+' 🔒'+(e.k?' 🔑':'')+(e.d?(' · desde '+esc(e.d)):'') }); return; }
     poner({ t:Number(e.t), h:true, k:'pagoC', ico:'💵', html:'<b>'+esc(phxQuien(e.q))+'</b> corrigió un pago: '+esc(phLinea(e))+(e.k?' 🔑':'')+(e.d?(' · desde '+esc(e.d)):'') }); });
     /* 💵 (mejora 462) quién le cambió el precio · 🏷️ (mejora 466) el precio por debajo del de siempre que se confirmó al guardar */
     prhDe(p).forEach(function(e){ if(!e) return;
@@ -24527,7 +24552,7 @@ function contaPagosHtml(p){
       (c.anticipo?' <span class="badge b-gray" style="font-size:.62rem">ANTICIPO</span>':'')+
       (esEnvio(c)?' <span class="badge b-amber" style="font-size:.62rem">🚚 RECARGO POR ENTREGA</span>':'')+
       wa+
-      ' '+btnEditar+
+      ' '+btnEditar+pagCargaHtml(p, c)+
       faltaMonto+
       cajaEdit+
       comp+
@@ -73490,7 +73515,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-07-l';
+var PANEL_V='2026-12-08-a';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
