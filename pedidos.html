@@ -12196,7 +12196,11 @@ function dispositivoId(){
     return d;
   }catch(e){ return 'X'+String(Date.now()).slice(-5); }
 }
-function rechazosLocales(){ try{ var a=JSON.parse(localStorage.getItem(LS_RECHAZOS)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+/* 🏭 (08/12, dueño con la captura: «¿qué es esa falla?») `cuenta_vieja` NO es un guardado de una persona: es la cuenta de producción que el panel
+   guarda SOLO, y el servidor se quedó con otra más nueva (de otro aparato). Está bien así y no hay nada que rehacer: no se anota ni se muestra
+   en «El servidor NO aceptó…» (también se esconden los que ya habían quedado anotados). */
+function rechazoNoSeMuestra(x){ return !!x && (x.error==='cuenta_vieja' || x.id===(typeof PLOG_ID!=='undefined' ? PLOG_ID : '__prod_log__')); }
+function rechazosLocales(){ try{ var a=JSON.parse(localStorage.getItem(LS_RECHAZOS)||'[]'); return Array.isArray(a)?a.filter(function(x){ return !rechazoNoSeMuestra(x); }):[]; }catch(e){ return []; } }
 /* 🚚 QUÉ SE PERDIÓ DE UN CAMBIO RECHAZADO (26/09). Un chofer sin señal marca ✅ o cobra en la puerta;
    eso queda en la cola, y si mientras tanto otra persona tocó el pedido, al volver la señal el
    servidor dice «conflicto» y gana su fila: el ✅ o la plata del chofer se van, y el aviso quedaba en
@@ -12243,6 +12247,7 @@ function rechazoResuelto(id, t0, que){
   }catch(e){}
 }
 function rechazoRecordar(rec, res){
+  if(rechazoNoSeMuestra({ error:res && res.error, id:String((rec && rec.id)||'') })) return;   // 🏭 (08/12) la cuenta automática de producción
   try{
     var a=rechazosLocales(), _r={ ts:Date.now(), id:String(rec.id||''), cliente:String(rec.cliente||''), error:String(res.error||''), retiro:String(rec.id||'').indexOf('__ret_')===0 };
     if((res.error==='conflicto' && res.pedido) || res.error==='borrado'){ var _pe=rechazoPerdido(rec, res.error==='borrado' ? {} : res.pedido); if(_pe){ _r.perdio=_pe; _r.chofer=String(rec.chofer||'').trim(); } }   // (28/09) de una fila borrada se perdió todo lo de acá   // (26/09) para el cartel del chofer, el de ESE chofer
@@ -73748,7 +73753,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-08-h';
+var PANEL_V='2026-12-08-i';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

@@ -885,6 +885,9 @@ Revisión de 81 agentes con la planilla real (59 hallazgos, cada uno verificado 
   byte a byte con la de `701b36a9`); `exportExcel` arma las filas con `armar(L, atr)` y suma la pestaña «ATRASADOS» (en rojo, la fecha con
   «· ⚠️ atrasado N días», `exportDiasAtraso`) con `exportAtrasados()` = `cierreEntAtrasados(diaNegocio())` de fecha de ESTE MES (el día 1 arranca de
   cero), en cualquier alcance (Hoy, Mañana, Este mes, Todo). Sin atrasados no sale. 🚫 No volver a mezclarlos en «Pedidos». `tests/test_excel_atrasados.js` (7).
+- 🙈 `cuenta_vieja` no es «un guardado que el servidor NO aceptó» (08/12, captura del dueño: *«¿qué es esa falla?»*; página 2026-12-08-i): es la cuenta
+  que el panel guarda solo y el servidor se quedó con una más nueva. `rechazoNoSeMuestra` (cuenta_vieja o la fila `__prod_log__`): `rechazoRecordar` no la
+  anota y `rechazosLocales` esconde las que ya estaban. `tests/test_rechazo_plog.js` (4; 3 rojas contra la página de antes).
 - Pendiente: que «en producción» se apague solo con el Excel (commit aparte), la línea al dueño en el cierre de las 21:15 y la medición de los lunes.
   `tests/test_plog_pagina.js` (23), `tests/test_wa_produccion.js` (47).
 
