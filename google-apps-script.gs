@@ -2729,7 +2729,12 @@ function doSave(p, forzar, juntar, reserva, formato, adelanto, conoceAvisa, tr4,
     if (String(p.id) === '__prod_log__') {
       var lecDe = function (t) { try { return Number((JSON.parse(String(t || '{}')) || {}).lec) || 0; } catch (e) { return 0; } };
       var lecV = lecDe(viejo[HEADERS.indexOf('Observaciones')]), lecN = lecDe(p.observaciones);
-      if (lecV > 0 && !(lecN >= lecV)) return jsonOut({ ok:false, error:'cuenta_vieja', version:SCRIPT_VERSION });
+      if (lecV > 0 && !(lecN >= lecV)) {
+        /* La página de antes (sin `lec`) no conoce `cuenta_vieja` y lo dejaría en su cola para siempre («1 sin enviar»): se le contesta que
+           está guardado, con la fila que YA estaba, sin tocar nada. */
+        if (!lecN) return jsonOut({ ok:true, pedido:rowToRec_(viejo), version:SCRIPT_VERSION, ignorado:true });
+        return jsonOut({ ok:false, error:'cuenta_vieja', version:SCRIPT_VERSION });
+      }
     }
     if (revHoja && (!filaSistema || sisSello || juntaSello || filaRetiro) && (Number(p.rev) || 0) !== revHoja) {
       return jsonOut({ ok:false, error:'conflicto', version:SCRIPT_VERSION, pedido: rowToRec_(viejo), ahora: Date.now() });
@@ -4320,6 +4325,13 @@ function waPlogFijo_(n) { return typeof waPlantillaFijo_ === 'function' ? waPlan
 function waPlogCuantos_(m) { var ns = {}, u = 0; Object.keys(m || {}).forEach(function (k) { ns[m[k][0]] = 1; u += m[k][1]; }); return { n:Object.keys(ns).length, u:u }; }
 function waPlogCorteTxt_(f) { var c = waPlogCorte_(f), h = Math.floor(c), mi = Math.round((c - h) * 60); return h + ':' + (mi < 10 ? '0' : '') + mi; }
 /** «de ayer a la tarde», «del lunes 07/12 a la mañana». */
+/** El encabezado con lo que entra en 250 letras (`waParam_` corta ahí): lo primero es lo que más importa. */
+function waPlogCab_(partes) {
+  var t = '';
+  partes.forEach(function (x) { if (!x) return; var n = t ? t + ' · ' + x : x; if (n.length <= 245) t = n; });
+  return t;
+}
+function waPlogScTxt_(F) { return F.sc > 0 ? F.sc + ' producto' + (F.sc === 1 ? '' : 's') + ' escrito' + (F.sc === 1 ? '' : 's') + ' a mano sin contar (ver el panel)' : ''; }
 function waPlogDeCuando_(F, B) {
   var t = F.k === 'pt' ? 'a la tarde' : 'a la mañana';
   if (F.f === B.hoy) return 'de esta mañana';
@@ -4340,16 +4352,25 @@ function waPlogFotos_(n) {
   for (var i = V.length - 1; i >= 0; i--) {
     var r = V[i], foto = null; try { foto = JSON.parse(String(r[3] || '')); } catch (e) { foto = null; }
     if (!foto || typeof foto !== 'object') continue;
-    out.push({ fila:desde + i, f:String(r[0] || '').slice(0, 10), k:String(r[1] || '') === 'Tarde' ? 'pt' : 'pm', h:String(r[2] || ''), foto:foto,
+    out.push({ fila:desde + i, f:waPlogCelda_(r[0], 'd'), k:String(r[1] || '') === 'Tarde' ? 'pt' : 'pm', h:waPlogCelda_(r[2], 'h'), foto:foto,
                env:String(r[4] || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean) });
   }
   return out;
+}
+/** Sheets convierte «2026-12-08» y «10:35» en fecha y hora aunque se escriban como texto: se leen de vuelta (hora fija de Bolivia, UTC−4). */
+function waPlogCelda_(v, que) {
+  if (v && typeof v === 'object' && typeof v.getTime === 'function') { var iso = new Date(v.getTime() - 4 * 3600000).toISOString(); return que === 'd' ? iso.slice(0, 10) : iso.slice(11, 16); }
+  var t = String(v == null ? '' : v).replace(/^'/, '');
+  return que === 'd' ? t.slice(0, 10) : t;
 }
 function waPlogFotoDe_(k, f) { var L = waPlogFotos_(40); for (var i = 0; i < L.length; i++) if (L[i].k === k && L[i].f === f) return L[i]; return null; }
 /** La foto anterior a la de (k, f): para la mañana, la más nueva de un día anterior; para la tarde, la mañana de ese día. */
 function waPlogAnterior_(k, f) {
   var L = waPlogFotos_(40);
-  for (var i = 0; i < L.length; i++) { var x = L[i]; if (k === 'pt' ? (x.k === 'pm' && x.f === f) : (x.f < f)) return x; }
+  for (var i = 0; i < L.length; i++) {
+    var x = L[i]; if (!(k === 'pt' ? (x.k === 'pm' && x.f === f) : (x.f < f))) continue;
+    if (x.env.length || (x.foto && x.foto.nada)) return x;   // una foto que no le llegó a nadie (sin la plantilla aprobada) no es «el aviso anterior»
+  }
   return null;
 }
 /** Hace (una sola vez) la foto de (k, f), con el candado: dos vueltas a la vez no arman dos. `armar()` → la foto. */
@@ -4361,7 +4382,7 @@ function waPlogFotoHacer_(k, B, armar) {
     F = waPlogFotoDe_(k, B.hoy);
     if (!F) {
       var foto = armar(), sh = waPlogHoja_(true);
-      sh.appendRow([B.hoy, k === 'pt' ? 'Tarde' : 'Mañana', foto.h, JSON.stringify(foto), '']);
+      sh.appendRow(["'" + B.hoy, k === 'pt' ? 'Tarde' : 'Mañana', "'" + foto.h, JSON.stringify(foto), '']);   // como texto (Sheets las haría fecha)
       F = { fila:sh.getLastRow(), f:B.hoy, k:k, h:foto.h, foto:foto, env:[] };
     }
   } finally { try { lk.releaseLock(); } catch (e) {} }
@@ -4391,7 +4412,7 @@ function waPlogFotoArmar_(k, P, B, alDia) {
   var A = waPlogArranque_(B), ahora = waPlogLineasAhora_(P, A), ant = waPlogAnterior_(k, B.hoy);
   var d = new Date(Date.now() - 4 * 3600000), z = function (n) { return (n < 10 ? '0' : '') + n; };
   var foto = { f:B.hoy, k:k, h:z(d.getUTCHours()) + ':' + z(d.getUTCMinutes()), A:A, alDia:!!alDia, pf:P.f, ph:P.h, pt:P.t, L:ahora,
-               nf:P.nf, ap:P.ap, ll:P.ll, phl:P.ph, recortada:P.Ln > P.L.length, ant:ant ? { f:ant.f, k:ant.k } : null };
+               nf:P.nf, ap:P.ap, ll:P.ll, phl:P.ph, sc:P.sc, recortada:P.Ln > P.L.length, ant:ant ? { f:ant.f, k:ant.k } : null };
   var hay = Object.keys(ahora).length || P.nf.length || (k === 'pm' && P.ap.length);
   if (!hay) { foto.nada = true; return foto; }
   var C = ant ? waPlogComparar_(ant.foto.L || {}, ahora) : null;
@@ -4400,15 +4421,14 @@ function waPlogFotoArmar_(k, P, B, alDia) {
 }
 /** Los 7 datos de `logistica_produccion` (la de la mañana). */
 function waPlogParamsM_(F, C, ant, B) {
-  var cab = waDiaTxt_(B.hoy);
-  if (F.alDia) cab += ', con los Excel de hoy';
-  else cab += ' · ⚠️ con los datos de las ' + (F.ph || '—') + (F.pf && F.pf !== B.hoy ? ' del ' + waDiaTxt_(F.pf) : '') + ' (no están los Excel de hoy de PTF, Banzer e IM)';
+  var ex = F.alDia ? 'con los Excel de hoy' : '⚠️ con los datos de las ' + (F.ph || '—') + (F.pf && F.pf !== B.hoy ? ' del ' + waDiaTxt_(F.pf) : '') + ' (no están los Excel de hoy de PTF, Banzer e IM)';
+  var bola = '';
   if (C) {
     var r = waPlogCuantos_(C.res), s = waPlogCuantos_(C.sig);
-    cab += ' · desde el aviso ' + waPlogDeCuando_(ant, B) + ': ' + (r.n ? 'se resolvieron ' + r.n + ' producto' + (r.n === 1 ? '' : 's') : 'no se resolvió nada') +
-           (s.n ? ', siguen ' + s.n : '');
+    bola = 'desde el aviso ' + waPlogDeCuando_(ant, B) + ': ' + (r.n ? 'se resolvieron ' + r.n + ' producto' + (r.n === 1 ? '' : 's') : 'no se resolvió nada') + (s.n ? ', siguen ' + s.n : '');
   }
-  if (F.recortada) cab += ' (lista larga: el panel tiene todo)';
+  var cab = waDiaTxt_(B.hoy) + (F.alDia ? ', ' + ex : '') + (F.alDia ? '' : ' · ' + ex);
+  cab = waPlogCab_([cab, bola, waPlogScTxt_(F), F.recortada ? 'lista larga: el panel tiene todo' : '']);
   var ta = waPlogJuntar_(F.L, 'ta'), ho = waPlogJuntar_(F.L, 'ho'), nu = waPlogJuntar_(F.L, 'nu');
   var corte = waPlogCorteTxt_(F.A) + (F.A !== B.hoy ? ' del ' + waDiaTxt_(F.A) : '');
   var Lg = waPlogLugares_('logistica_produccion', [cab, corte], [
@@ -4424,10 +4444,8 @@ function waPlogParamsM_(F, C, ant, B) {
 }
 /** Los 7 datos de `logistica_produccion_tarde`. */
 function waPlogParamsT_(F, C, ant, B) {
-  var cab = waDiaTxt_(B.hoy);
-  if (F.pt && Date.now() - F.pt > WA_PLOG_VIEJA_MS) cab += ' · datos de las ' + (F.ph || '—') + (F.pf !== B.hoy ? ' del ' + waDiaTxt_(F.pf) : '');
-  if (!ant) cab += ' · no hubo aviso a la mañana: esto es todo lo que falta pedir';
-  if (F.recortada) cab += ' (lista larga: el panel tiene todo)';
+  var cab = waPlogCab_([waDiaTxt_(B.hoy), (F.pt && Date.now() - F.pt > WA_PLOG_VIEJA_MS) ? 'datos de las ' + (F.ph || '—') + (F.pf !== B.hoy ? ' del ' + waDiaTxt_(F.pf) : '') : '',
+                        !ant ? 'no hubo aviso a la mañana: esto es todo lo que falta pedir' : '', waPlogScTxt_(F), F.recortada ? 'lista larga: el panel tiene todo' : '']);
   /* Lo que sigue sin pedir (con el aviso de la mañana: lo que ya estaba; sin él, todo), 🟠 primero: es lo que todavía se salva hoy. */
   var base = C ? C.sig : F.L, pre = { ho:'🟠 ', ta:'🔴 ', nu:'' };
   var sig = [];

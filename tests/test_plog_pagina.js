@@ -77,10 +77,17 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
     PLOG_ULT=0; await plogGuardar(false); var n2=guardados.length;
     var fila=guardados[0]||{}, o={}; try{ o=JSON.parse(fila.observaciones||'{}'); }catch(e){}
     LMP_MEMO={ k:'', s:null, d:null }; var LM=lmpDatos(), lmIds=LM.L.map(function(l){ return l.p.id; }).sort();
+    /* 8h: otro aparato dejó una cuenta con una lectura más nueva: al terminar los Excel se relee y se guarda otra vez (una vez) */
+    STATE=STATE.filter(function(p){ return String(p.id)!==PLOG_ID; });   // que haya algo para guardar
+    var nAntes=guardados.length, vieja=true, lecturas=0, _list=apiList;
+    apiList=function(){ lecturas++; return _list(); };
+    var _save=apiSave; apiSave=function(x){ guardados.push(JSON.parse(JSON.stringify(x))); if(vieja){ vieja=false; return Promise.resolve({ ok:false, error:'cuenta_vieja' }); } return Promise.resolve({ ok:true, pedido:Object.assign({}, x, { rev:99 }) }); };
+    ULTIMO_REFRESCO=Date.now(); var r8h=await plogGuardar(true); apiSave=_save; apiList=_list;
+    var reintento={ n:guardados.length-nAntes, ok:!!(r8h&&r8h.ok), lecturas:lecturas };
     /* 8g: el stock cambiado EN EL LUGAR (llegaron 10 del 200×200) y guardado: la cuenta se rehace */
     STOCK.c.u[k200]=10; guardarStock(); var D2=plogDatos(), lin2=D2.lineas.map(function(l){ return l.p.id; });
     return { lmIds:lmIds, lmRojo:LM.rojo, stockJson:JSON.stringify(STOCK), filaJson:JSON.stringify(fila), ta:nm(G.ta), ho:nm(G.ho), nu:nm(G.nu), ph:D.ph, ap:D.ap, ll:D.ll, sc:D.sc, ex:D.ex, k200:k200,
-             lin:lin, lin2:lin2, n1:n1, n2:n2, id:fila.id, sis:esFilaSistema(fila), o:{ f:o.f, h:!!o.h, t:!!o.t, ex:o.ex, lec:o.lec, v:o.v, L:o.L||[] } };
+             lin:lin, lin2:lin2, reintento:reintento, n1:n1, n2:n2, id:fila.id, sis:esFilaSistema(fila), o:{ f:o.f, h:!!o.h, t:!!o.t, ex:o.ex, lec:o.lec, v:o.v, L:o.L||[] } };
   });
   const en=(L, t)=>L.some(x=>x.indexOf(t)>=0), tiene=(id)=>r.lin.some(x=>x.split(':')[0]===id);
   chk('1a. sin stock, entrega 08/12: 🔴 ya no llega', en(r.ta, 'TITANIO ICE 200×200 ×1 2026-12-08'), r.ta);
@@ -98,6 +105,7 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
   chk('8d. la medida especial ENTREGADA con el código del 160×190 ya no saca el 160×190 entero', tiene('204'), r.lin);
   chk('8e. «📥 llegó» cuenta lo que llegó en parte hoy (1 de 3 somieres 140)', JSON.stringify(r.ll).indexOf('SOMIER TITANIO ICE 140×190",1')>=0, r.ll);
   chk('8f. «⏰ apurar» solo lo que llega DESPUÉS de la entrega: el 219 sí, el 218 (llega justo) no', JSON.stringify(r.ap)===JSON.stringify([['SOMIER TITANIO ICE 180×190', 1]]), r.ap);
+  chk('8h. «cuenta_vieja» al terminar los Excel: relee la planilla y guarda otra vez, una sola vez', r.reintento.n===2 && r.reintento.ok && r.reintento.lecturas>=1, r.reintento);
   chk('8g. el stock cambiado en el lugar y guardado: la cuenta se rehace (ya no falta el 200×200)', !r.lin2.some(id=>['201','202','203','209'].indexOf(id)>=0), r.lin2);
   chk('5a. se guarda en __prod_log__ (v:2), con los cortes (día, hora y subida) y la lectura (`lec`)', r.n1===1 && r.id==='__prod_log__' && r.sis && r.o.v===2 && r.o.f==='2026-12-07' && r.o.h && r.o.t && r.o.ex===r.ex && /08:00 1111/.test(r.ex) && r.o.lec===777, r.o);
   chk('5a2. cada renglón de la fila con su identidad (pedido|renglón)', r.o.L.length>0 && r.o.L.every(e=>/^\d+\|\d+$/.test(e[0])), r.o.L);

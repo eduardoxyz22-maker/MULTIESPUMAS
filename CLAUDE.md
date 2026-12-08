@@ -865,11 +865,15 @@ Revisión de 81 agentes con la planilla real (59 hallazgos, cada uno verificado 
   (sábado 10:30); sin nada pendiente no sale. Un discontinuado que falta solo ya hace salir el aviso («🛑 … avisar al cliente»). «Pedido hoy» de una fila de otro
   día = «sin dato de hoy». Plantillas `logistica_produccion` y `logistica_produccion_tarde` (7 datos) SIN respaldo: hasta que Meta las apruebe, no sale nada. El
   reclamo a la fábrica (`rf`) antes de las 10:00 solo con los tres Excel de hoy. Una cuenta con `lec` más vieja que la guardada (o sin `lec`, la página de antes)
-  → `cuenta_vieja` (en `RECHAZOS_FIRMES`). Ya no existe la propiedad `WA_PLOG`. Solo avisa: no marca nada.
+  → `cuenta_vieja` (en `RECHAZOS_FIRMES`; al terminar los Excel la página relee y guarda otra vez, una vez); la página de antes (sin `lec`)
+  recibe «ok» con la fila que ya estaba (si no, le quedaba en la cola para siempre). Ya no existe la propiedad `WA_PLOG`. ⚠️ En la hoja, el día y la hora se
+  escriben con «'» y se leen con `waPlogCelda_` (Sheets las convierte en fecha). Una foto que no le llegó a nadie (sin la plantilla aprobada) no es «el aviso
+  anterior». El encabezado va por `waPlogCab_` (≤ 245 letras: `waParam_` corta en 250). «Sin contar» (`sc`) se dice en el panel y en el encabezado.
+  Solo avisa: no marca nada.
 - Hueco conocido (dicho al dueño): lo que entra entre las 14:35 y el corte (16:30) no avisa hasta la mañana siguiente. Primera vez: sin la fila de la página nueva,
   la mañana espera (un aparato de logística o Administración con la página nueva la deja).
 - Pendiente: que «en producción» se apague solo con el Excel (commit aparte), la línea al dueño en el cierre de las 21:15 y la medición de los lunes.
-  `tests/test_plog_pagina.js` (22), `tests/test_wa_produccion.js` (40).
+  `tests/test_plog_pagina.js` (23), `tests/test_wa_produccion.js` (47).
 
 ## 🏭 La fábrica de Eduardo con vida (§4oi, 31/10 → 01/11; PUBLICADO 01/11, `2fae574`, versión 2026-11-01-a; dueño: *«Jajajaa publica»*)
 Solo en la fábrica 3D de Mis pedidos con Eduardo elegido (`depConstruir` → `depVida` → `depFabrica`). Eduardo habla con sus números, Isabel y el

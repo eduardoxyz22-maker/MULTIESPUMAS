@@ -143,7 +143,7 @@ console.log('\n── 1-2. La mañana: espera los Excel de hoy de los tres almac
   chk('2c. 🟠 hoy es el último día; 🆕 sin pedir; corte 16:30; ⏰ apurar; 📥 llegó', /SOMIER ORO 160×190 ×1/.test(p[2]) && p[3] === '16:30' && /TITANIO ICE 160×190 ×2/.test(p[4]) && /NUEVO ECO FLEX 105×190 ×26/.test(p[5]) && /CONFORT PLUS/.test(p[6]), p);
   chk('2d. cabe en un WhatsApp (≤ 1.000 letras)', llenar(S, 'logistica_produccion', p).length <= 1000, llenar(S, 'logistica_produccion', p).length);
   const F = fotos(S);
-  chk('1d. queda la foto de la mañana en «Producción avisos», con a quién se mandó', F.length === 1 && F[0][0] === '2026-12-08' && F[0][1] === 'Mañana' && /Ernesto/.test(F[0][4]) && /Alba/.test(F[0][4]), F.map(r => [r[0], r[1], r[4]]));
+  chk('1d. queda la foto de la mañana en «Producción avisos», con a quién se mandó', F.length === 1 && F[0][0] === "'2026-12-08" && F[0][1] === 'Mañana' && /Ernesto/.test(F[0][4]) && /Alba/.test(F[0][4]), F.map(r => [r[0], r[1], r[4]]));
   chk('1d2. …con los renglones (pedido|renglón) y la categoría de ese momento', (() => { try { const o = JSON.parse(F[0][3]); return o.L['p3|1'][4] === 'ta' && o.L['p4|0'][4] === 'nu'; } catch (e) { return false; } })());
   chk('1d3. ya no se usa la propiedad WA_PLOG (pasaba de 9 KB)', S.P.WA_PLOG == null);
   poner('2026-12-08 09:40'); S.limpiar(); S.repaso();
@@ -176,7 +176,7 @@ console.log('\n── 1-2. La mañana: espera los Excel de hoy de los tres almac
   ponerFila(S, stock('2026-12-10')); ponerFila(S, fila(con({ f:'2026-12-10', ex:exDe('2026-12-10'), t:RELOJ.ms, lec:500, L:[], Ln:0, ap:[], ll:[] })));
   poner('2026-12-10 08:30'); S.limpiar(); S.repaso();
   chk('3f. una mañana sin nada no sale…', S.salen('logistica_produccion').length === 0, S.salen());
-  chk('3f2. …pero su foto queda (vacía)', fotos(S).some(r => r[0] === '2026-12-10' && r[1] === 'Mañana' && JSON.parse(r[3]).nada === true));
+  chk('3f2. …pero su foto queda (vacía)', fotos(S).some(r => r[0] === "'2026-12-10" && r[1] === 'Mañana' && JSON.parse(r[3]).nada === true));
   ponerFila(S, fila(con({ f:'2026-12-10', ex:exDe('2026-12-10'), t:RELOJ.ms, lec:600, L:[['p8|0', 'SMART 140×190', 1, '2026-12-20', '2026-12-16', 'nu']], Ln:1, ap:[], ll:[], ph:[] })));
   poner('2026-12-10 14:30'); S.limpiar(); S.repaso();
   const q3 = ((S.salen('logistica_produccion_tarde')[0]) || {}).p || [];
@@ -267,8 +267,45 @@ console.log('\n── 6. Una cuenta hecha con una lectura más vieja no pisa la 
   const r2 = S.post({ action:'save', pedido:Object.assign(fila(con({ lec:4000, L:[] })), { rev:r1.pedido.rev }) });
   chk('6b. una con lectura MÁS VIEJA: «cuenta_vieja», sin tocar la hoja', !r2.ok && r2.error === 'cuenta_vieja' && JSON.parse(S.leer('__prod_log__').observaciones).L.length === 4, r2);
   const r3 = S.post({ action:'save', pedido:Object.assign(fila({ v:1, f:'2026-12-08', ta:[] }), { rev:r1.pedido.rev }) });
-  chk('6c. una de la página de antes (sin `lec`) tampoco', !r3.ok && r3.error === 'cuenta_vieja', r3);
+  chk('6c. una de la página de antes (sin `lec`) tampoco pisa (se le contesta «guardado» con la que estaba: ver 7b)', r3.ok && r3.ignorado && JSON.parse(S.leer('__prod_log__').observaciones).L.length === 4, r3);
   const r4 = S.post({ action:'save', pedido:Object.assign(fila(con({ lec:6000, L:[L1] })), { rev:r1.pedido.rev }) });
   chk('6d. una más nueva sí', r4.ok && JSON.parse(S.leer('__prod_log__').observaciones).L.length === 1, r4);
+}
+
+console.log('\n── 7. La hoja de verdad, la página de antes, el aviso que no le llegó a nadie y el encabezado ──');
+{
+  const S = servidor(ON);
+  poner('2026-12-08 07:00'); S.cargar([stock('2026-12-08'), fila(con({ t:RELOJ.ms }))]);
+  poner('2026-12-08 08:25'); S.repaso();
+  /* Sheets convierte «2026-12-08» y «08:25» en fecha y hora: se simula en la fila guardada. */
+  const H = S.ctx.SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Producción avisos');
+  chk('7a0. el día y la hora se escriben como texto (con «\'»)', H && H._datos[1][0] === "'2026-12-08" && /^'\d\d:\d\d$/.test(H._datos[1][2]), H && H._datos[1].slice(0, 3));
+  H._datos[1][0] = new Date('2026-12-08T00:00:00-04:00'); H._datos[1][2] = new Date('1899-12-30T08:25:00-04:00');
+  ponerFila(S, fila(con({ t:RELOJ.ms, lec:200, L:[L1, L3], Ln:2 })));
+  poner('2026-12-08 14:30'); S.limpiar(); S.repaso();
+  const q = ((S.salen('logistica_produccion_tarde')[0]) || {}).p || [];
+  chk('7a. con la fecha y la hora convertidas por Sheets, la tarde encuentra la mañana (no dice «no hubo aviso»)', q.length && !/no hubo aviso/.test(q[0]) && /SOMIER ORO 160×190 ×1/.test(q[1]), q);
+  chk('7a2. y la mañana no se volvió a hacer: dos fotos', H._datos.length === 3, H._datos.map(r => r[1]));
+  /* La página de antes (sin `lec`) contra una fila con `lec`: «guardado», sin tocar nada (no queda en su cola para siempre). */
+  const S2 = servidor(ON); poner('2026-12-08 09:00');
+  const r1 = S2.guardar(fila(con({ lec:5000 })));
+  const r2 = S2.post({ action:'save', pedido:Object.assign(fila({ v:1, f:'2026-12-08', ta:[] }), { rev:r1.pedido.rev }) });
+  chk('7b. la página de antes: ok (con la fila que ya estaba) y la hoja no cambia', r2.ok && r2.ignorado && JSON.parse(S2.leer('__prod_log__').observaciones).lec === 5000, r2);
+  /* La mañana no le llegó a nadie (Meta sin la plantilla): la tarde no la toma como «el aviso de la mañana». */
+  const S3 = servidor(ON); poner('2026-12-08 07:00'); S3.cargar([stock('2026-12-08'), fila(con({ t:RELOJ.ms }))]);
+  S3.meta.responder = (b) => (b && b.template && b.template.name === 'logistica_produccion') ? { code:400, body:{ error:{ code:132001, message:'no existe' } } } : null;
+  poner('2026-12-08 08:25'); S3.repaso(); S3.meta.responder = null;
+  poner('2026-12-08 14:30'); S3.limpiar(); S3.repaso();
+  const q3 = ((S3.salen('logistica_produccion_tarde')[0]) || {}).p || [];
+  chk('7c. una mañana que no le llegó a nadie no cuenta: la tarde dice «no hubo aviso a la mañana» y lista todo', /no hubo aviso a la mañana/.test(q3[0] || '') && /TITANIO ICE 160×190 ×2/.test(q3[2] || ''), q3);
+  /* El encabezado más largo posible: datos viejos, la bola de nieve, «sin contar» y lista recortada. */
+  const S4 = servidor(ON); poner('2026-12-07 07:00');
+  S4.cargar([stock('2026-12-07'), fila(con({ f:'2026-12-07', ex:exDe('2026-12-07'), t:RELOJ.ms }))]);
+  poner('2026-12-07 14:30'); S4.repaso();
+  ponerFila(S4, fila(con({ f:'2026-12-07', ex:exDe('2026-12-07'), h:'19:05', t:RELOJ.ms, lec:300, sc:12, Ln:999, L:[L1, ['x1|0', 'OTRO PRODUCTO LARGO 200×200', 3, '2026-12-14', '2026-12-10', 'nu']] })));
+  poner('2026-12-08 10:35'); S4.limpiar(); S4.repaso();
+  const p4 = ((S4.salen('logistica_produccion')[0]) || {}).p || [];
+  chk('7d. el encabezado más largo entra en 250 letras sin cortarse («…») y dice lo de sin contar', p4[0] && p4[0].length <= 250 && !/…$/.test(p4[0]) && /desde el aviso de ayer a la tarde/.test(p4[0]) && /12 productos escritos a mano sin contar/.test(p4[0]), p4[0]);
+  chk('7d2. ningún dato pasa de 250 letras y el cuerpo ≤ 1.000', p4.every(x => String(x).length <= 250) && llenar(S4, 'logistica_produccion', p4).length <= 1000, p4.map(x => String(x).length));
 }
 console.log('\n' + PASS + ' bien · ' + FAIL + ' mal'); process.exit(FAIL ? 1 : 0);

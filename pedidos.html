@@ -37363,7 +37363,8 @@ function lmpResumenHtml(){
   try{
     var P=plogDatos(), G=plogAgrupar(P.lineas||[], P.A), it=function(L, dia){ return L.map(function(e){ return esc(String(e[0]).replace(/^COLCHON\s+/i,''))+' ×'+e[1]+(dia && e[2]?(' ('+fmtFechaCorta(e[2])+')'):''); }).join(' · '); };
     var f=function(t, L, dia, col){ return L.length ? '<div style="margin:2px 0"><b style="color:'+col+'">'+t+'</b> '+it(L, dia)+'</div>' : ''; };
-    var h=f('🔴 Ya no llegan:', G.ta, true, 'var(--red)')+f('🟠 Hoy es el último día:', G.ho, true, '#b45309')+f('🆕 Sin pedir todavía:', G.nu, false, 'var(--text)')+f('⏰ Apurar en fábrica:', P.ap, false, '#7c4b00');
+    var sc=P.sc>0 ? '<div style="margin:2px 0;color:var(--text-3)">❔ '+P.sc+' producto'+(P.sc===1?'':'s')+' escrito'+(P.sc===1?'':'s')+' a mano que ni la lista de precios ni ningún Excel conoce: no se pueden contar (corregí el producto en el pedido).</div>' : '';
+    var h=f('🔴 Ya no llegan:', G.ta, true, 'var(--red)')+f('🟠 Hoy es el último día:', G.ho, true, '#b45309')+f('🆕 Sin pedir todavía:', G.nu, false, 'var(--text)')+f('⏰ Apurar en fábrica:', P.ap, false, '#7c4b00')+sc;
     return h ? '<div style="font-size:.82rem;background:#f3f8f8;border:1px solid #e1ebea;border-radius:10px;padding:8px 10px;margin-bottom:8px">'+h+'</div>' : '';
   }catch(e){ return ''; }
 }
@@ -73271,7 +73272,7 @@ function plogDatos(){
   return d;
 }
 /* La guarda cuando cambió (o, sin cambios, cada PLOG_REFRESCA_MS, para que el servidor vea que sigue al día). `forzar`: al terminar los Excel. */
-function plogGuardar(forzar){
+function plogGuardar(forzar, otraVez){
   try{
     if(navigator.webdriver && !window.PLOG_PRUEBA) return null;
     if(!CONNECTED || !STOCK_CARGADO || PLOG_ENV || !ULTIMO_REFRESCO || Date.now()-ULTIMO_REFRESCO>(forzar ? 30 : 5)*60000) return null;
@@ -73293,6 +73294,11 @@ function plogGuardar(forzar){
     return Promise.resolve().then(function(){ return apiSave(fila); }).then(function(res){
       PLOG_ENV=false;
       if(res && res.ok){ STATE=(STATE||[]).filter(function(p){ return String(p.id)!==PLOG_ID; }); STATE.push(res.pedido || fila); }
+      /* (Astra) Otro aparato dejó una cuenta hecha con una lectura más nueva (p. ej. leyó el stock a mitad de los Excel): al terminar los
+         Excel se relee la planilla y se guarda otra vez, una sola vez. */
+      else if(res && res.error==='cuenta_vieja' && forzar && !otraVez){
+        return Promise.resolve().then(function(){ return refrescarEstadoYa(); }).then(function(){ PLOG_ULT=0; return plogGuardar(true, true); }, function(){ return res; });
+      }
       return res;
     }, function(){ PLOG_ENV=false; return null; });
   }catch(e){ PLOG_ENV=false; return null; }
