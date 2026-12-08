@@ -11648,7 +11648,7 @@ var CLAVE_RECHAZADA=false;   // la última llamada volvió con «clave»
 var NO_ENCOLAR={};           // id → cuándo el servidor dio un «no» firme (ver queuePending)
 /* 🗑 `borrado` (28/09, .gs 2026-09-28-a): se guardó con sello una fila que ya no está — la borraron desde otro lado. Es un «no»
    definitivo: reintentarlo no la trae de vuelta, y volver a crearla es un pedido nuevo, a propósito. */
-var RECHAZOS_FIRMES={conflicto:1, cupos_llenos:1, dia_cerrado:1, oc_repetida:1, admin:1, borrado:1, feriado:1, falta_cliente:1};   // 🧾 (16/11) `falta_cliente`: .gs 2026-11-16-a   // (30/09) `feriado`: el portero del .gs 2026-09-30-a
+var RECHAZOS_FIRMES={conflicto:1, cupos_llenos:1, dia_cerrado:1, oc_repetida:1, admin:1, borrado:1, feriado:1, falta_cliente:1, cuenta_vieja:1};   // 🏭📲 (08/12) `cuenta_vieja`: .gs 2026-12-08-b, la cuenta de producción con una lectura vieja   // 🧾 (16/11) `falta_cliente`: .gs 2026-11-16-a   // (30/09) `feriado`: el portero del .gs 2026-09-30-a
 /* «El servidor estaba ocupado» NO es un guardado perdido: al no estar en `RECHAZOS_FIRMES`,
    el panel lo devuelve a la cola y lo reenvía solo hasta que entra. El servidor igual lo
    anota en su lista de rechazos (registra todo lo que contestó que no), así que la pantalla
@@ -37361,9 +37361,9 @@ function lmpAbrir(){
 /* 🏭📲 (08/12) Arriba de la lista, por producto, lo mismo que dice el WhatsApp de logística. */
 function lmpResumenHtml(){
   try{
-    var P=plogDatos(), it=function(L, dia){ return L.map(function(e){ return esc(String(e[0]).replace(/^COLCHON\s+/i,''))+' ×'+e[1]+(dia && e[2]?(' ('+fmtFechaCorta(e[2])+')'):''); }).join(' · '); };
+    var P=plogDatos(), G=plogAgrupar(P.lineas||[], P.A), it=function(L, dia){ return L.map(function(e){ return esc(String(e[0]).replace(/^COLCHON\s+/i,''))+' ×'+e[1]+(dia && e[2]?(' ('+fmtFechaCorta(e[2])+')'):''); }).join(' · '); };
     var f=function(t, L, dia, col){ return L.length ? '<div style="margin:2px 0"><b style="color:'+col+'">'+t+'</b> '+it(L, dia)+'</div>' : ''; };
-    var h=f('🔴 Ya no llegan:', P.ta, true, 'var(--red)')+f('🟠 Hoy es el último día:', P.ho, true, '#b45309')+f('🆕 Sin pedir todavía:', P.nu, false, 'var(--text)')+f('⏰ Apurar en fábrica:', P.ap, false, '#7c4b00');
+    var h=f('🔴 Ya no llegan:', G.ta, true, 'var(--red)')+f('🟠 Hoy es el último día:', G.ho, true, '#b45309')+f('🆕 Sin pedir todavía:', G.nu, false, 'var(--text)')+f('⏰ Apurar en fábrica:', P.ap, false, '#7c4b00');
     return h ? '<div style="font-size:.82rem;background:#f3f8f8;border:1px solid #e1ebea;border-radius:10px;padding:8px 10px;margin-bottom:8px">'+h+'</div>' : '';
   }catch(e){ return ''; }
 }
@@ -54031,7 +54031,7 @@ function stockData(extra){
   STATE.forEach(function(p){
     if(!stockCuenta(p)) return;
     var fs=fechaSalida(p);
-    (p.productos||[]).forEach(function(x){
+    (p.productos||[]).forEach(function(x, xi){
       if(esProdDeTienda(x)) return;         // 🏪 se entrega en tienda: ni rotación ni fábrica (§4cx)
       var o=meter(x); if(!o) return;
       var c=Number(x.cant)||0; if(!(c>0)) return;
@@ -54130,12 +54130,12 @@ function stockData(extra){
         /* (05/10, Codex R5) Lo llegado y contado se RESERVA para ese cliente (`comp`, como un «✔ hay»); lo que falta llegar
            sigue siendo «lo trae la fábrica» (`aFab`): no sale del depósito. */
         var ue2=prodUnidEnConteo(x), ur2=Math.max(0, ue2-fu), fd2=entregaAConfirmar(p) ? AVISA_STOCK_F : (p.fecha && p.fecha>hoy?p.fecha:hoy);   // 📦 (propuesta 76) sin día: al final
-        if(ur2>0){ o.comp+=ur2; o.compPor[fd2]=(o.compPor[fd2]||0)+ur2; o.compIds.push({ id:p.id, c:ur2, f:fd2 }); }
+        if(ur2>0){ o.comp+=ur2; o.compPor[fd2]=(o.compPor[fd2]||0)+ur2; o.compIds.push({ id:p.id, c:ur2, f:fd2, i:xi, fab:1 }); }   // `i`/`fab` (08/12): el renglón, para la cuenta de producción (`plogDatos`)
         /* 🏭 (19/10, §4ls verificación final, CD-1) …y lo que sin sello ya tendría que estar en el Excel de PTF o Banzer va APARTE
            (`fabVencPor`): solo lo usan el cuadrito del vendedor (`saldoVeredicto`) y la revisión automática (`stockAsignar`), para no
            prometer esa unidad a otro cliente. `comp`, `aFab` y la proyección no cambian. */
         var uv2=stockFabVencidoU(p, x);
-        if(uv2>0){ o.fabVenc+=uv2; o.fabVencPor[fd2]=(o.fabVencPor[fd2]||0)+uv2; o.fabVencIds.push({ id:p.id, c:uv2, f:fd2 }); }
+        if(uv2>0){ o.fabVenc+=uv2; o.fabVencPor[fd2]=(o.fabVencPor[fd2]||0)+uv2; o.fabVencIds.push({ id:p.id, c:uv2, f:fd2, i:xi }); }
         o.aFab+=c-ue2; return;
       }
       if(fu>=c) return;
@@ -54154,7 +54154,7 @@ function stockData(extra){
       /* `compIds` (07/10): lo mismo que `compPor`, pedido por pedido, para saber de qué ZONA es cada entrega pendiente (el
          plan de 7/15/30 días de «Banzer o PTF», `almPlanDe`). No cambia ninguna cuenta. */
       var cr=c-fu;
-      o.comp+=cr; o.compPor[fd]=(o.compPor[fd]||0)+cr; o.compIds.push({ id:p.id, c:cr, f:fd });
+      o.comp+=cr; o.compPor[fd]=(o.compPor[fd]||0)+cr; o.compIds.push({ id:p.id, c:cr, f:fd, i:xi });
     });
   });
   (STOCK.e||[]).forEach(function(x){ if(x&&x.k&&x.fab&&!esTextoDeTienda(x.k)) ultFab(grupo(x.k), x.f, x.fab); });
@@ -73095,16 +73095,20 @@ function reclamoFabGuardar(){
    CORTE apenas entra, y «una bola de nieve: al inicio del día lo que quedó del anterior, a la tarde lo que no marcaron»).
    La página arma la cuenta y la deja en la fila del sistema `__prod_log__`; el bot (servidor) la manda a logística (WA_PEDIR_HOY) cuando se
    suben los Excel de la mañana (tope 10:30) y a las 14:30, comparando con lo que mandó antes. Solo mira: no marca nada.
-   · POR PRODUCTO (`stockData().lista`, el que algún Excel cuenta): lo vendido sin entregar por fecha de entrega (`compPor` + lo hecho a pedido
-     de otro que ya salió, `saldoFabVencidos`) de los próximos PLOG_DIAS días, contra lo que hay a mano (PTF + Banzer), lo de Moreno y las
+   · POR PRODUCTO (`stockData().lista`): lo vendido sin entregar RENGLÓN POR RENGLÓN (`compIds` con `i`), por fecha de entrega, contra lo
+     que hay a mano (PTF + Banzer; lo que el Excel de PTF no trae = 0, salvo un nombre que nadie conoce: «sin contar»), lo de Moreno y las
      recogidas (`saldoEntradas`) y lo que viene de fábrica («Ya pedí», `stockMenosDetectado`), cada cosa desde el día en que se puede
-     entregar: la MISMA cuenta del cuadrito del formulario (`saldoVeredicto`), por producto. NO mira las marcas «✔ hay» / «📥 recoger»: si el
-     Excel no las respalda, igual falta (el 08/12: 13 Eco Flex 140 marcados «recoger de Moreno» con Moreno en 0). Lo marcado 🏭 para un
-     cliente ya no es «vendido sin entregar» (`aFab`): ya se pidió. Cada unidad que falta va con la entrega más cercana que deja corta y el
-     último día para pedirla (`lmpUltimoDia`): sin día = 🔴 ya no llega; el próximo corte = 🟠 hoy; si no, 🆕 sin pedir.
-   · La MEDIDA ESPECIAL, renglón por renglón (no sale del stock): sin 🏭, con entrega dentro de PLOG_DIAS.
-   · ⏰ Apurar en fábrica: lo pedido que ya tenía que estar (`fdItems`, como el reclamo) y lo 🏭 de un cliente que llega recién el día de la
-     entrega o después. 📥 Llegó: lo pedido que entró desde el día hábil anterior. 📋 Hoy se pidió: los 🏭 y los «Ya pedí» de hoy.
+     entregar: la cuenta del cuadrito del formulario (`saldoVeredicto`), por producto. NO mira las marcas «✔ hay» / «📥 recoger»: si el
+     Excel no las respalda, igual falta. Se aparta PRIMERO lo que es de un cliente (lo 🏭 suyo ya en el conteo, lo hecho a pedido de otro
+     que ya salió, `saldoFabVencidos`) y lo de fecha pasada que sigue apartado; la medida especial va aparte. Lo que falta se asigna a
+     RENGLONES ENTEROS (con lo de más a favor del faltante siguiente), lo último cargado primero; cada renglón con SU último día para pedirlo
+     (`lmpUltimoDia`): sin día = 🔴 ya no llega; el próximo corte = 🟠 hoy; si no, 🆕 sin pedir. Todas las fechas para el panel; a la fila
+     (el WhatsApp) solo las de PLOG_DIAS, cada renglón con su identidad (`pedido|renglón`).
+   · La MEDIDA ESPECIAL, renglón por renglón (no sale del stock): sin 🏭, con entrega de hoy en adelante.
+   · ⏰ Apurar en fábrica: lo pedido que ya tenía que estar (`fdItems`, como el reclamo) y lo 🏭 de un cliente que llega DESPUÉS del día de
+     la entrega. 📥 Llegó: lo que entró desde el día hábil anterior (también en parte). 📋 Hoy se pidió: los 🏭 y los «Ya pedí» de hoy.
+   · `lec`: de cuándo es la lectura con que se hizo (reloj de Google): el servidor no deja que una cuenta hecha con una lectura más vieja
+     pise una más nueva.
    ⚠️ Si cambia `saldoVeredicto` o `saldoEntradas`, esto los sigue: no se calcula nada aparte del stock.
    ========================================================================== */
 var PLOG_ID='__prod_log__', PLOG_DIAS=15, PLOG_MAX=40, PLOG_CADA_MS=5*60000, PLOG_REFRESCA_MS=60*60000, PLOG_ULT=0, PLOG_ENV=false;
@@ -73113,46 +73117,71 @@ function plogNom(k){ var pa=String(k||'').split('|'); return String(pa[0]||'').t
    es de los Excel de ahora. */
 function plogExClave(S){
   S=S||STOCK||{}; var L=[];
-  if(S.c && S.c.f) L.push('c='+String(S.c.f).slice(0,10)+' '+String(S.c.h||''));
-  Object.keys(S.g||{}).sort().forEach(function(nm){ var g=S.g[nm]; if(g && typeof g==='object' && g.f) L.push(nm+'='+String(g.f).slice(0,10)+' '+String(g.h||'')); });
+  /* (08/12, Astra) El corte se guarda con `hora` (no `h`) y `t` = cuándo se subió: con los dos, dos Excel del mismo día son dos claves. */
+  var de=function(x){ return String(x.f).slice(0,10)+' '+String(x.hora||'')+' '+String(Number(x.t)||0); };
+  if(S.c && S.c.f) L.push('c='+de(S.c));
+  Object.keys(S.g||{}).sort().forEach(function(nm){ var g=S.g[nm]; if(g && typeof g==='object' && g.f) L.push(nm+'='+de(g)); });
   return L.join('|');
 }
 function plogDiaHabilAntes(f){ var d=stockSumarDias(f,-1); for(var n=0;n<30 && !diaHabil(d);n++) d=stockSumarDias(d,-1); return d; }
-var PLOG_MEMO={ k:'', s:null, d:null };
+var PLOG_MEMO={ k:'', s:null, d:null }, PLOG_FILA_MAX=250;
+/* (08/12, revisión de Astra) Lo que deja vieja la cuenta: el stock se cambia EN EL LUGAR (`STOCK.c.u[k]=…`), así que además de la identidad
+   se mira `SALDO_GEN` (lo sube `guardarStock`) y los cortes (`plogExClave`). Al terminar los Excel se olvida todo (`plogGuardar(true)`). */
+function plogOlvidar(){ PLOG_MEMO={ k:'', s:null, d:null }; LMP_MEMO={ k:'', s:null, d:null }; }
+/* Los renglones juntados por producto y categoría (para mostrar): [nombre, unidades, la entrega más cercana, el último día más cercano]. */
+function plogAgrupar(lineas, A){
+  var G={ ta:{}, ho:{}, nu:{} };
+  (lineas||[]).forEach(function(l){
+    var c=!l.ult ? 'ta' : (l.ult<=A ? 'ho' : 'nu'), e=G[c][l.nom];
+    if(!e) e=G[c][l.nom]=[l.nom, 0, l.d, l.ult||''];
+    e[1]+=l.u; if(l.d<e[2]) e[2]=l.d; if(l.ult && (!e[3] || l.ult<e[3])) e[3]=l.ult;
+  });
+  var orden=function(a,b){ return (a[2]<b[2]?-1:(a[2]>b[2]?1:0)) || (b[1]-a[1]) || String(a[0]).localeCompare(String(b[0]),'es'); };
+  var out={}; Object.keys(G).forEach(function(c){ out[c]=Object.keys(G[c]).map(function(k){ return G[c][k]; }).sort(orden); });
+  return out;
+}
 function plogDatos(){
-  var hoy=todayStr(), A=diaArranque(), mk=(typeof STATE_GEN!=='undefined'?STATE_GEN:0)+'|'+((STATE||[]).length)+'|'+A+'|'+hoy;
+  var hoy=diaNegocio(), A=diaArranque(), ex=plogExClave(STOCK);
+  var mk=(typeof STATE_GEN!=='undefined'?STATE_GEN:0)+'|'+((STATE||[]).length)+'|'+A+'|'+hoy+'|'+(typeof SALDO_GEN!=='undefined'?SALDO_GEN:0)+'|'+ex;
   if(PLOG_MEMO.d && PLOG_MEMO.k===mk && PLOG_MEMO.s===STOCK) return PLOG_MEMO.d;
-  var lim=stockSumarDias(hoy, PLOG_DIAS), S=stockData(), lineas=[];
-  var cats={ ta:{}, ho:{}, nu:{} }, nf={}, sc=0, ponerCat=function(nom, u, d, ul){
-    var c=!ul ? 'ta' : (ul<=A ? 'ho' : 'nu'), e=cats[c][nom];
-    if(!e) e=cats[c][nom]=[nom, 0, d, ul||''];
-    e[1]+=u; if(d<e[2]) e[2]=d; if(ul && (!e[3] || ul<e[3])) e[3]=ul;
-  };
-  var espK={}; (STATE||[]).forEach(function(p){ (p&&p.productos||[]).forEach(function(x){ try{ if(x && saldoMedidaEspecial(x)) espK[stockInfo(x).k]=1; }catch(e){} }); });
+  var lim=stockSumarDias(hoy, PLOG_DIAS), S=stockData(), lineas=[], nf={}, sc=0, usados={};
+  var esEsp=function(x){ try{ return !!saldoMedidaEspecial(x); }catch(e){ return false; } };
+  var claveDe=function(p, i){ return String(p.id)+'|'+i; };
   (S.lista||[]).forEach(function(o){
     if(!o || !o.k) return;
-    if(!Object.keys(o.compPor||{}).some(function(f){ return f!==AVISA_STOCK_F && f>=hoy && f<=lim; })) return;
-    if(espK[o.k]) return;                       // la medida especial va renglón por renglón (abajo)
-    /* Un producto que el Excel de PTF no trae es 0 (el reporte lista lo que hay), como lo toma la revisión automática; sin ningún Excel
-       cargado no se puede decir nada. Lo de Banzer, igual. */
-    var mano=stockHaySalir(o);
-    if(mano==null){ if(!stockHayAlgunExcel()){ sc++; return; } mano=Math.max(0, Number(o.enSale)||0); }
-    /* Lo vendido sin entregar, por día, de los pedidos con entrega de HOY a PLOG_DIAS días (un pedido con la fecha ya pasada y sin ✅ salió,
-       §4co: aunque siga marcado «📥 recoger», no se pide de nuevo) + lo hecho a pedido de otro que ya salió de fábrica (está en el Excel). */
-    var dem={}, porD={};
+    /* Lo vendido sin entregar de este producto, renglón por renglón (`compIds` lleva el renglón, `i`):
+       · lo hecho a pedido para ESE cliente que ya está en el conteo (`fab`) y lo hecho a pedido de otro que ya salió de fábrica
+         (`saldoFabVencidos`) son de ese cliente: se apartan PRIMERO y no se reparten por fecha (si no, un pedido anterior se los comía y el
+         faltante caía en un renglón 🏭, que no se puede pedir de nuevo, y el pedido de verdad quedaba sin avisar);
+       · lo de fecha ya pasada sin ✅ que sigue apartado (✗ no hay / 📥 recoger: `stockData` lo deja en hoy) también se aparta primero, como lo
+         hace la revisión automática, pero no se le pide producción (ya salió o se reprograma);
+       · la medida especial no sale del stock: no cuenta acá (va renglón por renglón, abajo);
+       · «el cliente avisa cuándo» no tiene día: no se cuenta. */
+    var dem={}, porD={}, resv=0;
     (o.compIds||[]).forEach(function(c){
       var p=c && c.id ? findById(c.id) : null; if(!p || c.f===AVISA_STOCK_F) return;
-      var fs=String(fechaSalida(p)||p.fecha||''); if(!fs || fs<hoy || fs>lim) return;
-      dem[fs]=(dem[fs]||0)+(Number(c.c)||0); (porD[fs]=porD[fs]||[]).push(p);
+      var u=Number(c.c)||0; if(!(u>0)) return;
+      if(c.fab){ resv+=u; return; }
+      var x=(c.i!=null) ? (p.productos||[])[c.i] : null;
+      if(x && esEsp(x)) return;
+      var fs=String(fechaSalida(p)||p.fecha||'');
+      if(!fs || fs<hoy){ resv+=u; return; }
+      dem[fs]=(dem[fs]||0)+u; (porD[fs]=porD[fs]||[]).push({ p:p, i:c.i, x:x, u:u });
     });
-    var fv=saldoFabVencidos(o, mano); Object.keys(fv.por||{}).forEach(function(f){ if(f>=hoy && f<=lim && f!==AVISA_STOCK_F) dem[f]=(dem[f]||0)+fv.por[f]; });
-    var fechas=Object.keys(dem).sort();
+    var fechas=Object.keys(dem).sort(); if(!fechas.length) return;
+    /* Un producto que el Excel de PTF no trae es 0 (el reporte lista lo que hay), como lo toma la revisión automática; sin ningún Excel
+       cargado, o algo que ni la lista de precios ni ningún Excel conoce (nombre escrito a mano), no se puede decir nada: «sin contar». */
+    var mano=stockHaySalir(o);
+    if(mano==null){ if(!stockHayAlgunExcel() || (!o.cat && !o.cod)){ sc++; return; } mano=Math.max(0, Number(o.enSale)||0); }
+    var fv=saldoFabVencidos(o, mano); resv+=Number(fv.u)||0;
     var sup=[{ u:Math.max(0, mano), d:'' }];
     saldoEntradas({ moreno:o.enOtros||0, recogida:o.enRecogida||0 }, o, hoy).forEach(function(e){ sup.push({ u:Number(e.u)||0, d:stockSumarDias(e.disp, 1) }); });
     stockMenosDetectado(o, o.pedidos||[]).filter(function(q){ return q && q.tipo!=='recogida' && Number(q.u)>0; }).forEach(function(q){
       var ll=(q.arr||q.f) ? saldoSaleDeFabrica(q.arr||q.f) : String(q.llega||'');
       sup.push({ u:Number(q.u)||0, d:stockSumarDias(saldoMax(ll||hoy, hoy), 1) });
     });
+    sup.sort(function(a,b){ return a.d<b.d?-1:(a.d>b.d?1:0); });
+    sup.forEach(function(s){ var t=Math.min(s.u, resv); s.u-=t; resv-=t; });   // lo apartado sale de lo primero que hay
     var cum=0, max=0, falt=[];
     fechas.forEach(function(f){
       cum+=Number(dem[f])||0;
@@ -73162,34 +73191,41 @@ function plogDatos(){
     if(!falt.length) return;
     var nom=plogNom(o.k);
     if(o.descont){ nf[nom]=(nf[nom]||0)+Math.ceil(max-1e-9); return; }
-    /* Lo que falta se le asigna a los pedidos de esa fecha, lo ÚLTIMO cargado primero (el stock va a lo que entró antes), solo a renglones
-       sin 🏭: el WhatsApp suma EXACTAMENTE esos renglones, así la lista del panel (`lmpDatos`) dice qué pedidos forman cada número. Lo que no
-       tiene a quién asignarse (lo hecho a pedido que ya está en camino) no se pide: va en «apurar». */
-    falt.forEach(function(x){
-      var resto=Math.ceil(x.u-1e-9); if(!(resto>0)) return;
-      var ul=lmpUltimoDia({}, x.d, false);
-      (porD[x.d]||[]).slice().sort(function(a,b){ return (Number(b.ts)||0)-(Number(a.ts)||0); }).forEach(function(p){
-        (p.productos||[]).forEach(function(xx, i){
-          if(!(resto>0) || !xx || enProduccion(xx) || esProdDeTienda(xx) || recogeDeTienda(xx)) return;
-          var kk=''; try{ kk=stockInfo(xx).k; }catch(er){} if(kk!==o.k) return;
-          if(lineas.some(function(l){ return l.p===p && l.i===i; })) return;
-          var uu=Math.min(resto, Math.max(1, Math.round(Number(xx.cant)||1)));
-          lineas.push({ p:p, x:xx, i:i, u:uu, d:x.d, ult:ul, esp:false }); ponerCat(nom, uu, x.d, ul); resto-=uu;
-        });
-      });
+    /* Lo que falta se asigna a RENGLONES ENTEROS (al marcar 🏭 se aparta el renglón entero: si no, un renglón de 3 con 1 de faltante se
+       marcaba y la cuenta de 2 que sí había quedaba para otro); lo de más que pone un renglón entero queda a favor para el faltante que
+       sigue (`favor`). En cada fecha, lo ÚLTIMO cargado primero (el stock va a lo que entró antes); si los de esa fecha no alcanzan, los
+       de las fechas anteriores, de la más cercana para atrás. */
+    var favor=0;
+    falt.forEach(function(xf){
+      var u=Math.ceil(xf.u-1e-9); if(!(u>0)) return;
+      if(favor>=u){ favor-=u; return; }
+      var resto=u-favor; favor=0;
+      var cand=[]; fechas.filter(function(f){ return f<=xf.d; }).reverse().forEach(function(f){
+        (porD[f]||[]).slice().sort(function(a,b){ return (Number(b.p.ts)||0)-(Number(a.p.ts)||0); }).forEach(function(e){ cand.push(e); }); });
+      for(var j=0; j<cand.length && resto>0; j++){
+        var e=cand[j]; if(!e.x || e.i==null || e.u<=0) continue;
+        var kk=claveDe(e.p, e.i); if(usados[kk]) continue; usados[kk]=1;
+        var uu=Math.max(1, Math.round(e.u)), fs=String(fechaSalida(e.p)||e.p.fecha||'');
+        lineas.push({ p:e.p, x:e.x, i:e.i, u:uu, d:fs, ult:lmpUltimoDia({}, fs, false), esp:false, nom:nom, key:kk });
+        resto-=uu;
+      }
+      if(resto<0) favor=-resto;
     });
   });
+  /* La MEDIDA ESPECIAL, renglón por renglón (no sale del stock): sin 🏭, con entrega de hoy en adelante. */
   (STATE||[]).forEach(function(p){
-    if(!p || !p.fecha || p.fecha<hoy || p.fecha>lim || p.entregado || esATC(p.oc) || esFilaSistema(p) || esBorrador(p) || esVentaTienda(p) || !stockCuenta(p)) return;
+    if(!p || !p.fecha || p.fecha<hoy || p.entregado || esATC(p.oc) || esFilaSistema(p) || esBorrador(p) || esVentaTienda(p) || !stockCuenta(p)) return;
     try{ if(entregaAConfirmar(p)) return; }catch(e){}
-    (p.productos||[]).forEach(function(x){
-      if(!x || esProdDeTienda(x) || enProduccion(x) || recogeDeTienda(x)) return;
-      var esp=false; try{ esp=saldoMedidaEspecial(x); }catch(e){} if(!esp) return;
-      var m=String(x.medida||'').trim(), ulE=lmpUltimoDia(x, p.fecha, true);
-      lineas.push({ p:p, x:x, i:(p.productos||[]).indexOf(x), u:Math.max(1, Math.round(Number(x.cant)||1)), d:p.fecha, ult:ulE, esp:true });
-      ponerCat(String(x.desc||'—').trim()+(m?(' '+m.toLowerCase().replace(/x/g,'×')):'')+' (medida especial)', Math.max(1, Math.round(Number(x.cant)||1)), p.fecha, ulE);
+    (p.productos||[]).forEach(function(x, i){
+      if(!x || esProdDeTienda(x) || enProduccion(x) || recogeDeTienda(x) || !esEsp(x)) return;
+      var kk=claveDe(p, i); if(usados[kk]) return; usados[kk]=1;
+      var m=String(x.medida||'').trim(), uu=Math.max(1, Math.round(Number(x.cant)||1));
+      lineas.push({ p:p, x:x, i:i, u:uu, d:p.fecha, ult:lmpUltimoDia(x, p.fecha, true), esp:true, key:kk,
+                    nom:String(x.desc||'—').trim()+(m?(' '+m.toLowerCase().replace(/x/g,'×')):'')+' (medida especial)' });
     });
   });
+  /* ⏰ Apurar en fábrica: lo pedido que ya tenía que estar (`fdItems`, como el reclamo) y lo 🏭 de un cliente que llega DESPUÉS del día de
+     la entrega (el mismo día llega a tiempo). 📥 Llegó: lo que entró desde el día hábil anterior, también lo que llegó en parte. */
   var ap={}, ll={}, ayer=plogDiaHabilAntes(hoy);
   try{
     fdItems().forEach(function(it){
@@ -73197,16 +73233,17 @@ function plogDatos(){
       var nom=plogNom(it.k);
       if(it.falta>0 && it.esp){
         var vale=false;
-        if(it.t==='prod' && it.p){ var fs=String(fechaSalida(it.p)||it.p.fecha||''); vale=!(fs && fs<hoy) && (it.esp<hoy || (fs && it.esp>=fs)); }
+        if(it.t==='prod' && it.p){ var fs=String(fechaSalida(it.p)||it.p.fecha||''); vale=!(fs && fs<hoy) && (it.esp<hoy || (fs && it.esp>fs)); }
         else vale=it.esp<hoy;
         if(vale) ap[nom]=(ap[nom]||0)+it.falta;
       }
-      if(it.llegaron>0){
-        var f=it.t==='prod' ? (it.l ? fdUltimoDe(it.l) : '') : String(it.cerro||'');
-        if(f && f>=ayer) ll[nom]=(ll[nom]||0)+(it.t==='prod' ? (it.deFd||it.llegaron) : it.llegaron);
-      }
+      var n=0;
+      if(it.t==='ya') (Array.isArray(it.q && it.q.recs) ? it.q.recs : []).forEach(function(r){ if(r && !r.an && String(r.f||'')>=ayer) n+=Math.round(Number(r.u)||0); });
+      else if(it.l && !it.n) (STOCK.fd||[]).forEach(function(r){ if(r && r.l===it.l && !r.an && String(r.f||'')>=ayer) n+=Math.round(Number(r.u)||0); });
+      if(n>0) ll[nom]=(ll[nom]||0)+n;
     });
   }catch(e){}
+  /* 📋 Hoy se pidió: los 🏭 y los «Ya pedí» de hoy. */
   var ph={};
   (STATE||[]).forEach(function(p){
     if(!p || esFilaSistema(p) || esBorrador(p)) return;
@@ -73217,12 +73254,19 @@ function plogDatos(){
   (STOCK.p||[]).forEach(function(q){
     if(q && q.ya && q.tipo!=='recogida' && String(q.f||'').slice(0,10)===hoy){ var nom=plogNom(q.k); ph[nom]=(ph[nom]||0)+(Math.round(Number(q.total)||0) || Math.round(Number(q.u)||0)); }
   });
-  var orden=function(a,b){ return (a[2]<b[2]?-1:(a[2]>b[2]?1:0)) || (b[1]-a[1]) || String(a[0]).localeCompare(String(b[0]),'es'); };
-  var lst=function(m){ return Object.keys(m).map(function(k){ return m[k]; }).sort(orden).slice(0, PLOG_MAX); };
+  /* Para la fila: los renglones con entrega dentro de PLOG_DIAS, cada uno con su identidad (`pedido|renglón`), para que el bot compare
+     renglón por renglón (`k`) y no mezcle fechas al juntar por producto. c = 🔴 ta (ya no llega) · 🟠 ho (el último día es el próximo
+     corte) · 🆕 nu. */
+  var catDe=function(l){ return !l.ult ? 'ta' : (l.ult<=A ? 'ho' : 'nu'); };
+  var Lf=lineas.filter(function(l){ return l.d>=hoy && l.d<=lim; }).sort(function(a,b){
+    var ua=a.ult||'0000', ub=b.ult||'0000'; if(ua!==ub) return ua<ub?-1:1; return a.d<b.d?-1:(a.d>b.d?1:0); });
   var par=function(m){ return Object.keys(m).filter(function(k){ return m[k]>0; }).map(function(k){ return [k, Math.round(m[k])]; })
-                         .sort(function(a,b){ return (b[1]-a[1]) || String(a[0]).localeCompare(String(b[0]),'es'); }).slice(0, PLOG_MAX); };
-  var d={ v:1, f:hoy, A:A, ex:plogExClave(STOCK), ta:lst(cats.ta), ho:lst(cats.ho), nu:lst(cats.nu), nf:par(nf), ap:par(ap), ll:par(ll), ph:par(ph), sc:sc };
-  Object.defineProperty(d, 'lineas', { value:lineas, enumerable:false });   // para la lista del panel; no viaja en la fila
+                         .sort(function(a,b){ return (b[1]-a[1]) || String(a[0]).localeCompare(String(b[0]),'es'); }); };
+  var corta=function(a){ return a.slice(0, PLOG_FILA_MAX); };
+  var d={ v:2, f:hoy, A:A, ex:ex, lec:Number(typeof SALDO_VISTO!=='undefined' ? SALDO_VISTO : 0)||0,
+          L:corta(Lf).map(function(l){ return [l.key, l.nom, l.u, l.d, l.ult||'', catDe(l)]; }), Ln:Lf.length,
+          nf:par(nf), ap:par(ap), ll:par(ll), ph:par(ph), sc:sc };
+  Object.defineProperty(d, 'lineas', { value:lineas, enumerable:false });   // para la lista del panel (todas las fechas); no viaja en la fila
   PLOG_MEMO={ k:mk, s:STOCK, d:d };
   return d;
 }
@@ -73236,10 +73280,11 @@ function plogGuardar(forzar){
     if(!forzar && !(typeof asisVeAdm==='function' && asisVeAdm())) return null;
     if(!forzar && Date.now()-PLOG_ULT<PLOG_CADA_MS) return null;
     PLOG_ULT=Date.now();
+    if(forzar) plogOlvidar();   // (Astra) recién terminados los Excel: nada de la cuenta de antes
     var o=plogDatos(), d=horaBolivia(), z=function(n){ return (n<10?'0':'')+n; };
     var vieja=(STATE||[]).filter(function(p){ return p && String(p.id)===PLOG_ID; })[0], ant=null;
     try{ ant=vieja ? JSON.parse(String(vieja.observaciones||'')) : null; }catch(e){ ant=null; }
-    var sin=function(x){ if(!x) return ''; var c={}; Object.keys(x).forEach(function(k){ if(k!=='h' && k!=='t') c[k]=x[k]; }); return JSON.stringify(c); };
+    var sin=function(x){ if(!x) return ''; var c={}; Object.keys(x).forEach(function(k){ if(k!=='h' && k!=='t' && k!=='lec') c[k]=x[k]; }); return JSON.stringify(c); };
     if(ant && sin(ant)===sin(o) && Date.now()-(Number(ant.t)||0)<PLOG_REFRESCA_MS) return null;
     o.h=z(d.getHours())+':'+z(d.getMinutes()); o.t=Date.now(); o.f=isoDeTsBolivia(Date.now());
     var fila=filaSistema(PLOG_ID, '🏭 LO QUE HAY QUE PEDIR A PRODUCCIÓN (no tocar: lo lee el bot de WhatsApp)', JSON.stringify(o));
@@ -73683,7 +73728,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-08-c';
+var PANEL_V='2026-12-08-d';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

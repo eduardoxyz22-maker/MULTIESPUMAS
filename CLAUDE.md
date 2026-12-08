@@ -845,25 +845,31 @@ Revisión de 81 agentes con la planilla real (59 hallazgos, cada uno verificado 
   que llamar a `renderStock` de nuevo. `stockSalidas(k)` lee de `stockSalidasMapa` (una pasada). La hoja «Historial stock» guarda `it`
   (qué turnos traía cada Excel). Lo 🏭 de otro ya salido de fábrica lo apartan el cuadrito y la revisión (`stockFabVencidoU`), el Plan NO.
 
-## 🏭📲 Lo que logística tiene que pedir a producción, dos veces por día (08/12; dueño: *«pedidos que entran para de aquí a 5, 7 o 10 días, logística no lo ve… la idea es que ellos presionen a producción»* y *«una bola de nieve»*; diseño con Fable; página 2026-12-08-c y servidor `2026-12-08-a`, EN LA RAMA, sin publicar)
+## 🏭📲 Lo que logística tiene que pedir a producción, dos veces por día (08/12; dueño: *«pedidos que entran para de aquí a 5, 7 o 10 días, logística no lo ve… la idea es que ellos presionen a producción»* y *«una bola de nieve»*; diseño con Fable; PUBLICADO 08/12 (página 2026-12-08-c, servidor `2026-12-08-a`); con la revisión de Astra: página 2026-12-08-d y servidor `2026-12-08-b`, EN LA RAMA)
 - La PÁGINA arma la cuenta (`plogDatos`) y la deja en la fila del sistema **`__prod_log__`** (`PLOG_ID`, en `esFilaSistema`; `plogGuardar`: al terminar los Excel
-  y, en los aparatos que ven todo (`asisVeAdm`), en el tic de 1 minuto cuando cambió, cada 5 min como mucho; sin cambios, cada hora). POR PRODUCTO, con el saldo de los Excel y NO con las marcas («✔ hay» sin
-  stock igual falta): lo vendido sin entregar de los pedidos con entrega de HOY a `PLOG_DIAS`=15 días (`compIds` por `fechaSalida`: uno de fecha pasada sin ✅
-  salió aunque siga marcado «📥 recoger», §4co; + `saldoFabVencidos`) contra lo a mano, Moreno/recogidas
-  (`saldoEntradas`) y lo que viene de fábrica, cada cosa desde el día en que se puede entregar (la cuenta de `saldoVeredicto`). Cada unidad que falta va con su
-  entrega y el último día para pedirla (`lmpUltimoDia`): 🔴 ya no llega / 🟠 el próximo corte / 🆕. Lo que falta se ASIGNA a renglones sin 🏭 de esa fecha (lo
-  último cargado primero) y el WhatsApp suma exactamente esos renglones: **`lmpDatos` (la lista «🏭 Mandar a producir», el chip y lo de la vendedora) sale de
-  `plogDatos().lineas`**, así panel y WhatsApp dicen lo mismo. Un producto que el Excel de PTF no trae cuenta 0 (como la revisión). La medida especial, por renglón. Además ⏰ apurar (`fdItems`:
-  lo pedido que ya debía estar y lo 🏭 que llega el día de la entrega o después), 📥 llegó (desde el día hábil anterior) y 📋 hoy se pidió (🏭 y «Ya pedí» de hoy).
-  `ex` = los cortes de los Excel (`plogExClave` = `waPlogEx_` del `.gs`). ⚠️ Si cambia `saldoVeredicto`/`saldoEntradas`, esto los sigue.
-- El SERVIDOR (`waPlog*`): `pm` a WA_PEDIR_HOY desde las 07:00, cada 5 min hasta que la fila es de los Excel de hoy de todos los almacenes; a las 10:30 (sábado
-  9:30) sale igual y lo dice. `pt` a las 14:30 (sábado 10:30): resuelto / siguen (🟠 primero) / entraron / hoy se pidió; sin nada, no sale. Reacomoda 🔴🟠🆕 con
-  la hora de ahora y compara con lo último mandado (`WA_PLOG` {k, uf, u, prev}; un reintento no lo pisa). Plantillas `logistica_produccion` y
-  `logistica_produccion_tarde` (7 datos, en tono de «aviso interno» para que Meta las deje en Utilidad) SIN respaldo: la de «pedir hoy» manda a Semana, que el
-  dueño apagó el 01/12; hasta que Meta las apruebe, no sale nada. Cada lista con su lugar dentro de las 1.000 letras (`waPlogLugares_`, «y N más»). El reclamo a la
-  fábrica (`rf`) sale desde las 07:00 apenas está su fila del día (antes, desde las 10:00). Solo avisa: no marca nada.
-- Pendiente: que «en producción» se apague solo con el Excel (sellar la línea por el camino del control del Excel, commit aparte), la línea al dueño en el cierre
-  de las 21:15 y la medición de los lunes. `tests/test_plog_pagina.js` (15), `tests/test_wa_produccion.js` (21).
+  —olvida la cuenta de antes, `plogOlvidar`— y, en los aparatos que ven todo (`asisVeAdm`), en el tic de 1 minuto cuando cambió, cada 5 min como mucho; sin cambios,
+  cada hora). POR PRODUCTO con el saldo de los Excel y NO con las marcas («✔ hay» sin stock igual falta), RENGLÓN POR RENGLÓN (`compIds` lleva `i` y `fab`):
+  se aparta PRIMERO lo que es de un cliente (lo 🏭 suyo ya en el conteo y `saldoFabVencidos`) y lo de fecha pasada que sigue apartado (✗/📥: no se le pide nada);
+  la medida especial no cuenta en el producto (va por renglón); «el cliente avisa» no entra. Contra lo a mano (lo que el Excel de PTF no trae = 0; algo que ni la
+  lista ni ningún Excel conoce = «sin contar», `sc`), Moreno/recogidas (`saldoEntradas`) y lo que viene de fábrica, cada cosa desde el día en que se puede entregar.
+  Lo que falta se asigna a RENGLONES ENTEROS (lo de más queda a favor del faltante siguiente), lo último cargado primero, y cada renglón lleva SU último día
+  (`lmpUltimoDia`): 🔴 ya no llega / 🟠 el próximo corte / 🆕. **`lmpDatos` (la lista «🏭 Mandar a producir», el chip y lo de la vendedora) sale de
+  `plogDatos().lineas`** (TODAS las fechas); a la fila van solo los de `PLOG_DIAS`=15 días, `L:[[pedido|renglón, producto, u, entrega, último día, cat]]` (tope 250,
+  `Ln` = cuántos eran). Además ⏰ apurar (`fdItems`: lo pedido que ya debía estar y lo 🏭 que llega DESPUÉS de la entrega), 📥 llegó (recepciones desde el día
+  hábil anterior, también en parte) y 📋 hoy se pidió. `ex` = los cortes de los Excel con día, `hora` y `t` (`plogExClave` = `waPlogEx_`); `lec` = la lectura
+  con que se hizo (`SALDO_VISTO`); el memo mira `SALDO_GEN` y `ex` (el stock se cambia en el lugar). `plogAgrupar` junta por producto para mostrar.
+- El SERVIDOR (`waPlog*`): cada aviso es una FOTO por día y turno en la hoja **«Producción avisos»** (día, turno, hora, la foto, a quién se mandó; `waPlogFotoHacer_`
+  con el candado): la MISMA para Ernesto, Alba y cada reintento; la mañana sin nada también queda. La mañana se compara con la foto anterior (la tarde de ayer)
+  y la tarde con la de esa mañana, por renglón (`waPlogComparar_`); sin mañana, «no hubo aviso a la mañana». `pm` a WA_PEDIR_HOY desde las 07:00, cada 5 min hasta
+  que la fila es de los Excel de hoy de **PTF, Banzer e IM** (`waExcelTres_`); a las 10:30 (sábado 9:30) sale igual y lo dice; `pmListo` solo con la de hoy. `pt` a las 14:30
+  (sábado 10:30); sin nada pendiente no sale. Un discontinuado que falta solo ya hace salir el aviso («🛑 … avisar al cliente»). «Pedido hoy» de una fila de otro
+  día = «sin dato de hoy». Plantillas `logistica_produccion` y `logistica_produccion_tarde` (7 datos) SIN respaldo: hasta que Meta las apruebe, no sale nada. El
+  reclamo a la fábrica (`rf`) antes de las 10:00 solo con los tres Excel de hoy. Una cuenta con `lec` más vieja que la guardada (o sin `lec`, la página de antes)
+  → `cuenta_vieja` (en `RECHAZOS_FIRMES`). Ya no existe la propiedad `WA_PLOG`. Solo avisa: no marca nada.
+- Hueco conocido (dicho al dueño): lo que entra entre las 14:35 y el corte (16:30) no avisa hasta la mañana siguiente. Primera vez: sin la fila de la página nueva,
+  la mañana espera (un aparato de logística o Administración con la página nueva la deja).
+- Pendiente: que «en producción» se apague solo con el Excel (commit aparte), la línea al dueño en el cierre de las 21:15 y la medición de los lunes.
+  `tests/test_plog_pagina.js` (22), `tests/test_wa_produccion.js` (40).
 
 ## 🏭 La fábrica de Eduardo con vida (§4oi, 31/10 → 01/11; PUBLICADO 01/11, `2fae574`, versión 2026-11-01-a; dueño: *«Jajajaa publica»*)
 Solo en la fábrica 3D de Mis pedidos con Eduardo elegido (`depConstruir` → `depVida` → `depFabrica`). Eduardo habla con sus números, Isabel y el
