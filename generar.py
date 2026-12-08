@@ -192,7 +192,7 @@ def metas_del_panel(year, month, lectura=None):
 #  · NO es esencial (como las metas, 175): sin PANEL_URL o con la lectura caída, el dashboard sale como antes, solo con Kommo. Y del
 #    panel solo salen NÚMEROS por vendedora (cuántas y cuánto): ni clientes, ni celulares, ni OC al index.html ni al registro (públicos).
 # ─────────────────────────────────────────────────────────────────────────────
-PANEL_HEAVEN = ["Jonathan Monje", "Maria Flores", "Isabel Robledo", "Carola Chavez", "Mirian Salazar", "Andrea Orias", "Fabián Godoy"]   # = MARCAS heaven
+PANEL_HEAVEN = ["Jonathan Monje", "Maria Flores", "Isabel Robledo", "Carola Chavez", "Mirian Salazar", "Andrea Orias", "Fabián Godoy", "Valeria Barboza"]   # = MARCAS heaven
 PANEL_INTERNOS = ["ALBA", "FABRICA", "MULTIESPUMA", "MULTIESPUMAS", "MORENO", "ALZER", "REPOSICION DE ALMACEN"]   # = CONTA_INTERNOS
 PANEL_EXCLUIR = ["ROHO", "Eduardo Añez"] + PANEL_INTERNOS                                                          # = CONTA_EXCLUIR
 PANEL_BORRADOR_EST = "Borrador Kommo"   # = BORRADOR_EST

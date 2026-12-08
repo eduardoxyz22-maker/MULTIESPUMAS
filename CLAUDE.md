@@ -3432,6 +3432,9 @@ versión anotada Y pegar la 30-a de `89ca847…`). Su WhatsApp para el bot: la p
 primero el nombre entero y `tiendaConPref` no repite «Tienda»; el Excel «TIENDA BANZER» es de la tienda y el «Almacen Distribucion Banzer»
 sigue siendo de fábrica. Las dos tiendas nuevas van SIN zona ni pin hasta que el dueño los dé (§4dn). El dashboard de Kommo
 (`VENDOR_CFG` de generar.py) no se tocó: si aparecen en Kommo salen con «Sin sucursal» y sin meta. `tests/test_vendedores_nuevos.js` (23).
+**👥 Valeria Barboza (08/12, dueño: Heaven, *«de momento como otra, sin sucursal asignada, llamémosla nueva en práctica»*)**: en `VENDEDORES`,
+`MARCAS`, `BANCOS_POR_VENDEDOR`, `VENDEDOR_SUCURSAL` (→ «Nueva en práctica», que NO es una tienda: no va en `SUCURSALES`), `WA_MARCAS` del `.gs` (servidor
+**2026-12-08-e**) y `PANEL_HEAVEN` de generar.py. Página 2026-12-08-f. Cuando tenga tienda, se cambia SOLO su renglón de `VENDEDOR_SUCURSAL`.
 
 ## 🏁🏭📦🤖🔢🏪 Las 7 elegidas de octubre: 74, 75, 76, 78, 81, 82, 83 (§4nv, 30/10; PUBLICADO `7a0f32f`; dueño: *«la escala está bien, publica todo»*; servidor `2026-10-30-a` IMPLEMENTADO 30/10 por el dueño (contesta `2026-10-30-a`): enlace fijo `89ca847…`, 5.133 líneas; volver atrás: ✏️ a la versión anotada Y pegar la 29-b de `38864f6…`, 5.085 líneas)
 Salieron de mirar SOLO octubre (`scratchpad/reales`, el dueño rechazó 34-73 por usar agosto-septiembre). Página para el dueño: https://claude.ai/artifact/J4sAph88pxQH61tnBnwSxE.

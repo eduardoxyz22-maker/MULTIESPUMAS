@@ -10676,7 +10676,7 @@ html.tema-black-friday .cam-ley b{color:#fde68a}
 var SHEETS_URL = 'https://script.google.com/macros/s/AKfycbw3IUxaRvdpvFJOzbuZ78CZIlZNWzMnKbdb91hD27vZfemnWs64fIOYs1-0SV0b8aYkQQ/exec';
 var CONNECTED = /^https:\/\/script\.google\.com\/.*\/exec/.test(SHEETS_URL);
 
-var VENDEDORES = ['Juan Pablo Paredes','Fernando Peinado','Mauricio Merida','Carola Chavez','Isabel Robledo','Mirian Salazar','Maria Flores','Jonathan Monje','Andrea Orias','Fabián Godoy','Eduardo Añez','ROHO'];   // (02/11) Andrea Orias y Fabián Godoy: Heaven, en la Tienda Banzer y en Ventura Mall
+var VENDEDORES = ['Juan Pablo Paredes','Fernando Peinado','Mauricio Merida','Carola Chavez','Isabel Robledo','Mirian Salazar','Maria Flores','Jonathan Monje','Andrea Orias','Fabián Godoy','Valeria Barboza','Eduardo Añez','ROHO'];   // (02/11) Andrea Orias y Fabián Godoy: Heaven, en la Tienda Banzer y en Ventura Mall · (08/12) Valeria Barboza: Heaven, «Nueva en práctica» (sin tienda)
 /* ⚠️ El mismo nombre llega escrito de varias formas ("Carola Chavez" / "Carola Chávez" /
    "carola  chavez") y aparecía DOS VECES en los desplegables, con los pedidos repartidos
    entre las dos. Todas las comparaciones de vendedor pasan por acá: sin tildes, sin
@@ -14729,7 +14729,7 @@ var MARCAS=[
   {k:'suena',  lbl:'Sueña',  ico:'🛏️', col:'#FFD400', txt:'#a16207',
    vendedores:['Mauricio Merida','Juan Pablo Paredes','Fernando Peinado']},
   {k:'heaven', lbl:'Heaven', ico:'💚', col:'#00B5AD', txt:'#0f766e',
-   vendedores:['Jonathan Monje','Maria Flores','Isabel Robledo','Carola Chavez','Mirian Salazar','Andrea Orias','Fabián Godoy']}
+   vendedores:['Jonathan Monje','Maria Flores','Isabel Robledo','Carola Chavez','Mirian Salazar','Andrea Orias','Fabián Godoy','Valeria Barboza']}
 ];
 function marcaDe(v){
   for(var i=0;i<MARCAS.length;i++){
@@ -26619,7 +26619,7 @@ function exportRecargos(){
    ========================================================================== */
 var BANCOS_POR_VENDEDOR=[
   {bancos:['Ganadero','Económico'], vendedores:['Fernando Peinado','Mauricio Merida','Juan Pablo Paredes']},
-  {bancos:['BISA','Económico'],     vendedores:['Carola Chavez','Jonathan Monje','Maria Flores','Isabel Robledo','Mirian Salazar','Andrea Orias','Fabián Godoy']}
+  {bancos:['BISA','Económico'],     vendedores:['Carola Chavez','Jonathan Monje','Maria Flores','Isabel Robledo','Mirian Salazar','Andrea Orias','Fabián Godoy','Valeria Barboza']}
 ];
 var BANCOS_TODOS=['Ganadero','BISA','Económico'];
 /* Los que no están en ninguna lista (Eduardo Añez, ROHO) ven todos: mejor eso que
@@ -29654,7 +29654,8 @@ var VENDEDOR_SUCURSAL=[
   [/MAURICIO/i, 'Mutualista'], [/PEINADO/i, 'Charcas'], [/JUAN PABLO/i, 'Carmelo'],
   [/CAROLA/i, 'Tienda Banzer'], [/JONATHAN/i, 'Mia Plaza'], [/MARIA FLORES|FLORES/i, 'Buenos Aires'],
   [/MIRIAN|MIRIAM/i, 'Mia Plaza'], [/ISABEL/i, 'Central'],
-  [/ANDREA|ORIAS/i, 'Tienda Banzer'], [/FABIAN|GODOY/i, 'Central']
+  [/ANDREA|ORIAS/i, 'Tienda Banzer'], [/FABIAN|GODOY/i, 'Central'],
+  [/VALERIA|BARBOZA/i, 'Nueva en práctica']   // (08/12, dueño: «de momento como otra, sin sucursal asignada, llamémosla nueva en práctica»): no es una tienda (no va en SUCURSALES)
 ];
 var VENDEDOR_SUCURSAL_ANTES=[
   [/MAURICIO/i, 'Mutualista'], [/PEINADO/i, 'Charcas'], [/JUAN PABLO/i, 'Carmelo'],
@@ -73749,7 +73750,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-08-e';
+var PANEL_V='2026-12-08-f';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
