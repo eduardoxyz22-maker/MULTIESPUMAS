@@ -1583,6 +1583,60 @@ html.tema-navidad .h-ruta::after{ content:''; position:absolute; inset:0; pointe
   html.tema-navidad .h-murc i:nth-child(1){ width:70px; height:22px; } }
 @media(prefers-reduced-motion:reduce){ html.tema-navidad .header::before, html.tema-navidad .header::after, html.tema-navidad .h-luna, html.tema-navidad .h-ruta::after{ animation:none!important; }
   html.tema-navidad .h-murc{ display:none!important; } }
+/* 🎅 NOCHEBUENA, EL 24 DE DICIEMBRE (dueño, 09/12: «el 24… no es Navidad, pero trabajábamos y tenemos a la gente ahí para ver lo de Navidad»
+   → «la 1, 2 y 3»). Solo ese día (`html.nochebuena`, la fecha de Bolivia; `?nochebuena=1` para verlo antes), sobre CUALQUIER tema:
+   1. el trineo de Papá Noel con tres renos (Rudolph adelante, con la nariz que brilla) cruza la ciudad de arriba EN LUGAR del camión;
+   2. más nieve (en la ciudad y en todo el encabezado) y una guirnalda de luces de colores sobre los edificios;
+   3. Bloki saluda en grande la primera vez que cada uno abre el panel ese día, con campanitas (`nbSaludo`, más abajo).
+   Solo dibujo y sonido: no toca nada del panel. Con «reducir movimiento», quieto. */
+.h-trineo,.h-nb-luces,.h-nb-nieve{display:none;position:absolute;pointer-events:none}
+html.nochebuena .h-camion,html.nochebuena .h-murc{display:none!important}
+html.nochebuena .h-trineo{display:block;top:-2px;right:-260px;line-height:0;z-index:3;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));animation:nb-vuelo 16s linear infinite}
+html.nochebuena .h-trineo svg{width:230px;height:68px;display:block;overflow:visible}
+@keyframes nb-vuelo{0%{right:-260px;transform:translateY(8px)}20%{transform:translateY(-2px)}40%{transform:translateY(6px)}60%{transform:translateY(-3px)}80%{transform:translateY(5px)}100%{right:calc(100% + 260px);transform:translateY(0)}}
+.nb-pata{transform-box:fill-box;transform-origin:top center;animation:nb-galope .32s ease-in-out infinite alternate}
+.nb-r2 .nb-pata{animation-delay:-.1s}.nb-r3 .nb-pata{animation-delay:-.2s}
+@keyframes nb-galope{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.nb-nariz{animation:nb-nariz .9s ease-in-out infinite;filter:drop-shadow(0 0 3px #f87171)}
+@keyframes nb-nariz{50%{fill:#fecaca;filter:drop-shadow(0 0 6px #ef4444)}}
+.nb-estela circle{animation:nb-estela 1.1s ease-out infinite}
+.nb-estela circle:nth-child(2){animation-delay:.35s}.nb-estela circle:nth-child(3){animation-delay:.7s}
+@keyframes nb-estela{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(16px,4px)}}
+html.nochebuena .h-nb-luces{display:block;left:0;right:0;top:6px;height:26px;z-index:2;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='26' viewBox='0 0 150 26'%3E%3Cpath d='M0 4 Q37 20 75 4 T150 4' fill='none' stroke='%23123524' stroke-width='1.4'/%3E%3Cg%3E%3Ccircle cx='14' cy='11' r='3.2' fill='%23ef4444'/%3E%3Ccircle cx='38' cy='15.5' r='3.2' fill='%23fde047'/%3E%3Ccircle cx='62' cy='9' r='3.2' fill='%2322c55e'/%3E%3Ccircle cx='88' cy='9' r='3.2' fill='%233b82f6'/%3E%3Ccircle cx='112' cy='15.5' r='3.2' fill='%23ec4899'/%3E%3Ccircle cx='136' cy='11' r='3.2' fill='%23f97316'/%3E%3C/g%3E%3C/svg%3E") 0 0/150px 26px repeat-x;
+  animation:nb-titila 1.6s steps(2) infinite}
+html.nochebuena .h-nb-luces::after{content:'';position:absolute;inset:0;background:inherit;background-position:75px 0;filter:hue-rotate(150deg) brightness(1.3);animation:nb-titila 1.6s steps(2) .8s infinite}
+@keyframes nb-titila{50%{opacity:.35}}
+html.nochebuena .h-nb-nieve{display:block;inset:0;z-index:4;
+  background:radial-gradient(circle,#fff 2.2px,transparent 2.8px) 7px 3px/71px 53px, radial-gradient(circle,rgba(255,255,255,.85) 1.6px,transparent 2.1px) 31px 19px/47px 37px, radial-gradient(circle,rgba(255,255,255,.6) 1.1px,transparent 1.6px) 13px 29px/29px 41px;
+  animation:nb-nieve 6s linear infinite}
+@keyframes nb-nieve{to{background-position:19px 56px,-3px 56px,24px 70px}}
+.nb-nieve-hdr{position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(circle,rgba(255,255,255,.9) 1.8px,transparent 2.4px) 11px 7px/97px 83px, radial-gradient(circle,rgba(255,255,255,.65) 1.2px,transparent 1.7px) 53px 41px/131px 67px;
+  animation:nb-nieve-hdr 11s linear infinite}
+@keyframes nb-nieve-hdr{to{background-position:30px 173px,30px 175px}}
+@media(max-width:560px){ html.nochebuena .h-trineo svg{width:160px;height:47px} }
+@media(prefers-reduced-motion:reduce){ html.nochebuena .h-trineo,html.nochebuena .h-nb-luces,html.nochebuena .h-nb-luces::after,html.nochebuena .h-nb-nieve,.nb-nieve-hdr,.nb-pata,.nb-nariz,.nb-estela circle{animation:none!important}
+  html.nochebuena .h-trineo{right:auto;left:40%} }
+/* 3. El saludo de Bloki */
+#nb-ov{position:fixed;inset:0;z-index:10060;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,22,15,.78);overflow:hidden}
+#nb-ov[hidden]{display:none!important}
+#nb-ov::before{content:'';position:absolute;inset:-60px 0 0;pointer-events:none;
+  background:radial-gradient(circle,#fff 3px,transparent 3.8px) 17px 9px/137px 113px, radial-gradient(circle,rgba(255,255,255,.75) 2px,transparent 2.6px) 61px 47px/89px 97px, radial-gradient(circle,rgba(255,255,255,.5) 1.3px,transparent 1.8px) 5px 71px/59px 61px;animation:nb-nieve-ov 9s linear infinite}
+@keyframes nb-nieve-ov{to{background-position:47px 226px,-20px 194px,25px 183px}}
+.nb-card{position:relative;max-width:460px;width:100%;text-align:center;border-radius:22px;padding:22px 22px 20px;color:#f0fdf4;
+  background:linear-gradient(160deg,#14532d,#0b3b2c 55%,#7f1d1d);border:2px solid #fde68a;box-shadow:0 24px 60px rgba(0,0,0,.55);animation:nb-entra .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes nb-entra{from{transform:scale(.6) translateY(30px);opacity:0}}
+.nb-card img{width:170px;height:auto;max-width:60%;display:block;margin:-8px auto 4px;animation:nb-bloki 1.8s ease-in-out infinite}
+@keyframes nb-bloki{50%{transform:translateY(-6px) rotate(-3deg)}}
+.nb-card h2{margin:4px 0 6px;font-size:1.7rem;color:#fde68a;text-wrap:balance}
+.nb-card p{margin:0 0 14px;font-size:1rem;line-height:1.45;color:#ecfdf5}
+.nb-card button{font:inherit;font-weight:800;font-size:1rem;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;color:#14532d;background:#fde68a;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.nb-card button:hover{background:#fef3c7}
+.nb-camp{position:absolute;top:10px;font-size:1.9rem;animation:nb-camp .7s ease-in-out infinite alternate;transform-origin:top center}
+.nb-camp.i{left:16px}.nb-camp.d{right:16px;animation-delay:-.35s}
+@keyframes nb-camp{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+@media(prefers-reduced-motion:reduce){ #nb-ov::before,.nb-card,.nb-card img,.nb-camp{animation:none!important} }
 /* 🌼🎭💐🇧🇴💚🎆🫧 LOS TEMAS DEL AÑO (§4ni, 27/10; dueño: «Quiero las mejoras: 1, 6, 8, 14, 15, 16… falta el tema de noviembre, algo estilo
    la película Coco»). Como Halloween y Navidad: solo dibujo, cada uno se prende y se apaga solo con la fecha de Bolivia (el script del
    <head> elige UNO). Los colores de aviso (verde, ámbar, rojo) no cambian. Lo que se mueve (pétalos, confeti, burbujas, fuegos) va en
@@ -3250,7 +3304,7 @@ window.v390Marcas();
     <div class="hstat"><div class="hstat-v" id="stat-hoy" hidden>0</div><div class="h-anillos" id="h-anillos" role="img" aria-label="Cupos libres del próximo camión"></div></div>
   </div>
   <!-- 🚚 (§4iw, 09/10, dueño: «A») La ruta del camión: el camión mira a la izquierda y va de derecha a izquierda (de frente). -->
-  <div class="h-ruta no-print" aria-hidden="true"><span class="h-astro"></span><span class="h-lejos"></span><span class="h-luna"></span><span class="h-murc"><i></i><i></i><i></i></span><span class="h-cerca"></span><span class="h-calle"></span><span class="h-camion"><svg viewBox="0 0 86 40"><g class="hc-humo"><circle cx="86" cy="27" r="2.6" fill="rgba(255,255,255,.6)"/><circle cx="86" cy="27" r="2.6" fill="rgba(255,255,255,.6)"/><circle cx="86" cy="27" r="2.6" fill="rgba(255,255,255,.6)"/></g><g class="hc-cuerpo"><rect x='26' y='3' width='57' height='25' rx='3' fill='#fff' stroke='#d5dde6'/><g transform='translate(29 8) scale(0.78)' opacity='1'><path d='M0 12 C5 7 12 6 19 8 C12 8.5 6 10.5 1 14 Z' fill='#e9609a'/><path d='M1 8.5 C6 3.5 13 2.5 20 4.5 C13 5 7 7 2 10.5 Z' fill='#f08a24'/><path d='M3 5 C8 0.5 14 -0.5 20 1 C14 1.5 8.5 3.5 4 7 Z' fill='#f6c437'/></g><text x='46.5' y='15.2' textLength='34.5' lengthAdjust='spacingAndGlyphs' font-size='7' font-weight='800' fill='#1f3b73' font-family='system-ui,Arial,sans-serif'>Multi<tspan font-weight='900'>ESPUMAS</tspan></text><text x='46.7' y='20.6' textLength='20' lengthAdjust='spacingAndGlyphs' font-size='3.6' fill='#1f3b73' font-family='system-ui,Arial,sans-serif'>Viscarra S.R.L.</text><rect x='26' y='24' width='57' height='1.6' fill='#e9609a'/><rect x='26' y='25.6' width='57' height='1.2' fill='#f08a24'/><rect x='26' y='26.8' width='57' height='1.2' fill='#f6c437'/><path d='M25 9 h-11 q-6 0 -9 6 l-4 8 v6 q0 2 2 2 h22 z' fill='#1f3b73'/><path d='M22 11.5 h-8 q-4 0 -6 4 l-2.5 5.5 h16.5 z' fill='#bfe9ff'/><rect class='hc-faro' x='1' y='24' width='3.4' height='2.6' rx='1' fill='#fde68a'/><rect x='2' y='28' width='80' height='3' rx='1.2' fill='#1f2937'/><rect x='82' y='26' width='4' height='1.6' fill='#6b7280'/></g><g><circle cx='14' cy='31' r='6' fill='#111827'/><g class='hc-rayos'><circle cx='14' cy='31' r='3.2' fill='#9ca3af'/><rect x='13.3' y='27.8' width='1.4' height='6.4' fill='#4b5563'/><rect x='10.8' y='30.3' width='6.4' height='1.4' fill='#4b5563'/></g></g><g><circle cx='60' cy='31' r='6' fill='#111827'/><g class='hc-rayos'><circle cx='60' cy='31' r='3.2' fill='#9ca3af'/><rect x='59.3' y='27.8' width='1.4' height='6.4' fill='#4b5563'/><rect x='56.8' y='30.3' width='6.4' height='1.4' fill='#4b5563'/></g></g><g><circle cx='72' cy='31' r='6' fill='#111827'/><g class='hc-rayos'><circle cx='72' cy='31' r='3.2' fill='#9ca3af'/><rect x='71.3' y='27.8' width='1.4' height='6.4' fill='#4b5563'/><rect x='68.8' y='30.3' width='6.4' height='1.4' fill='#4b5563'/></g></g></svg></span></div>
+  <div class="h-ruta no-print" aria-hidden="true"><span class="h-astro"></span><span class="h-lejos"></span><span class="h-luna"></span><span class="h-murc"><i></i><i></i><i></i></span><span class="h-cerca"></span><span class="h-nb-luces"></span><span class="h-nb-nieve"></span><span class="h-trineo"><svg viewBox="0 0 210 62" aria-hidden="true"><g class="nb-estela"><circle cx="196" cy="40" r="1.6" fill="#fde68a"/><circle cx="204" cy="34" r="1.2" fill="#fff"/><circle cx="200" cy="46" r="1" fill="#fde68a"/></g><path d="M14 30 L60 34 M50 33 L104 37 M94 36 L140 42" stroke="#fde68a" stroke-width="1.1" fill="none"/><g class="nb-reno nb-r1"><ellipse cx="22" cy="32" rx="11" ry="6" fill="#8b5a2b"/><circle cx="10" cy="25" r="4.6" fill="#8b5a2b"/><path d="M9 21 L5 13 M5 13 L2 12 M5 13 L6 10 M12 21 L14 13 M14 13 L17 12 M14 13 L12 10" stroke="#7c2d12" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle class="nb-nariz" cx="5.6" cy="26" r="2.2" fill="#ef4444"/><circle cx="9" cy="24" r=".8" fill="#111"/><path class="nb-pata" d="M16 37 L13 45 M28 37 L31 45" stroke="#6b4423" stroke-width="2" stroke-linecap="round"/></g><g class="nb-reno nb-r2"><ellipse cx="66" cy="36" rx="11" ry="6" fill="#8b5a2b"/><circle cx="54" cy="29" r="4.6" fill="#8b5a2b"/><path d="M53 25 L49 17 M49 17 L46 16 M49 17 L50 14 M56 25 L58 17 M58 17 L61 16 M58 17 L56 14" stroke="#7c2d12" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="50" cy="30" r="1.5" fill="#3b2412"/><circle cx="53" cy="28" r=".8" fill="#111"/><path class="nb-pata" d="M60 41 L57 49 M72 41 L75 49" stroke="#6b4423" stroke-width="2" stroke-linecap="round"/></g><g class="nb-reno nb-r3"><ellipse cx="110" cy="40" rx="11" ry="6" fill="#8b5a2b"/><circle cx="98" cy="33" r="4.6" fill="#8b5a2b"/><path d="M97 29 L93 21 M93 21 L90 20 M93 21 L94 18 M100 29 L102 21 M102 21 L105 20 M102 21 L100 18" stroke="#7c2d12" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="94" cy="34" r="1.5" fill="#3b2412"/><circle cx="97" cy="32" r=".8" fill="#111"/><path class="nb-pata" d="M104 45 L101 53 M116 45 L119 53" stroke="#6b4423" stroke-width="2" stroke-linecap="round"/></g><g class="nb-santa"><path d="M176 20 C184 14 194 18 193 30 L184 33 Z" fill="#7c4a1e"/><circle cx="160" cy="31" r="10" fill="#dc2626"/><rect x="151" y="31" width="18" height="3" fill="#111"/><circle cx="158" cy="18" r="5.6" fill="#f9d3b4"/><path d="M151 22 Q158 32 165 22 Q158 26 151 22 Z" fill="#fff"/><path d="M152 15 L158 5 L164 15 Z" fill="#dc2626"/><rect x="151.5" y="14" width="13" height="3" rx="1.5" fill="#fff"/><circle cx="158" cy="5" r="2.2" fill="#fff"/><circle cx="156" cy="18" r=".8" fill="#111"/><path d="M140 34 L196 34 Q200 42 190 46 L146 46 Q138 44 140 34 Z" fill="#b91c1c" stroke="#fde68a" stroke-width="1.2"/><path d="M136 52 L192 52 Q200 52 200 46" stroke="#fde68a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M150 46 L148 52 M184 46 L186 52" stroke="#fde68a" stroke-width="1.6"/></g></svg></span><span class="h-calle"></span><span class="h-camion"><svg viewBox="0 0 86 40"><g class="hc-humo"><circle cx="86" cy="27" r="2.6" fill="rgba(255,255,255,.6)"/><circle cx="86" cy="27" r="2.6" fill="rgba(255,255,255,.6)"/><circle cx="86" cy="27" r="2.6" fill="rgba(255,255,255,.6)"/></g><g class="hc-cuerpo"><rect x='26' y='3' width='57' height='25' rx='3' fill='#fff' stroke='#d5dde6'/><g transform='translate(29 8) scale(0.78)' opacity='1'><path d='M0 12 C5 7 12 6 19 8 C12 8.5 6 10.5 1 14 Z' fill='#e9609a'/><path d='M1 8.5 C6 3.5 13 2.5 20 4.5 C13 5 7 7 2 10.5 Z' fill='#f08a24'/><path d='M3 5 C8 0.5 14 -0.5 20 1 C14 1.5 8.5 3.5 4 7 Z' fill='#f6c437'/></g><text x='46.5' y='15.2' textLength='34.5' lengthAdjust='spacingAndGlyphs' font-size='7' font-weight='800' fill='#1f3b73' font-family='system-ui,Arial,sans-serif'>Multi<tspan font-weight='900'>ESPUMAS</tspan></text><text x='46.7' y='20.6' textLength='20' lengthAdjust='spacingAndGlyphs' font-size='3.6' fill='#1f3b73' font-family='system-ui,Arial,sans-serif'>Viscarra S.R.L.</text><rect x='26' y='24' width='57' height='1.6' fill='#e9609a'/><rect x='26' y='25.6' width='57' height='1.2' fill='#f08a24'/><rect x='26' y='26.8' width='57' height='1.2' fill='#f6c437'/><path d='M25 9 h-11 q-6 0 -9 6 l-4 8 v6 q0 2 2 2 h22 z' fill='#1f3b73'/><path d='M22 11.5 h-8 q-4 0 -6 4 l-2.5 5.5 h16.5 z' fill='#bfe9ff'/><rect class='hc-faro' x='1' y='24' width='3.4' height='2.6' rx='1' fill='#fde68a'/><rect x='2' y='28' width='80' height='3' rx='1.2' fill='#1f2937'/><rect x='82' y='26' width='4' height='1.6' fill='#6b7280'/></g><g><circle cx='14' cy='31' r='6' fill='#111827'/><g class='hc-rayos'><circle cx='14' cy='31' r='3.2' fill='#9ca3af'/><rect x='13.3' y='27.8' width='1.4' height='6.4' fill='#4b5563'/><rect x='10.8' y='30.3' width='6.4' height='1.4' fill='#4b5563'/></g></g><g><circle cx='60' cy='31' r='6' fill='#111827'/><g class='hc-rayos'><circle cx='60' cy='31' r='3.2' fill='#9ca3af'/><rect x='59.3' y='27.8' width='1.4' height='6.4' fill='#4b5563'/><rect x='56.8' y='30.3' width='6.4' height='1.4' fill='#4b5563'/></g></g><g><circle cx='72' cy='31' r='6' fill='#111827'/><g class='hc-rayos'><circle cx='72' cy='31' r='3.2' fill='#9ca3af'/><rect x='71.3' y='27.8' width='1.4' height='6.4' fill='#4b5563'/><rect x='68.8' y='30.3' width='6.4' height='1.4' fill='#4b5563'/></g></g></svg></span></div>
   <!-- 🎯 (15/11, mejora 342) La meta del mes, solo con la contraseña: una barrita debajo de la franja (`hdrMetaPintar`). Tocarla abre Proyección. -->
   <div id="hdr-meta" class="hdr-meta no-print" role="button" tabindex="0" hidden onclick="hdrMetaAbrir()" title="Abrir Proyección"></div>
 </div>
@@ -73753,7 +73807,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-08-i';
+var PANEL_V='2026-12-09-a';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -87441,6 +87495,72 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   en(document.documentElement);
   try{ new MutationObserver(function(M){ for(var i=0;i<M.length;i++){ var A=M[i].addedNodes; for(var j=0;j<A.length;j++) en(A[j]); } })
          .observe(document.documentElement, { childList:true, subtree:true }); }catch(e){}
+})();
+</script>
+<script>
+/* 🎅 NOCHEBUENA (24/12; dueño, 09/12: «la 1, 2 y 3»). Ver el CSS de `html.nochebuena`. Este bloque: prende la clase ese día (o con
+   `?nochebuena=1`), pone la nieve en todo el encabezado y el saludo grande de Bloki, UNA vez por día en cada aparato (`me_nb_saludo`),
+   con campanitas (WebAudio, sin archivos). El navegador no deja sonar sin un toque: si todavía no se tocó nada, suena con el primero.
+   Calla con el 🔇 de Bloki (`asisMudo`). En las pruebas automáticas no sale salvo `NB_PRUEBA`. */
+(function(){
+  function hoyBo(){ try{ return new Date(Date.now()-4*3600000).toISOString().slice(5,10); }catch(e){ return ''; } }
+  var forzado=/[?&]nochebuena=1\b/.test(location.search||'');
+  window.nochebuenaHoy=function(){ return forzado || hoyBo()==='12-24'; };
+  if(!window.nochebuenaHoy()) return;
+  document.documentElement.classList.add('nochebuena');
+  function nieveHdr(){ var h=document.querySelector('.header'); if(h && !h.querySelector('.nb-nieve-hdr')){ var n=document.createElement('span'); n.className='nb-nieve-hdr'; n.setAttribute('aria-hidden','true'); h.insertBefore(n, h.firstChild); } }
+  var AC=null;
+  window.nbCampanitas=function(){
+    try{ if(typeof asisMudo==='function' && asisMudo()) return false;
+      AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
+      if(AC.state!=='running') return false;
+      var E=659.25,G=783.99,C=523.25,D=587.33, M=[[E,0],[E,.22],[E,.44],[E,.8],[E,1.02],[E,1.24],[E,1.6],[G,1.82],[C,2.04],[D,2.26],[E,2.5]], t0=AC.currentTime+.05;
+      M.forEach(function(n){ [1,2.76,5.4].forEach(function(k, i){ var o=AC.createOscillator(), g=AC.createGain(); o.type='sine'; o.frequency.value=n[0]*k;
+        var a=t0+n[1], v=[.16,.06,.025][i]; g.gain.setValueAtTime(0,a); g.gain.linearRampToValueAtTime(v,a+.008); g.gain.exponentialRampToValueAtTime(.0005,a+(i?0.5:1.1));
+        o.connect(g); g.connect(AC.destination); o.start(a); o.stop(a+1.2); }); });
+      return true;
+    }catch(e){ return false; }
+  };
+  function nombre(){ var v=''; try{ v=(typeof getVendedorMem==='function' && getVendedorMem()) || ''; }catch(e){}
+    v=String(v||'').trim().split(/\s+/)[0]||''; return /^(ROHO|LOGISTICA|ADMINISTRACION)$/i.test(v) ? '' : v; }
+  function blokiNavidad(){
+    var cl=document.documentElement.classList, quita=[];
+    try{ if(!cl.contains('tema-navidad')){ Array.prototype.slice.call(cl).forEach(function(c){ if(/^tema-/.test(c)){ quita.push(c); cl.remove(c); } }); cl.add('tema-navidad'); }
+      return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(blokiSvg('bloki','festeja'));
+    }catch(e){ return ''; }
+    finally{ if(quita.length){ cl.remove('tema-navidad'); quita.forEach(function(c){ cl.add(c); }); } }
+  }
+  window.nbSaludo=function(forzar){
+    if(!forzar){ var d=''; try{ d=localStorage.getItem('me_nb_saludo')||''; }catch(e){} if(d===new Date(Date.now()-4*3600000).toISOString().slice(0,10) && !forzado) return; }
+    if(document.getElementById('nb-ov')) return;
+    var n=nombre(), ov=document.createElement('div'); ov.id='nb-ov'; ov.className='no-print'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-labelledby','nb-tit');
+    ov.innerHTML='<div class="nb-card"><span class="nb-camp i">🔔</span><span class="nb-camp d">🔔</span>'+
+      '<img alt="Bloki con gorro de Navidad" src="'+blokiNavidad()+'">'+
+      '<h2 id="nb-tit">¡Feliz Nochebuena'+(n?(', '+n.replace(/[<>&"]/g,'')):'')+'!</h2>'+
+      '<p>Gracias por estar hoy con nosotros. Que esta noche la pases lindo con tu familia. 🎄✨<br><b>— Bloki y todo Multiespumas</b></p>'+
+      '<button type="button" id="nb-ok">¡Gracias, Bloki! 🎁</button></div>';
+    document.body.appendChild(ov);
+    try{ localStorage.setItem('me_nb_saludo', new Date(Date.now()-4*3600000).toISOString().slice(0,10)); }catch(e){}
+    var sono=window.nbCampanitas();
+    var cerrar=function(){ var o=document.getElementById('nb-ov'); if(o) o.remove(); document.removeEventListener('keydown', esc, true); };
+    var esc=function(e){ if(e.key==='Escape') cerrar(); };
+    document.addEventListener('keydown', esc, true);
+    ov.addEventListener('click', function(e){ if(!sono){ sono=window.nbCampanitas(); if(sono && e.target===ov) return; } if(e.target===ov || e.target.id==='nb-ok') cerrar(); });
+    if(!sono){ var una=function(){ ['touchend','keydown'].forEach(function(t){ document.removeEventListener(t, una, true); }); if(!sono) sono=window.nbCampanitas(); };
+      ['touchend','keydown'].forEach(function(t){ document.addEventListener(t, una, true); }); }
+    try{ var b=document.getElementById('nb-ok'); if(b) b.focus(); }catch(e){}
+  };
+  function arrancar(){
+    nieveHdr();
+    if(navigator.webdriver && !window.NB_PRUEBA) return;
+    var intentos=0, t=setInterval(function(){
+      intentos++;
+      var tapa=document.querySelector('#quien:not([hidden]), #anu-grito:not([hidden]), .login-ov:not([hidden])');
+      if(tapa && intentos<120) return;
+      clearInterval(t); window.nbSaludo();
+    }, 1500);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
 })();
 </script>
 </body>
