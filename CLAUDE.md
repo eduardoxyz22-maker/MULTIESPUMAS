@@ -101,6 +101,7 @@ Propiedades del script.
   repo; `adminKey` solo al forzar) y corta con un mensaje si el servidor dice `clave`. `traer_kommo.py` no cambia (`kommoLeads` va con su
   propia clave, antes de la del equipo). Pruebas: `tests/test_clave_equipo.js` (el archivo aparte + el `.gs`, 29; también con GS=la 21-a),
   `tests/test_clave_equipo_pagina.js` (5), `tests/test_claves_herramientas.py` (7). El botón y las herramientas PUBLICADOS el 23/11 con la página 2026-11-23-e (la de la 23-h); `cargar_pedidos.py` y su prueba siguen solo en la rama.
+- 🔐 **Un «clave» suelto no pide la clave** (09/12, dueño: *«en otras pc debe estar saliendo y es un problema»*; página 2026-12-09-e): con una clave GUARDADA, el primer `clave` se confirma con `getlog` a los 4 s (`claveConfirmar`, `_probarClave`); solo si también dice `clave` sale la ventana. Causa: `claveNo_` del `.gs` vuelve a leer las Propiedades, y si la primera lectura falló y la segunda no, contesta `clave` en vez de `busy`. La clave no cambió desde el 27/11. `tests/test_clave_confirmar.js` (8; 2 rojas contra la 09-d).
 - El backend puede exigir la **clave del equipo** (`PANEL_KEY`, propiedad del script) en toda lectura/escritura;
   sin ella configurada queda abierto y el panel lo avisa en rojo. **En espera por decisión del dueño (05/09/2026):
   no configurarla hasta que él lo pida.** Con `PANEL_KEY` puesta, forzar un día cerrado exige además
