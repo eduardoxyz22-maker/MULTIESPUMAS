@@ -22962,12 +22962,15 @@ function retQuitarFoto(i){
 
 /* ---- Guardar el que se está cargando ---- */
 /* 🧾 (09/12, dueño con una foto: «no cierra el retiro… no funciona el botón») El N° del recibo escrito en el campo y SIN tocar «＋ Agregar»
-   no contaba: «Registrar retiro» decía «Anotá el N° del recibo» con el número a la vista. Al guardar, lo escrito se agrega solo. */
-function retAbsorberNotas(r){
-  var meter=function(txt, L){ String(txt||'').split(/[\s,;]+/).map(limpiaNota).filter(Boolean).forEach(function(n){ if(L.indexOf(n)<0) L.push(n); }); };
-  if(!r.notasR) r.notasR=[];
-  if(String(r.notaTmp||'').trim()){ meter(r.notaTmp, r.notas); r.notaTmp=''; var a=document.getElementById('ret-nota-nueva'); if(a) a.value=''; }
-  if(r.tipo==='Ambos' && String(r.notaTmpR||'').trim()){ meter(r.notaTmpR, r.notasR); r.notaTmpR=''; var b=document.getElementById('ret-nota-nueva-r'); if(b) b.value=''; }
+   no contaba: «Registrar retiro» decía «Anotá el N° del recibo» con el número a la vista. Al guardar, lo escrito cuenta.
+   ⚠️ (09/12, revisión de Fable) Sobre una COPIA: `RET_FORM` y el campo no se tocan. Si el guardado se frena (falta quién retira, «está en
+   los dos», «Volver y corregir»), el número sigue escrito en su campo y se ve; antes se pasaba a la lista sin chip y un número corregido
+   después se guardaba junto con el equivocado («731, 732»). Si se guarda, el formulario se vacía igual (`retFormVacio`). */
+function retAbsorberNotas(R){
+  var r=Object.assign({}, R), meter=function(txt, L){ String(txt||'').split(/[\s,;]+/).map(limpiaNota).filter(Boolean).forEach(function(n){ if(L.indexOf(n)<0) L.push(n); }); };
+  r.notas=(R.notas||[]).slice(); r.notasR=(R.notasR||[]).slice();
+  meter(r.notaTmp, r.notas);
+  if(r.tipo==='Ambos') meter(r.notaTmpR, r.notasR);
   return r;
 }
 function guardarRetiroForm(){
@@ -73832,7 +73835,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-09-c';
+var PANEL_V='2026-12-09-d';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
