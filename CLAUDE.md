@@ -2331,6 +2331,7 @@ con factura quedó partida 800 / 1.930 entre el recibo no facturado y el factura
 retiro (o que uno de los dos recibos de «Las dos») NO se guarda sin la contraseña (`avisoVentana`; con `UNLOCKED`, pregunta); una venta con remisión
 tildada en un recibo Facturado (o con factura en uno No facturado) se marca ⛔ en su renglón y pregunta al guardar (`retDocCruzado`/`retCruzados`); y una
 venta que ya está en parte en otro recibo lo dice con el N° de ese recibo (`retCobroAvisos`). `retSetTipo` repinta los renglones. `tests/test_retiro_tildar.js` (11).
+**🧾 El N° del recibo escrito sin «＋ Agregar» cuenta** (09/12, dueño con una foto: «no cierra el retiro… no funciona el botón»; página 2026-12-09-c): `retAbsorberNotas` agrega al guardar lo que quedó escrito en el campo (también los dos de «Las dos»); «＋ Agregar» vacío avisa. `tests/test_retiro_recibo_sin_agregar.js` (7; 4 rojas contra la 09-b).
 **🧾 Una venta con NIT es con FACTURA** (27/11, dueño: *«no deberían anotar en remisión si es una venta facturada, por algo en el pedido tiene datos
 de la factura»*; versión 2026-11-27-b): `docRemisionNoVa` en `ctaDocGuardar` y `ctaRegDocGuardar` no deja anotar «remisión» si el pedido
 tiene NIT (`ventaTieneNit`: 5+ dígitos); para una remisión de verdad, primero se borra el NIT. En el retiro, una venta con NIT anotada con remisión (de

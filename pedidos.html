@@ -22768,7 +22768,7 @@ function retAgregarNota(){
   var inp=document.getElementById('ret-nota-nueva'); if(!inp) return;
   // Aceptan pegar varias de una: "732, 731 733"
   var nuevas=String(inp.value||'').split(/[\s,;]+/).map(limpiaNota).filter(Boolean);
-  if(!nuevas.length){ inp.focus(); return; }
+  if(!nuevas.length){ inp.focus(); toast('Escribí el N° del recibo en el campo y después tocá «＋ Agregar»','err'); return; }   // 🧾 (09/12) antes no decía nada
   nuevas.forEach(function(n){ if(RET_FORM.notas.indexOf(n)<0) RET_FORM.notas.push(n); });
   inp.value=''; RET_FORM.notaTmp='';
   retTipoPintar();
@@ -22851,7 +22851,7 @@ function retAgregarNotaR(){
   retLeerForm();
   var inp=document.getElementById('ret-nota-nueva-r'); if(!inp) return;
   var nuevas=String(inp.value||'').split(/[\s,;]+/).map(limpiaNota).filter(Boolean);
-  if(!nuevas.length){ inp.focus(); return; }
+  if(!nuevas.length){ inp.focus(); toast('Escribí el N° del recibo en el campo y después tocá «＋ Agregar»','err'); return; }
   nuevas.forEach(function(n){ if(RET_FORM.notasR.indexOf(n)<0) RET_FORM.notasR.push(n); });
   RET_FORM.notaTmpR=''; retTipoPintar();
   var i2=document.getElementById('ret-nota-nueva-r'); if(i2) i2.focus();
@@ -22961,8 +22961,17 @@ function retQuitarFoto(i){
 }
 
 /* ---- Guardar el que se está cargando ---- */
+/* 🧾 (09/12, dueño con una foto: «no cierra el retiro… no funciona el botón») El N° del recibo escrito en el campo y SIN tocar «＋ Agregar»
+   no contaba: «Registrar retiro» decía «Anotá el N° del recibo» con el número a la vista. Al guardar, lo escrito se agrega solo. */
+function retAbsorberNotas(r){
+  var meter=function(txt, L){ String(txt||'').split(/[\s,;]+/).map(limpiaNota).filter(Boolean).forEach(function(n){ if(L.indexOf(n)<0) L.push(n); }); };
+  if(!r.notasR) r.notasR=[];
+  if(String(r.notaTmp||'').trim()){ meter(r.notaTmp, r.notas); r.notaTmp=''; var a=document.getElementById('ret-nota-nueva'); if(a) a.value=''; }
+  if(r.tipo==='Ambos' && String(r.notaTmpR||'').trim()){ meter(r.notaTmpR, r.notasR); r.notaTmpR=''; var b=document.getElementById('ret-nota-nueva-r'); if(b) b.value=''; }
+  return r;
+}
 function guardarRetiroForm(){
-  var r=retLeerForm();
+  var r=retAbsorberNotas(retLeerForm());
   if(r.tipo==='Ambos') return guardarRetiroAmbos(r);   // 🧾🧾 (13/11) dos recibos = dos retiros
   var monto=parseMonto(r.monto);    // 26/09: el campo es de texto: con `type=number` «5.000,50» llegaba como 5,00
   var falla=function(id, msg){
@@ -73823,7 +73832,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-09-b';
+var PANEL_V='2026-12-09-c';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
