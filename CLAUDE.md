@@ -1381,6 +1381,14 @@ Con el Excel del dueño (`_7`) el importador publicado y el de la rama leen las 
   mostrás separado… como en la ficha de los vendedores»*): `pryEntDatos` suma además por `g|<marca>`, `st|<tienda>` y `eq`; `pryEntMini` es el renglón chico.
   Los % dicen cuál es cuál: «vendido N % · llegaría al M %» y «llegaría al N % de la meta» (antes «N % de la meta» era la proyección, al lado de lo vendido).
 
+## 🎅 Nochebuena, el 24/12 (09/12, dueño: «el 24… trabajábamos y tenemos a la gente ahí para ver lo de Navidad» → «la 1, 2 y 3»; página 2026-12-09-a)
+`html.nochebuena` SOLO el 24/12 (fecha de Bolivia; `?nochebuena=1` para verlo antes), sobre cualquier tema: el trineo de Papá Noel con tres renos
+(`.h-trineo`, Rudolph con nariz que brilla) cruza la ciudad EN LUGAR del camión (y del trineo chico de diciembre, `.h-murc`); más nieve
+(`.h-nb-nieve` y `.nb-nieve-hdr` en todo el encabezado) y luces de colores (`.h-nb-luces`); y `nbSaludo`: Bloki con gorro («¡Feliz Nochebuena,
+<nombre>!», `blokiSvg` con el tema de Navidad aunque el aparato use el oscuro) una vez por día y aparato (`me_nb_saludo`), espera a que se cierre
+«¿Quién está usando…?»/el anuncio/el login, campanitas WebAudio (`nbCampanitas`, calla con `asisMudo`). Playwright: solo con `NB_PRUEBA`. Solo dibujo.
+Muestra: https://claude.ai/artifact/PuSrKtwxD4EfeT8Nh4L7dV
+
 ## 🛍️ Tema de Black Friday (§4pr, 13/11; dueño: «ármame la muestra de black friday» → «C y sí también Dashboard»; PUBLICADO 13/11, versión 2026-11-13-a, `828251f`)
 `tema-black-friday`: negro con dorado. Etiqueta dorada al lado del nombre (🚫 SIN la cinta amarilla de arriba: el dueño la marcó, «no me gusta»), ciudad de noche,
 etiquetas de precio que caen en `#hdr-fx` (efecto `etiquetas`), fondo negro con etiquetas apenas visibles (`body::before`) y las tarjetas grandes en vidrio
