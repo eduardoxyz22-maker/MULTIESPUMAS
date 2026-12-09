@@ -8,7 +8,9 @@ nueva con el conector de Gmail (cuenta **mithoseg@gmail.com**). No hace falta ni
 
 1. Buscar en Gmail (`search_threads`) los correos de los **últimos 3 días** de:
    - `from:vvargas@multicenter.com` (Multicenter, asunto «PEDIDO MULTICENTER - MULTIESPUMAS»)
-   - `from:jcarlosarce78@gmail.com` (Juan Carlos Arce → José Carlos Copacaba, asunto «PEDIDO ARCE-JOSE CARLOS COPACABA…», y Luis Franco,
+   - `from:jcarlosarce78@gmail.com OR from:jcarcebravo77@gmail.com OR subject:(ARCE OR COPACABA OR "LUIS FRANCO")` (09/12: desde el 08/12 manda
+     también desde jcarcebravo77@gmail.com «Juan Carlos Arce Bravo» y la búsqueda no lo veía: el dueño lo reclamó. Si llega un «PEDIDO CORREGIDO»
+     del mismo OP vale el corregido; una medida fuera de lista, p. ej. 125x180 o 170x200, va con `"especial": true` y sin código) (Juan Carlos Arce → José Carlos Copacaba, asunto «PEDIDO ARCE-JOSE CARLOS COPACABA…», y Luis Franco,
      «PEDIDO ARCE-LUIS FRANCO-VILLAMONTES»: ver abajo)
    - `from:yrojas@gruporoda.com` y `from:csejas@gruporoda.com` (ROHO: Yessica Rojas y Christopher Sejas)
    - `from:denisse.navarro@tiendaamiga.com.bo` (Tienda Amiga: Denisse Navarro; por si llegan reenviados, buscar también
