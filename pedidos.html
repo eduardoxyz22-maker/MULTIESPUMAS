@@ -11697,6 +11697,22 @@ var PUBLICAR_PASOS='<b>pegá el código nuevo ENTERO</b> (del enlace fijo, nunca
    rechaza, se trata como si no hubiera red: lo guardado queda en la cola y se manda solo
    cuando la ingresan. Nada se pierde y nada se descarta. */
 var CLAVE_EQUIPO=''; try{ CLAVE_EQUIPO=localStorage.getItem(LS_CLAVE)||''; }catch(e){}
+/* 🔐 (09/12, dueño: «la clave del equipo se borra… es la 5ta vez que me pide en la semana») El panel NUNCA borra `LS_CLAVE`: cuando vuelve
+   a pedirla es porque el NAVEGADOR borró los datos del sitio (con la clave se van el nombre elegido, Bloki mudo, los ajustes…) o porque la
+   guardada ya no es la del servidor. (1) Se le pide al navegador que NO borre los datos de este sitio por falta de lugar
+   (`navigator.storage.persist`, una vez por apertura; el navegador decide). (2) `me_ls_desde` = desde cuándo existen los datos de este
+   aparato: si la clave falta y esos datos son de recién, el aviso dice que fue el navegador y cómo evitarlo. (3) Con una clave guardada que
+   el servidor no acepta, el aviso dice eso, no «no la tiene». */
+var LS_DESDE='me_ls_desde', LS_DESDE_T=0;
+try{ LS_DESDE_T=Number(localStorage.getItem(LS_DESDE))||0; if(!LS_DESDE_T){ LS_DESDE_T=Date.now(); localStorage.setItem(LS_DESDE, String(LS_DESDE_T)); } }catch(e){}
+try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(function(ya){ if(!ya) return navigator.storage.persist(); }).catch(function(){}); }catch(e){}
+function claveMotivoLineas(){
+  if(CLAVE_EQUIPO) return ['⛔ La clave que este aparato tiene guardada NO es la que pide el servidor (¿la cambiaron?).', 'Pedí la clave actual al administrador y ponela acá.'];
+  if(LS_DESDE_T && Date.now()-LS_DESDE_T < 30*60000) return ['⛔ Este navegador BORRÓ los datos del panel en este aparato: la clave, tu nombre y tus ajustes. El panel no los borra.',
+    'Si pasa seguido, es una opción del navegador. En Chrome: ⋮ → Configuración → Privacidad y seguridad → Cookies de terceros (o «Datos de sitios»): que NO esté «Borrar cookies y datos de sitios al cerrar todas las ventanas», y que eduardoxyz22-maker.github.io no esté en «Borrar siempre al cerrar». Un programa de limpieza (CCleaner y parecidos) también los borra.',
+    'Ponela acá de nuevo:'];
+  return null;
+}
 var SERVER_AUTH='';          // '' todavía no sé · 'abierto' (sin clave configurada) · 'clave'
 var CLAVE_RECHAZADA=false;   // la última llamada volvió con «clave»
 var NO_ENCOLAR={};           // id → cuándo el servidor dio un «no» firme (ver queuePending)
@@ -12427,7 +12443,7 @@ function rechazoFirme(rec, res, colaTxt){
            admin:(res.motivo==='sin_clave'
              ? 'el servidor no tiene ADMIN_KEY configurada, así que nadie puede forzar un día cerrado o un turno lleno. Reabrí el día desde 🔒 Cerrar día, o configurá ADMIN_KEY en Apps Script'
              : 'la clave para forzar no es la del servidor')}[res.error]||res.error;
-    toast('❌ El servidor no aceptó el cambio: '+m+'. Se recargó la planilla.','err',9000);
+    if(res.error!=='cuenta_vieja') toast('❌ El servidor no aceptó el cambio: '+m+'. Se recargó la planilla.','err',9000);   // 🏭 (09/12) la cuenta automática de producción no es un cambio de nadie
     /* En try: si el refresco falla, este «no» tiene que seguir siendo un «no». Una
        excepción acá rechazaría la promesa de apiSave y la cola lo REENCOLARÍA. */
     try{ refrescarEstado().then(function(){ autoRepintar(); updateFooter(); }, function(){}); }catch(e){}
@@ -12967,7 +12983,7 @@ function claveAvisoAuto(modo){
   setTimeout(function(){ pedirClaveEquipo(modo); }, 600);
 }
 function pedirClaveEquipo(modo){
-  var lin = modo==='pide' ? ['⛔ Desde ahora el panel pide la clave del equipo y este aparato no la tiene: sin ella no ve ni guarda pedidos.', 'Pedísela al administrador y ponela acá una sola vez. Lo que guardaste queda en este aparato y se manda solo apenas la pongas.']
+  var lin = (modo==='pide' && claveMotivoLineas()) ? claveMotivoLineas() : modo==='pide' ? ['⛔ Desde ahora el panel pide la clave del equipo y este aparato no la tiene: sin ella no ve ni guarda pedidos.', 'Pedísela al administrador y ponela acá una sola vez. Lo que guardaste queda en este aparato y se manda solo apenas la pongas.']
           : modo==='antes' ? ['⚠️ Este aparato todavía NO tiene la clave del equipo.', 'Muy pronto el panel la va a pedir para ver y guardar pedidos: ponela ahora una sola vez y ese día no te quedás afuera.', 'Te la da el administrador.']
           : ['Te la da el administrador. Se guarda en este dispositivo y el panel vuelve a probar la conexión.'];
   var c=preguntaTextoYa('Clave del equipo (te la da el administrador):','',
@@ -73807,7 +73823,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-09-a';
+var PANEL_V='2026-12-09-b';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

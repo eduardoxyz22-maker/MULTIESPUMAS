@@ -3685,3 +3685,9 @@ tiempo; tarda ~6 min y recarga sola al terminar (§4nw, 30/10; antes se rendía 
 - Validar `generar.py` con `ast.parse` y el template con `node --check` antes de pushear.
 - Si Pages se atasca: desde el 31/10 publica `publicar-pages.yml` (Pages en «GitHub Actions»): mirar sus corridas y volver a correrla (Run
   workflow, a mano). Volver a publicar la rama tal cual = Settings → Pages → Source «Deploy from a branch» → main / (root).
+
+## 🔐 «La clave del equipo se borra» (09/12; dueño: *«es la 5ta vez que me pide en la semana»*; página 2026-12-09-b)
+El panel NUNCA borra `ME_CLAVE_EQUIPO_V1`: la ventana sale cuando el servidor contesta `clave`. Si se repite, o el navegador borra los datos del
+sitio (Chrome «borrar cookies y datos de sitios al cerrar», un limpiador) o la clave guardada ya no es la del servidor. Ahora la página pide
+`navigator.storage.persist()`, anota `me_ls_desde` (cuándo empezó este navegador a guardar) y `claveMotivoLineas()` dice en la ventana cuál de las
+dos pasó. El aviso «El servidor no aceptó el cambio: cuenta_vieja» ya no sale (como `rechazoNoSeMuestra`).
