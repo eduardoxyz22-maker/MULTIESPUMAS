@@ -71,6 +71,14 @@ cargues no olvides responder el email con los datos de para qué día fue cargad
   BAHÍA, *«favor enviarme los precios actualizados»*; dueño: *«preguntarle a Eduardo precios para luego responder con los precios, no se carga al
   panel»*): no se carga ni se responde solo. Se le dice al dueño en el resumen (qué pide, cantidades, qué alcanza del stock) y se le piden los
   precios; la respuesta con los precios se manda recién cuando él los da.
+  💲 **Desde el 09/12 hay precios de referencia para Maricruz** (dueño: *«guarda… los precios de referencia que estamos utilizando en diciembre
+  para los pedidos que hace únicamente Maricruz cuando solicita precio o cotización. No se envía sin mi autorización y solo se modifica precio
+  cuando yo te indico de actualizar y cuánto es el incremento»*). La lista vive en el Drive del dueño, NO en el repo (es público): doc «Tienda
+  Amiga (Maricruz) - Precios de referencia diciembre 2026» (id `1Ylzx9q1_simhLwAyZehsUxhUFj__lmS2wkFprhkXt2U`). Con un pedido sugerido de
+  Maricruz: leer esa lista, llenar su Excel (Precio unitario y Total con fórmula; soportes y la V2 del 3 plazas a 0, incluidos en el conjunto)
+  y dejar la respuesta (responder a todos, Excel adjunto, el formato de la de diciembre) como **BORRADOR**, nunca enviada; avisarle al dueño. Un
+  producto sin precio en la lista → se le pregunta, no se adivina. Los precios cambian SOLO cuando el dueño dice actualizar y cuánto (se anota el
+  cambio y la fecha en el mismo doc). Solo Maricruz: otro comprador de Tienda Amiga (Denisse, Marketplace) sigue como siempre.
 
 🚫 **APAGADO desde el 07/12** (dueño: *«deja de juntar las entregas, se están confundiendo… que entren individual y no las junten»*): `JUNTAR_ACTIVO = False` en `cargar_pedidos.py`; cada OC va a su propio día por cupo, sin adelantarla ni forzar el turno, y el correo de respuesta ya no dice «va junto con». Lo de abajo queda por si el dueño lo vuelve a pedir.
 
