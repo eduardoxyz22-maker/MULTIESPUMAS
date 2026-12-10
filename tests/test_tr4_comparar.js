@@ -144,21 +144,21 @@ function gsFunciones(){
   const R=await page.evaluate(()=>{
     var R=TR4_CMP && TR4_CMP.R; if(!R) return null;
     var ids=function(L){ return L.map(function(o){ return o.p.id+(o.por?(':'+o.por):''); }).sort(); };
-    return { n:R.n, otros:R.otros, desde:R.desde, hasta:R.hasta, igual:ids(R.igual), monto:R.monto.map(function(o){ return o.p.id+':'+o.bs+'/'+o.d.tot; }),
+    return { n:R.n, otros:R.otros, desde:R.desde, hasta:R.hasta, igual:ids(R.igual), parece:ids(R.parece), monto:R.monto.map(function(o){ return o.p.id+':'+o.bs+'/'+o.d.tot; }),
       fecha:ids(R.fecha), soloTr4:R.soloTr4.map(function(d){ return d.ref+':'+d.tot; }).sort(), soloPanel:R.soloPanel.map(function(o){ return o.p.id+(o.tildada?':tildada':''); }).sort(),
       noEnt:R.noEntregado.map(function(o){ return o.p.id; }), rep:R.repTr4.map(function(x){ return x.k; }), anul:R.anul.map(function(d){ return d.ref+':'+d.est; }),
       totTr4:R.totTr4, totPanel:R.totPanel, sinTildar:R.sinTildar.map(function(p){ return p.id; }).sort(),
       txt:(document.getElementById('tr4-cmp-res')||{}).innerText||'' };
   });
   chk('4a el archivo se lee por los títulos: 7 documentos válidos de Isabel (el anulado aparte), 1 de otra vendedora no se mira, del 04/12 al 10/12', R && R.n===7 && R.otros===1 && R.desde==='2026-12-04' && R.hasta==='2026-12-10', R && { n:R.n, otros:R.otros, desde:R.desde, hasta:R.hasta });
-  chk('4b iguales: por la referencia (i1), por la factura (i2) y «parece» sin número por monto, cliente y fecha (i3)', R && JSON.stringify(R.igual)==='["i1:ref","i2:factura","i3:parece"]', R && R.igual);
+  chk('4b iguales: por la referencia (i1) y por la factura (i2); i3 sin número va APARTE como «parece» (Fable 4)', R && JSON.stringify(R.igual)==='["i1:ref","i2:factura"]' && JSON.stringify(R.parece)==='["i3:parece"]', R && [R.igual, R.parece]);
   chk('4c otro monto: i4 panel 744 / TR4 900', R && JSON.stringify(R.monto)==='["i4:744/900"]', R && R.monto);
   chk('4d otro mes: i5 en el TR4 el 09/12, en el panel en enero', R && JSON.stringify(R.fecha)==='["i5:ref"]', R && R.fecha);
   chk('4e en el TR4 y no en el panel: la 5010 (y la repetida 5001 de Bs 100)', R && JSON.stringify(R.soloTr4)==='["5001:100","5010:4300"]', R && R.soloTr4);
   chk('4f en el panel y no en el TR4: i6 e i7 (i7 tildada «cargada al TR4»); i8 de hoy sin ✅ va aparte, la ATC no cuenta', R && JSON.stringify(R.soloPanel)==='["i6","i7:tildada"]' && JSON.stringify(R.noEnt)==='["i8"]', R && [R.soloPanel, R.noEnt]);
   chk('4g repetido en el TR4 (5001) y el anulado aparte (5011 ANU)', R && JSON.stringify(R.rep)==='["5001"]' && JSON.stringify(R.anul)==='["5011:ANU"]', R && [R.rep, R.anul]);
   chk('4h totales: TR4 13.170 (sin anulados ni otros vendedores); panel 10.014 = las 5 encontradas + las 2 que faltan en el TR4 (sin lo de hoy sin entregar)', R && R.totTr4===13170 && R.totPanel===10014, R && [R.totTr4, R.totPanel]);
-  chk('4i la pantalla lo dice', R && /iguales/.test(R.txt) && /En el TR4 y NO en el panel/.test(R.txt) && /En el panel y NO en el TR4/.test(R.txt) && /Con otro monto/.test(R.txt) && /Cae en otro mes/.test(R.txt) && /tildada «cargada al TR4» pero no está/.test(R.txt), R && R.txt.slice(0,400));
+  chk('4i la pantalla lo dice', R && /iguales/.test(R.txt) && /Parecen la misma venta/.test(R.txt) && /En el TR4 y NO en el panel/.test(R.txt) && /En el panel y NO en el TR4/.test(R.txt) && /Con otro monto/.test(R.txt) && /Cae en otro mes/.test(R.txt) && /tildada «cargada al TR4» pero no está/.test(R.txt), R && R.txt.slice(0,400));
 
   if(process.env.TR4_FOTO) await page.locator('#modal-box').screenshot({ path:process.env.TR4_FOTO });   // para mostrarle cómo se ve (datos inventados)
   /* ---------- 5. Tildar las encontradas ---------- */
@@ -168,7 +168,7 @@ function gsFunciones(){
     var marcadas=['i1','i2','i3','i4','i5'].filter(function(id){ return !!tr4De(findById(id)); });
     return { marcadas:marcadas, guardados:GUARDADOS.length-antes, otra:!!tr4De(findById('i6')) };
   });
-  chk('5a «Tildar las N» marca las 4 encontradas POR NÚMERO (no la que «parece» ni la que falta) y las guarda', JSON.stringify(c5.marcadas)==='["i1","i2","i4","i5"]' && !c5.otra && c5.guardados>=4, c5);
+  chk('5a «Tildar las N» marca solo las unidas POR NÚMERO, con el mismo monto y sin repetir: i2 e i5 (otro mes); no i1 (su OC está dos veces en el TR4), ni i4 (otro monto), ni i3 («parece»), ni la que falta', JSON.stringify(c5.marcadas)==='["i2","i5"]' && !c5.otra && c5.guardados>=2, c5);
   const c5b=await page.evaluate(()=>{ var x=TR4_CMP.R; return { sinTildar:x.sinTildar.length, btn:/Tildar las/.test(document.getElementById('tr4-cmp-res').innerText) }; });
   chk('5b después no queda nada para tildar', c5b.sinTildar===0 && !c5b.btn, c5b);
   const c5c=await page.evaluate(()=>{ var L=tr4CmpLeer([{ A:'hola' }, { A:'chau' }]); return L.error||''; });
@@ -181,7 +181,7 @@ function gsFunciones(){
     var cab={ A:'Fecha Doc.', B:'Tipo', C:'Nro. Doc.', D:'Nro. Factura', E:'Estado', G:'Nombre Cliente', H:'Total Neto', L:'Ref. Tipo', M:'Ref. Nro.', N:'Vendedor' };
     var fila=function(f, cli, tot, vend){ return { A:ser(f), B:'FRA', C:'1999', D:'0', E:'VAL', G:cli, H:String(tot), L:'PED', M:'0', N:vend }; };
     var L=tr4CmpLeer([cab, fila('2026-12-08','CLIENTE I6',800,'Isabel Robledo')]);
-    var out={}; try{ var R=tr4CmpComparar(L.docs, 'Isabel Robledo'); out.parece=R.igual.map(function(o){ return o.p.id+':'+o.por; }); out.sinTildar=R.sinTildar.length; }catch(e){ out.error=String(e); }
+    var out={}; try{ var R=tr4CmpComparar(L.docs, 'Isabel Robledo'); out.parece=R.parece.map(function(o){ return o.p.id+':'+o.por; }); out.sinTildar=R.sinTildar.length; }catch(e){ out.error=String(e); }
     TR4_CMP={ v:'Isabel Robledo', nombre:'otro.xlsx', docs:tr4CmpLeer([cab, fila('2026-12-08','X',800,'Isabel R.'), fila('2026-12-08','Y',900,'Otra Persona')]).docs };
     tr4CmpAbrir('Isabel Robledo','mis'); TR4_CMP.nombre='otro.xlsx'; TR4_CMP.docs=tr4CmpLeer([cab, fila('2026-12-08','X',800,'Isabel R.'), fila('2026-12-08','Y',900,'Otra Persona')]).docs; tr4CmpPintar();
     out.txt=document.getElementById('tr4-cmp-res').innerText; closeModal();
@@ -211,6 +211,37 @@ function gsFunciones(){
   chk('7c si un pago nuevo le saca el REGISTRADO, vuelve a «sin cargar» también en el TR4', c7.pagoNuevo, c7);
   chk('7d un tilde del TR4 de antes (sin `r`) sigue valiendo como cargado, también en Contabilidad', c7.viejoCuenta, c7);
   chk('7e desmarcar REGISTRADO en Contabilidad saca también el tilde del TR4', c7.contaSaca && !c7.err, c7);
+  /* 8. Los casos de la revisión de Fable (10/12) */
+  const c8=await page.evaluate(()=>{
+    var ts=function(f){ return new Date(f+'T11:00:00-04:00').getTime(); }, guard=STATE;
+    var V=function(id, vend, cli, nota, bs, fecha){ return { id:id, oc:'12-'+id, vendedor:vend, cliente:cli, nota:nota, fecha:fecha, ts:ts('2026-12-02'), entregado:true, metodoPago:'', saldo:bs, acuenta:0, productos:[{ desc:'COLCHON SOFT', medida:'140x190', cant:1, precio:bs }] }; };
+    var D=function(f, tipo, doc, fac, cli, tot, ref, vend, obs){ return { i:Math.random(), f:f, tipo:tipo, doc:String(doc), fac:String(fac||''), est:'VAL', cli:cli, tot:tot, refT:'OC', ref:String(ref||''), vend:vend, alm:'', obs:obs||'' }; };
+    var o={};
+    var c=V('c','Isabel Robledo','PEDRO SUAREZ','555555',2730,'2026-12-06'); c.productos[0].fdoc='F'; c.productos[0].fdocn='88'; c.productos[0].fdocT=ts('2026-12-06');
+    STATE=[V('a','Isabel Robledo','ANA RIOS','2730',900,'2026-12-05'), c];
+    var R=tr4CmpComparar([D('2026-12-06','FFA',5,88,'PEDRO SUAREZ',2730,'0','Isabel Robledo','SALDO 2730 CONTRA ENTREGA')], 'Isabel Robledo');
+    o.obs=R.igual.map(function(x){ return x.p.id+':'+x.por; }).join()+'|'+R.monto.length;
+    STATE=[V('a','Isabel Robledo','ANA RIOS','111111',1000,'2026-12-05'), V('b','Isabel Robledo','LUIS SOSA','222222',1500,'2026-12-06')];
+    R=tr4CmpComparar([D('2026-12-05','FFA',1,10,'ANA RIOS',1000,'111111','Isabel Robledo','ENTREGA 05/12/2026'), D('2026-12-06','FFA',2,11,'LUIS SOSA',1500,'222222','Isabel Robledo','ENTREGA 06/12/2026 CEL 71234567')], 'Isabel Robledo');
+    o.anio=R.repTr4.length;
+    STATE=[V('m','Isabel Robledo','MARIA PEREZ','',1230,'2026-12-08')];
+    R=tr4CmpComparar([D('2026-12-05','FFA',1,10,'MARIA LOPEZ GUTIERREZ',1230,'0','Isabel Robledo','')], 'Isabel Robledo');
+    o.nombre=R.parece.length+R.igual.length;
+    STATE=[V('a','Eduardo Añez','MULTICENTER','33278',2000,'2026-12-05'), V('b','Eduardo Añez','MULTICENTER','33300',2000,'2026-12-06')];
+    R=tr4CmpComparar([D('2026-12-05','FFA',1,10,'MULTICENTER SRL',2000,'33278','Luis Eduardo Añez',''), D('2026-12-06','FFA',2,11,'MULTICENTER SRL',2000,'33278','Luis Eduardo Añez','')], 'Eduardo Añez');
+    o.dup=R.soloPanel.map(function(x){ return x.p.id; }).join()+'|'+R.parece.length+'|'+R.repTr4.length;
+    var av=V('v','Isabel Robledo','ANA RIOS','777777',500,''); av.productos[0].avisa='2026-12-20'; av.entregado=false;
+    STATE=[av]; R=tr4CmpComparar([D('2026-12-05','FFA',1,10,'OTRO',100,'1','Isabel Robledo','')], 'Isabel Robledo');
+    o.avisa=R.noEntregado.length+'|'+R.soloPanel.length;
+    o.num=tr4CmpNum('12.000')+'|'+tr4CmpNum('1000438.0');
+    STATE=guard; return o;
+  });
+  chk('8a un número de las observaciones no le gana a la factura (une con la F88, no con la nota «2730» de otra venta)', c8.obs==='c:factura|0', c8.obs);
+  chk('8b una fecha o un celular en las observaciones no hacen «repetidos»', c8.anio===0, c8.anio);
+  chk('8c «MARIA LOPEZ» no se une con «MARIA PEREZ» aunque el monto sea el mismo', c8.nombre===0, c8.nombre);
+  chk('8d la misma OC dos veces en el TR4: la otra venta de Multicenter con OTRA nota queda como «falta en el TR4», no «parece»', c8.dup==='b|0|1', c8.dup);
+  chk('8e «el cliente avisa cuándo» sale como todavía sin entregar, no como error', c8.avisa==='1|0', c8.avisa);
+  chk('8f «12.000» es doce mil; «1000438.0» es 1000438', c8.num==='12000|1000438', c8.num);
   chk('sin errores en la página', err.length===0, err);
   await b.close();
   console.log('\n'+PASS+' bien, '+FAIL+' mal');

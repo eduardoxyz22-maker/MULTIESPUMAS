@@ -2463,7 +2463,14 @@ Volver atrás: ✏️ a la versión anotada Y pegar la 11-a de `0bd8588…`.
   referencia (`Ref. Nro.`/observaciones contra `nota`), la factura (`F`+`Nro. Factura`) o la remisión (`FR…`+`Nro. Doc.`) contra el N° de Contabilidad, y sin
   número por monto ±1 + cliente + fecha ≤ 10 días («parece»). Dice iguales, otro monto, otro mes, en el TR4 y no en el panel, en el panel y no en el TR4
   (y si estaba tildada), todavía sin entregar, repetidos y anulados aparte. Solo mira; «Tildar las N» pone la casilla de las encontradas. Con el Excel de
-  Eduardo del 10/12: 27 documentos, 26 iguales, 1 con otro monto. El TR4 no distingue entrega de venta de tienda: el Excel es el mismo para todos (dueño).
+  🔎 **Revisión de Fable (10/12), arreglada en la 2026-12-10-b**: el orden es factura/remisión → `Ref. Nro.` → un número de las observaciones SOLO
+  con el mismo monto o cliente (sin fechas, celulares ni años: `tr4CmpObsNums`); los repetidos del TR4 por referencia o documento y por vendedor; «parece»
+  pide dos palabras del cliente (o el mismo mayorista) y fecha, va APARTE (nunca «igual», no da el cartel verde) y no une un documento con referencia con
+  una venta de otra nota; «Tildar» solo lo unido por número, con el mismo monto, sin repetidos y que `tr4Entra` acepte; con «Todos» cada documento solo
+  con ventas de su vendedor; el período es el de todo el Excel; «avisa cuándo» va a «todavía sin entregar»; sin fecha no es documento; `tr4VeVend` pide un
+  vendedor conocido; los saldos de meses anteriores van con `fechaVentaMes`. Dueño (10/12): Multicenter NO repite OC; la referencia solo la pone Eduardo,
+  los vendedores no (con ellos manda la factura o remisión y, sin número, cliente + monto + fecha; el Excel del TR4 no trae productos).
+  Eduardo del 10/12: 27 documentos, 23 iguales, 3 «parecen» (Luis Franco y Copacaba, sin referencia), 1 con otro monto. El TR4 no distingue entrega de venta de tienda: el Excel es el mismo para todos (dueño).
 
 ## 📅 «Te cambiaron el día o el turno»: el aviso a la vendedora (27/11; dueño: *«¿dónde sale el aviso al vendedor que se modificó el turno o la fecha de entrega? A Isabel le modifiqué una entrega y no sale»* → *«solo en el panel por el momento»*; página 2026-11-27-e)
 Antes el cambio solo quedaba en `fH` (la historia del pedido). Ahora `fcvDatos(v, mine)`: pedido SUYO sin entregar, con día de hoy en adelante, cuyo ÚLTIMO

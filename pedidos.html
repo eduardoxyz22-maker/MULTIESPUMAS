@@ -5109,7 +5109,7 @@ function glSigue(){
           <label class="lb">Cortar por</label>
           <div class="seg" id="cta-base">
             <button type="button" data-val="ingreso" class="active">📝 Ingreso</button>
-            <button type="button" data-val="entrega" title="La fecha AGENDADA de entrega o, si antes se anotó su factura o nota de remisión, el día en que se anotó: lo primero. Es como cuenta el TR4 (por la fecha del documento). Si logística reprograma el pedido sin factura, la venta cambia de día o de mes.">🚚 Entrega agendada / Facturado</button>
+            <button type="button" data-val="entrega" title="La fecha AGENDADA de entrega o, si la factura o nota de remisión se anotó en el panel ANTES de la entrega, el día en que se anotó: lo primero. Se acerca a cómo cuenta el TR4 (por la fecha del documento); para ver las diferencias, «⬆️ Comparar con el TR4». Si logística reprograma el pedido sin factura, la venta cambia de día o de mes.">🚚 Entrega agendada / Facturado</button>
           </div>
         </div>
         <div class="field">
@@ -14956,6 +14956,10 @@ function factDia(p){
   var d=isoDeTsBolivia(T); if(!d || d<FACT_DESDE) return '';
   var c=contaFecha(p); return (c && d<c) ? c : d;
 }
+/* El día con que una venta entra en un MES sin mirar el corte de Contabilidad: la entrega o la factura (lo primero) o, con la marca de un mes
+   anterior, el último día de ese mes. Para los saldos de meses anteriores (Fable 16: con la entrega a secas, una venta facturada en diciembre y
+   entregada en enero no salía ni en el saldo del mes ni en el de meses anteriores). */
+function fechaVentaMes(p){ var f=fechaEntregaFact(p), m=ventaMes(p); return (m && f && m<String(f).slice(0,7)) ? pryFinDeMes(m) : f; }
 function fechaEntregaFact(p){ var f=fechaSalida(p)||contaFecha(p), d=factDia(p); return (d && f && d<f) ? d : f; }
 /* ============================================================================
    📅 (08/11) LA VENTA QUE CUENTA EN EL MES EN QUE SE CARGÓ. El dueño: «a fin de mes hay una o dos ventas que se entregan el siguiente
@@ -14992,7 +14996,7 @@ function contaFechaMesBase(p){
 function setContaBase(){
   var l=document.getElementById('cta-base-lbl');
   // §4fz: es la fecha AGENDADA (p.fecha), no la del día que salió: si se reprograma, la venta se muda de mes.
-  if(l) l.textContent = contaBase()==='entrega' ? 'fecha de entrega AGENDADA o de la factura, lo primero (como el TR4)' : 'fecha de ingreso';
+  if(l) l.textContent = contaBase()==='entrega' ? 'fecha de entrega AGENDADA o de la factura anotada antes, lo primero' : 'fecha de ingreso';
   renderConta();
 }
 /* Lo que filtra la pantalla de Ventas SIN el período: el ámbito (tienda / mayoristas), el vendedor y la búsqueda. Lo usan `contaLista`
@@ -16749,7 +16753,7 @@ function entregaFechaHtml(p){
   if(!p.fecha) return '<span style="color:var(--muted)">—</span>';
   var otro = contaFecha(p).slice(0,7)!==String(p.fecha).slice(0,7), vm=ventaMes(p);
   return esc(fmtFecha(p.fecha))+
-    (vm && vm<String(p.fecha).slice(0,7) ? ('<br><span class="badge b-blue" style="font-size:.6rem" title="Contabilidad la marcó: cuenta en las ventas de '+esc(mesNombre(vm))+'">📅 CUENTA EN '+esc(mesNombre(vm).replace(/ de \d{4}$/,'').toUpperCase())+'</span>')
+    (vm && vm<String(p.fecha).slice(0,7) ? ('<br><span class="badge b-blue" style="font-size:.6rem" title="'+esc((ventaMesMarca(p)===vm ? 'Contabilidad la marcó' : 'Se facturó antes de la entrega')+': cuenta en las ventas de '+mesNombre(vm))+'">📅 CUENTA EN '+esc(mesNombre(vm).replace(/ de \d{4}$/,'').toUpperCase())+'</span>')
       : (otro?('<br><span class="badge b-amber" style="font-size:.6rem">📆 OTRO MES</span>'):''))+
     (p.entregado?'':'<br><span style="color:var(--muted);font-size:.85em">sin entregar</span>');
 }
@@ -43655,7 +43659,7 @@ function imesPlata(ventas, ym){
     }
   });
   o.deudas.sort(function(a,b){ return (b.dias-a.dias) || (b.saldo-a.saldo); });
-  o.ant=saldosAnteriores(ym, function(p){ return !fueraDeConta(p,'tienda'); }, function(p){ return fechaSalida(p)||contaFecha(p); });
+  o.ant=saldosAnteriores(ym, function(p){ return !fueraDeConta(p,'tienda'); }, fechaVentaMes);   // (Fable 16) en el mes en que CUENTA (factura antes o marca)
   o.antTot=cuadreSuma(o.ant);
   o.vend=Object.keys(o.porV).map(function(k){ return o.porV[k]; }).sort(function(a,b){ return (b.vendido-a.vendido) || a.v.localeCompare(b.v,'es'); });
   return o;
@@ -47302,7 +47306,7 @@ function misHacerDatos(v, mine){
   add({ sev:'a', ic:'💵', n:deben.length, t:'Saldo por cobrar de este mes', s:fmtBs(dBs)+' · '+misNom2(deben), b:'Ver', fn:"misVerLista('saldo')", ok:'Nada por cobrar este mes' });
   /* §4ok-E7: lo que ya entregó en meses anteriores y sigue con saldo (por la fecha de entrega, como el de arriba; aparte) */
   var mineIds={}; (mine||[]).forEach(function(p){ mineIds[String(p.id)]=1; });
-  var ant=saldosAnteriores(mes, function(p){ return !!mineIds[String(p.id)]; }, fechaSalida).map(function(x){ return x.p; }), aBs=0;
+  var ant=saldosAnteriores(mes, function(p){ return !!mineIds[String(p.id)]; }, fechaVentaMes).map(function(x){ return x.p; }), aBs=0;
   ant.forEach(function(p){ aBs=r2(aBs+contaFaltaCobrar(p)); });
   MIS_LISTAS.saldoAnt={ t:'🗓️ Saldo de meses anteriores · '+fmtBs(aBs), s:'Ya las entregaste y siguen sin cobrarse. No son ventas de este mes.', L:ant, m:function(p){ return fmtBs(contaFaltaCobrar(p)); } };
   add({ sev:'a', ic:'🗓️', n:ant.length, t:'Saldo de meses anteriores', s:fmtBs(aBs)+' · '+misNom2(ant)+' · ya entregadas', b:'Ver', fn:"misVerLista('saldoAnt')" });
@@ -48262,6 +48266,7 @@ function tr4VeVend(v){
   if(v===undefined) v=misVendedorSel();
   v=String(v||'').trim(); if(!v) return false;
   if(normNombre(v)==='roho') return false;
+  try{ if(!antesIrteConocido(v)) return false; }catch(e){}   // (Fable 20) «Isab», «Logística»… mientras se escribe: no
   try{ if(cliEsInterno(v)) return false; }catch(e){}
   return true;
 }
@@ -48375,7 +48380,7 @@ function tr4Copiar(){
    ========================================================================== */
 var TR4_CMP=null;
 function tr4CmpNorm(t){ return sinTildes(String(t==null?'':t)).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
-function tr4CmpNum(v){ var s=String(v==null?'':v).trim().replace(/\.0+$/,''); var d=s.replace(/\D+/g,'').replace(/^0+/,''); return d; }
+function tr4CmpNum(v){ var s=String(v==null?'':v).trim().replace(/^(\d+)\.0{1,2}$/,'$1'); var d=s.replace(/\D+/g,'').replace(/^0+/,''); return d; }
 function tr4CmpMonto(v){ if(typeof v==='number') return r2(v); var s=String(v==null?'':v).trim(); if(!s) return 0; if(/^-?\d+(\.\d+)?$/.test(s)) return r2(Number(s)); try{ return r2(parseMonto(s)); }catch(e){ return r2(Number(s.replace(',','.'))||0); } }
 function tr4CmpFechaDe(v){
   var s=String(v==null?'':v).trim(); if(!s) return '';
@@ -48399,7 +48404,7 @@ function tr4CmpLeer(filas){
   filas.slice(hi+1).forEach(function(r, i){
     if(!r || !Object.keys(r).length) return;
     var f=tr4CmpFechaDe(g(r,'fecha doc')), tot=tr4CmpMonto(g(r,'total neto')), tipo=String(g(r,'tipo')).trim().toUpperCase();
-    if(!f && !(tot>0.005)) return;
+    if(!f) return;   // (Fable 13) sin fecha no es un documento (un total al pie, un renglón suelto)
     D.push({ i:i+hi+2, f:f, tipo:tipo, doc:tr4CmpNum(g(r,'nro doc')), fac:tr4CmpNum(g(r,'nro factura')), est:String(g(r,'estado')).trim().toUpperCase(),
       cli:String(g(r,'nombre cliente')).trim(), tot:tot, refT:String(g(r,'ref tipo')).trim().toUpperCase(), ref:tr4CmpNum(g(r,'ref nro')),
       vend:String(g(r,'vendedor')).trim(), alm:String(g(r,'almacen')).trim(), obs:String(g(r,'observaciones')).trim() });
@@ -48420,14 +48425,24 @@ function tr4CmpMismoCli(d, p){
   var g1=tr4CmpGrupo(d.cli), g2=''; try{ g2=cbzMayCliente(p); }catch(e){}
   if(g1 && g1===g2) return true;
   if(/roho/i.test(d.alm) && g2==='ROHO') return true;
-  var a=tr4CmpTokens(d.cli).filter(function(w){ return w.length>=4 && !TR4_CMP_VACIAS[w]; }), b=tr4CmpTokens(String(p.cliente||'')+' '+String(p.facturarA||''));
-  return a.some(function(w){ return b.indexOf(w)>=0; });
+  var a=tr4CmpTokens(d.cli).filter(function(w){ return !TR4_CMP_VACIAS[w]; }), b=tr4CmpTokens(String(p.cliente||'')+' '+String(p.facturarA||''));
+  var comunes=a.filter(function(w){ return b.indexOf(w)>=0; }).length;
+  return comunes>=2 || (a.length===1 && comunes===1);   // (Fable 4) dos palabras en común: «MARIA LOPEZ» no es «MARIA PEREZ»
 }
+/* Los números de las observaciones, sin fechas, celulares ni años (Fable 5). */
+function tr4CmpObsNums(t){
+  var s=String(t||'').replace(/\b\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}\b/g,' ').replace(/\b[67]\d{7}\b/g,' ');
+  var L=[]; (s.match(/\d{4,}/g)||[]).forEach(function(x){ var n=x.replace(/^0+/,''); if(n && !/^20\d\d$/.test(n) && L.indexOf(n)<0) L.push(n); });
+  return L;
+}
+/* Cómo se une un documento, en orden (Fable 1): la factura o la remisión contra el N° de Contabilidad, la referencia (la OC del cliente) contra
+   la nota, y un número de las observaciones contra la nota SOLO si además coincide el monto o el cliente. */
 function tr4CmpClavesDoc(d){
-  var K=[]; if(d.ref && d.ref.length>=3) K.push('n'+d.ref);
-  (String(d.obs).match(/\d{4,}/g)||[]).forEach(function(x){ var n=x.replace(/^0+/,''); if(n && K.indexOf('n'+n)<0) K.push('n'+n); });
-  if(/^FR/.test(d.tipo) || /^R/.test(d.tipo)){ if(d.doc) K.push('R'+d.doc); }
-  else if(/^F/.test(d.tipo) && d.fac){ K.push('F'+d.fac); }
+  var K=[];
+  if(/^FR/.test(d.tipo) || /^R/.test(d.tipo)){ if(d.doc) K.push({ k:'R'+d.doc, t:'remision' }); }
+  else if(/^F/.test(d.tipo) && d.fac){ K.push({ k:'F'+d.fac, t:'factura' }); }
+  if(d.ref && d.ref.length>=3) K.push({ k:'n'+d.ref, t:'ref' });
+  tr4CmpObsNums(d.obs).forEach(function(n){ if(n!==d.ref) K.push({ k:'n'+n, t:'obs' }); });
   return K;
 }
 function tr4CmpClavesPed(p){
@@ -48435,54 +48450,70 @@ function tr4CmpClavesPed(p){
   try{ var dv=docVentaDe(p), dn=tr4CmpNum(docNumDe(p)); if(dv && dn) K.push(dv+dn); }catch(e){}
   return K;
 }
-function tr4CmpDias(a, b){ try{ return Math.abs(diasEntre(a, b)); }catch(e){ return 999; } }
+function tr4CmpDias(a, b){ if(!a || !b) return 999; try{ return Math.abs(diasEntre(a, b)); }catch(e){ return 999; } }
 /* La comparación. `v` = el vendedor ('' = todos los del Excel que el panel conoce). Devuelve todo armado para pintar (y para las pruebas). */
 function tr4CmpComparar(docs, v){
   v=String(v||'').trim();
   var hoy=diaNegocio();
   var mios=docs.filter(function(d){ return !v || tr4CmpMismoVend(d.vend, v); }), otros=docs.length-mios.length;
   var vals=mios.filter(function(d){ return !d.est || d.est==='VAL'; }), anul=mios.filter(function(d){ return d.est && d.est!=='VAL'; });
-  var fs=vals.map(function(d){ return d.f; }).filter(Boolean).sort(), desde=fs[0]||'', hasta=fs[fs.length-1]||'';
+  /* (Fable 9) el período es el de TODO el Excel (todas sus filas válidas), no solo el de los documentos de este vendedor */
+  var fs=docs.filter(function(d){ return !d.est || d.est==='VAL'; }).map(function(d){ return d.f; }).filter(Boolean).sort(), desde=fs[0]||'', hasta=fs[fs.length-1]||'';
   var vendDe=function(p){ if(v) return mismoVendedor(p.vendedor, v); return mios.some(function(d){ return tr4CmpMismoVend(d.vend, p.vendedor); }); };
-  /* Las ventas del panel que pueden estar: del vendedor, 60 días alrededor del Excel (una fecha corrida también se encuentra). */
   var cand=(STATE||[]).filter(function(p){ if(!tr4EsVenta(p) || !vendDe(p)) return false; var f=fechaEntregaFact(p); return !!f && (!desde || (f>=stockSumarDias(desde,-60) && f<=stockSumarDias(hasta,60))); });
   var idx={}; cand.forEach(function(p){ tr4CmpClavesPed(p).forEach(function(k){ (idx[k]=idx[k]||[]).push(p); }); });
-  var usado={}, R={ igual:[], monto:[], fecha:[], soloTr4:[], soloPanel:[], noEntregado:[], repTr4:[], repPanel:[], anul:anul, sinTildar:[], _pares:[] };
-  var vistoTr4={};
+  var deEse=function(d, p){ return !!v || tr4CmpMismoVend(d.vend, p.vendedor); };   // (Fable 8) con «Todos», cada documento solo con ventas de SU vendedor
+  var montoOk=function(d, p){ return Math.abs((Number(ventaTotal(p))||0)-d.tot)<=1; };
+  var usado={}, R={ igual:[], parece:[], monto:[], fecha:[], soloTr4:[], soloPanel:[], noEntregado:[], repTr4:[], repPanel:[], anul:anul, sinTildar:[], _pares:[] };
+  /* Repetidos del TR4: solo por la referencia y por la factura o remisión (Fable 5). */
+  var visto={}, repDoc={};
+  vals.forEach(function(d){ tr4CmpClavesDoc(d).forEach(function(c){ if(c.t==='obs') return; var kv=c.k+'|'+normNombre(d.vend); if(visto[kv]){ R.repTr4.push({ d:d, k:c.k.replace(/^[nFR]/,''), otro:visto[kv] }); repDoc[d.i]=1; repDoc[visto[kv].i]=1; } else visto[kv]=d; }); });   // cada vendedor con su talonario
   vals.forEach(function(d){
-    var K=tr4CmpClavesDoc(d), p=null, por='', rep=false;
-    K.forEach(function(k){ if(p) return; var L=(idx[k]||[]).filter(function(x){ return !usado[x.id]; }); if(L.length){ p=L.length>1 ? (L.filter(function(x){ return Math.abs((Number(ventaTotal(x))||0)-d.tot)<=1; })[0]||L[0]) : L[0]; por=k.charAt(0)==='n'?'ref':(k.charAt(0)==='F'?'factura':'remision'); if(L.length>1) rep=true; } });
-    K.forEach(function(k){ if(k.charAt(0)==='n'){ if(vistoTr4[k]) R.repTr4.push({ d:d, k:k.slice(1), otro:vistoTr4[k] }); else vistoTr4[k]=d; } });
-    if(p){ usado[p.id]=1; R._pares.push({ d:d, p:p, por:por }); if(rep) R.repPanel.push({ d:d, p:p }); }
+    var p=null, por='', rep=false;
+    tr4CmpClavesDoc(d).some(function(c){
+      var L=(idx[c.k]||[]).filter(function(x){ return !usado[x.id] && deEse(d, x); });
+      if(c.t==='obs') L=L.filter(function(x){ return montoOk(d, x) || tr4CmpMismoCli(d, x); });
+      if(!L.length) return false;
+      p=L.filter(function(x){ return montoOk(d, x); })[0]||L[0]; por=c.t; rep=L.length>1; return true;
+    });
+    if(p){ usado[p.id]=1; R._pares.push({ d:d, p:p, por:por, rep:rep }); if(rep) R.repPanel.push({ d:d, p:p }); }
     else R.soloTr4.push(d);
   });
-  /* Sin número: el mismo monto, el mismo cliente y la fecha cerca. */
+  /* Sin número: el mismo monto, el mismo cliente (dos palabras o el mismo mayorista) y la fecha cerca. Va APARTE, para mirar: nunca «igual».
+     (Fable 3) No un documento repetido ni uno con referencia contra una venta con otra nota. */
   R.soloTr4=R.soloTr4.filter(function(d){
-    var L=cand.filter(function(p){ return !usado[p.id] && Math.abs((Number(ventaTotal(p))||0)-d.tot)<=1 && tr4CmpMismoCli(d, p) && tr4CmpDias(d.f, fechaEntregaFact(p))<=10; });
+    if(repDoc[d.i] || !d.f) return true;
+    var conRef=d.ref && d.ref.length>=3;
+    var L=cand.filter(function(p){ if(usado[p.id] || !deEse(d, p) || !montoOk(d, p) || !tr4CmpMismoCli(d, p) || tr4CmpDias(d.f, fechaEntregaFact(p))>10) return false;
+      if(conRef && tr4CmpClavesPed(p).some(function(k){ return k.charAt(0)==='n'; })) return false; return true; });
     if(!L.length) return true;
     L.sort(function(a,b){ return tr4CmpDias(d.f, fechaEntregaFact(a))-tr4CmpDias(d.f, fechaEntregaFact(b)); });
     usado[L[0].id]=1; R._pares.push({ d:d, p:L[0], por:'parece' }); return false;
   });
-  (R._pares||[]).forEach(function(x){
+  R._pares.forEach(function(x){
     var bs=Number(ventaTotal(x.p))||0, fp=fechaEntregaFact(x.p);
     var o={ d:x.d, p:x.p, por:x.por, bs:r2(bs), fp:fp, dif:r2(x.d.tot-bs), mes:(String(fp).slice(0,7)!==String(x.d.f).slice(0,7)) };
-    if(Math.abs(o.dif)>1) R.monto.push(o); else if(o.mes) R.fecha.push(o); else R.igual.push(o);
-    if(!tr4De(x.p) && x.por!=='parece') R.sinTildar.push(x.p);   // lo que se unió «por parecido» no se tilda solo: que lo miren
+    if(Math.abs(o.dif)>1) R.monto.push(o); else if(x.por==='parece') R.parece.push(o); else if(o.mes) R.fecha.push(o); else R.igual.push(o);
+    /* (Fable 2 y 10) para «Tildar»: solo lo igual (o en otro mes) unido por número, sin repetidos, y que la casilla del TR4 acepte */
+    if(Math.abs(o.dif)<=1 && x.por!=='parece' && !x.rep && !repDoc[x.d.i] && !tr4De(x.p) && tr4Entra(x.p, v)) R.sinTildar.push(x.p);
   });
   cand.forEach(function(p){
     if(usado[p.id]) return;
-    var f=fechaEntregaFact(p); if(!desde || f<desde || f>hasta) return;
+    var f=fechaEntregaFact(p), avisa=false; try{ avisa=entregaAConfirmar(p) && !factDia(p); }catch(e){}
     var o={ p:p, f:f, bs:r2(Number(ventaTotal(p))||0), tildada:!!tr4De(p) };
+    if(avisa){ R.noEntregado.push(o); return; }   // (Fable 6) «el cliente avisa cuándo»: todavía no se entrega
+    if(!desde || f<desde || f>hasta) return;
     if(!p.entregado && !esVentaTienda(p) && f>=hoy && !factDia(p)) R.noEntregado.push(o); else R.soloPanel.push(o);
   });
   var sum=function(L, f){ var t=0; L.forEach(function(x){ t=r2(t+f(x)); }); return t; };
   R.v=v; R.desde=desde; R.hasta=hasta; R.n=vals.length; R.otros=otros; R.cand=cand.length;
   R.vendsExcel=[]; docs.forEach(function(d){ if(d.vend && R.vendsExcel.indexOf(d.vend)<0) R.vendsExcel.push(d.vend); });
   R.totTr4=sum(vals, function(d){ return d.tot; });
-  /* Lo del panel que corresponde a este Excel: las ventas que se encontraron (en su fecha) + las de esos días que faltan en el TR4 (sin lo que todavía
+  /* Lo del panel que corresponde a este Excel: las ventas que se unieron (en su fecha) + las de esos días que faltan en el TR4 (sin lo que todavía
      no se entregó). Así la diferencia de totales = lo que falta de un lado y del otro + las diferencias de monto. */
-  R.totPanel=r2(sum(R.igual.concat(R.monto, R.fecha), function(o){ return o.bs; })+sum(R.soloPanel, function(o){ return o.bs; }));
-  R.errores=R.monto.length+R.fecha.length+R.soloTr4.length+R.soloPanel.length+R.repTr4.length+R.repPanel.length;
+  R.totPanel=r2(sum(R.igual.concat(R.parece, R.monto, R.fecha), function(o){ return o.bs; })+sum(R.soloPanel, function(o){ return o.bs; }));
+  R.errores=R.parece.length+R.monto.length+R.fecha.length+R.soloTr4.length+R.soloPanel.length+R.repTr4.length+R.repPanel.length;
+  R.noTilda=R.igual.length+R.fecha.length-R.sinTildar.length;
   delete R._pares;
   return R;
 }
@@ -48520,15 +48551,15 @@ function tr4CmpPintar(){
   var ab=function(p){ return ' <button type="button" class="btn btn-ghost btn-sm" style="width:auto;padding:2px 8px;font-size:.76rem" onclick="tr4CmpVer(\''+esc(String(p.id))+'\')">Ver</button>'; };
   var sec=function(ic, tit, col, L, fila){ if(!L.length) return ''; return '<div style="margin-top:12px"><div style="font-weight:800;color:'+col+';margin-bottom:4px">'+ic+' '+tit+' ('+L.length+')</div><div class="tw"><table class="mini"><tbody>'+L.map(fila).join('')+'</tbody></table></div></div>'; };
   var chip=function(n, t, c){ return '<span style="display:inline-block;margin:2px 4px 2px 0;padding:3px 10px;border-radius:999px;font-weight:800;font-size:.8rem;background:'+c+'1a;color:'+c+';border:1px solid '+c+'55">'+n+' '+t+'</span>'; };
-  var porTxt={ ref:'por el N° de referencia', factura:'por el N° de factura', remision:'por el N° de remisión', parece:'por monto, cliente y fecha (sin número: revisalo)' };
+  var porTxt={ ref:'por el N° de referencia', factura:'por el N° de factura', remision:'por el N° de remisión', obs:'por un número de las observaciones (y el monto o el cliente)', parece:'por monto, cliente y fecha (sin número: revisalo)' };
   if(!R.n){
     box.innerHTML='<div class="cupo-warn">⚠️ En este Excel no hay ningún documento '+(R.v?('de <b>'+esc(R.v)+'</b>'):'válido')+(R.anul.length?(' (hay '+R.anul.length+' con otro estado, no VAL)'):'')+'. '+
       (R.vendsExcel.length?('Los vendedores que trae: <b>'+esc(R.vendsExcel.join(', '))+'</b>. ¿Es el Excel de este vendedor?'):'¿Es el Excel de ventas exportado del TR4?')+'</div>';
     return;
   }
-  var h='<div style="font-size:.86rem;color:var(--muted)">📄 '+esc(TR4_CMP.nombre||'')+' · '+R.n+' documento'+(R.n===1?'':'s')+(R.desde?(' del '+esc(fmtFechaCorta(R.desde))+' al '+esc(fmtFechaCorta(R.hasta))):'')+
+  var h='<div style="font-size:.86rem;color:var(--muted)">📄 '+esc(TR4_CMP.nombre||'')+' · '+R.n+' documento'+(R.n===1?'':'s')+(R.desde?(' · el Excel va del '+esc(fmtFechaCorta(R.desde))+' al '+esc(fmtFechaCorta(R.hasta))):'')+
       (R.otros?(' · '+R.otros+' de otros vendedores no se miran'):'')+'</div>'+
-    '<div style="margin:8px 0">'+chip(R.igual.length,'iguales','#047857')+chip(R.monto.length,'con otro monto','#b45309')+chip(R.fecha.length,'en otro mes','#b45309')+
+    '<div style="margin:8px 0">'+chip(R.igual.length,'iguales','#047857')+(R.parece.length?chip(R.parece.length,'parecen (sin número)','#b45309'):'')+chip(R.monto.length,'con otro monto','#b45309')+chip(R.fecha.length,'en otro mes','#b45309')+
       chip(R.soloTr4.length,'en el TR4 y no en el panel','#b91c1c')+chip(R.soloPanel.length,'en el panel y no en el TR4','#b91c1c')+
       (R.repTr4.length+R.repPanel.length?chip(R.repTr4.length+R.repPanel.length,'repetidos','#b91c1c'):'')+
       (R.noEntregado.length?chip(R.noEntregado.length,'todavía sin entregar','#64748b'):'')+'</div>'+
@@ -48538,13 +48569,14 @@ function tr4CmpPintar(){
     sec('❌','En el TR4 y NO en el panel','#b91c1c', R.soloTr4, function(d){ return '<tr><td>'+esc(tr4CmpDocTxt(d))+'</td><td style="text-align:right;white-space:nowrap"><b>'+fmtBs(d.tot)+'</b></td></tr>'; })+
     sec('❌','En el panel y NO en el TR4','#b91c1c', R.soloPanel, function(o){ return '<tr><td>'+esc(tr4CmpPedTxt(o.p))+'<br><span style="color:var(--muted);font-size:.86em">'+esc(fmtFechaCorta(o.f))+(o.p.entregado?' · ✅':'')+(o.tildada?' · ⚠️ tildada «cargada al TR4» pero no está en este Excel':'')+'</span>'+ab(o.p)+'</td><td style="text-align:right;white-space:nowrap"><b>'+fmtBs(o.bs)+'</b></td></tr>'; })+
     sec('⚠️','Con otro monto','#b45309', R.monto, function(o){ return '<tr><td>'+esc(tr4CmpPedTxt(o.p))+'<br><span style="color:var(--muted);font-size:.86em">TR4: '+esc(tr4CmpDocTxt(o.d))+' · '+esc(porTxt[o.por]||'')+'</span>'+ab(o.p)+'</td><td style="text-align:right;white-space:nowrap">panel <b>'+fmtBs(o.bs)+'</b><br>TR4 <b>'+fmtBs(o.d.tot)+'</b><br><span style="color:#b45309">'+(o.dif>0?'+':'')+fmtBs(o.dif)+'</span></td></tr>'; })+
-    sec('📅','Cae en otro mes','#b45309', R.fecha, function(o){ return '<tr><td>'+esc(tr4CmpPedTxt(o.p))+'<br><span style="color:var(--muted);font-size:.86em">panel '+esc(fmtFechaCorta(o.fp))+' · TR4 '+esc(fmtFechaCorta(o.d.f))+'</span>'+ab(o.p)+'</td><td style="text-align:right;white-space:nowrap"><b>'+fmtBs(o.bs)+'</b></td></tr>'; })+
+    sec('🤔','Parecen la misma venta (sin número: revisalas)','#b45309', R.parece, function(o){ return '<tr><td>'+esc(tr4CmpPedTxt(o.p))+'<br><span style="color:var(--muted);font-size:.86em">TR4: '+esc(tr4CmpDocTxt(o.d))+' · mismo monto, cliente parecido y '+esc(fmtFechaCorta(o.fp))+' en el panel</span>'+ab(o.p)+'</td><td style="text-align:right;white-space:nowrap"><b>'+fmtBs(o.bs)+'</b></td></tr>'; })+
+    sec('📅','Cae en otro mes','#b45309', R.fecha, function(o){ var mt=''; try{ mt=mesNombre(String(o.d.f).slice(0,7)); }catch(e){} return '<tr><td>'+esc(tr4CmpPedTxt(o.p))+'<br><span style="color:var(--muted);font-size:.86em">panel '+esc(fmtFechaCorta(o.fp))+' · TR4 '+esc(fmtFechaCorta(o.d.f))+(String(o.d.f)<String(o.fp)?(' · si ya se facturó, anotá la factura o remisión en Contabilidad y pasa a '+esc(mt)):'')+'</span>'+ab(o.p)+'</td><td style="text-align:right;white-space:nowrap"><b>'+fmtBs(o.bs)+'</b></td></tr>'; })+
     sec('🔁','Repetidos','#b91c1c', R.repTr4.map(function(x){ return { t:'En el TR4 hay dos documentos con la referencia '+x.k+': '+tr4CmpDocTxt(x.otro)+' y '+tr4CmpDocTxt(x.d) }; }).concat(R.repPanel.map(function(x){ return { t:'En el panel hay más de una venta con el N° de '+tr4CmpDocTxt(x.d)+' (se tomó '+tr4CmpPedTxt(x.p)+')' }; })), function(o){ return '<tr><td>'+esc(o.t)+'</td></tr>'; })+
     sec('✅','Iguales','#047857', R.igual, function(o){ return '<tr style="opacity:.8"><td>'+esc(tr4CmpPedTxt(o.p))+'<br><span style="color:var(--muted);font-size:.86em">'+esc(tr4CmpDocTxt(o.d))+' · '+esc(porTxt[o.por]||'')+'</span></td><td style="text-align:right;white-space:nowrap"><b>'+fmtBs(o.bs)+'</b></td></tr>'; })+
     sec('⏳','En el panel, todavía sin entregar (no es error)','#64748b', R.noEntregado, function(o){ return '<tr style="opacity:.8"><td>'+esc(tr4CmpPedTxt(o.p))+'<br><span style="color:var(--muted);font-size:.86em">entrega '+esc(fmtFechaCorta(o.f))+'</span></td><td style="text-align:right;white-space:nowrap">'+fmtBs(o.bs)+'</td></tr>'; })+
     (R.anul.length?('<div style="margin-top:10px;font-size:.84rem;color:var(--muted)">🚫 '+R.anul.length+' documento'+(R.anul.length===1?'':'s')+' del TR4 con otro estado (no VAL) no se comparan: '+esc(R.anul.map(function(d){ return tr4CmpDocTxt(d)+' ('+d.est+')'; }).join(' · '))+'</div>'):'')+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">'+
-      ((R.sinTildar.length && R.v && tr4VeVend(R.v))?('<button type="button" class="btn btn-sm" style="width:auto;background:#047857;color:#fff" onclick="tr4CmpTildar()">📥 Tildar las '+R.sinTildar.length+' que están en el TR4 como «cargadas al TR4»</button>'):'')+
+      ((R.sinTildar.length && R.v && tr4VeVend(R.v))?('<button type="button" class="btn btn-sm" style="width:auto;background:#047857;color:#fff" onclick="tr4CmpTildar()" title="Solo las iguales unidas por número. Las de otro monto, las que «parecen» y las repetidas no: revisalas primero">📥 Tildar las '+R.sinTildar.length+' que están en el TR4 con el mismo monto como «cargadas al TR4»</button>'):'')+
       '<button type="button" class="btn btn-ghost btn-sm" style="width:auto" onclick="tr4CmpCopiar()">📋 Copiar el resultado</button>'+
       '<button type="button" class="btn btn-ghost btn-sm" style="width:auto;margin-left:auto" onclick="closeModal()">Cerrar</button></div>';
   box.innerHTML=h;
@@ -48568,6 +48600,7 @@ function tr4CmpCopiar(){
   if(R.soloTr4.length) L.push('', '❌ En el TR4 y no en el panel:'), R.soloTr4.forEach(function(d){ L.push('• '+tr4CmpDocTxt(d)+' · '+fmtBs(d.tot)); });
   if(R.soloPanel.length) L.push('', '❌ En el panel y no en el TR4:'), R.soloPanel.forEach(function(o){ L.push('• '+tr4CmpPedTxt(o.p)+' · '+fmtFechaCorta(o.f)+' · '+fmtBs(o.bs)); });
   if(R.monto.length) L.push('', '⚠️ Con otro monto:'), R.monto.forEach(function(o){ L.push('• '+tr4CmpPedTxt(o.p)+' · panel '+fmtBs(o.bs)+' · TR4 '+fmtBs(o.d.tot)); });
+  if(R.parece.length) L.push('', '🤔 Parecen (sin número):'), R.parece.forEach(function(o){ L.push('• '+tr4CmpPedTxt(o.p)+' · '+fmtBs(o.bs)+' · TR4 '+tr4CmpDocTxt(o.d)); });
   if(R.fecha.length) L.push('', '📅 En otro mes:'), R.fecha.forEach(function(o){ L.push('• '+tr4CmpPedTxt(o.p)+' · panel '+fmtFechaCorta(o.fp)+' · TR4 '+fmtFechaCorta(o.d.f)); });
   copyText(L.join('\n'));
 }
@@ -74115,7 +74148,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-10-a';
+var PANEL_V='2026-12-10-b';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
