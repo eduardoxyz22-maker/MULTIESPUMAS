@@ -2220,6 +2220,8 @@ filtro de estado; tocar un paso filtra), motivos en barras que filtran y tarjeta
   `BLOKI_USD_MES` (50) contados con el candado corto, `BLOKI_MODELO` opcional; la regla 3 del sistema: de qué está hecho un colchón, firmeza o garantía NO
   está en el panel («no tengo esa ficha»). Con los datos reales, ~20.000 letras por pregunta ≈ USD 0,03; las 6 de prueba contra Claude (10/12) tardaron 4-9 s y dijeron «no tengo esa ficha» de la firmeza, no le dieron a una vendedora la plata de otra y cortaron lo que no es del trabajo. Un servidor anterior: como antes (solo con la
   contraseña, 300 letras). `test_bloki_preguntas` §10, `test_wa_buen_dia_cierre` §6b.
+  🖥️ La ventana de Bloki en la compu (>900 px) es más grande (10/12, dueño: *«creo que es pequeña… 27" pero en una de 21 o 24?»*; página 2026-12-10-e): hasta
+  520 px de ancho y la pantalla menos 210 px de alto (tope 780), sin tapar los números de arriba. El celular no cambia.
 - Reemplaza la figura 3D de Eduardo en TODO el asistente: la esquina (`#asis-yo`), la cabecera de la ventana («Soy Bloki, tu asistente del panel»),
   «¿Quién está usando el panel?», la ventana «📢 Decir anuncio» y el grito del anuncio. Las fotos `asistente/eduardo-*.webp` quedan sin usar.
 - **Es un SVG armado en la página** (`blokiSvg(traje)` → `blokiSrc` = `data:image/svg+xml`, memo por traje), sin archivos: cinco trajes

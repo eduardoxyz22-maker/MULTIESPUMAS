@@ -6927,6 +6927,9 @@ html.cc-on .ci-carril:hover .ci-van{ animation-play-state:paused; }
 .asis-globo b{ display:block; } .asis-globo span{ display:block; color:var(--muted); font-size:.76rem; margin-top:2px; }
 .asis-panel{ width:min(370px, calc(calc(100vw / var(--vz,1)) - 28px)); max-height:min(calc(70vh / var(--vz,1)), 560px); display:flex; flex-direction:column; background:#fff; color:var(--text); border:1px solid var(--gray-md);
   border-radius:18px; box-shadow:0 24px 60px -20px rgba(0,0,0,.5); overflow:hidden; animation:mi-entra .3s cubic-bezier(.2,1.3,.4,1) both; }
+/* 🖥️ (10/12, dueño: «creo que el tamaño de la ventana de Bloki es pequeña… tengo un monitor de 27" pero uno de 21 o 24?») en la compu, más ancha y más
+   alta: hasta 520 px de ancho y todo el alto que deja Bloki abajo (la pantalla menos ~150 px), con un tope de 860. En el celular, lo de abajo (≤700). */
+@media(min-width:901px){ .asis-panel{ width:min(520px, calc(calc(100vw / var(--vz,1)) - 28px)); max-height:min(calc(calc(100vh / var(--vz,1)) - 210px), 780px); } }
 .asis-h{ display:flex; align-items:center; gap:10px; padding:10px 12px; background:linear-gradient(120deg,#1f2a30,#2c3e45); color:#fff; }   /* (12/10, dueño: «eso sí me gusta negro…») */
 .asis-h img{ width:58px; height:52px; object-fit:contain; flex:none; filter:drop-shadow(0 3px 5px rgba(0,0,0,.35)); }   /* 🧽 Bloki, sin recuadro */
 .asis-h > div{ flex:1; min-width:0; } .asis-h b{ display:block; } .asis-h small{ display:block; opacity:.8; font-size:.74rem; }
@@ -74156,7 +74159,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-10-d';
+var PANEL_V='2026-12-10-e';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
