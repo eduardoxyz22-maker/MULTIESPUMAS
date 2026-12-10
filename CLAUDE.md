@@ -2222,6 +2222,9 @@ filtro de estado; tocar un paso filtra), motivos en barras que filtran y tarjeta
   contraseña, 300 letras). `test_bloki_preguntas` §10, `test_wa_buen_dia_cierre` §6b.
   🖥️ La ventana de Bloki en la compu (>900 px) es más grande (10/12, dueño: *«creo que es pequeña… 27" pero en una de 21 o 24?»*; página 2026-12-10-e): hasta
   520 px de ancho y la pantalla menos 210 px de alto (tope 780), sin tapar los números de arriba. El celular no cambia.
+- 🛏️ (10/12, dueño: *«se supone que tenés los códigos»*; página 2026-12-10-f) «SOMIER **ROHO** PEDIC» = SOMIER NEGRO (SR2011…SR2016) como «somier pedic»
+  (07/09): con ROHO en el medio caía en el SOMIER ROHO MILA (`PROD_ALIAS`). El SOMIER BAHIA (CH1299/1506/1499) sigue en venta (dueño 07/12 y 10/12).
+  `SCRIPT_VERSION_ESPERADA` = 2026-12-10-b (ya no el aviso gris de Cerrar día) y `#nb-ov` (el saludo de Navidad) con la franja de `html.wco`/`html.sa-top`.
 - Reemplaza la figura 3D de Eduardo en TODO el asistente: la esquina (`#asis-yo`), la cabecera de la ventana («Soy Bloki, tu asistente del panel»),
   «¿Quién está usando el panel?», la ventana «📢 Decir anuncio» y el grito del anuncio. Las fotos `asistente/eduardo-*.webp` quedan sin usar.
 - **Es un SVG armado en la página** (`blokiSvg(traje)` → `blokiSrc` = `data:image/svg+xml`, memo por traje), sin archivos: cinco trajes

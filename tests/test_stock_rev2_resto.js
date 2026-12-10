@@ -198,20 +198,22 @@ async function abrir(browser, file, reloj){
     /* Un código del sistema (está en el histórico) que la lista no tiene y que hoy no está en ningún Excel: un agotado real. */
     var Hc=ventasHistPorCodigo(), agot=Object.keys(Hc).filter(function(c){ return !CODIGOS[c] && normMedida(Hc[c].m||''); })[0];
     var hA=Hc[agot], dA=nombreSinMedida(hA.n)||hA.n, mA=normMedida(hA.m);
-    var vieja=_ped({ fecha:_d(-80), entregado:true, productos:[_lin('','SOMIER ROHO PEDIC','140x190',2)] });
+    var vieja=_ped({ fecha:_d(-80), entregado:true, productos:[_lin('','SOMIER ZAFIRO','140x190',2)] });
     var viejaA=_ped({ fecha:_d(-80), entregado:true, productos:[_lin(agot, dA, mA, 1)] });
     await _cargar([vieja, viejaA], _stock(function(st){ st.c.u[KN]=1; st.g[_BZ].u[KN]=5; st.g[_IM].u[KN]=2; st.c.cod.SR2012=KN; }));
-    var kc=stockClave({ desc:'SOMIER ROHO PEDIC', medida:'140x190', codigo:'' });
+    var kc=stockClave({ desc:'SOMIER ZAFIRO', medida:'140x190', codigo:'' }), kPedic=stockClave({ desc:'SOMIER ROHO PEDIC', medida:'140x190', codigo:'' });
     var v=saldoVeredicto(kc, 1, '', _d(3), false, '');
-    var v2=saldoVeredicto(stockClave({ desc:'SOMIER ROHO PEDIC', medida:'160x190', codigo:'' }), 1, '', _d(3), false, '');
+    var v2=saldoVeredicto(stockClave({ desc:'SOMIER ZAFIRO', medida:'160x190', codigo:'' }), 1, '', _d(3), false, '');
     var kA=stockClave({ desc:dA, medida:mA, codigo:agot }), vA=saldoVeredicto(kA, 1, '', _d(3), false, agot);
     var caja=function(x){ var d=document.createElement('div'); d.innerHTML=saldoCajaHtml(x); return d.textContent.replace(/\s+/g,' '); };
-    return { kc:kc, existe:!!stockData().lista.filter(function(o){ return o.k===kc; })[0], tipo:v.tipo, noRec:!!v.noRec, t:caja(v), t2:caja(v2), agot:agot, tipoA:vA.tipo, tA:caja(vA) };
+    var vP=saldoVeredicto(kPedic, 1, '', _d(3), false, '');
+    return { tP:caja(vP), tipoP:vP.tipo, noRecP:!!vP.noRec, kPedic:kPedic, kc:kc, existe:!!stockData().lista.filter(function(o){ return o.k===kc; })[0], tipo:v.tipo, noRec:!!v.noRec, t:caja(v), t2:caja(v2), agot:agot, tipoA:vA.tipo, tA:caja(vA) };
   });
-  chk('RS6 «SOMIER ROHO PEDIC» 140x190 (vendido en julio, ni la lista ni el Excel lo conocen) → «❓ NO RECONOZCO», nunca «🏭 NO HAY»',
+  chk('RS6a (10/12, dueño: «se supone que tenés los códigos») «SOMIER ROHO PEDIC» de ROHO es el SOMIER NEGRO (como «somier pedic», 07/09), no el SOMIER ROHO MILA', r && r.kPedic==='SOMIER NEGRO|140X190', r && r.kPedic);
+  chk('RS6 «SOMIER ZAFIRO» 140x190 (vendido en julio, ni la lista ni el Excel lo conocen) → «❓ NO RECONOZCO», nunca «🏭 NO HAY»',
       r && r.existe && r.noRec && /NO RECONOZCO ESTE PRODUCTO/.test(r.t) && !/NO HAY/.test(r.t), r);
-  chk('RS6 …y propone lo que puede ser del almacén: el SR2012 = SOMIER NEGRO 140x190, con los 8 que hay en los tres', r && /¿Es «SOMIER NEGRO · 140X190»/.test(r.t) && /SR2012/.test(r.t) && /hay 8 en los almacenes/.test(r.t), r && r.t);
-  chk('RS6 …lo mismo en 160x190, que nadie vendió (antes «No encuentro»): «❓ NO RECONOZCO» y el SR2013', r && /NO RECONOZCO ESTE PRODUCTO/.test(r.t2) && /SR2013/.test(r.t2), r && r.t2);
+  chk('RS6b …y el «SOMIER ROHO PEDIC» toma el stock del SOMIER NEGRO 140x190 (1 en PTF, 5 en Banzer): disponible, no «no reconozco» ni «no hay»', r && !r.noRecP && r.tipoP!=='sin' && r.tipoP!=='pedir' && !/NO RECONOZCO|NO HAY/.test(r.tP), r && [r.tipoP, r.tP]);
+  chk('RS6 …un nombre que nadie conoce en 160x190 también: «❓ NO RECONOZCO»', r && /NO RECONOZCO ESTE PRODUCTO/.test(r.t2), r && r.t2);
   chk('control: un agotado real (código del sistema, '+(r&&r.agot)+') sigue «🏭 NO HAY»', r && r.tipoA==='pedir' && /NO HAY/.test(r.tA), r && [r.tipoA, r.tA]);
 
   // ═══ RS7. VI-4 ═══

@@ -81,7 +81,7 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve('pedidos.html');
   chk('b. no entran: el código de la lista, lo de tienda, la medida especial de un producto de la lista ni el pedido viejo entregado', !r.some(g => /TITANIO|PROTECTOR|160X190/.test(g.ll)), r.map(g => g.ll));
   r = await ev(() => ({ ice: iapCandidatos('ice', '105x190'), som: iapCandidatos('somieres', '140x190'), sem: iapCandidatos('COLCHON SEMIORTOP.', '180x105'), oc: iapCandidatos('OC 260200619', '') }));
   chk('c. «ice» 105x190: primero el TITANIO ICE 105x190 (CH1224) de la lista; como mucho 8', r.ice[0] && r.ice[0].c === 'CH1224' && r.ice[0].de === 'lista' && r.ice.length <= 8, r.ice.slice(0, 3));
-  chk('d. «somieres» (plural) 140x190: somieres de esa medida (SOMIER ORO y SOMIER TITANIO ICE entre ellos, lo discontinuado no), ningún colchón', r.som.length === 8 && r.som.every(c => /SOMIER/.test(c.n) && c.m === '140x190') && r.som.some(c => c.c === 'CH1144') && r.som.some(c => /SOMIER TITANIO ICE/.test(c.n)) && !r.som.some(c => /BAHIA|CARIOCA/.test(c.n)), r.som.map(c => c.c + ' ' + c.n));
+  chk('d. «somieres» (plural) 140x190: somieres de esa medida (hasta 8: SOMIER ORO y el SOMIER BAHIA CH1506, que sigue en venta: dueño 07/12 y 10/12), ningún colchón', r.som.length === 8 && r.som.some(c => c.c === 'CH1506') && r.som.every(c => /SOMIER/.test(c.n) && c.m === '140x190') && r.som.some(c => c.c === 'CH1144') && !r.som.some(c => /CARIOCA/.test(c.n)), r.som.map(c => c.c + ' ' + c.n));
   chk('e. «COLCHON SEMIORTOP.» 180x105 (al revés): los SEMIORTOP. de la lista', r.sem.length > 0 && r.sem.every(c => /SEMIORTOP/.test(c.n)), r.sem.map(c => c.c));
   chk('f. «OC 260200619»: ningún candidato', r.oc.length === 0, r.oc);
 
