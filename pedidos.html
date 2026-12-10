@@ -74156,7 +74156,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-10-c';
+var PANEL_V='2026-12-10-d';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -81941,6 +81941,14 @@ function asisPreguntasHtml(){
    SOLO MIRA: no escribe nada en la planilla (salvo lo que ya se anotaba de lo que no sabe, `__asis_preguntas__`). La conversación vive en la
    pestaña (no se guarda).
    ========================================================================== */
+/* 🧽📚 (10/12, dueño: «tenemos 100 USD en tokens… Bloki DEBERÍA PODER RESPONDER CUALQUIER COSA que le pregunten respecto al panel, productos
+   y etc.») Con el servidor ≥ `BLOKI_GUIA_DESDE` Claude contesta A CUALQUIERA del equipo, sin la contraseña (`blokiClaudePuede`). Además del
+   contexto manda la GUÍA del panel (`blokiGuia`: las respuestas de «¿Cómo hago…?» de `ASIS_AYUDA`, las pestañas y los modelos con sus medidas)
+   y la conversación anterior de ESA persona (`blokiHistorial`: solo lo preguntado con la misma identidad, `blokiIdent`). El contexto suma los
+   productos que nombra la pregunta (`blokiCtxProductos`: código, medida, stock y el precio cobrado de verdad). 🔒 La plata va según quién
+   pregunta (`blokiCtxPlata`): Administración/Contabilidad (y la contraseña) todo; una vendedora SOLO lo suyo (ni el equipo ni otras); sin
+   nombre elegido o Logística sin la contraseña, nada de plata. Topes del servidor: 30 por persona, 150 por día entre todos, USD 50 por mes. */
+var BLOKI_GUIA_DESDE='2026-12-10-b', BLOKI_PREG_MAX_NUEVO=600, BLOKI_CTX_MAX_NUEVO=19000, BLOKI_GUIA_MAX=38000, BLOKI_HIST_MAX=4800, BLOKI_HIST_N=4, BLOKI_PROD_MAX=30;
 var BLOKI_CLAUDE_DESDE='2026-11-07-a', BLOKI_PREG_MAX=300, BLOKI_CTX_MAX=12000, BLOKI_TOPE_MS=45000, BLOKI_CHAT_MAX=8, BLOKI_LISTA_MAX=15, BLOKI_OPC_MAX=4;
 var BLOKI_TAG='con los números del panel · no gasta', BLOKI_TAG_AYUDA='de la ayuda del panel · no gasta';
 var BLOKI_P={ chat:[], n:0, fn:{}, fnN:0, resp:{}, ent:{ q:null, o:null }, iaVuelo:0 };
@@ -83125,18 +83133,97 @@ function blokiCopiar(txt){
 }
 function blokiCopiarViejo(txt){ try{ var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }catch(e){} }
 /* ---------- 🤖 Claude (solo con la contraseña y el servidor que lo sabe hacer) ---------- */
-function blokiClaudePuede(){ return !!UNLOCKED && servidorTiene(BLOKI_CLAUDE_DESDE); }
+function blokiClaudePuede(){ return blokiClaudeNuevo() || (!!UNLOCKED && servidorTiene(BLOKI_CLAUDE_DESDE)); }
+function blokiClaudeNuevo(){ return servidorTiene(BLOKI_GUIA_DESDE); }
+function blokiPregMax(){ return blokiClaudeNuevo() ? BLOKI_PREG_MAX_NUEVO : BLOKI_PREG_MAX; }
+function blokiCtxMax(){ return blokiClaudeNuevo() ? BLOKI_CTX_MAX_NUEVO : BLOKI_CTX_MAX; }
+/* Quién pregunta, para no mezclar conversaciones: con otra identidad (otra vendedora, otro rol, con o sin la contraseña) no viaja lo anterior. */
+function blokiIdent(){ var r=''; try{ r=quienRol(); }catch(e){} var v=''; try{ v=asisVendedor(); }catch(e){} return normNombre(v||'')+'|'+r+'|'+(UNLOCKED?1:0); }
+/* 🔒 Qué plata puede ver quien pregunta: 'todo' | 'yo' (solo lo suyo) | 'nada'. La misma regla de `blokiVentas`/`blokiDeQuien`. */
+function blokiCtxPlata(){
+  if(blokiPlataNo()) return { m:'nada' };
+  var S=blokiAlcance();
+  if(S.todo) return { m:'todo' };
+  if(S.yo) return { m:'yo', v:S.yo };
+  return { m:'nada' };
+}
+/* 📚 La guía del panel (se arma una vez por página): las pestañas, cada «¿Cómo hago…?» con sus pasos y los modelos con sus medidas. */
+var BLOKI_GUIA_MEMO={};
+function blokiGuia(){
+  var veAdm=false; try{ veAdm=!!asisVeAdm(); }catch(e){}
+  var mk=veAdm ? 'a' : 'v'; if(BLOKI_GUIA_MEMO[mk]) return BLOKI_GUIA_MEMO[mk];
+  var L=['PANEL DE PEDIDOS DE MULTIESPUMAS — cómo se usa.'];
+  try{ var tabs=[].filter.call(document.querySelectorAll('.nav button'), function(b){ return !b.hidden && getComputedStyle(b).display!=='none'; })
+      .map(function(b){ var l=b.querySelector('.t-lb'); return String((l||b).textContent||'').replace(/\s+/g,' ').replace(/\s*\d+\s*$/,'').trim(); }).filter(Boolean);
+    if(tabs.length) L.push('Pestañas de arriba: '+tabs.join(' · ')+'.'); }catch(e){}
+  L.push('Arriba a la derecha está Bloki (el asistente). Los cupos del camión: 12 a la mañana y 13 a la tarde (el sábado 15, solo a la mañana); el camión no sale domingos ni feriados.');
+  L.push(''); L.push('CÓMO SE HACE CADA COSA (lo que explica «¿Cómo hago…?»):');
+  (ASIS_AYUDA||[]).forEach(function(a){ if(!a || !a.q || (a.solo==='adm' && !veAdm)) return; var pasos=(a.p||[]).map(function(x){ return String(x).replace(/<[^>]*>/g,''); });
+    L.push('• '+a.q+(pasos.length ? (' → '+pasos.join(' / ')) : '')); });
+  L.push(''); L.push('MODELOS DE LA LISTA DE PRECIOS Y SUS MEDIDAS (código aparte en cada producto; «ya no se fabrica» = discontinuado):');
+  var G={}, orden=[];
+  Object.keys(CODIGOS||{}).forEach(function(c){ var x=CODIGOS[c]; if(!x || !x.d) return; var k=nombreVenta(x.d, c); if(!G[k]){ G[k]={ m:[], x:true }; orden.push(k); }
+    if(x.m && G[k].m.indexOf(x.m)<0) G[k].m.push(x.m); if(!x.x) G[k].x=false; });
+  orden.forEach(function(k){ var g=G[k]; L.push('• '+k+': '+(g.m.length ? g.m.join(', ') : 'sin medida')+(g.x ? ' (ya no se fabrica)' : '')); });
+  var s=L.join('\n'); if(s.length>BLOKI_GUIA_MAX) s=s.slice(0, BLOKI_GUIA_MAX-20)+'\n… (recortado)';
+  BLOKI_GUIA_MEMO[mk]=s; return s;
+}
+/* 💬 Lo último que preguntó ESTA persona (misma identidad), para entender «¿y el de 160?». Solo texto, sin botones. */
+function blokiHistorial(item){
+  var yo=item ? item.yo : blokiIdent(), L=[];
+  BLOKI_P.chat.forEach(function(it){
+    if(!it || it===item || it.yo!==yo || !it.a || !it.a.claude) return;   // solo lo que contestó Claude: lo que contesta el panel puede nombrar clientes
+    var r=String(it.a.txt||'').trim();
+    if(r.length>700) r=r.slice(0, 700)+'…';
+    L.push('P: '+String(it.q).slice(0, 300)+'\nR: '+r);
+  });
+  L=L.slice(-BLOKI_HIST_N);
+  var s=L.join('\n\n'); if(s.length>BLOKI_HIST_MAX) s=s.slice(s.length-BLOKI_HIST_MAX);
+  return s;
+}
+/* 📦 Los productos que nombra la pregunta (o la anterior, si esta no nombra ninguno): código, medida, stock y el precio cobrado de verdad. */
+function blokiCtxProductos(q, prev){
+  var P=null; try{ P=blokiProductos(q, false, false); }catch(e){ P=null; }
+  /* «¿y en 160?»: el producto de la pregunta anterior en la medida de esta (sin la medida de antes) */
+  if((!P || !P.cands.length) && prev){ var pv=String(prev).replace(/\b\d{2,3}(?:\s*[x×*]\s*\d{2,3})?\b/gi, ' '); try{ P=blokiProductos(pv+' '+q, false, false); }catch(e){ P=null; } }
+  if(!P || !P.cands.length) return '';
+  var S=null; if(STOCK_CARGADO){ try{ S=saldoDatos(); }catch(e){ S=null; } }
+  var hoy=diaNegocio(), desde=stockSumarDias(hoy, -180), PR={};
+  STATE.forEach(function(p){
+    if(!p || fueraDeConta(p, 'tienda') || esBorrador(p)) return;
+    var f=contaFecha(p); if(!f || f<desde || f>hoy) return;
+    (p.productos||[]).forEach(function(x){ var pr=prodPrecio(x), n=Number(x&&x.cant)||0; if(!(pr>0) || !(n>0)) return; var k=''; try{ k=stockClave(x); }catch(e){} if(k) (PR[k]=PR[k]||[]).push(pr); });
+  });
+  var L=['PRODUCTOS QUE NOMBRA LA PREGUNTA'+(S ? (' (stock del '+(saldoCorteTxt()||'último corte')+': PTF + Banzer / Moreno / vendido sin entregar)') : ' (sin el Excel del stock cargado)')+':'];
+  P.cands.slice(0, BLOKI_PROD_MAX).forEach(function(c){
+    var t='  '+c.lbl+(c.code ? (' · código '+c.code) : '')+(c.x1 ? ' · ya no se fabrica' : '');
+    var o=S && c.k ? S.porK[c.k] : null;
+    if(o){ var mano=stockHaySalir(o); t+=' · stock '+(mano==null ? 'sin contar' : stockUnid(mano))+' / '+stockUnid(o.enOtros||0)+' / '+stockUnid(o.comp||0); }
+    else if(S) t+=' · no figura en los Excel del stock';
+    var ps=(PR[c.k]||[]).slice().sort(function(a,b){ return a-b; });
+    if(ps.length){ var m=Math.floor(ps.length/2), med=ps.length%2 ? ps[m] : r2((ps[m-1]+ps[m])/2); t+=' · precio cobrado (180 días, '+ps.length+' venta'+(ps.length===1?'':'s')+'): típico '+Math.round(med).toLocaleString('es-BO')+' Bs, de '+Math.round(ps[0]).toLocaleString('es-BO')+' a '+Math.round(ps[ps.length-1]).toLocaleString('es-BO'); }
+    L.push(t);
+  });
+  if(P.cands.length>BLOKI_PROD_MAX) L.push('  … y '+(P.cands.length-BLOKI_PROD_MAX)+' más (que diga el modelo o la medida).');
+  return L.join('\n');
+}
 function blokiYmAnt(ym){ var y=+ym.slice(0,4), m=+ym.slice(5,7)-1; if(m<1){ m=12; y--; } return y+'-'+(m<10?'0':'')+m; }
 function blokiMarcaNom(g){ for(var i=0;i<MARCAS.length;i++) if(MARCAS[i].k===g) return MARCAS[i].lbl; return g==='sin' ? 'sin marca' : g; }
 /* Lo que Claude sabe del panel: SOLO números que el panel ya calcula, en texto, a lo sumo `BLOKI_CTX_MAX` letras. */
-function blokiContexto(){
-  var L=[], hoy=todayStr(), ym=diaNegocio().slice(0,7), h=horaBolivia(), z=function(n){ return (n<10?'0':'')+n; };
+function blokiContexto(q, prev){
+  var PL=blokiCtxPlata(), L=[], hoy=todayStr(), ym=diaNegocio().slice(0,7), h=horaBolivia(), z=function(n){ return (n<10?'0':'')+n; };
   var n0=function(x){ return Math.round(Number(x)||0).toLocaleString('es-BO'); };
   var sum=function(A){ var o={ n:A.length, bs:0, u:0 }; A.forEach(function(x){ o.bs+=x.bs; o.u+=x.u; }); return o; };
   L.push('Panel de pedidos de MultiEspumas (Santa Cruz, Bolivia; marcas Heaven y Sueña). Ahora: '+saldoDiaTxt(hoy)+' '+z(h.getHours())+':'+z(h.getMinutes())+' (hora de Bolivia).');
   L.push('Montos en bolivianos (Bs). Unidades = colchones + somieres. Las ventas van por la fecha de entrega agendada, como la Proyección del panel (sin ATC ni reposiciones).');
+  if(PL.m==='yo') L.push('Pregunta '+PL.v+': de la plata solo ves lo suyo (lo de otras vendedoras y el total del equipo lo ve Administración).');
+  if(PL.m==='nada') L.push('Quien pregunta no ve montos de ventas ni lo que deben los clientes (solo stock, cupos, entregas y productos). Si te pregunta por plata, decile que eso lo ve cada vendedora, Contabilidad o Administración.');
   var V=[]; try{ V=pryVentas(); }catch(e){ V=[]; }
-  [ym, blokiYmAnt(ym)].forEach(function(m, i){
+  if(PL.m==='yo') [ym, blokiYmAnt(ym)].forEach(function(m, i){
+    var mi=V.filter(function(x){ return x.ym===m && mismoVendedor(x.v, PL.v); }), T=sum(mi);
+    L.push(''); L.push('TUS VENTAS ('+PL.v+') DE '+mesNombre(m).toUpperCase()+(i===0 ? ' (mes en curso, hasta ahora)' : ' (mes pasado)')+': '+n0(T.bs)+' Bs · '+T.n+' ventas · '+T.u+' unidades.');
+  });
+  if(PL.m==='todo') [ym, blokiYmAnt(ym)].forEach(function(m, i){
     var eq=V.filter(function(x){ return x.ym===m && x.amb==='tienda'; }), my=V.filter(function(x){ return x.ym===m && x.amb==='mayor'; }), ro=V.filter(function(x){ return x.ym===m && x.amb==='roho'; });
     var T=sum(eq);
     L.push(''); L.push('VENTAS DE '+mesNombre(m).toUpperCase()+(i===0 ? ' (mes en curso, hasta ahora)' : ' (mes pasado)')+': equipo '+n0(T.bs)+' Bs · '+T.n+' ventas · '+T.u+' unidades.');
@@ -83170,24 +83257,34 @@ function blokiContexto(){
   if(cu.length) L.push('CUPOS DEL CAMIÓN (ocupados/límite; 12 a la mañana y 13 a la tarde, el sábado 15 solo a la mañana): '+cu.join(' | '));
   var pc=function(amb){ var o={ bs:0, n:0, v:{} }; STATE.forEach(function(p){ if(!p || fueraDeConta(p, amb) || esBorrador(p)) return; var fc=contaFaltaCobrar(p);
       if(fc>0.005){ o.bs+=fc; o.n++; var v=nombreCanonico(p.vendedor||'')||'(sin vendedor)'; o.v[v]=(o.v[v]||0)+fc; } }); return o; };
-  var t=pc('tienda'), my=pc('mayor');
-  L.push('');
-  L.push('FALTA COBRAR (lo que Contabilidad dice que falta cobrar, de todas las fechas): equipo '+n0(t.bs)+' Bs en '+t.n+' ventas ('+
-    Object.keys(t.v).sort(function(a,b){ return t.v[b]-t.v[a]; }).slice(0,10).map(function(v){ return v+' '+n0(t.v[v]); }).join(' · ')+'); mayoristas '+n0(my.bs)+' Bs en '+my.n+' ventas.');
-  var s=L.join('\n');
-  if(s.length>BLOKI_CTX_MAX) s=s.slice(0, BLOKI_CTX_MAX-30)+'\n… (recortado)';
+  if(PL.m==='todo'){
+    var t=pc('tienda'), my=pc('mayor');
+    L.push('');
+    L.push('FALTA COBRAR (lo que Contabilidad dice que falta cobrar, de todas las fechas): equipo '+n0(t.bs)+' Bs en '+t.n+' ventas ('+
+      Object.keys(t.v).sort(function(a,b){ return t.v[b]-t.v[a]; }).slice(0,10).map(function(v){ return v+' '+n0(t.v[v]); }).join(' · ')+'); mayoristas '+n0(my.bs)+' Bs en '+my.n+' ventas.');
+  } else if(PL.m==='yo'){
+    var fy={ bs:0, n:0 }; STATE.forEach(function(p){ if(!p || fueraDeConta(p, 'tienda') || esBorrador(p) || !mismoVendedor(p.vendedor||'', PL.v)) return; var fc=contaFaltaCobrar(p); if(fc>0.005){ fy.bs+=fc; fy.n++; } });
+    L.push(''); L.push('TU FALTA COBRAR ('+PL.v+', de todas las fechas): '+n0(fy.bs)+' Bs en '+fy.n+' ventas.');
+  }
+  if(q!=null && blokiClaudeNuevo()){ var pr=''; try{ pr=blokiCtxProductos(String(q), prev||''); }catch(e){ pr=''; } if(pr){ L.push(''); L.push(pr); } }
+  var s=L.join('\n'), mx=blokiCtxMax();
+  if(s.length>mx) s=s.slice(0, mx-30)+'\n… (recortado)';
   return s;
 }
 function blokiTextoIa(t){ return esc(String(t||'').trim()).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); }
 function blokiClaude(item){
   if(BLOKI_P.iaVuelo){ item.a={ h:'⏳ Esperá: todavía le estoy preguntando lo anterior a Claude.', tag:BLOKI_TAG }; return; }
-  if(String(item.q).length>BLOKI_PREG_MAX){ blokiClaudeFalla(item, 'muy_largo', null); return; }   // el servidor corta en 300 (BLOKI_PREGUNTA_MAX): no se gasta el viaje
+  if(String(item.q).length>blokiPregMax()){ blokiClaudeFalla(item, 'muy_largo', null); return; }   // el servidor corta en 300 (600 desde la 12-10-b): no se gasta el viaje
   item.a={ cargando:1, txt:'Le pregunto a Claude…' };
-  var ctx=''; try{ ctx=blokiContexto(); }catch(e){ ctx=''; }
+  var nuevo=blokiClaudeNuevo(), hist=nuevo ? blokiHistorial(item) : '';
+  var prev=''; if(nuevo){ for(var i=BLOKI_P.chat.length-1; i>=0; i--){ var it=BLOKI_P.chat[i]; if(it!==item && it.yo===item.yo){ prev=String(it.q); break; } } }
+  var ctx=''; try{ ctx=nuevo ? blokiContexto(item.q, prev) : blokiContexto(); }catch(e){ ctx=''; }
   var rol=''; try{ rol=quienRol(); }catch(e){}
-  var quien=asisVendedor() || ({ admin:'Administración', logistica:'Logística', conta:'Contabilidad' })[rol] || 'Administración';
+  var quien=asisVendedor() || ({ admin:'Administración', logistica:'Logística', conta:'Contabilidad' })[rol] || (UNLOCKED ? 'Administración' : '');
+  var cuerpo={ action:'bloki', pregunta:String(item.q), contexto:ctx, quien:quien };
+  if(nuevo){ var g=''; try{ g=blokiGuia(); }catch(e){ g=''; } if(g) cuerpo.guia=g; if(hist) cuerpo.historial=hist; }
   BLOKI_P.iaVuelo=1;
-  conTopeDuro(Promise.resolve().then(function(){ return apiPost({ action:'bloki', pregunta:String(item.q), contexto:ctx, quien:quien }); }), BLOKI_TOPE_MS, 'tardo_bloki')
+  conTopeDuro(Promise.resolve().then(function(){ return apiPost(cuerpo); }), BLOKI_TOPE_MS, 'tardo_bloki')
     .then(function(res){
       BLOKI_P.iaVuelo=0;
       if(res && res.ok && String(res.respuesta||'').trim()){
@@ -83199,12 +83296,14 @@ function blokiClaude(item){
     }, function(e){ BLOKI_P.iaVuelo=0; blokiClaudeFalla(item, String((e && e.message) || 'red'), null); blokiChatPintar(true); });
 }
 function blokiClaudeFalla(item, err, res){
-  var tope=(res && Number(res.tope)) || 30;
-  var msg = err==='tope' ? ('Ya se usaron las '+tope+' preguntas de hoy a Claude: mañana se puede de nuevo.')
+  var tope=(res && Number(res.tope)) || 30, deTodos=!!(res && /entre todos/.test(String(res.detalle||'')));
+  var msg = err==='tope' ? (deTodos ? ('Ya se usaron las '+tope+' preguntas de hoy a Claude entre todos: mañana se puede de nuevo.')
+                            : (blokiClaudeNuevo() ? ('Ya usaste tus '+tope+' preguntas de hoy a Claude: mañana se puede de nuevo.') : ('Ya se usaron las '+tope+' preguntas de hoy a Claude: mañana se puede de nuevo.')))
+          : err==='tope_mes' ? 'Este mes ya se usó todo lo que Bloki tenía para preguntarle a Claude: avisale a Eduardo.'
           : err==='ia_apagada' ? 'La IA está apagada en el servidor por ahora.'
           : err==='practica' ? '🧪 En el modo práctica no le pregunto a Claude (gasta crédito de verdad). Probá con las preguntas del panel, o salí de la práctica.'
           : err==='sin_clave' ? 'Al servidor le falta la clave de Claude: avisale a Eduardo.'
-          : err==='muy_largo' ? ('La pregunta es muy larga (más de '+BLOKI_PREG_MAX+' letras): acortala un poco y probá de nuevo.')
+          : err==='muy_largo' ? ('La pregunta es muy larga (más de '+blokiPregMax()+' letras): acortala un poco y probá de nuevo.')
           : err==='vacia' ? 'No me llegó la pregunta: escribila de nuevo.'
           : err==='vacia_resp' ? 'Claude no contestó nada esta vez: probá de nuevo en un rato.'
           : (/tardo/.test(err) ? 'Claude tardó demasiado en contestar.'
@@ -83224,7 +83323,7 @@ function blokiPreparar(a, item){
   return a;
 }
 function blokiNuevo(q){
-  var item={ id:++BLOKI_P.n, q:String(q), a:null, keys:[] };
+  var item={ id:++BLOKI_P.n, q:String(q), a:null, keys:[], yo:blokiIdent() };
   BLOKI_P.chat.push(item);
   while(BLOKI_P.chat.length>BLOKI_CHAT_MAX){ var v=BLOKI_P.chat.shift(); (v.keys||[]).forEach(function(k){ delete BLOKI_P.fn[k]; }); }
   return item;
@@ -83266,7 +83365,7 @@ function blokiPreguntar(qIn){
 function blokiQueSe(){
   return '💡 Con los números del panel te contesto: el stock, el código, el precio o las medidas de un producto, lo más vendido, si hay lugar un día, qué se entrega, '+
     'cuándo llega un pedido, qué falta cargar, recoger o tildar, dónde está un camión, '+(blokiPlataNo() ? '' : 'cuánto vendiste, quiénes te deben, tu efectivo, ')+
-    'qué te falta hacer y te armo el mensaje para un cliente. Las preguntas libres las contesta Claude, solo con la contraseña de Administración.';
+    'qué te falta hacer y te armo el mensaje para un cliente. '+(blokiClaudeNuevo() ? 'Lo demás (cómo se hace algo en el panel, los productos, cualquier duda del trabajo) se lo pregunto a Claude.' : 'Las preguntas libres las contesta Claude, solo con la contraseña de Administración.');
 }
 var BLOKI_EJ=['¿Hay titanio ice 140 para el jueves?', '¿Hay lugar el sábado?', '¿Qué entrego mañana?', '¿Cuánto le falta pagar a ', '¿Qué me falta hacer?', '¿Cuánto vendí este mes?'];
 function blokiEjemplo(i){

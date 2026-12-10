@@ -2210,6 +2210,16 @@ filtro de estado; tocar un paso filtra), motivos en barras que filtran y tarjeta
 `#tbl-atc` se sigue armando. `tests/test_atc_4jz.js`. Bitácora §4jz.
 
 ## 🧽 Bloki, el asistente (§4lg, 15/10; dueño, con su dibujo y cinco capturas: *«Bloki, el asistente de Multiespumas · un bloque de espuma con la franja turquesa del colchón. Cambia de traje según quién usa el panel»*; PUBLICADO 15/10, `cd028a8`)
+- 📚 **Claude para todos** (10/12, dueño: *«tenemos 100 USD en tokens… Bloki DEBERÍA PODER RESPONDER CUALQUIER COSA respecto al panel, productos y etc»*;
+  dueño: «si publica todo y haz las pruebas»; PUBLICADOS 10/12 la página 2026-12-10-d y el servidor **2026-12-10-b** (publicar-gs.yml; volver atrás: correrlo con la 2026-12-10-a de `81f52c21`)): con el servidor ≥ `BLOKI_GUIA_DESDE`
+  lo que Bloki no sabe va a Claude SIN la contraseña, para cualquiera. Manda además `guia` (`blokiGuia`: las pestañas, cada «¿Cómo hago…?» de `ASIS_AYUDA`
+  con sus pasos y los modelos de `CODIGOS` con sus medidas, ~12.000 letras) e `historial` (`blokiHistorial`: lo último de la MISMA identidad, `blokiIdent`
+  = vendedora | rol | contraseña); el contexto suma los productos que nombra la pregunta (`blokiCtxProductos`: código, stock y precio cobrado en 180 días;
+  sin producto, el de la pregunta anterior en la medida nueva; hasta `BLOKI_PROD_MAX`=30). 🔒 La plata según quién (`blokiCtxPlata`): todo para Administración/Contabilidad/la contraseña, una vendedora
+  SOLO lo suyo, Logística sin contraseña o sin nombre elegido, nada. Servidor: topes `BLOKI_TOPE_PERSONA` (30), `BLOKI_TOPE_DIA` (150 entre todos) y
+  `BLOKI_USD_MES` (50) contados con el candado corto, `BLOKI_MODELO` opcional; la regla 3 del sistema: de qué está hecho un colchón, firmeza o garantía NO
+  está en el panel («no tengo esa ficha»). Con los datos reales, ~20.000 letras por pregunta ≈ USD 0,03; las 6 de prueba contra Claude (10/12) tardaron 4-9 s y dijeron «no tengo esa ficha» de la firmeza, no le dieron a una vendedora la plata de otra y cortaron lo que no es del trabajo. Un servidor anterior: como antes (solo con la
+  contraseña, 300 letras). `test_bloki_preguntas` §10, `test_wa_buen_dia_cierre` §6b.
 - Reemplaza la figura 3D de Eduardo en TODO el asistente: la esquina (`#asis-yo`), la cabecera de la ventana («Soy Bloki, tu asistente del panel»),
   «¿Quién está usando el panel?», la ventana «📢 Decir anuncio» y el grito del anuncio. Las fotos `asistente/eduardo-*.webp` quedan sin usar.
 - **Es un SVG armado en la página** (`blokiSvg(traje)` → `blokiSrc` = `data:image/svg+xml`, memo por traje), sin archivos: cinco trajes

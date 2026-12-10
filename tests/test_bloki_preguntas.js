@@ -414,6 +414,68 @@ function PREPARAR(){
     r.adm && /ROSA MENDOZA le falta pagar/.test(r.adm.t) && r.conta && /ROSA MENDOZA le falta pagar/.test(r.conta.t), [r.logClave && r.logClave.t, r.adm && r.adm.t]);
   chk('lo que se le manda a Claude no nombra clientes (lo que falta cobrar va por vendedora)', r.ctxCli===false && r.ctxFalta===true, { cli:r.ctxCli, falta:r.ctxFalta });
 
+
+  /* ---------------------------------------------------------------- 10 */
+  console.log('\n── 10. 🧽📚 (10/12) Claude para todos con el servidor 2026-12-10-b: la guía, la conversación y la plata de cada una ──');
+  r = await ev(async () => {
+    STATE=FIX(); STATE.push(V({ id:'mf98', vendedor:'Maria Flores', cliente:'CLIENTE MF', fecha:_d(3), productos:[{ desc:'TITANIO LATEX', medida:'140x190', codigo:'CH1129', cant:1, precio:98765 }],
+      acuenta:0, saldo:98765, pagado:false, metodoPago:'Efectivo' }));
+    STK(); BLOKI_P.chat=[]; localStorage.removeItem('me_asis_preg');
+    var calls=[], modo='ok', ap0=apiPost;
+    apiPost=function(p){ calls.push(JSON.parse(JSON.stringify(p)));
+      if(modo==='tope') return Promise.resolve({ ok:false, error:'tope', usadas:30, tope:30, version:'2026-12-10-b' });
+      if(modo==='todos') return Promise.resolve({ ok:false, error:'tope', detalle:'Ya se usaron las 150 preguntas de hoy entre todos (BLOKI_TOPE_DIA)', usadas:3, tope:150, version:'2026-12-10-b' });
+      if(modo==='mes') return Promise.resolve({ ok:false, error:'tope_mes', detalle:'x', usadas:3, tope:30, version:'2026-12-10-b' });
+      return Promise.resolve({ ok:true, respuesta:'Respuesta '+calls.length+'.', usadas:calls.length, tope:30 }); };
+    SERVER_VER='2026-12-10-b';
+    QUIEN({ v:'Mirian Salazar' });
+    asisAbrir('ayuda'); ASIS.q='¿por qué bajaron las ventas de sueña?'; asisAyudaLista(); var pista=(document.getElementById('asis-lista')||{}).textContent||'';
+    var a1=await PREG('¿por qué bajaron las ventas de sueña?'); await _esp(80); a1=ULT(); var c1=calls[calls.length-1];
+    var rosa=await PREG('cuánto le falta pagar a rosa mendoza');   // lo contesta el panel, con el nombre del cliente
+    var a2=await PREG('¿qué conviene ofrecer este mes?'); await _esp(80); var c2=calls[calls.length-1];
+    QUIEN({ v:'Maria Flores' });
+    await PREG('¿qué conviene ofrecer este mes?'); await _esp(80); var c3=calls[calls.length-1];
+    QUIEN({ rol:'logistica' }); await PREG('¿qué conviene ofrecer este mes?'); await _esp(80); var cL=calls[calls.length-1];
+    QUIEN({}); await PREG('¿qué conviene ofrecer este mes?'); await _esp(80); var cN=calls[calls.length-1];
+    QUIEN({ rol:'admin' }); await PREG('¿qué conviene ofrecer este mes?'); await _esp(80); var cA=calls[calls.length-1];
+    QUIEN({ v:'Mirian Salazar' });
+    var larga='¿por qué bajaron las ventas? '+new Array(60).join('blabla '), nL=calls.length; await PREG(larga); await _esp(80); var gastaLarga=calls.length-nL;
+    modo='tope'; await PREG('¿y cómo vamos contra octubre?'); await _esp(60); var tope=ULT();
+    modo='todos'; await PREG('¿por qué bajaron las ventas de sueña?'); await _esp(60); var todos=ULT();
+    modo='mes'; await PREG('¿qué conviene ofrecer este mes?'); await _esp(60); var mes=ULT();
+    var ctxP=blokiContexto('¿el titanio ice 140x190 se vende bien?', '');
+    var ctxPrev=blokiContexto('¿y en 160?', 'titanio ice 140x190');
+    var quese=blokiQueSe();
+    /* con un servidor anterior y la contraseña: como antes (sin guía ni conversación, 300 letras) */
+    SERVER_VER='2026-11-07-a'; QUIEN({ clave:1 }); modo='ok'; BLOKI_P.chat=[];
+    await PREG('¿por qué bajaron las ventas de sueña?'); await _esp(80); var cV=calls[calls.length-1];
+    apiPost=ap0; QUIEN({ v:'Mirian Salazar' });
+    var sl=function(c){ return c && { quien:c.quien, ctx:c.contexto||'', guia:c.guia||'', hist:c.historial||'', tieneGuia:('guia' in c), tieneHist:('historial' in c) }; };
+    return { rosa:rosa, c2todo:JSON.stringify(c2||{}), pista:pista, a1:a1, c1:sl(c1), c2:sl(c2), c3:sl(c3), cL:sl(cL), cN:sl(cN), cA:sl(cA), cV:sl(cV), gastaLarga:gastaLarga, tope:tope, todos:todos, mes:mes, ctxP:ctxP, ctxPrev:ctxPrev, quese:quese };
+  });
+  const plata = (c) => /98\.765|98765|Maria Flores|VENTAS DE |FALTA COBRAR|TUS VENTAS|TU FALTA/.test(c.ctx);
+  chk('10a una vendedora SIN la contraseña le pregunta a Claude y le llega la respuesta', r.a1 && r.a1.ia && /Respuesta/.test(r.a1.t), { p:r.pista, t:r.a1 && r.a1.t });
+  chk('10b manda la guía del panel (los «¿Cómo hago…?», las pestañas y los modelos con sus medidas) y su nombre como quién', r.c1 && r.c1.quien==='Mirian Salazar' &&
+      /¿Cómo cargo un pedido nuevo\?/.test(r.c1.guia) && /Pestañas de arriba/.test(r.c1.guia) && /CLOUD: 90x190, 105x190, 140x190, 160x190, 180x190/.test(r.c1.guia) && /TITANIO ICE: /.test(r.c1.guia) && r.c1.guia.length<=38000, r.c1 && r.c1.guia.slice(0, 300));
+  chk('10c 🔒 a una vendedora solo le va SU plata: ni otra vendedora, ni el total del equipo', r.c1 && /TUS VENTAS \(Mirian Salazar\)/.test(r.c1.ctx) && /TU FALTA COBRAR \(Mirian Salazar/.test(r.c1.ctx) &&
+      !/98\.765|98765|Maria Flores|VENTAS DE |FALTA COBRAR \(lo que/.test(r.c1.ctx), r.c1 && r.c1.ctx.slice(0, 900));
+  chk('10d …y a la otra, la suya (con su venta de 98.765)', r.c3 && /TUS VENTAS \(Maria Flores\)/.test(r.c3.ctx) && /98\.765/.test(r.c3.ctx) && !/Mirian/.test(r.c3.ctx), r.c3 && r.c3.ctx.slice(0, 700));
+  chk('10e Logística sin la contraseña y quien no eligió su nombre: SIN plata (sí stock, cupos y entregas)', !plata(r.cL) && !plata(r.cN) && /CUPOS DEL CAMIÓN/.test(r.cL.ctx) && /ENTREGAS DE HOY/.test(r.cN.ctx) && /no ve montos/.test(r.cL.ctx),
+      { L:r.cL.ctx.slice(0, 500), N:r.cN.ctx.slice(0, 300) });
+  chk('10f Administración: todo, como antes (el equipo, cada vendedora y lo que falta cobrar)', /VENTAS DE /.test(r.cA.ctx) && /Maria Flores/.test(r.cA.ctx) && /FALTA COBRAR \(lo que/.test(r.cA.ctx), r.cA.ctx.slice(0, 300));
+  chk('10g la conversación anterior de la MISMA persona viaja (para «¿y el de 160?»)', r.c1 && !r.c1.tieneHist && r.c2 && /P: ¿por qué bajaron las ventas de sueña\?\nR: Respuesta/.test(r.c2.hist), r.c2 && r.c2.hist);
+  chk('10g2 lo que contestó el PANEL (con el nombre y el celular del cliente) no viaja a Claude: nada de ROSA ni 70011111 en todo lo mandado', r.rosa && /ROSA MENDOZA/.test(r.rosa.t) &&
+      !/ROSA|70011111|11-034/.test(r.c2todo), r.c2todo.slice(0, 300));
+  chk('10h …y la de otra persona NO (María no recibe lo que preguntó Mirian; Logística tampoco)', r.c3 && !/bajaron/.test(r.c3.hist) && !/bajaron/.test(r.cL.hist), { m:r.c3 && r.c3.hist, l:r.cL.hist });
+  chk('10i la pregunta puede tener hasta 600 letras con el servidor nuevo', r.gastaLarga===1, r.gastaLarga);
+  chk('10j los topes: «Ya usaste tus 30 preguntas de hoy», «entre todos» y el del mes', r.tope && /Ya usaste tus 30 preguntas de hoy/.test(r.tope.t) && r.todos && /Ya se usaron las 150 preguntas de hoy a Claude entre todos/.test(r.todos.t) &&
+      r.mes && /Este mes ya se usó todo lo que Bloki tenía/.test(r.mes.t), [r.tope && r.tope.t, r.todos && r.todos.t, r.mes && r.mes.t]);
+  chk('10k el producto que nombra la pregunta va con su código, el stock y el precio cobrado', /PRODUCTOS QUE NOMBRA LA PREGUNTA/.test(r.ctxP) && /TITANIO ICE 140x190 · código CH1220 · stock 5 \/ 1 \/ 1/.test(r.ctxP) && /precio cobrado .*típico 3\.000 Bs/.test(r.ctxP),
+      (r.ctxP.split('PRODUCTOS')[1]||'').slice(0, 400));
+  chk('10l «¿y en 160?» sin producto: usa el de la pregunta anterior', /PRODUCTOS QUE NOMBRA LA PREGUNTA/.test(r.ctxPrev) && /TITANIO ICE/.test(r.ctxPrev), (r.ctxPrev.split('PRODUCTOS')[1]||'').slice(0, 300));
+  chk('10m «qué sé»: lo demás se lo pregunta a Claude (sin decir «solo con la contraseña»)', /se lo pregunto a Claude/.test(r.quese) && !/solo con la contraseña/.test(r.quese), r.quese);
+  chk('10n con un servidor anterior y la contraseña: como antes (sin guía ni conversación)', r.cV && !r.cV.tieneGuia && !r.cV.tieneHist && /VENTAS DE /.test(r.cV.ctx) && !/PRODUCTOS QUE NOMBRA/.test(r.cV.ctx), r.cV && { g:r.cV.tieneGuia, h:r.cV.tieneHist });
+
   chk('sin errores de la página', errores.length===0, errores.slice(0,3).join(' | '));
   await browser.close();
   console.log('\n'+PASS+' bien · '+FAIL+' mal');
