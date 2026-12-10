@@ -1,6 +1,6 @@
 /* 📥 CARGADO AL TR4 (07/12/2026; dueño: «un botón en mis pedidos, exactamente en el perfil de Eduardo, en el cual yo tique lo que ya he cargado al
    TR4 y lo que no… únicamente para mí»). Datos inventados; reloj clavado el 07/12/2026 10:00.
-   1. Solo con Eduardo: el botón «📥 TR4», la casilla en cada pedido y «Para hacer».  2. Entran sus pedidos de diciembre (no los de noviembre, ni
+   1. Con Eduardo y, desde el 10/12, con cualquier vendedora (cada una sus ventas): el botón «📥 TR4», la casilla en cada pedido y «Para hacer».  2. Entran sus pedidos de diciembre (no los de noviembre, ni
    ATC, RPT, internos ni de otra vendedora).  3. Tildar guarda `tr4c` en el pedido y lo pasa a «Ya cargados»; destildar lo saca.
    4. Editar el pedido no pierde la marca (`heredarMarcas`).  Se corre:  node tests/test_tr4_eduardo.js */
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
@@ -32,7 +32,7 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
     var out={};
     showView('mis'); var mv=document.getElementById('mis-vendedor');
     mv.value='Carola Chavez'; renderMis(); await esperar(80);
-    out.carolaBoton=document.getElementById('mis-tr4-wrap').style.display; out.carolaCasilla=!!document.querySelector('.tr4-c'); out.carolaHacer=!!tr4HacerItem('Carola Chavez');
+    out.carolaBoton=document.getElementById('mis-tr4-wrap').style.display; out.carolaCasilla=!!document.querySelector('.tr4-c'); out.carolaHacer=!!tr4HacerItem('Carola Chavez'); out.carolaSin=tr4Lista('Carola Chavez').sin.map(function(p){ return p.id; });
     mv.value='Eduardo Añez'; renderMis(); await esperar(80);
     out.edBoton=document.getElementById('mis-tr4-wrap').style.display; out.edBotonTxt=document.getElementById('mis-tr4-btn').innerText;
     var T=tr4Lista(); out.sin=T.sin.map(function(p){ return p.id; }).sort();
@@ -51,7 +51,8 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
     tr4Marcar('e1', false); await esperar(80); out.sin3=tr4Lista().sin.map(function(p){ return p.id; }).sort();
     return out;
   });
-  chk('1a. con otra vendedora no hay botón, casilla ni aviso del TR4', r.carolaBoton==='none' && !r.carolaCasilla && !r.carolaHacer, r);
+  /* 👥 (10/12, dueño: «para todos los vendedores») otra vendedora también lo tiene, con SUS ventas (antes era solo de Eduardo) */
+  chk('1a. otra vendedora también tiene el botón, la casilla y el aviso del TR4, solo con SUS ventas', r.carolaBoton!=='none' && r.carolaCasilla && r.carolaHacer && JSON.stringify(r.carolaSin)==='["e5"]', r);
   chk('1b. con Eduardo está el botón «📥 TR4» con lo sin cargar, la casilla en sus pedidos y el aviso en «Para hacer»', r.edBoton==='' && /2 sin cargar/.test(r.edBotonTxt) && r.casilla && r.hacer && r.hacer.n===2, r);
   chk('2. entran solo sus pedidos de diciembre: no el de noviembre, la ATC, el interno (ALZER) ni el de Carola', JSON.stringify(r.sin)==='["e1","e2"]', r.sin);
   chk('3a. tildar guarda la marca en el pedido (tr4c) y lo pasa a «Ya cargados»', r.guardo && JSON.stringify(r.sin2)==='["e2"]' && JSON.stringify(r.con2)==='["e1"]', r);

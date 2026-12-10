@@ -5879,9 +5879,28 @@ function waVbProd_(x) {
     `ventaMes` de la página: el de la entrega (`f`), salvo que Contabilidad la marcó como venta de un mes ANTERIOR (`vmes` adentro de los
     productos, como `fdoc`). Una marca que no es anterior a la entrega (la movieron de mes) no vale. Solo el mes: la entrega sigue en su día. */
 function waVentaMes_(p, f) {
-  var ym = String(f || '').slice(0, 7), m = '';
+  var ym = String(f || '').slice(0, 7), m = '', fm = waFactMes_(p);
+  if (fm && ym && fm < ym) ym = fm;   // 🧾 (10/12) o el mes en que se anotó su factura o remisión, si fue antes (`ventaMes` de la página)
   ((p && p.productos) || []).some(function (x) { var v = String((x && x.vmes) || ''); if (/^\d{4}-\d{2}$/.test(v)) { m = v; return true; } return false; });
   return (m && ym && m < ym) ? m : ym;
+}
+/** 🧾📅 (10/12, dueño: «entrega agendada / facturado porque eso debe coincidir con el TR4») El mes del día en que se anotó la factura o la nota de
+    remisión (`fdocT`, con su tipo y su N°), nunca antes del día en que se cargó, solo desde `WA_FACT_DESDE`: `factDia` de la página
+    (tests/test_tr4_comparar.js compara las dos). */
+var WA_FACT_DESDE = '2026-12-01';
+function waFactMes_(p) {
+  var T = 0, tipo = '', num = '';
+  ((p && p.productos) || []).forEach(function (x) {
+    if (!x) return;
+    if (!T && Number(x.fdocT) > 0) T = Number(x.fdocT);
+    if (!tipo && (x.fdoc === 'F' || x.fdoc === 'R')) tipo = x.fdoc;
+    if (!num && x.fdocn != null && String(x.fdocn).trim()) num = String(x.fdocn).trim();
+  });
+  if (!(T > 0) || !tipo || !num) return '';
+  var d = waBo_(T).hoy; if (d < WA_FACT_DESDE) return '';
+  var c = Number(p.ts) > 0 ? waBo_(Number(p.ts)).hoy : String(p.fecha || '').slice(0, 10);   // = contaFecha de la página
+  if (c && d < c) d = c;
+  return d.slice(0, 7);
 }
 /** Las ventas del equipo como las cuenta Proyección (`pryVentas` de la página, la planilla del equipo `fueraDeConta(p,'tienda')`): el MES
     es el de la entrega agendada (`fechaSalida`: la fecha, o el día en que se cargó una venta sin fecha), o el que marcó Contabilidad

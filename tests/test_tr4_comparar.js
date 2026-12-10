@@ -1,0 +1,218 @@
+/* ⬆️🔎 COMPARAR CON EL TR4 y 🚚 «ENTREGA AGENDADA / FACTURADO» (10/12/2026; dueño: «entrega agendada / facturado porque eso debe coincidir con
+   el tr4», «añade lo del botón subido o no subido al TR4 que yo tengo en Eduardo para todos los vendedores» y «un botón subir Excel… para que
+   suban sus ventas exportadas del TR4 y comprueben si están igual en el panel o si están en el TR4 y falta el panel o qué errores hay»).
+   Datos INVENTADOS (el repo es público); el Excel del TR4 se arma en la prueba con `buildXlsx`, con los mismos títulos del TR4 (dos «Código» y un
+   « Vendedor» con espacio). Reloj clavado el jueves 10/12/2026 12:00 de Bolivia.
+   1. La regla: una venta cuenta el día de su entrega agendada o, si ANTES se anotó su factura o remisión, ese día (nunca antes de cargarla;
+      solo documentos anotados desde FACT_DESDE). `ventaMes` de la página y `waVentaMes_` del .gs dan lo mismo.
+   2. Contabilidad: el botón dice «🚚 Entrega agendada / Facturado» y corta con esa fecha; hay «⬆️ Comparar con el TR4».
+   3. La casilla del TR4 para cualquier vendedor (no ROHO, internos ni «👑 Ver todos»).
+   4. La comparación: igual por la referencia y por la factura, «parece» sin número, otro monto, otro mes, en el TR4 y no en el panel, en el panel y
+      no en el TR4 (con la marca «tildada» si la tenía), todavía sin entregar, repetidos, anulados aparte, otros vendedores no se miran.
+   5. El archivo de verdad por el botón (setInputFiles) y «Tildar las N» pone la casilla y guarda.
+   7. Una sola marca: la casilla del TR4 es el ✅ REGISTRADO de Contabilidad (dueño, 10/12: «sí exactamente»).
+   Se corre:  node tests/test_tr4_comparar.js */
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const path = require('path'), fs = require('fs');
+let PASS=0, FAIL=0;
+const chk=(l,c,e)=>{ c?PASS++:FAIL++; console.log((c?'✓':'✗'), l, e!=null?('· '+(typeof e==='string'?e:JSON.stringify(e)).slice(0,600)):''); };
+const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.html');
+const GS = process.env.GS || path.resolve(__dirname, '..', 'google-apps-script.gs');
+
+/* Las funciones del .gs que hacen falta, sacadas del archivo tal cual. */
+function gsFunciones(){
+  const s=fs.readFileSync(GS,'utf8');
+  const fn=(n)=>{ const i=s.indexOf('function '+n+'('); if(i<0) throw new Error('falta '+n); let d=0, j=s.indexOf('{', i); for(let k=j;k<s.length;k++){ if(s[k]==='{') d++; else if(s[k]==='}'){ d--; if(!d) return s.slice(i, k+1); } } };
+  const v=(s.match(/var WA_FACT_DESDE = '[^']+';/)||[''])[0];
+  return new Function(v+'\n'+fn('waBo_')+'\n'+fn('waFactMes_')+'\n'+fn('waVentaMes_')+'\nreturn { waVentaMes_:waVentaMes_, WA_FACT_DESDE:WA_FACT_DESDE };')();
+}
+
+(async()=>{
+  const b=await chromium.launch({ executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args:['--no-sandbox'] });
+  const ctx=await b.newContext({ viewport:{width:1300,height:950}, timezoneId:'America/La_Paz' }); await ctx.route(/^https?:\/\//, r=>r.abort());
+  const page=await ctx.newPage(); const err=[]; page.on('pageerror',e=>err.push(e.message)); page.on('dialog',d=>d.accept());
+  await page.clock.setFixedTime(new Date('2026-12-10T12:00:00-04:00'));
+  await page.goto('file://'+PEDIDOS,{waitUntil:'load'}); await page.waitForTimeout(300);
+  const GSF=gsFunciones();
+
+  /* ---------- 1. la regla ---------- */
+  const casos=await page.evaluate(()=>{
+    var ts=function(f){ return new Date(f+'T11:00:00-04:00').getTime(); };
+    var V=function(o){ return Object.assign({ id:'x', oc:'12-001', vendedor:'Isabel Robledo', cliente:'CLIENTE', fecha:'2027-01-15', ts:ts('2026-11-26'),
+      productos:[{ desc:'COLCHON SOFT', medida:'140x190', cant:1, precio:1000 }] }, o); };
+    var doc=function(p, tipo, num, f){ p.productos.forEach(function(x){ x.fdoc=tipo; if(num) x.fdocn=num; if(f) x.fdocT=ts(f); }); return p; };
+    var L={
+      a:doc(V({}), 'F', '77', '2026-12-01'),                       // facturada el 01/12, se entrega en enero → diciembre
+      b:doc(V({}), 'F', '77', '2026-11-30'),                       // facturada antes de FACT_DESDE → como siempre (enero)
+      c:doc(V({ ts:ts('2026-12-03') }), 'R', '1950', '2026-12-02'),// el documento «antes» de cargarla → el día de la carga
+      d:doc(V({}), 'F', '', '2026-12-02'),                         // sin N° → no cuenta
+      e:doc(V({ fecha:'2026-12-04' }), 'F', '9', '2026-12-08'),    // se entregó antes de facturar → el día de la entrega
+      f:V({ fecha:'2026-12-20' }),                                 // sin documento → la entrega
+      g:(function(){ var p=V({ fecha:'2027-01-05' }); p.productos.forEach(function(x){ x.vmes='2026-11'; }); return p; })(),   // la marca «cuenta en noviembre» sigue
+      h:(function(){ var p=doc(V({ fecha:'2027-01-05' }), 'F', '5', '2026-12-04'); p.productos.forEach(function(x){ x.vmes='2026-11'; }); return p; })()
+    };
+    var out={}; Object.keys(L).forEach(function(k){ out[k]={ dia:fechaEntregaFact(L[k]), mes:ventaMes(L[k]), p:L[k] }; });
+    return out;
+  });
+  chk('1a facturada el 01/12 y se entrega en enero: cuenta el 01/12 (diciembre)', casos.a.dia==='2026-12-01' && casos.a.mes==='2026-12', casos.a);
+  chk('1b facturada antes de FACT_DESDE (30/11): no se mueve, cuenta en enero', casos.b.dia==='2027-01-15' && casos.b.mes==='2027-01', casos.b);
+  chk('1c nunca antes del día en que se cargó (documento 02/12, carga 03/12 → 03/12)', casos.c.dia==='2026-12-03', casos.c);
+  chk('1d un documento sin N° no cuenta', casos.d.dia==='2027-01-15', casos.d);
+  chk('1e entregada antes de facturar: el día de la entrega', casos.e.dia==='2026-12-04', casos.e);
+  chk('1f sin documento: la entrega agendada, como siempre', casos.f.dia==='2026-12-20' && casos.f.mes==='2026-12', casos.f);
+  chk('1g la marca «cuenta en noviembre» (vmes) sigue mandando', casos.g.mes==='2026-11' && casos.h.mes==='2026-11', [casos.g.mes, casos.h.mes]);
+  const difGs=Object.keys(casos).filter(k=>GSF.waVentaMes_(casos[k].p, casos[k].p.fecha)!==casos[k].mes);
+  chk('1h el servidor (waVentaMes_) da el mismo mes que la página en los 8 casos', difGs.length===0 && GSF.WA_FACT_DESDE==='2026-12-01', difGs.map(k=>k+': gs '+GSF.waVentaMes_(casos[k].p, casos[k].p.fecha)+' página '+casos[k].mes));
+
+  /* ---------- datos para lo demás ---------- */
+  await page.evaluate(async()=>{
+    CONNECTED=true; UNLOCKED=false; try{ localStorage.removeItem(LS_PEND); }catch(e){}
+    CARGA_GEN++; CARGA_ESTADO='ok'; ULTIMO_ERROR=''; try{ clearTimeout(CARGA_TIMER); clearInterval(CARGA_TIC); }catch(e){}
+    if(typeof AUTO_TIMER!=='undefined' && AUTO_TIMER) clearInterval(AUTO_TIMER);
+    var ts=function(f){ return new Date(f+'T11:00:00-04:00').getTime(); };
+    var P=function(id, o, precio){ return Object.assign({ id:id, oc:'12-'+id, vendedor:'Isabel Robledo', cliente:'CLIENTE '+id.toUpperCase(), celular:'70000000', zona:'Norte', turno:'AM',
+      fecha:'2026-12-05', nota:'', ts:ts('2026-12-02'), metodoPago:'', saldo:precio||1000, acuenta:0, entregado:true,
+      productos:[{ desc:'COLCHON SOFT', medida:'140x190', codigo:'CH1', cant:1, precio:precio||1000 }] }, o); };
+    var conDoc=function(p, t, n, f){ p.productos.forEach(function(x){ x.fdoc=t; x.fdocn=n; x.fdocT=ts(f); }); return p; };
+    var L=[
+      P('i1', { nota:'5001' }, 1500),                                      // igual por la referencia
+      conDoc(P('i2', {}, 2000), 'F', '77', '2026-12-04'),                  // igual por la factura
+      P('i3', { cliente:'JUAN PEREZ VILLAMONTES', fecha:'2026-12-03' }, 3170), // sin número: parece (monto + cliente + fecha cerca)
+      P('i4', { nota:'5004' }, 744),                                       // el TR4 dice 900
+      P('i5', { nota:'5005', fecha:'2027-01-10', entregado:false }, 1200), // en el TR4 en diciembre, en el panel en enero
+      P('i6', { nota:'5006', fecha:'2026-12-07' }, 800),                   // en el panel y no en el TR4
+      (function(){ var p=P('i7', { nota:'5007', fecha:'2026-12-08' }, 600); p.productos[0].tr4c={ t:ts('2026-12-08'), q:'Isabel Robledo' }; return p; })(),   // tildada y no está
+      P('i8', { nota:'5008', fecha:'2026-12-10', entregado:false }, 950),  // hoy, sin ✅: todavía sin entregar
+      P('i9', { oc:'ATC 12-009', nota:'5009' }, 0),                        // una ATC no es venta
+      P('c1', { vendedor:'Carola Chavez', nota:'7001' }, 500),             // otra vendedora
+      P('e1', { vendedor:'Eduardo Añez', cliente:'MULTICENTER', nota:'90001' }, 3000),
+      P('r1', { vendedor:'Roho', cliente:'Roho', nota:'90002' }, 9000),
+      P('a1', { vendedor:'FABRICA', cliente:'ALBA', nota:'8001' }, 100)
+    ];
+    window.GUARDADOS=[];
+    apiList=function(){ return Promise.resolve({ ok:true, pedidos:JSON.parse(JSON.stringify(L)) }); };
+    apiSave=function(x){ GUARDADOS.push(JSON.parse(JSON.stringify(x))); return Promise.resolve({ ok:true, pedido:x }); };
+    await refrescarEstado(); await new Promise(function(r){ setTimeout(r, 150); });
+  });
+
+  /* ---------- 2. Contabilidad ---------- */
+  const c2=await page.evaluate(()=>{
+    var btn=[].slice.call(document.querySelectorAll('#cta-base button')).map(function(b){ return b.innerText.trim(); });
+    var be=document.querySelector('#cta-base button[data-val="entrega"]'); be.click();
+    var i2=findById('i2'), base=contaFechaBase(i2);
+    var lbl=(document.getElementById('cta-base-lbl')||{}).textContent||'';
+    document.querySelector('#cta-base button[data-val="ingreso"]').click();
+    return { btn:btn, base:base, lbl:lbl, cmp:!!document.getElementById('tr4-cmp-btn'), cmp2:/Comparar con el TR4/.test(document.body.innerHTML) };
+  });
+  chk('2a el botón dice «🚚 Entrega agendada / Facturado»', c2.btn.indexOf('🚚 Entrega agendada / Facturado')>=0, c2.btn);
+  chk('2b con ese corte, la venta facturada el 04/12 y entregada el 05/12 cuenta el 04/12', c2.base==='2026-12-04' && /factura/.test(c2.lbl), c2);
+  chk('2c en Contabilidad está «⬆️ Comparar con el TR4»', c2.cmp && c2.cmp2, c2);
+
+  /* ---------- 3. la casilla para cualquier vendedor ---------- */
+  const c3=await page.evaluate(async()=>{
+    var out={}; showView('mis'); var mv=document.getElementById('mis-vendedor');
+    var ver=async function(v){ mv.value=v; renderMis(); await new Promise(function(r){ setTimeout(r, 80); });
+      return { boton:document.getElementById('mis-tr4-wrap').style.display!=='none', subir:!!document.getElementById('mis-tr4-cmp'), sin:tr4Lista(v).sin.map(function(p){ return p.id; }).sort(), hacer:!!tr4HacerItem(v) }; };
+    out.isabel=await ver('Isabel Robledo'); out.roho=await ver('Roho'); out.fabrica=await ver('FABRICA');
+    return out;
+  });
+  chk('3a Isabel tiene el botón «📥 TR4», «⬆️ Subir Excel del TR4» y «Para hacer» con SUS ventas (sin la ATC)', c3.isabel.boton && c3.isabel.subir && c3.isabel.hacer && JSON.stringify(c3.isabel.sin)==='["i1","i2","i3","i4","i5","i6","i8"]', c3.isabel);
+  chk('3b ROHO y un interno no', !c3.roho.boton && !c3.roho.hacer && !c3.fabrica.boton && !c3.fabrica.hacer, [c3.roho, c3.fabrica]);
+
+  /* ---------- 4. la comparación ---------- */
+  const xlsxB64=await page.evaluate(()=>{
+    var ser=function(f){ return Math.round((Date.parse(f+'T00:00:00Z')-Date.UTC(1899,11,30))/864e5); };
+    var cab=['Fecha Doc.','Tipo','Nro. Doc.','Nro. Factura','Estado','Código','Nombre Cliente','Total Neto','Mda.','Forma Pago','Almacén','Ref. Tipo','Ref. Nro.','Vendedor','División / Campaña',' Vendedor','NIT','Teléfono(s)','E-Mail','Observaciones','Instrucciones de Envio','Propietario','Código','Nombre Plantilla'];
+    var F=function(f, tipo, doc, fac, est, cli, tot, refT, ref, vend, obs){ return [ser(f), tipo, doc, fac, est, 1, cli, tot, 'Bs.', 'CREDITO', 'TIENDA', refT, ref, vend, 'Fabrica', 'Usuario', 0, '', '', obs||'', '', 'EMPRESA', 1003, 'SFE'] ; };
+    var M=[cab,
+      F('2026-12-05','FFA',1000501,501,'VAL','CLIENTE I1',1500,'OC','5001','Isabel Robledo'),
+      F('2026-12-04','FFA',1000077,77,'VAL','CLIENTE I2',2000,'NV','0','Isabel Robledo'),
+      F('2026-12-07','FRA',1956,0,'VAL','JUAN PEREZ ( VILLAMONTES - TARIJA',3170,'PED','0','Isabel Robledo'),
+      F('2026-12-05','FFA',1000504,504,'VAL','CLIENTE I4',900,'OC','5004','Isabel Robledo'),
+      F('2026-12-09','FFA',1000505,505,'VAL','CLIENTE I5',1200,'OC','5005','Isabel Robledo'),
+      F('2026-12-06','FFA',1000510,510,'VAL','CLIENTE NUEVO',4300,'OC','5010','Isabel Robledo'),
+      F('2026-12-06','FFA',1000511,511,'ANU','CLIENTE ANULADO',999,'OC','5011','Isabel Robledo'),
+      F('2026-12-06','FFA',1000512,512,'VAL','CLIENTE DE CAROLA',500,'OC','7001','Carola Chavez'),
+      F('2026-12-10','FFA',1000513,513,'VAL','CLIENTE I1 OTRA VEZ',100,'OC','5001','Isabel Robledo')
+    ];
+    var bytes=buildXlsx([{ name:'Sheet1', matrix:M }]);
+    var s=''; for(var i=0;i<bytes.length;i++) s+=String.fromCharCode(bytes[i]); return btoa(s);
+  });
+  await page.evaluate(()=>tr4CmpAbrir('Isabel Robledo', 'mis'));
+  await page.setInputFiles('#tr4-cmp-file', { name:'VENTAS_TR4_PRUEBA.xlsx', mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer:Buffer.from(xlsxB64, 'base64') });
+  await page.waitForTimeout(800);
+  const R=await page.evaluate(()=>{
+    var R=TR4_CMP && TR4_CMP.R; if(!R) return null;
+    var ids=function(L){ return L.map(function(o){ return o.p.id+(o.por?(':'+o.por):''); }).sort(); };
+    return { n:R.n, otros:R.otros, desde:R.desde, hasta:R.hasta, igual:ids(R.igual), monto:R.monto.map(function(o){ return o.p.id+':'+o.bs+'/'+o.d.tot; }),
+      fecha:ids(R.fecha), soloTr4:R.soloTr4.map(function(d){ return d.ref+':'+d.tot; }).sort(), soloPanel:R.soloPanel.map(function(o){ return o.p.id+(o.tildada?':tildada':''); }).sort(),
+      noEnt:R.noEntregado.map(function(o){ return o.p.id; }), rep:R.repTr4.map(function(x){ return x.k; }), anul:R.anul.map(function(d){ return d.ref+':'+d.est; }),
+      totTr4:R.totTr4, totPanel:R.totPanel, sinTildar:R.sinTildar.map(function(p){ return p.id; }).sort(),
+      txt:(document.getElementById('tr4-cmp-res')||{}).innerText||'' };
+  });
+  chk('4a el archivo se lee por los títulos: 7 documentos válidos de Isabel (el anulado aparte), 1 de otra vendedora no se mira, del 04/12 al 10/12', R && R.n===7 && R.otros===1 && R.desde==='2026-12-04' && R.hasta==='2026-12-10', R && { n:R.n, otros:R.otros, desde:R.desde, hasta:R.hasta });
+  chk('4b iguales: por la referencia (i1), por la factura (i2) y «parece» sin número por monto, cliente y fecha (i3)', R && JSON.stringify(R.igual)==='["i1:ref","i2:factura","i3:parece"]', R && R.igual);
+  chk('4c otro monto: i4 panel 744 / TR4 900', R && JSON.stringify(R.monto)==='["i4:744/900"]', R && R.monto);
+  chk('4d otro mes: i5 en el TR4 el 09/12, en el panel en enero', R && JSON.stringify(R.fecha)==='["i5:ref"]', R && R.fecha);
+  chk('4e en el TR4 y no en el panel: la 5010 (y la repetida 5001 de Bs 100)', R && JSON.stringify(R.soloTr4)==='["5001:100","5010:4300"]', R && R.soloTr4);
+  chk('4f en el panel y no en el TR4: i6 e i7 (i7 tildada «cargada al TR4»); i8 de hoy sin ✅ va aparte, la ATC no cuenta', R && JSON.stringify(R.soloPanel)==='["i6","i7:tildada"]' && JSON.stringify(R.noEnt)==='["i8"]', R && [R.soloPanel, R.noEnt]);
+  chk('4g repetido en el TR4 (5001) y el anulado aparte (5011 ANU)', R && JSON.stringify(R.rep)==='["5001"]' && JSON.stringify(R.anul)==='["5011:ANU"]', R && [R.rep, R.anul]);
+  chk('4h totales: TR4 13.170 (sin anulados ni otros vendedores); panel 10.014 = las 5 encontradas + las 2 que faltan en el TR4 (sin lo de hoy sin entregar)', R && R.totTr4===13170 && R.totPanel===10014, R && [R.totTr4, R.totPanel]);
+  chk('4i la pantalla lo dice', R && /iguales/.test(R.txt) && /En el TR4 y NO en el panel/.test(R.txt) && /En el panel y NO en el TR4/.test(R.txt) && /Con otro monto/.test(R.txt) && /Cae en otro mes/.test(R.txt) && /tildada «cargada al TR4» pero no está/.test(R.txt), R && R.txt.slice(0,400));
+
+  if(process.env.TR4_FOTO) await page.locator('#modal-box').screenshot({ path:process.env.TR4_FOTO });   // para mostrarle cómo se ve (datos inventados)
+  /* ---------- 5. Tildar las encontradas ---------- */
+  const c5=await page.evaluate(async()=>{
+    var antes=GUARDADOS.length;
+    tr4CmpTildar(); await new Promise(function(r){ setTimeout(r, 300); });
+    var marcadas=['i1','i2','i3','i4','i5'].filter(function(id){ return !!tr4De(findById(id)); });
+    return { marcadas:marcadas, guardados:GUARDADOS.length-antes, otra:!!tr4De(findById('i6')) };
+  });
+  chk('5a «Tildar las N» marca las 4 encontradas POR NÚMERO (no la que «parece» ni la que falta) y las guarda', JSON.stringify(c5.marcadas)==='["i1","i2","i4","i5"]' && !c5.otra && c5.guardados>=4, c5);
+  const c5b=await page.evaluate(()=>{ var x=TR4_CMP.R; return { sinTildar:x.sinTildar.length, btn:/Tildar las/.test(document.getElementById('tr4-cmp-res').innerText) }; });
+  chk('5b después no queda nada para tildar', c5b.sinTildar===0 && !c5b.btn, c5b);
+  const c5c=await page.evaluate(()=>{ var L=tr4CmpLeer([{ A:'hola' }, { A:'chau' }]); return L.error||''; });
+  chk('5c un Excel que no es del TR4 lo dice', /Fecha Doc/.test(c5c), c5c);
+  const c5d=await page.evaluate(()=>{ contaTab&&0; var v=''; var orig=window.contaAmbito; window.contaAmbito=function(){ return 'mayor'; }; var abre=null; var o=window.tr4CmpAbrir; window.tr4CmpAbrir=function(x){ abre=x; }; tr4CmpDesdeConta(); window.tr4CmpAbrir=o; window.contaAmbito=orig; return abre; });
+  chk('5d desde Contabilidad en Mayoristas compara a Eduardo', c5d==='Eduardo Añez', c5d);
+  /* 6. Sin ningún número que una (solo «parece») y con otro nombre de vendedor en el Excel */
+  const c6=await page.evaluate(()=>{
+    var ser=function(f){ return String(Math.round((Date.parse(f+'T00:00:00Z')-Date.UTC(1899,11,30))/864e5)); };
+    var cab={ A:'Fecha Doc.', B:'Tipo', C:'Nro. Doc.', D:'Nro. Factura', E:'Estado', G:'Nombre Cliente', H:'Total Neto', L:'Ref. Tipo', M:'Ref. Nro.', N:'Vendedor' };
+    var fila=function(f, cli, tot, vend){ return { A:ser(f), B:'FRA', C:'1999', D:'0', E:'VAL', G:cli, H:String(tot), L:'PED', M:'0', N:vend }; };
+    var L=tr4CmpLeer([cab, fila('2026-12-08','CLIENTE I6',800,'Isabel Robledo')]);
+    var out={}; try{ var R=tr4CmpComparar(L.docs, 'Isabel Robledo'); out.parece=R.igual.map(function(o){ return o.p.id+':'+o.por; }); out.sinTildar=R.sinTildar.length; }catch(e){ out.error=String(e); }
+    TR4_CMP={ v:'Isabel Robledo', nombre:'otro.xlsx', docs:tr4CmpLeer([cab, fila('2026-12-08','X',800,'Isabel R.'), fila('2026-12-08','Y',900,'Otra Persona')]).docs };
+    tr4CmpAbrir('Isabel Robledo','mis'); TR4_CMP.nombre='otro.xlsx'; TR4_CMP.docs=tr4CmpLeer([cab, fila('2026-12-08','X',800,'Isabel R.'), fila('2026-12-08','Y',900,'Otra Persona')]).docs; tr4CmpPintar();
+    out.txt=document.getElementById('tr4-cmp-res').innerText; closeModal();
+    return out;
+  });
+  chk('6a sin ningún número (solo monto, cliente y fecha) se une «por parecido», no revienta y no se ofrece tildar', !c6.error && JSON.stringify(c6.parece)==='["i6:parece"]' && c6.sinTildar===0, c6);
+  chk('6b si el Excel no trae a este vendedor NO dice «todo bien»: dice qué vendedores trae', /no hay ningún documento/.test(c6.txt) && /Isabel R\., Otra Persona/.test(c6.txt) && !/coinciden|Todo lo del TR4/.test(c6.txt), c6.txt);
+  /* 7. Una sola marca: «cargada al TR4» = ✅ REGISTRADO de Contabilidad */
+  const c7=await page.evaluate(async()=>{
+    var o={}, esperar=function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+    tr4Marcar('i6', true); await esperar(150);
+    var p=findById('i6'); o.tildaReg=regEnSistema(p); o.tildaQuien=!!(p.productos[0].tr4c && p.productos[0].tr4c.r);
+    var g=GUARDADOS[GUARDADOS.length-1]; o.guardaReg=!!(g && g.id==='i6' && /REGISTRADO\s*$/.test(g.metodoPago||''));
+    tr4Marcar('i6', false); await esperar(150); p=findById('i6'); o.destildaReg=regEnSistema(p); o.destildaTr4=!!tr4De(p);
+    var q=findById('i8'); q.metodoPago=conMarcaReg(q.metodoPago, true); o.contaCuenta=!!tr4De(q) && tr4Lista('Isabel Robledo').con.some(function(x){ return x.id==='i8'; });
+    tr4Marcar('i8', true); await esperar(100); q=findById('i8'); q.metodoPago=conMarcaReg(q.metodoPago, false);   // un pago nuevo la devolvió a «sin cargar»
+    o.pagoNuevo=!tr4De(q);
+    var v=findById('i3'); v.productos[0].tr4c={ t:Date.now()-86400000, q:'Isabel Robledo' }; o.viejoCuenta=!!tr4De(v) && !porCargarSistema(v);
+    showView('conta'); await esperar(80);
+    var w=findById('i6'); w.metodoPago=conMarcaReg(w.metodoPago, true); w.productos[0].tr4c={ t:1, q:'x', r:1 };
+    try{ ctaToggleRegistrado('i6'); }catch(e){ o.err=String(e); } await esperar(150); w=findById('i6');
+    o.contaSaca=!regEnSistema(w) && !tr4Viejo(w); try{ closeModal(); }catch(e){}
+    return o;
+  });
+  chk('7a tildar «cargada al TR4» pone ✅ REGISTRADO (y quién) y lo guarda; destildar lo saca', c7.tildaReg && c7.tildaQuien && c7.guardaReg && !c7.destildaReg && !c7.destildaTr4, c7);
+  chk('7b lo que Contabilidad marcó REGISTRADO figura cargado al TR4', c7.contaCuenta, c7);
+  chk('7c si un pago nuevo le saca el REGISTRADO, vuelve a «sin cargar» también en el TR4', c7.pagoNuevo, c7);
+  chk('7d un tilde del TR4 de antes (sin `r`) sigue valiendo como cargado, también en Contabilidad', c7.viejoCuenta, c7);
+  chk('7e desmarcar REGISTRADO en Contabilidad saca también el tilde del TR4', c7.contaSaca && !c7.err, c7);
+  chk('sin errores en la página', err.length===0, err);
+  await b.close();
+  console.log('\n'+PASS+' bien, '+FAIL+' mal');
+  process.exit(FAIL?1:0);
+})();

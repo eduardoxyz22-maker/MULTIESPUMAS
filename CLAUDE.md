@@ -2448,6 +2448,23 @@ cierre y el «N prod.» de cada vendedor) y «Qué vendió cada uno» las lista 
 cambia. Sábanas, protectores y lo demás siguen contando (el dueño solo nombró las almohadas). `test_wa_buen_dia_cierre` 5k2, 5a-alm, 5b13.
 Volver atrás: ✏️ a la versión anotada Y pegar la 11-a de `0bd8588…`.
 
+## 📥⬆️ El TR4 para todos y comparar con su Excel (10/12; dueño: *«entrega agendada / facturado porque eso debe coincidir con el TR4»*, *«añade lo del botón subido o no subido al TR4 que yo tengo en Eduardo para todos los vendedores»* y *«un botón subir Excel… comprueben si están igual en el panel o si están en el TR4 y falta el panel o qué errores hay»*; PÁGINA PUBLICADA 10/12, versión 2026-12-10-a; el `.gs` con `waFactMes_` todavía NO se publicó)
+- 🧾📅 **«🚚 Entrega agendada / Facturado»**: una venta cuenta el día de su entrega agendada o, si ANTES se anotó su factura o remisión (`fdocT`), ese día;
+  nunca antes de la carga; solo documentos anotados desde `FACT_DESDE` (01/12). `factDia`/`fechaEntregaFact` → `contaFechaBase` (Contabilidad) y `ventaMes`
+  (Proyección y todo lo que la lee). ⚠️ El `.gs` lo copia (`waFactMes_` en `waVentaMes_`, sin publicar): `tests/test_tr4_comparar.js` §1 compara las dos.
+- 👥 La casilla «📥 Cargado al TR4» (`tr4c`), la lista y «Para hacer» valen para CUALQUIER vendedor elegido en Mis pedidos (`tr4VeVend`: no ROHO, internos ni
+  «👑 Ver todos»), cada uno con sus ventas (ventas de tienda incluidas). No cuenta para el «al día» ni el bono.
+  🧾 **Es la MISMA marca que «✅ REGISTRADO» de Contabilidad** (dueño, 10/12: «sí exactamente»): `tr4De` = `regEnSistema`; tildar pone el REGISTRADO
+  (`tr4Poner`, con `tr4c` {t, q, r:1} = quién y cuándo) y destildar lo saca; un pago nuevo que saca el REGISTRADO (`registradoSigue`) la vuelve a «sin
+  cargar»; desmarcar en Contabilidad (`ctaToggleRegistrado`) saca también `tr4c`. Los tildes de Eduardo del 07 al 10/12 (`tr4c` sin `r`) siguen como cargados
+  (`tr4Viejo`, también en `porCargarSistema`).
+- ⬆️ **Comparar con el TR4** (`tr4Cmp*`): Mis pedidos («⬆️ Subir Excel del TR4» y en la ventana del TR4) y Contabilidad → Revisar (el vendedor elegido; en
+  Mayoristas, Eduardo). Lee el Excel de ventas del TR4 por los TÍTULOS (dos «Código» y « Vendedor»: vale el primero) y une cada documento con una venta por la
+  referencia (`Ref. Nro.`/observaciones contra `nota`), la factura (`F`+`Nro. Factura`) o la remisión (`FR…`+`Nro. Doc.`) contra el N° de Contabilidad, y sin
+  número por monto ±1 + cliente + fecha ≤ 10 días («parece»). Dice iguales, otro monto, otro mes, en el TR4 y no en el panel, en el panel y no en el TR4
+  (y si estaba tildada), todavía sin entregar, repetidos y anulados aparte. Solo mira; «Tildar las N» pone la casilla de las encontradas. Con el Excel de
+  Eduardo del 10/12: 27 documentos, 26 iguales, 1 con otro monto. El TR4 no distingue entrega de venta de tienda: el Excel es el mismo para todos (dueño).
+
 ## 📅 «Te cambiaron el día o el turno»: el aviso a la vendedora (27/11; dueño: *«¿dónde sale el aviso al vendedor que se modificó el turno o la fecha de entrega? A Isabel le modifiqué una entrega y no sale»* → *«solo en el panel por el momento»*; página 2026-11-27-e)
 Antes el cambio solo quedaba en `fH` (la historia del pedido). Ahora `fcvDatos(v, mine)`: pedido SUYO sin entregar, con día de hoy en adelante, cuyo ÚLTIMO
 renglón de `fH` es de los últimos `FCV_DIAS`=7 días, lo hizo OTRA persona (`e.q` no es ella) y sigue siendo el día de ahora (`fhClave`) → «Para hacer» en
