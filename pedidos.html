@@ -4789,7 +4789,7 @@ function glSigue(){
         </div>
         <div class="field" id="mis-tr4-wrap" style="display:none">
           <button class="btn btn-sm" id="mis-tr4-btn" onclick="tr4Abrir()" style="background:#0f766e;color:#fff">📥 TR4</button>
-          <button class="btn btn-sm" id="mis-tr4-cmp" onclick="tr4CmpAbrir(misVendedorSel(), 'mis')" style="background:#fff;color:#0f766e;border:1px solid #0f766e" title="Subí el Excel de tus ventas exportado del TR4 y el panel te dice qué está igual, qué falta y qué tiene otro monto">⬆️ Subir Excel del TR4</button>
+          <button class="btn btn-sm" id="mis-tr4-cmp" hidden onclick="tr4CmpAbrir(misVendedorSel(), 'mis')" style="background:#fff;color:#0f766e;border:1px solid #0f766e" title="Subí el Excel de tus ventas exportado del TR4 y el panel te dice qué está igual, qué falta y qué tiene otro monto">⬆️ Subir Excel del TR4</button>
         </div>
         <div class="field">
           <button class="btn btn-ghost btn-sm" onclick="refreshMis()">🔄 Actualizar</button>
@@ -5153,7 +5153,7 @@ function glSigue(){
           <button id="nx-pst-btn" class="btn btn-primary btn-sm" style="width:auto" onclick="nxPstAbrir()">🧾 Pagos sin terminar</button>
           <button id="cx-dup-btn" class="btn btn-sm cx-rev" style="width:auto" onclick="cxDupAbrir()">👯 Dos veces</button>
           <button id="cx-deben-btn" class="btn btn-sm cx-rev" style="width:auto" onclick="abrirPorCobrar('ventas')">⏳ Deben</button>
-          <button id="tr4-cmp-btn" class="btn btn-sm cx-rev" style="width:auto" onclick="tr4CmpDesdeConta()" title="Subí el Excel de ventas del TR4: el panel lo cruza con las ventas del vendedor elegido (en Mayoristas, Eduardo)">⬆️ Comparar con el TR4</button>
+          <button id="tr4-cmp-btn" class="btn btn-sm cx-rev" style="width:auto" hidden onclick="tr4CmpDesdeConta()" title="Subí el Excel de ventas del TR4: el panel lo cruza con las ventas del vendedor elegido (en Mayoristas, Eduardo)">⬆️ Comparar con el TR4</button>
           <button id="cbz-btn" class="btn btn-sm cx-rev" style="width:auto" onclick="cbzAbrir()" title="Lo que va a entrar; en Mayoristas, además, el estado de cuenta de cada cliente y la antigüedad de saldos">📅 Cobranza</button>
           <button id="prm-btn" class="btn btn-sm cx-rev" style="width:auto" hidden onclick="prmAbrir()" title="Los precios que cambiaron después de cargar la venta y los descuentos confirmados (con la contraseña)">💵 Precios del mes</button><!-- 💵 (mejoras 462 y 466) -->
           <span id="cjt-btns" class="cjt-btns" hidden></span><!-- 🏬 (14/11, mejora 254) la caja de Ventura Sur (`cajaBotonesPintar`) -->
@@ -16535,7 +16535,7 @@ function cxTopPintar(list, vSel, R){
     '<div class="lb-acc"><button type="button" class="ah-go ah-go-p" onclick="abrirVentaTienda()">🏪 Venta de tienda</button><button type="button" class="ah-go ah-go-p" onclick="abrirRetiros()">💵 Retiro de efectivo</button>'+
       '<button type="button" class="ah-go" onclick="nxCierreAbrir()">🗂️ Cierre del mes</button>'+
       '<button type="button" class="ah-go" onclick="exportConta()">⬇️ Excel</button><button type="button" class="ah-go" onclick="exportRecargos()">🚚 Recargos por vendedor</button><button type="button" class="ah-go" onclick="abrirProductosMes()">📦 Productos del mes</button>'+
-      '<button type="button" class="ah-go" onclick="compsAbrir()">📁 Comprobantes</button><button type="button" class="ah-go" id="cbz-btn2" onclick="cbzAbrir()">📅 Cobranza</button><button type="button" class="ah-go" id="tr4-cmp-btn2" onclick="tr4CmpDesdeConta()">⬆️ Comparar con el TR4</button>'+
+      '<button type="button" class="ah-go" onclick="compsAbrir()">📁 Comprobantes</button><button type="button" class="ah-go" id="cbz-btn2" onclick="cbzAbrir()">📅 Cobranza</button>'+(tr4CmpVe()?'<button type="button" class="ah-go" id="tr4-cmp-btn2" onclick="tr4CmpDesdeConta()">⬆️ Comparar con el TR4</button>':'')+
       cajaBotonesHtml('ah-go')+'</div></div>';   // 🏬 (14/11, mejora 254)
   var h=izq+der;
   if(el._h!==h){ el.innerHTML=h; el._h=h; }
@@ -46309,6 +46309,7 @@ function mostrarBotonesTodos(){
   try{ atcInformeVisible(); }catch(e){}   // 📄 (§4lm) el informe de ATC, solo gerencia
   try{ qaPugnaPintar(); }catch(e){}       // 🔀 (22/11) «Ventas en pugna» de «¿Quién lo atiende?», solo con la contraseña
   try{ prmBotonPintar(); }catch(e){}      // 💵 (mejoras 462 y 466) «Precios del mes», solo con la contraseña
+  try{ tr4CmpBotonPintar(); }catch(e){}   // ⬆️ (10/12) «Comparar con el TR4», solo con la contraseña (en prueba)
   if(!UNLOCKED && contaTab()==='proy'){ segSet('cta-tab','ventas'); setContaTab('ventas'); }
   if(!UNLOCKED){ MIS_TODOS=false; CHO_TODOS=false; }
   pintarBotonTodos('mis-todos-btn', MIS_TODOS);
@@ -48331,6 +48332,7 @@ function tr4BotonPintar(){
   var w=document.getElementById('mis-tr4-wrap'), b=document.getElementById('mis-tr4-btn'); if(!w || !b) return;
   var ve=false; try{ ve=tr4VeVend() && !(typeof MIS_TODOS!=='undefined' && MIS_TODOS); }catch(e){}
   w.style.display=ve?'':'none'; if(!ve) return;
+  try{ tr4CmpBotonPintar(); }catch(e){}
   var n=tr4Lista().sin.length;
   b.innerHTML='📥 TR4'+(n?(' <span style="background:var(--red);color:#fff;border-radius:999px;padding:0 7px;margin-left:4px">'+n+' sin cargar</span>'):' ✓');
 }
@@ -48355,7 +48357,7 @@ function tr4Abrir(){
         (T.con.length ? ('<div style="font-weight:800;margin:14px 0 6px;color:#0a6b47">✅ Ya cargados ('+T.con.length+')</div>'+tabla(T.con, true)) : '')+
       '</div>'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
-        '<button type="button" class="btn btn-sm" style="width:auto;background:#0f766e;color:#fff" onclick="tr4CmpAbrir(misVendedorSel(), \'mis\')">⬆️ Subir el Excel del TR4 y comparar</button>'+
+        (tr4CmpVe()?'<button type="button" class="btn btn-sm" style="width:auto;background:#0f766e;color:#fff" onclick="tr4CmpAbrir(misVendedorSel(), \'mis\')">⬆️ Subir el Excel del TR4 y comparar</button>':'')+
         (T.sin.length?'<button type="button" class="btn btn-ghost btn-sm" style="width:auto" onclick="tr4Copiar()">📋 Copiar los sin cargar</button>':'')+
         '<button type="button" class="btn btn-ghost btn-sm" style="width:auto;margin-left:auto" onclick="closeModal()">Cerrar</button></div>'+
     '</div>';
@@ -48379,6 +48381,11 @@ function tr4Copiar(){
      tienen ✅ salen como «todavía no se entregó», no como error.
    ========================================================================== */
 var TR4_CMP=null;
+/* 🔒 (10/12, dueño: «revisar que los vendedores aún no puedan usarlo, solo con clave administrador, veo que hay mucho que pulir aún») Por ahora
+   SOLO con la contraseña de Administración (`UNLOCKED`): los botones se esconden sin ella y `tr4CmpAbrir` no abre. Para abrirlo a los vendedores,
+   que `tr4CmpVe` devuelva true. La casilla «cargada al TR4» sí es para todos. */
+function tr4CmpVe(){ return !!UNLOCKED; }
+function tr4CmpBotonPintar(){ ['mis-tr4-cmp','tr4-cmp-btn'].forEach(function(id){ var b=document.getElementById(id); if(b) b.hidden=!tr4CmpVe(); }); }
 function tr4CmpNorm(t){ return sinTildes(String(t==null?'':t)).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
 function tr4CmpNum(v){ var s=String(v==null?'':v).trim().replace(/^(\d+)\.0{1,2}$/,'$1'); var d=s.replace(/\D+/g,'').replace(/^0+/,''); return d; }
 function tr4CmpMonto(v){ if(typeof v==='number') return r2(v); var s=String(v==null?'':v).trim(); if(!s) return 0; if(/^-?\d+(\.\d+)?$/.test(s)) return r2(Number(s)); try{ return r2(parseMonto(s)); }catch(e){ return r2(Number(s.replace(',','.'))||0); } }
@@ -48518,6 +48525,7 @@ function tr4CmpComparar(docs, v){
   return R;
 }
 function tr4CmpAbrir(v, origen){
+  if(!tr4CmpVe()){ avisoVentana('🔒 «Comparar con el TR4» está en prueba: por ahora solo con la contraseña de Administración.'); return; }
   v=String(v==null?'':v).trim();
   TR4_CMP={ v:v, origen:origen||'' };
   var quien=v ? esc(v) : 'todos los vendedores del Excel';
@@ -48587,7 +48595,7 @@ function tr4CmpVer(id){
   try{ showPedidoModal(id); }catch(e){}
 }
 function tr4CmpTildar(){
-  var R=TR4_CMP && TR4_CMP.R; if(!R) return;
+  var R=TR4_CMP && TR4_CMP.R; if(!R || !tr4CmpVe()) return;
   var n=0; R.sinTildar.forEach(function(p){ var q=findById(p.id); if(q && tr4Entra(q, R.v) && !tr4De(q)){ tr4Poner(q, true); n++; } });
   toast('📥 '+n+' venta'+(n===1?'':'s')+' marcada'+(n===1?'':'s')+' «cargada al TR4»', 'ok');
   try{ renderMis(); }catch(e){}
@@ -74148,7 +74156,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-10-b';
+var PANEL_V='2026-12-10-c';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

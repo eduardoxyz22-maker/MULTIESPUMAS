@@ -2448,7 +2448,7 @@ cierre y el «N prod.» de cada vendedor) y «Qué vendió cada uno» las lista 
 cambia. Sábanas, protectores y lo demás siguen contando (el dueño solo nombró las almohadas). `test_wa_buen_dia_cierre` 5k2, 5a-alm, 5b13.
 Volver atrás: ✏️ a la versión anotada Y pegar la 11-a de `0bd8588…`.
 
-## 📥⬆️ El TR4 para todos y comparar con su Excel (10/12; dueño: *«entrega agendada / facturado porque eso debe coincidir con el TR4»*, *«añade lo del botón subido o no subido al TR4 que yo tengo en Eduardo para todos los vendedores»* y *«un botón subir Excel… comprueben si están igual en el panel o si están en el TR4 y falta el panel o qué errores hay»*; PÁGINA PUBLICADA 10/12, versión 2026-12-10-a; el `.gs` con `waFactMes_` todavía NO se publicó)
+## 📥⬆️ El TR4 para todos y comparar con su Excel (10/12; dueño: *«entrega agendada / facturado porque eso debe coincidir con el TR4»*, *«añade lo del botón subido o no subido al TR4 que yo tengo en Eduardo para todos los vendedores»* y *«un botón subir Excel… comprueben si están igual en el panel o si están en el TR4 y falta el panel o qué errores hay»*; PÁGINA PUBLICADA 10/12, versiones 2026-12-10-a/b/c; servidor `2026-12-10-a` con `waFactMes_` publicado con `publicar-gs.yml`)
 - 🧾📅 **«🚚 Entrega agendada / Facturado»**: una venta cuenta el día de su entrega agendada o, si ANTES se anotó su factura o remisión (`fdocT`), ese día;
   nunca antes de la carga; solo documentos anotados desde `FACT_DESDE` (01/12). `factDia`/`fechaEntregaFact` → `contaFechaBase` (Contabilidad) y `ventaMes`
   (Proyección y todo lo que la lee). ⚠️ El `.gs` lo copia (`waFactMes_` en `waVentaMes_`, sin publicar): `tests/test_tr4_comparar.js` §1 compara las dos.
@@ -2458,6 +2458,7 @@ Volver atrás: ✏️ a la versión anotada Y pegar la 11-a de `0bd8588…`.
   (`tr4Poner`, con `tr4c` {t, q, r:1} = quién y cuándo) y destildar lo saca; un pago nuevo que saca el REGISTRADO (`registradoSigue`) la vuelve a «sin
   cargar»; desmarcar en Contabilidad (`ctaToggleRegistrado`) saca también `tr4c`. Los tildes de Eduardo del 07 al 10/12 (`tr4c` sin `r`) siguen como cargados
   (`tr4Viejo`, también en `porCargarSistema`).
+- 🔒 **Por ahora SOLO con la contraseña de Administración** (dueño, 10/12: *«que los vendedores aún no puedan usarlo… hay mucho que pulir»*; 2026-12-10-c): `tr4CmpVe()` = `UNLOCKED`; sin ella los botones se esconden (`tr4CmpBotonPintar`, desde `mostrarBotonesTodos` y `tr4BotonPintar`) y `tr4CmpAbrir` no abre. Para abrirlo a los vendedores, cambiar `tr4CmpVe`.
 - ⬆️ **Comparar con el TR4** (`tr4Cmp*`): Mis pedidos («⬆️ Subir Excel del TR4» y en la ventana del TR4) y Contabilidad → Revisar (el vendedor elegido; en
   Mayoristas, Eduardo). Lee el Excel de ventas del TR4 por los TÍTULOS (dos «Código» y « Vendedor»: vale el primero) y une cada documento con una venta por la
   referencia (`Ref. Nro.`/observaciones contra `nota`), la factura (`F`+`Nro. Factura`) o la remisión (`FR…`+`Nro. Doc.`) contra el N° de Contabilidad, y sin

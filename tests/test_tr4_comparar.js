@@ -106,17 +106,24 @@ function gsFunciones(){
   });
   chk('2a el botón dice «🚚 Entrega agendada / Facturado»', c2.btn.indexOf('🚚 Entrega agendada / Facturado')>=0, c2.btn);
   chk('2b con ese corte, la venta facturada el 04/12 y entregada el 05/12 cuenta el 04/12', c2.base==='2026-12-04' && /factura/.test(c2.lbl), c2);
-  chk('2c en Contabilidad está «⬆️ Comparar con el TR4»', c2.cmp && c2.cmp2, c2);
+  chk('2c en Contabilidad está «⬆️ Comparar con el TR4» (escondido sin la contraseña)', c2.cmp, c2);
 
   /* ---------- 3. la casilla para cualquier vendedor ---------- */
   const c3=await page.evaluate(async()=>{
     var out={}; showView('mis'); var mv=document.getElementById('mis-vendedor');
     var ver=async function(v){ mv.value=v; renderMis(); await new Promise(function(r){ setTimeout(r, 80); });
-      return { boton:document.getElementById('mis-tr4-wrap').style.display!=='none', subir:!!document.getElementById('mis-tr4-cmp'), sin:tr4Lista(v).sin.map(function(p){ return p.id; }).sort(), hacer:!!tr4HacerItem(v) }; };
-    out.isabel=await ver('Isabel Robledo'); out.roho=await ver('Roho'); out.fabrica=await ver('FABRICA');
+      return { boton:document.getElementById('mis-tr4-wrap').style.display!=='none', subir:!!document.getElementById('mis-tr4-cmp') && !document.getElementById('mis-tr4-cmp').hidden, sin:tr4Lista(v).sin.map(function(p){ return p.id; }).sort(), hacer:!!tr4HacerItem(v) }; };
+    var sinClave=await ver('Isabel Robledo');
+    /* 🔒 sin la contraseña: ni el botón de Mis pedidos ni el de Contabilidad, y abrirlo a mano no abre */
+    out.cerrado={ mis:!sinClave.subir, conta:document.getElementById('tr4-cmp-btn').hidden, lista:(function(){ tr4Abrir(); var t=/Subir el Excel del TR4/.test(document.getElementById('tr4-lista').innerText); closeModal(); return !t; })(),
+      abre:(function(){ TR4_CMP=null; var o=window.avisoVentana, m=''; window.avisoVentana=function(x){ m=x; }; tr4CmpAbrir('Isabel Robledo','mis'); window.avisoVentana=o; return !document.getElementById('tr4-cmp') && /contraseña de Administración/.test(m); })() };
+    UNLOCKED=true; mostrarBotonesTodos();
+    out.isabel=await ver('Isabel Robledo'); out.conCont=!document.getElementById('tr4-cmp-btn').hidden; out.roho=await ver('Roho'); out.fabrica=await ver('FABRICA');
     return out;
   });
   chk('3a Isabel tiene el botón «📥 TR4», «⬆️ Subir Excel del TR4» y «Para hacer» con SUS ventas (sin la ATC)', c3.isabel.boton && c3.isabel.subir && c3.isabel.hacer && JSON.stringify(c3.isabel.sin)==='["i1","i2","i3","i4","i5","i6","i8"]', c3.isabel);
+  chk('3c 🔒 sin la contraseña de Administración «Comparar con el TR4» no se ve (Mis pedidos, la ventana del TR4, Contabilidad) y no abre', c3.cerrado.mis && c3.cerrado.conta && c3.cerrado.lista && c3.cerrado.abre, c3.cerrado);
+  chk('3d con la contraseña, el de Contabilidad se ve', c3.conCont, c3.conCont);
   chk('3b ROHO y un interno no', !c3.roho.boton && !c3.roho.hacer && !c3.fabrica.boton && !c3.fabrica.hacer, [c3.roho, c3.fabrica]);
 
   /* ---------- 4. la comparación ---------- */
