@@ -2858,7 +2858,7 @@ html.wco .header-in{padding-left:calc(22px + max(0px, var(--wco-l,0px) - max(0px
 @media(max-width:560px){html.wco .header-in{padding-left:14px;padding-right:14px}}
 html.wco .adm-ov,html.wco #stock-overlay,html.wco #alm-overlay,html.wco #visor,
 html.wco [style*="position:fixed"][style*="inset:0"],html.wco [style*="position: fixed"][style*="inset: 0"],html.wco .modal-overlay,html.wco #pap-overlay,html.wco #obs-conf,html.wco .pal-ov,html.wco #salud-overlay,
-html.wco .dep-modal,html.wco .anu-grito,html.wco .anu,html.wco .quien,html.wco .pm-overlay,html.wco #pt-ov,html.wco .preg-ov,html.wco #nb-ov{border-top:var(--wco-h,0px) solid var(--wco-bg,#0f4c5c)!important}
+html.wco .dep-modal,html.wco .anu-grito,html.wco .anu,html.wco .quien,html.wco .pm-overlay,html.wco #pt-ov,html.wco .preg-ov,html.wco #nb-ov,html.wco .bkg{border-top:var(--wco-h,0px) solid var(--wco-bg,#0f4c5c)!important}
 /* 📱 (30/10, captura del dueño en el iPad instalado: «se ve raro arriba y transparente») EL IPAD Y EL IPHONE INSTALADOS. La página llega
    hasta arriba de la pantalla (`viewport-fit=cover` + `black-translucent`) y la franja de la hora y la batería mide `--sa-t`
    (= `env(safe-area-inset-top)`; 0 en la compu y en el navegador). El encabezado la cubre con su color: antes quedaba transparente y se
@@ -2883,7 +2883,7 @@ tr.trz>td{display:table-cell!important}   /* «☰ Columnas» esconde con `tr>*:
 .trz-btn:hover{background:var(--teal-lt)}
 html.sa-top .adm-ov,html.sa-top #stock-overlay,html.sa-top #alm-overlay,html.sa-top #visor,
 html.sa-top [style*="position:fixed"][style*="inset:0"],html.sa-top [style*="position: fixed"][style*="inset: 0"],html.sa-top .modal-overlay,html.sa-top #obs-conf,html.sa-top .pal-ov,html.sa-top #salud-overlay,
-html.sa-top .dep-modal,html.sa-top .anu-grito,html.sa-top .anu,html.sa-top .quien,html.sa-top .pm-overlay,html.sa-top #pt-ov,html.sa-top .preg-ov,html.sa-top #nb-ov{border-top:var(--sa-t,0px) solid var(--wco-bg,#0f4c5c)!important}
+html.sa-top .dep-modal,html.sa-top .anu-grito,html.sa-top .anu,html.sa-top .quien,html.sa-top .pm-overlay,html.sa-top #pt-ov,html.sa-top .preg-ov,html.sa-top #nb-ov,html.sa-top .bkg{border-top:var(--sa-t,0px) solid var(--wco-bg,#0f4c5c)!important}
 @media(prefers-reduced-motion:reduce){.ver-nueva{animation:none}}
 /* 🧪 MODO PRÁCTICA (271, 14/11; dueño: «modo práctica para los nuevos» del mall). Solo con `html.practica` (lo pone el script de abajo):
    la franja de arriba, el velo a rayas sobre el encabezado (encima del color del tema, sin tocarlo) y la marca 🧪 de lo cargado de práctica.
@@ -3052,17 +3052,17 @@ html.wco.practica .pr-franja{padding-left:calc(14px + var(--wco-l,0px));padding-
 .bkg-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .bkg.pum .bkg-flash{animation:bkg-flash .45s ease-out}
 @keyframes bkg-flash{0%{opacity:.85}100%{opacity:0}}
-.bkg-yo{position:absolute;z-index:1;left:50%;top:50%;width:min(78vh,92vw);height:auto;transform:translate(60%,70%) scale(.15) rotate(25deg);opacity:0;pointer-events:none;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
+.bkg-yo{position:absolute;z-index:1;left:50%;top:50%;width:min(calc(78vh / var(--vz,1)),calc(92vw / var(--vz,1)));height:auto;transform:translate(60%,70%) scale(.15) rotate(25deg);opacity:0;pointer-events:none;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
 .bkg.va .bkg-yo{animation:bkg-viene .9s cubic-bezier(.2,.9,.3,1.2) forwards}
 @keyframes bkg-viene{0%{transform:translate(60%,70%) scale(.15) rotate(25deg);opacity:0}55%{transform:translate(-50%,-55%) scale(1.05) rotate(-6deg);opacity:1}80%{transform:translate(-50%,-48%) scale(1.25) rotate(4deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1.15) rotate(0);opacity:1}}
 .bkg.pum .bkg-yo{animation:bkg-vuelve .6s ease-in forwards}
-@keyframes bkg-vuelve{0%{transform:translate(-50%,-50%) scale(1.15);opacity:1}100%{transform:translate(-50%,-50%) translateY(min(-200px,-27vh)) scale(.4);opacity:1}}
+@keyframes bkg-vuelve{0%{transform:translate(-50%,-50%) scale(1.15);opacity:1}100%{transform:translate(-50%,-50%) translateY(min(-200px,calc(-27vh / var(--vz,1)))) scale(.4);opacity:1}}
 .bkg-caja{position:relative;z-index:2;max-width:560px;width:100%;background:#fff;border-radius:18px;border:4px solid #dc2626;box-shadow:0 20px 60px rgba(0,0,0,.45);padding:18px 18px 14px;opacity:0;transform:scale(.6)}
 .bkg.pum .bkg-caja{animation:bkg-caja .35s .25s cubic-bezier(.2,.9,.3,1.3) forwards}
 @keyframes bkg-caja{to{opacity:1;transform:scale(1)}}
 .bkg-caja em{display:block;font-style:normal;font-weight:900;color:#dc2626;letter-spacing:.04em;font-size:.82rem;text-transform:uppercase}
 .bkg-caja strong{display:block;font-size:1.35rem;line-height:1.2;margin:4px 0 10px;color:#111827}
-.bkg-lista{display:flex;flex-direction:column;gap:7px;max-height:46vh;overflow:auto}
+.bkg-lista{display:flex;flex-direction:column;gap:7px;max-height:calc(46vh / var(--vz,1));overflow:auto}
 .bkg-it{display:flex;gap:10px;align-items:center;background:#fef2f2;border:1px solid #fecaca;border-radius:11px;padding:8px 10px}
 .bkg-it b{font-size:.92rem;color:#7f1d1d}.bkg-it small{display:block;color:#991b1b;font-size:.76rem}
 .bkg-it .n{min-width:30px;height:30px;border-radius:50%;background:#dc2626;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
