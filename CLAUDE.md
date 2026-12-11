@@ -1207,6 +1207,17 @@ Playwright salvo su bandera.
 - ⚠️ Nada se calcula aparte: si cambia `pryVentas`, `proyeccionMes`, `ccmMetas` o `atcqEdades`, las imágenes y la grilla cambian solas.
   `tests/test_mi_dia_imagen.js` (16), `tests/test_atc_calor.js` (15), `tests/test_semana_imagen.js` (23).
 
+## 📷🧾 La foto de la nota de venta, obligatoria para los vendedores, y la revisión de Claude (11/12; dueño: *«nota de venta obligatorio para los vendedores, con imagen cargada, y revisión de IA que está llenada»*; página 2026-12-11-e)
+- A quién (`notaFotoPide`): una venta NUEVA de 📄 OC (también la venta de tienda y el borrador de Kommo que se completa) de un vendedor del equipo;
+  no Eduardo, ROHO, internos, ATC, RPT ni editar una venta ya guardada. Sin la foto Guardar no deja (`markErr('nota-foto-box')`, «Para guardar» y
+  los pasos con `notaFotoListo`); con la contraseña pregunta «Guardar sin la foto».
+- La foto (`notaFotoSubir`, una sola) va en `productos[0].nfot` Y en la columna de fotos (el barrido de huérfanas); `fotosEntregaDe` no la cuenta.
+- 🤖 Apenas sube la lee Claude con la acción `leerNota` del servidor (la de «🧾 Leer la nota», tope NOTA_TOPE_DIA, sin servidor nuevo) y
+  `notaFotoProblemas` dice: no es una nota, borrosa, sin N°, otro N°, sin llenar, otro total. Al guardar se pregunta («✏️ Corregir» / «💾 Guardar
+  igual»); sin Claude (tope, práctica, red…) se guarda igual. Mientras lee, Guardar espera hasta `NOTA_FOTO_ESPERA_MS`. En el pedido queda
+  `nfia` {n, t, ok, av, g, err}. ⚠️ `notaFotoAlRec` va DESPUÉS de la pregunta (si no, «Guardar igual» no se anota).
+- Una página sin F5 no lo pide (no hay control en el servidor). Playwright solo con `NOTA_FOTO_PRUEBA`. `tests/test_nota_foto.js` (36).
+
 ## 📞 «¿Quién lo atiende?» (20/11; dueño, con la Comunicación Interna 032-2026: *«un buscador donde coloquen un número de teléfono y salga si otro asesor lo está atendiendo»*; servidor `2026-11-20-a` IMPLEMENTADO 20/11 por el dueño, enlace fijo `aafde03…`, 13.650 líneas; volver atrás: ✏️ a la versión anotada Y pegar la 17-d de `0078708…`; página PUBLICADA 20/11, versión 2026-11-20-a)
 Pestaña `#tab-qa` / `#view-qa`: la vendedora escribe un celular (o nombre y apellido) y el servidor (`quienAtiende_`, SIN candado, solo LEE Kommo de
 Heaven y Sueña) devuelve los leads, de quién son, la última conversación y las tareas; la página (`qaVeredicto`) decide el cartel. **Regla del dueño**:

@@ -3024,6 +3024,22 @@ html.wco.practica .pr-franja{padding-left:calc(14px + var(--wco-l,0px));padding-
 .cot-tbl td.n,.cot-tbl th.n{text-align:right}
 .cot-tbl-w{overflow-x:auto}
 .cot-mot{display:flex;flex-wrap:wrap;gap:6px}
+
+/* 📷🧾 (11/12) la foto de la nota de venta */
+.nfo{margin-top:8px;border:1.5px dashed var(--gray-md,#cbd5e1);border-radius:12px;padding:9px 11px;background:#fbfdfd}
+.nfo.err,.nfo.p392-mal{border-color:var(--red,#dc2626);background:#fff5f5}
+.nfo-t{font-size:.8rem;font-weight:700;margin-bottom:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.nfo-t .req{color:var(--red,#dc2626)}
+.nfo-fila{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.nfo-fila .foto{position:relative;display:inline-block}
+.nfo-fila .foto img{width:72px;height:72px;object-fit:cover;border-radius:9px;border:1px solid var(--gray-md,#cbd5e1);cursor:pointer}
+.nfo-fila .foto button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:none;background:#334155;color:#fff;cursor:pointer;font-size:.75rem}
+.nfo-add{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;border:1.5px solid var(--teal,#00B5AD);background:#fff;color:#00807a;font-weight:700;cursor:pointer}
+.nfo-ia{font-size:.78rem;line-height:1.4;margin-top:7px;padding:6px 9px;border-radius:8px;background:#f1f5f9;color:#334155}
+.nfo-ia.ok{background:#ecfdf5;color:#065f46}
+.nfo-ia.mal{background:#fffbeb;color:#92400e}
+.nfo-ia ul{margin:4px 0 0 16px;padding:0}
+.nfo-sub{font-size:.72rem;color:var(--muted);margin-top:5px}
 </style>
 <script>
 /* 🧪 MODO PRÁCTICA (271, 14/11; el dueño abre una tienda en el mall con 4 vendedores nuevos y aprobó «modo práctica para los
@@ -4233,6 +4249,7 @@ function glSigue(){
           <label class="lb">N° Nota de venta <span class="req req-lite">*</span></label>
           <input type="text" id="f-nota" placeholder="Ej. 1024" autocomplete="off" inputmode="numeric">
           <div id="fx-nota" class="fx-dup fx-nota no-print" hidden></div><!-- §4ok-99: el N° de nota se revisa al salir del campo -->
+          <div id="nota-foto-box" class="nfo no-print" hidden></div><!-- 📷🧾 (11/12) la foto de la nota, obligatoria para los vendedores, y lo que dice Claude -->
         </div>
       </div>
       <div id="fx-dias" class="fx-dias solo-entrega no-print"></div>
@@ -5220,6 +5237,7 @@ function glSigue(){
 <input type="file" id="exist-input" accept=".xlsx" style="display:none" onchange="onExistArchivo(event)">
 <input type="file" id="fcomp-input" accept="image/*" multiple style="display:none" onchange="compVarias(event, onCompFormElegido)">
 <input type="file" id="atcfoto-input" accept="image/*" multiple style="display:none" onchange="atcFotosElegidas(event)">
+<input type="file" id="notafoto-input" accept="image/*" style="display:none" onchange="notaFotoElegida(event)">
 <style>
 /* ✨ §4ik (09/10): las seis vistas nuevas. Solo miran. */
 .vis-caja{ background:#fff; border:1px solid var(--gray-md); border-radius:12px; padding:0 14px; margin-bottom:14px; box-shadow:0 1px 4px rgba(0,0,0,.05); }
@@ -12648,17 +12666,20 @@ function imagenesSinPegar(soloPago){
   /* 📷 (§4lh) …y las fotos del producto de la ATC recién subidas (las que la ATC ya tenía no cuentan). `soloPago`: sin ellas
      (cambiar el tipo de documento NO las borra; volver a tocar «🎧 ATC» las borraba). */
   var atcF=(!soloPago && typeof FORM_ATC_FOTOS!=='undefined') ? compsArr(FORM_ATC_FOTOS) : [];
-  if(!todas.length && !atcF.length) return [];
+  var notaF=(!soloPago && typeof FORM_NOTA_FOTOS!=='undefined') ? compsArr(FORM_NOTA_FOTOS) : [];   // 📷🧾 (11/12)
+  if(!todas.length && !atcF.length && !notaF.length) return [];
   var ya=[], yaAtc=[];
   if(EDIT_ID){ var prev=findById(EDIT_ID); if(prev){ ya=compsArr(metodoFormulario(prev).comps); var mx=(typeof mixtoDe==='function')?mixtoDe(prev):null; if(mx) ya=ya.concat(compsArr(mx.comps!=null?mx.comps:mx.comp)); yaAtc=atcFotos(prev); } }
   return todas.filter(function(id){ return ya.indexOf(id)<0; })
-    .concat(atcF.filter(function(id){ return yaAtc.indexOf(id)<0; }));
+    .concat(atcF.filter(function(id){ return yaAtc.indexOf(id)<0; }))
+    .concat(notaF.filter(function(id){ return !(EDIT_ID && findById(EDIT_ID) && notaFotosDe(findById(EDIT_ID)).indexOf(id)>=0); }));
 }
 function descartarImagenesSinPegar(soloPago){
   var ids=imagenesSinPegar(soloPago); if(!ids.length) return 0;
   FORM_COMPS=compsArr(FORM_COMPS).filter(function(id){ return ids.indexOf(id)<0; });
   if(typeof FORM_COMPS2!=='undefined') FORM_COMPS2=compsArr(FORM_COMPS2).filter(function(id){ return ids.indexOf(id)<0; });
   if(typeof FORM_ATC_FOTOS!=='undefined'){ FORM_ATC_FOTOS=compsArr(FORM_ATC_FOTOS).filter(function(id){ return ids.indexOf(id)<0; }); renderAtcFotosForm(); }
+  if(typeof FORM_NOTA_FOTOS!=='undefined' && compsArr(FORM_NOTA_FOTOS).some(function(id){ return ids.indexOf(id)>=0; })){ FORM_NOTA_FOTOS=[]; NOTA_FOTO.gen++; NOTA_FOTO.ia=null; NOTA_FOTO.vuelo=false; notaFotoPintar(); }
   /* Nunca una imagen que algún pedido todavía nombra (§4fy): la regla de `borrarFotoSiNadieLaUsa`. Acá
      se escapaba y así se iba a la papelera el comprobante de una venta ya guardada (25/09). */
   if(CONNECTED) ids.forEach(function(id){ if(!fotoEnUso(id)) apiBorrarFoto(fidLimpio(id)).catch(function(){}); });
@@ -14674,7 +14695,7 @@ function clearErr(){ var els=document.querySelectorAll('.err'); for(var i=0;i<el
 function markErr(id){ document.getElementById(id).classList.add('err'); }
 /* Los nombres de lo marcado en rojo, en el orden del formulario (para el aviso «Falta: …») y el primero a la vista con el foco. */
 var FORM_NOMBRES={ 'f-vendedor':'vendedor', 'f-cliente':'cliente', 'f-celular':'celular', 'f-nota':'nota de venta', 'f-zona':'zona', 'f-oc':'N° de OC',
-  'f-rpt-suc':'sucursal', 'f-fecha':'fecha', 'f-turno':'turno', 'f-direccion':'dirección', 'f-maps':'ubicación' };
+  'f-rpt-suc':'sucursal', 'nota-foto-box':'foto de la nota de venta', 'f-fecha':'fecha', 'f-turno':'turno', 'f-direccion':'dirección', 'f-maps':'ubicación' };
 function formFaltanNombres(){
   var out=[];
   [].forEach.call(document.querySelectorAll('#view-form .err'), function(e){
@@ -28161,6 +28182,7 @@ function submitPedido(){
   /* La nota de venta no se exige en una ATC: no hay venta que anotar, y el campo ni se
      muestra — sin esta excepción el formulario se trababa pidiendo algo invisible (§4bt). */
   if(!lite && docTipoSel()==='OC' && !document.getElementById('f-nota').value.trim()){ markErr('f-nota'); ok=false; }
+  if(!notaFotoListo() && !(NOTA_FOTO.sub>0)){ markErr('nota-foto-box'); ok=false; }   // subiendo: lo dice el aviso de «esperá» de abajo   // 📷🧾 (11/12) la foto de la nota, obligatoria para los vendedores
   if(!vendedor){ markErr('f-vendedor'); ok=false; }
   if(!cliente){ markErr(_rpt?'f-rpt-suc':'f-cliente'); ok=false; }
   // 🏪 A una sucursal no se la llama por teléfono para coordinar: el celular no aplica.
@@ -28237,6 +28259,12 @@ function submitPedido(){
   if(docTipoSel()==='ATC' && ATC_FOTO_SUBIENDO>0){
     toast('📷 Esperá que termine de subir la foto del producto y volvé a tocar Guardar.','err',7000);
     try{ document.getElementById('wrap-atc-fotos').scrollIntoView({block:'center'}); }catch(e){}
+    return;
+  }
+  /* 📷🧾 (11/12) La foto de la nota que todavía está subiendo se perdería. */
+  if(docTipoSel()==='OC' && NOTA_FOTO.sub>0){
+    toast('📷 Esperá que termine de subir la foto de la nota y volvé a tocar Guardar.','err',7000);
+    try{ document.getElementById('nota-foto-box').scrollIntoView({block:'center'}); }catch(e){}
     return;
   }
   var _cantMal=cantidadesMal();   // (26/09) 0, 2,5, −2 o vacía: no se inventa otra cantidad
@@ -29309,6 +29337,8 @@ function submitPedido(){
   /* 🔀 (21/11, dueño, con la captura: *«tarda en aparecer… antes de guardar debería volver a este mensaje, mostrarlo y de ahí recién permitir
      guardar»*) Si otra vendedora de la misma marca atiende a este cliente según Kommo, antes de guardar se vuelve a mostrar el aviso y hay que
      tocar «Guardar igual» (nunca lo impide: el cliente no se perjudica). Si Kommo todavía no contestó, se espera (CRUCE_GUARDAR_MS como mucho). */
+  var _nfx=notaFotoAntesDeGuardar(_otraVez); if(_nfx!==true) return;   // 📷🧾 (11/12) la foto de la nota y lo que dijo Claude
+  try{ notaFotoAlRec(rec, prev); }catch(e){ console.error(e); }   // …y quedan en el pedido (después de la pregunta: «Guardar igual» se anota)
   var _cx=cruceAntesDeGuardar(_otraVez); if(_cx!==true) return;
   try{ obsIaFormAplicar(rec, (isEdit && !_deBorrador) ? prev : null); }catch(eI){ console.error(eI); }
   var _obsRev=[]; try{ _obsRev=obsRevAvisos(rec, (isEdit && !_deBorrador) ? prev : null, docTipoSel()); }catch(eO){ console.error(eO); _obsRev=[]; }
@@ -31382,7 +31412,7 @@ var ATC_FOTOS_MAX=2;
 var FORM_ATC_FOTOS=[], ATC_FOTO_SUBIENDO=0, ATC_FOTO_GEN=0;
 function atcFotos(p){ var a=atcDe(p); return compsArr(a && a.fot).slice(0, ATC_FOTOS_MAX); }
 function fotosEntregaDe(p){
-  var f=atcFotos(p), todas=fotosDe(p);
+  var f=atcFotos(p).concat(typeof notaFotosDe==='function' ? notaFotosDe(p) : []), todas=fotosDe(p);   // 📷🧾 (11/12) ni la foto de la nota de venta
   if(!f.length) return todas;
   return todas.filter(function(x){ return f.indexOf(fidLimpio(x))<0; });
 }
@@ -31478,7 +31508,7 @@ function formNuevoHuella(){
     if(e.type==='file' || e.id==='f-vendedor') return null;
     return [e.id||e.tagName, e.type==='checkbox'?e.checked:e.value];
   });
-  return JSON.stringify([campos, VENTA_TIENDA, docTipoSel(), segVal('f-pagado'), segVal('f-turno'), FORM_COMPS, FORM_COMPS2, FORM_ATC_FOTOS]);
+  return JSON.stringify([campos, VENTA_TIENDA, docTipoSel(), segVal('f-pagado'), segVal('f-turno'), FORM_COMPS, FORM_COMPS2, FORM_ATC_FOTOS, FORM_NOTA_FOTOS]);
 }
 /* ❓ (16/11) Con `otraVez` (lo que preguntó, para volver a correrlo), la ventana del panel: devuelve null mientras espera la respuesta
    (quien llama corta ahí, sin abrir nada). Sin `otraVez`, la del navegador, como antes. */
@@ -31510,6 +31540,7 @@ function resetForm(){
   try{ obsIaFormOlvidar(); }catch(e){}         // 🤖📌 (16/11, 345/349) lo arreglado y lo prometido eran de ese pedido
   totalAutoOlvidar();                          // 🧮 (06/11) el total que se completa solo empieza de cero
   try{ notaLeerOlvidar(); }catch(e){}          // 🧾 (mejora 216) lo leído de una nota era del pedido de antes
+  try{ notaFotoOlvidar(null); }catch(e){}       // 📷🧾 (11/12) la foto de la nota era del pedido de antes
   BANCO_EXTRA='';                             // era del pedido que se estaba editando
   document.getElementById('edit-banner').classList.remove('on');
   /* (30/09, R1-3) Propone el próximo día CON CAMIÓN (sin domingo ni feriado), no «mañana» a secas: la víspera de un feriado
@@ -31608,6 +31639,7 @@ function editPedido(id){
   segSet('f-atc-tipo', atcTipo(rec));                            // 🛡️🔧 (§4lj) una ATC sin marca vuelve sin elegir
   pintarPiezasAtc(); ponerPiezasAtc(atcDe(rec)||{});
   FORM_ATC_FOTOS=atcFotos(rec); ATC_FOTO_SUBIENDO=0; ATC_FOTO_GEN++; renderAtcFotosForm(); pintarAtcFalta(null);   // 📷🎧 (§4lh)
+  try{ notaFotoOlvidar(rec); }catch(e){}   // 📷🧾 (11/12) la foto de la nota que ya tenía
   pintarDocTipo();
   document.getElementById('f-vendedor').value=rec.vendedor||''; applyVendedorLite();
   document.getElementById('f-cliente').value=rec.cliente||'';
@@ -33192,7 +33224,7 @@ function paraGuardarChk(){
   if(cotF) chk.push(['Vale hasta', !!fxPasosEstado()[2]]);
   if(!tienda && !cotF){ chk.push(['Fecha',!!f]); if(tipo!=='RPT') chk.push(['Zona',!!zona]); }
   if(!tienda && !cotF && fxUbicMal()) chk.push(['Ubicación', false]);   // §4ok-E5: solo cuando Guardar la frena
-  if(tipo==='OC' && !lite){ chk.push(['Celular',!!cel && !celFormFalta(v)]); chk.push(['Nota',!!val('f-nota')]); if(!cliEsInterno(v)) chk.push(['Saldo o pagado', !!fxPasosEstado(true)[3]]); }
+  if(tipo==='OC' && !lite){ chk.push(['Celular',!!cel && !celFormFalta(v)]); chk.push(['Nota',!!val('f-nota')]); if(notaFotoPide()) chk.push(['Foto de la nota', notaFotoListo()]); if(!cliEsInterno(v)) chk.push(['Saldo o pagado', !!fxPasosEstado(true)[3]]); }
   if(recibioFormHace(v)) chk.push(['Quién recibió el efectivo', !recibioFormFalta(v)]);   // 💵 (07/11) lo mismo que Guardar   // 📱 (§4ok-95) el celular, con WhatsApp como pide Guardar
   if(tipo==='ATC'){                                     // 🎧 (§4lh) lo obligatorio de la ATC, la misma cuenta que `submitPedido`
     var _fa={}; atcFaltan(EDIT_ID ? findById(EDIT_ID) : null).forEach(function(x){ _fa[x.id]=1; });
@@ -33285,6 +33317,7 @@ function gladoCampo(k){
     case 'Ubicación': return g('f-maps');
     case 'Celular': return g('f-celular');
     case 'Nota': return g('f-nota');
+    case 'Foto de la nota': return g('nota-foto-box');
     case 'Saldo o pagado': return segVal('f-pagado')==='NO' ? g('f-saldo') : (segVal('f-pagado')==='SI' ? (g('f-metodo')||g('f-pagado')) : g('f-pagado'));
     case 'Quién recibió el efectivo': return g('f-recibio-box');
     case 'Garantía o STC': return g('f-atc-tipo');
@@ -33327,6 +33360,7 @@ function faltaCampoTxt(k){
     case 'Ubicación': return 'La ubicación no se entiende o queda fuera de Santa Cruz: pegá el enlace de Google Maps de nuevo';
     case 'Celular': return val('f-celular') ? 'El celular tiene que ser de WhatsApp: 8 números que empiezan con 6 o 7 (ej. 71234567)' : 'Falta el celular del cliente (8 números, ej. 71234567)';
     case 'Nota': return 'Falta el N° de la nota de venta';
+    case 'Foto de la nota': return 'Falta la foto de la nota de venta: tocá «📷 Subir la foto de la nota»';
     case 'Saldo o pagado':
       if(segVal('f-pagado')==='SI') return segVal('f-metodo') ? 'Falta el monto total cobrado' : 'Falta con qué pagó: tocá Efectivo, QR o Tarjeta';
       return segVal('f-pagado')==='NO' ? 'Falta el saldo por cobrar (lo que falta pagar)' : 'Falta decir si ya pagó: tocá «SÍ, pagó todo» o poné el saldo por cobrar';
@@ -33511,6 +33545,213 @@ function fxDupNotaBuscar(){
   });
   out.sort(function(a,b){ return String(b.p.fecha||'').localeCompare(String(a.p.fecha||'')); });
   return out.slice(0,4);
+}
+/* ============================================================================
+   📷🧾 LA FOTO DE LA NOTA DE VENTA, OBLIGATORIA PARA LOS VENDEDORES, Y LA REVISIÓN DE CLAUDE (11/12; dueño: «nota de venta obligatorio para los
+   vendedores, con imagen cargada, y revisión de IA que está llenada»).
+   · A quién: una venta NUEVA de 📄 OC (también la venta de tienda y el borrador de Kommo que se completa) de un vendedor del equipo (no Eduardo,
+     ROHO ni los internos: `esVendedorLite`, `cliEsInterno`). Editar una venta ya guardada no la pide (las de antes no tienen foto).
+   · La foto sube a Drive apenas se elige (`subirFoto`, como la de la ATC) y al guardar queda en el pedido: en `nfot` (adentro del primer
+     producto) y en la columna de fotos (`p.fotos`, la que cuida el barrido de huérfanas, §4ep). `fotosEntregaDe` no la cuenta como de la entrega.
+   · 🤖 Apenas sube, Claude la lee (`leerNota`, la acción del servidor de «🧾 Leer la nota», tope NOTA_TOPE_DIA) y el panel compara:
+     es una nota de venta, se lee, está llenada (cliente, productos o total), el N° es el que se escribió y el total da con los productos.
+     Lo que no coincide se dice debajo de la foto y al Guardar se pregunta («✏️ Corregir» / «💾 Guardar igual»): Claude puede leer mal la letra
+     a mano, nunca frena solo. Si Claude no está (tope, sin crédito, práctica, sin conexión, servidor viejo) se guarda igual y queda anotado.
+     Mientras lee, Guardar espera hasta NOTA_FOTO_ESPERA_MS y después guarda (la venta nunca queda trabada por Claude).
+   · Sin la foto, Guardar no deja (como el N° de nota); con la contraseña de Administración pregunta «Guardar sin la foto».
+   · En el pedido queda `nfia` = lo que dijo Claude: { n: N° leído, t: total leído, ok, av:[lo que no coincidía], g:1 si se guardó igual, err }.
+   · En Playwright apagado salvo `window.NOTA_FOTO_PRUEBA`. `tests/test_nota_foto.js`.
+   ========================================================================== */
+var NOTA_FOTO_ESPERA_MS=25000;
+var FORM_NOTA_FOTOS=[], NOTA_FOTO={ sub:0, gen:0, ia:null, vuelo:false, esp:null, sinEsperar:false, igual:null };
+function notaFotoActiva(){ try{ return !navigator.webdriver || !!window.NOTA_FOTO_PRUEBA; }catch(e){ return true; } }
+function notaFotosDe(p){ var x=p && p.productos && p.productos[0]; return compsArr(x && x.nfot).slice(0, 1); }
+function notaFotoVend(){ return String((document.getElementById('f-vendedor')||{}).value||'').trim(); }
+function notaFotoPide(){
+  if(!notaFotoActiva() || docTipoSel()!=='OC') return false;
+  var v=notaFotoVend(); if(!v || esVendedorLite(v) || cliEsInterno(v)) return false;
+  if(EDIT_ID && !borradorDe(EDIT_ID)) return false;
+  return true;
+}
+function notaFotoListo(){ return !notaFotoPide() || UNLOCKED || compsArr(FORM_NOTA_FOTOS).length>0; }
+function notaFotoDig(t){ return String(t==null?'':t).replace(/\D+/g,'').replace(/^0+/,''); }
+function notaFotoSumaForm(){ var t=0; try{ getProductos().forEach(function(x){ t=r2(t+(Number(x.cant)||0)*(Number(x.precio)||0)); }); }catch(e){} return t; }
+/* Lo que no coincide entre la foto y el formulario: [{c, t}]. `n` = lo que leyó Claude. */
+function notaFotoProblemas(n){
+  if(!n) return [];
+  var P=[];
+  if(n.es_nota_venta===false){ P.push({ c:'no_es', t:'La foto no parece una nota de venta: subí la foto de la nota (la del talonario, con su número).' }); return P; }
+  if(n.legible===false) P.push({ c:'borrosa', t:'La foto casi no se lee: sacala de nuevo, de frente y con buena luz.' });
+  var leido=notaFotoDig(n.nota), escrito=notaFotoDig((document.getElementById('f-nota')||{}).value);
+  if(!leido){ if(n.legible!==false) P.push({ c:'sin_num', t:'No se ve el N° de la nota en la foto.' }); }
+  else if(escrito && leido!==escrito) P.push({ c:'num', t:'La foto dice nota N° '+leido+' y escribiste '+escrito+'.' });
+  var prods=(n.productos||[]).filter(function(x){ return x && String(x.desc||'').trim(); }).length, tot=Number(n.total)||0;
+  if(!String(n.cliente||'').trim() && !prods && !(tot>0)) P.push({ c:'vacia', t:'La nota parece sin llenar: no se ve el cliente, los productos ni el total.' });
+  var suma=notaFotoSumaForm();
+  if(tot>0 && suma>0 && Math.abs(tot-suma)>1) P.push({ c:'total', t:'La nota dice total Bs '+fmtBs(tot).replace(/^Bs\s*/,'')+' y los productos del pedido suman Bs '+fmtBs(suma).replace(/^Bs\s*/,'')+'.' });
+  return P;
+}
+function notaFotoErrTxt(e){ e=String(e||'');
+  return e==='tope' ? 'ya se usó el tope de lecturas de hoy' : e==='ia_apagada' ? 'la lectura de notas está apagada' : e==='practica' ? 'modo práctica'
+       : e==='sin_clave' ? 'al servidor le falta la clave de Claude' : e==='servidor' ? 'el servidor no tiene la lectura de notas' : e==='ocupado' ? 'Claude está ocupado'
+       : /tardo/.test(e) ? 'Claude tardó demasiado' : e==='no_se_lee' ? 'no se pudo leer la foto' : 'sin conexión o el servidor no contestó'; }
+function notaFotoIaHtml(){
+  var arr=compsArr(FORM_NOTA_FOTOS); if(!arr.length) return '';
+  if(NOTA_FOTO.vuelo) return '<div class="nfo-ia">🤖 Claude está revisando la nota… (unos segundos; podés seguir llenando)</div>';
+  var ia=NOTA_FOTO.ia; if(!ia || ia.fid!==arr[0]) return '';
+  if(ia.err) return '<div class="nfo-ia">🤖 No se pudo revisar con Claude ('+esc(notaFotoErrTxt(ia.err))+'): la venta se guarda igual.</div>';
+  var P=notaFotoProblemas(ia.nota);
+  if(!P.length){ var n=ia.nota||{}, tt=Number(n.total)||0;
+    return '<div class="nfo-ia ok">✅ 🤖 Claude leyó la nota'+(notaFotoDig(n.nota)?(' N° '+esc(notaFotoDig(n.nota))):'')+(tt>0?(' · total '+esc(fmtBs(tt))):'')+': coincide con el pedido.</div>'; }
+  return '<div class="nfo-ia mal">⚠️ 🤖 Revisá:<ul>'+P.map(function(x){ return '<li>'+esc(x.t)+'</li>'; }).join('')+'</ul>'+
+    '<div class="nfo-sub">Claude puede leer mal la letra a mano: si la nota está bien, al guardar elegí «Guardar igual».</div></div>';
+}
+function notaFotoPintar(){
+  var box=document.getElementById('nota-foto-box'); if(!box) return;
+  var arr=compsArr(FORM_NOTA_FOTOS), pide=notaFotoPide(), ve=notaFotoActiva() && docTipoSel()==='OC' && (pide || arr.length>0);
+  if(!ve){ if(!box.hidden){ box.hidden=true; box.innerHTML=''; } return; }
+  var h='<div class="nfo-t">📷 Foto de la nota de venta'+(pide?' <span class="req">*</span>':'')+'</div><div class="nfo-fila">';
+  arr.forEach(function(fid, i){ h+='<span class="foto">'+fotoImgHtml(fid,{ alt:'Foto de la nota de venta', title:'Ver en grande', onclick:'notaFotoVer()' })+
+    '<button type="button" title="Quitar la foto" onclick="notaFotoQuitar()">✕</button></span>'; });
+  if(NOTA_FOTO.sub>0) h+='<span class="atc-foto-sub">⏳ Subiendo la foto… esperá un momento</span>';
+  else if(!arr.length) h+='<button type="button" class="nfo-add" id="nota-foto-add" onclick="notaFotoAdjuntar()">📷 Subir la foto de la nota</button>';
+  h+='</div>';
+  if(!arr.length && NOTA_FOTO.sub<=0) h+='<div class="nfo-sub">'+(pide ? 'Obligatoria: la nota del talonario entera, con su número, de frente y con buena luz. Claude la revisa.' : 'La foto de la nota.')+'</div>';
+  h+=notaFotoIaHtml();
+  if(box.innerHTML!==h) box.innerHTML=h;
+  box.hidden=false;
+}
+function notaFotoVer(){ var a=compsArr(FORM_NOTA_FOTOS); if(a[0]) window.open(fotoVer(fidLimpio(a[0])),'_blank'); }
+function notaFotoAdjuntar(){
+  if(!CONNECTED){ toast('Sin conexión: conectate para subir la foto de la nota','err'); return; }
+  if(NOTA_FOTO.sub>0 || compsArr(FORM_NOTA_FOTOS).length) return;
+  var el=document.getElementById('notafoto-input'); if(!el) return;
+  el.value=''; el.click();
+}
+function notaFotoElegida(ev){
+  var inp=ev && ev.target, f=inp && inp.files && inp.files[0];
+  try{ inp.value=''; }catch(e){}
+  if(!f) return Promise.resolve();
+  if(f.type && !/^image\//i.test(f.type)){ toast('Eso no es una foto: elegí la foto de la nota (JPG o PNG).','err'); return Promise.resolve(); }
+  return notaFotoSubir(f);
+}
+/* Sube la foto y, si la venta la pide, se la pasa a Claude. Devuelve la promesa (las pruebas la esperan). */
+function notaFotoSubir(f){
+  if(!f || NOTA_FOTO.sub>0 || compsArr(FORM_NOTA_FOTOS).length) return Promise.resolve();
+  var gen=++NOTA_FOTO.gen; NOTA_FOTO.ia=null; NOTA_FOTO.vuelo=false; NOTA_FOTO.sinEsperar=false; NOTA_FOTO.igual=null;
+  NOTA_FOTO.sub=1; notaFotoPintar();
+  toast('Achicando y subiendo la foto de la nota…','ok');
+  var cli=String((document.getElementById('f-cliente')||{}).value||''), dataUrl='';
+  var tirar=function(fid){ if(fid && CONNECTED && !fotoEnUso(fid)) apiBorrarFoto(fidLimpio(fid)).catch(function(){}); };
+  return fotoCronometro(f, NOTA_FOTO_PX, NOTA_FOTO_CAL).then(function(d){
+    dataUrl=String(d||'');
+    return subirFoto('form', 'nota_'+cli, dataUrl);
+  }).then(function(res){
+    if(gen!==NOTA_FOTO.gen){ if(res && res.fotoId) tirar(res.fotoId); return; }
+    NOTA_FOTO.sub=0;
+    if(!res || !res.ok || !res.fotoId){ notaFotoPintar(); toast('No se pudo guardar la foto de la nota'+(res && res.error ? (' ('+res.error+')') : '')+': probá de nuevo.','err'); return; }
+    FORM_NOTA_FOTOS=[res.fotoId];
+    notaFotoPintar(); notaFotoAvisar();
+    toast('Foto de la nota lista ✓ · '+fotoTiempoTxt(),'ok');
+    if(notaFotoPide()) return notaFotoLeer(dataUrl, res.fotoId, gen);
+  }).catch(function(e){
+    if(gen!==NOTA_FOTO.gen) return;
+    NOTA_FOTO.sub=0; notaFotoPintar();
+    toast('No se pudo subir la foto de la nota: '+motivoDeError(e),'err');
+  });
+}
+function notaFotoLeer(dataUrl, fid, gen){
+  var m=String(dataUrl||'').match(/^data:(image\/[a-z+.\-]+);base64,(.+)$/i);
+  if(!m){ NOTA_FOTO.ia={ fid:fid, err:'sin_foto' }; notaFotoPintar(); return Promise.resolve(); }
+  if(!servidorTiene(NOTA_SERVIDOR)){ NOTA_FOTO.ia={ fid:fid, err:'servidor' }; notaFotoPintar(); return Promise.resolve(); }
+  NOTA_FOTO.vuelo=true; notaFotoPintar();
+  return conTopeDuro(Promise.resolve().then(function(){ return apiPost({ action:'leerNota', img:m[2], mt:m[1].toLowerCase() }); }), NOTA_TOPE_MS, 'tardo_nota').then(function(res){
+    if(gen!==NOTA_FOTO.gen) return;
+    NOTA_FOTO.vuelo=false;
+    NOTA_FOTO.ia=(res && res.ok && res.nota) ? { fid:fid, nota:res.nota } : { fid:fid, err:(res && res.error) || 'ia_error', res:res };
+    notaFotoPintar(); notaFotoAvisar();
+  }, function(e){
+    if(gen!==NOTA_FOTO.gen) return;
+    NOTA_FOTO.vuelo=false; NOTA_FOTO.ia={ fid:fid, err:String((e && e.message) || 'red') };
+    notaFotoPintar(); notaFotoAvisar();
+  });
+}
+/* «Para guardar», los pasos y la marca roja se repintan. */
+function notaFotoAvisar(){ try{ if(typeof fxDerPintar==='function') fxDerPintar(); }catch(e){} try{ faltaCampoLuego(); }catch(e){} try{ fpPintar(); }catch(e){}
+  var b=document.getElementById('nota-foto-box'); if(b && compsArr(FORM_NOTA_FOTOS).length) b.classList.remove('err'); }
+/* Quitar: una recién subida (que ningún pedido nombra) se borra de Drive; la que el pedido ya tenía sale al guardar. */
+function notaFotoQuitar(){
+  var arr=compsArr(FORM_NOTA_FOTOS), fid=arr[0]; if(!fid) return;
+  FORM_NOTA_FOTOS=[]; NOTA_FOTO.gen++; NOTA_FOTO.ia=null; NOTA_FOTO.vuelo=false; NOTA_FOTO.esp=null; NOTA_FOTO.sinEsperar=false; NOTA_FOTO.igual=null;
+  notaFotoPintar(); notaFotoAvisar();
+  var prev=EDIT_ID ? findById(EDIT_ID) : null;
+  if(!(prev && notaFotosDe(prev).indexOf(fid)>=0)) borrarFotoSiNadieLaUsa(fid);
+}
+/* Un pedido nuevo, otro que se abre para editar: lo de antes ya no es de este formulario. */
+function notaFotoOlvidar(rec){
+  NOTA_FOTO.gen++; NOTA_FOTO.sub=0; NOTA_FOTO.ia=null; NOTA_FOTO.vuelo=false; NOTA_FOTO.esp=null; NOTA_FOTO.sinEsperar=false; NOTA_FOTO.igual=null;
+  FORM_NOTA_FOTOS=rec ? notaFotosDe(rec) : [];
+  notaFotoPintar();
+}
+/* Antes de guardar (desde `submitPedido`): true = seguir; null = esperando (Claude o la pregunta); false = volver al formulario. */
+function notaFotoAntesDeGuardar(otraVez){
+  if(!notaFotoPide()) return true;
+  var arr=compsArr(FORM_NOTA_FOTOS);
+  if(!arr.length){
+    if(!UNLOCKED) return false;   // ya lo frenó la lista de lo que falta
+    var r0=preguntaYa('📷 Falta la foto de la nota de venta.\n\nUn vendedor NO puede guardar sin ella. Vos tenés la clave de Administración.\n\nAceptar: guardar sin la foto. Cancelar: subirla.',
+      { icono:'📷', aviso:true, titulo:'Falta la foto de la nota de venta', lineas:['Un vendedor no puede guardar sin ella. Vos tenés la clave de Administración.'],
+        no:'📷 Subir la foto', si:'💾 Guardar sin la foto' }, otraVez);
+    if(r0===true) NOTA_FOTO.igual=['sin_foto'];
+    return r0;
+  }
+  if(NOTA_FOTO.vuelo && !NOTA_FOTO.sinEsperar){
+    if(NOTA_FOTO.esp){ toast('🤖 Sigo revisando la nota… se guarda en cuanto termine.', '', 3000); return null; }
+    var E={ g:NOTA_FOTO.gen }; NOTA_FOTO.esp=E;
+    toast('🤖 Claude está revisando la foto de la nota… se guarda en cuanto termine (unos segundos).', '', 5000);
+    var vueltas=0, mira=function(){
+      if(NOTA_FOTO.esp!==E) return;
+      var vf=document.getElementById('view-form');
+      if(NOTA_FOTO.gen!==E.g || (vf && !vf.classList.contains('active'))){ NOTA_FOTO.esp=null; return; }   // cambió la foto o salió del formulario: no se guarda solo
+      if(!NOTA_FOTO.vuelo || (++vueltas)*250>=NOTA_FOTO_ESPERA_MS){
+        NOTA_FOTO.esp=null; if(NOTA_FOTO.vuelo) NOTA_FOTO.sinEsperar=true;
+        otraVez(); return;
+      }
+      setTimeout(mira, 250);
+    };
+    setTimeout(mira, 250);
+    return null;
+  }
+  var ia=NOTA_FOTO.ia; if(!ia || ia.fid!==arr[0] || ia.err) return true;
+  var P=notaFotoProblemas(ia.nota); if(!P.length) return true;
+  var r=preguntaYa('🤖 Revisé la foto de la nota de venta:\n\n'+P.map(function(x){ return '• '+x.t; }).join('\n')+'\n\nAceptar: guardar igual. Cancelar: corregir.',
+    { icono:'🤖', aviso:true, titulo:'Revisá la nota de venta', lineas:P.map(function(x){ return x.t; }).concat(['Claude puede leer mal la letra a mano: si la nota y el pedido están bien, guardá igual.']),
+      no:'✏️ Corregir', si:'💾 Guardar igual' }, otraVez);
+  if(r===true) NOTA_FOTO.igual=P.map(function(x){ return x.c; });
+  if(r===false){ var b=document.getElementById('nota-foto-box'); if(b){ try{ b.scrollIntoView({ block:'center', behavior:'smooth' }); }catch(e){} } }
+  return r;
+}
+/* Al guardar: la foto adentro del pedido (y en la columna de fotos) y lo que dijo Claude. */
+function notaFotoAlRec(rec, prev){
+  if(!rec || !(rec.productos||[]).length) return;
+  var antes=prev ? notaFotosDe(prev) : [], ahora=(docTipoSel()==='OC') ? compsArr(FORM_NOTA_FOTOS).slice(0,1) : antes;
+  var x0=rec.productos[0];
+  rec.productos.forEach(function(x){ if(x && x!==x0){ delete x.nfot; delete x.nfia; } });
+  if(ahora.length) x0.nfot=ahora; else delete x0.nfot;
+  var col=fotosDe(rec).filter(function(f){ var k=fidLimpio(f); return !(antes.indexOf(k)>=0 && ahora.indexOf(k)<0); });
+  var colL=col.map(fidLimpio); ahora.forEach(function(f){ if(colL.indexOf(f)<0){ col.push(f); colL.push(f); } });
+  rec.fotos=col;
+  var viejo=null; try{ viejo=prev && prev.productos && prev.productos[0] && prev.productos[0].nfia; }catch(e){}
+  var ia=NOTA_FOTO.ia, fid=ahora[0];
+  if(!fid){ if(NOTA_FOTO.igual && NOTA_FOTO.igual[0]==='sin_foto') x0.nfia={ err:'sin_foto', g:1, q:(typeof quienEdita==='function'?quienEdita():'') }; else delete x0.nfia; return; }
+  if(ia && ia.fid===fid){
+    if(ia.err){ x0.nfia={ err:String(ia.err).slice(0,40) }; return; }
+    var n=ia.nota||{}, P=notaFotoProblemas(n);
+    x0.nfia={ n:notaFotoDig(n.nota), t:r2(Number(n.total)||0), ok:!P.length };
+    if(P.length){ x0.nfia.av=P.map(function(z){ return z.c; }); if(NOTA_FOTO.igual) x0.nfia.g=1; }
+  } else if(NOTA_FOTO.vuelo && fid===compsArr(FORM_NOTA_FOTOS)[0]){ x0.nfia={ err:'sin_esperar' }; }
+  else if(viejo && antes.indexOf(fid)>=0) x0.nfia=viejo;
+  else delete x0.nfia;
 }
 /* ============================================================================
    §4ok-99 (05/11) EL N° DE NOTA SE REVISA AL ESCRIBIRLO. En octubre hubo 15 notas que no seguían el talonario de su vendedor («11111»,
@@ -33982,7 +34223,7 @@ function fxPasosEstado(sinRecibio){   // sinRecibio: el chip «Saldo o pagado» 
   var atcMal=false; try{ atcMal = tipo==='ATC' && atcFaltan(EDIT_ID ? findById(EDIT_ID) : null).length>0; }catch(e){}
   return [
     !!val('f-vendedor') && !!val(tipo==='RPT'?'f-rpt-suc':'f-cliente') && (lite || tipo==='RPT' || (!!val('f-celular') && !celFormFalta(val('f-vendedor')))) &&   // 📱 (§4ok-95) lo mismo que Guardar
-      (lite || tipo!=='OC' || !!val('f-nota')) && (!esRoho(val('f-vendedor')) || !!val('f-oc')) && !atcMal,
+      (lite || tipo!=='OC' || !!val('f-nota')) && notaFotoListo() && (!esRoho(val('f-vendedor')) || !!val('f-oc')) && !atcMal,
     prods,
     tienda || (!!val('f-fecha') && !!val('f-zona') && !fxUbicMal() &&
       !(tipo==='ATC' && !UNLOCKED && atcDiaMal(val('f-fecha'), EDIT_ID ? findById(EDIT_ID) : null))),   // 🎧 (19/11, Fable A6) lunes o martes, lo mismo que Guardar · §4ok-E5: la ubicación que Guardar frena (no se entiende o fuera de Santa Cruz)
@@ -74255,7 +74496,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-11-d';
+var PANEL_V='2026-12-11-e';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -78383,6 +78624,7 @@ function notaLeerPintar(){
   if(w.hidden===ve) w.hidden=!ve;
   if(!ve && (NOTA_LEER.vuelo || NOTA_LEER.ultimo)) notaLeerOlvidar();
   notaLeerBoton();
+  try{ notaFotoPintar(); }catch(e){}   // 📷🧾 (11/12)
 }
 /* Un pedido nuevo (resetForm), otro tipo o una edición: lo leído —y lo que está leyendo— ya no es de este formulario. */
 function notaLeerOlvidar(){
@@ -85910,6 +86152,10 @@ document.addEventListener('DOMContentLoaded',function(){
   (function(){ var fn=document.getElementById('f-nota'), fv=document.getElementById('f-vendedor');   // §4ok-99: el N° de nota, al salir del campo
     if(fn){ fn.addEventListener('blur', notaRevisarPintar); fn.addEventListener('input', notaRevisarOcultar); }
     if(fv) fv.addEventListener('change', function(){ var el=document.getElementById('fx-nota'); if(el && !el.hidden) notaRevisarPintar(); }); })();
+  (function(){ var t=null, fc=document.querySelector('#view-form .form-card'), fv=document.getElementById('f-vendedor');   // 📷🧾 (11/12) la caja de la foto de la nota sigue al vendedor, al N° y a los productos
+    var luego=function(){ clearTimeout(t); t=setTimeout(function(){ try{ notaFotoPintar(); }catch(e){} }, 180); };
+    if(fc){ fc.addEventListener('input', luego); fc.addEventListener('change', luego); }
+    if(fv){ fv.addEventListener('input', luego); fv.addEventListener('change', luego); } })();
   ['f-celular','f-nit','f-cliente'].forEach(function(id){ document.getElementById(id).addEventListener('input',nxCliProgramar); });   // 👋 (§4js, P1) ¿ya compró? por celular, NIT o nombre
   (function(){ var fc=document.querySelector('#view-form .form-card'); if(fc){ ['input','change','click'].forEach(function(t){ fc.addEventListener(t, fxLadosProgramar); }); } })();   // 🖥️ (§4ig) el pedido en vivo
   window.addEventListener('resize', function(){ clearTimeout(FX_LADOS_T); FX_LADOS_T=setTimeout(fxFormPintar, 200); });
