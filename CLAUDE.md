@@ -2229,6 +2229,8 @@ filtro de estado; tocar un paso filtra), motivos en barras que filtran y tarjeta
   el histórico del sistema; estaban como 160x190 y 180x190, duplicando al CH1208 y al CH1223, y el cuadrito mostraba el stock de la otra medida).
   Con la lista de precios que mandó el dueño (11/12): CH1281 = SOMIER TITANIO ICE **140x200**, CH2172 = SOMIER BiRELAX **180x190** (no «ESPECIAL») y el
   CH1612 nuevo = SOMIER TITANIO LATEX 160x200. Los colchones «Med.Esp.» x200 (CH1280, CH1389, CH1231, CH1788…) ya salen bien del Excel o del histórico.
+  🗑️ (11/12, dueño: *«elimina los combos»*; página 2026-12-11-b) los 60 combos (CMB…) salieron de `CODIGOS`: el formulario ya los rechazaba (`rechazarCombo`) y
+  confundían (CMBSE020-022 repetían los BEIGE). Un pedido viejo con código CMB sigue contando como combo por el NOMBRE («COMBO …», `pryTipoProd`).
 - Reemplaza la figura 3D de Eduardo en TODO el asistente: la esquina (`#asis-yo`), la cabecera de la ventana («Soy Bloki, tu asistente del panel»),
   «¿Quién está usando el panel?», la ventana «📢 Decir anuncio» y el grito del anuncio. Las fotos `asistente/eduardo-*.webp` quedan sin usar.
 - **Es un SVG armado en la página** (`blokiSvg(traje)` → `blokiSrc` = `data:image/svg+xml`, memo por traje), sin archivos: cinco trajes

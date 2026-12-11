@@ -52,7 +52,7 @@ const PREPARAR = _src.slice(_src.indexOf('function PREPARAR(){'), _src.indexOf('
   const r1b = await page.evaluate(()=>{
     var tipos=['colchon','somier','combo','almohada','respaldar','textil','otro'], out={};
     tipos.forEach(function(t){
-      var h, x={ colchon:{codigo:'CH1220'}, somier:{codigo:'CH1150'}, combo:{codigo:'CMBSE002'}, almohada:{codigo:'CD1403'}, respaldar:{codigo:'CH1942'}, textil:{desc:'PROTECTOR DE COLCHON'}, otro:{desc:'VARIOS'} }[t];
+      var h, x={ colchon:{codigo:'CH1220'}, somier:{codigo:'CH1150'}, combo:{codigo:'CMBSE002', desc:'COMBO SUEÑA ESSENTIAL'}, almohada:{codigo:'CD1403'}, respaldar:{codigo:'CH1942'}, textil:{desc:'PROTECTOR DE COLCHON'}, otro:{desc:'VARIOS'} }[t];
       h=prodIcoHtml(x);
       var d=new DOMParser().parseFromString('<div>'+h+'</div>', 'text/html'), s=d.querySelector('svg');
       out[t]={ svg:!!s, tipo:s&&s.getAttribute('data-pico'), cls:s&&s.getAttribute('class'), hidden:s&&s.getAttribute('aria-hidden'), txt:d.body.textContent, vb:s&&s.getAttribute('viewBox'),
