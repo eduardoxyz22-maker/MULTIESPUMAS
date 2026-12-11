@@ -2480,6 +2480,11 @@ Volver atrás: ✏️ a la versión anotada Y pegar la 11-a de `0bd8588…`.
   cargar»; desmarcar en Contabilidad (`ctaToggleRegistrado`) saca también `tr4c`. Los tildes de Eduardo del 07 al 10/12 (`tr4c` sin `r`) siguen como cargados
   (`tr4Viejo`, también en `porCargarSistema`).
 - 🔒 **Por ahora SOLO con la contraseña de Administración** (dueño, 10/12: *«que los vendedores aún no puedan usarlo… hay mucho que pulir»*; 2026-12-10-c): `tr4CmpVe()` = `UNLOCKED`; sin ella los botones se esconden (`tr4CmpBotonPintar`, desde `mostrarBotonesTodos` y `tr4BotonPintar`) y `tr4CmpAbrir` no abre. Para abrirlo a los vendedores, cambiar `tr4CmpVe`.
+- 🧾 **Los vendedores** (11/12, dueño con el Excel de Isabel y el de Sueña: *«¿por nro de factura? ¿cliente? ¿monto?»* y *«ellos a veces no facturan, usan nota de
+  remisión»*; página 2026-12-11-c): después de la factura/remisión, el **NIT** (`tr4CmpNit`: 5+ cifras, sin 0/99001-99003) y el **celular** (`tr4CmpTel`: 8 cifras que empiezan
+  con 6 o 7; «12345678» no) unen, SIEMPRE con el mismo monto, y no cuentan para «repetidos» (un cliente compra dos veces). La «Ref. Nro.» solo vale si es un número
+  (`tr4CmpRefVale`): los vendedores escriben ahí su propia cuenta («OC-39-11-ISABEL»). Con los Excel reales: Isabel 13 de 13 iguales; Juan Pablo (Sueña, 12
+  remisiones) 15 de 17 (antes 4 y 8 «parecen»). Lo del panel que no está en el Excel y tiene la factura anotada lo dice («buscala en el TR4»). `test_tr4_comparar` §9.
 - ⬆️ **Comparar con el TR4** (`tr4Cmp*`): Mis pedidos («⬆️ Subir Excel del TR4» y en la ventana del TR4) y Contabilidad → Revisar (el vendedor elegido; en
   Mayoristas, Eduardo). Lee el Excel de ventas del TR4 por los TÍTULOS (dos «Código» y « Vendedor»: vale el primero) y une cada documento con una venta por la
   referencia (`Ref. Nro.`/observaciones contra `nota`), la factura (`F`+`Nro. Factura`) o la remisión (`FR…`+`Nro. Doc.`) contra el N° de Contabilidad, y sin

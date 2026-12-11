@@ -48416,11 +48416,20 @@ function tr4CmpLeer(filas){
     var f=tr4CmpFechaDe(g(r,'fecha doc')), tot=tr4CmpMonto(g(r,'total neto')), tipo=String(g(r,'tipo')).trim().toUpperCase();
     if(!f) return;   // (Fable 13) sin fecha no es un documento (un total al pie, un renglón suelto)
     D.push({ i:i+hi+2, f:f, tipo:tipo, doc:tr4CmpNum(g(r,'nro doc')), fac:tr4CmpNum(g(r,'nro factura')), est:String(g(r,'estado')).trim().toUpperCase(),
-      cli:String(g(r,'nombre cliente')).trim(), tot:tot, refT:String(g(r,'ref tipo')).trim().toUpperCase(), ref:tr4CmpNum(g(r,'ref nro')),
+      cli:String(g(r,'nombre cliente')).trim(), tot:tot, refT:String(g(r,'ref tipo')).trim().toUpperCase(), ref:tr4CmpNum(g(r,'ref nro')), refRaw:String(g(r,'ref nro')).trim(),
+      nit:tr4CmpNit(g(r,'nit')), tel:tr4CmpTel(g(r,'telefono s')||g(r,'telefono')),
       vend:String(g(r,'vendedor')).trim(), alm:String(g(r,'almacen')).trim(), obs:String(g(r,'observaciones')).trim() });
   });
   return { docs:D };
 }
+/* 🧾 (11/12, dueño con el Excel de Isabel: «¿por nro de factura? ¿cliente? ¿monto?») el NIT y el celular del cliente también unen, SIEMPRE con el
+   mismo monto (un cliente puede tener varias ventas): con el Excel de Isabel, las 13 facturas se unieron así (10 por la factura, 3 por NIT + monto). */
+var TR4_NIT_GENERICO={ '0':1, '99001':1, '99002':1, '99003':1 };
+function tr4CmpNit(v){ var n=tr4CmpNum(v).replace(/^0+/,''); return (n.length>=5 && !TR4_NIT_GENERICO[n]) ? n : ''; }
+function tr4CmpTel(v){ var L=String(v==null?'':v).split(/[,;\/]| y /); for(var i=0;i<L.length;i++){ var d=L[i].replace(/\D+/g,'').slice(-8); if(/^[67]\d{7}$/.test(d)) return d; } return ''; }
+/* La referencia (Ref. Nro.) solo vale si es un número (la OC del cliente: Multicenter, ROHO, Tienda Amiga); los vendedores escriben ahí su propia
+   cuenta («OC-39-11-ISABEL»), que NO es el N° del panel y daba números falsos (dueño, 10/12: «eso es solo con Eduardo»). */
+function tr4CmpRefVale(d){ return !!d.ref && d.ref.length>=3 && /^[\s\d\-\/.#]+$/.test(String(d.refRaw==null ? d.ref : d.refRaw)); }
 function tr4CmpTokens(t){ return tr4CmpNorm(t).split(' ').filter(function(w){ return w.length>2; }); }
 /* ¿Este nombre del TR4 («Luis Eduardo Añez») es este vendedor del panel («Eduardo Añez»)? Todas las palabras de uno están en el otro. */
 function tr4CmpMismoVend(tr4, v){
@@ -48451,13 +48460,17 @@ function tr4CmpClavesDoc(d){
   var K=[];
   if(/^FR/.test(d.tipo) || /^R/.test(d.tipo)){ if(d.doc) K.push({ k:'R'+d.doc, t:'remision' }); }
   else if(/^F/.test(d.tipo) && d.fac){ K.push({ k:'F'+d.fac, t:'factura' }); }
-  if(d.ref && d.ref.length>=3) K.push({ k:'n'+d.ref, t:'ref' });
+  if(tr4CmpRefVale(d)) K.push({ k:'n'+d.ref, t:'ref' });
+  if(d.nit) K.push({ k:'N'+d.nit, t:'nit' });
+  if(d.tel) K.push({ k:'T'+d.tel, t:'cel' });
   tr4CmpObsNums(d.obs).forEach(function(n){ if(n!==d.ref) K.push({ k:'n'+n, t:'obs' }); });
   return K;
 }
 function tr4CmpClavesPed(p){
   var K=[]; (String(p.nota||'').match(/\d{3,}/g)||[]).forEach(function(x){ var n=x.replace(/^0+/,''); if(n && K.indexOf('n'+n)<0) K.push('n'+n); });
   try{ var dv=docVentaDe(p), dn=tr4CmpNum(docNumDe(p)); if(dv && dn) K.push(dv+dn); }catch(e){}
+  var ni=tr4CmpNit(p.nit); if(ni) K.push('N'+ni);
+  var te=tr4CmpTel(p.celular); if(te) K.push('T'+te);
   return K;
 }
 function tr4CmpDias(a, b){ if(!a || !b) return 999; try{ return Math.abs(diasEntre(a, b)); }catch(e){ return 999; } }
@@ -48477,12 +48490,13 @@ function tr4CmpComparar(docs, v){
   var usado={}, R={ igual:[], parece:[], monto:[], fecha:[], soloTr4:[], soloPanel:[], noEntregado:[], repTr4:[], repPanel:[], anul:anul, sinTildar:[], _pares:[] };
   /* Repetidos del TR4: solo por la referencia y por la factura o remisión (Fable 5). */
   var visto={}, repDoc={};
-  vals.forEach(function(d){ tr4CmpClavesDoc(d).forEach(function(c){ if(c.t==='obs') return; var kv=c.k+'|'+normNombre(d.vend); if(visto[kv]){ R.repTr4.push({ d:d, k:c.k.replace(/^[nFR]/,''), otro:visto[kv] }); repDoc[d.i]=1; repDoc[visto[kv].i]=1; } else visto[kv]=d; }); });   // cada vendedor con su talonario
+  vals.forEach(function(d){ tr4CmpClavesDoc(d).forEach(function(c){ if(c.t==='obs' || c.t==='nit' || c.t==='cel') return;   /* el mismo cliente (NIT o celular) en dos facturas no es un repetido */ var kv=c.k+'|'+normNombre(d.vend); if(visto[kv]){ R.repTr4.push({ d:d, k:c.k.replace(/^[nFR]/,''), otro:visto[kv] }); repDoc[d.i]=1; repDoc[visto[kv].i]=1; } else visto[kv]=d; }); });   // cada vendedor con su talonario
   vals.forEach(function(d){
     var p=null, por='', rep=false;
     tr4CmpClavesDoc(d).some(function(c){
       var L=(idx[c.k]||[]).filter(function(x){ return !usado[x.id] && deEse(d, x); });
       if(c.t==='obs') L=L.filter(function(x){ return montoOk(d, x) || tr4CmpMismoCli(d, x); });
+      if(c.t==='nit' || c.t==='cel') L=L.filter(function(x){ return montoOk(d, x); });   // el mismo cliente con el MISMO monto
       if(!L.length) return false;
       p=L.filter(function(x){ return montoOk(d, x); })[0]||L[0]; por=c.t; rep=L.length>1; return true;
     });
@@ -48493,7 +48507,7 @@ function tr4CmpComparar(docs, v){
      (Fable 3) No un documento repetido ni uno con referencia contra una venta con otra nota. */
   R.soloTr4=R.soloTr4.filter(function(d){
     if(repDoc[d.i] || !d.f) return true;
-    var conRef=d.ref && d.ref.length>=3;
+    var conRef=tr4CmpRefVale(d);
     var L=cand.filter(function(p){ if(usado[p.id] || !deEse(d, p) || !montoOk(d, p) || !tr4CmpMismoCli(d, p) || tr4CmpDias(d.f, fechaEntregaFact(p))>10) return false;
       if(conRef && tr4CmpClavesPed(p).some(function(k){ return k.charAt(0)==='n'; })) return false; return true; });
     if(!L.length) return true;
@@ -48562,7 +48576,7 @@ function tr4CmpPintar(){
   var ab=function(p){ return ' <button type="button" class="btn btn-ghost btn-sm" style="width:auto;padding:2px 8px;font-size:.76rem" onclick="tr4CmpVer(\''+esc(String(p.id))+'\')">Ver</button>'; };
   var sec=function(ic, tit, col, L, fila){ if(!L.length) return ''; return '<div style="margin-top:12px"><div style="font-weight:800;color:'+col+';margin-bottom:4px">'+ic+' '+tit+' ('+L.length+')</div><div class="tw"><table class="mini"><tbody>'+L.map(fila).join('')+'</tbody></table></div></div>'; };
   var chip=function(n, t, c){ return '<span style="display:inline-block;margin:2px 4px 2px 0;padding:3px 10px;border-radius:999px;font-weight:800;font-size:.8rem;background:'+c+'1a;color:'+c+';border:1px solid '+c+'55">'+n+' '+t+'</span>'; };
-  var porTxt={ ref:'por el N° de referencia', factura:'por el N° de factura', remision:'por el N° de remisión', obs:'por un número de las observaciones (y el monto o el cliente)', parece:'por monto, cliente y fecha (sin número: revisalo)' };
+  var porTxt={ ref:'por el N° de referencia', factura:'por el N° de factura', remision:'por el N° de remisión', obs:'por un número de las observaciones (y el monto o el cliente)', nit:'por el NIT y el mismo monto', cel:'por el celular y el mismo monto', parece:'por monto, cliente y fecha (sin número: revisalo)' };
   if(!R.n){
     box.innerHTML='<div class="cupo-warn">⚠️ En este Excel no hay ningún documento '+(R.v?('de <b>'+esc(R.v)+'</b>'):'válido')+(R.anul.length?(' (hay '+R.anul.length+' con otro estado, no VAL)'):'')+'. '+
       (R.vendsExcel.length?('Los vendedores que trae: <b>'+esc(R.vendsExcel.join(', '))+'</b>. ¿Es el Excel de este vendedor?'):'¿Es el Excel de ventas exportado del TR4?')+'</div>';
@@ -48578,7 +48592,7 @@ function tr4CmpPintar(){
       (Math.abs(R.totTr4-R.totPanel)>1?(' · <b style="color:#b45309">diferencia '+fmtBs(r2(R.totTr4-R.totPanel))+'</b>'):' · ✅ coinciden')+'</div>'+
     (R.errores ? '' : '<div class="cupo-ok" style="margin-top:8px">✅ Todo lo del TR4 está en el panel con el mismo monto y el mismo mes.</div>')+
     sec('❌','En el TR4 y NO en el panel','#b91c1c', R.soloTr4, function(d){ return '<tr><td>'+esc(tr4CmpDocTxt(d))+'</td><td style="text-align:right;white-space:nowrap"><b>'+fmtBs(d.tot)+'</b></td></tr>'; })+
-    sec('❌','En el panel y NO en el TR4','#b91c1c', R.soloPanel, function(o){ return '<tr><td>'+esc(tr4CmpPedTxt(o.p))+'<br><span style="color:var(--muted);font-size:.86em">'+esc(fmtFechaCorta(o.f))+(o.p.entregado?' · ✅':'')+(o.tildada?' · ⚠️ tildada «cargada al TR4» pero no está en este Excel':'')+'</span>'+ab(o.p)+'</td><td style="text-align:right;white-space:nowrap"><b>'+fmtBs(o.bs)+'</b></td></tr>'; })+
+    sec('❌','En el panel y NO en el TR4','#b91c1c', R.soloPanel, function(o){ return '<tr><td>'+esc(tr4CmpPedTxt(o.p))+'<br><span style="color:var(--muted);font-size:.86em">'+esc(fmtFechaCorta(o.f))+(o.p.entregado?' · ✅':'')+(o.tildada?' · ⚠️ tildada «cargada al TR4» pero no está en este Excel':'')+(function(){ var dv='', dn=''; try{ dv=docVentaDe(o.p); dn=tr4CmpNum(docNumDe(o.p)); }catch(e){} return (dv && dn) ? (' · 🧾 tiene anotada la '+(dv==='F'?'factura':'remisión')+' N° '+esc(dn)+': buscala en el TR4 (quizás es de otra fecha que la del Excel)') : ''; })()+'</span>'+ab(o.p)+'</td><td style="text-align:right;white-space:nowrap"><b>'+fmtBs(o.bs)+'</b></td></tr>'; })+
     sec('⚠️','Con otro monto','#b45309', R.monto, function(o){ return '<tr><td>'+esc(tr4CmpPedTxt(o.p))+'<br><span style="color:var(--muted);font-size:.86em">TR4: '+esc(tr4CmpDocTxt(o.d))+' · '+esc(porTxt[o.por]||'')+'</span>'+ab(o.p)+'</td><td style="text-align:right;white-space:nowrap">panel <b>'+fmtBs(o.bs)+'</b><br>TR4 <b>'+fmtBs(o.d.tot)+'</b><br><span style="color:#b45309">'+(o.dif>0?'+':'')+fmtBs(o.dif)+'</span></td></tr>'; })+
     sec('🤔','Parecen la misma venta (sin número: revisalas)','#b45309', R.parece, function(o){ return '<tr><td>'+esc(tr4CmpPedTxt(o.p))+'<br><span style="color:var(--muted);font-size:.86em">TR4: '+esc(tr4CmpDocTxt(o.d))+' · mismo monto, cliente parecido y '+esc(fmtFechaCorta(o.fp))+' en el panel</span>'+ab(o.p)+'</td><td style="text-align:right;white-space:nowrap"><b>'+fmtBs(o.bs)+'</b></td></tr>'; })+
     sec('📅','Cae en otro mes','#b45309', R.fecha, function(o){ var mt=''; try{ mt=mesNombre(String(o.d.f).slice(0,7)); }catch(e){} return '<tr><td>'+esc(tr4CmpPedTxt(o.p))+'<br><span style="color:var(--muted);font-size:.86em">panel '+esc(fmtFechaCorta(o.fp))+' · TR4 '+esc(fmtFechaCorta(o.d.f))+(String(o.d.f)<String(o.fp)?(' · si ya se facturó, anotá la factura o remisión en Contabilidad y pasa a '+esc(mt)):'')+'</span>'+ab(o.p)+'</td><td style="text-align:right;white-space:nowrap"><b>'+fmtBs(o.bs)+'</b></td></tr>'; })+
@@ -74159,7 +74173,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-11-b';
+var PANEL_V='2026-12-11-c';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

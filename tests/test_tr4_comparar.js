@@ -10,6 +10,7 @@
    4. La comparación: igual por la referencia y por la factura, «parece» sin número, otro monto, otro mes, en el TR4 y no en el panel, en el panel y
       no en el TR4 (con la marca «tildada» si la tenía), todavía sin entregar, repetidos, anulados aparte, otros vendedores no se miran.
    5. El archivo de verdad por el botón (setInputFiles) y «Tildar las N» pone la casilla y guarda.
+   9. Los vendedores: NIT y celular con el mismo monto; la «Ref.» de ellos no cuenta; la remisión une por su N°.
    7. Una sola marca: la casilla del TR4 es el ✅ REGISTRADO de Contabilidad (dueño, 10/12: «sí exactamente»).
    Se corre:  node tests/test_tr4_comparar.js */
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
@@ -249,6 +250,39 @@ function gsFunciones(){
   chk('8d la misma OC dos veces en el TR4: la otra venta de Multicenter con OTRA nota queda como «falta en el TR4», no «parece»', c8.dup==='b|0|1', c8.dup);
   chk('8e «el cliente avisa cuándo» sale como todavía sin entregar, no como error', c8.avisa==='1|0', c8.avisa);
   chk('8f «12.000» es doce mil; «1000438.0» es 1000438', c8.num==='12000|1000438', c8.num);
+  /* 9. Los vendedores (11/12, dueño con el Excel de Isabel y el de Sueña: «¿por nro de factura? ¿cliente? ¿monto?» y «ellos a veces no facturan,
+     usan nota de remisión»): NIT y celular unen con el MISMO monto; la «Ref.» que escriben ellos («OC-39-11-ISABEL») no cuenta. */
+  const c9=await page.evaluate(()=>{
+    var ts=function(f){ return new Date(f+'T11:00:00-04:00').getTime(); }, guard=STATE, o={};
+    var V=function(id, cli, bs, fecha, nit, cel, nota){ return { id:id, oc:'12-'+id, vendedor:'Juan Pablo Paredes', cliente:cli, nota:nota||'', nit:nit||'', celular:cel||'', fecha:fecha, ts:ts('2026-12-02'), entregado:true, metodoPago:'', saldo:bs, acuenta:0, productos:[{ desc:'COLCHON SOFT', medida:'140x190', cant:1, precio:bs }] }; };
+    var D=function(tipo, doc, fac, cli, tot, ref, nit, tel, f){ return { i:Math.random(), f:f||'2026-12-08', tipo:tipo, doc:String(doc), fac:String(fac||''), est:'VAL', cli:cli, tot:tot, refT:'PED', ref:tr4CmpNum(ref||''), refRaw:String(ref||''), nit:tr4CmpNit(nit), tel:tr4CmpTel(tel), vend:'Juan Pablo Paredes', alm:'', obs:'' }; };
+    var por=function(R){ return R.igual.map(function(x){ return x.p.id+':'+x.por; }).sort().join(); };
+    STATE=[V('a','ROSA VACA',1090,'2026-12-08','3904927',''), V('b','JUAN ROCA',1860,'2026-12-08','','75385792')];
+    var R=tr4CmpComparar([D('FFA',1,130,'ROSA VACA FLORES',1090,'','3904927','70000000'), D('FRA',1967,'','JUAN ROCA',1860,'','0','75385792')], 'Juan Pablo Paredes');
+    o.unen=por(R);
+    STATE=[V('a','ROSA VACA',1500,'2026-12-08','3904927','')];
+    R=tr4CmpComparar([D('FFA',1,130,'ANA SOTO',1090,'','3904927','')], 'Juan Pablo Paredes');
+    o.otroMonto=R.igual.length+'|'+R.soloTr4.length;
+    STATE=[V('a','LUIS PAZ',440,'2026-12-08','','12345678'), V('b','MARIA RUIZ',990,'2026-12-08','99001','')];
+    R=tr4CmpComparar([D('FRA',2,'','OTRO CLIENTE',440,'','0','12345678'), D('FFA',3,140,'OTRA PERSONA',990,'','99001','')], 'Juan Pablo Paredes');
+    o.genericos=R.igual.length;
+    STATE=[V('a','ANA RIOS',2000,'2026-12-08','','','3911')];
+    R=tr4CmpComparar([D('FFA',4,150,'PEDRO SUAREZ',2790,'OC-39-11-ISABEL','','')], 'Juan Pablo Paredes');
+    o.ref=R.igual.length+R.monto.length+R.parece.length;
+    STATE=[V('a','EDGAR LIMA',990,'2026-12-05','','76000001'), V('b','EDGAR LIMA',1480,'2026-12-08','','76000001')];
+    R=tr4CmpComparar([D('FRA',10,'','EDGAR LIMA',990,'','0','76000001','2026-12-05'), D('FRA',11,'','EDGAR LIMA',1480,'','0','76000001','2026-12-08')], 'Juan Pablo Paredes');
+    o.dosCompras=por(R)+'|'+R.repTr4.length;
+    var r=V('r','CARLA DIAZ',2260,'2026-12-07','',''); r.productos[0].fdoc='R'; r.productos[0].fdocn='1932'; r.productos[0].fdocT=ts('2026-12-07');
+    STATE=[r]; R=tr4CmpComparar([D('FRA',1932,'','CARLA DIAZ',2260,'','0','','2026-12-07')], 'Juan Pablo Paredes');
+    o.remision=por(R);
+    STATE=guard; return o;
+  });
+  chk('9a el NIT y el celular unen cuando el monto es el mismo (la remisión no tiene N° de factura)', c9.unen==='a:nit,b:cel', c9.unen);
+  chk('9b el mismo NIT con OTRO monto no los une', c9.otroMonto==='0|1', c9.otroMonto);
+  chk('9c el NIT 0/99001 y el celular «12345678» no sirven para unir', c9.genericos===0, c9.genericos);
+  chk('9d la «Ref.» que escribe la vendedora («OC-39-11-ISABEL») no se toma como número', c9.ref===0, c9.ref);
+  chk('9e el mismo cliente con dos compras: cada una con la suya y sin «repetidos»', c9.dosCompras==='a:cel,b:cel|0', c9.dosCompras);
+  chk('9f una nota de remisión anotada en Contabilidad une por su N°', c9.remision==='r:remision', c9.remision);
   chk('sin errores en la página', err.length===0, err);
   await b.close();
   console.log('\n'+PASS+' bien, '+FAIL+' mal');
