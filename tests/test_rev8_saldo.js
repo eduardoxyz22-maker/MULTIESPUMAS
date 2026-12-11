@@ -203,8 +203,8 @@ function PREPARAR(){
       r.cuna && !r.cuna.hidden && !/ESPECIAL/.test(r.cuna.txt) && /NO HAY|DISPONIBLE|MORENO|PRODUCCIÓN/.test(r.cuna.txt), r.cuna && [r.cuna.cls, r.cuna.txt]);
   chk('📐 un producto que nadie conoce EN MEDIDA ESPECIAL («SOMIER ARTESANAL DE PINO» · 150x190) también se fabrica a pedido (antes: gris «Sin saldo cargado»)',
       r.pino && /ps-azul/.test(r.pino.cls) && /MEDIDA ESPECIAL · se fabrica a pedido/.test(r.pino.txt), r.pino && [r.pino.cls, r.pino.txt]);
-  chk('📐 el código del catálogo PARA medida especial (CH2172, SOMIER BiRELAX «ESPECIAL») con 160x200: especial, y sin «borralo»',
-      r.bir && /ps-azul/.test(r.bir.cls) && /MEDIDA ESPECIAL/.test(r.bir.txt) && !/borralo/.test(r.bir.txt), r.bir && [r.bir.cls, r.bir.txt]);
+  chk('📐 (11/12, lista de precios del dueño) CH2172 es el SOMIER BiRELAX 180x190: con 160x200 es una medida especial sobre un código estándar (azul, y avisa que se borra)',
+      r.bir && /ps-azul/.test(r.bir.cls) && /MEDIDA ESPECIAL/.test(r.bir.txt), r.bir && [r.bir.cls, r.bir.txt]);
 
   reset();
   r = await ev(async () => {
@@ -374,7 +374,7 @@ function PREPARAR(){
   chk('…el cuadrito queda en azul «MEDIDA ESPECIAL», ya sin «borralo»',
       r.caja && /ps-azul/.test(r.caja.cls) && /MEDIDA ESPECIAL · se fabrica a pedido/.test(r.caja.txt) && !/borralo/.test(r.caja.txt), r.caja && [r.caja.cls, r.caja.txt]);
   chk('(control) «160X190CM» es la medida estándar escrita distinto: el código CH1201 queda', r.cm==='CH1201', r.cm);
-  chk('(control) el código del catálogo PARA medida especial (CH2172, SOMIER BiRELAX «ESPECIAL») queda', r.bir==='CH2172', r.bir);
+  chk('(11/12) CH2172 (SOMIER BiRELAX 180x190) con «Otros 160x200» se borra solo, como el CH1201', r.bir==='', r.bir);
 
   reset();
   r = await ev(async () => {

@@ -440,7 +440,7 @@ async function abrir(browser, file, reloj, vp){
   });
   chk('TX21 (VI-2) el «49» con 105x190: «el código es de otra medida» y el bueno es CH1159', r && r.c49 && r.c49.por==='medida' && r.c49.bien && r.c49.bien.indexOf('CH1159')>=0, r && r.c49);
   chk('TX21 (VI-2) …y CH2172 «ESPECIAL» con 160x190 avisa que el bueno es CH1771', r && r.cBir2 && r.cBir2.indexOf('CH1771')>=0, r && r.cBir2);
-  chk('control: CH2172 con una medida que el catálogo no tiene (160x200, a medida) sigue sin aviso', r && r.cBir===null, r && r.cBir);
+  chk('(11/12) CH2172 es el SOMIER BiRELAX 180x190 (lista del dueño): con 160x200 avisa que el código es de otra medida', r && r.cBir && r.cBir.m==='180x190', r && r.cBir);
   chk('TX21 (VI-7) «ECOFLEX 140» propone el NUEVO ECO FLEX 140 del almacén (¿Es …?)', r && r.eco && r.eco.cand.indexOf(r.eco.KE)>=0, r && r.eco);
   chk('TX21 (VI-9) el histórico con la medida «OTROS» va a la medida escrita en el nombre (MPT0013 «ALMOHADA 50X70» → la 50x70, no ALMOHADA|OTROS)', r && r.otros && r.otros.length===0 && r.almo && r.almo.length>0, r && { otros:r.otros, almo:r.almo });
   await page._ctx.close();
