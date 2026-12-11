@@ -2485,6 +2485,13 @@ Volver atrás: ✏️ a la versión anotada Y pegar la 11-a de `0bd8588…`.
   con 6 o 7; «12345678» no) unen, SIEMPRE con el mismo monto, y no cuentan para «repetidos» (un cliente compra dos veces). La «Ref. Nro.» solo vale si es un número
   (`tr4CmpRefVale`): los vendedores escriben ahí su propia cuenta («OC-39-11-ISABEL»). Con los Excel reales: Isabel 13 de 13 iguales; Juan Pablo (Sueña, 12
   remisiones) 15 de 17 (antes 4 y 8 «parecen»). Lo del panel que no está en el Excel y tiene la factura anotada lo dice («buscala en el TR4»). `test_tr4_comparar` §9.
+- 🔎 **Lo de Fable con los Excel reales** (11/12, dueño: *«arma 1, 2, 3, 4 y 6»*; página 2026-12-11-d): (1) el N° del PRINCIPIO de las Observaciones
+  («1310 - EF», `tr4CmpRecibo`/`tr4CmpPagoObs`) une contra la nota o el N° de recibo de un cobro (`tr4CmpNumsPed`, clave `r…`) con monto o cliente;
+  (2) `R.avisos`: «pagó» en el TR4 y ningún cobro en el panel, recibo tipeado distinto en un dígito (`tr4CmpUnDigito`), y en lo que falta en el panel «el
+  anterior o el siguiente sí están» (`d.vecino`); (3) `R.fuera`: la factura/remisión anotada antes de la primera o después de la última del Excel no
+  falta (va aparte, gris); (4) «🧾 Anotar en el panel la factura o remisión de N ventas» (`tr4CmpCompletar`: unidas por número, mismo monto, sin
+  documento; con el día del TR4; una remisión a una venta con NIT avisa; el mismo N° de factura solo choca en el mismo vendedor o tienda, `tr4CmpDocEnOtra`:
+  el talonario es por tienda); (6) «parece» a ±5 días (`TR4_PARECE_DIAS`) con desempate factura↔NIT. «2026/1611» en Ref. no cuenta. `test_tr4_comparar` §10.
 - ⬆️ **Comparar con el TR4** (`tr4Cmp*`): Mis pedidos («⬆️ Subir Excel del TR4» y en la ventana del TR4) y Contabilidad → Revisar (el vendedor elegido; en
   Mayoristas, Eduardo). Lee el Excel de ventas del TR4 por los TÍTULOS (dos «Código» y « Vendedor»: vale el primero) y une cada documento con una venta por la
   referencia (`Ref. Nro.`/observaciones contra `nota`), la factura (`F`+`Nro. Factura`) o la remisión (`FR…`+`Nro. Doc.`) contra el N° de Contabilidad, y sin

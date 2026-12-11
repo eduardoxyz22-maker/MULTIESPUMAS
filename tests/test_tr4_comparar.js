@@ -11,6 +11,7 @@
       no en el TR4 (con la marca «tildada» si la tenía), todavía sin entregar, repetidos, anulados aparte, otros vendedores no se miran.
    5. El archivo de verdad por el botón (setInputFiles) y «Tildar las N» pone la casilla y guarda.
    9. Los vendedores: NIT y celular con el mismo monto; la «Ref.» de ellos no cuenta; la remisión une por su N°.
+   10. Lo de Fable: el recibo de las Observaciones, avisos de recibo/pago, factura de otro Excel, completar la factura/remisión, «parece» ±5 días.
    7. Una sola marca: la casilla del TR4 es el ✅ REGISTRADO de Contabilidad (dueño, 10/12: «sí exactamente»).
    Se corre:  node tests/test_tr4_comparar.js */
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
@@ -283,6 +284,56 @@ function gsFunciones(){
   chk('9d la «Ref.» que escribe la vendedora («OC-39-11-ISABEL») no se toma como número', c9.ref===0, c9.ref);
   chk('9e el mismo cliente con dos compras: cada una con la suya y sin «repetidos»', c9.dosCompras==='a:cel,b:cel|0', c9.dosCompras);
   chk('9f una nota de remisión anotada en Contabilidad une por su N°', c9.remision==='r:remision', c9.remision);
+  /* 10. Lo que propuso Fable con los Excel reales (11/12; dueño: «arma 1, 2, 3, 4 y 6») */
+  const c10=await page.evaluate(async()=>{
+    var ts=function(f){ return new Date(f+'T11:00:00-04:00').getTime(); }, guard=STATE, o={}, esperar=function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+    var V=function(id, cli, bs, fecha, nota, mp, nit, vend){ return { id:id, oc:'12-'+id, vendedor:vend||'Juan Pablo Paredes', cliente:cli, nota:nota||'', nit:nit||'', celular:'', fecha:fecha, ts:ts('2026-12-02'), entregado:true, metodoPago:mp||'', saldo:(mp?0:bs), acuenta:0, productos:[{ desc:'COLCHON SOFT', medida:'140x190', cant:1, precio:bs }] }; };
+    var D=function(tipo, doc, fac, cli, tot, obs, f, nit){ return { i:Math.random(), f:f||'2026-12-08', tipo:tipo, doc:String(doc), fac:String(fac||''), est:'VAL', cli:cli, tot:tot, refT:'PED', ref:'', refRaw:'', nit:tr4CmpNit(nit||''), tel:'', rec:tr4CmpRecibo(obs), pago:tr4CmpPagoObs(obs), vend:'Juan Pablo Paredes', alm:'', obs:obs||'' }; };
+    o.lee=[tr4CmpRecibo('1310 - EF\nSOFT 2,0 PL'), tr4CmpPagoObs('541 - QR'), tr4CmpRecibo('10/12/2026 entrega'), tr4CmpRecibo('2026 algo'), tr4CmpRecibo('SALDO 1310')].join('|');
+    /* 1: une por la nota o por el N° de recibo de un cobro, con monto o cliente */
+    STATE=[V('a','ANA RIOS',990,'2026-12-08','1310','Efectivo 990 @2026-12-08 #1310'), V('b','LUIS PAZ',440,'2026-12-08','1032','QR 440 @2026-12-08 #541'), V('c','EVA SOL',700,'2026-12-08','1400','Efectivo 700 @2026-12-08 #1400')];
+    var R=tr4CmpComparar([D('FRA',1968,'','ANA RIOS',990,'1310 - EF'), D('FRA',1934,'','OTRO NOMBRE',440,'541 - QR'), D('FRA',1935,'','OTRA PERSONA',650,'1400 - EF')], 'Juan Pablo Paredes');
+    o.une=R.igual.map(function(x){ return x.p.id+':'+x.por; }).sort().join()+'|'+R.soloTr4.length;
+    /* 2: «pagó» en el TR4 y sin cobro en el panel; el recibo tipeado distinto en un dígito; el anterior o el siguiente están en el panel */
+    STATE=[V('a','ANA RIOS',990,'2026-12-08','',''), V('b','LUIS PAZ',1480,'2026-12-08','1313','Efectivo 1480 @2026-12-08 #1313'), V('c','EVA SOL',700,'2026-12-08','1320','Efectivo 700 @2026-12-08 #1320')];
+    R=tr4CmpComparar([D('FFA',1,130,'ANA RIOS',990,'1315 - EF','2026-12-08','3904927'), D('FRA',2,'','LUIS PAZ',1480,'1303 - EF'), D('FRA',3,'','MARIO GIL',990,'1321 - EF')], 'Juan Pablo Paredes');
+    o.avisos=R.avisos.map(function(x){ return x.p.id+':'+(/pagó/.test(x.t)?'pago':(/tipeó/.test(x.t)?'tipeo':'?')); }).sort().join();
+    o.vecino=R.soloTr4.filter(function(d){ return d.vecino; }).length;
+    STATE=[V('a','ANA RIOS',990,'2026-12-08','',''), V('b','LUIS PAZ',1480,'2026-12-08','1313','Efectivo 1480 @2026-12-08 #1313')];
+    STATE[0].nit='3904927';
+    R=tr4CmpComparar([D('FFA',1,130,'ANA RIOS',990,'1315 - EF','2026-12-08','3904927')], 'Juan Pablo Paredes');
+    o.avisoUne=R.igual.length+'|'+R.avisos.length;
+    /* 3: la factura anotada es anterior a la primera de este Excel: no falta, va aparte */
+    var f=V('f','PEDRO SUAREZ',4570,'2026-12-07','',''); f.productos[0].fdoc='F'; f.productos[0].fdocn='410'; f.productos[0].fdocT=ts('2026-11-28');
+    var g=V('g','ROSA VACA',800,'2026-12-07','',''); g.productos[0].fdoc='F'; g.productos[0].fdocn='436'; g.productos[0].fdocT=ts('2026-12-07');
+    STATE=[f, g]; R=tr4CmpComparar([D('FFA',1,419,'OTRO',100,'','2026-12-03'), D('FFA',2,440,'OTRO MAS',200,'','2026-12-10')], 'Juan Pablo Paredes');
+    o.fuera=R.fuera.map(function(x){ return x.p.id+':'+x.cuando; }).join()+'|'+R.soloPanel.map(function(x){ return x.p.id; }).join();
+    /* 4: completar la factura/remisión desde el TR4 (no si es remisión y tiene NIT; el mismo N° de factura de OTRA tienda no frena) */
+    var otra=V('z','X',1,'2026-11-02','','','','Isabel Robledo'); otra.productos[0].fdoc='F'; otra.productos[0].fdocn='130';
+    STATE=[V('a','ANA RIOS',990,'2026-12-08','1310',''), V('b','LUIS PAZ',1480,'2026-12-08','1311','','4339598'), otra];
+    R=tr4CmpComparar([D('FFA',1,130,'ANA RIOS',990,'1310 - EF'), D('FRA',1967,'','LUIS PAZ',1480,'1311 - EF')], 'Juan Pablo Paredes');
+    o.compl=R.completar.map(function(x){ return x.p.id+':'+x.t+x.n; }).join()+'|'+R.avisos.filter(function(x){ return /remisión/.test(x.t); }).length;
+    TR4_CMP={ v:'Juan Pablo Paredes', R:R, docs:[] };
+    var n0=GUARDADOS.length; tr4CmpCompletar(); await esperar(150);
+    var a=findById('a'); o.anotada=docVentaDe(a)+docNumDe(a)+'|'+isoDeTsBolivia(docTDe(a))+'|'+(GUARDADOS.length>n0)+'|'+(docVentaDe(findById('b'))||'-');
+    /* 6: el «parece» a ±5 días, y entre dos, la factura va con la venta que tiene NIT */
+    STATE=[V('a','MARIA LOPEZ',1000,'2026-12-01','',''), V('b','MARIA LOPEZ',1000,'2026-12-09','',''), V('c','MARIA LOPEZ',1000,'2026-12-09','','','4339598')];
+    R=tr4CmpComparar([D('FFA',5,150,'MARIA LOPEZ',1000,'','2026-12-08')], 'Juan Pablo Paredes');
+    o.parece=R.parece.map(function(x){ return x.p.id; }).join();
+    STATE=[V('a','MARIA LOPEZ',1000,'2026-12-01','','')];
+    R=tr4CmpComparar([D('FFA',5,150,'MARIA LOPEZ',1000,'','2026-12-08')], 'Juan Pablo Paredes');
+    o.lejos=R.parece.length+'|'+R.soloTr4.length;
+    STATE=guard; return o;
+  });
+  chk('10a lee el N° del principio de las Observaciones y cómo pagó (no una fecha, un año ni un número del medio)', c10.lee==='1310|QR|||', c10.lee);
+  chk('10b une por la nota o por el N° de recibo de un cobro, con el monto o el cliente (sin eso no)', c10.une==='a:recibo,b:recibo|1', c10.une);
+  chk('10c avisa «pagó en el TR4 y sin cobro en el panel» y el recibo tipeado distinto en un dígito', c10.avisos==='a:pago,b:tipeo', c10.avisos);
+  chk('10d el recibo del TR4 que no está, con el siguiente en el panel: «falta cargar esta venta»', c10.vecino===1, c10.vecino);
+  chk('10e unida por NIT, el aviso del pago sale igual', c10.avisoUne==='1|1', c10.avisoUne);
+  chk('10f la factura anotada anterior a la primera del Excel va aparte («no falta»); la del medio sigue faltando', c10.fuera==='f:antes|g', c10.fuera);
+  chk('10g completar: la factura de la unida por número (el mismo N° de otra tienda no frena); la remisión con NIT no, avisa', c10.compl==='a:F130|1', c10.compl);
+  chk('10h «Anotar» guarda la factura con el día del TR4 y no toca la otra', c10.anotada==='F130|2026-12-08|true|-', c10.anotada);
+  chk('10i «parece» elige la venta con NIT para una factura (desempate) y no mira más allá de 5 días', c10.parece==='c' && c10.lejos==='0|1', c10.parece+' '+c10.lejos);
   chk('sin errores en la página', err.length===0, err);
   await b.close();
   console.log('\n'+PASS+' bien, '+FAIL+' mal');
