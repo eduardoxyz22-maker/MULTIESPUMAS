@@ -1225,7 +1225,8 @@ Playwright salvo su bandera.
   `#bk-golpe`: Bloki gigante entra, golpea, la pantalla se raja (grietas SVG), destello, tiembla y suena (🔇 lo calla); queda la lista de lo rojo con «Ver»
   (`blokiIrHacer`) y «👍 Ya lo veo». Algo rojo NUEVO (o con más cantidad) golpea enseguida; lo mismo, cada `BLOKI_GOLPE_CADA_MS`=15 min (`me_bk_golpe`).
   No a Eduardo, ROHO, internos, con la contraseña ni con el rol logística/admin/conta; nunca con una ventana abierta, escribiendo, con el anuncio
-  gritando ni con la pestaña escondida. Solo avisa. Playwright solo con `BLOKI_GOLPE_PRUEBA`. `tests/test_bloki_golpe.js` (13).
+  gritando ni con la pestaña escondida. Solo avisa. 🔊 Suena `bloki-golpe.mp3` (el «golpe 3» que eligió el dueño, hecho con ElevenLabs, 1,6 s;
+  cambiarlo = subir el `?v=` de `BLOKI_GOLPE_MP3`; si no carga, el golpe sintético). Playwright solo con `BLOKI_GOLPE_PRUEBA`. `tests/test_bloki_golpe.js` (15).
 
 ## 📞 «¿Quién lo atiende?» (20/11; dueño, con la Comunicación Interna 032-2026: *«un buscador donde coloquen un número de teléfono y salga si otro asesor lo está atendiendo»*; servidor `2026-11-20-a` IMPLEMENTADO 20/11 por el dueño, enlace fijo `aafde03…`, 13.650 líneas; volver atrás: ✏️ a la versión anotada Y pegar la 17-d de `0078708…`; página PUBLICADA 20/11, versión 2026-11-20-a)
 Pestaña `#tab-qa` / `#view-qa`: la vendedora escribe un celular (o nombre y apellido) y el servidor (`quienAtiende_`, SIN candado, solo LEE Kommo de

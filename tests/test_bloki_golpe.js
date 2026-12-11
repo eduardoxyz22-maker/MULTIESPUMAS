@@ -84,6 +84,20 @@ const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'),
   chk('9 · a Eduardo, con la contraseña y a logística no les pega', r.edu === false && r.clave === false && r.log === false, r);
   chk('10 · con una ventana abierta no interrumpe', r.modal === false, r.modal);
   chk('11 · Esc lo cierra', r.denuevo === true && r.esc === true, r);
+  const snd = await ev(async () => {
+    var o = {};
+    try { localStorage.setItem(ASIS_LS_MUDO, '0'); } catch (e) {}
+    window.anuncioPuedeSonar = function () { return true; };
+    BKG.au = null; BKG.sono = ''; blokiGolpeSonido();
+    await new Promise(r => setTimeout(r, 900));
+    o.sono = BKG.sono; o.src = BKG.au && BKG.au.src; o.err = BKG.au && BKG.au.error ? BKG.au.error.code : 0; o.dur = BKG.au && BKG.au.duration;
+    try { localStorage.setItem(ASIS_LS_MUDO, '1'); } catch (e) {}
+    BKG.sono = ''; blokiGolpeSonido(); o.mudo = BKG.sono;
+    try { localStorage.setItem(ASIS_LS_MUDO, '0'); } catch (e) {}
+    return o;
+  });
+  chk('12 · suena el «golpe 3» (bloki-golpe.mp3, se carga y dura ~1,6 s)', snd.sono === 'mp3' && /bloki-golpe\.mp3/.test(snd.src || '') && !snd.err && snd.dur > 1.2 && snd.dur < 2, snd);
+  chk('13 · con el 🔇 de Bloki no suena', snd.mudo === '', snd.mudo);
   chk('sin errores en la página', errors.length === 0, errors);
   await browser.close();
   console.log('\n' + PASS + ' bien, ' + FAIL + ' mal');

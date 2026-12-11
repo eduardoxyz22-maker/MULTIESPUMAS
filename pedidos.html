@@ -83920,6 +83920,7 @@ function blokiGolpe(D){
       '<div class="bkg-lista">'+items+'</div>'+(n>6?('<div class="bkg-pie">… y '+(n-6)+' más en tu «📋 Para hacer».</div>'):'')+
       '<button type="button" class="bkg-ok" onclick="blokiGolpeCerrar()">👍 Ya lo veo, lo resuelvo</button>'+
       '<span class="bkg-pie">Bloki vuelve a golpear cada '+Math.round(BLOKI_GOLPE_CADA_MS/60000)+' minutos mientras quede algo en rojo.</span></div>';
+  try{ if(!asisMudo()) blokiGolpeAudioPreparar(); }catch(e){}
   BKG.D=D; BKG.abierto=true; BKG.t0=Date.now(); BKG.ult=BKG.t0;
   D.R.forEach(function(o){ BKG.vistos[blokiGolpeClave(o)]=1; });
   var k={}; D.R.forEach(function(o){ k[blokiGolpeClave(o)]=1; });
@@ -83932,8 +83933,19 @@ function blokiGolpe(D){
   if(reducido) pum(); else setTimeout(pum, 780);
 }
 /* 🔊 el golpe: un «¡pum!» grave y un crujido de vidrio. Con 🔇 de Bloki, nada; sin un toque todavía, el navegador no deja sonar. */
+/* 🔊 (11/12, dueño eligió «golpe 3» de los que se hicieron con ElevenLabs): `bloki-golpe.mp3` (1,6 s, piña + vidrio + sirenita). Se prepara al
+   abrir (`blokiGolpeAudioPreparar`) y suena con el golpe; si el navegador no lo deja o no carga, el golpe sintético de siempre. Cambiar el archivo =
+   subir el `?v=` de BLOKI_GOLPE_MP3. */
+var BLOKI_GOLPE_MP3='bloki-golpe.mp3?v=1';
+function blokiGolpeAudioPreparar(){ try{ if(!BKG.au){ BKG.au=new Audio(BLOKI_GOLPE_MP3); BKG.au.preload='auto'; BKG.au.volume=0.9; } }catch(e){ BKG.au=null; } }
 function blokiGolpeSonido(){
   try{ if(asisMudo()) return; if(!anuncioPuedeSonar()) return; }catch(e){ return; }
+  blokiGolpeAudioPreparar();
+  var a=BKG.au;
+  if(a){ try{ a.currentTime=0; var pr=a.play(); BKG.sono='mp3'; if(pr && pr.catch) pr.catch(function(){ BKG.sono='sint'; blokiGolpeSintetico(); }); return; }catch(e){} }
+  BKG.sono='sint'; blokiGolpeSintetico();
+}
+function blokiGolpeSintetico(){
   var C=null; try{ C=asisAudio(); }catch(e){} if(!C) return;
   try{
     var t=C.currentTime, o=C.createOscillator(), g=C.createGain();
