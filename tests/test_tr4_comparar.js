@@ -290,6 +290,7 @@ function gsFunciones(){
     var V=function(id, cli, bs, fecha, nota, mp, nit, vend){ return { id:id, oc:'12-'+id, vendedor:vend||'Juan Pablo Paredes', cliente:cli, nota:nota||'', nit:nit||'', celular:'', fecha:fecha, ts:ts('2026-12-02'), entregado:true, metodoPago:mp||'', saldo:(mp?0:bs), acuenta:0, productos:[{ desc:'COLCHON SOFT', medida:'140x190', cant:1, precio:bs }] }; };
     var D=function(tipo, doc, fac, cli, tot, obs, f, nit){ return { i:Math.random(), f:f||'2026-12-08', tipo:tipo, doc:String(doc), fac:String(fac||''), est:'VAL', cli:cli, tot:tot, refT:'PED', ref:'', refRaw:'', nit:tr4CmpNit(nit||''), tel:'', rec:tr4CmpRecibo(obs), pago:tr4CmpPagoObs(obs), vend:'Juan Pablo Paredes', alm:'', obs:obs||'' }; };
     o.lee=[tr4CmpRecibo('1310 - EF\nSOFT 2,0 PL'), tr4CmpPagoObs('541 - QR'), tr4CmpRecibo('10/12/2026 entrega'), tr4CmpRecibo('2026 algo'), tr4CmpRecibo('SALDO 1310')].join('|');
+    o.dos=tr4CmpRecibos('1301- 1311 - QR\nSEMI-ORT 1,5PL').join(',')+'|'+tr4CmpPagoObs('1301- 1311 - QR');
     /* 1: une por la nota o por el N° de recibo de un cobro, con monto o cliente */
     STATE=[V('a','ANA RIOS',990,'2026-12-08','1310','Efectivo 990 @2026-12-08 #1310'), V('b','LUIS PAZ',440,'2026-12-08','1032','QR 440 @2026-12-08 #541'), V('c','EVA SOL',700,'2026-12-08','1400','Efectivo 700 @2026-12-08 #1400')];
     var R=tr4CmpComparar([D('FRA',1968,'','ANA RIOS',990,'1310 - EF'), D('FRA',1934,'','OTRO NOMBRE',440,'541 - QR'), D('FRA',1935,'','OTRA PERSONA',650,'1400 - EF')], 'Juan Pablo Paredes');
@@ -326,6 +327,7 @@ function gsFunciones(){
     STATE=guard; return o;
   });
   chk('10a lee el N° del principio de las Observaciones y cómo pagó (no una fecha, un año ni un número del medio)', c10.lee==='1310|QR|||', c10.lee);
+  chk('10a2 «1301- 1311 - QR»: los dos recibos y cómo pagó', c10.dos==='1301,1311|QR', c10.dos);
   chk('10b une por la nota o por el N° de recibo de un cobro, con el monto o el cliente (sin eso no)', c10.une==='a:recibo,b:recibo|1', c10.une);
   chk('10c avisa «pagó en el TR4 y sin cobro en el panel» y el recibo tipeado distinto en un dígito', c10.avisos==='a:pago,b:tipeo', c10.avisos);
   chk('10d el recibo del TR4 que no está, con el siguiente en el panel: «falta cargar esta venta»', c10.vecino===1, c10.vecino);

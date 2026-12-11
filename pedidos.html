@@ -48417,7 +48417,7 @@ function tr4CmpLeer(filas){
     if(!f) return;   // (Fable 13) sin fecha no es un documento (un total al pie, un renglón suelto)
     D.push({ i:i+hi+2, f:f, tipo:tipo, doc:tr4CmpNum(g(r,'nro doc')), fac:tr4CmpNum(g(r,'nro factura')), est:String(g(r,'estado')).trim().toUpperCase(),
       cli:String(g(r,'nombre cliente')).trim(), tot:tot, refT:String(g(r,'ref tipo')).trim().toUpperCase(), ref:tr4CmpNum(g(r,'ref nro')), refRaw:String(g(r,'ref nro')).trim(),
-      nit:tr4CmpNit(g(r,'nit')), tel:tr4CmpTel(g(r,'telefono s')||g(r,'telefono')), rec:tr4CmpRecibo(g(r,'observaciones')), pago:tr4CmpPagoObs(g(r,'observaciones')),
+      nit:tr4CmpNit(g(r,'nit')), tel:tr4CmpTel(g(r,'telefono s')||g(r,'telefono')), rec:tr4CmpRecibo(g(r,'observaciones')), recs:tr4CmpRecibos(g(r,'observaciones')), pago:tr4CmpPagoObs(g(r,'observaciones')),
       vend:String(g(r,'vendedor')).trim(), alm:String(g(r,'almacen')).trim(), obs:String(g(r,'observaciones')).trim() });
   });
   return { docs:D };
@@ -48433,8 +48433,11 @@ function tr4CmpRefVale(d){ var t=String(d.refRaw==null ? d.ref : d.refRaw); retu
 /* 🧾 (11/12, revisión de Fable con los Excel reales) Algunos vendedores empiezan las Observaciones con el N° del recibo o de la nota de venta y cómo
    pagó («1310 - EF», «541 - QR»): es la nota del panel o el N° de recibo de un cobro. Solo el número del PRINCIPIO, de 3 a 7 cifras, que no sea una
    fecha. Con Juan Pablo une 14 de 17 por número (sin ninguno equivocado); Isabel no tiene esa costumbre. */
-function tr4CmpRecibo(t){ var m=String(t==null?'':t).match(/^\s*(?:n[°ºo]\.?|#)?\s*(\d{3,7})(?![\d\/.,]\d)/i); if(!m) return ''; var n=m[1].replace(/^0+/,''); return (n.length>=3 && !/^20\d\d$/.test(n)) ? n : ''; }
-function tr4CmpPagoObs(t){ var m=String(t==null?'':t).match(/^\s*(?:n[°ºo]\.?|#)?\s*\d{3,7}\s*[-–:]?\s*(EF|QR|TA|TC|TR|TJ|TD|DEP|CH)\b/i); return m ? m[1].toUpperCase() : ''; }
+/* Los números del principio («1310 - EF», «1301- 1311 - QR»: a veces dos recibos, el del anticipo y el del saldo). */
+function tr4CmpRecibos(t){ var m=String(t==null?'':t).match(/^\s*(?:n[°ºo]\.?|#)?\s*((?:\d{3,7}(?![\d\/.,]\d)\s*(?:[-–,;\/]|\by\b)?\s*)+)/i); if(!m) return [];
+  var L=[]; (m[1].match(/\d{3,7}/g)||[]).forEach(function(x){ var n=x.replace(/^0+/,''); if(n.length>=3 && !/^20\d\d$/.test(n) && L.indexOf(n)<0) L.push(n); }); return L; }
+function tr4CmpRecibo(t){ return tr4CmpRecibos(t)[0]||''; }
+function tr4CmpPagoObs(t){ var m=String(t==null?'':t).match(/^\s*(?:n[°ºo]\.?|#)?\s*(?:\d{3,7}\s*(?:[-–,;\/:]|\by\b)?\s*)+(EF|QR|TA|TC|TR|TJ|TD|DEP|CH)\b/i); return m ? m[1].toUpperCase() : ''; }
 /* Los números del panel que pueden ser «el recibo»: la nota de venta y el N° de recibo de cada cobro. */
 function tr4CmpNumsPed(p){
   var L=[]; (String(p.nota||'').match(/\d{3,}/g)||[]).forEach(function(x){ var n=x.replace(/^0+/,''); if(n && L.indexOf(n)<0) L.push(n); });
@@ -48477,7 +48480,7 @@ function tr4CmpClavesDoc(d){
   if(/^FR/.test(d.tipo) || /^R/.test(d.tipo)){ if(d.doc) K.push({ k:'R'+d.doc, t:'remision' }); }
   else if(/^F/.test(d.tipo) && d.fac){ K.push({ k:'F'+d.fac, t:'factura' }); }
   if(tr4CmpRefVale(d)) K.push({ k:'n'+d.ref, t:'ref' });
-  if(d.rec && d.rec!==d.ref){ K.push({ k:'n'+d.rec, t:'recibo' }); K.push({ k:'r'+d.rec, t:'recibo' }); }
+  (d.recs||(d.rec?[d.rec]:[])).forEach(function(n){ if(n!==d.ref){ K.push({ k:'n'+n, t:'recibo' }); K.push({ k:'r'+n, t:'recibo' }); } });
   if(d.nit) K.push({ k:'N'+d.nit, t:'nit' });
   if(d.tel) K.push({ k:'T'+d.tel, t:'cel' });
   tr4CmpObsNums(d.obs).forEach(function(n){ if(n!==d.ref) K.push({ k:'n'+n, t:'obs' }); });
@@ -48545,7 +48548,7 @@ function tr4CmpComparar(docs, v){
     /* 🧾 (11/12) avisos del recibo: el TR4 dice que pagó y el panel no tiene ningún cobro; el recibo se tipeó distinto en un dígito */
     if(x.d.pago && !x.p.pagado){ var cob=0; try{ contaPagos(x.p).forEach(function(c){ cob+=Number(c.monto)||0; }); }catch(e){}
       if(cob<=0.005) R.avisos.push({ d:x.d, p:x.p, t:'En el TR4 dice «'+x.d.pago+'» (pagó) y en el panel no tiene ningún cobro anotado' }); }
-    if(x.d.rec && x.por!=='recibo'){ var ns=tr4CmpNumsPed(x.p); if(ns.indexOf(x.d.rec)<0){ var dd=ns.filter(function(n){ return tr4CmpUnDigito(n, x.d.rec); })[0];
+    if(x.d.rec && x.por!=='recibo'){ var ns=tr4CmpNumsPed(x.p); if(!(x.d.recs||[x.d.rec]).some(function(n){ return ns.indexOf(n)>=0; })){ var dd=ns.filter(function(n){ return tr4CmpUnDigito(n, x.d.rec); })[0];
       if(dd) R.avisos.push({ d:x.d, p:x.p, t:'El recibo es '+x.d.rec+' en el TR4 y '+dd+' en el panel: ¿se tipeó mal?' }); } }
     /* 🧾 (11/12) lo unido por número y con el mismo monto que no tiene anotada la factura o remisión: se puede completar desde el TR4 */
     if(Math.abs(o.dif)<=1 && x.por!=='parece' && x.por!=='factura' && x.por!=='remision' && !x.rep && !repDoc[x.d.i] && !(docVentaDe(x.p) && docNumDe(x.p))){
@@ -48559,7 +48562,7 @@ function tr4CmpComparar(docs, v){
   /* El recibo del TR4 que no está en el panel: con el anterior o el siguiente sí cargados, falta esta venta; con uno a un dígito, ¿se tipeó mal? */
   var numsV={}; cand.forEach(function(p){ tr4CmpNumsPed(p).forEach(function(n){ numsV[n]=1; }); });
   R.soloTr4.forEach(function(d){
-    if(!d.rec || numsV[d.rec]) return;
+    if(!d.rec || (d.recs||[d.rec]).some(function(n){ return numsV[n]; })) return;
     var r=Number(d.rec); if(numsV[String(r-1)] || numsV[String(r+1)]) d.vecino=true;
     var q=cand.filter(function(p){ return !usado[p.id] && deEse(d, p) && montoOk(d, p) && tr4CmpNumsPed(p).some(function(n){ return tr4CmpUnDigito(n, d.rec); }); })[0];
     if(q) R.avisos.push({ d:d, p:q, t:'El recibo '+d.rec+' del TR4 no está en el panel, pero esta venta tiene '+tr4CmpNumsPed(q).filter(function(n){ return tr4CmpUnDigito(n, d.rec); })[0]+' con el mismo monto: ¿se tipeó mal?' });
