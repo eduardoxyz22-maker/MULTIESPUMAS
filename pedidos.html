@@ -49383,6 +49383,7 @@ function misAnchaFichaHtml(p, o){
       tr4CasillaHtml(p)+pdfPedidoHtml(p)+crvFichaHtml(p)+entHistHtml(p)+pedHistHtml(p)+botonesRpt(p)+clfBotonHtml(p, 'mis')+certBloqueHtml(p)+
       '<div class="modal-actions" style="margin-top:16px">'+
         misCobrarBtnHtml(p, 'btn btn-sm', 'ficha')+
+        misEntBtnHtml(p)+   // ✅ (11/12) marcar entregado
         '<button class="btn btn-sm" style="background:var(--teal);color:#fff;font-weight:700" onclick="editarDesdeMis(\''+p.id+'\')">✏️ Editar el pedido</button>'+
         '<button class="btn btn-sm wa-btn" onclick="copyPedido(\''+p.id+'\')">📋 Copiar para WhatsApp</button>'+
         (misVeRepetir() ? repetirBtnHtml(p, 'btn btn-sm btn-ghost') : '')+
@@ -49460,6 +49461,7 @@ function showMisModal(id){
       certBloqueHtml(p)+   // 🛡️ (14/11, 264) el certificado de garantía
       '<div class="modal-actions" style="margin-top:16px">'+
         misCobrarBtnHtml(p, 'btn btn-sm', 'ficha')+   // 💵 (295) la ficha de Contabilidad, ya en «💵 Pago»
+        misEntBtnHtml(p)+   // ✅ (11/12) marcar entregado
         '<button class="btn btn-sm" style="background:var(--teal);color:#fff;font-weight:700" onclick="editarDesdeMis(\''+p.id+'\')">✏️ Editar el pedido</button>'+
         '<button class="btn btn-sm wa-btn" onclick="copyPedido(\''+p.id+'\')">📋 Copiar para WhatsApp</button>'+
         (misVeRepetir() ? repetirBtnHtml(p, 'btn btn-sm btn-ghost') : '')+   // 🔁 (§4ok-101) solo con Eduardo elegido
@@ -65505,11 +65507,11 @@ function setEstado(id,val){
   guardarDurable(p);   // (25/10, auditoría ORD-1) la intención queda en este aparato ANTES de mandarla: recargar o perder la señal no la pierde
   reabrirFicha(id);
 }
-function toggleEntregado(id){
+function toggleEntregado(id, donde){
   var p=findById(id); if(!p) return;
   if(salioPreguntaAntes(p, 'ficha')) return;   // 🚚 (mejora 312) sin camión: primero «¿en qué camión salió?»
   var foto=deshFotoEntrega(p);                  // ↩️ (§4ni, 7) para «Deshacer»
-  entDonde('ficha (botón Entregado)');
+  entDonde(donde || 'ficha (botón Entregado)');
   p.entregado=!p.entregado; atcAlMarcarEntregado(p);
   if(!p.entregado) entregaRegistroBorrar(p);   // ✅ (16/10, §4lo) destildado: sin el registro del cierre (su `eF` manda en el stock)
   else entregaAdelantadaAnotar(p);              // ✅ (16/10, §4lr U12) entregado antes de su día: salió HOY
@@ -65522,6 +65524,22 @@ function toggleEntregado(id){
   deshEntregaOfrecer(id, foto, true, pr);       // (§4nl, A01) con el guardado, por si vuelve con un «no»
   rptFaltaAlEntregar(p, true);                  // 🏪 (30/10, propuesta 83) una RPT con ✗ o 🏭 sin llegar: ¿armamos la de lo que faltó? (al contestar vuelve a la ficha)
   atcTrasRecoger(p, 'ficha');                   // 🎧 (19/11) recogido: ¿qué día se le devuelve?
+  if(MODAL_KIND==='mis'){ try{ renderMis(); }catch(e){} }   // ✅ (11/12) marcado desde Mis pedidos: la lista también
+}
+/* ✅ (11/12, dueño, con la ficha de un pedido de Copacaba en Mis pedidos: «en mis fichas poneme un botón para marcar entregado») En la ficha de
+   Mis pedidos, con Eduardo elegido (`MIS_VE_DEP`) o con la contraseña: «✅ Marcar entregado» / «↩️ Sacar entregado» = `toggleEntregado`, lo
+   mismo que el botón de la ficha de Administración (sin camión pregunta en cuál salió; con «Deshacer»; queda quién y desde dónde en la historia). */
+function misEntVe(p){
+  if(!p || esFilaSistema(p) || esBorrador(p) || esVentaTienda(p)) return false;
+  return UNLOCKED || MIS_VE_DEP.some(function(n){ return mismoVendedor(misVendedorSel(), n); });
+}
+function misEntregado(id){ toggleEntregado(id, 'Mis pedidos (ficha)'); }
+function misEntBtnHtml(p){
+  if(!misEntVe(p)) return '';
+  var mk=entMarcaNombre(p), pid=esc(String(p.id));
+  return p.entregado
+    ? '<button type="button" class="btn btn-sm btn-ghost" id="mis-ent-btn" onclick="misEntregado(\''+pid+'\')">↩️ Sacar «'+esc(mk)+'»</button>'
+    : '<button type="button" class="btn btn-sm" id="mis-ent-btn" style="background:#15803d;color:#fff;font-weight:700" onclick="misEntregado(\''+pid+'\')">✅ Marcar '+esc(mk.toLowerCase())+'</button>';
 }
 
 /* ============================================================================
@@ -74496,7 +74514,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-11-e';
+var PANEL_V='2026-12-11-f';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

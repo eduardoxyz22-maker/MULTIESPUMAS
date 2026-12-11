@@ -1217,6 +1217,9 @@ Playwright salvo su bandera.
   igual»); sin Claude (tope, práctica, red…) se guarda igual. Mientras lee, Guardar espera hasta `NOTA_FOTO_ESPERA_MS`. En el pedido queda
   `nfia` {n, t, ok, av, g, err}. ⚠️ `notaFotoAlRec` va DESPUÉS de la pregunta (si no, «Guardar igual» no se anota).
 - Una página sin F5 no lo pide (no hay control en el servidor). Playwright solo con `NOTA_FOTO_PRUEBA`. `tests/test_nota_foto.js` (36).
+- ✅ **Marcar entregado desde la ficha de Mis pedidos** (11/12, dueño: *«en mis fichas poneme un botón para marcar entregado»*; página 2026-12-11-f):
+  con Eduardo elegido (`MIS_VE_DEP`) o con la contraseña, «✅ Marcar entregado» / «↩️ Sacar» (`misEntBtnHtml` → `misEntregado` → `toggleEntregado(id,
+  donde)`, lo mismo que Administración; queda «Mis pedidos (ficha)» en la historia). Una vendedora no lo ve. `tests/test_mis_entregado.js` (7).
 
 ## 📞 «¿Quién lo atiende?» (20/11; dueño, con la Comunicación Interna 032-2026: *«un buscador donde coloquen un número de teléfono y salga si otro asesor lo está atendiendo»*; servidor `2026-11-20-a` IMPLEMENTADO 20/11 por el dueño, enlace fijo `aafde03…`, 13.650 líneas; volver atrás: ✏️ a la versión anotada Y pegar la 17-d de `0078708…`; página PUBLICADA 20/11, versión 2026-11-20-a)
 Pestaña `#tab-qa` / `#view-qa`: la vendedora escribe un celular (o nombre y apellido) y el servidor (`quienAtiende_`, SIN candado, solo LEE Kommo de
