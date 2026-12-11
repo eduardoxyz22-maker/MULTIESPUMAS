@@ -1220,6 +1220,12 @@ Playwright salvo su bandera.
 - ✅ **Marcar entregado desde la ficha de Mis pedidos** (11/12, dueño: *«en mis fichas poneme un botón para marcar entregado»*; página 2026-12-11-f):
   con Eduardo elegido (`MIS_VE_DEP`) o con la contraseña, «✅ Marcar entregado» / «↩️ Sacar» (`misEntBtnHtml` → `misEntregado` → `toggleEntregado(id,
   donde)`, lo mismo que Administración; queda «Mis pedidos (ficha)» en la historia). Una vendedora no lo ve. `tests/test_mis_entregado.js` (7).
+- 👊 **Bloki golpea la pantalla con las alertas ROJAS** (11/12, dueño: *«los vendedores no leen a Bloki… que se haga gigante y golpee o rompa la pantalla»*;
+  página 2026-12-11-g): si el «📋 Para hacer» de la vendedora elegida (`misHacerDatos`, `sev:'r'`) tiene algo, `blokiGolpeTic` (desde `anuncioTic`) abre
+  `#bk-golpe`: Bloki gigante entra, golpea, la pantalla se raja (grietas SVG), destello, tiembla y suena (🔇 lo calla); queda la lista de lo rojo con «Ver»
+  (`blokiIrHacer`) y «👍 Ya lo veo». Algo rojo NUEVO (o con más cantidad) golpea enseguida; lo mismo, cada `BLOKI_GOLPE_CADA_MS`=15 min (`me_bk_golpe`).
+  No a Eduardo, ROHO, internos, con la contraseña ni con el rol logística/admin/conta; nunca con una ventana abierta, escribiendo, con el anuncio
+  gritando ni con la pestaña escondida. Solo avisa. Playwright solo con `BLOKI_GOLPE_PRUEBA`. `tests/test_bloki_golpe.js` (13).
 
 ## 📞 «¿Quién lo atiende?» (20/11; dueño, con la Comunicación Interna 032-2026: *«un buscador donde coloquen un número de teléfono y salga si otro asesor lo está atendiendo»*; servidor `2026-11-20-a` IMPLEMENTADO 20/11 por el dueño, enlace fijo `aafde03…`, 13.650 líneas; volver atrás: ✏️ a la versión anotada Y pegar la 17-d de `0078708…`; página PUBLICADA 20/11, versión 2026-11-20-a)
 Pestaña `#tab-qa` / `#view-qa`: la vendedora escribe un celular (o nombre y apellido) y el servidor (`quienAtiende_`, SIN candado, solo LEE Kommo de

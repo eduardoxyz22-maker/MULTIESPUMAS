@@ -1,0 +1,91 @@
+/* 👊 BLOKI GOLPEA LA PANTALLA CON LAS ALERTAS ROJAS (11/12). El dueño: *«los vendedores no leen a Bloki: que se haga gigante y golpee o rompa la
+   pantalla para que les presten atención si tienen alertas ROJAS o graves»*.
+   Cuida: con algo en ROJO en el «Para hacer» del vendedor, Bloki golpea (grietas, la lista de lo rojo con «Ver» y «Ya lo veo»); sin rojo,
+   no; no a Eduardo, ROHO, internos, ni con la contraseña o el rol de logística/Administración/Contabilidad; no dos veces seguidas por lo mismo,
+   sí con algo rojo nuevo o pasados 15 minutos; nunca con una ventana abierta ni mientras escribe. Datos inventados.
+   Se corre:  node tests/test_bloki_golpe.js */
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const path = require('path');
+let PASS = 0, FAIL = 0;
+const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'), l, e != null ? ('· ' + (typeof e === 'string' ? e : JSON.stringify(e)).slice(0, 400)) : ''); };
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--no-sandbox'] });
+  const ctx = await browser.newContext({ viewport: { width: 1300, height: 900 }, timezoneId: 'America/La_Paz' });
+  await ctx.route(/^https:\/\//, r => r.abort());
+  const page = await ctx.newPage();
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.clock.setFixedTime(new Date('2026-12-11T15:00:00-04:00'));
+  await page.goto('file://' + path.resolve(process.env.PEDIDOS || path.join(__dirname, '..', 'pedidos.html')), { waitUntil: 'load' });
+  await page.waitForTimeout(600);
+  const ev = (f, a) => page.evaluate(f, a).catch(e => ({ __err: String((e && e.message) || e).slice(0, 200) }));
+
+  const sinFlag = await ev(() => blokiGolpeActivo());
+  const r = await ev(async () => {
+    window.BLOKI_GOLPE_PRUEBA = 1; UNLOCKED = false; CONNECTED = true;
+    try { localStorage.removeItem(BLOKI_GOLPE_LS); quienRol(''); } catch (e) {}
+    apiList = function () { return Promise.resolve({ ok: true, pedidos: JSON.parse(JSON.stringify(STATE)) }); };
+    var P = function (id, v, fecha, ent) { return { id: id, oc: '12-' + id, vendedor: v, cliente: 'ANA RIOS ' + id, celular: '70000001', zona: 'Norte', direccion: 'X',
+      fecha: fecha, turno: 'AM', ts: Date.now() - 5 * 86400000, saldo: 0, acuenta: 0, pagado: true, metodoPago: '', entregado: !!ent, vehiculo: 'Carry',
+      productos: [{ desc: 'COLCHON SOFT', medida: '140x190', cant: 1, precio: 1000, fdoc: 'F', fdocn: '1' + id }] }; };
+    var abierto = function () { var b = document.getElementById('bk-golpe'); return !!b && !b.hidden; };
+    var tic = function () { BKG.ult = BKG.ult; blokiGolpeTic(); return abierto(); };
+    var o = {};
+    var mv = document.getElementById('mis-vendedor');
+    /* sin nada rojo */
+    STATE = [P('101', 'Carola Chavez', '2026-12-14', false)]; saveMirror(); mv.value = 'Carola Chavez';
+    o.sinRojo = tic();
+    /* algo rojo: pasó su turno sin entregar (ayer) */
+    STATE = [P('101', 'Carola Chavez', '2026-12-10', false), P('102', 'Eduardo Añez', '2026-12-10', false)]; saveMirror();
+    o.rojos = (blokiGolpeDatos() || { R: [] }).R.map(function (x) { return x.t; });
+    o.golpe = tic();
+    var b = document.getElementById('bk-golpe');
+    o.txt = b ? b.innerText : '';
+    o.grietas = b ? b.querySelectorAll('.bkg-grietas path').length : 0;
+    o.yo = !!(b && b.querySelector('img.bkg-yo'));
+    await new Promise(r => setTimeout(r, 1000));
+    o.pum = b && b.classList.contains('pum');
+    blokiGolpeCerrar();
+    o.cerrado = !abierto();
+    o.otraVez = tic();                                   // lo mismo, enseguida: no vuelve a golpear
+    BKG.ult = Date.now() - BLOKI_GOLPE_CADA_MS - 1000;    // pasaron 15 min
+    var M = blokiGolpeMem(); M.t = BKG.ult; localStorage.setItem(BLOKI_GOLPE_LS, JSON.stringify(M));
+    o.a15 = tic(); blokiGolpeCerrar();
+    /* algo rojo NUEVO (otro pedido que pasó su turno): golpea aunque no pasaron 15 min */
+    STATE.push(P('103', 'Carola Chavez', '2026-12-09', false)); saveMirror();
+    o.nuevo = tic();
+    /* «Ver» lleva a la cosa y cierra */
+    var btn = document.querySelector('#bk-golpe .bkg-it button'); if (btn) btn.click();
+    await new Promise(r => setTimeout(r, 400));
+    o.ver = !abierto() && asisVista() === 'mis';
+    /* a quién NO */
+    localStorage.removeItem(BLOKI_GOLPE_LS); BKG.vistos = {}; BKG.ult = 0;
+    mv.value = 'Eduardo Añez'; o.edu = tic(); blokiGolpeCerrar();
+    mv.value = 'Carola Chavez'; UNLOCKED = true; o.clave = tic(); blokiGolpeCerrar(); UNLOCKED = false;
+    quienRol('logistica'); o.log = tic(); blokiGolpeCerrar(); quienRol('');
+    /* con una ventana abierta no interrumpe */
+    openModal('<div class="modal-h"><h3>Guardando</h3></div><div class="modal-b">x</div>');
+    o.modal = tic(); closeModal();
+    /* Esc lo cierra */
+    o.denuevo = tic();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    o.esc = !abierto();
+    return o;
+  });
+  chk('0 · en Playwright sin BLOKI_GOLPE_PRUEBA queda apagado', sinFlag === false, sinFlag);
+  chk('1 · sin nada rojo en su «Para hacer», Bloki no golpea', r.sinRojo === false, r);
+  chk('2 · con algo rojo (pasó su turno sin entregar) golpea', r.golpe === true && (r.rojos || []).some(t => /turno/.test(t)), r.rojos);
+  chk('3 · la pantalla se raja (grietas), Bloki gigante y la lista de lo rojo con su nombre', r.grietas >= 10 && r.yo && /Alerta roja, Carola/i.test(r.txt) && /Pasaron su turno/.test(r.txt), r.txt);
+  chk('4 · el golpe pasa (la caja con la lista aparece después de la piña)', r.pum === true, r.pum);
+  chk('5 · «Ya lo veo» lo cierra y no vuelve a golpear enseguida por lo mismo', r.cerrado && r.otraVez === false, r);
+  chk('6 · pasados 15 minutos con lo mismo en rojo, vuelve a golpear', r.a15 === true, r.a15);
+  chk('7 · algo rojo NUEVO golpea aunque no pasaron 15 minutos', r.nuevo === true, r.nuevo);
+  chk('8 · «Ver» cierra y lleva a Mis pedidos', r.ver === true, r.ver);
+  chk('9 · a Eduardo, con la contraseña y a logística no les pega', r.edu === false && r.clave === false && r.log === false, r);
+  chk('10 · con una ventana abierta no interrumpe', r.modal === false, r.modal);
+  chk('11 · Esc lo cierra', r.denuevo === true && r.esc === true, r);
+  chk('sin errores en la página', errors.length === 0, errors);
+  await browser.close();
+  console.log('\n' + PASS + ' bien, ' + FAIL + ' mal');
+  process.exit(FAIL ? 1 : 0);
+})();

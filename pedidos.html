@@ -3040,6 +3040,37 @@ html.wco.practica .pr-franja{padding-left:calc(14px + var(--wco-l,0px));padding-
 .nfo-ia.mal{background:#fffbeb;color:#92400e}
 .nfo-ia ul{margin:4px 0 0 16px;padding:0}
 .nfo-sub{font-size:.72rem;color:var(--muted);margin-top:5px}
+
+/* 👊 (11/12) Bloki gigante golpea la pantalla con las alertas rojas */
+.bkg{position:fixed;inset:0;z-index:10060;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden}
+.bkg[hidden]{display:none!important}
+.bkg-grietas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+.bkg-grietas path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(0,0,0,.6));stroke-dasharray:1400;stroke-dashoffset:1400}
+.bkg.pum .bkg-grietas{opacity:.92}
+.bkg.pum .bkg-grietas path{animation:bkg-raja .35s ease-out forwards}
+@keyframes bkg-raja{to{stroke-dashoffset:0}}
+.bkg-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.bkg.pum .bkg-flash{animation:bkg-flash .45s ease-out}
+@keyframes bkg-flash{0%{opacity:.85}100%{opacity:0}}
+.bkg-yo{position:absolute;z-index:1;left:50%;top:50%;width:min(78vh,92vw);height:auto;transform:translate(60%,70%) scale(.15) rotate(25deg);opacity:0;pointer-events:none;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
+.bkg.va .bkg-yo{animation:bkg-viene .9s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes bkg-viene{0%{transform:translate(60%,70%) scale(.15) rotate(25deg);opacity:0}55%{transform:translate(-50%,-55%) scale(1.05) rotate(-6deg);opacity:1}80%{transform:translate(-50%,-48%) scale(1.25) rotate(4deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1.15) rotate(0);opacity:1}}
+.bkg.pum .bkg-yo{animation:bkg-vuelve .6s ease-in forwards}
+@keyframes bkg-vuelve{0%{transform:translate(-50%,-50%) scale(1.15);opacity:1}100%{transform:translate(-50%,-50%) translateY(min(-200px,-27vh)) scale(.4);opacity:1}}
+.bkg-caja{position:relative;z-index:2;max-width:560px;width:100%;background:#fff;border-radius:18px;border:4px solid #dc2626;box-shadow:0 20px 60px rgba(0,0,0,.45);padding:18px 18px 14px;opacity:0;transform:scale(.6)}
+.bkg.pum .bkg-caja{animation:bkg-caja .35s .25s cubic-bezier(.2,.9,.3,1.3) forwards}
+@keyframes bkg-caja{to{opacity:1;transform:scale(1)}}
+.bkg-caja em{display:block;font-style:normal;font-weight:900;color:#dc2626;letter-spacing:.04em;font-size:.82rem;text-transform:uppercase}
+.bkg-caja strong{display:block;font-size:1.35rem;line-height:1.2;margin:4px 0 10px;color:#111827}
+.bkg-lista{display:flex;flex-direction:column;gap:7px;max-height:46vh;overflow:auto}
+.bkg-it{display:flex;gap:10px;align-items:center;background:#fef2f2;border:1px solid #fecaca;border-radius:11px;padding:8px 10px}
+.bkg-it b{font-size:.92rem;color:#7f1d1d}.bkg-it small{display:block;color:#991b1b;font-size:.76rem}
+.bkg-it .n{min-width:30px;height:30px;border-radius:50%;background:#dc2626;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.bkg-it button{margin-left:auto;flex:none;border:none;border-radius:9px;background:#dc2626;color:#fff;font-weight:800;padding:7px 12px;cursor:pointer}
+.bkg-ok{margin-top:12px;width:100%;border:2px solid #dc2626;background:#fff;color:#dc2626;font-weight:800;border-radius:11px;padding:10px;cursor:pointer}
+.bkg-pie{display:block;text-align:center;color:#6b7280;font-size:.72rem;margin-top:6px}
+body.bkg-tiembla > .header, body.bkg-tiembla > .nav, body.bkg-tiembla > .wrap{animation:ag-sacude .35s cubic-bezier(.36,.07,.19,.97) 3}
+@media (prefers-reduced-motion: reduce){ .bkg-yo{display:none} .bkg-caja{opacity:1;transform:none;animation:none!important} .bkg-grietas{opacity:.6} .bkg-grietas path{stroke-dashoffset:0;animation:none!important} body.bkg-tiembla > *{animation:none!important} }
 </style>
 <script>
 /* 🧪 MODO PRÁCTICA (271, 14/11; el dueño abre una tienda en el mall con 4 vendedores nuevos y aprobó «modo práctica para los
@@ -74514,7 +74545,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-11-f';
+var PANEL_V='2026-12-11-g';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -83823,10 +83854,114 @@ function anuncioAviso(){
 }
 /* el reloj (cada `ANUNCIO_TIC_MS` y en cada `asisRefrescar`): uno nuevo se grita en el acto; el mismo, cada 3 min, en todos los aparatos.
    🗓️ (27/10) Después del anuncio, el grito de la semana a logística (`semanaGritoTic`), que espera si el anuncio está en pantalla. */
+/* ============================================================================
+   👊 (11/12, dueño: «los vendedores no leen a Bloki: que se haga gigante y golpee o rompa la pantalla para que les presten atención si tienen
+   alertas ROJAS o graves») BLOKI GOLPEA LA PANTALLA.
+   · A quién: el vendedor que usa el panel (`blokiAlcance().yo`, su nombre elegido) y SOLO si en su «📋 Para hacer» hay algo en ROJO
+     (`misHacerDatos`, `sev:'r'`: cliente que espera respuesta, pagos que pide revisar Contabilidad, productos que no hay, pasaron su turno,
+     avisar a los clientes ya tarde, factura…). No Eduardo, ROHO ni internos; nunca con la contraseña ni con el rol de logística,
+     Administración o Contabilidad.
+   · Cuándo (desde el tic del asistente, `anuncioTic`): apenas aparece algo rojo NUEVO (o crece su número) y, si sigue en rojo, cada
+     BLOKI_GOLPE_CADA_MS (15 min). Nunca mientras escribe, con una ventana abierta, con el anuncio gritando o con la pestaña escondida.
+   · Cómo: Bloki entra gigante desde la esquina, pega una piña, la pantalla se raja (grietas), destello, todo tiembla y suena el golpe (🔇 lo
+     calla); queda la lista de lo rojo con «Ver» (lleva a cada cosa, `blokiIrHacer`) y «👍 Ya lo veo». Con «reducir movimiento», sin animación.
+   · Solo avisa: no cambia nada. Playwright solo con `BLOKI_GOLPE_PRUEBA`. `tests/test_bloki_golpe.js`.
+   ========================================================================== */
+var BLOKI_GOLPE_CADA_MS=15*60000, BLOKI_GOLPE_LS='me_bk_golpe';
+var BKG={ ult:0, vistos:{}, t0:0, abierto:false };
+function blokiGolpeActivo(){ try{ return !navigator.webdriver || !!window.BLOKI_GOLPE_PRUEBA; }catch(e){ return true; } }
+/* ¿A quién le pegaría y con qué? null = a nadie. */
+function blokiGolpeDatos(){
+  if(!blokiGolpeActivo() || UNLOCKED) return null;
+  var S=blokiAlcance(); if(!S.yo || S.rol==='logistica' || S.rol==='admin' || S.rol==='conta') return null;
+  var v=S.yo; if(esVendedorLite(v) || cliEsInterno(v)) return null;
+  var mine=(STATE||[]).filter(function(p){ return p && mismoVendedor(p.vendedor, v); });
+  var R=misHacerDatos(v, mine).filter(function(o){ return o && o.sev==='r' && o.n>0; });
+  if(!R.length) return null;
+  return { v:v, R:R };
+}
+function blokiGolpeClave(o){ return String(o.ic||'')+String(o.t||'')+'#'+(Number(o.n)||0); }
+function blokiGolpeMem(){ try{ return JSON.parse(localStorage.getItem(BLOKI_GOLPE_LS)||'null')||{}; }catch(e){ return {}; } }
+function blokiGolpeTic(){
+  if(!blokiGolpeActivo() || BKG.abierto || document.hidden) return;
+  try{ if(anuncioGritoAbierto() || anuncioEscribiendo()) return; }catch(e){}
+  var mo=document.getElementById('modal'); if(mo && mo.classList.contains('on')) return;   // no interrumpe una ventana abierta (guardar, cobrar…)
+  var D=blokiGolpeDatos(); if(!D) return;
+  var M=blokiGolpeMem(), ahora=Date.now(), ult=(M.v===D.v) ? (Number(M.t)||0) : 0, vistos=(M.v===D.v && M.k) ? M.k : {};
+  var nuevo=D.R.some(function(o){ var k=blokiGolpeClave(o); return !vistos[k] && !BKG.vistos[k]; });
+  if(!nuevo && ahora-Math.max(ult, BKG.ult) < BLOKI_GOLPE_CADA_MS) return;
+  blokiGolpe(D);
+}
+function blokiGolpeGrietas(){
+  /* rayos desde el punto del golpe, con ramas: siempre los mismos (no aleatorio: las pruebas y las capturas dan igual) */
+  var cx=50, cy=46, L=[], ang=[-170,-128,-96,-61,-25,8,37,72,104,141];
+  ang.forEach(function(a, i){
+    var r=a*Math.PI/180, x=cx, y=cy, d='M'+cx+' '+cy, paso=7+(i%3)*2;
+    for(var j=0;j<6;j++){ var q=r+((j%2)?0.18:-0.14)*((i%2)?1:-1); x+=Math.cos(q)*paso*1.5; y+=Math.sin(q)*paso; d+=' L'+x.toFixed(1)+' '+y.toFixed(1); }
+    L.push('<path d="'+d+'" vector-effect="non-scaling-stroke"/>');
+    var bx=cx+Math.cos(r)*paso*4, by=cy+Math.sin(r)*paso*2.6;
+    L.push('<path d="M'+bx.toFixed(1)+' '+by.toFixed(1)+' l'+(Math.cos(r+0.9)*9).toFixed(1)+' '+(Math.sin(r+0.9)*6).toFixed(1)+'" vector-effect="non-scaling-stroke"/>');
+  });
+  var anillo=''; [5,9].forEach(function(rr){ var pts=[]; for(var k=0;k<=12;k++){ var t=k/12*2*Math.PI; pts.push((cx+Math.cos(t)*rr*1.4*(k%2?1.15:.9)).toFixed(1)+' '+(cy+Math.sin(t)*rr*(k%2?1.1:.92)).toFixed(1)); } anillo+='<path d="M'+pts.join(' L')+'" vector-effect="non-scaling-stroke"/>'; });
+  return '<svg class="bkg-grietas" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+L.join('')+anillo+'</svg>';
+}
+function blokiGolpe(D){
+  var box=document.getElementById('bk-golpe');
+  if(!box){ box=document.createElement('div'); box.id='bk-golpe'; box.className='bkg no-print'; box.setAttribute('role','alertdialog'); box.setAttribute('aria-labelledby','bkg-t');
+    box.onclick=function(e){ if(e.target===box && Date.now()-BKG.t0>1500) blokiGolpeCerrar(); };
+    document.body.appendChild(box); }
+  var nom=String(D.v||'').split(' ')[0], n=D.R.length, vk=esc(String(D.v).replace(/'/g,''));
+  var items=D.R.slice(0, 6).map(function(o, i){
+    return '<div class="bkg-it"><span class="n">'+esc(String(o.nTxt||o.n))+'</span><div><b>'+esc((o.ic?(o.ic+' '):'')+o.t)+'</b>'+(o.s?('<small>'+esc(String(o.s).slice(0,120))+'</small>'):'')+'</div>'+
+      '<button type="button" data-i="'+i+'" onclick="blokiGolpeIr(this.dataset.i)">'+esc(o.b||'Ver')+'</button></div>';
+  }).join('');
+  box.innerHTML=blokiGolpeGrietas()+'<div class="bkg-flash"></div><img class="bkg-yo" src="'+blokiSrc('anuncio')+'" alt="" width="390" height="348">'+
+    '<div class="bkg-caja"><em>🚨 ¡Alerta roja, '+esc(nom)+'!</em><strong id="bkg-t">'+(n===1 ? 'Tenés 1 cosa URGENTE sin resolver' : ('Tenés '+n+' cosas URGENTES sin resolver'))+'</strong>'+
+      '<div class="bkg-lista">'+items+'</div>'+(n>6?('<div class="bkg-pie">… y '+(n-6)+' más en tu «📋 Para hacer».</div>'):'')+
+      '<button type="button" class="bkg-ok" onclick="blokiGolpeCerrar()">👍 Ya lo veo, lo resuelvo</button>'+
+      '<span class="bkg-pie">Bloki vuelve a golpear cada '+Math.round(BLOKI_GOLPE_CADA_MS/60000)+' minutos mientras quede algo en rojo.</span></div>';
+  BKG.D=D; BKG.abierto=true; BKG.t0=Date.now(); BKG.ult=BKG.t0;
+  D.R.forEach(function(o){ BKG.vistos[blokiGolpeClave(o)]=1; });
+  var k={}; D.R.forEach(function(o){ k[blokiGolpeClave(o)]=1; });
+  try{ localStorage.setItem(BLOKI_GOLPE_LS, JSON.stringify({ v:D.v, t:BKG.t0, k:k })); }catch(e){}
+  box.hidden=false; box.classList.remove('va','pum'); void box.offsetWidth; box.classList.add('va');
+  var reducido=false; try{ reducido=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  var pum=function(){ if(!BKG.abierto) return; box.classList.add('pum'); blokiGolpeSonido();
+    var b=document.body; if(b && !reducido){ b.classList.remove('bkg-tiembla'); void b.offsetWidth; b.classList.add('bkg-tiembla'); setTimeout(function(){ b.classList.remove('bkg-tiembla'); }, 1200); }
+    try{ var ok=box.querySelector('.bkg-ok'); if(ok) ok.focus({ preventScroll:true }); }catch(e){} };
+  if(reducido) pum(); else setTimeout(pum, 780);
+}
+/* 🔊 el golpe: un «¡pum!» grave y un crujido de vidrio. Con 🔇 de Bloki, nada; sin un toque todavía, el navegador no deja sonar. */
+function blokiGolpeSonido(){
+  try{ if(asisMudo()) return; if(!anuncioPuedeSonar()) return; }catch(e){ return; }
+  var C=null; try{ C=asisAudio(); }catch(e){} if(!C) return;
+  try{
+    var t=C.currentTime, o=C.createOscillator(), g=C.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t+0.35);
+    g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.45);
+    o.connect(g); g.connect(C.destination); o.start(t); o.stop(t+0.5);
+    var n=Math.floor(C.sampleRate*0.35), buf=C.createBuffer(1, n, C.sampleRate), d=buf.getChannelData(0);
+    for(var i=0;i<n;i++){ d[i]=(Math.random()*2-1)*Math.pow(1-i/n, 3)*((i%7)<2?1:0.35); }
+    var src=C.createBufferSource(), hp=C.createBiquadFilter(), g2=C.createGain();
+    src.buffer=buf; hp.type='highpass'; hp.frequency.value=2400; g2.gain.value=0.45;
+    src.connect(hp); hp.connect(g2); g2.connect(C.destination); src.start(t+0.04);
+  }catch(e){}
+}
+function blokiGolpeIr(i){
+  var D=BKG.D, o=D && D.R[Number(i)]; blokiGolpeCerrar();
+  if(o && o.fn) blokiIrHacer('mis', o.fn, D.v);
+}
+function blokiGolpeCerrar(){
+  var box=document.getElementById('bk-golpe'); BKG.abierto=false;
+  if(box){ box.hidden=true; box.classList.remove('va','pum'); }
+  if(document.body) document.body.classList.remove('bkg-tiembla');
+}
+document.addEventListener('keydown', function(e){ if(BKG.abierto && (e.key==='Escape' || e.key==='Esc')) blokiGolpeCerrar(); });
 function anuncioTic(){
   if(!ASIS.montado) return;
   anuncioTicAnuncio();
   try{ semanaGritoTic(); }catch(e){}
+  try{ blokiGolpeTic(); }catch(e){}   // 👊 (11/12) las alertas rojas del vendedor
 }
 function anuncioTicAnuncio(){
   var a=anuncioLeer();
