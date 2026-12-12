@@ -22092,7 +22092,14 @@ function renderCuadre(){
   if(_E.pareo){ porRetirar=0; _E.filas.forEach(function(o){ porRetirar=r2(porRetirar+o.falta); retAntes=r2(retAntes+o.antes); retSobra=r2(retSobra+o.sobra); Object.keys(o.antesM).forEach(function(k){ retAntesM[k]=1; });
     retDesp=r2(retDesp+(o.despues||0)); Object.keys(o.despuesM||{}).forEach(function(k){ retDespM[k]=1; });
     retFaltAnt=r2(retFaltAnt+(o.faltAnt||0)); if(o.faltAntMes) retFaltAntMes=o.faltAntMes; }); }
-  var chTxt=enChofer>0.005?(' · '+fmtBs(enChofer)+' lo tiene el chofer sin rendir (ver en Todos)'):'';
+  /* 🚚 (12/12, dueño: «no te sigo») cada chofer con su nombre: lo que tiene sin rendir y lo que ya rindió */
+  var chTxt='';
+  if(vendSel && _E.fuera.length){
+    var _ch=_E.fuera.map(function(f){ var fa=(_E.pareo && f.falta!=null) ? (Number(f.falta)||0) : f.monto, ya=r2(f.monto-fa);
+      return fa>0.005 ? (fmtBs(fa)+' lo tiene el chofer '+f.nombre+' sin rendir'+(ya>0.005?(' (ya rindió '+fmtBs(ya)+')'):''))
+                      : ('el chofer '+f.nombre+' ya rindió sus '+fmtBs(f.monto)); });
+    chTxt='. Aparte, de sus ventas: '+_ch.join(' · ')+' (lo rinden a Contabilidad)';
+  }
   var deQuien=vendSel?('de '+vendSel):'del equipo';
 
   box.innerHTML=
