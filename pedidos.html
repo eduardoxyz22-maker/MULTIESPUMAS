@@ -22082,15 +22082,17 @@ function renderCuadre(){
   var rets=retirosDe(pe, vendSel), retirado=retirosTotal(rets);
   /* §4eq: con filtro por vendedora, lo que de sus ventas recibió un CHOFER no está en la
      mano de ella (él lo rinde a Contabilidad y su retiro se ve en «Todos»). */
-  var _E=cuadreEfectivo(), enChofer=0; if(vendSel) _E.fuera.forEach(function(f){ enChofer=r2(enChofer+f.monto); });
-  var porRetirar=r2(efectivo-enChofer-retirado);
+  /* 🚚 (12/12, dueño: «dice 3.460 lo tiene el chofer… no coincide») con el emparejamiento, lo que el chofer todavía NO rindió (`falta`): lo
+     que ya rindió a Contabilidad (Cristhian, 1.480 el 11/12) ya no lo «tiene». */
+  var _E=cuadreEfectivo(), enChofer=0, enChoferTot=0; if(vendSel) _E.fuera.forEach(function(f){ enChoferTot=r2(enChoferTot+f.monto); enChofer=r2(enChofer+(_E.pareo && f.falta!=null ? (Number(f.falta)||0) : f.monto)); });
+  var porRetirar=r2(efectivo-enChoferTot-retirado);
   /* 💵🔗 (07/11) Desde octubre, lo mismo que la tabla de abajo: lo cobrado en el período que todavía no tapó ningún retiro (`efePareo`). Un
      retiro de este mes por plata del mes pasado ya no da «Se retiró de más» (Juan Pablo y Mirian, noviembre). */
   var retAntes=0, retAntesM={}, retSobra=0, retFaltAnt=0, retFaltAntMes='', retDesp=0, retDespM={};
   if(_E.pareo){ porRetirar=0; _E.filas.forEach(function(o){ porRetirar=r2(porRetirar+o.falta); retAntes=r2(retAntes+o.antes); retSobra=r2(retSobra+o.sobra); Object.keys(o.antesM).forEach(function(k){ retAntesM[k]=1; });
     retDesp=r2(retDesp+(o.despues||0)); Object.keys(o.despuesM||{}).forEach(function(k){ retDespM[k]=1; });
     retFaltAnt=r2(retFaltAnt+(o.faltAnt||0)); if(o.faltAntMes) retFaltAntMes=o.faltAntMes; }); }
-  var chTxt=enChofer>0.005?(' · '+fmtBs(enChofer)+' lo tiene el chofer (ver en Todos)'):'';
+  var chTxt=enChofer>0.005?(' · '+fmtBs(enChofer)+' lo tiene el chofer sin rendir (ver en Todos)'):'';
   var deQuien=vendSel?('de '+vendSel):'del equipo';
 
   box.innerHTML=
@@ -74613,7 +74615,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-12-a';
+var PANEL_V='2026-12-12-b';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
