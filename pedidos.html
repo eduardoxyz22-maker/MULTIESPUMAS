@@ -8167,6 +8167,27 @@ tr.tj-otro td{ background:#fff7e6; } tr.tj-otro small{ color:#b45309; }
 .crvf .crvf-in .crvf-ch{ flex-direction:row; align-items:center; gap:6px; }
 .crvf .crvf-in .crvf-ch input{ width:auto; }
 .crvf .crvf-falta{ color:#b91c1c; font-size:.8rem; font-weight:700; margin:6px 0; }
+/* ⚖️📎 (12/12) la decisión con motivo y respaldo, y los pedidos de más pruebas */
+.crv-it .crv-est, .crd-f .crv-est{ display:inline-block; margin:2px 4px 2px 0; padding:1px 8px; border-radius:999px; font-size:.7rem; font-weight:700; background:#e0f2fe; color:#075985; }
+.crv-it .crv-est.pend{ background:#fef3c7; color:#92400e; }
+.crv-dec{ margin:8px 0; padding:10px 12px; border-radius:10px; background:#ecfdf5; border:1px solid #a7f3d0; display:flex; flex-direction:column; gap:4px; }
+.crv-dec > b{ color:#065f46; }
+.crv-dec-m{ font-size:.86rem; line-height:1.45; white-space:pre-wrap; }
+.crv-dec-r{ font-size:.8rem; }
+.crv-instr{ font-size:.8rem; font-weight:700; color:#00897f; text-decoration:none; }
+.crv-instr:hover{ text-decoration:underline; }
+.crv-rh summary{ cursor:pointer; font-size:.78rem; color:var(--muted); }
+.crv-pp{ display:flex; flex-direction:column; gap:6px; margin:8px 0; }
+.crv-pp-it{ padding:8px 10px; border-radius:10px; background:#fff7ed; border:1px solid #fed7aa; font-size:.84rem; }
+.crv-pp-x{ margin:4px 0; font-style:italic; }
+.crv-pp-r{ margin-top:6px; padding:6px 8px; border-radius:8px; background:#fff; border:1px solid #e5e7eb; }
+.crvd .crvd-q{ display:block; margin:10px 0 0; font-size:.86rem; }
+.crvd .crvd-q textarea{ width:100%; margin-top:4px; font:inherit; padding:8px; border:1px solid var(--border,#d1d5db); border-radius:8px; box-sizing:border-box; }
+.crvd .crvd-quien{ display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:4px; }
+.crvd .crvd-rs{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap:4px 12px; margin-top:6px; font-size:.82rem; }
+.crvd .crvd-rs label, .crvd .crvd-quien label{ display:flex; gap:6px; align-items:flex-start; cursor:pointer; }
+.crvd .crvf-falta{ color:#b91c1c; font-size:.8rem; font-weight:700; margin:6px 0; }
+.crvd .crv-fotos .foto{ position:relative; display:inline-block; }
 .crvf .crvf-decl{ display:flex; gap:8px; align-items:flex-start; font-size:.8rem; margin:8px 0; }
 .crvf .crvf-decl input{ width:auto; margin-top:3px; }
 @media print{ .cruce-form{ display:none!important; } }
@@ -47585,6 +47606,7 @@ function misHacerDatos(v, mine){
   /* 💬 (22/11, 464) el cliente que le escribió al bot y lleva más de 2 horas hábiles sin respuesta: arriba de todo */
   var _sr=null; try{ _sr=sinRespHacerVend(v); }catch(e){ _sr=null; } add(_sr);
   _cot.arriba.forEach(add);
+  try{ add(crpHacerItem(v)); }catch(e){}   // 📎 (12/12) Administración le pidió más pruebas de una venta en revisión
   try{ add(crdHacerItem(v)); }catch(e){}   // ⚖️ (12/12) Administración decidió una revisión que pidió o que era de su venta
   try{ add(crxHacer(v)); }catch(e){}   // 🔀 (20/11) otra vendedora le vendió a un cliente que atendía: puede pedir revisión
   try{ add(fcvHacerItem(v, mine)); }catch(e){}
@@ -47756,7 +47778,7 @@ function crdHacerItem(v){
   var vq=esc(String(v||'').replace(/'/g,'')), x=R[0];
   var t=R.length>1 ? (R.length+' revisiones de ventas ya decididas') : (x.rol==='pidio' ? ('Decidieron tu revisión: '+(x.gano?'el cliente es TUYO':('es de '+x.c.r))) : ('Revisaron tu venta: '+(x.gano?'el cliente es tuyo':('el cliente es de '+x.c.r))));
   return { sev:'a', ic:x.gano&&R.length===1?'✅':'⚖️', n:R.length, t:t,
-    s:(R.length===1 ? (ocEtiq(x.p.oc)+' '+crdCli(x.p)+' · '+crdQuien(x)) : R.map(function(y){ return ocEtiq(y.p.oc); }).join(' · '))+' · solo queda anotado',
+    s:(R.length===1 ? (ocEtiq(x.p.oc)+' '+crdCli(x.p)+' · '+crdQuien(x)+(x.c.rm?(' · motivo: «'+String(x.c.rm).slice(0,70)+(String(x.c.rm).length>70?'…':'')+'»'):'')) : R.map(function(y){ return ocEtiq(y.p.oc); }).join(' · '))+' · solo queda anotado',
     b:'Ver', p:1, fn:"crdAbrir('"+vq+"')" };
 }
 function crdAbrir(v){
@@ -47770,7 +47792,8 @@ function crdAbrir(v){
         '<b>'+(x.gano?'✅ ':'⚖️ ')+esc(ocEtiq(p.oc))+' · '+esc(crdCli(p))+'</b>'+
         '<div style="flex-basis:100%;font-weight:600">'+esc(crdLinea(x))+'</div>'+
         '<div style="flex-basis:100%;font-size:.8rem;color:var(--muted)">'+esc(crdQuien(x))+(x.c.t ? (' · revisión pedida por '+esc(x.c.por||'—')+' el '+esc(fmtFechaCorta(isoDeTsBolivia(x.c.t)))) : '')+'</div>'+
-        '<div style="display:flex;gap:8px;margin-top:4px"><button type="button" class="btn btn-sm" onclick="event.stopPropagation();crdVer(\''+id+'\','+x.rt+');closeModal();showMisModal(\''+id+'\')">Ver el pedido</button>'+
+        '<div style="flex-basis:100%">'+crvDecisionHtml(x.c)+'</div>'+   // ⚖️ (12/12) el motivo y el punto del instructivo
+        '<div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap"><button type="button" class="btn btn-sm" onclick="event.stopPropagation();crdVer(\''+id+'\','+x.rt+');closeModal();showMisModal(\''+id+'\')">📄 Ver la ficha completa</button>'+
         '<button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation();crdVer(\''+id+'\','+x.rt+');crdAbrir(\''+vq+'\');try{renderMis()}catch(e){}">✓ Visto</button></div></div>'; }).join('')+
     (R.length>1 ? ('<div style="margin-top:12px;text-align:right"><button type="button" class="btn btn-sm" onclick="crdTodosVistos(\''+vq+'\')">✓ Ya las vi todas</button></div>') : '')+
   '</div>');
@@ -74659,7 +74682,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-12-d';
+var PANEL_V='2026-12-12-e';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -76198,24 +76221,27 @@ function crvDecididas(){
 function crvItemHtml(p){
   var c=crvDe(p), id=String(p.id).replace(/'/g,'');
   var ven=c.vende||p.vendedor||'';
-  var bot=[ven, c.por].filter(Boolean).map(function(n, i){ return '<button type="button" class="btn btn-sm'+(i?' btn-ghost':'')+'" onclick="crvResolver(\''+id+'\',\''+esc(String(n).replace(/'/g,''))+'\')">Es de '+esc(n)+'</button>'; }).join('')+
+  var bot=[ven, c.por].filter(function(n, i, A){ return n && A.indexOf(n)===i; }).map(function(n, i){ return '<button type="button" class="btn btn-sm'+(i?' btn-ghost':'')+'" onclick="crvDecidirAbrir(\''+id+'\',\''+esc(String(n).replace(/'/g,''))+'\')">Es de '+esc(n)+'</button>'; }).join('')+
+    '<button type="button" class="btn btn-sm btn-ghost" onclick="crvPruebasAbrir(\''+id+'\')">📎 Pedir más pruebas</button>'+
     '<button type="button" class="btn btn-sm btn-ghost" onclick="closeModal();showPedidoModal(\''+id+'\')">📄 Abrir el pedido</button>';
+  var nuevas=crvPruebasNuevas(c), esperan=[c.por, ven].filter(function(n){ return n && crvPruebaPend(c, n); });
   return '<div class="crv-it"><b>'+esc(ocEtiq(p.oc))+' · '+esc(String(p.cliente||'—').trim())+'</b>'+
+    (nuevas ? '<span class="crv-est pend">🆕 mandaron pruebas</span>' : '')+(esperan.length ? '<span class="crv-est">esperando pruebas de '+esc(esperan.join(' y '))+'</span>' : '')+
     '<span class="crv-s">La cargó <b>'+esc(ven||'—')+'</b> · <b>'+esc(c.por||'—')+'</b> (según Kommo atendía al cliente) pidió revisión el '+esc(fmtFechaCorta(isoDeTsBolivia(c.t)))+'</span>'+
     '<ul class="crv-req">'+crvReqLineas(c).map(function(l){ return '<li>'+esc(l)+'</li>'; }).join('')+'</ul>'+
-    ((c.fot||[]).length ? '<div class="crv-fotos">'+c.fot.map(function(fid,i){ var km=(c.fotK||[]).indexOf(fid)>=0; return '<a href="'+esc(fotoVer(fidLimpio(fid)))+'" target="_blank" rel="noopener" title="'+(km?'De Kommo':'De la conversación')+'">'+fotoImgHtml(fid,{alt:(km?'Captura de Kommo ':'Captura ')+(i+1), w:200})+'</a>'; }).join('')+'</div>' : '')+
-    (c.r ? '<span class="crv-s" style="color:#065f46;font-weight:700">✓ Decidido: es de '+esc(c.r)+(c.rq?(' · decidió '+esc(c.rq)):'')+(c.rt?(' el '+esc(fmtFechaCorta(isoDeTsBolivia(c.rt)))):'')+'</span>' : '')+
+    crvFotosHtml(crvFotosReclamo(c), c.fotK)+crvPruebasHtml(c)+crvDecisionHtml(c)+
     '<div class="crv-b">'+(c.r ? '<span class="crv-s" style="margin:0 6px 0 0">Cambiar:</span>' : '')+bot+'</div></div>';
 }
-/** 🔎 Para la ficha del pedido (Administración y Mis pedidos): el pedido de revisión y, si ya se decidió, de quién es. Todos lo ven. */
+/** 🔎 Para la ficha del pedido (Administración y Mis pedidos): el pedido de revisión, las pruebas y, si ya se decidió, de quién es, el motivo y
+    el respaldo del instructivo. Todos lo ven. */
 function crvFichaHtml(p){
   var c=crvDe(p); if(!c) return '';
   return '<div class="crv-it" style="margin:8px 0">'+
     '<b>🔎 Revisión del cliente: '+(c.r ? ('es de '+esc(c.r)) : 'pendiente de Administración')+'</b>'+
     '<span class="crv-s">La pidió '+esc(c.por||'—')+' (según Kommo atendía al cliente) el '+esc(fmtFechaCorta(isoDeTsBolivia(c.t)))+' · la venta la cargó '+esc(c.vende||p.vendedor||'—')+'</span>'+
-    (c.r ? '<span class="crv-s">Decidió '+esc(c.rq||'Administración')+(c.rt?(' el '+esc(fmtFechaCorta(isoDeTsBolivia(c.rt)))):'')+'</span>' : '')+
+    crvDecisionHtml(c)+
     '<ul class="crv-req">'+crvReqLineas(c).map(function(l){ return '<li>'+esc(l)+'</li>'; }).join('')+'</ul>'+
-    ((c.fot||[]).length ? '<div class="crv-fotos">'+c.fot.map(function(fid,i){ var km=(c.fotK||[]).indexOf(fid)>=0; return '<a href="'+esc(fotoVer(fidLimpio(fid)))+'" target="_blank" rel="noopener" title="'+(km?'De Kommo':'De la conversación')+'">'+fotoImgHtml(fid,{alt:(km?'Captura de Kommo ':'Captura ')+(i+1), w:200})+'</a>'; }).join('')+'</div>' : '')+
+    crvFotosHtml(crvFotosReclamo(c), c.fotK)+crvPruebasHtml(c)+
     '</div>';
 }
 /** 🔀 (22/11) Todos los cruces que el servidor avisó (`cx`, `CRX_LISTA`) en los últimos CRX_DIAS días, con la venta todavía en la planilla:
@@ -76340,27 +76366,272 @@ function qaPugnaPintar(){
   var res=(L.length ? '<b class="qa-pg-n">'+L.length+' '+(L.length===1?'pedido':'pedidos')+' de revisión</b>' : '✅ sin pedidos de revisión')+' · '+X.length+' '+(X.length===1?'cruce':'cruces')+' en '+CRX_DIAS+' días'+
     (RV ? (' · 🔎 revisión: '+RV.mm.length+' de la misma marca') : '');
   box.hidden=false;
-  box.innerHTML='<details class="qa-pugna"'+(abre?' open':'')+' ontoggle="QA_PUGNA_ABIERTO=this.open"><summary><b>🔀 Ventas en pugna</b> <span class="qa-pg-res">'+res+'</span> <span class="qa-pg-clave">🔒 solo con la contraseña</span></summary>'+
+  box.innerHTML='<details class="qa-pugna"'+(abre?' open':'')+' data-a="'+(abre?1:0)+'" ontoggle="if(this.open!==(this.dataset.a===\'1\')){QA_PUGNA_ABIERTO=this.open;this.dataset.a=this.open?\'1\':\'0\'}"><summary><b>🔀 Ventas en pugna</b> <span class="qa-pg-res">'+res+'</span> <span class="qa-pg-clave">🔒 solo con la contraseña</span></summary>'+
     '<div class="qa-pg-cuerpo crv-modal">'+crvCuerpoHtml()+'</div></details>';
 }
 function crvAbierta(){ var mo=document.getElementById('modal'), b=document.getElementById('modal-box'); return !!(mo && mo.classList.contains('on') && b && b.querySelector('.crv-modal')); }
-/** Administración decide: anota quién (`r`), cuándo (`rt`) y quién lo decidió (`rq`) en la venta. Solo con la contraseña. */
-function crvResolver(id, quien){
+/* ⚖️📎 (12/12, dueño: «falta la opción que él puede escribir el motivo por qué se llegó a la decisión o qué respaldo del instructivo está usando…
+   el vendedor… se abre una ficha y él pueda leer el motivo… O si Eduardo solicita más pruebas, lo puedan adjuntar ahí»)
+   · Decidir abre una ficha (`crvDecidirAbrir`): de quién es, en qué punto del instructivo se basa (`rs`, de CRV_RESPALDO; al menos uno) y el
+     MOTIVO escrito (`rm`, obligatorio). Cambiar una decisión guarda la anterior en `rh` (las últimas 5).
+   · «📎 Pedir más pruebas» (`crvPruebasAbrir`): qué hace falta y a quién (la que reclamó, la que cargó o las dos) → `pp:[{t, q, a:[…], x, rsp:[]}]`.
+     A cada una le aparece en «Para hacer» (`crpHacerItem`) y responde en una ficha con texto y capturas (`crpAbrir`) → `rsp:[{v, t, x, fot}]`.
+     Las capturas de la respuesta van TAMBIÉN en `crv.fot` (lo único que cuida el barrido de fotos del servidor, `idsFotoEnUso_`): las del
+     reclamo se muestran sin ellas (`crvFotosReclamo`).
+   · Todo se guarda sobre la fila RELEÍDA y, ante `conflicto`, sobre la que devolvió el servidor (`crvCambiar`). Solo queda anotado: no cambia la
+     vendedora de la venta ni las comisiones. */
+var CRV_INSTR_URL='https://drive.google.com/file/d/1qrk1PCFMSA4hx3LU1Z7TJI32oUL7iHPQ/view';
+var CRV_RESPALDO=[ ['4.1','4.1 Identidad del cliente'], ['4.2','4.2 Correspondencia con la compra realizada'], ['4.3','4.3 Gestión anterior al cierre'],
+  ['4.4','4.4 Aporte comercial concreto'], ['4.5','4.5 Continuidad y vigencia'], ['4.6','4.6 Consistencia entre CRM y WhatsApp corporativo'],
+  ['6','6. Requisitos del respaldo de WhatsApp (capturas completas, número corporativo)'], ['7','7. Plazo de 15 días de la gestión comercial'],
+  ['7e','7. Excepción: fecha futura acordada y registrada antes'], ['8','8. Situación que no da derecho automático'],
+  ['9A','Caso A: gestión previa vigente, la otra sucursal solo cobró o entregó'], ['9B','Caso B: contacto previo sin asesoramiento ni seguimiento suficiente'],
+  ['9C','Caso C: gestión inactiva y otra asesora reactivó la compra'], ['9D','Caso D: las dos hicieron aportes relevantes'],
+  ['9E','Caso E: compra nueva e independiente'], ['9F','Caso F: la asesora de origen derivó al cliente a otra sucursal'] ];
+var CRV_MOTIVO_MIN=15, CRP_TXT_MIN=5, CRP_FOTOS_MAX=4;
+function crvRespTxt(rs){ return (rs||[]).map(function(k){ return crvTxt(CRV_RESPALDO, k); }); }
+/** Las capturas del reclamo (sin las que se mandaron después como pruebas). */
+function crvFotosRsp(c){ var o=[]; ((c && c.pp)||[]).forEach(function(e){ (e.rsp||[]).forEach(function(r){ (r.fot||[]).forEach(function(f){ o.push(f); }); }); }); return o; }
+function crvFotosReclamo(c){ var R=crvFotosRsp(c); return ((c && c.fot)||[]).filter(function(f){ return R.indexOf(f)<0; }); }
+function crvFotosHtml(F, K){
+  return (F||[]).length ? '<div class="crv-fotos">'+F.map(function(fid,i){ var km=(K||[]).indexOf(fid)>=0; return '<a href="'+esc(fotoVer(fidLimpio(fid)))+'" target="_blank" rel="noopener" title="'+(km?'De Kommo':'Captura')+'">'+fotoImgHtml(fid,{alt:(km?'Captura de Kommo ':'Captura ')+(i+1), w:200})+'</a>'; }).join('')+'</div>' : '';
+}
+/** El motivo de la decisión y el respaldo, en un bloque (ficha del pedido, lista de Administración, «Ya decidieron»). */
+function crvDecisionHtml(c){
+  if(!c || !c.r) return '';
+  var R=crvRespTxt(c.rs);
+  return '<div class="crv-dec"><b>⚖️ Decidido: es de '+esc(c.r)+'</b>'+
+    '<span class="crv-s">Decidió '+esc(c.rq||'Administración')+(c.rt?(' el '+esc(fmtFechaCorta(isoDeTsBolivia(c.rt)))+' '+esc(hhmmDeTs(c.rt))):'')+'</span>'+
+    (c.rm ? '<div class="crv-dec-m"><b>Motivo:</b> '+esc(c.rm)+'</div>' : '<span class="crv-s">(decidida antes de que se pidiera el motivo)</span>')+
+    (R.length ? '<div class="crv-dec-r"><b>Según el instructivo:</b> '+R.map(function(t){ return '<span class="crv-est">'+esc(t)+'</span>'; }).join(' ')+'</div>' : '')+
+    '<a class="crv-instr" href="'+CRV_INSTR_URL+'" target="_blank" rel="noopener">📜 Ver el instructivo completo</a>'+
+    ((c.rh||[]).length ? '<details class="crv-rh"><summary>Decisiones anteriores ('+c.rh.length+')</summary>'+c.rh.slice().reverse().map(function(h){
+      return '<div class="crv-s">Era de '+esc(h.r||'—')+' · '+esc(h.rq||'Administración')+(h.rt?(' el '+esc(fmtFechaCorta(isoDeTsBolivia(h.rt)))):'')+(h.rm?(' · «'+esc(h.rm)+'»'):'')+'</div>'; }).join('')+'</details>' : '')+
+    '</div>';
+}
+/** Los pedidos de más pruebas y lo que respondieron. */
+function crvPruebasHtml(c){
+  var L=(c && c.pp)||[]; if(!L.length) return '';
+  return '<div class="crv-pp">'+L.map(function(e){
+    var faltan=(e.a||[]).filter(function(n){ return !(e.rsp||[]).some(function(r){ return mismoVendedor(r.v, n); }); });
+    var vieja=c.r && (Number(c.rt)||0)>=(Number(e.t)||0);
+    return '<div class="crv-pp-it"><b>📎 '+esc(e.q||'Administración')+' pidió más pruebas a '+esc((e.a||[]).join(' y ')||'—')+'</b> <span class="crv-s">el '+esc(fmtFechaCorta(isoDeTsBolivia(e.t)))+' '+esc(hhmmDeTs(e.t))+'</span>'+
+      '<div class="crv-pp-x">«'+esc(e.x||'')+'»</div>'+
+      (e.rsp||[]).map(function(r){ return '<div class="crv-pp-r"><b>↩️ Respondió '+esc(r.v||'—')+'</b> <span class="crv-s">el '+esc(fmtFechaCorta(isoDeTsBolivia(r.t)))+' '+esc(hhmmDeTs(r.t))+'</span>'+
+        (r.x ? '<div>'+esc(r.x)+'</div>' : '')+crvFotosHtml(r.fot)+'</div>'; }).join('')+
+      (faltan.length && !vieja ? '<span class="crv-est pend">esperando la respuesta de '+esc(faltan.join(' y '))+'</span>' : '')+
+      '</div>';
+  }).join('')+'</div>';
+}
+/** El pedido de más pruebas que espera una respuesta de `v`, el más nuevo: e | null. */
+function crvPruebaPend(c, v){
+  if(!c || !v) return null;
+  var L=(c.pp||[]).filter(function(e){
+    if(c.r && (Number(c.rt)||0)>=(Number(e.t)||0)) return false;   // se decidió después: ya no hace falta
+    return (e.a||[]).some(function(n){ return mismoVendedor(n, v); }) && !(e.rsp||[]).some(function(r){ return mismoVendedor(r.v, v); });
+  });
+  return L.length ? L[L.length-1] : null;
+}
+/** Hubo una respuesta de pruebas que Administración todavía no miró (no decidió después). */
+function crvPruebasNuevas(c){
+  return ((c && c.pp)||[]).some(function(e){ return (e.rsp||[]).some(function(r){ return (Number(r.t)||0)>(Number(c.rt)||0); }); });
+}
+/** Guarda un cambio del pedido de revisión sobre la fila de AHORA (relee antes) y, ante `conflicto`, sobre la del servidor, una vez.
+    `fn(crv)` cambia el objeto y devuelve '' o el texto del error. Devuelve una promesa: { ok, msg }. */
+function crvCambiar(id, fn){
+  var aplicar=function(fila){
+    if(!fila) return { err:'Esa venta ya no está en la planilla.' };
+    var n=JSON.parse(JSON.stringify(fila)), x=null;
+    (n.productos||[]).forEach(function(pr){ if(!x && pr && pr.crv && pr.crv.t) x=pr; });
+    if(!x) return { err:'Esa venta ya no tiene el pedido de revisión.' };
+    var e=fn(x.crv); if(e) return { err:e };
+    return { n:n };
+  };
+  var intentar=function(fila, vuelta){
+    var A=aplicar(fila); if(A.err) return Promise.resolve({ ok:false, msg:A.err });
+    var antes=JSON.parse(JSON.stringify(fila));
+    return Promise.resolve(persistPedido(A.n)).then(function(res){
+      if(res && (res.ok || res.local)) return { ok:true, local:!res.ok };
+      if(res && res.error==='conflicto' && res.pedido && !vuelta) return intentar(res.pedido, 1);
+      try{ if(!(res && res.error==='conflicto')){ upsert(antes); saveMirror(); } }catch(e){}
+      return { ok:false, msg:'No se pudo guardar'+(res && (res.motivo||res.error) ? (' ('+(res.motivo||res.error)+')') : '')+'. Probá de nuevo.' };
+    }, function(){ return { ok:false, msg:'No se pudo guardar. Probá de nuevo.' }; });
+  };
+  return Promise.resolve(typeof refrescarEstadoYa==='function' ? refrescarEstadoYa() : null).catch(function(){}).then(function(){ return intentar(findById(id), 0); });
+}
+var CRV_DEC={ id:'', modal:0 };
+function crvVolver(){ if(CRV_DEC.modal) crvAbrir(); else closeModal(); }
+/** Administración decide: abre la ficha de la decisión (quién, motivo y respaldo). Solo con la contraseña. */
+function crvResolver(id, quien){ return crvDecidirAbrir(id, quien); }
+function crvDecidirAbrir(id, quien){
   if(typeof UNLOCKED==='undefined' || !UNLOCKED){ toast('Para decidir hace falta la contraseña de Administración.', 'err'); return; }
-  var p=findById(id); if(!p || !crvDe(p)){ toast('Ese pedido ya no está.', 'err'); return; }
-  var c0=crvDe(p);
-  if(c0.r===quien){ toast('Ya está anotado que es de '+quien+'.', 'ok'); return; }
-  var _si=preguntaYa('🔎 ¿El cliente de '+ocEtiq(p.oc)+' ('+String(p.cliente||'').trim()+') es de '+quien+'?'+(c0.r?('\n\nAntes decía: es de '+c0.r+'.'):'')+'\n\nSolo queda anotado: no cambia la vendedora de la venta ni las comisiones.',
-    { icono:'🔎', titulo:'¿Es de '+quien+'?', lineas:[ocEtiq(p.oc)+' · '+String(p.cliente||'').trim()].concat(c0.r?['Antes decía: es de '+c0.r+'.']:[]).concat(['Solo queda anotado: no cambia la vendedora de la venta ni las comisiones.']),
-      no:'Cancelar', si:'Sí, es de '+quien }, function(){ crvResolver(id, quien); });
-  if(_si===null || !_si) return;
-  var n=JSON.parse(JSON.stringify(p)), t=Date.now(), rq=quienEdita()||'Administración';
-  (n.productos||[]).forEach(function(x){ if(x && x.crv && x.crv.t){ x.crv.r=String(quien||'').slice(0,60); x.crv.rt=t; x.crv.rq=String(rq).slice(0,60); } });
-  persistPedido(n);
-  toast('Anotado: el cliente es de '+quien+'.', 'ok');
-  try{ admHacerPintar(); }catch(e){}
-  try{ if(crvAbierta()) crvAbrir(); }catch(e){}
-  try{ qaPugnaPintar(); }catch(e){}
+  var p=findById(id), c=p && crvDe(p); if(!c){ toast('Ese pedido ya no está.', 'err'); return; }
+  CRV_DEC={ id:String(id), modal:crvAbierta()?1:0 };
+  var ven=c.vende||p.vendedor||'', opc=[ven, c.por].filter(function(n, i, A){ return n && A.indexOf(n)===i; });
+  var sel=quien || c.r || '';
+  var h='<div class="modal-h"><h3>⚖️ ¿De quién es el cliente?</h3><button class="modal-x" onclick="crvVolver()" aria-label="Volver">✕</button></div>'+
+    '<div class="modal-b crvd">'+
+    '<p style="margin:0 0 8px;font-size:.86rem"><b>'+esc(ocEtiq(p.oc))+' · '+esc(String(p.cliente||'—').trim())+'</b> · la cargó <b>'+esc(ven||'—')+'</b> · pidió revisión <b>'+esc(c.por||'—')+'</b> el '+esc(fmtFechaCorta(isoDeTsBolivia(c.t)))+'</p>'+
+    (c.r ? '<p class="crv-s" style="margin:0 0 8px">Ahora dice: es de <b>'+esc(c.r)+'</b>'+(c.rm?(' · «'+esc(c.rm)+'»'):'')+'. Si cambiás, la decisión de antes queda guardada.</p>' : '')+
+    '<div class="crvd-q"><b>El cliente es de</b><div class="crvd-quien">'+opc.map(function(n){ return '<label><input type="radio" name="crvd-r" value="'+esc(n)+'"'+(n===sel?' checked':'')+'> '+esc(n)+(n===ven?' <span class="crv-s">(la cargó)</span>':' <span class="crv-s">(pidió revisión)</span>')+'</label>'; }).join('')+'</div></div>'+
+    '<div class="crvd-q"><b>En qué punto del instructivo te basás</b> <span class="crv-s">(uno o más)</span> · <a href="'+CRV_INSTR_URL+'" target="_blank" rel="noopener">📜 Ver el instructivo</a>'+
+      '<div class="crvd-rs">'+CRV_RESPALDO.map(function(x){ return '<label><input type="checkbox" value="'+x[0]+'"'+((c.r===sel && (c.rs||[]).indexOf(x[0])>=0)?' checked':'')+'> '+esc(x[1])+'</label>'; }).join('')+'</div></div>'+
+    '<label class="crvd-q"><b>Motivo de la decisión</b> <span class="crv-s">(lo leen las dos vendedoras; mínimo '+CRV_MOTIVO_MIN+' letras)</span>'+
+      '<textarea id="crvd-m" rows="4" maxlength="800" placeholder="Ej.: la cotización de Carola del 12/11 es del mismo modelo y medida, y el cliente confirmó el viernes con ella. Isabel solo cobró en tienda (Caso A).">'+esc(c.r===sel ? (c.rm||'') : '')+'</textarea></label>'+
+    '<div class="crvf-falta" id="crvd-falta" hidden></div>'+
+    '<div class="modal-actions"><button type="button" class="btn btn-sm btn-ghost" onclick="crvVolver()">Cancelar</button>'+
+      '<button type="button" class="btn btn-sm btn-ghost" onclick="crvPruebasAbrir(\''+esc(String(id).replace(/'/g,''))+'\')">📎 Mejor pedir más pruebas</button><span style="flex:1"></span>'+
+      '<button type="button" class="btn btn-sm btn-primary" id="crvd-ok" onclick="crvDecidirConfirmar()">⚖️ Guardar la decisión</button></div></div>';
+  openModal(h);
+}
+function crvDecidirLeer(){
+  var r=(document.querySelector('input[name="crvd-r"]:checked')||{}).value||'';
+  var rs=Array.prototype.map.call(document.querySelectorAll('.crvd-rs input:checked'), function(i){ return i.value; });
+  var rm=String((document.getElementById('crvd-m')||{}).value||'').replace(/\s+/g,' ').trim(), falta=[];
+  if(!r) falta.push('elegí de quién es el cliente');
+  if(!rs.length) falta.push('marcá en qué punto del instructivo te basás');
+  if(rm.length<CRV_MOTIVO_MIN) falta.push('escribí el motivo de la decisión (mínimo '+CRV_MOTIVO_MIN+' letras)');
+  return { r:r, rs:rs, rm:rm, falta:falta };
+}
+function crvDecidirConfirmar(){
+  var id=CRV_DEC.id, D=crvDecidirLeer(), box=document.getElementById('crvd-falta'), btn=document.getElementById('crvd-ok');
+  var decir=function(t){ if(box){ box.hidden=false; box.textContent=t; } };
+  if(D.falta.length){ decir('Falta: '+D.falta.join(' · ')); return; }
+  if(btn){ btn.disabled=true; btn.textContent='⏳ Guardando…'; }
+  var t=Date.now(), rq=String(quienEdita()||'Administración').slice(0,60);
+  return crvCambiar(id, function(c){
+    if(c.r){ c.rh=(c.rh||[]).concat([{ r:c.r, rt:c.rt||0, rq:c.rq||'', rm:c.rm||'', rs:c.rs||[] }]).slice(-5); }
+    c.r=String(D.r).slice(0,60); c.rt=t; c.rq=rq; c.rm=D.rm.slice(0,800); c.rs=D.rs.slice(0,16);
+    return '';
+  }).then(function(R){
+    if(!R.ok){ if(btn){ btn.disabled=false; btn.textContent='⚖️ Guardar la decisión'; } decir(R.msg); return R; }
+    toast('Anotado: el cliente es de '+D.r+'. Las dos vendedoras ven el motivo.', 'ok');
+    try{ admHacerPintar(); }catch(e){}
+    try{ qaPugnaPintar(); }catch(e){}
+    crvVolver(); return R;
+  });
+}
+/** 📎 Administración pide más pruebas: qué hace falta y a quién. */
+function crvPruebasAbrir(id){
+  if(typeof UNLOCKED==='undefined' || !UNLOCKED){ toast('Para pedir pruebas hace falta la contraseña de Administración.', 'err'); return; }
+  var p=findById(id), c=p && crvDe(p); if(!c){ toast('Ese pedido ya no está.', 'err'); return; }
+  if(!CRV_DEC.id || CRV_DEC.id!==String(id)) CRV_DEC={ id:String(id), modal:crvAbierta()?1:0 };
+  var ven=c.vende||p.vendedor||'';
+  var h='<div class="modal-h"><h3>📎 Pedir más pruebas</h3><button class="modal-x" onclick="crvVolver()" aria-label="Volver">✕</button></div>'+
+    '<div class="modal-b crvd">'+
+    '<p style="margin:0 0 8px;font-size:.86rem"><b>'+esc(ocEtiq(p.oc))+' · '+esc(String(p.cliente||'—').trim())+'</b> · la cargó <b>'+esc(ven||'—')+'</b> · pidió revisión <b>'+esc(c.por||'—')+'</b></p>'+
+    '<div class="crvd-q"><b>A quién se las pedís</b><div class="crvd-quien">'+
+      (c.por ? '<label><input type="checkbox" class="crvp-a" value="'+esc(c.por)+'" checked> '+esc(c.por)+' <span class="crv-s">(pidió revisión)</span></label>' : '')+
+      (ven && !mismoVendedor(ven, c.por) ? '<label><input type="checkbox" class="crvp-a" value="'+esc(ven)+'"> '+esc(ven)+' <span class="crv-s">(la cargó)</span></label>' : '')+'</div></div>'+
+    '<label class="crvd-q"><b>Qué necesitás que muestren</b> <span class="crv-s">(lo leen en su «Para hacer»; mínimo 10 letras)</span>'+
+      '<textarea id="crvp-x" rows="4" maxlength="800" placeholder="Ej.: la captura completa del chat de Kommo del 10 al 14/11 con las fechas, y la cotización que le mandaste (§6: no se aceptan capturas recortadas)."></textarea></label>'+
+    '<a class="crv-instr" href="'+CRV_INSTR_URL+'" target="_blank" rel="noopener">📜 Ver el instructivo completo</a>'+
+    '<div class="crvf-falta" id="crvp-falta" hidden></div>'+
+    '<div class="modal-actions"><button type="button" class="btn btn-sm btn-ghost" onclick="crvVolver()">Cancelar</button><span style="flex:1"></span>'+
+      '<button type="button" class="btn btn-sm btn-primary" id="crvp-ok" onclick="crvPruebasConfirmar()">📎 Pedir las pruebas</button></div></div>';
+  openModal(h);
+}
+function crvPruebasConfirmar(){
+  var id=CRV_DEC.id, box=document.getElementById('crvp-falta'), btn=document.getElementById('crvp-ok');
+  var a=Array.prototype.map.call(document.querySelectorAll('.crvp-a:checked'), function(i){ return String(i.value).slice(0,60); });
+  var x=String((document.getElementById('crvp-x')||{}).value||'').replace(/\s+/g,' ').trim(), falta=[];
+  if(!a.length) falta.push('elegí a quién se las pedís');
+  if(x.length<10) falta.push('escribí qué pruebas necesitás (mínimo 10 letras)');
+  if(falta.length){ if(box){ box.hidden=false; box.textContent='Falta: '+falta.join(' · '); } return; }
+  if(btn){ btn.disabled=true; btn.textContent='⏳ Guardando…'; }
+  var t=Date.now(), q=String(quienEdita()||'Administración').slice(0,60);
+  return crvCambiar(id, function(c){ c.pp=(c.pp||[]).concat([{ t:t, q:q, a:a, x:x.slice(0,800), rsp:[] }]).slice(-6); return ''; }).then(function(R){
+    if(!R.ok){ if(btn){ btn.disabled=false; btn.textContent='📎 Pedir las pruebas'; } if(box){ box.hidden=false; box.textContent=R.msg; } return R; }
+    toast('Listo: '+a.join(' y ')+' lo '+(a.length>1?'ven':'ve')+' en su «Para hacer».', 'ok');
+    try{ qaPugnaPintar(); }catch(e){}
+    crvVolver(); return R;
+  });
+}
+/* 📎 La vendedora responde: lo que le pidieron, con texto y capturas. */
+var CRP={ id:'', et:0, v:'', fot:[], sub:0 };
+function crpDatos(v){
+  if(!v) return [];
+  var R=[];
+  (STATE||[]).forEach(function(p){
+    try{
+      if(!p || esFilaSistema(p) || esBorrador(p)) return;
+      var c=crvDe(p), e=crvPruebaPend(c, v); if(e) R.push({ p:p, c:c, e:e });
+    }catch(err){}
+  });
+  return R.sort(function(a, b){ return a.e.t-b.e.t; });
+}
+function crpHacerItem(v){
+  if(!crdActivo()) return null;
+  var R=crpDatos(v); if(!R.length) return null;
+  var x=R[0], vq=esc(String(v||'').replace(/'/g,''));
+  return { sev:'r', ic:'📎', n:R.length, t:R.length>1 ? (R.length+' pedidos de más pruebas de Administración') : 'Administración te pide más pruebas de una venta en revisión',
+    s:ocEtiq(x.p.oc)+' '+crdCli(x.p)+' · «'+String(x.e.x||'').slice(0,90)+(String(x.e.x||'').length>90?'…':'')+'»',
+    b:'📎 Responder', p:1, fn:"crpAbrir('"+esc(String(x.p.id).replace(/'/g,''))+"','"+vq+"')" };
+}
+function crpAbrir(id, v){
+  var p=findById(id), c=p && crvDe(p), e=crvPruebaPend(c, v);
+  if(!e){ toast('Ese pedido de pruebas ya no está pendiente.', 'ok'); try{ renderMis(); }catch(er){} return; }
+  if(CRP.id!==String(id) || CRP.et!==e.t){ CRP={ id:String(id), et:e.t, v:v, fot:[], sub:0 }; }
+  CRP.v=v;
+  var h='<div class="modal-h"><h3>📎 Administración te pide más pruebas</h3><button class="modal-x" onclick="closeModal()" aria-label="Cerrar">✕</button></div>'+
+    '<div class="modal-b crvd">'+
+    '<p style="margin:0 0 8px;font-size:.86rem"><b>'+esc(ocEtiq(p.oc))+' · '+esc(crdCli(p))+'</b> · la cargó <b>'+esc(c.vende||p.vendedor||'—')+'</b> · pidió revisión <b>'+esc(c.por||'—')+'</b></p>'+
+    '<div class="crv-pp-it"><b>'+esc(e.q||'Administración')+' pide</b> <span class="crv-s">el '+esc(fmtFechaCorta(isoDeTsBolivia(e.t)))+' '+esc(hhmmDeTs(e.t))+'</span><div class="crv-pp-x">«'+esc(e.x||'')+'»</div></div>'+
+    '<a class="crv-instr" href="'+CRV_INSTR_URL+'" target="_blank" rel="noopener">📜 Ver el instructivo completo</a>'+
+    '<label class="crvd-q"><b>Tu respuesta</b> <span class="crv-s">(explicá qué muestran las capturas)</span><textarea id="crp-x" rows="4" maxlength="800"></textarea></label>'+
+    '<div class="crvd-q"><b>📸 Capturas</b> <span class="crv-s">(hasta '+CRP_FOTOS_MAX+'; completas y con las fechas a la vista, §6)</span><div class="crv-fotos" id="crp-fotos"></div>'+
+      '<input type="file" id="crp-file" accept="image/*" multiple onchange="crpFotosElegidas(event)"></div>'+
+    '<details style="margin-top:8px"><summary>Lo que se presentó hasta ahora</summary>'+crvFichaHtml(p)+'</details>'+
+    '<div class="crvf-falta" id="crp-falta" hidden></div>'+
+    '<div class="modal-actions"><button type="button" class="btn btn-sm btn-ghost" onclick="closeModal()">Más tarde</button><span style="flex:1"></span>'+
+      '<button type="button" class="btn btn-sm btn-primary" id="crp-ok" onclick="crpConfirmar()">📤 Mandar las pruebas</button></div></div>';
+  openModal(h); crpFotosPintar();
+}
+function crpFotosPintar(){
+  var b=document.getElementById('crp-fotos'); if(!b) return;
+  b.innerHTML=CRP.fot.map(function(fid,i){ return '<span class="foto">'+fotoImgHtml(fid,{alt:'Captura '+(i+1), w:200})+'<button type="button" title="Quitar" onclick="CRP.fot.splice('+i+',1);crpFotosPintar()">✕</button></span>'; }).join('')+
+    (CRP.sub ? '<span style="font-size:.76rem;color:#6b7280">⏳ Subiendo '+CRP.sub+'…</span>' : '');
+  var f=document.getElementById('crp-file'); if(f) f.disabled=CRP.fot.length+CRP.sub>=CRP_FOTOS_MAX;
+}
+function crpFotosElegidas(ev){
+  var files=Array.prototype.slice.call((ev && ev.target && ev.target.files)||[]); if(ev && ev.target) ev.target.value='';
+  var k=CRP.id+':'+CRP.et, p=findById(CRP.id), cli=String((p && p.cliente)||'');
+  var lugar=Math.max(0, CRP_FOTOS_MAX-CRP.fot.length-CRP.sub);
+  if(files.length>lugar) toast('Máximo '+CRP_FOTOS_MAX+' capturas'+(lugar?(': se suben '+lugar+' de '+files.length):': quitá una para subir otra')+'.', 'err');
+  return files.slice(0, lugar).reduce(function(pr, f){
+    return pr.then(function(){
+      CRP.sub++; crpFotosPintar();
+      return fotoCronometro(f, 1600, 0.75).then(function(d){ return subirFoto('form', 'pruebas_'+cli, d); }).then(function(res){
+        CRP.sub=Math.max(0, CRP.sub-1);
+        if(CRP.id+':'+CRP.et!==k){ crpFotosPintar(); return; }
+        if(res && res.ok && res.fotoId){ if(CRP.fot.length<CRP_FOTOS_MAX) CRP.fot.push(res.fotoId); }
+        else toast('No se pudo subir la captura'+(res && res.error ? (' ('+res.error+')') : ''), 'err');
+        crpFotosPintar();
+      }).catch(function(){ CRP.sub=Math.max(0, CRP.sub-1); toast('No se pudo subir la captura: probá de nuevo.', 'err'); crpFotosPintar(); });
+    });
+  }, Promise.resolve());
+}
+function crpConfirmar(){
+  var box=document.getElementById('crp-falta'), btn=document.getElementById('crp-ok');
+  var x=String((document.getElementById('crp-x')||{}).value||'').replace(/\s+/g,' ').trim(), F=CRP.fot.slice(0, CRP_FOTOS_MAX), falta=[];
+  if(CRP.sub) falta.push('esperá que terminen de subir las capturas');
+  if(x.length<CRP_TXT_MIN && !F.length) falta.push('escribí tu respuesta o subí al menos una captura');
+  if(falta.length){ if(box){ box.hidden=false; box.textContent='Falta: '+falta.join(' · '); } return; }
+  if(btn){ btn.disabled=true; btn.textContent='⏳ Mandando…'; }
+  var id=CRP.id, et=CRP.et, v=CRP.v, t=Date.now();
+  return crvCambiar(id, function(c){
+    var e=((c.pp)||[]).filter(function(y){ return y.t===et; })[0];
+    if(!e) return 'Administración ya no tiene ese pedido de pruebas.';
+    if((e.rsp||[]).some(function(r){ return mismoVendedor(r.v, v); })) return 'Ya mandaste tu respuesta a ese pedido.';
+    e.rsp=(e.rsp||[]).concat([{ v:String(v).slice(0,60), t:t, x:x.slice(0,800), fot:F }]);
+    c.fot=(c.fot||[]).concat(F.filter(function(f){ return (c.fot||[]).indexOf(f)<0; }));   // así el barrido de fotos del servidor las cuida
+    return '';
+  }).then(function(R){
+    if(!R.ok){ if(btn){ btn.disabled=false; btn.textContent='📤 Mandar las pruebas'; } if(box){ box.hidden=false; box.textContent=R.msg; } return R; }
+    CRP={ id:'', et:0, v:'', fot:[], sub:0 };
+    toast(R.local ? 'Quedó en este aparato y se manda sola apenas haya conexión.' : 'Listo: Administración ya puede ver tus pruebas.', 'ok');
+    closeModal(); try{ renderMis(); }catch(e){} return R;
+  });
 }
 /** Si falló (red, Kommo, tope, todavía sin saber la versión del servidor), lo vuelve a intentar unas veces (Fable 5); nunca frena la venta. */
 function cruceFormReintentar(k){
@@ -81844,6 +82115,13 @@ function asisAvisos(){
         t:'Te cambiaron el día o el turno de '+(FC.length===1?'una entrega':(FC.length+' entregas')),
         x:(FC.length===1 ? (String(FC[0].p.cliente||'')+': '+fcvCambioTxt(FC[0].e)+' ('+fcvQuienTxt(FC[0].e)+'). ') : '')+'Mirá si hay que avisarle al cliente y tocá «✓ Visto».',
         b:['Ver cuáles', "fcvAbrir('"+esc(String(v).replace(/'/g,''))+"')"] });
+    }catch(e){}
+    try{   // 📎 (12/12) Administración le pide más pruebas de una venta en revisión
+      var CP=crdActivo() ? crpDatos(v) : [];
+      if(CP.length) A.push({ k:'crp|'+CP.map(function(x){ return x.p.id+':'+x.e.t; }).join(','), sev:'ro', ico:'📎',
+        t:CP.length===1 ? 'Administración te pide más pruebas' : ('Administración te pide más pruebas de '+CP.length+' ventas'),
+        x:(CP.length===1 ? (ocEtiq(CP[0].p.oc)+' '+crdCli(CP[0].p)+': «'+String(CP[0].e.x||'').slice(0,120)+'». ') : '')+'Respondé con las capturas.',
+        b:['Responder', "crpAbrir('"+esc(String(CP[0].p.id).replace(/'/g,''))+"','"+esc(String(v).replace(/'/g,''))+"')"] });
     }catch(e){}
     try{   // ⚖️ (12/12) Administración decidió una revisión de venta que pidió o que era de su venta
       var CD=crdDatos(v);
