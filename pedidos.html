@@ -76375,7 +76375,7 @@ function qaPugnaPintar(){
   var RV=crvRevDatos();
   var res=(L.length ? '<b class="qa-pg-n">'+L.length+' '+(L.length===1?'pedido':'pedidos')+' de revisión</b>' : '✅ sin pedidos de revisión')+' · '+X.length+' '+(X.length===1?'cruce':'cruces')+' en '+CRX_DIAS+' días'+
     (RV ? (' · 🔎 revisión: '+RV.mm.length+' de la misma marca') : '');
-  box.hidden=false; setTimeout(crvIaAuto, 600);   // 🤖 (12/12) las pre-decisiones que faltan
+  box.hidden=false; if(v && v.classList.contains('active')) setTimeout(crvIaAuto, 600);   // 🤖 (12/12) las pre-decisiones que faltan, solo con «¿Quién lo atiende?» a la vista
   box.innerHTML='<details class="qa-pugna"'+(abre?' open':'')+' data-a="'+(abre?1:0)+'" ontoggle="if(this.open!==(this.dataset.a===\'1\')){QA_PUGNA_ABIERTO=this.open;this.dataset.a=this.open?\'1\':\'0\'}"><summary><b>🔀 Ventas en pugna</b> <span class="qa-pg-res">'+res+'</span> <span class="qa-pg-clave">🔒 solo con la contraseña</span></summary>'+
     '<div class="qa-pg-cuerpo crv-modal">'+crvCuerpoHtml()+'</div></details>';
 }
@@ -76619,7 +76619,7 @@ function crvIaHtml(p, enFicha){
     (ia.pedir ? '<div class="crv-dec-m"><b>Pedir'+(ia.pa?(' a '+esc({reclama:c.por||'la que reclamó', carga:c.vende||p.vendedor||'la que cargó', las_dos:'las dos'}[ia.pa]||'')):'')+':</b> '+esc(ia.pedir)+'</div>' : '')+
     (R.length ? '<div class="crv-dec-r">'+R.map(function(t){ return '<span class="crv-est">'+esc(t)+'</span>'; }).join(' ')+'</div>' : '')+
     ((ia.h||[]).length ? '<details><summary class="crv-s">Lo que se ve ('+ia.h.length+')</summary><ul class="crv-req">'+ia.h.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul></details>' : '')+
-    '<span class="crv-s">Revisó '+(ia.nf||0)+' captura'+(ia.nf===1?'':'s')+(ia.kok?' y Kommo':' (Kommo no se pudo leer completo)')+' el '+esc(fmtFechaCorta(isoDeTsBolivia(ia.t)))+' '+esc(hhmmDeTs(ia.t))+'. Es una propuesta: decidís vos.</span>'+
+    '<span class="crv-s">Revisó '+(ia.nf||0)+(ia.nt>ia.nf?(' de '+ia.nt):'')+' captura'+((ia.nt||ia.nf)===1?'':'s')+(ia.kok?' y Kommo':' (Kommo no se pudo leer completo)')+' el '+esc(fmtFechaCorta(isoDeTsBolivia(ia.t)))+' '+esc(hhmmDeTs(ia.t))+'. Es una propuesta: decidís vos.</span>'+
     '<div class="crv-b">'+usar+(crvIaActivo() ? '<button type="button" class="btn btn-sm btn-ghost" onclick="crvIaPedir(\''+id+'\',1)">🔄 Volver a pedírsela</button>' : '')+'</div></div>';
 }
 /** «Usar esta pre-decisión»: abre la ficha de decidir ya llena con lo que propuso Claude (Eduardo lo cambia o agrega lo suyo). */
@@ -76632,7 +76632,7 @@ function crvIaLlenar(){
   var p=findById(CRV_DEC.id), c=p && crvDe(p), ia=c && c.ia; if(!ia) return;
   if(ia.r) document.querySelectorAll('input[name="crvd-r"]').forEach(function(i){ i.checked=(i.value===ia.r); });
   document.querySelectorAll('.crvd-rs input').forEach(function(i){ if((ia.rs||[]).indexOf(i.value)>=0) i.checked=true; });
-  var m=document.getElementById('crvd-m'); if(m && !String(m.value||'').trim()) m.value=ia.m||'';
+  var m=document.getElementById('crvd-m'); if(m && !String(m.value||'').trim() && ia.kok) m.value=ia.m||'';   // con Kommo incompleto el motivo no se precarga
   CRV_DEC.ia=1;
 }
 /* 📎 La vendedora responde: lo que le pidieron, con texto y capturas. */
