@@ -1230,6 +1230,7 @@ Playwright salvo su bandera.
 
 ## 📞 «¿Quién lo atiende?» (20/11; dueño, con la Comunicación Interna 032-2026: *«un buscador donde coloquen un número de teléfono y salga si otro asesor lo está atendiendo»*; servidor `2026-11-20-a` IMPLEMENTADO 20/11 por el dueño, enlace fijo `aafde03…`, 13.650 líneas; volver atrás: ✏️ a la versión anotada Y pegar la 17-d de `0078708…`; página PUBLICADA 20/11, versión 2026-11-20-a)
 Pestaña `#tab-qa` / `#view-qa`: la vendedora escribe un celular (o nombre y apellido) y el servidor (`quienAtiende_`, SIN candado, solo LEE Kommo de
+📄 **El instructivo completo en «📜 La regla»** (12/12, dueño: *«que ahí tengan para ver el instructivo completo»*; eligió «PDF en mi Drive»): botón `.qa-instr` al PDF firmado de la Comunicación Interna 032-2026 + Instructivo 001/2026 en el DRIVE del dueño (id `1qrk1PCFMSA4hx3LU1Z7TJI32oUL7iHPQ`, visible con el enlace). 🚫 El PDF NO va al repo (es público y lleva firmas). Página 2026-12-12-d.
 Heaven y Sueña) devuelve los leads, de quién son, la última conversación y las tareas; la página (`qaVeredicto`) decide el cartel. **Regla del dueño**:
 15 días (`QA_DIAS`) desde la última conversación = un mensaje del cliente Y uno de una persona (no el bot) a ≤ 24 h (`QA_PAR_H`); una tarea abierta de
 una persona a ≤ 90 días la mantiene; lead perdido no retiene; etapa de compra («Compradores»/«COMPRO» o 142) con «Fecha contrato» ≤ 15 días = «Ya compró»

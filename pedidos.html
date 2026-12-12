@@ -3071,6 +3071,7 @@ html.wco.practica .pr-franja{padding-left:calc(14px + var(--wco-l,0px));padding-
 .bkg-pie{display:block;text-align:center;color:#6b7280;font-size:.72rem;margin-top:6px}
 body.bkg-tiembla > .header, body.bkg-tiembla > .nav, body.bkg-tiembla > .wrap{animation:ag-sacude .35s cubic-bezier(.36,.07,.19,.97) 3}
 @media (prefers-reduced-motion: reduce){ .bkg-yo{display:none} .bkg-caja{opacity:1;transform:none;animation:none!important} .bkg-grietas{opacity:.6} .bkg-grietas path{stroke-dashoffset:0;animation:none!important} body.bkg-tiembla > *{animation:none!important} }
+.qa-instr{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:10px 0 2px; } .qa-instr span{ font-size:.76rem; color:var(--muted); } .qa-instr a{ display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:10px; background:#00B5AD; color:#fff !important; font-weight:700; font-size:.84rem; text-decoration:none; box-shadow:0 4px 12px -6px #00B5AD; } .qa-instr a:hover{ background:#00A09A; }
 </style>
 <script>
 /* 🧪 MODO PRÁCTICA (271, 14/11; el dueño abre una tienda en el mall con 4 vendedores nuevos y aprobó «modo práctica para los
@@ -4943,6 +4944,9 @@ function glSigue(){
           <li>Que pasen los 15 días <b>no pasa la venta a otra</b> automáticamente; un mensaje suelto de último momento (sin respuesta del cliente) tampoco revive la oportunidad. Un lead marcado como perdido no retiene a nadie. Si el cliente <b>compró hace <span class="qa-dias">15</span> días o menos</b>, el cartel dice con quién. Crear la ficha primero, tener el contacto asignado o haberlo atendido en otra compra no da derecho por sí solo.</li>
         </ul>
         <p>Cada búsqueda queda anotada (quién buscó, cuándo y qué le salió).</p>
+        <!-- 📄 (12/12, dueño: «que ahí tengan para ver el instructivo completo») el PDF firmado vive en el Drive del dueño (el repo es público), visible con el enlace -->
+        <p class="qa-instr"><a href="https://drive.google.com/file/d/1qrk1PCFMSA4hx3LU1Z7TJI32oUL7iHPQ/view" target="_blank" rel="noopener">📄 Ver el instructivo completo (PDF, 14 páginas)</a>
+          <span>Comunicación Interna 032-2026 · Instructivo 001/2026 de validación y asignación de ventas entre sucursales</span></p>
       </details>
     </div>
   </div>
@@ -74655,7 +74659,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-12-c';
+var PANEL_V='2026-12-12-d';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
