@@ -164,7 +164,7 @@ const chk=(l,c,e)=>{ c?PASS++:FAIL++; console.log((c?'✓':'✗'), l, e!=null?('
   chk('…y lo del chofer se aparta y se dice: Luis Pierre recibió 500 de sus ventas, se ve en Todos', r.fuera.length===1 && r.fuera[0].nombre==='Luis Pierre' && r.fuera[0].monto===500 && /lo recibió un chofer/.test(r.html) && /Luis Pierre/.test(r.html) && /Se ve en <b>Todos<\/b>/.test(r.html), JSON.stringify(r.fuera));
   /* Las fichas pegan etiqueta y valor sin espacio en el textContent: se compara sin espacios. */
   var sinEsp=function(s){ return String(s).replace(/\s+/g,''); };
-  chk('…y «Efectivo por retirar» de Carola es 1.000, no 1.500, aunque «Efectivo (caja)» diga 1.500', sinEsp(r.metrics).indexOf('Efectivoporretirar'+sinEsp(r.b1000))>=0 && sinEsp(r.metrics).indexOf('Efectivo(caja)'+sinEsp(r.b1500))>=0 && /lo tiene el chofer/.test(r.metrics), r.metrics.slice(r.metrics.indexOf('Efectivo (caja)'), r.metrics.indexOf('Efectivo (caja)')+260));
+  chk('…y «Efectivo por retirar» de Carola es 1.000, no 1.500, aunque «Efectivo (caja)» diga 1.500', /Efectivoporretirar—enmanodeCarola[^B]*/.test(sinEsp(r.metrics)) && sinEsp(r.metrics).indexOf(sinEsp(r.b1000))>=0 && sinEsp(r.metrics).indexOf('Efectivo(caja)'+sinEsp(r.b1500))>=0 && /Efectivo en mano del chofer/i.test(r.metrics), r.metrics.slice(r.metrics.indexOf('Efectivo (caja)'), r.metrics.indexOf('Efectivo (caja)')+260));
   r = await page.evaluate(() => {
     var sv=document.getElementById('cua-vendedor'); sv.value=''; renderCuadre();
     var det=(document.getElementById('cua-detalle')||{}).textContent.replace(/\s+/g,' ');

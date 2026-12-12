@@ -3830,6 +3830,34 @@ html.v-tinte.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) #admin-content > .c
     width:0; height:0; border-left:11px solid transparent; border-right:11px solid transparent; border-top:11px solid var(--c2); z-index:3; pointer-events:none; }
   html.v-tinte .nav button.nav-llega::before{ display:none; }   /* mientras la marca se desliza (§4ni), sin piquito */
 }
+
+/* 🎨 (12/12, dueño: «mejorame esas tarjetas que ya se ven viejas y feas») Las fichas del Cuadre: blancas y planas, una franja de color arriba,
+   el dibujito en un cuadrito tenue, el número grande y oscuro en tabla, el «Tocá…» como botoncito, y el 0 apagado sin volverse gris sucio. */
+#cua-metrics{ grid-template-columns:repeat(auto-fill,minmax(232px,1fr)); gap:14px; align-items:stretch; }
+#cua-metrics .mc{ display:flex; flex-direction:column; background:#fff !important; border:1px solid #e2e9eb; border-radius:16px; padding:18px 18px 15px;
+  box-shadow:0 1px 2px rgba(15,40,45,.05), 0 10px 24px -20px rgba(15,40,45,.35) !important; opacity:1 !important; filter:none !important; }
+#cua-metrics .mc-bar{ left:0; right:0; top:0; bottom:auto; width:auto; height:4px; }
+#cua-metrics .mc.cx-v .mc-lbl{ font-size:.68rem; font-weight:800; letter-spacing:.06em; line-height:1.35; color:#3f5257; padding-right:46px; min-height:1.9em; }
+#cua-metrics .mc.cx-v .cx-esc{ right:14px; top:14px; width:36px; height:36px; border-radius:11px; background:color-mix(in srgb, var(--c) 11%, #fff);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, #fff); }
+#cua-metrics .mc.cx-v .cx-esc svg{ width:28px; height:22px; }
+#cua-metrics .mc-val{ font-size:1.8rem; font-weight:800; letter-spacing:-.015em; margin-top:8px; font-variant-numeric:tabular-nums; }
+#cua-metrics .mc-sub{ font-size:.77rem; line-height:1.45; color:#56686d; margin-top:6px; }
+#cua-metrics .mc-sub b{ color:#1f2b2d; }
+#cua-metrics .mc-toca .mc-ver{ display:inline-flex; align-items:center; gap:4px; margin-top:12px; padding:6px 11px; border-radius:999px; font-size:.72rem; font-weight:700;
+  background:color-mix(in srgb, var(--c, #D97706) 10%, #fff); color:color-mix(in srgb, var(--c, #D97706) 70%, #1f2b2d); }
+#cua-metrics .mc.mc-toca{ transition:transform .18s, border-color .18s, box-shadow .18s; }
+#cua-metrics .mc.mc-toca:hover, #cua-metrics .mc.mc-toca:focus-visible{ transform:translateY(-2px); border-color:color-mix(in srgb, var(--c, #D97706) 45%, #fff);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--c, #D97706) 14%, transparent), 0 14px 28px -20px rgba(15,40,45,.45) !important; outline:none; }
+#cua-metrics .mc:has(> .mc-val.mc-v0) .mc-bar{ opacity:.3; }
+#cua-metrics .mc:has(> .mc-val.mc-v0) .cx-esc{ filter:grayscale(1); opacity:.6; }
+#cua-metrics .mc > .mc-val.mc-v0{ color:#a3b0b3 !important; }
+#cua-metrics .cua-chs{ display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+#cua-metrics .cua-ch{ font-size:.74rem; padding:4px 9px; border-radius:8px; background:#eef6f3; color:#2f5d4f; }
+#cua-metrics .cua-ch.debe{ background:#fff3df; color:#8a4b00; }
+#cua-metrics .cua-ch b{ color:inherit; margin-right:2px; }
+@media(max-width:560px){ #cua-metrics{ grid-template-columns:1fr 1fr; gap:10px; } #cua-metrics .mc{ padding:14px 13px 12px; } #cua-metrics .mc-val{ font-size:1.25rem; } }
+@media(max-width:380px){ #cua-metrics{ grid-template-columns:1fr; } }
 </style>
 <script>
 /* 🎨 (16/11, mejora 429; dueño: elegida de la página de ideas 390-440) AL BAJAR, LAS PESTAÑAS TE ACOMPAÑAN ARRIBA. Mis pedidos de una vendedora
@@ -17011,7 +17039,7 @@ function cxIcoDe(lbl){
   if(/SUEÑA|SUENA/.test(t)) return CX_ESC_X.suena;
   if(/HEAVEN/.test(t)) return CX_ESC_X.heaven;
   if(/MAYORISTA/.test(t)) return CX_ESC_X.fabrica;
-  if(/TRANSPORTE/.test(t)) return MIS_ESC[0];
+  if(/TRANSPORTE|CHOFER/.test(t)) return MIS_ESC[0];
   if(/SIN MÉTODO|SIN METODO|SIN MARCA/.test(t)) return CX_ESC_X.duda;
   if(/EFECTIVO|RETIR/.test(t)) return CX_ESC_X.billete;
   if(/BANCO/.test(t)) return CX_ESC_X.banco;
@@ -17034,7 +17062,7 @@ function cxFichasVivas(box, clave, icoDe){   // icoDe: el dibujito según el tí
     c.insertAdjacentHTML('afterbegin','<span class="cx-esc" aria-hidden="true">'+(icoDe||cxIcoDe)(lbl && lbl.textContent)+'</span>');
     var m=sub && String(sub.textContent).match(/(\d{1,3})% de lo/);
     if(m) c.insertAdjacentHTML('beforeend','<span class="cx-pct" aria-hidden="true"><i style="width:'+Math.min(100, +m[1])+'%"></i></span>');
-    if(/FALTA|POR COBRAR|POR RETIRAR|SIN MÉTODO/i.test(lbl && lbl.textContent || '') && !/✅/.test((c.querySelector('.mc-val')||{}).textContent||'')) c.classList.add('cx-debe');
+    if(/FALTA|POR COBRAR|POR RETIRAR|EN MANO|SIN MÉTODO/i.test(lbl && lbl.textContent || '') && !/✅/.test((c.querySelector('.mc-val')||{}).textContent||'')) c.classList.add('cx-debe');
   }
   box.classList.toggle('cx-entra', visAnimar(clave||box.id, box.textContent));
 }
@@ -22092,13 +22120,17 @@ function renderCuadre(){
   if(_E.pareo){ porRetirar=0; _E.filas.forEach(function(o){ porRetirar=r2(porRetirar+o.falta); retAntes=r2(retAntes+o.antes); retSobra=r2(retSobra+o.sobra); Object.keys(o.antesM).forEach(function(k){ retAntesM[k]=1; });
     retDesp=r2(retDesp+(o.despues||0)); Object.keys(o.despuesM||{}).forEach(function(k){ retDespM[k]=1; });
     retFaltAnt=r2(retFaltAnt+(o.faltAnt||0)); if(o.faltAntMes) retFaltAntMes=o.faltAntMes; }); }
-  /* 🚚 (12/12, dueño: «no te sigo») cada chofer con su nombre: lo que tiene sin rendir y lo que ya rindió */
-  var chTxt='';
+  /* 🚚💵 (12/12, dueño: «dividí la ficha en 2: efectivo en mano de Juan Pablo y efectivo en mano del chofer de ventas de Juan Pablo») Con una
+     vendedora elegida, lo que de sus ventas cobró un chofer va en SU ficha (`chFicha`), con cada chofer por su nombre: lo que tiene sin rendir
+     (`falta` del emparejamiento) y lo que ya rindió. La ficha de la vendedora ya no lo mezcla. */
+  var chTxt='', chFicha='';
   if(vendSel && _E.fuera.length){
-    var _ch=_E.fuera.map(function(f){ var fa=(_E.pareo && f.falta!=null) ? (Number(f.falta)||0) : f.monto, ya=r2(f.monto-fa);
-      return fa>0.005 ? (fmtBs(fa)+' lo tiene el chofer '+f.nombre+' sin rendir'+(ya>0.005?(' (ya rindió '+fmtBs(ya)+')'):''))
-                      : ('el chofer '+f.nombre+' ya rindió sus '+fmtBs(f.monto)); });
-    chTxt='. Aparte, de sus ventas: '+_ch.join(' · ')+' (lo rinden a Contabilidad)';
+    var _chL=_E.fuera.map(function(f){ var fa=(_E.pareo && f.falta!=null) ? (Number(f.falta)||0) : f.monto, ya=r2(f.monto-fa);
+      return '<span class="cua-ch'+(fa>0.005?' debe':'')+'"><b>'+esc(f.nombre)+'</b> '+(fa>0.005 ? (fmtBs(fa)+' sin rendir'+(ya>0.005?(' · ya rindió '+fmtBs(ya)):'')) : ('✓ ya rindió '+fmtBs(f.monto)))+'</span>'; });
+    chFicha=mcToca(enChofer>0.005?'var(--amber)':'var(--green)', 'Efectivo en mano del chofer — ventas de '+esc(vendSel),
+      enChofer>0.005 ? fmtBs(enChofer) : '✅ Nada',
+      (enChofer>0.005 ? 'lo cobró el chofer en la entrega y todavía no lo rindió a Contabilidad' : 'los choferes ya rindieron todo a Contabilidad')+'<span class="cua-chs">'+_chL.join('')+'</span>',
+      "abrirEfectivo('','mano')", enChofer>0.005 ? '👆 Tocá para ver qué cobró cada chofer y de qué clientes' : '👆 Tocá para ver lo cobrado y los retiros');
   }
   var deQuien=vendSel?('de '+vendSel):'del equipo';
 
@@ -22125,24 +22157,25 @@ function renderCuadre(){
        dice cuándo se retiró. Con todo eso ya retirado, en verde. */
     /* (05/12, revisión de Fable) Mirando un DÍA, el mes del retiro puede ser el mismo del período: ahí no se nombra («se retiró después»). Con plata
        todavía en la mano (ámbar) el toque lleva a la lista de quién la tiene, como la ficha de siempre; todo retirado (turquesa), a la de los retiros. */
-    (retDesp>0.005 && porRetirar>-0.005 ? mcToca(porRetirar>0.005?'var(--amber)':'var(--teal)', 'Efectivo por retirar al cierre', fmtBs(r2(porRetirar+retDesp)),
+    (retDesp>0.005 && porRetirar>-0.005 ? mcToca(porRetirar>0.005?'var(--amber)':'var(--teal)', 'Efectivo por retirar al cierre'+(vendSel?(' — en mano de '+esc(vendSel)):''), fmtBs(r2(porRetirar+retDesp)),
        (porRetirar>0.005 ? ('sigue en la mano '+esc(deQuien)+': '+fmtBs(porRetirar)+' · ') : '')+'✅ '+fmtBs(retDesp)+' se retiró después'+
          (function(){ var M={}; Object.keys(retDespM).forEach(function(k){ if(!(pe.modo!=='mes' && pe.val && k===String(pe.val).slice(0,7))) M[k]=1; }); return Object.keys(M).length ? (', en '+esc(efeMesesTxt(M))) : ''; })()+chTxt+
          (retSobra>0.005?('<br>⚠️ '+fmtBs(retSobra)+' de retiros sin cobro anotado que tapar'):'')+
          (retFaltAnt>0.005?('<br>⚠️ + '+fmtBs(retFaltAnt)+' faltante de '+esc(mesNombre(retFaltAntMes).replace(/ de \d{4}$/, ''))):''),
        porRetirar>0.005 ? "abrirEfectivo('','mano')" : "abrirEfectivo('')",
        porRetirar>0.005 ? '👆 Tocá para ver quién la tiene, de qué clientes y desde cuándo' : '👆 Tocá para ver de qué clientes era y qué retiro lo tapó') :
-    (porRetirar>0.005 || enChofer>0.005 || retFaltAnt>0.005 || retSobra>0.005 || porRetirar<-0.005 ? function(c,l,v,s){
+    (porRetirar>0.005 || retFaltAnt>0.005 || retSobra>0.005 || porRetirar<-0.005 ? function(c,l,v,s){
        return mcToca(c,l,v,s, porRetirar<-0.005 ? "abrirEfectivo('')" : "abrirEfectivo('','mano')",
          porRetirar<-0.005 ? '👆 Tocá para ver los retiros y qué tapó cada uno' : '👆 Tocá para ver quién la tiene, de qué clientes y desde cuándo'); } : mc)(
        Math.abs(porRetirar)<0.005?'var(--green)':(porRetirar>0?'var(--amber)':'var(--red)'),
-       porRetirar<-0.005?'Se retiró de más':'Efectivo por retirar',
+       porRetirar<-0.005?'Se retiró de más':('Efectivo por retirar'+(vendSel?(' — en mano de '+esc(vendSel)):'')),
        Math.abs(porRetirar)<0.005?'✅ Nada':fmtBs(Math.abs(porRetirar)),
        Math.abs(porRetirar)<0.005 ? ('se recogió todo el efectivo'+chTxt)
          : (porRetirar>0 ? ('sigue en la mano '+esc(deQuien)+' — hay que recogerlo'+chTxt)
                          : 'se retiró más de lo que se cobró en efectivo')+
          (retSobra>0.005?('<br>⚠️ '+fmtBs(retSobra)+' de retiros sin cobro anotado que tapar'):'')+
          (retFaltAnt>0.005?('<br>⚠️ + '+fmtBs(retFaltAnt)+' faltante de '+esc(mesNombre(retFaltAntMes).replace(/ de \d{4}$/, ''))):'')))+
+    chFicha+
     mc(recargos>0?'#0d9488':'var(--muted)','🚚 Transporte cobrado',fmtBs(recargos),
        recargos>0?'flete que ya entró — va aparte de la venta':'no entró nada de flete en el período')+
     mc(fletePend>0.005?'var(--red)':'var(--green)','🚚 Transporte por cobrar',
@@ -74622,7 +74655,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-12-b';
+var PANEL_V='2026-12-12-c';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
