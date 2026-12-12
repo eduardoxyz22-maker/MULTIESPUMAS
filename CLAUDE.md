@@ -1306,6 +1306,12 @@ guarda igual (la venta nunca se frena; el servidor manda el WhatsApp al minuto).
   los pedidos con «Es de …», «Ya decididas» y «🔀 Cruces avisados» (`crvCruces`/`crvCruceHtml`: los `cx` de 15 días con la venta en la planilla: quién
   cargó, a quién se avisó, «sin reclamo» / «revisión pedida» / «decidido»). 🚫 Nada de esto en «Para hacer» de Administración (`crvHacer` ya no existe).
   Página 2026-11-22-a PUBLICADA 22/11 (`a2ea59e`).
+  ⚖️ **La decisión les llega a las dos** (12/12, dueño: *«el asesor que solicitó o impugnó, ¿dónde ve el resultado?»* → «ármalo y publica»;
+  página 2026-12-12-a): cuando Administración decide (`crvResolver` → `crv.r/rt/rq`), la que PIDIÓ la revisión y la que CARGÓ la venta ven en
+  «📋 Para hacer», a la vista y en ámbar, «Decidieron tu revisión: es de X» / «Revisaron tu venta: el cliente es tuyo» (`crdHacerItem`,
+  `crdAbrir`) y Bloki lo dice, hasta «✓ Visto» (`me_crd_visto`: id → `rt`; una decisión cambiada vuelve a avisar). Decididas en los últimos
+  `CRD_DIAS`=30 días; no depende de los 15 días del cruce. El renglón del cruce dice «revisión pedida · pendiente de Administración» o «· ya
+  decidida». Solo avisa; sin WhatsApp. Playwright solo con `CRD_PRUEBA`. `tests/test_crv_decidida.js` (11).
 - ⚖️ **El importador de ROHO viene con «Repartir AM/PM» marcado** (23/11, dueño: «si»; página 2026-11-23-f): `ROHO_TURNO_DE_ENTRADA='repartir'`, cada Excel nuevo vuelve a eso.
 - 📅 **Importar ROHO para el día que elige logística** (dueño: *«no importa si está lleno… que muestre 29/15»*): `ROHO_FECHA` (todos a ese día, también
   notas pasadas); un turno lleno o un día cerrado va con `forzar:true` (la vista previa dice «quedarían 15/12… se cargan igual»), pero **nunca** un día

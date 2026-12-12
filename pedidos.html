@@ -47539,6 +47539,7 @@ function misHacerDatos(v, mine){
   /* 💬 (22/11, 464) el cliente que le escribió al bot y lleva más de 2 horas hábiles sin respuesta: arriba de todo */
   var _sr=null; try{ _sr=sinRespHacerVend(v); }catch(e){ _sr=null; } add(_sr);
   _cot.arriba.forEach(add);
+  try{ add(crdHacerItem(v)); }catch(e){}   // ⚖️ (12/12) Administración decidió una revisión que pidió o que era de su venta
   try{ add(crxHacer(v)); }catch(e){}   // 🔀 (20/11) otra vendedora le vendió a un cliente que atendía: puede pedir revisión
   try{ add(fcvHacerItem(v, mine)); }catch(e){}
   try{ add(tr4HacerItem(v)); }catch(e){}   // 📥 (07/12; 10/12 para todos los vendedores) lo que falta cargar al TR4   // 📅 (27/11) otra persona le cambió el día o el turno de una entrega suya
@@ -47662,6 +47663,73 @@ function fcvTodosVistos(v){
   fcvDatos(v, mine).forEach(function(x){ fcvVer(x.p.id, x.t); });
   closeModal(); try{ renderMis(); }catch(e){}
 }
+/* 🔀⚖️ (12/12, dueño: «el asesor que solicitó o impugnó, ¿dónde ve el resultado de la decisión?» → «ármalo y publica») Cuando Administración
+   decide una revisión (`crvResolver` deja `crv.r`/`crv.rt`/`crv.rq` en los productos), se enteran las DOS:
+   · la que PIDIÓ la revisión (`crv.por`) y la que CARGÓ la venta (`p.vendedor`, si no es la misma): renglón a la vista en «📋 Para hacer»
+     (ámbar, arriba: `p:1`) «Decidieron tu revisión…» / «Revisaron tu venta…», y Bloki se lo dice.
+   · Queda hasta «✓ Visto» en ESE aparato (`me_crd_visto`: id → `rt` visto); si la decisión cambia (otro `rt`), vuelve a avisar. Mira las
+     decididas en los últimos `CRD_DIAS` días (no depende de los 15 días del cruce: la venta sigue en la planilla).
+   · Solo avisa: no cambia la vendedora de la venta ni las comisiones. Sin WhatsApp (el dueño apagó los de los cruces el 07/12).
+   En Playwright apagado salvo `CRD_PRUEBA`. `tests/test_crv_decidida.js`. */
+var CRD_DIAS=30, CRD_LS='me_crd_visto';
+function crdActivo(){ return !(navigator.webdriver && !window.CRD_PRUEBA); }
+function crdVistos(){ try{ return JSON.parse(localStorage.getItem(CRD_LS)||'{}')||{}; }catch(e){ return {}; } }
+function crdVer(id, rt){
+  var V=crdVistos(), lim=Date.now()-60*86400000; V[String(id)]=Math.max(Number(V[String(id)])||0, Number(rt)||Date.now());
+  Object.keys(V).forEach(function(k){ if((Number(V[k])||0)<lim) delete V[k]; });
+  try{ localStorage.setItem(CRD_LS, JSON.stringify(V)); }catch(e){}
+}
+/** Las decisiones sin ver de `v`: { p, c, rol:'pidio'|'cargo', gano } */
+function crdDatos(v){
+  if(!crdActivo() || !v) return [];
+  var lim=Date.now()-CRD_DIAS*86400000, V=crdVistos(), R=[];
+  (STATE||[]).forEach(function(p){
+    try{
+      if(!p || esFilaSistema(p) || esBorrador(p)) return;
+      var c=crvDe(p); if(!c || !c.r) return;
+      var rt=Number(c.rt)||Number(c.t)||0; if(rt<lim) return;
+      if(rt<=(Number(V[String(p.id)])||0)) return;
+      var pidio=mismoVendedor(c.por, v), cargo=!pidio && mismoVendedor(p.vendedor, v) && !mismoVendedor(c.por, p.vendedor);
+      if(!pidio && !cargo) return;
+      R.push({ p:p, c:c, rt:rt, rol:pidio?'pidio':'cargo', gano:mismoVendedor(c.r, v) });
+    }catch(err){}
+  });
+  R.sort(function(a, b){ return b.rt-a.rt; });
+  return R;
+}
+function crdCli(p){ return String(p.cliente||'—').trim(); }
+function crdLinea(x){
+  var p=x.p, c=x.c;
+  return (x.rol==='pidio' ? ('Pediste revisión de '+ocEtiq(p.oc)+' '+crdCli(p)+' (la cargó '+(p.vendedor||'otra vendedora')+')')
+                          : ((c.por||'Otra asesora')+' pidió revisión de tu venta '+ocEtiq(p.oc)+' '+crdCli(p)))+
+    ' · decidido: es '+(x.gano ? 'TUYO' : ('de '+c.r));
+}
+function crdQuien(x){ var c=x.c; return 'decidió '+(c.rq||'Administración')+(x.rt ? (' el '+fmtFechaCorta(isoDeTsBolivia(x.rt))) : ''); }
+function crdHacerItem(v){
+  var R=crdDatos(v); if(!R.length) return null;
+  var vq=esc(String(v||'').replace(/'/g,'')), x=R[0];
+  var t=R.length>1 ? (R.length+' revisiones de ventas ya decididas') : (x.rol==='pidio' ? ('Decidieron tu revisión: '+(x.gano?'el cliente es TUYO':('es de '+x.c.r))) : ('Revisaron tu venta: '+(x.gano?'el cliente es tuyo':('el cliente es de '+x.c.r))));
+  return { sev:'a', ic:x.gano&&R.length===1?'✅':'⚖️', n:R.length, t:t,
+    s:(R.length===1 ? (ocEtiq(x.p.oc)+' '+crdCli(x.p)+' · '+crdQuien(x)) : R.map(function(y){ return ocEtiq(y.p.oc); }).join(' · '))+' · solo queda anotado',
+    b:'Ver', p:1, fn:"crdAbrir('"+vq+"')" };
+}
+function crdAbrir(v){
+  var R=crdDatos(v);
+  if(!R.length){ toast('✅ No hay decisiones sin ver.'); try{ renderMis(); }catch(e){} return; }
+  var vq=esc(String(v||'').replace(/'/g,''));
+  openModal('<div class="modal-h"><h3>⚖️ Revisiones de ventas ya decididas</h3><button class="modal-x" onclick="closeModal()" aria-label="Cerrar">✕</button></div><div class="modal-b crd-modal">'+
+    '<div style="font-size:.84rem;color:var(--muted);margin-bottom:10px">Administración ya decidió de quién es el cliente. Solo queda anotado: no cambia la vendedora de la venta ni las comisiones.</div>'+
+    R.map(function(x){ var p=x.p, id=esc(String(p.id));
+      return '<div class="t2-f crd-f" style="flex-wrap:wrap;gap:4px 10px;border-left:4px solid '+(x.gano?'#10b981':'#f59e0b')+';padding-left:10px">'+
+        '<b>'+(x.gano?'✅ ':'⚖️ ')+esc(ocEtiq(p.oc))+' · '+esc(crdCli(p))+'</b>'+
+        '<div style="flex-basis:100%;font-weight:600">'+esc(crdLinea(x))+'</div>'+
+        '<div style="flex-basis:100%;font-size:.8rem;color:var(--muted)">'+esc(crdQuien(x))+(x.c.t ? (' · revisión pedida por '+esc(x.c.por||'—')+' el '+esc(fmtFechaCorta(isoDeTsBolivia(x.c.t)))) : '')+'</div>'+
+        '<div style="display:flex;gap:8px;margin-top:4px"><button type="button" class="btn btn-sm" onclick="event.stopPropagation();crdVer(\''+id+'\','+x.rt+');closeModal();showMisModal(\''+id+'\')">Ver el pedido</button>'+
+        '<button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation();crdVer(\''+id+'\','+x.rt+');crdAbrir(\''+vq+'\');try{renderMis()}catch(e){}">✓ Visto</button></div></div>'; }).join('')+
+    (R.length>1 ? ('<div style="margin-top:12px;text-align:right"><button type="button" class="btn btn-sm" onclick="crdTodosVistos(\''+vq+'\')">✓ Ya las vi todas</button></div>') : '')+
+  '</div>');
+}
+function crdTodosVistos(v){ crdDatos(v).forEach(function(x){ crdVer(x.p.id, x.rt); }); closeModal(); try{ renderMis(); }catch(e){} }
 /* 💵 (T2) Lo cobrado en efectivo DESDE SU ÚLTIMO RETIRO: no la resta de todo lo cobrado menos todo lo retirado, que con retiros viejos sin
    anotar da números que no cierran (24/10: a Carola le quedaban Bs 15.610 sin ningún cobro después de su último retiro). Lo que tiene un
    chofer es del chofer (`pagoRecibio`, §4eq). */
@@ -74545,7 +74613,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-11-g';
+var PANEL_V='2026-12-12-a';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -75908,7 +75976,7 @@ function crxHacer(v){
   CRX_V=v;
   var sin=L.filter(function(e){ return !crvDe(findById(e.id)); });   // (revisión de Fable) la que ya tiene un pedido de revisión (de quien sea) no se pide otra vez
   var nom=L.slice(0,3).map(function(e){ var p=findById(e.id); return String(p.cliente||'—').trim().split(/\s+/).slice(0,2).join(' ')+' ('+(p.vendedor||'?')+')'; }).join(' · ')+(L.length>3?' y más':'');
-  return { sev:sin.length?'a':'i', ic:'🔀', n:sin.length||L.length, t:sin.length ? ((sin.length===1?'Otra vendedora le vendió a un cliente':'Otras vendedoras le vendieron a clientes')+' que atendías') : 'Ventas a tus clientes: revisión pedida',
+  return { sev:sin.length?'a':'i', ic:'🔀', n:sin.length||L.length, t:sin.length ? ((sin.length===1?'Otra vendedora le vendió a un cliente':'Otras vendedoras le vendieron a clientes')+' que atendías') : (L.some(function(e){ var c=crvDe(findById(e.id)); return c && !c.r; }) ? 'Ventas a tus clientes: revisión pedida · pendiente de Administración' : 'Ventas a tus clientes: revisión pedida · ya decidida'),
     s:nom+(sin.length?' · si el cliente era tuyo, pedí revisión':''), b:'🔎 Ver', fn:'crxAbrir()' };
 }
 function crxAbrir(){
@@ -81730,6 +81798,13 @@ function asisAvisos(){
         t:'Te cambiaron el día o el turno de '+(FC.length===1?'una entrega':(FC.length+' entregas')),
         x:(FC.length===1 ? (String(FC[0].p.cliente||'')+': '+fcvCambioTxt(FC[0].e)+' ('+fcvQuienTxt(FC[0].e)+'). ') : '')+'Mirá si hay que avisarle al cliente y tocá «✓ Visto».',
         b:['Ver cuáles', "fcvAbrir('"+esc(String(v).replace(/'/g,''))+"')"] });
+    }catch(e){}
+    try{   // ⚖️ (12/12) Administración decidió una revisión de venta que pidió o que era de su venta
+      var CD=crdDatos(v);
+      if(CD.length) A.push({ k:'crd|'+CD.map(function(x){ return x.p.id+':'+x.rt; }).join(','), sev:'am', ico:'⚖️',
+        t:CD.length===1 ? 'Ya decidieron una revisión de venta' : ('Ya decidieron '+CD.length+' revisiones de venta'),
+        x:(CD.length===1 ? (crdLinea(CD[0])+' ('+crdQuien(CD[0])+'). ') : '')+'Tocá «✓ Visto» cuando lo leas.',
+        b:['Ver', "crdAbrir('"+esc(String(v).replace(/'/g,''))+"')"] });
     }catch(e){}
     try{ var MD=metaDiaAviso(v); if(MD) A.push(MD); }catch(e){}   // 🎯 (14/11, mejora 256) desde las 17 h, si va por debajo de la mitad de la meta de hoy
     var deben=(STATE||[]).filter(function(p){
