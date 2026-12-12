@@ -8168,8 +8168,8 @@ tr.tj-otro td{ background:#fff7e6; } tr.tj-otro small{ color:#b45309; }
 .crvf .crvf-in .crvf-ch input{ width:auto; }
 .crvf .crvf-falta{ color:#b91c1c; font-size:.8rem; font-weight:700; margin:6px 0; }
 /* ⚖️📎 (12/12) la decisión con motivo y respaldo, y los pedidos de más pruebas */
-.crv-it .crv-est, .crd-f .crv-est{ display:inline-block; margin:2px 4px 2px 0; padding:1px 8px; border-radius:999px; font-size:.7rem; font-weight:700; background:#e0f2fe; color:#075985; }
-.crv-it .crv-est.pend{ background:#fef3c7; color:#92400e; }
+.crv-it .crv-est, .crd-f .crv-est, .crv-ia .crv-est, .crv-dec .crv-est{ display:inline-block; margin:2px 4px 2px 0; padding:1px 8px; border-radius:999px; font-size:.7rem; font-weight:700; background:#e0f2fe; color:#075985; }
+.crv-it .crv-est.pend, .crv-ia .crv-est.pend{ background:#fef3c7; color:#92400e; }
 .crv-dec{ margin:8px 0; padding:10px 12px; border-radius:10px; background:#ecfdf5; border:1px solid #a7f3d0; display:flex; flex-direction:column; gap:4px; }
 .crv-dec > b{ color:#065f46; }
 .crv-dec-m{ font-size:.86rem; line-height:1.45; white-space:pre-wrap; }
@@ -8189,12 +8189,14 @@ tr.tj-otro td{ background:#fff7e6; } tr.tj-otro small{ color:#b45309; }
 .crvd .crvf-falta{ color:#b91c1c; font-size:.8rem; font-weight:700; margin:6px 0; }
 .crvd .crv-fotos .foto{ position:relative; display:inline-block; }
 .crv-ia{ margin:8px 0; padding:10px 12px; border-radius:10px; background:#eef2ff; border:1px solid #c7d2fe; display:flex; flex-direction:column; gap:4px; }
-.crv-ia > b{ color:#3730a3; }
+.crv-ia > b, .crv-ia-cab > b{ color:#3730a3; }
+.crv-ia-cab{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; }
 .crv-ia.crv-ia-0{ flex-direction:row; flex-wrap:wrap; align-items:center; gap:8px; }
 .crv-ia .crv-est.crv-ia-alta{ background:#d1fae5; color:#065f46; }
 .crv-ia .crv-est.crv-ia-media{ background:#fef3c7; color:#92400e; }
 .crv-ia .crv-est.crv-ia-baja{ background:#fee2e2; color:#991b1b; }
-.crv-ia summary{ cursor:pointer; }
+.crv-ia summary{ cursor:pointer; font-size:.8rem; color:var(--muted); }
+.crv-ia > .crv-s{ font-size:.78rem; }
 .crvf .crvf-decl{ display:flex; gap:8px; align-items:flex-start; font-size:.8rem; margin:8px 0; }
 .crvf .crvf-decl input{ width:auto; margin-top:3px; }
 @media print{ .cruce-form{ display:none!important; } }
@@ -76611,8 +76613,8 @@ function crvIaHtml(p, enFicha){
   var usar=ia.pr==='faltan_pruebas' ? '<button type="button" class="btn btn-sm" onclick="crvPruebasAbrir(\''+id+'\',{ia:1})">📎 Pedir esas pruebas</button>'
     : '<button type="button" class="btn btn-sm" onclick="crvIaUsar(\''+id+'\')">⚖️ Usar esta pre-decisión</button>';
   if(enFicha) usar=ia.pr==='faltan_pruebas' ? '<button type="button" class="btn btn-sm" onclick="crvPruebasAbrir(\''+id+'\',{ia:1})">📎 Pedir esas pruebas</button>' : '<button type="button" class="btn btn-sm" onclick="crvIaLlenar()">⬇️ Pasarla al formulario</button>';
-  return '<div class="crv-ia"><b>🤖 Pre-decisión de Claude: '+esc(quien)+'</b>'+(ia.caso?' <span class="crv-est">Caso '+esc(ia.caso)+'</span>':'')+' <span class="crv-est crv-ia-'+esc(ia.conf||'baja')+'">confianza '+esc(ia.conf||'baja')+'</span>'+
-    (vig ? '' : ' <span class="crv-est pend">llegó evidencia nueva después</span>')+
+  return '<div class="crv-ia"><div class="crv-ia-cab"><b>🤖 Pre-decisión de Claude: '+esc(quien)+'</b>'+(ia.caso?' <span class="crv-est">Caso '+esc(ia.caso)+'</span>':'')+' <span class="crv-est crv-ia-'+esc(ia.conf||'baja')+'">confianza '+esc(ia.conf||'baja')+'</span>'+
+    (vig ? '' : ' <span class="crv-est pend">llegó evidencia nueva después</span>')+'</div>'+
     (ia.m ? '<div class="crv-dec-m">'+esc(ia.m)+'</div>' : '')+
     (ia.pedir ? '<div class="crv-dec-m"><b>Pedir'+(ia.pa?(' a '+esc({reclama:c.por||'la que reclamó', carga:c.vende||p.vendedor||'la que cargó', las_dos:'las dos'}[ia.pa]||'')):'')+':</b> '+esc(ia.pedir)+'</div>' : '')+
     (R.length ? '<div class="crv-dec-r">'+R.map(function(t){ return '<span class="crv-est">'+esc(t)+'</span>'; }).join(' ')+'</div>' : '')+
