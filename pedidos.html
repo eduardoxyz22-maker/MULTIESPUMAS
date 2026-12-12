@@ -8188,6 +8188,13 @@ tr.tj-otro td{ background:#fff7e6; } tr.tj-otro small{ color:#b45309; }
 .crvd .crvd-rs label, .crvd .crvd-quien label{ display:flex; gap:6px; align-items:flex-start; cursor:pointer; }
 .crvd .crvf-falta{ color:#b91c1c; font-size:.8rem; font-weight:700; margin:6px 0; }
 .crvd .crv-fotos .foto{ position:relative; display:inline-block; }
+.crv-ia{ margin:8px 0; padding:10px 12px; border-radius:10px; background:#eef2ff; border:1px solid #c7d2fe; display:flex; flex-direction:column; gap:4px; }
+.crv-ia > b{ color:#3730a3; }
+.crv-ia.crv-ia-0{ flex-direction:row; flex-wrap:wrap; align-items:center; gap:8px; }
+.crv-ia .crv-est.crv-ia-alta{ background:#d1fae5; color:#065f46; }
+.crv-ia .crv-est.crv-ia-media{ background:#fef3c7; color:#92400e; }
+.crv-ia .crv-est.crv-ia-baja{ background:#fee2e2; color:#991b1b; }
+.crv-ia summary{ cursor:pointer; }
 .crvf .crvf-decl{ display:flex; gap:8px; align-items:flex-start; font-size:.8rem; margin:8px 0; }
 .crvf .crvf-decl input{ width:auto; margin-top:3px; }
 @media print{ .cruce-form{ display:none!important; } }
@@ -11761,7 +11768,7 @@ function dayNumMap(){ var byF={},map={},i,f; for(i=0;i<STATE.length;i++){ var p=
 /* Version del Apps Script que hay PUBLICADA (no la guardada). El servidor la manda en cada
    respuesta; sirve para saber si el "Implementar → Nueva versión" realmente se hizo. */
 var SERVER_VER='';
-var SCRIPT_VERSION_ESPERADA='2026-12-10-b';   // (10/12) Bloki para todos; antes «2026-11-23-h»:   // (23/11, 11-23-h) ✍️ «¿Quién lo atiende?» y el cruce: quien CREÓ el lead y anota en él (cualquier nota) lo atiende 15 días desde la nota; es la 21-a + eso, SIN la Papelera ni la prueba del respaldo (22-a, descartadas) · (21/11, 11-21-a) 📝 la nota de Kommo de visita o compra cuenta en «¿Quién lo atiende?» y en el cruce de ventas · (20/11, 11-20-d) 📅 un pedido NUEVO forzado (Importar ROHO para el día elegido, aunque esté lleno o cerrado) entra · (20/11, 11-20-c, IMPLEMENTADO por el dueño) 🔀 el cruce de ventas («tu cliente acaba de comprar» a la asesora que lo atendía, list.cx para «Pedir revisión») · (20/11, 11-20-b) 📄 el PDF del pedido del cliente (pdfPedido), 🔧 la ATC contra costo en el efectivo del WhatsApp y 📥 las ventas de Sueña desde su Kommo a la bandeja (20/11, 11-20-a) 📞 «¿Quién lo atiende?» (quienAtiende) · antes: (16/11, 11-16-a) 💬 el chat del equipo, 🤖 Claude lee las observaciones, las fotos de las ATC y la nota contra los precios, 🧠 el porqué de la semana, la mano del equipo, las ATC, los productos y el stock de la semana, 🏆 el bono Titanio con la foto del lunes · antes: (15/11, 11-15-a) 💳 el voucher de la tarjeta trae el lote, la autorización y el banco del POS (mejora 331: la página los muestra y compara solo con esta versión); el cierre del día con la meta y las tiendas, por qué se movió la proyección, el cierre del mes, Black Friday y las preguntas del dueño (332, 336, 339, 340, 341)
+var SCRIPT_VERSION_ESPERADA='2026-12-12-a';   // (12/12) ⚖️🤖 la pre-decisión de Claude de una revisión de venta (crvPredecir) · (10/12) Bloki para todos; antes «2026-11-23-h»:   // (23/11, 11-23-h) ✍️ «¿Quién lo atiende?» y el cruce: quien CREÓ el lead y anota en él (cualquier nota) lo atiende 15 días desde la nota; es la 21-a + eso, SIN la Papelera ni la prueba del respaldo (22-a, descartadas) · (21/11, 11-21-a) 📝 la nota de Kommo de visita o compra cuenta en «¿Quién lo atiende?» y en el cruce de ventas · (20/11, 11-20-d) 📅 un pedido NUEVO forzado (Importar ROHO para el día elegido, aunque esté lleno o cerrado) entra · (20/11, 11-20-c, IMPLEMENTADO por el dueño) 🔀 el cruce de ventas («tu cliente acaba de comprar» a la asesora que lo atendía, list.cx para «Pedir revisión») · (20/11, 11-20-b) 📄 el PDF del pedido del cliente (pdfPedido), 🔧 la ATC contra costo en el efectivo del WhatsApp y 📥 las ventas de Sueña desde su Kommo a la bandeja (20/11, 11-20-a) 📞 «¿Quién lo atiende?» (quienAtiende) · antes: (16/11, 11-16-a) 💬 el chat del equipo, 🤖 Claude lee las observaciones, las fotos de las ATC y la nota contra los precios, 🧠 el porqué de la semana, la mano del equipo, las ATC, los productos y el stock de la semana, 🏆 el bono Titanio con la foto del lunes · antes: (15/11, 11-15-a) 💳 el voucher de la tarjeta trae el lote, la autorización y el banco del POS (mejora 331: la página los muestra y compara solo con esta versión); el cierre del día con la meta y las tiendas, por qué se movió la proyección, el cierre del mes, Black Friday y las preguntas del dueño (332, 336, 339, 340, 341)
 // antes:   // (14/11, 11-14-b) 🏬 la tienda del mall: los toques del mostrador y la rueda (mallToque/mallLeer), cupos de más (__cupos_extra__), apartar el lugar mientras se cobra (apartarCupo), la caja de Ventura (__caja_tienda__ con sello), la venta grande al dueño, las cotizaciones (cotGuardar/cotMarcar/cotLeer) y el bot de las 48 h (apagado: COT_BOT)
 // antes:   // (14/11, 11-14-a) 🧾 «Leer la nota» (mejora 216) y 📅 el cliente elige el día nuevo por el bot (mejora 217): los dos botones aparecen solo con esta versión · (13/11, 11-13-b) 🛰️📚 «🚚 Entregas por camión» pide `gpsHist` (cómo le fue a cada camión según el GPS: la hoja «Historial GPS») solo con esta versión · 🏭⏳ lo vencido de los mayoristas, los lunes a las 08:00 a Contabilidad (solo el servidor) · (13/11, 11-13-a) 🪶 las almohadas no cuentan como productos en el cierre del día · (11/11, 11-11-a) 🛏️💚 el cierre del día con la proyección de Heaven y de Sueña (solo el servidor)   // (09/11, 11-09-a) 👥 lo que escribe un número del equipo no es un cliente (solo el servidor)   // (07/11, 11-07-f) 📍📉💬 la ubicación 2 días antes, «cómo va cada vendedor» los lunes y el dueño le pregunta al bot (solo el servidor)
 // antes: '2026-11-07-d' (07/11) 🎙️ al que le manda un audio al bot, le recuerda que es un asistente automático; el cierre con productos y el botón
@@ -74682,7 +74689,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-12-e';
+var PANEL_V='2026-12-12-f';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -76229,7 +76236,7 @@ function crvItemHtml(p){
     (nuevas ? '<span class="crv-est pend">🆕 mandaron pruebas</span>' : '')+(esperan.length ? '<span class="crv-est">esperando pruebas de '+esc(esperan.join(' y '))+'</span>' : '')+
     '<span class="crv-s">La cargó <b>'+esc(ven||'—')+'</b> · <b>'+esc(c.por||'—')+'</b> (según Kommo atendía al cliente) pidió revisión el '+esc(fmtFechaCorta(isoDeTsBolivia(c.t)))+'</span>'+
     '<ul class="crv-req">'+crvReqLineas(c).map(function(l){ return '<li>'+esc(l)+'</li>'; }).join('')+'</ul>'+
-    crvFotosHtml(crvFotosReclamo(c), c.fotK)+crvPruebasHtml(c)+crvDecisionHtml(c)+
+    crvFotosHtml(crvFotosReclamo(c), c.fotK)+crvPruebasHtml(c)+crvIaHtml(p)+crvDecisionHtml(c)+
     '<div class="crv-b">'+(c.r ? '<span class="crv-s" style="margin:0 6px 0 0">Cambiar:</span>' : '')+bot+'</div></div>';
 }
 /** 🔎 Para la ficha del pedido (Administración y Mis pedidos): el pedido de revisión, las pruebas y, si ya se decidió, de quién es, el motivo y
@@ -76241,7 +76248,7 @@ function crvFichaHtml(p){
     '<span class="crv-s">La pidió '+esc(c.por||'—')+' (según Kommo atendía al cliente) el '+esc(fmtFechaCorta(isoDeTsBolivia(c.t)))+' · la venta la cargó '+esc(c.vende||p.vendedor||'—')+'</span>'+
     crvDecisionHtml(c)+
     '<ul class="crv-req">'+crvReqLineas(c).map(function(l){ return '<li>'+esc(l)+'</li>'; }).join('')+'</ul>'+
-    crvFotosHtml(crvFotosReclamo(c), c.fotK)+crvPruebasHtml(c)+
+    crvFotosHtml(crvFotosReclamo(c), c.fotK)+crvPruebasHtml(c)+crvIaHtml(p)+
     '</div>';
 }
 /** 🔀 (22/11) Todos los cruces que el servidor avisó (`cx`, `CRX_LISTA`) en los últimos CRX_DIAS días, con la venta todavía en la planilla:
@@ -76348,6 +76355,7 @@ function crvCuerpoHtml(){
     crvRevHtml();
 }
 function crvAbrir(){
+  setTimeout(crvIaAuto, 600);   // 🤖 (12/12) las pre-decisiones que faltan
   openModal('<div class="modal-h"><h3>🔎 ¿De quién es el cliente?</h3><button class="modal-x" onclick="closeModal()" aria-label="Cerrar">✕</button></div>'+
     '<div class="modal-b crv-modal">'+crvCuerpoHtml()+
     '<div class="modal-actions"><span style="flex:1"></span><button type="button" class="btn btn-sm" onclick="closeModal()">Cerrar</button></div></div>');
@@ -76365,7 +76373,7 @@ function qaPugnaPintar(){
   var RV=crvRevDatos();
   var res=(L.length ? '<b class="qa-pg-n">'+L.length+' '+(L.length===1?'pedido':'pedidos')+' de revisión</b>' : '✅ sin pedidos de revisión')+' · '+X.length+' '+(X.length===1?'cruce':'cruces')+' en '+CRX_DIAS+' días'+
     (RV ? (' · 🔎 revisión: '+RV.mm.length+' de la misma marca') : '');
-  box.hidden=false;
+  box.hidden=false; setTimeout(crvIaAuto, 600);   // 🤖 (12/12) las pre-decisiones que faltan
   box.innerHTML='<details class="qa-pugna"'+(abre?' open':'')+' data-a="'+(abre?1:0)+'" ontoggle="if(this.open!==(this.dataset.a===\'1\')){QA_PUGNA_ABIERTO=this.open;this.dataset.a=this.open?\'1\':\'0\'}"><summary><b>🔀 Ventas en pugna</b> <span class="qa-pg-res">'+res+'</span> <span class="qa-pg-clave">🔒 solo con la contraseña</span></summary>'+
     '<div class="qa-pg-cuerpo crv-modal">'+crvCuerpoHtml()+'</div></details>';
 }
@@ -76387,7 +76395,9 @@ var CRV_RESPALDO=[ ['4.1','4.1 Identidad del cliente'], ['4.2','4.2 Corresponden
   ['7e','7. Excepción: fecha futura acordada y registrada antes'], ['8','8. Situación que no da derecho automático'],
   ['9A','Caso A: gestión previa vigente, la otra sucursal solo cobró o entregó'], ['9B','Caso B: contacto previo sin asesoramiento ni seguimiento suficiente'],
   ['9C','Caso C: gestión inactiva y otra asesora reactivó la compra'], ['9D','Caso D: las dos hicieron aportes relevantes'],
-  ['9E','Caso E: compra nueva e independiente'], ['9F','Caso F: la asesora de origen derivó al cliente a otra sucursal'] ];
+  ['9E','Caso E: compra nueva e independiente'], ['9F','Caso F: la asesora de origen derivó al cliente a otra sucursal'],
+  ['9G','Caso G: el cliente pidió cambiar de asesora'], ['9H','Caso H: la asesora de origen estaba ausente o no respondía'],
+  ['9I','Caso I: no hay evidencia suficiente'], ['10','10. Procedimiento y plazos para presentar el caso'] ];   // = CRV_IA_PUNTOS del servidor (test_crv_ia)
 var CRV_MOTIVO_MIN=15, CRP_TXT_MIN=5, CRP_FOTOS_MAX=4;
 function crvRespTxt(rs){ return (rs||[]).map(function(k){ return crvTxt(CRV_RESPALDO, k); }); }
 /** Las capturas del reclamo (sin las que se mandaron después como pruebas). */
@@ -76466,12 +76476,13 @@ function crvResolver(id, quien){ return crvDecidirAbrir(id, quien); }
 function crvDecidirAbrir(id, quien){
   if(typeof UNLOCKED==='undefined' || !UNLOCKED){ toast('Para decidir hace falta la contraseña de Administración.', 'err'); return; }
   var p=findById(id), c=p && crvDe(p); if(!c){ toast('Ese pedido ya no está.', 'err'); return; }
-  CRV_DEC={ id:String(id), modal:crvAbierta()?1:0 };
+  CRV_DEC={ id:String(id), modal:crvAbierta()?1:0, ia:0 };
   var ven=c.vende||p.vendedor||'', opc=[ven, c.por].filter(function(n, i, A){ return n && A.indexOf(n)===i; });
   var sel=quien || c.r || '';
   var h='<div class="modal-h"><h3>⚖️ ¿De quién es el cliente?</h3><button class="modal-x" onclick="crvVolver()" aria-label="Volver">✕</button></div>'+
     '<div class="modal-b crvd">'+
     '<p style="margin:0 0 8px;font-size:.86rem"><b>'+esc(ocEtiq(p.oc))+' · '+esc(String(p.cliente||'—').trim())+'</b> · la cargó <b>'+esc(ven||'—')+'</b> · pidió revisión <b>'+esc(c.por||'—')+'</b> el '+esc(fmtFechaCorta(isoDeTsBolivia(c.t)))+'</p>'+
+    crvIaHtml(p, true)+
     (c.r ? '<p class="crv-s" style="margin:0 0 8px">Ahora dice: es de <b>'+esc(c.r)+'</b>'+(c.rm?(' · «'+esc(c.rm)+'»'):'')+'. Si cambiás, la decisión de antes queda guardada.</p>' : '')+
     '<div class="crvd-q"><b>El cliente es de</b><div class="crvd-quien">'+opc.map(function(n){ return '<label><input type="radio" name="crvd-r" value="'+esc(n)+'"'+(n===sel?' checked':'')+'> '+esc(n)+(n===ven?' <span class="crv-s">(la cargó)</span>':' <span class="crv-s">(pidió revisión)</span>')+'</label>'; }).join('')+'</div></div>'+
     '<div class="crvd-q"><b>En qué punto del instructivo te basás</b> <span class="crv-s">(uno o más)</span> · <a href="'+CRV_INSTR_URL+'" target="_blank" rel="noopener">📜 Ver el instructivo</a>'+
@@ -76498,10 +76509,11 @@ function crvDecidirConfirmar(){
   var decir=function(t){ if(box){ box.hidden=false; box.textContent=t; } };
   if(D.falta.length){ decir('Falta: '+D.falta.join(' · ')); return; }
   if(btn){ btn.disabled=true; btn.textContent='⏳ Guardando…'; }
-  var t=Date.now(), rq=String(quienEdita()||'Administración').slice(0,60);
+  var t=Date.now(), rq=String(quienEdita()||'Administración').slice(0,60), usoIa=!!CRV_DEC.ia;
   return crvCambiar(id, function(c){
     if(c.r){ c.rh=(c.rh||[]).concat([{ r:c.r, rt:c.rt||0, rq:c.rq||'', rm:c.rm||'', rs:c.rs||[] }]).slice(-5); }
     c.r=String(D.r).slice(0,60); c.rt=t; c.rq=rq; c.rm=D.rm.slice(0,800); c.rs=D.rs.slice(0,16);
+    if(usoIa) c.ri=1; else delete c.ri;   // 🤖 partió de la pre-decisión de Claude
     return '';
   }).then(function(R){
     if(!R.ok){ if(btn){ btn.disabled=false; btn.textContent='⚖️ Guardar la decisión'; } decir(R.msg); return R; }
@@ -76512,7 +76524,7 @@ function crvDecidirConfirmar(){
   });
 }
 /** 📎 Administración pide más pruebas: qué hace falta y a quién. */
-function crvPruebasAbrir(id){
+function crvPruebasAbrir(id, o){
   if(typeof UNLOCKED==='undefined' || !UNLOCKED){ toast('Para pedir pruebas hace falta la contraseña de Administración.', 'err'); return; }
   var p=findById(id), c=p && crvDe(p); if(!c){ toast('Ese pedido ya no está.', 'err'); return; }
   if(!CRV_DEC.id || CRV_DEC.id!==String(id)) CRV_DEC={ id:String(id), modal:crvAbierta()?1:0 };
@@ -76530,6 +76542,10 @@ function crvPruebasAbrir(id){
     '<div class="modal-actions"><button type="button" class="btn btn-sm btn-ghost" onclick="crvVolver()">Cancelar</button><span style="flex:1"></span>'+
       '<button type="button" class="btn btn-sm btn-primary" id="crvp-ok" onclick="crvPruebasConfirmar()">📎 Pedir las pruebas</button></div></div>';
   openModal(h);
+  if(o && o.ia && c.ia && c.ia.pedir){   // 🤖 lo que Claude dijo que hace falta (Eduardo lo cambia)
+    var tx=document.getElementById('crvp-x'); if(tx) tx.value=c.ia.pedir;
+    var pa=c.ia.pa; document.querySelectorAll('.crvp-a').forEach(function(i){ var esPor=mismoVendedor(i.value, c.por); i.checked=pa==='las_dos' || (pa==='carga' ? !esPor : esPor); });
+  }
 }
 function crvPruebasConfirmar(){
   var id=CRV_DEC.id, box=document.getElementById('crvp-falta'), btn=document.getElementById('crvp-ok');
@@ -76546,6 +76562,76 @@ function crvPruebasConfirmar(){
     try{ qaPugnaPintar(); }catch(e){}
     crvVolver(); return R;
   });
+}
+/* 🤖 (12/12, dueño: «hasta Claude puede tomar la decisión… puede tener una predecisión tomada, respaldada en el instructivo, y Eduardo decide o
+   añade algo») LA PRE-DECISIÓN DE CLAUDE. Con la contraseña y el servidor ≥ CRV_IA_SERVIDOR, cada pedido de revisión sin decidir se le pasa
+   a Claude (`crvPredecir`: el servidor lee la venta, las capturas y lo que Kommo mostraba al cargarla) y la propuesta queda en `crv.ia`
+   {t, base, pr:'carga'|'reclama'|'gerencia'|'faltan_pruebas', r, caso, rs, m, conf, pedir, pa, h, nf, kok, usd}. Se vuelve a pedir sola si
+   llega evidencia nueva (`base` ≠ `crvIaHuella`). 🚫 Nunca decide: «Usar esta pre-decisión» llena la ficha de decidir (o la de pedir pruebas)
+   y Eduardo la cambia, agrega lo suyo y guarda. Solo se muestra con la contraseña (§6: los respaldos, solo a quien resuelve).
+   En Playwright apagado salvo CRV_IA_PRUEBA. */
+var CRV_IA_SERVIDOR='2026-12-12-a', CRV_IA_AUTO=3, CRV_IA={ corriendo:{}, hechas:{}, err:{} };
+function crvIaActivo(){ return !(navigator.webdriver && !window.CRV_IA_PRUEBA) && typeof UNLOCKED!=='undefined' && UNLOCKED && servidorTiene(CRV_IA_SERVIDOR); }
+function crvIaHuella(c){ var n=0; ((c && c.pp)||[]).forEach(function(e){ n+=((e && e.rsp)||[]).length; }); return String(Number(c && c.t)||0)+'|'+(((c && c.fot)||[]).length)+'|'+(((c && c.pp)||[]).length)+'|'+n; }
+function crvIaVigente(c){ return !!(c && c.ia && c.ia.base===crvIaHuella(c)); }
+/** Le pide a Claude la pre-decisión de `id` y la guarda en `crv.ia`. Devuelve una promesa {ok, msg}. */
+function crvIaPedir(id, aMano){
+  id=String(id); if(CRV_IA.corriendo[id]) return Promise.resolve({ ok:false, msg:'ya la estoy pidiendo' });
+  CRV_IA.corriendo[id]=1; delete CRV_IA.err[id]; crvIaRepintar();
+  return conTopeDuro(Promise.resolve().then(function(){ return apiPost({ action:'crvPredecir', id:id }); }), 120000, 'tardo_ia').then(function(res){
+    if(!res || !res.ok || !res.ia){
+      var m={ tope:'Claude ya hizo las pre-decisiones de hoy (tope del día)', ia_apagada:'Claude está apagado en el servidor', sin_clave:'falta la clave de Claude en el servidor',
+              ocupado:'Claude está ocupado: probá en un rato', no_esta:'esa venta ya no está', sin_revision:'esa venta ya no tiene el pedido de revisión' }[res && res.error] || ('no se pudo'+(res && (res.detalle||res.error) ? (' ('+(res.detalle||res.error)+')') : ''));
+      CRV_IA.err[id]=m; return { ok:false, msg:m };
+    }
+    var ia=res.ia;
+    return crvCambiar(id, function(c){ c.ia=ia; return ''; }).then(function(R){ if(!R.ok) CRV_IA.err[id]=R.msg; return R; });
+  }, function(e){ CRV_IA.err[id]=/tardo/.test(String(e && (e.message||e))) ? 'Claude tardó demasiado: probá de nuevo' : 'sin conexión con el servidor'; return { ok:false, msg:CRV_IA.err[id] }; })
+  .then(function(R){ delete CRV_IA.corriendo[id]; CRV_IA.hechas[id]=1; if(aMano && R && !R.ok) toast('🤖 '+R.msg, 'err'); crvIaRepintar(); return R; });
+}
+/** Las que esperan decisión y no tienen una pre-decisión al día: se piden solas, de a una, hasta CRV_IA_AUTO por apertura de la página. */
+function crvIaAuto(){
+  if(!crvIaActivo()) return;
+  if(Object.keys(CRV_IA.corriendo).length) return;
+  var L=crvLista().filter(function(p){ var c=crvDe(p); return !crvIaVigente(c) && !CRV_IA.hechas[String(p.id)]; });
+  if(!L.length || Object.keys(CRV_IA.hechas).length>=CRV_IA_AUTO) return;
+  crvIaPedir(L[0].id).then(function(){ setTimeout(crvIaAuto, 300); });
+}
+function crvIaRepintar(){ try{ if(crvAbierta() && !document.querySelector('#modal-box .crvd')) crvAbrir(); }catch(e){} try{ qaPugnaPintar(); }catch(e){} }
+var CRV_IA_PR={ carga:'la venta es de quien la cargó', reclama:'el cliente es de la que pidió revisión', gerencia:'lo tenés que evaluar vos (las dos aportaron o falta un dato)', faltan_pruebas:'con esto no alcanza: faltan pruebas' };
+/** La caja de la pre-decisión (solo con la contraseña). `enFicha`: adentro de la ficha de decidir (el botón llena el formulario). */
+function crvIaHtml(p, enFicha){
+  if(typeof UNLOCKED==='undefined' || !UNLOCKED) return '';
+  var c=crvDe(p); if(!c || (c.r && !enFicha)) return '';
+  var id=String(p.id).replace(/'/g,''), ia=c.ia, vig=crvIaVigente(c);
+  if(CRV_IA.corriendo[String(p.id)]) return '<div class="crv-ia"><b>🤖 Claude está revisando las capturas y Kommo…</b></div>';
+  if(!ia) return crvIaActivo() ? '<div class="crv-ia crv-ia-0"><b>🤖 Pre-decisión de Claude</b> <span class="crv-s">'+esc(CRV_IA.err[String(p.id)]||'todavía no la pidió')+'</span> <button type="button" class="btn btn-sm btn-ghost" onclick="crvIaPedir(\''+id+'\',1)">🤖 Pedírsela</button></div>' : '';
+  var quien=ia.pr==='carga'||ia.pr==='reclama' ? ('es de '+(ia.r||'—')) : CRV_IA_PR[ia.pr]||'';
+  var R=crvRespTxt(ia.rs);
+  var usar=ia.pr==='faltan_pruebas' ? '<button type="button" class="btn btn-sm" onclick="crvPruebasAbrir(\''+id+'\',{ia:1})">📎 Pedir esas pruebas</button>'
+    : '<button type="button" class="btn btn-sm" onclick="crvIaUsar(\''+id+'\')">⚖️ Usar esta pre-decisión</button>';
+  if(enFicha) usar=ia.pr==='faltan_pruebas' ? '<button type="button" class="btn btn-sm" onclick="crvPruebasAbrir(\''+id+'\',{ia:1})">📎 Pedir esas pruebas</button>' : '<button type="button" class="btn btn-sm" onclick="crvIaLlenar()">⬇️ Pasarla al formulario</button>';
+  return '<div class="crv-ia"><b>🤖 Pre-decisión de Claude: '+esc(quien)+'</b>'+(ia.caso?' <span class="crv-est">Caso '+esc(ia.caso)+'</span>':'')+' <span class="crv-est crv-ia-'+esc(ia.conf||'baja')+'">confianza '+esc(ia.conf||'baja')+'</span>'+
+    (vig ? '' : ' <span class="crv-est pend">llegó evidencia nueva después</span>')+
+    (ia.m ? '<div class="crv-dec-m">'+esc(ia.m)+'</div>' : '')+
+    (ia.pedir ? '<div class="crv-dec-m"><b>Pedir'+(ia.pa?(' a '+esc({reclama:c.por||'la que reclamó', carga:c.vende||p.vendedor||'la que cargó', las_dos:'las dos'}[ia.pa]||'')):'')+':</b> '+esc(ia.pedir)+'</div>' : '')+
+    (R.length ? '<div class="crv-dec-r">'+R.map(function(t){ return '<span class="crv-est">'+esc(t)+'</span>'; }).join(' ')+'</div>' : '')+
+    ((ia.h||[]).length ? '<details><summary class="crv-s">Lo que se ve ('+ia.h.length+')</summary><ul class="crv-req">'+ia.h.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul></details>' : '')+
+    '<span class="crv-s">Revisó '+(ia.nf||0)+' captura'+(ia.nf===1?'':'s')+(ia.kok?' y Kommo':' (Kommo no se pudo leer completo)')+' el '+esc(fmtFechaCorta(isoDeTsBolivia(ia.t)))+' '+esc(hhmmDeTs(ia.t))+'. Es una propuesta: decidís vos.</span>'+
+    '<div class="crv-b">'+usar+(crvIaActivo() ? '<button type="button" class="btn btn-sm btn-ghost" onclick="crvIaPedir(\''+id+'\',1)">🔄 Volver a pedírsela</button>' : '')+'</div></div>';
+}
+/** «Usar esta pre-decisión»: abre la ficha de decidir ya llena con lo que propuso Claude (Eduardo lo cambia o agrega lo suyo). */
+function crvIaUsar(id){
+  var p=findById(id), c=p && crvDe(p), ia=c && c.ia; if(!ia) return;
+  crvDecidirAbrir(id, ia.r||'');
+  crvIaLlenar();
+}
+function crvIaLlenar(){
+  var p=findById(CRV_DEC.id), c=p && crvDe(p), ia=c && c.ia; if(!ia) return;
+  if(ia.r) document.querySelectorAll('input[name="crvd-r"]').forEach(function(i){ i.checked=(i.value===ia.r); });
+  document.querySelectorAll('.crvd-rs input').forEach(function(i){ if((ia.rs||[]).indexOf(i.value)>=0) i.checked=true; });
+  var m=document.getElementById('crvd-m'); if(m && !String(m.value||'').trim()) m.value=ia.m||'';
+  CRV_DEC.ia=1;
 }
 /* 📎 La vendedora responde: lo que le pidieron, con texto y capturas. */
 var CRP={ id:'', et:0, v:'', fot:[], sub:0 };
