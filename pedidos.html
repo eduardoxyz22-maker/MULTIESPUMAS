@@ -76897,11 +76897,11 @@ function qaLeadHtml(l, marca, r){
     filas.join('')+'</div>';
 }
 /* 🙈 (13/12, dueño: «quita la opción de que los vendedores puedan ver quién lo atiende… que les responda si está libre o no está libre, pero
-   que no les diga quién») Solo Administración, logística y la contraseña (`asisVeAdm`) ven los nombres y el detalle de Kommo; una vendedora ve
+   que no les diga quién» y «los que ponemos la contraseña [vemos] la opción completa») Solo con la contraseña (`UNLOCKED`) se ven los nombres y el detalle de Kommo; una vendedora ve
    «Libre» / «No está libre» (y «Lo estás atendiendo vos», que es suyo). La regla no cambia: solo lo que se muestra. */
 function qaVeQuien(){
   try{ if(navigator.webdriver && !window.QA_VEND_PRUEBA) return true; }catch(e){}   // en Playwright, la vista de siempre salvo QA_VEND_PRUEBA
-  try{ return !!asisVeAdm(); }catch(e){ return !!(typeof UNLOCKED!=='undefined' && UNLOCKED); }
+  return !!(typeof UNLOCKED!=='undefined' && UNLOCKED);   // (13/12, dueño) SOLO la contraseña: elegir «Logística» o «Administración» en «¿Quién está usando el panel?» no alcanza
 }
 function qaCartelVend(V, cls){
   var ojoInc=V.inc ? ' <i>Ojo: Kommo no contestó todo; puede haber más.</i>' : '';

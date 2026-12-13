@@ -29,6 +29,10 @@ const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'),
     window.QA_VEND_PRUEBA = 1; UNLOCKED = false;
     try { localStorage.removeItem(LS_ADM_DEV); } catch (e) {}
     o.veQuienVend = qaVeQuien();
+    try { localStorage.setItem(LS_ADM_DEV, '1'); } catch (e) {}
+    try { window.__rolPrev = window.quienRol; window.quienRol = () => 'logistica'; } catch (e) {}
+    o.veQuienLog = qaVeQuien();
+    try { window.quienRol = window.__rolPrev; localStorage.removeItem(LS_ADM_DEV); } catch (e) {}
     o.vend = {}; Object.keys(casos).forEach(k => { const div = document.createElement('div'); div.innerHTML = qaCartel(qaVeredicto(casos[k], yo), false); o.vend[k] = div.textContent; });
     /* la pestaña entera */
     QA.c8 = '70001234'; QA.nom = ''; QA.busy = false; QA.err = ''; QA.r = casos.otro; qaPintar();
@@ -58,6 +62,7 @@ const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'),
   chk('6 · la pestaña no muestra los leads (responsable, quién conversó) y dice que el detalle lo ve Administración', r.leadsVend === 0 && sinNombre(r.tabVend) && /lo ve Administración/.test(r.tabVend), r.tabVend.slice(0, 300));
   chk('7 · con la contraseña, todo como antes: el nombre y los leads', /Lo está atendiendo Carola Chavez/.test(r.adm.otro) && /Ya compró con Carola Chavez/.test(r.adm.compro) && r.leadsAdm >= 1 && /Carola/.test(r.tabAdm), r.adm.otro);
   chk('8 · el aviso del formulario: «puede ser de otra asesora», sin el nombre; con la contraseña, con el nombre', /puede ser de otra asesora/.test(r.form) && sinNombre(r.form) && /puede ser de Carola Chavez/.test(r.formAdm), [r.form, r.formAdm]);
+  chk('9 · elegir «Logística» en «¿Quién está usando el panel?» no alcanza: sin la contraseña, sin nombres', r.veQuienLog === false, r.veQuienLog);
   chk('sin errores en la página', errors.length === 0, errors);
   await browser.close();
   console.log('\n' + PASS + ' bien, ' + FAIL + ' mal');
