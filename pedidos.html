@@ -11902,6 +11902,7 @@ function apiPost(payload){
      hay redirect reusable que valga.
      El `_` no molesta al Apps Script: `doPost` lee el cuerpo, no los parámetros. */
   var _url=SHEETS_URL+(SHEETS_URL.indexOf('?')>=0?'&':'?')+'_='+Date.now();
+  var _revEnviado=(payload && payload.action==='save' && payload.pedido) ? (Number(payload.pedido.rev)||0) : 0;   // (Fable, 13/12) el sello que se MANDÓ, no el de la copia viva
   return fetch(_url,{method:'POST',credentials:'omit',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
     .then(function(r){
       /* ⚠️ ANTES ESTO IBA DERECHO A `r.json()` (§4dm). Cuando Google contesta 404 —la
@@ -11939,7 +11940,7 @@ function apiPost(payload){
         var p=payload.pedido, eco=j && j.pedido;
         if(!j || typeof j.ok!=='boolean' || (j.ok && (!p || !eco || !eco.id ||
             String(eco.id)!==String(p.id) || !(typeof eco.rev==='number' && isFinite(eco.rev) && eco.rev>0) ||
-            (String(p.id).indexOf('__')!==0 && eco.rev<=(Number(p.rev)||0)))))
+            (String(p.id).indexOf('__')!==0 && eco.rev<=_revEnviado))))
           throw new Error('sin_confirmacion_guardado');
       }
       if(j && j.ok===false && j.error==='clave'){
@@ -13180,7 +13181,7 @@ function pedirClaveEquipo(modo){
     if(!CLAVE_RECHAZADA) toast('✅ Conectado con la clave del equipo','ok');
   }).catch(function(e){
     toast(CLAVE_RECHAZADA ? 'No se pudo validar la clave del equipo. Revisala o probá de nuevo.'
-      : 'No se pudo confirmar la conexión. '+motivoCorto(e)+'.','err',8000);
+      : 'No se pudo confirmar la conexión: '+motivoCorto(e)+'.','err',8000);
   });
 }
 
@@ -22211,12 +22212,16 @@ function renderCuadre(){
     var _chPareo=_E.pareo ? null : efePareo(), _chCompleto=true;
     if(!_E.pareo) enChofer=0;
     var _chL=_E.fuera.map(function(f){
-      var fa=0;
+      var fa=0, cer=0;
       if(_E.pareo) fa=Number(f.falta)||0;
       else {
         var leido=0;
         (f.cobs||[]).forEach(function(x){
           var c=x.c, pc=c && c.p && _chPareo.porCob[String(c.p.id||'')+'|'+c.ix];
+          /* (Fable, 13/12) Lo cobrado en un mes ya cerrado (EFE_CERRADO: hasta el 31/10, y todo lo de antes del 01/10, que no se
+             empareja) no se le pide a nadie, como en `cuadreEfectivo`: cuenta como leído y sin nada pendiente. Antes, un solo cobro
+             de un chofer de septiembre u octubre dejaba la ficha en «Sin desglose». */
+          if(c && c.fecha && efeCerrado(c.fecha)){ leido=r2(leido+(Number(c.monto)||0)); cer=r2(cer+(Number(c.monto)||0)); return; }
           if(!pc || !pc.f || efeCerrado(pc.f) || Math.abs(pc.m-c.monto)>0.005 || normNombre(pc.q)!==normNombre(f.nombre)){
             _chCompleto=false; return;
           }
@@ -22226,8 +22231,8 @@ function renderCuadre(){
         if(Math.abs(leido-f.monto)>0.005) _chCompleto=false;
         enChofer=r2(enChofer+fa);
       }
-      var ya=r2(f.monto-fa);
-      return '<span class="cua-ch'+(fa>0.005?' debe':'')+'"><b>'+esc(f.nombre)+'</b> '+(fa>0.005 ? (fmtBs(fa)+' sin rendir'+(ya>0.005?(' · ya rindió '+fmtBs(ya)):'')) : ('✓ ya rindió '+fmtBs(f.monto)))+'</span>';
+      var ya=r2(f.monto-fa-cer), cerT=cer>0.005 ? (' · '+fmtBs(cer)+' de un mes ya cerrado') : '';
+      return '<span class="cua-ch'+(fa>0.005?' debe':'')+'"><b>'+esc(f.nombre)+'</b> '+(fa>0.005 ? (fmtBs(fa)+' sin rendir'+(ya>0.005?(' · ya rindió '+fmtBs(ya)):'')+cerT) : ((ya>0.005?('✓ ya rindió '+fmtBs(ya)):'✓ nada pendiente')+cerT))+'</span>';
     });
     if(!_chCompleto){
       var cobrados=_E.fuera.map(function(f){ return '<span class="cua-ch"><b>'+esc(f.nombre)+'</b> cobró '+fmtBs(f.monto)+'</span>'; });
@@ -29748,7 +29753,7 @@ function submitPedido(){
         if(_e==='fecha_invalida' || _e==='monto_invalido' || _e==='falta_cliente'){
           var campo=_e==='fecha_invalida'?'f-fecha':_e==='falta_cliente'?(_rpt?'f-rpt-suc':'f-cliente'):(res.campo==='acuenta'?'f-acuenta':'f-saldo');
           markErr(campo); var control=document.getElementById(campo); if(control) control.focus();
-          toast('❌ No se guardó. '+motivoDelServidor(_e)+'.','err',9000);
+          var _mt=motivoDelServidor(_e); toast('❌ No se guardó: '+_mt+'.','err',9000);
           renderCupoForm(); return;
         }
         toast(_e==='busy'
@@ -34614,7 +34619,7 @@ function motivoDelServidor(err){
   if(m==='celda_llena') return 'no entra en la planilla: una celda de Google aguanta 50.000 letras y esto las pasa. Quedó en la cola de este dispositivo (no se perdió). Avisá a administración para achicarlo';
   if(m==='feriado') return 'ese día es feriado y el camión no sale: elegí otra fecha';
   if(m==='fecha_invalida') return 'revisá el día, mes y año de entrega';
-  if(m==='monto_invalido') return 'revisá el saldo y el anticipo. Para dejar un importe en cero, escribí 0';
+  if(m==='monto_invalido') return 'revisá el saldo y lo que pagó a cuenta';
   if(m==='falta_cliente') return 'falta el nombre del cliente';   // 🧾 (16/11, .gs 2026-11-16-a)
   return 'el servidor contestó: '+m.slice(0,80);
 }
@@ -34761,7 +34766,7 @@ function rechazoTxt(err){
            celda_llena:'no entraba en la celda de la planilla (más de 50.000 letras)',
            borrado:'lo habían borrado desde otro equipo (no se volvió a crear)',
            falta_cliente:'faltaba el nombre del cliente', fecha_invalida:'la fecha de entrega no era válida',
-           monto_invalido:'el saldo o el anticipo no tenían un importe válido',
+           monto_invalido:'el saldo o lo pagado a cuenta no tenían un importe válido',
            feriado:'era para un feriado (el camión no sale)' }[err] || err;
 }
 /* (02/10, revisión de §4hg/§4hh de Codex) Desde Codex la fila entra a la cola ANTES de mandarse. Mientras el envío está en
@@ -34803,6 +34808,13 @@ function misReintentarCola(objetivo){
     var rechazados=res && res.rechazados || 0, confirmados=res && res.confirmados || [];
     // Vacía puede significar «rechazada» o «ya se estaba enviando». Solo el resultado confirma.
     var ok=objetivo ? confirmados.indexOf(String(objetivo))>=0 : confirmados.length>0;
+    /* (Fable, 13/12) El envío automático pudo haberlo mandado ANTES del toque: con la cola vacía y sin rechazos, si el servidor ya
+       confirmó su último guardado (SAVE_ULTIMO con `okN`) también llegó. Si no, decía en rojo «no había nada» y la vendedora lo
+       volvía a cargar. Solo SAVE_ULTIMO: un rechazo lo borra (`rechazoFirme`), y el sello de la copia no sirve (una edición
+       rechazada deja en pantalla la fila de la planilla, que tiene sello). */
+    if(objetivo && !ok && !total && !rechazados){
+      try{ var _su=SAVE_ULTIMO[String(objetivo)]; ok=!!(_su && _su.okN); }catch(eO){}
+    }
     var confirmado=objetivo && ok ? 'Este pedido ya se confirmó. ' : '';
     if(rechazados){
       // Si hubo un solo rechazo del pedido del aviso, rechazoFirme ya mostró el motivo concreto.

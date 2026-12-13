@@ -38,7 +38,7 @@ function funcion(n) {
   throw Error(n);
 }
 assert(cartel.includes('function qaCartel('));
-vm.runInContext('var QA_MARCA={heaven:"Heaven",suena:"Sueña"};\n'+['isoDeTsBolivia','fmtFechaCorta','hhmmDeTs','qaFecha','qaHace','esc','qaCreoTxt'].map(funcion).join('\n')+'\n'+cartel,pg);
+vm.runInContext('var QA_MARCA={heaven:"Heaven",suena:"Sueña"}; var UNLOCKED=true;\n'+['isoDeTsBolivia','fmtFechaCorta','hhmmDeTs','qaFecha','qaHace','esc','qaCreoTxt','qaVeQuien','qaCartelVend'].map(funcion).join('\n')+'\n'+cartel,pg);
 const {S,D,U_CAR}=fixture;
 let fallos=0;
 function check(label,ok,datos){console.log((ok?'✓':'✗')+' '+label,JSON.stringify(datos));if(!ok)fallos++;}

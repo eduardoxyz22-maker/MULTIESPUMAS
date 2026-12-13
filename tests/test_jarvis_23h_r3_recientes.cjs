@@ -35,7 +35,8 @@ const box = {};
 const ui = vm.createContext({ QA_DIAS: 15, QA_PAR_H: 24, QA_PANEL_DIAS: 90, QA_MARCA: { heaven: 'Heaven', suena: 'Sueña' },
   qaYo: () => 'Maria Flores', qaPanelPedidos: () => [],
   document: { getElementById: k => k === 'qa-res' ? box : null, querySelectorAll: () => [] } });
-for (const fn of ['esc','isoDeTsBolivia','fmtFechaCorta','qaHace','qaN','sinTildes','qaNom','qaMismo','qaIncompleto','qaVeredicto','qaLeadHtml','qaCartel','qaPintar']) cargarFuncion(fn,ui);
+vm.runInContext('var UNLOCKED=true;',ui);   // (13/12) la vista completa de «¿Quién lo atiende?» es con la contraseña (qaVeQuien)
+for (const fn of ['esc','isoDeTsBolivia','fmtFechaCorta','qaHace','qaN','sinTildes','qaNom','qaMismo','qaIncompleto','qaVeredicto','qaLeadHtml','qaVeQuien','qaCartelVend','qaCartel','qaPintar']) cargarFuncion(fn,ui);
 function escenario(telNorte, telSur) {
   const k = kommo();
   k.contacto(11, 'ANA ROJAS NORTE', telNorte, [111]);

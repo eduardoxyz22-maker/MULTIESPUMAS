@@ -2774,7 +2774,11 @@ function doSave(p, forzar, juntar, reserva, formato, adelanto, conoceAvisa, tr4,
      llegó sin nombre sigue pasando (así se arreglan esas 18). Quedan afuera las filas del sistema
      (`__…`, también los retiros) y los borradores de Kommo, que nacen sin todo a propósito. */
   // Preservar la posibilidad de corregir una fila histórica que ya llegó sin nombre.
-  if ((!viejo || String(viejo[HEADERS.indexOf('Cliente')] || '').trim()) && pedidoSinCliente_(p)) {
+  /* (Fable, 13/12) Una venta que nació en la bandeja de Kommo conserva su id `kommo-…` (§4es): `pedidoSinCliente_` la saltea entera,
+     así que la edición que le borra el nombre se mira aparte. Solo sigue libre mientras sigue siendo borrador. */
+  var quitaNombre = viejo && String(viejo[HEADERS.indexOf('Cliente')] || '').trim() && String(p.id).indexOf('kommo-') === 0 &&
+      String(p.estado || '').toLowerCase().indexOf('borrador') < 0 && !String(p.cliente || '').replace(/\s+/g, ' ').trim();
+  if (quitaNombre || ((!viejo || String(viejo[HEADERS.indexOf('Cliente')] || '').trim()) && pedidoSinCliente_(p))) {
     return jsonOut({ ok:false, error:'falta_cliente', version:SCRIPT_VERSION, id:String(p.id), oc:ocTexto_(p.oc) });
   }
   /* 📦 (2026-10-30-a) UNA PÁGINA SIN F5 NO LE PONE DÍA A UNA VENTA QUE «AVISA CUÁNDO». La página de antes no conoce la casilla: abre esa
