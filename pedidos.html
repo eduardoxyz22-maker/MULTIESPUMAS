@@ -74691,7 +74691,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-12-f';
+var PANEL_V='2026-12-13-a';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -76011,6 +76011,11 @@ function cruceFormPintar(){
   var wa=servidorTiene(CRUCE_SERVIDOR) ? (servidorTiene('2026-12-07-a') ? ' Al guardar, a '+esc(nombres)+' le aparece en su panel que su cliente compró y que la venta la cargaste vos.' : ' Al guardar, a '+esc(nombres)+' se le avisa por WhatsApp que su cliente compró y que la venta la cargaste vos.') : '';   // 🔕 (07/12) desde el servidor 12-07-a, sin WhatsApp
   /* (dueño, 20/11) «Puede ser de»: que haya mensajes en Kommo no prueba que lo atendió de verdad → la vendedora puede pedir revisión
      (queda en Administración al guardar la venta, `crv`). */
+  if(!qaVeQuien()){   // 🙈 (13/12) a una vendedora no se le dice quién
+    det='Otra asesora tuvo contacto con este cliente en Kommo en los últimos '+QA_DIAS+' días';
+    wa=servidorTiene(CRUCE_SERVIDOR) ? ' Al guardar, a esa asesora le aparece en su panel que su cliente compró.' : '';
+    nombres='otra asesora';
+  }
   var h='⚠️ <b>Este cliente puede ser de '+esc(nombres)+'</b> (según Kommo, en los últimos '+QA_DIAS+' días). '+
         '<span class="cruce-s">'+det+'. Que haya mensajes no significa que lo haya atendido de verdad.</span>'+
         '<span class="cruce-s">Podés seguir con la venta: no se frena nada.'+wa+'</span>'+
@@ -76809,7 +76814,8 @@ function cruceAntesDeGuardar(otraVez){
     if(o.por==='creo') return o.n+' '+qaCreoTxt(o);
     return o.por==='fecha' ? o.n+' tiene una fecha acordada con el cliente para el '+qaFecha(o.ts) : o.n+' conversó con el cliente el '+qaFecha(o.ts)+' ('+qaHace(o.ts, o.ahora)+')';
   });
-  var wa='Si guardás, a '+nombres+' le llega un WhatsApp: «tu cliente compró, la venta la cargó '+q.v+'». Si el cliente era de ella, puede pedir revisión.';
+  var wa='Si guardás, a '+nombres+' le aparece en su panel que su cliente compró y que la venta la cargó '+q.v+'. Si el cliente era de ella, puede pedir revisión.';   // (13/12) desde el 07/12 ya no va por WhatsApp
+  if(!qaVeQuien()){ nombres='otra asesora'; det=['Otra asesora tuvo contacto con este cliente en Kommo en los últimos '+QA_DIAS+' días.']; wa='Si guardás, a esa asesora le aparece en su panel que su cliente compró. Si el cliente era de ella, puede pedir revisión.'; }   // 🙈 (13/12) sin nombres
   var texto='⚠️ Este cliente puede ser de '+nombres+' (según Kommo, en los últimos '+QA_DIAS+' días).\n\n'+det.join('\n')+'\n\n'+wa+'\n\nAceptar: guardar la venta igual. Cancelar: volver.';
   /* (Fable, 21/11) Con la pregunta ya abierta, otro camino que vuelve a correr el guardado no abre una segunda ventana igual. */
   var yaResp=PREG_MEMO && Object.prototype.hasOwnProperty.call(PREG_MEMO, 'c|'+texto);
@@ -76890,7 +76896,23 @@ function qaLeadHtml(l, marca, r){
     '<div class="qa-l-sub">'+esc(l.sinLead ? 'Chat con el contacto, sin lead en Kommo' : [l.et && ('Etapa «'+l.et+'»'), 'Asignado a '+qaN(l.resp)+(l.suc?' ('+l.suc+')':''), l.creado && ('creado el '+fmtFechaCorta(isoDeTsBolivia(l.creado*1000))), (l.cerrado==='ganado' && l.vivo && l.cierre) && ('compró el '+fmtFechaCorta(isoDeTsBolivia(l.cierre*1000)))].filter(Boolean).join(' · '))+'</div>'+
     filas.join('')+'</div>';
 }
+/* 🙈 (13/12, dueño: «quita la opción de que los vendedores puedan ver quién lo atiende… que les responda si está libre o no está libre, pero
+   que no les diga quién») Solo Administración, logística y la contraseña (`asisVeAdm`) ven los nombres y el detalle de Kommo; una vendedora ve
+   «Libre» / «No está libre» (y «Lo estás atendiendo vos», que es suyo). La regla no cambia: solo lo que se muestra. */
+function qaVeQuien(){
+  try{ if(navigator.webdriver && !window.QA_VEND_PRUEBA) return true; }catch(e){}   // en Playwright, la vista de siempre salvo QA_VEND_PRUEBA
+  try{ return !!asisVeAdm(); }catch(e){ return !!(typeof UNLOCKED!=='undefined' && UNLOCKED); }
+}
+function qaCartelVend(V, cls){
+  var ojoInc=V.inc ? ' <i>Ojo: Kommo no contestó todo; puede haber más.</i>' : '';
+  if(V.k==='libre' && V.rec && V.rec.length) return '<div class="qa-ver qa-v-ojo qa-v-lead'+cls+'"><div class="qa-v-ic">🟡</div><div><b>Ojo: tiene un lead reciente de otra asesora</b><span>Lo cargaron hace poco en Kommo. Antes de atenderlo, consultalo con tu encargado.</span></div></div>';
+  if(V.k==='libre') return '<div class="qa-ver qa-v-libre'+cls+'"><div class="qa-v-ic">✅</div><div><b>Libre: nadie lo está atendiendo</b><span>En los últimos '+QA_DIAS+' días nadie conversó con este cliente ni tiene una fecha acordada o una nota de visita o compra en Kommo.</span></div></div>';
+  if(V.k==='compro') return '<div class="qa-ver qa-v-ojo'+cls+'"><div class="qa-v-ic">🛒</div><div><b>No está libre: ya compró hace poco</b><span>Si es una compra nueva, hablalo con tu encargado.'+ojoInc+'</span></div></div>';
+  if(V.k==='otro') return '<div class="qa-ver qa-v-otro'+cls+'"><div class="qa-v-ic">⚠️</div><div><b>No está libre: otra asesora lo está atendiendo</b><span>Antes de atenderlo, hablalo con tu encargado.'+ojoInc+'</span></div></div>';
+  return '';
+}
 function qaCartel(V, chico){
+  if(!qaVeQuien() && V.k!=='tuyo' && V.k!=='nose' && V.k!=='nadie') return qaCartelVend(V, chico?' qa-ver-chico':'');
   var cls=chico?' qa-ver-chico':'', U=V.ultimo, fc=function(ts){ return esc(fmtFechaCorta(isoDeTsBolivia(ts*1000))); };
   var ojoInc=V.inc ? ' <i>Ojo: Kommo no contestó todo; puede haber más.</i>' : '';
   if(V.k==='nose') return '<div class="qa-ver qa-v-ojo'+cls+'"><div class="qa-v-ic">❓</div><div><b>No se pudo saber</b><span>Kommo no contestó todo (la búsqueda, los mensajes, las tareas o una de las dos cuentas). No es «libre»: probá de nuevo en un rato.</span></div></div>';
@@ -76952,9 +76974,11 @@ function qaPintar(){
     html='<div class="qa-nota">Resultado para <b>'+(QA.c8?'el …'+esc(QA.c8.slice(-4)):'«'+esc(QA.nom.toUpperCase())+'»')+'</b></div>'+html;
     if(!varios) html+=qaCartel(qaVeredicto(r, yo), false);
     if(!yo) html+='<div class="qa-nota">💡 Elegí tu nombre en «¿Quién está usando el panel?» para que te diga si sos vos.</div>';
+    var veQ=qaVeQuien();
+    if(!veQ && grupos.length) html+='<div class="qa-nota">🔒 Quién lo atiende y el detalle de Kommo lo ve Administración.</div>';
     grupos.forEach(function(G, gi){
       var leadsHtml='';
-      Object.keys(G.cuentas).forEach(function(m){ G.cuentas[m].leads.forEach(function(l){ leadsHtml+=qaLeadHtml(l, m, r); }); });
+      if(veQ) Object.keys(G.cuentas).forEach(function(m){ G.cuentas[m].leads.forEach(function(l){ leadsHtml+=qaLeadHtml(l, m, r); }); });
       if(varios) html+='<div class="qa-grupo"><div class="qa-grupo-t">Cliente '+(gi+1)+' · '+esc(G.cli||'')+(G.t4?' · <span class="qa-cel4">📱 celular terminado en …'+esc(G.t4)+'</span>':'')+'</div>'+qaCartel(qaVeredicto(unR(G), yo), true)+leadsHtml+'</div>';
       else html+=leadsHtml;
     });
@@ -76967,10 +76991,10 @@ function qaPintar(){
     if(!grupos.length && !qaIncompleto(r) && !r.nombre && !(r.cuentas||[]).some(function(c){ return Number(c.contactos)>0; })) html+='<div class="qa-nota">Ese número no está en ningún contacto de Kommo.</div>';
   }
   if((QA.c8 || QA.nom) && (r || QA.err==='sinsrv')){
-    var P=qaPanelPedidos(QA.c8, QA.nom);
+    var P=qaPanelPedidos(QA.c8, QA.nom), veQp=qaVeQuien();
     html+='<div class="qa-panel"><div class="qa-panel-t">📋 En el panel (últimos '+QA_PANEL_DIAS+' días)</div>'+
       (P.length ? P.slice(0,6).map(function(p){
-        return '<div class="qa-p"><b>'+esc(ocEtiq(p.oc)||'pedido')+'</b><span>'+esc([p.cliente, qaCel8(p.celular)?('📱 …'+qaCel8(p.celular).slice(-4)):'', p.vendedor, p.ts?('cargado el '+fmtFechaCorta(isoDeTsBolivia(p.ts))):'', p.fecha?('entrega '+fmtFechaCorta(p.fecha)):''].filter(Boolean).join(' · '))+'</span></div>';
+        return '<div class="qa-p"><b>'+esc(ocEtiq(p.oc)||'pedido')+'</b><span>'+esc([p.cliente, qaCel8(p.celular)?('📱 …'+qaCel8(p.celular).slice(-4)):'', (veQp || mismoVendedor(p.vendedor, qaYo())) ? p.vendedor : '', p.ts?('cargado el '+fmtFechaCorta(isoDeTsBolivia(p.ts))):'', p.fecha?('entrega '+fmtFechaCorta(p.fecha)):''].filter(Boolean).join(' · '))+'</span></div>';
       }).join('')+(P.length>6?'<div class="qa-nota">… y '+(P.length-6)+' más.</div>':'') : '<div class="qa-nota">Ningún pedido con '+(QA.c8?'ese celular':'ese nombre')+'.</div>')+'</div>';
   }
   if(!html) html='<div class="qa-vacio">Escribí un celular (o nombre y apellido) y tocá <b>🔎 Buscar</b>.</div>';

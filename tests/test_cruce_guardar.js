@@ -75,7 +75,7 @@ const chk = (n, ok, d) => { if (ok) { PASS++; console.log('✓ ' + n); } else { 
   chk('A0 · el cartel ya está a la vista', /puede ser de Carola Chavez/.test(await caja()));
   DLG.msgs = []; DLG.resp = false;
   let g = await guardar();
-  chk('⚠️ A1 · Guardar vuelve a mostrar el aviso («puede ser de Carola Chavez»)', DLG.msgs.length === 1 && /puede ser de Carola Chavez/.test(DLG.msgs[0]) && /WhatsApp/.test(DLG.msgs[0]), DLG.msgs);
+  chk('⚠️ A1 · Guardar vuelve a mostrar el aviso («puede ser de Carola Chavez»)', DLG.msgs.length === 1 && /puede ser de Carola Chavez/.test(DLG.msgs[0]) && /aparece en su panel/.test(DLG.msgs[0]), DLG.msgs);
   chk('⚠️ A2 · «Volver» NO guarda', g.guardo === 0, g);
   DLG.msgs = []; DLG.resp = true;
   g = await guardar();
