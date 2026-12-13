@@ -11770,7 +11770,7 @@ function dayNumMap(){ var byF={},map={},i,f; for(i=0;i<STATE.length;i++){ var p=
 /* Version del Apps Script que hay PUBLICADA (no la guardada). El servidor la manda en cada
    respuesta; sirve para saber si el "Implementar → Nueva versión" realmente se hizo. */
 var SERVER_VER='';
-var SCRIPT_VERSION_ESPERADA='2026-12-12-a';   // (12/12) ⚖️🤖 la pre-decisión de Claude de una revisión de venta (crvPredecir) · (10/12) Bloki para todos; antes «2026-11-23-h»:   // (23/11, 11-23-h) ✍️ «¿Quién lo atiende?» y el cruce: quien CREÓ el lead y anota en él (cualquier nota) lo atiende 15 días desde la nota; es la 21-a + eso, SIN la Papelera ni la prueba del respaldo (22-a, descartadas) · (21/11, 11-21-a) 📝 la nota de Kommo de visita o compra cuenta en «¿Quién lo atiende?» y en el cruce de ventas · (20/11, 11-20-d) 📅 un pedido NUEVO forzado (Importar ROHO para el día elegido, aunque esté lleno o cerrado) entra · (20/11, 11-20-c, IMPLEMENTADO por el dueño) 🔀 el cruce de ventas («tu cliente acaba de comprar» a la asesora que lo atendía, list.cx para «Pedir revisión») · (20/11, 11-20-b) 📄 el PDF del pedido del cliente (pdfPedido), 🔧 la ATC contra costo en el efectivo del WhatsApp y 📥 las ventas de Sueña desde su Kommo a la bandeja (20/11, 11-20-a) 📞 «¿Quién lo atiende?» (quienAtiende) · antes: (16/11, 11-16-a) 💬 el chat del equipo, 🤖 Claude lee las observaciones, las fotos de las ATC y la nota contra los precios, 🧠 el porqué de la semana, la mano del equipo, las ATC, los productos y el stock de la semana, 🏆 el bono Titanio con la foto del lunes · antes: (15/11, 11-15-a) 💳 el voucher de la tarjeta trae el lote, la autorización y el banco del POS (mejora 331: la página los muestra y compara solo con esta versión); el cierre del día con la meta y las tiendas, por qué se movió la proyección, el cierre del mes, Black Friday y las preguntas del dueño (332, 336, 339, 340, 341)
+var SCRIPT_VERSION_ESPERADA='2026-12-13-a';   // (13/12) 🛡️ montos y fechas que no se pierden, la serie RPT y la referencia de ROHO · (12/12) ⚖️🤖 la pre-decisión de Claude de una revisión de venta (crvPredecir) · (10/12) Bloki para todos; antes «2026-11-23-h»:   // (23/11, 11-23-h) ✍️ «¿Quién lo atiende?» y el cruce: quien CREÓ el lead y anota en él (cualquier nota) lo atiende 15 días desde la nota; es la 21-a + eso, SIN la Papelera ni la prueba del respaldo (22-a, descartadas) · (21/11, 11-21-a) 📝 la nota de Kommo de visita o compra cuenta en «¿Quién lo atiende?» y en el cruce de ventas · (20/11, 11-20-d) 📅 un pedido NUEVO forzado (Importar ROHO para el día elegido, aunque esté lleno o cerrado) entra · (20/11, 11-20-c, IMPLEMENTADO por el dueño) 🔀 el cruce de ventas («tu cliente acaba de comprar» a la asesora que lo atendía, list.cx para «Pedir revisión») · (20/11, 11-20-b) 📄 el PDF del pedido del cliente (pdfPedido), 🔧 la ATC contra costo en el efectivo del WhatsApp y 📥 las ventas de Sueña desde su Kommo a la bandeja (20/11, 11-20-a) 📞 «¿Quién lo atiende?» (quienAtiende) · antes: (16/11, 11-16-a) 💬 el chat del equipo, 🤖 Claude lee las observaciones, las fotos de las ATC y la nota contra los precios, 🧠 el porqué de la semana, la mano del equipo, las ATC, los productos y el stock de la semana, 🏆 el bono Titanio con la foto del lunes · antes: (15/11, 11-15-a) 💳 el voucher de la tarjeta trae el lote, la autorización y el banco del POS (mejora 331: la página los muestra y compara solo con esta versión); el cierre del día con la meta y las tiendas, por qué se movió la proyección, el cierre del mes, Black Friday y las preguntas del dueño (332, 336, 339, 340, 341)
 // antes:   // (14/11, 11-14-b) 🏬 la tienda del mall: los toques del mostrador y la rueda (mallToque/mallLeer), cupos de más (__cupos_extra__), apartar el lugar mientras se cobra (apartarCupo), la caja de Ventura (__caja_tienda__ con sello), la venta grande al dueño, las cotizaciones (cotGuardar/cotMarcar/cotLeer) y el bot de las 48 h (apagado: COT_BOT)
 // antes:   // (14/11, 11-14-a) 🧾 «Leer la nota» (mejora 216) y 📅 el cliente elige el día nuevo por el bot (mejora 217): los dos botones aparecen solo con esta versión · (13/11, 11-13-b) 🛰️📚 «🚚 Entregas por camión» pide `gpsHist` (cómo le fue a cada camión según el GPS: la hoja «Historial GPS») solo con esta versión · 🏭⏳ lo vencido de los mayoristas, los lunes a las 08:00 a Contabilidad (solo el servidor) · (13/11, 11-13-a) 🪶 las almohadas no cuentan como productos en el cierre del día · (11/11, 11-11-a) 🛏️💚 el cierre del día con la proyección de Heaven y de Sueña (solo el servidor)   // (09/11, 11-09-a) 👥 lo que escribe un número del equipo no es un cliente (solo el servidor)   // (07/11, 11-07-f) 📍📉💬 la ubicación 2 días antes, «cómo va cada vendedor» los lunes y el dueño le pregunta al bot (solo el servidor)
 // antes: '2026-11-07-d' (07/11) 🎙️ al que le manda un audio al bot, le recuerda que es un asistente automático; el cierre con productos y el botón
@@ -11842,7 +11842,7 @@ var CLAVE_RECHAZADA=false;   // la última llamada volvió con «clave»
 var NO_ENCOLAR={};           // id → cuándo el servidor dio un «no» firme (ver queuePending)
 /* 🗑 `borrado` (28/09, .gs 2026-09-28-a): se guardó con sello una fila que ya no está — la borraron desde otro lado. Es un «no»
    definitivo: reintentarlo no la trae de vuelta, y volver a crearla es un pedido nuevo, a propósito. */
-var RECHAZOS_FIRMES={conflicto:1, cupos_llenos:1, dia_cerrado:1, oc_repetida:1, admin:1, borrado:1, feriado:1, falta_cliente:1, cuenta_vieja:1};   // 🏭📲 (08/12) `cuenta_vieja`: .gs 2026-12-08-b, la cuenta de producción con una lectura vieja   // 🧾 (16/11) `falta_cliente`: .gs 2026-11-16-a   // (30/09) `feriado`: el portero del .gs 2026-09-30-a
+var RECHAZOS_FIRMES={conflicto:1, cupos_llenos:1, dia_cerrado:1, oc_repetida:1, admin:1, borrado:1, feriado:1, falta_cliente:1, fecha_invalida:1, monto_invalido:1, cuenta_vieja:1};   // 🏭📲 (08/12) `cuenta_vieja`: .gs 2026-12-08-b, la cuenta de producción con una lectura vieja   // 🧾 (16/11) `falta_cliente`: .gs 2026-11-16-a   // (30/09) `feriado`: el portero del .gs 2026-09-30-a
 /* «El servidor estaba ocupado» NO es un guardado perdido: al no estar en `RECHAZOS_FIRMES`,
    el panel lo devuelve a la cola y lo reenvía solo hasta que entra. El servidor igual lo
    anota en su lista de rechazos (registra todo lo que contestó que no), así que la pantalla
@@ -11929,6 +11929,15 @@ function apiPost(payload){
          casualidad el primero sí se guardó, el segundo choca con su propia fila y `rechazoFirme`
          lo toma como un ok tardío (§4fd). */
       if(j && (Array.isArray(j.pedidos) || j.error==='get_cerrado') && (payload.action!=='list' || j.error==='get_cerrado')) throw new Error('respuesta_de_lectura');
+      // Un éxito de otra operación o de otra fila no confirma este guardado.
+      // Ante una respuesta ambigua se conserva la copia con el mismo id.
+      if(payload.action==='save'){
+        var p=payload.pedido, eco=j && j.pedido;
+        if(!j || typeof j.ok!=='boolean' || (j.ok && (!p || !eco || !eco.id ||
+            String(eco.id)!==String(p.id) || !(typeof eco.rev==='number' && isFinite(eco.rev) && eco.rev>0) ||
+            (String(p.id).indexOf('__')!==0 && eco.rev<=(Number(p.rev)||0)))))
+          throw new Error('sin_confirmacion_guardado');
+      }
       if(j && j.ok===false && j.error==='clave'){
         var primera=!CLAVE_RECHAZADA;
         CLAVE_RECHAZADA=true; renderConnEstado();
@@ -12481,8 +12490,28 @@ function prodHuellaComparar(x){
   });
   return o;
 }
-function mismoContenido(a, b){
+function mismoContenido(a, b, permitirRenumeracion){
   if(!a||!b) return false;
+  var ocA=cleanOC(a.oc), ocB=cleanOC(b.oc);
+  if(ocA!==ocB){
+    // Sólo una venta NUEVA pudo ser renumerada por el servidor. Nunca una edición ni ROHO.
+    if(!permitirRenumeracion || Number(a.rev)>0 || esRoho(a.vendedor) || esRoho(b.vendedor) ||
+       !ocAuto(ocA) || !ocAuto(ocB) || ocTipoDe(ocA)!==ocTipoDe(ocB)) return false;
+    var partesA=ocSinPre(ocA).split('-'), partesB=ocSinPre(ocB).split('-');
+    if(partesA[0]!==partesB[0] || !(Number(partesB[1])>Number(partesA[1]))) return false;
+  }
+  // Una copia antigua puede omitir una columna. Un valor nuevo en la hoja también es un cambio.
+  // Los ceros, listas vacías y marcas falsas que agrega rowToRec_ son los valores por defecto.
+  if(String(a.id||'').indexOf('__')!==0){
+    var campos=['fecha','vendedor','cliente','productos','celular','turno','zona','direccion','maps','pagado',
+      'saldo','ts','metodoPago','observaciones','estado','entregado','vehiculo','chofer','garantia','nota',
+      'acuenta','facturarA','nit','verificado','fotos'];
+    for(var i=0;i<campos.length;i++){
+      var c=campos[i], v=b[c];
+      if(Object.prototype.hasOwnProperty.call(a,c)) continue;
+      if(Array.isArray(v) ? v.length : (typeof v==='string' ? v.trim() : v)) return false;
+    }
+  }
   var salta={rev:1, nroDia:1, ocCambiada:1, _deBorrador:1, _altaPendiente:1, cobradoBs:1, oc:1};
   var norm=function(v){ if(v==null) return ''; if(typeof v==='boolean') return v?'S':''; if(typeof v==='number') return String(r2(v)); if(typeof v==='string') return v.trim(); return JSON.stringify(v); };
   for(var k in a){
@@ -12506,8 +12535,8 @@ function mismoContenido(a, b){
 /* Devuelve TRUE cuando el «conflicto» era en realidad MI PROPIO guardado que ya había
    entrado (un «ok» tardío), para que quien llamó lo trate como éxito y no como choque. */
 function rechazoFirme(rec, res, colaTxt){
-  if(res.error==='conflicto' && res.pedido && mismoContenido(rec, res.pedido)){
-    /* 🔢 `mismoContenido` saltea la OC a propósito: el servidor pudo haberla RENUMERADO (otra
+  if(res.error==='conflicto' && res.pedido && mismoContenido(rec, res.pedido, true)){
+    /* 🔢 En un alta automática de la misma serie el servidor pudo haber RENUMERADO la OC (otra
        vendedora ya tenía ese número) y esa respuesta fue justo la que se perdió. La fila de la
        planilla ES este pedido: su OC es la buena, y se avisa como en `aplicarSello` (25/09). Antes
        el panel se quedaba con la OC de OTRO pedido, la mandaba al grupo en el WhatsApp y el
@@ -12566,7 +12595,9 @@ function rechazoFirme(rec, res, colaTxt){
     if(res.error==='admin' && res.motivo==='clave_mal'){ ADMIN_KEY_LOCAL=''; try{ localStorage.removeItem(LS_ADMIN_KEY); }catch(e){} }
     if(res.error==='borrado' && !BORRADO_FUERA[String(rec.id)]) BORRADO_FUERA[String(rec.id)]={ t:Date.now(), cliente:String(rec.cliente||'') };   // (28/09) el formulario lo dice así
     var _fr=res.fecha||rec.fecha||'';   // (29/11) si el servidor no manda la fecha, la del pedido: decía «el  está cerrado»
-    var m={cupos_llenos:'el turno '+(res.turno||rec.turno||'')+' del '+fmtFecha(_fr)+' está lleno',
+    var m={fecha_invalida:'la fecha de entrega no es válida', falta_cliente:'falta el nombre del cliente',
+           monto_invalido:res.campo==='acuenta'?'revisá el monto a cuenta':'revisá el saldo',
+           cupos_llenos:'el turno '+(res.turno||rec.turno||'')+' del '+fmtFecha(_fr)+' está lleno',
            dia_cerrado:'el '+fmtFecha(_fr)+' está cerrado',
            feriado:'el '+fmtFecha(_fr)+' es feriado'+(res.nombre?(' ('+res.nombre+')'):'')+' y el camión no sale',   // (30/09) el portero del servidor 2026-09-30-a
            oc_repetida:'la OC '+(res.oc||'')+' ya la tiene '+((res.otro&&res.otro.cliente)||'otro pedido'),
@@ -12574,7 +12605,9 @@ function rechazoFirme(rec, res, colaTxt){
            admin:(res.motivo==='sin_clave'
              ? 'el servidor no tiene ADMIN_KEY configurada, así que nadie puede forzar un día cerrado o un turno lleno. Reabrí el día desde 🔒 Cerrar día, o configurá ADMIN_KEY en Apps Script'
              : 'la clave para forzar no es la del servidor')}[res.error]||res.error;
-    if(res.error!=='cuenta_vieja') toast('❌ El servidor no aceptó el cambio: '+m+'. Se recargó la planilla.','err',9000);   // 🏭 (09/12) la cuenta automática de producción no es un cambio de nadie
+    var horario=res.error==='cupos_llenos'||res.error==='dia_cerrado'||res.error==='feriado';
+    if(res.error!=='cuenta_vieja') toast('❌ El servidor no aceptó el cambio: '+m+'. '+
+      (horario?'Revisá el pedido y elegí otro turno o fecha disponible.':'Revisá los detalles en Mis pedidos.'),'err',9000);   // 🏭 (09/12) la cuenta automática de producción no es un cambio de nadie
     /* En try: si el refresco falla, este «no» tiene que seguir siendo un «no». Una
        excepción acá rechazaría la promesa de apiSave y la cola lo REENCOLARÍA. */
     try{ refrescarEstado().then(function(){ autoRepintar(); updateFooter(); }, function(){}); }catch(e){}
@@ -12714,7 +12747,7 @@ function flushPending(){
      pedido— se borraba sin haberse mandado nunca, y la persona ya había leído «quedó en cola, se
      manda solo». Ahora sale lo que llegó (o lo que el servidor rechazó en firme) y solo si lo que
      espera en la cola sigue siendo EXACTAMENTE lo que se mandó. */
-  var listos={}, rechazados=0;
+  var listos={}, rechazados=0, confirmados=[], negativos=[];
   return a.reduce(function(chain,rec){
     var enviado=JSON.stringify(rec);          // antes de mandarlo: `aplicarSello` le cambia el sello
     return chain.then(function(){
@@ -12734,13 +12767,14 @@ function flushPending(){
       return envio.then(function(res){
         // Un «no» firme (conflicto, cupos, día cerrado, OC) sale de la cola: reintentarlo no sirve.
         if((res && res.ok) || (res && RECHAZOS_FIRMES[res.error])){ listos[String(rec.id)]=enviado; if(forz) forzarColaOlvidar(rec.id); if(apC) try{ apartoColaOlvidar(rec.id, enviado); }catch(eA){} }
-        if(res && !res.ok && RECHAZOS_FIRMES[res.error]) rechazados++;
+        if(res && !res.ok && RECHAZOS_FIRMES[res.error]){ rechazados++; negativos.push(String(rec.id)); }
+        if(res && res.ok===true) confirmados.push(String(rec.id));
       }, function(){});
     });
   },Promise.resolve()).then(function(){
     setPending(getPending().filter(function(p){ var e=listos[String(p&&p.id)]; return !(e && JSON.stringify(p)===e); }));
     updateFooter();
-    return { rechazados:rechazados };
+    return { rechazados:rechazados, confirmados:confirmados, negativos:negativos };
   });
 }
 
@@ -13132,10 +13166,18 @@ function pedirClaveEquipo(modo){
   /* 🔐 (23/11) Con el servidor todavía SIN clave, no hay cómo probarla: se dice que quedó guardada para cuando se prenda */
   if(SERVER_AUTH==='abierto'){ toast('🔐 Clave guardada en este aparato. El servidor todavía no la pide: el día que se prenda, ya la tenés.','ok',8000); return; }
   toast('Clave guardada en este dispositivo. Probando…','ok');
-  flushPending().then(function(){ return apiList(); }).then(function(res){   // (30/09) sin pasarle lo que devuelve la cola como opciones
-    if(res&&res.ok&&Array.isArray(res.pedidos)){ STATE=mergePending(res.pedidos); saveMirror(); updateStats(); autoRepintar(); updateFooter(); }
+  return flushPending().then(function(){ return apiList(); }).then(function(res){   // (30/09) sin pasarle lo que devuelve la cola como opciones
+    if(!res || res.ok!==true || !Array.isArray(res.pedidos)){
+      toast(res && res.error==='busy' ? 'El servidor está ocupado. No se pudo confirmar la conexión. Probá en unos segundos.'
+        : 'No se pudo comprobar la conexión. La lista de pedidos no llegó completa. Volvé a probar.','err',8000);
+      return;
+    }
+    STATE=mergePending(res.pedidos); saveMirror(); updateStats(); autoRepintar(); updateFooter();
     if(!CLAVE_RECHAZADA) toast('✅ Conectado con la clave del equipo','ok');
-  }).catch(function(){ if(CLAVE_RECHAZADA) toast('❌ Esa clave no es. Pedila de nuevo.','err',6000); });
+  }).catch(function(e){
+    toast(CLAVE_RECHAZADA ? 'No se pudo validar la clave del equipo. Revisala o probá de nuevo.'
+      : 'No se pudo confirmar la conexión. '+motivoCorto(e)+'.','err',8000);
+  });
 }
 
 /* ============================================================================
@@ -22159,12 +22201,41 @@ function renderCuadre(){
      (`falta` del emparejamiento) y lo que ya rindió. La ficha de la vendedora ya no lo mezcla. */
   var chTxt='', chFicha='';
   if(vendSel && _E.fuera.length){
-    var _chL=_E.fuera.map(function(f){ var fa=(_E.pareo && f.falta!=null) ? (Number(f.falta)||0) : f.monto, ya=r2(f.monto-fa);
-      return '<span class="cua-ch'+(fa>0.005?' debe':'')+'"><b>'+esc(f.nombre)+'</b> '+(fa>0.005 ? (fmtBs(fa)+' sin rendir'+(ya>0.005?(' · ya rindió '+fmtBs(ya)):'')) : ('✓ ya rindió '+fmtBs(f.monto)))+'</span>'; });
-    chFicha=mcToca(enChofer>0.005?'var(--amber)':'var(--green)', 'Efectivo en mano del chofer — ventas de '+esc(vendSel),
-      enChofer>0.005 ? fmtBs(enChofer) : '✅ Nada',
-      (enChofer>0.005 ? 'lo cobró el chofer en la entrega y todavía no lo rindió a Contabilidad' : 'los choferes ya rindieron todo a Contabilidad')+'<span class="cua-chs">'+_chL.join('')+'</span>',
-      "abrirEfectivo('','mano')", enChofer>0.005 ? '👆 Tocá para ver qué cobró cada chofer y de qué clientes' : '👆 Tocá para ver lo cobrado y los retiros');
+    /* En Todo, la caja general usa cobros menos retiros. Un retiro de un chofer puede
+       incluir ventas de varias tiendas. Para su ficha usamos la misma asignación por pago
+       del día y del mes. Si hay recibos sin asignación fiable se informa solo lo cobrado. */
+    var _chPareo=_E.pareo ? null : efePareo(), _chCompleto=true;
+    if(!_E.pareo) enChofer=0;
+    var _chL=_E.fuera.map(function(f){
+      var fa=0;
+      if(_E.pareo) fa=Number(f.falta)||0;
+      else {
+        var leido=0;
+        (f.cobs||[]).forEach(function(x){
+          var c=x.c, pc=c && c.p && _chPareo.porCob[String(c.p.id||'')+'|'+c.ix];
+          if(!pc || !pc.f || efeCerrado(pc.f) || Math.abs(pc.m-c.monto)>0.005 || normNombre(pc.q)!==normNombre(f.nombre)){
+            _chCompleto=false; return;
+          }
+          leido=r2(leido+pc.m);
+          fa=r2(fa+Math.max(0,r2(pc.m-pc.cub)));
+        });
+        if(Math.abs(leido-f.monto)>0.005) _chCompleto=false;
+        enChofer=r2(enChofer+fa);
+      }
+      var ya=r2(f.monto-fa);
+      return '<span class="cua-ch'+(fa>0.005?' debe':'')+'"><b>'+esc(f.nombre)+'</b> '+(fa>0.005 ? (fmtBs(fa)+' sin rendir'+(ya>0.005?(' · ya rindió '+fmtBs(ya)):'')) : ('✓ ya rindió '+fmtBs(f.monto)))+'</span>';
+    });
+    if(!_chCompleto){
+      var cobrados=_E.fuera.map(function(f){ return '<span class="cua-ch"><b>'+esc(f.nombre)+'</b> cobró '+fmtBs(f.monto)+'</span>'; });
+      chFicha=mcToca('var(--teal)', 'Efectivo en mano del chofer — ventas de '+esc(vendSel), 'Sin desglose',
+        'Se cobraron '+fmtBs(enChoferTot)+' en las entregas. Hay cobros sin conciliar por venta. Revisá un día o un mes abierto y los retiros en Todos.'+
+        '<span class="cua-chs">'+cobrados.join('')+'</span>',"abrirEfectivo('')",'👆 Ver cobros y retiros');
+    } else {
+      chFicha=mcToca(enChofer>0.005?'var(--amber)':'var(--green)', 'Efectivo en mano del chofer — ventas de '+esc(vendSel),
+        enChofer>0.005 ? fmtBs(enChofer) : '✅ Nada',
+        (enChofer>0.005 ? 'pendiente de rendir a Contabilidad según los retiros registrados' : 'los choferes ya rindieron todo a Contabilidad')+'<span class="cua-chs">'+_chL.join('')+'</span>',
+        "abrirEfectivo('','mano')", enChofer>0.005 ? '👆 Tocá para ver qué cobró cada chofer y de qué clientes' : '👆 Tocá para ver lo cobrado y los retiros');
+    }
   }
   var deQuien=vendSel?('de '+vendSel):'del equipo';
 
@@ -29670,6 +29741,12 @@ function submitPedido(){
         if(prev) upsert(prev); else STATE=STATE.filter(function(p){return p.id!==rec.id;}); saveMirror(); updateStats();   // §4eo
         if(UNLOCKED) renderAdmin();
         var _e=String(res.error||'');
+        if(_e==='fecha_invalida' || _e==='monto_invalido' || _e==='falta_cliente'){
+          var campo=_e==='fecha_invalida'?'f-fecha':_e==='falta_cliente'?(_rpt?'f-rpt-suc':'f-cliente'):(res.campo==='acuenta'?'f-acuenta':'f-saldo');
+          markErr(campo); var control=document.getElementById(campo); if(control) control.focus();
+          toast('❌ No se guardó. '+motivoDelServidor(_e)+'.','err',9000);
+          renderCupoForm(); return;
+        }
         toast(_e==='busy'
           ? '⏳ El servidor estaba ocupado y NO guardó el pedido. Esperá unos segundos y tocá Guardar de nuevo.'
           : ('❌ El servidor NO aceptó el pedido'+(_e?(' ('+_e+')'):'')+'. NO se guardó — revisá los datos y volvé a intentar.'),'err');
@@ -29719,7 +29796,7 @@ function submitPedido(){
       '<p><b>'+esc(rec.cliente||'')+'</b> todavía <b>NO está en la planilla</b>: '+esc(motivo||'sin conexión')+'.</p>'+
       '<p>Se manda solo cuando vuelva la conexión (o cuando ingreses la clave del equipo, si la pide). Hasta entonces <b>las demás computadoras no lo ven</b> y <b>no lo pases al grupo todavía</b>.</p>'+
       '<p>Lo vas a ver arriba de todo en <b>Mis pedidos</b>, con «Reintentar ahora».</p>'+
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-primary" style="width:auto" onclick="closeModal();flushPending().then(function(){ renderColaAviso(); toast(colaEsperando().length?\'Sigue en cola: todavía sin conexión\':\'✓ Ya llegó a la planilla\', colaEsperando().length?\'err\':\'ok\'); })">🔄 Reintentar ahora</button><button class="btn btn-ghost" style="width:auto" onclick="closeModal()">Cerrar</button></div></div>');
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-primary" style="width:auto" data-pedido="'+esc(String(rec.id))+'" onclick="closeModal();misReintentarCola(this.getAttribute(\'data-pedido\'))">🔄 Reintentar ahora</button><button class="btn btn-ghost" style="width:auto" onclick="closeModal()">Cerrar</button></div></div>');
   }
   function after(wasEdit){
     var _desde=EDIT_DESDE, _cam=_difEdit;      // resetForm() los pisa
@@ -34505,6 +34582,7 @@ function motivoCorto(e){
   if(/^http5\d\d$/.test(m))    return 'Google está con problemas ('+m.slice(4)+')';
   if(m==='busy')               return 'el servidor estaba ocupado con otra operación';
   if(m==='respuesta_de_lectura') return 'Google no dejó pasar el envío. No se perdió nada';
+  if(m==='sin_confirmacion_guardado') return 'no se recibió la confirmación de este pedido. Revisá la cola antes de cargarlo otra vez';
   if(m==='tardo_datos' || m==='tardo') return 'Google tardó demasiado en contestar';
   if(m==='clave')              return 'falta la clave del equipo en esta computadora';
   if(/Failed to fetch|NetworkError|Load failed|network|aborted/i.test(m)) return 'no hay conexión con Google';
@@ -34531,7 +34609,9 @@ function motivoDelServidor(err){
   if(m==='borrado') return 'ese pedido ya no está en la planilla: lo borraron desde otro equipo (o en la hoja) y el servidor no lo vuelve a crear';
   if(m==='celda_llena') return 'no entra en la planilla: una celda de Google aguanta 50.000 letras y esto las pasa. Quedó en la cola de este dispositivo (no se perdió). Avisá a administración para achicarlo';
   if(m==='feriado') return 'ese día es feriado y el camión no sale: elegí otra fecha';
-  if(m==='falta_cliente') return 'el pedido no tiene el nombre del cliente: el servidor no crea un pedido sin nombre';   // 🧾 (16/11, .gs 2026-11-16-a)
+  if(m==='fecha_invalida') return 'revisá el día, mes y año de entrega';
+  if(m==='monto_invalido') return 'revisá el saldo y el anticipo. Para dejar un importe en cero, escribí 0';
+  if(m==='falta_cliente') return 'falta el nombre del cliente';   // 🧾 (16/11, .gs 2026-11-16-a)
   return 'el servidor contestó: '+m.slice(0,80);
 }
 /* 🧾 (27/09) La lectura que está en camino: el cuadrito del saldo la espera en vez de pedir otra (`saldoLeer`, §4gj). */
@@ -34676,6 +34756,8 @@ function rechazoTxt(err){
            busy:'el servidor estaba ocupado', actualizar:'página vieja: esa computadora tiene que recargar (F5)',
            celda_llena:'no entraba en la celda de la planilla (más de 50.000 letras)',
            borrado:'lo habían borrado desde otro equipo (no se volvió a crear)',
+           falta_cliente:'faltaba el nombre del cliente', fecha_invalida:'la fecha de entrega no era válida',
+           monto_invalido:'el saldo o el anticipo no tenían un importe válido',
            feriado:'era para un feriado (el camión no sale)' }[err] || err;
 }
 /* (02/10, revisión de §4hg/§4hh de Codex) Desde Codex la fila entra a la cola ANTES de mandarse. Mientras el envío está en
@@ -34711,13 +34793,25 @@ function renderColaAviso(){
 /* (26/09) «Reintentar ahora» decía «Reintentado» en VERDE aunque no hubiera salido nada (sin señal,
    servidor caído): el cartel ámbar seguía con el mismo número y el ✓ decía otra cosa. Ahora dice lo
    que pasó, como el botón del cartel «Quedó en cola» (§4eo). */
-function misReintentarCola(){
+function misReintentarCola(objetivo){
   return flushPending().then(function(res){
-    var n=colaEsperando().length;
-    var rechazados=res && res.rechazados || 0;
-    toast(rechazados ? ('❌ El servidor rechazó '+rechazados+' guardado'+(rechazados===1?'':'s')+': revisá los rechazos en Mis pedidos.'+(n?(' Todavía hay '+n+' en cola.'):' No se guardaron.'))
-      : n ? ('⏳ Sigue sin llegar a la planilla: '+n+' en la cola de este dispositivo. Se reintenta solo.') : '✓ Ya llegó a la planilla', (n||rechazados)?'err':'ok', (n||rechazados)?7000:undefined);
-    renderColaAviso(); if(!n) renderMis();
+    var n=colaEsperando().length, total=getPending().length;
+    var rechazados=res && res.rechazados || 0, confirmados=res && res.confirmados || [];
+    // Vacía puede significar «rechazada» o «ya se estaba enviando». Solo el resultado confirma.
+    var ok=objetivo ? confirmados.indexOf(String(objetivo))>=0 : confirmados.length>0;
+    var confirmado=objetivo && ok ? 'Este pedido ya se confirmó. ' : '';
+    if(rechazados){
+      // Si hubo un solo rechazo del pedido del aviso, rechazoFirme ya mostró el motivo concreto.
+      if(!(objetivo && !total && rechazados===1 && res.negativos && res.negativos[0]===String(objetivo)))
+        toast(confirmado+'El servidor rechazó '+rechazados+' guardado'+(rechazados===1?'':'s')+
+          '. Revisá los motivos en Mis pedidos.'+(total?(' Hay '+total+' sin confirmar.'):'') ,'err',9000);
+    }
+    else if(n) toast(confirmado+'⏳ '+(n===1?'Sigue sin llegar a la planilla un guardado.':'Siguen sin llegar a la planilla '+n+' guardados.')+
+      ' La cola de este dispositivo se reintenta automáticamente.','err',8000);
+    else if(total) toast(confirmado+'⏳ Todavía hay envíos en curso. Esperá la confirmación antes de volver a cargar.','err',8000);
+    else if(ok) toast('✓ Ya llegó a la planilla','ok',5000);
+    else toast('No había nada para reenviar. Revisá el pedido y los avisos en Mis pedidos.','err',8000);
+    renderColaAviso(); if(!total) renderMis();
   }).catch(function(){
     toast('No se pudo completar el reintento. Revisá los pedidos sin enviar y los rechazos en Mis pedidos.','err',8000);
     renderColaAviso();
@@ -47744,15 +47838,18 @@ function fcvTodosVistos(v){
    decide una revisión (`crvResolver` deja `crv.r`/`crv.rt`/`crv.rq` en los productos), se enteran las DOS:
    · la que PIDIÓ la revisión (`crv.por`) y la que CARGÓ la venta (`p.vendedor`, si no es la misma): renglón a la vista en «📋 Para hacer»
      (ámbar, arriba: `p:1`) «Decidieron tu revisión…» / «Revisaron tu venta…», y Bloki se lo dice.
-   · Queda hasta «✓ Visto» en ESE aparato (`me_crd_visto`: id → `rt` visto); si la decisión cambia (otro `rt`), vuelve a avisar. Mira las
+   · Queda hasta «✓ Visto» por asesora en ESE aparato (`me_crd_visto`: asesora + id → `rt` visto); si la decisión cambia (otro `rt`), vuelve a avisar. Mira las
      decididas en los últimos `CRD_DIAS` días (no depende de los 15 días del cruce: la venta sigue en la planilla).
    · Solo avisa: no cambia la vendedora de la venta ni las comisiones. Sin WhatsApp (el dueño apagó los de los cruces el 07/12).
    En Playwright apagado salvo `CRD_PRUEBA`. `tests/test_crv_decidida.js`. */
 var CRD_DIAS=30, CRD_LS='me_crd_visto';
 function crdActivo(){ return !(navigator.webdriver && !window.CRD_PRUEBA); }
 function crdVistos(){ try{ return JSON.parse(localStorage.getItem(CRD_LS)||'{}')||{}; }catch(e){ return {}; } }
-function crdVer(id, rt){
-  var V=crdVistos(), lim=Date.now()-60*86400000; V[String(id)]=Math.max(Number(V[String(id)])||0, Number(rt)||Date.now());
+// Dos asesoras pueden usar el mismo navegador. Las marcas antiguas solo tienen el id.
+function crdClaveVista(id, v){ return v ? JSON.stringify([normNombre(v),String(id)]) : String(id); }
+function crdVer(id, rt, v){
+  var V=crdVistos(), lim=Date.now()-60*86400000, k=crdClaveVista(id,v);
+  V[k]=Math.max(Number(V[k])||0, Number(rt)||Date.now());
   Object.keys(V).forEach(function(k){ if((Number(V[k])||0)<lim) delete V[k]; });
   try{ localStorage.setItem(CRD_LS, JSON.stringify(V)); }catch(e){}
 }
@@ -47765,7 +47862,8 @@ function crdDatos(v){
       if(!p || esFilaSistema(p) || esBorrador(p)) return;
       var c=crvDe(p); if(!c || !c.r) return;
       var rt=Number(c.rt)||Number(c.t)||0; if(rt<lim) return;
-      if(rt<=(Number(V[String(p.id)])||0)) return;
+      // Las lecturas históricas compartidas se respetan hasta una decisión de fecha posterior.
+      if(rt<=Math.max(Number(V[String(p.id)])||0, Number(V[crdClaveVista(p.id,v)])||0)) return;
       var pidio=mismoVendedor(c.por, v), cargo=!pidio && mismoVendedor(p.vendedor, v) && !mismoVendedor(c.por, p.vendedor);
       if(!pidio && !cargo) return;
       R.push({ p:p, c:c, rt:rt, rol:pidio?'pidio':'cargo', gano:mismoVendedor(c.r, v) });
@@ -47802,12 +47900,12 @@ function crdAbrir(v){
         '<div style="flex-basis:100%;font-weight:600">'+esc(crdLinea(x))+'</div>'+
         '<div style="flex-basis:100%;font-size:.8rem;color:var(--muted)">'+esc(crdQuien(x))+(x.c.t ? (' · revisión pedida por '+esc(x.c.por||'—')+' el '+esc(fmtFechaCorta(isoDeTsBolivia(x.c.t)))) : '')+'</div>'+
         '<div style="flex-basis:100%">'+crvDecisionHtml(x.c)+'</div>'+   // ⚖️ (12/12) el motivo y el punto del instructivo
-        '<div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap"><button type="button" class="btn btn-sm" onclick="event.stopPropagation();crdVer(\''+id+'\','+x.rt+');closeModal();showMisModal(\''+id+'\')">📄 Ver la ficha completa</button>'+
-        '<button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation();crdVer(\''+id+'\','+x.rt+');crdAbrir(\''+vq+'\');try{renderMis()}catch(e){}">✓ Visto</button></div></div>'; }).join('')+
+        '<div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap"><button type="button" class="btn btn-sm" onclick="event.stopPropagation();crdVer(\''+id+'\','+x.rt+',\''+vq+'\');closeModal();showMisModal(\''+id+'\')">📄 Ver la ficha completa</button>'+
+        '<button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation();crdVer(\''+id+'\','+x.rt+',\''+vq+'\');crdAbrir(\''+vq+'\');try{renderMis()}catch(e){}">✓ Visto</button></div></div>'; }).join('')+
     (R.length>1 ? ('<div style="margin-top:12px;text-align:right"><button type="button" class="btn btn-sm" onclick="crdTodosVistos(\''+vq+'\')">✓ Ya las vi todas</button></div>') : '')+
   '</div>');
 }
-function crdTodosVistos(v){ crdDatos(v).forEach(function(x){ crdVer(x.p.id, x.rt); }); closeModal(); try{ renderMis(); }catch(e){} }
+function crdTodosVistos(v){ crdDatos(v).forEach(function(x){ crdVer(x.p.id, x.rt, v); }); closeModal(); try{ renderMis(); }catch(e){} }
 /* 💵 (T2) Lo cobrado en efectivo DESDE SU ÚLTIMO RETIRO: no la resta de todo lo cobrado menos todo lo retirado, que con retiros viejos sin
    anotar da números que no cierran (24/10: a Carola le quedaban Bs 15.610 sin ningún cobro después de su último retiro). Lo que tiene un
    chofer es del chofer (`pagoRecibio`, §4eq). */
@@ -74691,7 +74789,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-13-a';
+var PANEL_V='2026-12-13-b';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -82237,7 +82335,7 @@ function asisAvisos(){
     }catch(e){}
     try{   // ⚖️ (12/12) Administración decidió una revisión de venta que pidió o que era de su venta
       var CD=crdDatos(v);
-      if(CD.length) A.push({ k:'crd|'+CD.map(function(x){ return x.p.id+':'+x.rt; }).join(','), sev:'am', ico:'⚖️',
+      if(CD.length) A.push({ k:'crd|'+normNombre(v)+'|'+CD.map(function(x){ return x.p.id+':'+x.rt; }).join(','), sev:'am', ico:'⚖️',
         t:CD.length===1 ? 'Ya decidieron una revisión de venta' : ('Ya decidieron '+CD.length+' revisiones de venta'),
         x:(CD.length===1 ? (crdLinea(CD[0])+' ('+crdQuien(CD[0])+'). ') : '')+'Tocá «✓ Visto» cuando lo leas.',
         b:['Ver', "crdAbrir('"+esc(String(v).replace(/'/g,''))+"')"] });

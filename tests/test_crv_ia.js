@@ -107,7 +107,7 @@ console.log('\n── 4. Página y servidor dicen lo mismo ──');
   const f = PAG.match(/function crvIaHuella\(c\)\{[\s\S]*?\n/); const huellaPag = f ? vm.runInNewContext('(' + f[0].replace(/^function crvIaHuella/, 'function') + ')') : null;
   const c = VENTA.productos[0].crv;
   chk('b. la huella de la evidencia es la misma cuenta en los dos', huellaPag && huellaPag(c) === a.ctx.crvIaHuella_(c) && huellaPag({ t: 5 }) === a.ctx.crvIaHuella_({ t: 5 }), [huellaPag && huellaPag(c), a.ctx.crvIaHuella_(c)]);
-  chk('c. la versión está en las tres marcas y la página la pide con servidorTiene', a.ctx.SCRIPT_VERSION === '2026-12-12-a' && /var FIN_DEL_ARCHIVO = '2026-12-12-a';/.test(SRC) && /ESTA_VERSION = '2026-12-12-a'/.test(SRC) && /CRV_IA_SERVIDOR='2026-12-12-a'/.test(PAG), a.ctx.SCRIPT_VERSION);
+  chk('c. la versión está en las tres marcas y la página la pide con servidorTiene', a.ctx.SCRIPT_VERSION >= '2026-12-12-a' && SRC.indexOf("var FIN_DEL_ARCHIVO = '" + a.ctx.SCRIPT_VERSION + "';") >= 0 && SRC.indexOf("ESTA_VERSION = '" + a.ctx.SCRIPT_VERSION + "'") >= 0 && /CRV_IA_SERVIDOR='2026-12-12-a'/.test(PAG), a.ctx.SCRIPT_VERSION);
 }
 console.log('\n── 5. La fila real de la planilla, Drive que falla y muchas capturas ──');
 {
