@@ -11835,9 +11835,10 @@ function claveConfirmar(){
 }
 function claveMotivoLineas(){
   if(CLAVE_EQUIPO) return ['⛔ La clave que este aparato tiene guardada NO es la que pide el servidor (¿la cambiaron?).', 'Pedí la clave actual al administrador y ponela acá.'];
-  if(LS_DESDE_T && Date.now()-LS_DESDE_T < 30*60000) return ['⛔ Este navegador BORRÓ los datos del panel en este aparato: la clave, tu nombre y tus ajustes. El panel no los borra.',
-    'Si pasa seguido, es una opción del navegador. En Chrome: ⋮ → Configuración → Privacidad y seguridad → Cookies de terceros (o «Datos de sitios»): que NO esté «Borrar cookies y datos de sitios al cerrar todas las ventanas», y que eduardoxyz22-maker.github.io no esté en «Borrar siempre al cerrar». Un programa de limpieza (CCleaner y parecidos) también los borra.',
-    'Ponela acá de nuevo:'];
+  if(LS_DESDE_T && Date.now()-LS_DESDE_T < 30*60000) return [
+    'Este navegador todavía no tiene la clave del equipo. Puede ser tu primer ingreso o se pudieron borrar los datos del sitio.',
+    'Pedí la clave del equipo al administrador. Si te pasa cada vez que entrás, revisá si el navegador borra los datos al cerrarse.',
+    'Ingresá la clave del equipo'];
   return null;
 }
 var SERVER_AUTH='';          // '' todavía no sé · 'abierto' (sin clave configurada) · 'clave'
