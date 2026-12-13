@@ -109,7 +109,9 @@ function servidor(src) {
   const filas = () => sh._datos.slice(1).map(r => ctx.rowToRec_(r));
   const fila = (id) => filas().filter(r => String(r.id) === String(id))[0] || null;
   const guardar = (rec) => JSON.parse(post(JSON.stringify({ action: 'save', pedido: rec })));
-  return { post, filas, fila, guardar, rechazos: () => shR._datos.slice(1) };
+  // La fila antigua ya existe antes de la primera operación. No se usa un guardado vacío para crearla.
+  const historica = (p) => sh.appendRow(ctx.recToRow(Object.assign({}, p, { rev: 1 })));
+  return { post, filas, fila, guardar, historica, rechazos: () => shR._datos.slice(1) };
 }
 function INIT() {
   window.fetch = function (url, o) {
@@ -139,7 +141,18 @@ const rohoPed = (id, nota, o) => Object.assign({ id, oc: String(nota), vendedor:
     chk('8d. con el nombre entra como siempre', r.ok === true && S.fila('X3') && S.fila('X3').cliente === 'CLIENTE INVENTADO X3', r);
     const rev = Number(S.fila('X3').rev);
     r = S.guardar(Object.assign({}, S.fila('X3'), { cliente: '', rev }));
-    chk('8e. corregir uno que YA está (aunque quede sin nombre) no lo frena este control: es una edición', r.ok === true, r);
+    chk('8e. si la venta tiene nombre, una edición no puede quitarlo ni cambiar su revisión',
+      r.ok === false && r.error === 'falta_cliente' && S.fila('X3').cliente === 'CLIENTE INVENTADO X3' && Number(S.fila('X3').rev) === rev, r);
+    S.historica(rohoPed('ANT', 300004));
+    r = S.guardar(Object.assign({}, S.fila('ANT'), { direccion: 'DIRECCIÓN CORREGIDA' }));
+    chk('8e1. todavía se puede corregir otra columna de una fila que ya llegó sin nombre',
+      r.ok === true && !S.fila('ANT').cliente && S.fila('ANT').direccion === 'DIRECCIÓN CORREGIDA', r);
+    r = S.guardar(Object.assign({}, S.fila('ANT'), { cliente: 'CLIENTE RECUPERADO' }));
+    chk('8e2. se recupera el nombre y se conserva la otra corrección',
+      r.ok === true && S.fila('ANT').cliente === 'CLIENTE RECUPERADO' && S.fila('ANT').direccion === 'DIRECCIÓN CORREGIDA', r);
+    r = S.guardar(Object.assign({}, S.fila('ANT'), { cliente: '  ' }));
+    chk('8e3. una vez recuperado, los espacios no borran el nombre',
+      r.ok === false && r.error === 'falta_cliente' && S.fila('ANT').cliente === 'CLIENTE RECUPERADO', r);
     r = S.guardar({ id: '__prueba_sistema__', fecha: '', cliente: '', observaciones: '{}', productos: [] });
     chk('8f. una fila del sistema sin cliente entra', r.ok === true, r);
     r = S.guardar({ id: '__ret_prueba', fecha: '', cliente: '', vendedor: 'Maria Flores', acuenta: 100, productos: [] });
@@ -154,8 +167,8 @@ const rohoPed = (id, nota, o) => Object.assign({ id, oc: String(nota), vendedor:
   // Lo que ya estaba en la planilla: dos del sábado SIN datos, uno completo con algo escrito a mano, uno viejo entregado sin referencia.
   [rohoPed('R1', 400001), rohoPed('R2', 400002, { fecha: '2026-11-17', turno: 'PM', observaciones: 'Importado del Excel de ROHO' })].forEach(p => {
     // el servidor nuevo no los deja nacer sin nombre: se ponen como quedaron en la hoja (se escribieron con un servidor viejo)
-    const r = S.guardar(Object.assign({}, p, { cliente: 'TEMP' })); const f = S.fila(p.id);
-    S.guardar(Object.assign({}, f, { cliente: '', rev: Number(f.rev) }));
+    S.historica(p);
+    chk('7. previa. el dato de prueba ya existía con nombre vacío en ' + p.id, S.fila(p.id).cliente === '');
   });
   S.guardar(rohoPed('R3', 400003, { cliente: 'NOMBRE ESCRITO A MANO', celular: '71111111', direccion: 'Dirección corregida a mano', observaciones: 'Llamar antes · Importado del Excel de ROHO' }));
   S.guardar(rohoPed('R4', 400004, { cliente: 'CLIENTE VIEJO', celular: '72222222', direccion: 'Calle vieja', fecha: '2026-08-20', entregado: true, observaciones: '' }));

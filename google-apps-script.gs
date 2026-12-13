@@ -2769,10 +2769,12 @@ function doSave(p, forzar, juntar, reserva, formato, adelanto, conoceAvisa, tr4,
   }
   /* 🧾 (2026-11-16-a; dueño, 16/11: «algunos pedidos salen sin nombre de cliente siendo que están… es gravísimo») UN PEDIDO NUEVO
      SIN EL NOMBRE DEL CLIENTE NO ENTRA, lo mande quien lo mande (el formulario, el importador de ROHO, la cola de un aparato u otro
-     programa). El sábado 15/11 entraron 18 pedidos de ROHO con el cliente, el celular y la dirección vacíos. Solo frena una fila
-     NUEVA: corregir o completar una que ya está pasa como siempre (así se arreglan esas 18). Quedan afuera las filas del sistema
+     programa). El sábado 15/11 entraron 18 pedidos de ROHO con el cliente, el celular y la dirección vacíos. Frena un alta sin cliente y
+     una edición que QUITE el nombre de una venta que ya lo tenía (revisión de ChatGPT, 12/12); completar o corregir una fila vieja que ya
+     llegó sin nombre sigue pasando (así se arreglan esas 18). Quedan afuera las filas del sistema
      (`__…`, también los retiros) y los borradores de Kommo, que nacen sin todo a propósito. */
-  if (foundRow < 0 && pedidoSinCliente_(p)) {
+  // Preservar la posibilidad de corregir una fila histórica que ya llegó sin nombre.
+  if ((!viejo || String(viejo[HEADERS.indexOf('Cliente')] || '').trim()) && pedidoSinCliente_(p)) {
     return jsonOut({ ok:false, error:'falta_cliente', version:SCRIPT_VERSION, id:String(p.id), oc:ocTexto_(p.oc) });
   }
   /* 📦 (2026-10-30-a) UNA PÁGINA SIN F5 NO LE PONE DÍA A UNA VENTA QUE «AVISA CUÁNDO». La página de antes no conoce la casilla: abre esa
