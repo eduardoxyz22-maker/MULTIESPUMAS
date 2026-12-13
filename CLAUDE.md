@@ -3494,6 +3494,23 @@ correo + el mensaje de **WhatsApp**.
   selector se esconde y el formulario quedaba sin salida. (3) Verificado: 25 productos en
   una RPT (la hoja crece), y los Excel de siempre siguen saliendo.
 
+## 🛡️ La revisión de ChatGPT del 12/12, con la de Fable (13/12; dueño: «Aprobado publica»; página 2026-12-13-b, servidor 2026-12-13-a)
+- `apiPost` de un `save`: `ok:true` vale solo con `pedido` del mismo id y `rev` numérico MAYOR al enviado (`_revEnviado`; filas `__` solo rev>0); si no,
+  `sin_confirmacion_guardado` y la copia queda en la cola. ⚠️ Un doble de `fetch` en una prueba que conteste un `save` tiene que devolver `pedido` con `rev`.
+- `mismoContenido(a,b,permitirRenumeracion)` compara la OC (solo admite la renumeración de un alta nueva de la misma serie y mes, nunca ROHO) y un campo
+  que falta en la copia y tiene valor en la hoja = cambio (borrar desde una ficha vieja da `conflicto`). Verificado con las 2.959 filas reales.
+- Servidor: `monto_invalido` (saldo/acuenta vacío, null o texto sobre un valor ≠ 0), `fecha_invalida` (solo si la fecha cambió), serie RPT propia
+  (`ocSerieGs_`), la OC de ROHO nunca se renumera y se compara sin mayúsculas, 4 somieres fuera del Titanio (`WA_CCM_COD_NO`), Valeria «Nueva en práctica»
+  y `waSucLista_` solo con tiendas reales. Los dos errores nuevos están en `RECHAZOS_FIRMES` y el formulario marca el campo.
+- Una EDICIÓN no puede dejar sin nombre una venta que ya lo tenía, también las de la bandeja de Kommo (`quitaNombre`); una fila vieja sin nombre se
+  sigue completando (`test_roho_cliente` 8e-8e3).
+- `misReintentarCola(objetivo)`: «✓ Ya llegó» solo si el servidor confirmó ESE pedido (o su `SAVE_ULTIMO.okN`); `flushPending` devuelve
+  `confirmados`/`negativos`. `pedirClaveEquipo` no dice «Conectado» con la lista incompleta u ocupada.
+- Cuadre, «Efectivo en mano del chofer» con una vendedora en «Todo»: por cobro con `efePareo().porCob`; lo de un mes cerrado (`efeCerrado`) aparte;
+  sin asignación fiable, «Sin desglose». `crdVer(id, rt, v)`: el «✓ Visto» de una revisión decidida es por asesora.
+- Colores del formulario con más contraste (`#view-form{--green;--teal-dk;--amber}`, Guardar y los botones elegidos `#00766f`) y el texto nuevo de
+  `claveMotivoLineas`. «Ir al monto del pago» (opcional de ChatGPT) NO se incluyó.
+
 ## 🚀 Publicar el `.gs` sin copiar y pegar (26/11, dueño: *«que modifiques el archivo directamente sin que yo tenga que copiar y pegar»*; EN MAIN y PROBADO el 27/11: run #4 puso la `2026-11-26-pry-b` = versión 89 de Google, el servidor contestó esa versión)
 Workflow **`publicar-gs.yml`** (solo a mano; hay que escribir la `SCRIPT_VERSION`): `clasp pull` (copia de seguridad como artefacto 30 días) → `herramientas/gs_publicar/preparar.py`
 cambia SOLO el archivo principal (el de `function doPost(`, con su nombre en Google) y deja los archivos aparte del dueño y `appsscript.json` →
