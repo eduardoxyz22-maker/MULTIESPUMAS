@@ -74873,7 +74873,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-13-b';
+var PANEL_V='2026-12-14-a';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -76723,7 +76723,7 @@ function crvDecidirConfirmar(){
     return '';
   }).then(function(R){
     if(!R.ok){ if(btn){ btn.disabled=false; btn.textContent='⚖️ Guardar la decisión'; } decir(R.msg); return R; }
-    if(R.local) toast('Decisión pendiente de enviar. Quedó en este dispositivo. Las asesoras la verán al sincronizarse.', '', 8500);
+    if(R.local) toast('⏳ Decisión anotada en este aparato: quedó en cola y se manda sola. Las vendedoras la ven cuando llegue a la planilla.', '', 8500);
     else toast('Anotado: el cliente es de '+D.r+'. Las dos vendedoras ven el motivo.', 'ok');
     try{ admHacerPintar(); }catch(e){}
     try{ qaPugnaPintar(); }catch(e){}
@@ -76772,7 +76772,7 @@ function crvPruebasConfirmar(){
     var cambio=crvCambioDeFicha(c,estado,sugerencia); if(cambio) return cambio;
     c.pp=(c.pp||[]).concat([{ t:t, q:q, a:a, x:x.slice(0,800), rsp:[] }]).slice(-6); return ''; }).then(function(R){
     if(!R.ok){ if(btn){ btn.disabled=false; btn.textContent='📎 Pedir las pruebas'; } if(box){ box.hidden=false; box.textContent=R.msg; } return R; }
-    if(R.local) toast('Solicitud de pruebas pendiente de enviar. Quedó en este dispositivo. Aparecerá en «Para hacer» al sincronizarse.', '', 8500);
+    if(R.local) toast('⏳ El pedido de pruebas quedó en cola y se manda solo. Aparece en «Para hacer» cuando llegue a la planilla.', '', 8500);
     else toast('Listo: '+a.join(' y ')+' lo '+(a.length>1?'ven':'ve')+' en su «Para hacer».', 'ok');
     try{ qaPugnaPintar(); }catch(e){}
     crvVolver(); return R;
