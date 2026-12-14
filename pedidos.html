@@ -22209,7 +22209,7 @@ function renderCuadre(){
     /* En Todo, la caja general usa cobros menos retiros. Un retiro de un chofer puede
        incluir ventas de varias tiendas. Para su ficha usamos la misma asignación por pago
        del día y del mes. Si hay recibos sin asignación fiable se informa solo lo cobrado. */
-    var _chPareo=_E.pareo ? null : efePareo(), _chCompleto=true;
+    var _chPareo=_E.pareo ? null : efePareo(), _chCompleto=true, _chCerrado=false;
     if(!_E.pareo) enChofer=0;
     var _chL=_E.fuera.map(function(f){
       var fa=0, cer=0;
@@ -22221,7 +22221,7 @@ function renderCuadre(){
           /* (Fable, 13/12) Lo cobrado en un mes ya cerrado (EFE_CERRADO: hasta el 31/10, y todo lo de antes del 01/10, que no se
              empareja) no se le pide a nadie, como en `cuadreEfectivo`: cuenta como leído y sin nada pendiente. Antes, un solo cobro
              de un chofer de septiembre u octubre dejaba la ficha en «Sin desglose». */
-          if(c && c.fecha && efeCerrado(c.fecha)){ leido=r2(leido+(Number(c.monto)||0)); cer=r2(cer+(Number(c.monto)||0)); return; }
+          if(c && c.fecha && efeCerrado(c.fecha)){ _chCerrado=true; leido=r2(leido+(Number(c.monto)||0)); cer=r2(cer+(Number(c.monto)||0)); return; }
           if(!pc || !pc.f || efeCerrado(pc.f) || Math.abs(pc.m-c.monto)>0.005 || normNombre(pc.q)!==normNombre(f.nombre)){
             _chCompleto=false; return;
           }
@@ -22242,7 +22242,7 @@ function renderCuadre(){
     } else {
       chFicha=mcToca(enChofer>0.005?'var(--amber)':'var(--green)', 'Efectivo en mano del chofer — ventas de '+esc(vendSel),
         enChofer>0.005 ? fmtBs(enChofer) : '✅ Nada',
-        (enChofer>0.005 ? 'pendiente de rendir a Contabilidad según los retiros registrados' : 'los choferes ya rindieron todo a Contabilidad')+'<span class="cua-chs">'+_chL.join('')+'</span>',
+        (enChofer>0.005 ? 'pendiente de rendir a Contabilidad según los retiros registrados' : (_chCerrado?'Sin saldo por rendir en meses abiertos. El histórico incluye meses cerrados.':'los choferes ya rindieron todo a Contabilidad'))+'<span class="cua-chs">'+_chL.join('')+'</span>',
         "abrirEfectivo('','mano')", enChofer>0.005 ? '👆 Tocá para ver qué cobró cada chofer y de qué clientes' : '👆 Tocá para ver lo cobrado y los retiros');
     }
   }
