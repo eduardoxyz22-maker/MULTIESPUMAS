@@ -46129,7 +46129,7 @@ function guardarProgramarDevAtc(id){
   if(!f){ toast('Falta el día de la devolución','err'); return; }
   if(f<todayStr()){ toast('La devolución no puede programarse para un día que ya pasó','err'); return; }
   if(atcDevuelta(p) && f<atcDevuelta(p)){ toast('No se le puede devolver antes de que volviera de fábrica ('+fmtFecha(atcDevuelta(p))+')','err'); return; }
-  if(atcFechaFrena(p, f, function(){ guardarProgramarDevAtc(id); })) return;   // 📅 (14/12) ATC nueva: lunes o martes desde enero 2027
+  if(!(atcViajeDevolucion(p) && f===p.fecha) && atcFechaFrena(p, f, function(){ guardarProgramarDevAtc(id); })) return;   // 📅 (14/12) ATC nueva: lunes o martes desde enero 2027 (cambiar solo el turno, no)
   /* (26/09) El MISMO día del recojo el botón ya se habilita (la fecha «llegó»), y si el chofer no
      lo tildó puede que todavía no haya ido: programar muda la ATC al día de la devolución y el
      viaje de HOY a buscarlo sale de su lista y de la carga. Se pregunta antes. */
@@ -77620,6 +77620,7 @@ function rdMover(k){
   if(e.k!=='ok'){ toast('Ya no hace falta moverlo: '+e.t+'.', 'err'); rdDespues(r.id); return; }
   if(!rdServidorOk()){ toast('El servidor todavía no tiene esto: movelo con 📅 Reprogramar.', 'err'); return; }
   var p=e.p, f=r.f, t=r.t, avisos=reproAvisos(p, f, t), _otra=function(){ rdMover(k); };   // ❓ (16/11) al contestar en la ventana del panel, vuelve a correr
+  if(f!==p.fecha && atcFechaFrena(p, f, _otra)) return;   // 📅 (14/12) ATC nueva: lunes o martes desde enero 2027
   if(avisos.length && !preguntaYa('⚠️ Ojo:\n\n   • '+avisos.join('\n   • ')+'\n\n¿Mover igual al '+fmtFecha(f)+' · '+t+'?',
       { titulo:'¿Mover igual al '+fmtFecha(f)+' · '+t+'?', icono:'⚠️', aviso:true, sub:(p.cliente||''), lineas:avisos,
         no:'No, dejarlo', si:'📅 Mover igual' }, _otra)) return;

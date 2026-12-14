@@ -1830,7 +1830,10 @@ en una línea. `tests/test_ficha_auto.js`.
   recojo NO se da por hecho porque pasó el día** (`atcFueRecogida`): lo marca logística, y `atcTrasRecoger` abre `abrirProgramarDevAtc(id,
   {trasRecoger})` con «Más tarde» (`pdevMasTarde`). `cierreEntGps` no propone el recojo (la devolución sí). Los recojos de antes del 20/11 siguen
   con la regla vieja (§4bs). 🚚 En «Salió el camión» el recojo NO viene tildado (`salioRecojoAMano`; 21/11, Fable) y lo recogido ofrece «🔁 Programar devolución» en el resultado (`atcRecogidosHtml`, también en el cierre; `tests/test_logistica_fable_21.js`). 📅 **El vendedor agenda el recojo de una ATC solo lunes o martes** (`ATC_DIAS_RECOJO`, `atcDiaMal` en `submitPedido`;
-  con la clave de Administración pregunta; la devolución no se mira). En Playwright: `ATC_RECOGER_PRUEBA`, `ATC_DIA_PRUEBA`. `tests/test_atc_admin.js` (35).
+  con la clave de Administración pregunta; la devolución no se mira). 🔒 **ATC NUEVAS desde el 14/12** (dueño: *«bloquea las ATC… lunes o martes de enero 2027 en adelante»* → solo lunes/martes desde
+  el 04/01/2027, con la clave pregunta, recojo Y devolución, no las ya cargadas): `submitPedido` le pone `atc.dr=1` al crearla; `atcReglaNueva`,
+  `atcDiaOk`, `ATC_DIAS_DESDE`; el formulario (`atcDiaMal`) y `atcFechaFrena` en programar/cambiar devolución, 📅 Reprogramar, «No salió ·
+  reprogramar» y «Mover» del bot. Cambiar solo el turno no frena. `test_atc_admin` §10. En Playwright: `ATC_RECOGER_PRUEBA`, `ATC_DIA_PRUEBA`. `tests/test_atc_admin.js` (35).
 
 ## 🔎 La auditoría de Astra (27/10) y la revalidación de Codex (28/10) (§4nl, 28/10, PUBLICADO `bb9fa20`; batería 279 suites · 8.945 · 0 mal)
 - **El `ts` de una venta de tienda es su DÍA** (§4nm): `mismoContenido` lo compara como número (R-01; si no, un `conflicto` de fecha pasaba por «ok
