@@ -3498,7 +3498,7 @@ try{ hdrCieloPintar(); setInterval(function(){ if(!document.hidden) hdrCieloPint
   <button id="tab-atc" onclick="showView('atc')"><span class="t-ic"><span class="ico-b" style="--c1:#f472b6;--c2:#be185d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 14v-2a6 6 0 0 1 12 0v2"/><rect x="4" y="13" width="4" height="6" rx="1.5"/><rect x="16" y="13" width="4" height="6" rx="1.5"/><path class="onda" d="M2 12a3 3 0 0 0 0 6"/><path class="onda" d="M22 12a3 3 0 0 1 0 6"/></svg></span></span><span class="t-lb">ATC</span><span class="t-cr">ATC</span></button>
   <!-- 📞 (20/11, dueño: «una pestaña que muestre un buscador donde coloquen un número de teléfono y salga si otro asesor lo está atendiendo»)
        Escondida en Playwright salvo QA_PRUEBA (`qaTabPintar`): las pruebas de siempre cuentan las pestañas. -->
-  <button id="tab-qa" aria-label="¿Quién lo atiende? ¿Libre?" hidden onclick="showView('qa')"><span class="t-ic"><span class="ico-b" style="--c1:#38bdf8;--c2:#0369a1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.4 4-1.9 1.3a10 10 0 0 0 6.5 6.5l1.3-1.9 4 1.4v2.6a2 2 0 0 1-2.2 2A16 16 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/><circle class="onda" cx="17" cy="7" r="3.2"/><path class="onda" d="M19.3 9.3l2.2 2.2"/></svg></span></span><span class="t-lb">¿Quién lo atiende?</span><span class="t-cr">¿Libre?</span></button>
+  <button id="tab-qa" aria-label="¿Quién lo atiende?" hidden onclick="showView('qa')"><span class="t-ic"><span class="ico-b" style="--c1:#38bdf8;--c2:#0369a1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.4 4-1.9 1.3a10 10 0 0 0 6.5 6.5l1.3-1.9 4 1.4v2.6a2 2 0 0 1-2.2 2A16 16 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/><circle class="onda" cx="17" cy="7" r="3.2"/><path class="onda" d="M19.3 9.3l2.2 2.2"/></svg></span></span><span class="t-lb">¿Quién lo atiende?</span><span class="t-cr">¿Libre?</span></button>
   <button id="tab-admin" onclick="showView('admin')"><span class="t-ic"><span class="ico-b" style="--c1:#a78bfa;--c2:#6d28d9" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2"/><path class="arco" d="M8.5 11V8.5a3.5 3.5 0 0 1 7 0V11"/><circle cx="12" cy="15.5" r="1.2"/></svg></span></span><span class="t-lb">Administración</span><span class="t-cr">Admin</span></button>
   <!-- 🤖 (24/10, dueño: «lo del bot… en una pestaña nueva de solo BOT, y solo se habilite con la clave de administración o como logística»)
        Escondida hasta entonces (`botTabPintar`). -->
@@ -8941,24 +8941,27 @@ html.tema-todos-santos .cx-kt b{ color:#fcd34d; } html.tema-todos-santos .cx-kt 
 .fx-tot{ border-top:1px dashed var(--gray-md); padding-top:8px; display:grid; grid-template-columns:1fr auto; gap:3px 10px; font-size:.82rem; }
 .fx-tot .gr{ font-size:1.05rem; font-weight:900; color:var(--teal-dk); }
 /* Piloto de lectura. La cifra completa es prioritaria en ambas fichas. */
-.cta-anc .cta-k3 b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.cta-anc .cta-k3 b{white-space:normal;overflow:visible;text-overflow:clip}
 .cta-anc .cta-k3 i,.cta-anc .cpl-n small.cpl-cu{color:#496361}
 .cta-anc .cta-k3 .k-ok b{color:#096840}
 .cta-anc .cta-t,.cta-anc .cpl-q{color:#00655e}
-#modal-box:has(.cta-anc),#modal-box:has(.crvd),#view-qa #qa-btn{
+#view-qa #qa-btn{--teal:#00766f;--teal-dk:#005e59;--green:#0b704b;--amber:#904100}
+#modal-box:has(.cta-anc),#modal-box:has(.crvd){
   --teal:#00766f;--teal-dk:#005e59;--green:#0b704b;--amber:#904100;
 }
 #modal-box:has(.cta-anc) .wa-btn{background:#087244}
 @media(max-width:899px){.cta-anc .cta-c2 button[onclick^="ctaRegistrarPago"]{min-height:44px;font-size:.9rem}}
-#modal-box .crvd-rs label,#modal-box .crvd-quien label{align-items:center;min-height:44px;gap:9px;line-height:1.3;padding:4px}
+#modal-box .crvd-rs label,#modal-box .crvd-quien label{align-items:center;gap:9px;line-height:1.3;padding:2px 4px}
+@media (max-width:899px),(pointer:coarse){#modal-box .crvd-rs label,#modal-box .crvd-quien label{min-height:44px;padding:4px}}
 #modal-box .crvd-rs label:has(:checked),#modal-box .crvd-quien label:has(:checked){background:#e5f6f1;color:#054d42;border-radius:8px}
-#modal-box .crvd :is(input[type=checkbox],input[type=radio]){box-sizing:border-box;flex:none;width:24px;height:24px;margin:0;accent-color:#00655e}
+#modal-box .crvd :is(input[type=checkbox],input[type=radio]){box-sizing:border-box;flex:none;width:20px;height:20px;margin:0;accent-color:#00655e}
+@media (max-width:899px),(pointer:coarse){#modal-box .crvd :is(input[type=checkbox],input[type=radio]){width:24px;height:24px}}
 #modal-box .crvd .crv-ia button{min-height:44px}
 @media (max-width:639px){
   .cta-anc .cta-k3{grid-template-columns:minmax(0,1fr);gap:4px}
   .cta-anc .cta-k3 > div{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 10px;border-radius:8px}
   .cta-anc .cta-k3 i{font-size:.7rem;line-height:1.24;min-width:0;overflow-wrap:anywhere;letter-spacing:.02em}
-  .cta-anc .cta-k3 b{flex:0 0 auto;max-width:70%;text-align:right;font-size:1rem}
+  .cta-anc .cta-k3 b{flex:0 0 auto;max-width:70%;text-align:right;font-size:1rem;overflow-wrap:anywhere}
   .cta-anc .cta-c2 input:is([type=text],[type=date]){font-size:1rem;min-height:44px}
 }
 /* En portátiles reservamos el espacio de la miniatura mientras se carga el comprobante.
@@ -8974,8 +8977,8 @@ html.tema-todos-santos .cx-kt b{ color:#fcd34d; } html.tema-todos-santos .cx-kt 
   .cta-anc .cta-c2 #cta-recibio[data-modo="pa"] .btn{max-width:100%;overflow-wrap:anywhere;white-space:normal}
 }
 /* Los cuatro pasos a la vista incluso cuando la columna de edición es estrecha. */
-#fp-barra{gap:3px;padding:5px;align-items:stretch}
-#fp-barra .fp-b{color:#45625f;min-height:44px}
+@media (max-width:700px){#fp-barra{gap:3px;padding:5px;align-items:stretch}}
+#fp-barra .fp-b{color:#45625f}
 #fp-barra .fp-b.fp-ya{color:#005d55}
 #fp-barra .fp-b.fp-ok{color:#11613e}
 #fp-barra .fp-ya span,#view-form .fp-ya .fp-n{background-color:#006c65}
@@ -8983,9 +8986,9 @@ html.tema-todos-santos .cx-kt b{ color:#fcd34d; } html.tema-todos-santos .cx-kt 
 #view-form .fp-no .fp-est{color:#45625f}
 #view-form .fp-ok .fp-est{color:#11613e}
 #fp-barra .fp-b:focus-visible{outline:2px solid #005d55;outline-offset:-2px}
-@container (max-width:640px){
+@container (max-width:440px){
   .fp-barra i{display:none}
-  #fp-barra .fp-b{display:flex;flex:1 1 0;flex-direction:column;justify-content:center;min-width:0;
+  #fp-barra .fp-b{min-height:44px;display:flex;flex:1 1 0;flex-direction:column;justify-content:center;min-width:0;
     gap:3px;padding:4px 1px;white-space:normal;overflow-wrap:anywhere;border-radius:10px;line-height:1.24;font-size:.75rem}
   #fp-barra .fp-b:nth-of-type(2){flex-grow:1.27}
   #fp-barra .fp-b span{width:22px;height:22px;font-size:.75rem;box-shadow:none}
@@ -22310,7 +22313,7 @@ function renderCuadre(){
     } else {
       chFicha=mcToca(enChofer>0.005?'var(--amber)':'var(--green)', 'Efectivo en mano del chofer — ventas de '+esc(vendSel),
         enChofer>0.005 ? fmtBs(enChofer) : '✅ Nada',
-        (enChofer>0.005 ? 'pendiente de rendir a Contabilidad según los retiros registrados' : (_chCerrado?'Sin saldo por rendir en meses abiertos. El histórico incluye meses cerrados.':'los choferes ya rindieron todo a Contabilidad'))+'<span class="cua-chs">'+_chL.join('')+'</span>',
+        (enChofer>0.005 ? 'pendiente de rendir a Contabilidad según los retiros registrados' : (_chCerrado?'sin saldo por rendir en los meses abiertos (el histórico incluye meses ya cerrados)':'los choferes ya rindieron todo a Contabilidad'))+'<span class="cua-chs">'+_chL.join('')+'</span>',
         "abrirEfectivo('','mano')", enChofer>0.005 ? '👆 Tocá para ver qué cobró cada chofer y de qué clientes' : '👆 Tocá para ver lo cobrado y los retiros');
     }
   }
@@ -76664,7 +76667,13 @@ function crvEstadoDeFicha(c){
   return JSON.stringify([c.t,c.por,c.vende,c.req||{},c.fot||[],c.fotK||[],c.pp||[],c.r||'',c.rt||0,c.rq||'',c.rm||'',c.rs||[]]);
 }
 function crvCambioDeFicha(c, estado, sugerencia){
-  if(estado!==crvEstadoDeFicha(c)) return 'Cambió la revisión. Leé la evidencia más reciente y volvé a abrir la ficha antes de confirmar.';
+  var ahora=crvEstadoDeFicha(c);
+  if(estado!==ahora){
+    var A=[], B=[]; try{ A=JSON.parse(estado); B=JSON.parse(ahora); }catch(e){}
+    var ev=JSON.stringify(A.slice(0,6))!==JSON.stringify(B.slice(0,6));
+    return ev ? 'Cambió la revisión: llegó evidencia nueva mientras tenías la ficha abierta. Mirá lo nuevo antes de confirmar.'
+              : 'Mientras tenías la ficha abierta, otra persona de Administración ya decidió o pidió pruebas. Mirá lo nuevo antes de confirmar.';
+  }
   if(sugerencia && (!crvIaVigente(c) || sugerencia!==JSON.stringify(c.ia))) return 'Cambió la sugerencia. Volvé a revisar la ficha antes de usarla.';
   return '';
 }
@@ -76673,6 +76682,15 @@ function crvPuedeUsarIa(c){
   return true;
 }
 var CRV_DEC={ id:'', modal:0 };
+/* Lo que Administración escribió en la decisión, por pedido: si la revisión cambió (o la decisión en cola no se aplicó),
+   al reabrir la ficha vuelve a aparecer. Solo en este aparato; 7 días. */
+var CRV_BORR_K='me_crv_borr';
+function crvBorrLeer(){ try{ var o=JSON.parse(localStorage.getItem(CRV_BORR_K)||'{}'); return (o && typeof o==='object') ? o : {}; }catch(e){ return {}; } }
+function crvBorrPoner(id, D){
+  try{ var o=crvBorrLeer(), lim=Date.now()-7*864e5; Object.keys(o).forEach(function(k){ if(!o[k] || !(o[k].t>lim)) delete o[k]; });
+    if(D) o[String(id)]={ r:String(D.r||'').slice(0,60), rs:(D.rs||[]).slice(0,16), rm:String(D.rm||'').slice(0,800), t:Date.now() }; else delete o[String(id)];
+    localStorage.setItem(CRV_BORR_K, JSON.stringify(o)); }catch(e){}
+}
 function crvVolver(){ if(CRV_DEC.modal) crvAbrir(); else closeModal(); }
 /** Administración decide: abre la ficha de la decisión (quién, motivo y respaldo). Solo con la contraseña. */
 function crvResolver(id, quien){ return crvDecidirAbrir(id, quien); }
@@ -76682,17 +76700,21 @@ function crvDecidirAbrir(id, quien){
   CRV_DEC={ id:String(id), modal:crvAbierta()?1:0, ia:0 };
   CRV_DEC.estado=crvEstadoDeFicha(c);
   var ven=c.vende||p.vendedor||'', opc=[ven, c.por].filter(function(n, i, A){ return n && A.indexOf(n)===i; });
-  var sel=quien || c.r || '';
+  var B=crvBorrLeer()[String(id)]||null;
+  if(B && c.r && c.r===B.r && (c.rm||'')===B.rm){ crvBorrPoner(id, null); B=null; }   // ya llegó tal cual: no hace falta
+  var sel=quien || (B && B.r) || c.r || '';
+  var rsSel=B ? B.rs : (c.r===sel ? (c.rs||[]) : []), rmSel=B ? B.rm : (c.r===sel ? (c.rm||'') : '');
   var h='<div class="modal-h"><h3>⚖️ ¿De quién es el cliente?</h3><button class="modal-x" onclick="crvVolver()" aria-label="Volver">✕</button></div>'+
     '<div class="modal-b crvd">'+
     '<p style="margin:0 0 8px;font-size:.86rem"><b>'+esc(ocEtiq(p.oc))+' · '+esc(String(p.cliente||'—').trim())+'</b> · la cargó <b>'+esc(ven||'—')+'</b> · pidió revisión <b>'+esc(c.por||'—')+'</b> el '+esc(fmtFechaCorta(isoDeTsBolivia(c.t)))+'</p>'+
     crvIaHtml(p, true)+
+    (B ? '<p class="crv-s" id="crvd-borr" style="margin:0 0 8px">✍️ Recuperé lo que habías escrito. Revisá lo nuevo de la ficha antes de guardar.</p>' : '')+
     (c.r ? '<p class="crv-s" style="margin:0 0 8px">Ahora dice: es de <b>'+esc(c.r)+'</b>'+(c.rm?(' · «'+esc(c.rm)+'»'):'')+'. Si cambiás, la decisión de antes queda guardada.</p>' : '')+
     '<div class="crvd-q"><b>El cliente es de</b><div class="crvd-quien">'+opc.map(function(n){ return '<label><input type="radio" name="crvd-r" value="'+esc(n)+'"'+(n===sel?' checked':'')+'> '+esc(n)+(n===ven?' <span class="crv-s">(la cargó)</span>':' <span class="crv-s">(pidió revisión)</span>')+'</label>'; }).join('')+'</div></div>'+
     '<div class="crvd-q"><b>En qué punto del instructivo te basás</b> <span class="crv-s">(uno o más)</span> · <a href="'+CRV_INSTR_URL+'" target="_blank" rel="noopener">📜 Ver el instructivo</a>'+
-      '<div class="crvd-rs">'+CRV_RESPALDO.map(function(x){ return '<label><input type="checkbox" value="'+x[0]+'"'+((c.r===sel && (c.rs||[]).indexOf(x[0])>=0)?' checked':'')+'> '+esc(x[1])+'</label>'; }).join('')+'</div></div>'+
+      '<div class="crvd-rs">'+CRV_RESPALDO.map(function(x){ return '<label><input type="checkbox" value="'+x[0]+'"'+(rsSel.indexOf(x[0])>=0?' checked':'')+'> '+esc(x[1])+'</label>'; }).join('')+'</div></div>'+
     '<label class="crvd-q"><b>Motivo de la decisión</b> <span class="crv-s">(lo leen las dos vendedoras; mínimo '+CRV_MOTIVO_MIN+' letras)</span>'+
-      '<textarea id="crvd-m" rows="4" maxlength="800" placeholder="Ej.: la cotización de Carola del 12/11 es del mismo modelo y medida, y el cliente confirmó el viernes con ella. Isabel solo cobró en tienda (Caso A).">'+esc(c.r===sel ? (c.rm||'') : '')+'</textarea></label>'+
+      '<textarea id="crvd-m" rows="4" maxlength="800" placeholder="Ej.: la cotización de Carola del 12/11 es del mismo modelo y medida, y el cliente confirmó el viernes con ella. Isabel solo cobró en tienda (Caso A).">'+esc(rmSel)+'</textarea></label>'+
     '<div class="crvf-falta" id="crvd-falta" role="alert" hidden></div>'+
     '<div class="modal-actions"><button type="button" class="btn btn-sm btn-ghost" onclick="crvVolver()">Cancelar</button>'+
       '<button type="button" class="btn btn-sm btn-ghost" onclick="crvPruebasAbrir(\''+esc(String(id).replace(/'/g,''))+'\')">📎 Mejor pedir más pruebas</button><span style="flex:1"></span>'+
@@ -76715,6 +76737,7 @@ function crvDecidirConfirmar(){
   if(btn){ btn.disabled=true; btn.textContent='⏳ Guardando…'; }
   var t=Date.now(), rq=String(quienEdita()||'Administración').slice(0,60), usoIa=!!CRV_DEC.ia;
   var estado=CRV_DEC.estado, sugerencia=CRV_DEC.sugerencia;
+  crvBorrPoner(id, D);
   return crvCambiar(id, function(c){
     var cambio=crvCambioDeFicha(c,estado,sugerencia); if(cambio) return cambio;
     if(c.r){ c.rh=(c.rh||[]).concat([{ r:c.r, rt:c.rt||0, rq:c.rq||'', rm:c.rm||'', rs:c.rs||[] }]).slice(-5); }
@@ -76722,9 +76745,16 @@ function crvDecidirConfirmar(){
     if(usoIa) c.ri=1; else delete c.ri;   // 🤖 partió de la pre-decisión de Claude
     return '';
   }).then(function(R){
-    if(!R.ok){ if(btn){ btn.disabled=false; btn.textContent='⚖️ Guardar la decisión'; } decir(R.msg); return R; }
-    if(R.local) toast('⏳ Decisión anotada en este aparato: quedó en cola y se manda sola. Las vendedoras la ven cuando llegue a la planilla.', '', 8500);
-    else toast('Anotado: el cliente es de '+D.r+'. Las dos vendedoras ven el motivo.', 'ok');
+    if(!R.ok){
+      if(btn){ btn.disabled=false; btn.textContent='⚖️ Guardar la decisión'; }
+      if(/Mirá lo nuevo/.test(R.msg||'') && box){
+        box.hidden=false;
+        box.innerHTML=esc(R.msg)+' <button type="button" class="btn btn-sm" onclick="crvDecidirAbrir(\''+esc(String(id).replace(/'/g,''))+'\')">🔄 Ver lo nuevo</button> <span class="crv-s">(lo que escribiste se conserva)</span>';
+      } else decir(R.msg);
+      return R;
+    }
+    if(R.local) toast('⏳ Decisión anotada en este aparato: quedó en cola y se manda sola. Las vendedoras la ven cuando llegue a la planilla. Si mientras tanto cambia esa venta, no se aplica: volvé a abrirla (lo que escribiste queda guardado).', '', 10000);
+    else{ crvBorrPoner(id, null); toast('Anotado: el cliente es de '+D.r+'. Las dos vendedoras ven el motivo.', 'ok'); }
     try{ admHacerPintar(); }catch(e){}
     try{ qaPugnaPintar(); }catch(e){}
     crvVolver(); return R;
@@ -76823,7 +76853,8 @@ function crvIaHtml(p, enFicha){
   if(!ia) return crvIaActivo() ? '<div class="crv-ia crv-ia-0"><b>🤖 Pre-decisión de Claude</b> <span class="crv-s">'+esc(CRV_IA.err[String(p.id)]||'todavía no la pidió')+'</span> <button type="button" class="btn btn-sm btn-ghost" onclick="crvIaPedir(\''+id+'\',1)">🤖 Pedírsela</button></div>' : '';
   if(!vig){
     var accion=!enFicha && crvIaActivo() ? '<button type="button" class="btn btn-sm" onclick="crvIaPedir(\''+id+'\',1)">Actualizar sugerencia</button>' : '';
-    return '<div class="crv-ia" role="status"><b>Sugerencia anterior desactualizada</b><p>Desde la última revisión llegó evidencia nueva. Leela antes de decidir. Podés completar la ficha a mano o pedir otra sugerencia desde la lista.</p>'+accion+'</div>';
+    var dice=accion ? 'Podés decidir a mano o pedir otra sugerencia.' : (enFicha && crvIaActivo() ? 'Podés decidir a mano, o cerrar esta ficha y pedir otra sugerencia desde la lista.' : 'Decidí a mano con la evidencia de arriba.');
+    return '<div class="crv-ia" role="status"><b>Sugerencia anterior desactualizada</b><p>Desde la última revisión llegó evidencia nueva. Leela antes de decidir. '+dice+'</p>'+accion+'</div>';
   }
   var quien=ia.pr==='carga'||ia.pr==='reclama' ? ('es de '+(ia.r||'—')) : CRV_IA_PR[ia.pr]||'';
   var R=crvRespTxt(ia.rs);

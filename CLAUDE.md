@@ -3511,14 +3511,19 @@ correo + el mensaje de **WhatsApp**.
 - Colores del formulario con más contraste (`#view-form{--green;--teal-dk;--amber}`, Guardar y los botones elegidos `#00766f`) y el texto nuevo de
   `claveMotivoLineas`. «Ir al monto del pago» (opcional de ChatGPT) NO se incluyó.
 
-## 🧩 La segunda propuesta de ChatGPT, 03 + 04 + 01 (14/12; dueño: «aplica las propuestas»; página 2026-12-14-a, EN LA RAMA hasta Fable y «publica»; el servidor no cambia)
+## 🧩 La segunda propuesta de ChatGPT, 03 + 04 + 01 (14/12; dueño: «aplica las propuestas»; página 2026-12-14-a, EN LA RAMA hasta su «publica»; el servidor no cambia)
 - **03** la decisión de un «Pedir revisión» (`crvEstadoDeFicha`, `crvCambioDeFicha`, `crvPuedeUsarIa`): si la revisión cambió desde que se abrió la ficha
   (evidencia nueva), no deja confirmar («Cambió la revisión…»); en cola dice «quedó en cola y se manda sola» (nunca «ya lo ven»); la pre-decisión de
   Claude vieja sale «Sugerencia anterior desactualizada» y no se usa. ⚠️ Rechazada al reconectar, el motivo hay que escribirlo de nuevo (pendiente).
 - **04** la ficha del chofer en «Todo» con todo rendido salvo meses cerrados: «Sin saldo por rendir en meses abiertos…» (`_chCerrado`). Ningún monto cambia.
 - **01** lectura: montos enteros en la ficha de Contabilidad y Mis pedidos bajo 640 px, los cuatro pasos en el celular, `label for` en los campos del pago,
-  colores más oscuros en la ficha (`:has(.cta-anc)`), la decisión (`:has(.crvd)`) y «¿Quién lo atiende?», y la pestaña corta «¿Libre?» (aria-label con el nombre entero).
+  colores más oscuros en la ficha (`:has(.cta-anc)`), la decisión (`:has(.crvd)`) y «¿Quién lo atiende?», y la pestaña corta «¿Libre?» (aria-label «¿Quién lo atiende?»).
 - Afuera: la 02 «Ir al monto» (dueño, 13/12) y el experimento del calendario. Simulaciones en `scratchpad/gpt2chk` (no en el repo).
+- 🔎 **Revisión de Fable (14/12), arreglada**: lo escrito en la decisión (a quién, casillas, motivo) se guarda en el aparato (`me_crv_borr`,
+  `crvBorrPoner`, 7 días) al tocar Guardar y vuelve al reabrir («✍️ Recuperé lo que habías escrito»; «🔄 Ver lo nuevo» en el aviso); se borra al
+  guardar en la planilla. «Cambió la revisión» dice si llegó evidencia (`crvEstadoDeFicha` [0..5]) o si otra persona ya decidió/pidió pruebas.
+  Las casillas de 44 px y la barra de pasos nueva SOLO en el celular (`(max-width:899px),(pointer:coarse)`, `@container (max-width:440px)`):
+  en la compu la barra queda igual que antes. `overflow-wrap:anywhere` de los montos solo bajo 640. `tests/test_crv_ficha_cambio.js` (11).
 
 ## 🚀 Publicar el `.gs` sin copiar y pegar (26/11, dueño: *«que modifiques el archivo directamente sin que yo tenga que copiar y pegar»*; EN MAIN y PROBADO el 27/11: run #4 puso la `2026-11-26-pry-b` = versión 89 de Google, el servidor contestó esa versión)
 Workflow **`publicar-gs.yml`** (solo a mano; hay que escribir la `SCRIPT_VERSION`): `clasp pull` (copia de seguridad como artefacto 30 días) → `herramientas/gs_publicar/preparar.py`
