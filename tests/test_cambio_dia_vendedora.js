@@ -63,6 +63,29 @@ const PREPARAR = _src.slice(_src.indexOf('function PREPARAR(){'), _src.indexOf('
   const E=await page.evaluate(`(function(){ return { m:fcvDatos('Maria Flores', (STATE||[]).filter(function(p){ return p && mismoVendedor(p.vendedor,'Maria Flores'); })).map(function(x){ return x.p.id; }).join(',') }; })()`);
   chk('7 · a la otra vendedora le sale lo suyo', E.m==='k7', E);
 
+  // 8 · 🎧 (14/12) ATC: programar la devolución no es un cambio; mover el recojo o la devolución sí, y dice cuál
+  const G=await page.evaluate(`(async function(){ try{ localStorage.removeItem('me_fcv_visto'); }catch(e){}
+    var e=function(de, a, q, d, hora){ return { t:_ts('2026-11-27', hora||'10:00:00'), de:de, a:a, q:q, d:d }; };
+    var L=function(fH, atc){ var x=_lin('CH1201|TITANIO ICE|160x190',1,{ chk:'ok' }); x.fH=fH; x.atc=atc; return [x]; };
+    var A=function(id, f, fH, atc, cli){ return _ped(id, f, 'AM', L(fH, atc), { cliente:cli, vendedor:'Isabel Robledo', oc:'ATC 11-9'+id.slice(1) }); };
+    window._SRV.pedidos=window._SRV.pedidos.concat([
+      A('a1','2026-12-01',[e('2026-11-27|AM','2026-12-01|AM','Administración','🎧 programar la devolución de la ATC')], { rec:'2026-11-27', pdev:'2026-12-01', pturno:'AM', mot:'x' }, 'ATC PROGRAMADA'),
+      A('a2','2026-12-01',[e('2026-11-28|AM','2026-12-01|AM','Administración','📅 Reprogramar')], { mot:'x' }, 'ATC RECOJO MOVIDO'),
+      A('a3','2026-12-03',[e('2026-11-27|AM','2026-12-01|AM','Administración','🎧 programar la devolución de la ATC','09:00:00'), e('2026-12-01|AM','2026-12-03|AM','Administración','📅 Reprogramar')], { rec:'2026-11-27', pdev:'2026-12-03', pturno:'AM', mot:'x' }, 'ATC DEVOLUCION MOVIDA'),
+      A('a4','2026-12-04',[e('2026-11-27|AM','2026-12-01|AM','Administración','🎧 programar la devolución de la ATC','09:00:00'), e('2026-12-01|AM','2026-12-04|AM','Administración','🎧 cambiar la devolución de la ATC')], { rec:'2026-11-27', pdev:'2026-12-04', pturno:'AM', mot:'x' }, 'ATC DEVOLUCION CAMBIADA')
+    ]);
+    await refrescarEstado(); window.FH_PRUEBA=1;
+    var R=fcvDatos('Isabel Robledo', ${mine}).filter(function(x){ return /^a/.test(x.p.id); });
+    var t={}; R.forEach(function(x){ t[x.p.id]=fcvCambioTxt(x.e, x.vj); });
+    var h=pedHistDatos(findById('a1')).map(function(z){ return z.html; }).join(' | ');
+    var h3=pedHistDatos(findById('a3')).map(function(z){ return z.html; }).join(' | ');
+    return { ids:R.map(function(x){ return x.p.id; }).sort().join(','), t:t, h:h, h3:h3 }; })()`);
+  chk('8a · ATC: programar la devolución NO avisa; mover el recojo o la devolución sí', G.ids==='a2,a3,a4', G);
+  chk('8b · la alerta dice cuál se movió: RECOJO o DEVOLUCIÓN', /^🎧 RECOJO/.test(G.t.a2||'') && /^🔁 DEVOLUCIÓN/.test(G.t.a3||'') && /^🔁 DEVOLUCIÓN/.test(G.t.a4||''), G.t);
+  chk('8c · la historia dice «programó la devolución» y después «Devolución · … lo pasó…»', /programó la <b>devolución<\/b> para el/.test(G.h) && /<b>Devolución<\/b> · /.test(G.h3), [G.h, G.h3]);
+  const H8=await page.evaluate(`(function(){ UNLOCKED=true; verAtc('a3'); var m=document.getElementById('modal-box'); var con=!!(m && /Historia del pedido/.test(m.innerHTML)); closeModal();
+    UNLOCKED=false; verAtc('a3'); m=document.getElementById('modal-box'); var sin=!!(m && /Historia del pedido/.test(m.innerHTML)); closeModal(); return { con:con, sin:sin }; })()`);
+  chk('8d · la ficha de la ATC muestra la historia SOLO con la contraseña', H8.con && !H8.sin, H8);
   chk('sin errores en la página', !errs.length, errs);
   console.log(`\n${PASS} bien · ${FAIL} mal`);
   await browser.close(); process.exit(FAIL?1:0);

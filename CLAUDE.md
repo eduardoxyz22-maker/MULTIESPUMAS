@@ -2548,7 +2548,14 @@ renglón de `fH` es de los últimos `FCV_DIAS`=7 días, lo hizo OTRA persona (`e
 ROJO (`fcvHacerItem`, después de `crxHacer`) + Bloki (`k:'fcv|…'` en `asisAvisos`). La lista (`fcvAbrir`) dice de qué a qué (`chvFhTxt`), quién, cuándo y
 desde dónde, con «Ver el pedido» y «✓ Visto» (`me_fcv_visto`, por aparato: id → hora del cambio visto; un cambio NUEVO vuelve a avisar) y «Ya los vi
 todos». No cuenta para el «al día» ni el bono (`alDiaDatos` es aparte). Sin WhatsApp (dueño: por ahora no). Playwright solo con `FCV_PRUEBA`.
-`tests/test_cambio_dia_vendedora.js` (9).
+`tests/test_cambio_dia_vendedora.js` (13).
+🎧 **En una ATC** (14/12, dueño con la captura: *«¿modificaron la fecha de recojo o la de devolución? ¿por qué sale alerta si recién hoy recogieron
+y programaron la devolución?»* y *«ATC con contraseña tb quiero ver el historial de cambios»*): la fecha de una ATC es la de SU viaje, así que
+programar la devolución movía la fecha y avisaba. `fhAtcViajes(H, p)` dice de cada renglón de `fH` si fue 'prog' (programar la devolución),
+'quitar', o un cambio del recojo ('rec') / de la devolución ('dev'); `fcvDatos` NO avisa 'prog'/'quitar' y `fcvCambioTxt(e, vj)` empieza con
+«🎧 RECOJO ·» o «🔁 DEVOLUCIÓN ·». «Cambiar devolución» deja ahora «🎧 cambiar la devolución de la ATC» (un «programar» con la devolución ya puesta
+también cuenta como cambio). La historia del pedido (`pedHistDatos`) dice «programó la devolución para el…» y «Recojo · / Devolución · …», y la
+ficha de la ATC (`verAtc`) la muestra SOLO con la contraseña. Página 2026-12-14-b.
 
 ## 🧾 Quién puso o sacó el «Entregado» (§4pl, 10/11; dueño: *«quiero ver quién lo puso o qué pasó»* → *«si armalo»*; PUBLICADO 10/11, versión 2026-11-10-g, `4f830a3`)
 El 11-096 (entrega 13/11) salió ENTREGADO en Mis pedidos y no había forma de saber quién: la planilla no guarda historia del ✅. Ahora cada guardado
