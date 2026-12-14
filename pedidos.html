@@ -11287,33 +11287,38 @@ var IM_COLA_K='me_im_cola';
 function imColaLeer(){ try{ var o=JSON.parse(localStorage.getItem(IM_COLA_K)||'{}'); if(!o || typeof o!=='object') o={}; if(!o.__s || typeof o.__s!=='object') o.__s={}; return o; }catch(e){ return { __s:{} }; } }
 function imColaCalcular(a){
   var M=imColaLeer(), sosp=M.__s, nuevo={ __s:sosp }, antes={};
-  getPending().forEach(function(q){ var h=huellaId(JSON.stringify(q)); antes[h]=1; if(!M[h] && q && q.id!=null) sosp[String(q.id)]=1; });
+  getPending().forEach(function(q){ var h=huellaId(JSON.stringify(q)); antes[h]=1; if(!M[h] && q && q.id!=null) sosp[String(q.id)]=sosp[String(q.id)]||1; });   // (3ª revisión) un 2 no baja a 1
   (a||[]).forEach(function(r){ var h=huellaId(JSON.stringify(r)); if(M[h] || (!antes[h] && !(r && sosp[String(r.id)]))) nuevo[h]=1; });
   return nuevo;
 }
 function imColaEs(rec){ var M=imColaLeer(); return !!M[huellaId(JSON.stringify(rec))] && !(rec && M.__s[String(rec.id)]); }
 function imColaSospechar(id, v){ try{ var M=imColaLeer(); M.__s[String(id)]=v||1; lsPoner(IM_COLA_K, JSON.stringify(M)); }catch(e){} }
 function imColaSospechaFin(id){ try{ var M=imColaLeer(); delete M.__s[String(id)]; lsPoner(IM_COLA_K, JSON.stringify(M)); }catch(e){} }
-/* El pedido cuyo cambio el servidor rechazó por fotos: la pantalla puede tener las fotos recortadas (la junta de una lectura prefiere lo de
-   acá un rato). Se trae la fila de la planilla y se pone en pantalla; recién ahí deja de ser sospechoso (2 = solo así). */
-function imColaTraerDelServidor(id){
-  return Promise.resolve().then(function(){ return conTopeDuro(apiList(), CARGA_TOPE, 'tardo_datos'); }).then(function(j){
-    var f=(j && j.ok && Array.isArray(j.pedidos)) ? j.pedidos.filter(function(x){ return x && String(x.id)===String(id); })[0] : null;
-    if(!f) return;
-    /* Un guardado de ESE pedido en camino o esperando (o algo de él en la cola) no se pisa: queda sospechoso «normal» (sus guardados van
-       sin `im`) y se limpia con la próxima lectura buena sin nada de él en la cola. */
-    var ocupado=false; try{ ocupado=!!(SAVE_EN_VUELO[id] || SAVE_EN_ESPERA[id] || getPending().some(function(q){ return q && String(q.id)===String(id); })); }catch(eO){}
-    if(ocupado){ imColaSospechar(id, 1); return; }
-    upsert(JSON.parse(JSON.stringify(f))); try{ saveMirror(); }catch(e){}
-    imColaSospechaFin(id);
+/* El pedido cuyo cambio el servidor rechazó por fotos: la pantalla puede tener las fotos recortadas. (3ª revisión de Fable) Ya no se pone a
+   mano la fila de la planilla: el rechazo borra `SAVE_ULTIMO`/`SAVE_REV` de ese pedido (así la copia de acá no «manda» 90 s), y se pide
+   una lectura NORMAL al terminar la cola (`flushPending`), que pasa por `mergePending` (retiros a RETIROS, lo borrado acá no vuelve,
+   lo que está en camino o en la cola sigue mandando). La sospecha se borra SOLO ahí (`imColaLimpiar`), cuando la pantalla quedó con la
+   fila de la planilla; si la lectura falla, sigue sospechoso (sus guardados van sin `im` y el servidor cuida las fotos) hasta otra buena. */
+function imColaTraerDelServidor(){
+  return Promise.resolve().then(function(){ return refrescarEstado(); }).then(function(ok){
+    if(!ok) return;
     try{ updateStats(); }catch(e){} try{ renderContaSiActiva(); }catch(e){} try{ renderMis(); }catch(e){}
     try{ var va=document.getElementById('view-admin'); if(va && va.classList.contains('active')) renderAdmin(); }catch(e){}
+    try{ renderRetirosSiActivo(); }catch(e){}
   }).catch(function(){});
 }
-/* Después de una lectura BUENA de la planilla: un pedido sospechoso que ya no está en la cola vuelve a la normalidad (la pantalla tiene lo de la planilla). */
-function imColaLimpiar(){
-  try{ var M=imColaLeer(), en={}, cambia=false; getPending().forEach(function(q){ if(q && q.id!=null) en[String(q.id)]=1; });
-    Object.keys(M.__s).forEach(function(id){ if(!en[id] && M.__s[id]!==2){ delete M.__s[id]; cambia=true; } });
+/* Al final de cada `mergePending` (una lectura BUENA): un pedido sospechoso deja de serlo solo si la pantalla queda con lo de la planilla:
+   no está en la cola, ni en camino o esperando, ni la junta usó la copia de acá (`deAca`, o el retiro de acá), ni está abierto en el
+   formulario o en la ventana de retiros (ese formulario cargó las fotos de antes). */
+function imColaLimpiar(guardar){
+  try{ var M=imColaLeer(), cambia=false;
+    Object.keys(M.__s).forEach(function(id){
+      if(guardar[id]) return;
+      if(SAVE_EN_VUELO[id] || SAVE_EN_ESPERA[id]) return;
+      if(typeof EDIT_ID!=='undefined' && EDIT_ID!=null && String(EDIT_ID)===id) return;
+      if(typeof RET_FORM!=='undefined' && RET_FORM && String(RET_FORM.id)===id) return;
+      delete M.__s[id]; cambia=true;
+    });
     if(cambia) lsPoner(IM_COLA_K, JSON.stringify(M)); }catch(e){}
 }   // 🛟 (§4oa) sin lugar, primero se va la copia de la planilla
 /* ⚠️ Un «no» FIRME del servidor (conflicto, día cerrado, cupos, OC repetida) no se encola:
@@ -12877,7 +12882,7 @@ function flushPending(){
      pedido— se borraba sin haberse mandado nunca, y la persona ya había leído «quedó en cola, se
      manda solo». Ahora sale lo que llegó (o lo que el servidor rechazó en firme) y solo si lo que
      espera en la cola sigue siendo EXACTAMENTE lo que se mandó. */
-  var listos={}, rechazados=0, confirmados=[], negativos=[];
+  var listos={}, rechazados=0, confirmados=[], negativos=[], fotosRelee=false;
   return a.reduce(function(chain,rec){
     var enviado=JSON.stringify(rec);          // antes de mandarlo: `aplicarSello` le cambia el sello
     return chain.then(function(){
@@ -12900,7 +12905,8 @@ function flushPending(){
         if(res && res.ok===false && res.error==='actualizar' && res.motivo==='fotos'){
           listos[String(rec.id)]=enviado; rechazados++; negativos.push(String(rec.id));
           imColaSospechar(rec.id, 2);   // la pantalla puede tener las fotos recortadas: se trae la fila de la planilla
-          imColaTraerDelServidor(rec.id);
+          try{ delete SAVE_ULTIMO[String(rec.id)]; delete SAVE_REV[String(rec.id)]; }catch(eS){}   // (3ª revisión) que la copia de acá no mande
+          fotosRelee=true;
           toast('⚠️ Un cambio que quedó guardado en este aparato NO se aplicó a «'+String(rec.cliente||rec.oc||rec.id)+'»: quitaba fotos que la planilla tiene (pasa con la página de antes). Si hacía falta, hacelo de nuevo.','err',12000);
           return;
         }
@@ -12913,6 +12919,7 @@ function flushPending(){
   },Promise.resolve()).then(function(){
     setPending(getPending().filter(function(p){ var e=listos[String(p&&p.id)]; return !(e && JSON.stringify(p)===e); }));
     updateFooter();
+    if(fotosRelee) setTimeout(imColaTraerDelServidor, 0);   // 📷 (14/12, 3ª revisión) con la fila rechazada YA fuera de la cola
     return { rechazados:rechazados, confirmados:confirmados, negativos:negativos };
   });
 }
@@ -35465,7 +35472,6 @@ function borradoFuera(loc){
   try{ toast('🗑 El pedido de '+(loc.cliente||'sin nombre')+' ya no está en la planilla: lo borraron desde otro equipo (o en la hoja).','err',9000); }catch(e){}
 }
 function mergePending(serverList){
-  try{ setTimeout(imColaLimpiar, 0); }catch(e){}   // 📷 (14/12) después de una lectura buena
   STATE_RECORTADO=false;   // (D11) todas las lecturas de la planilla pasan por acá
   /* (28/09) En qué momento se pidió esta lectura (`apiList`). Sin la marca —una prueba que llama directo— cuenta como
      pedida ahora: después de todo lo ya confirmado. */
@@ -35541,6 +35547,8 @@ function mergePending(serverList){
      «📦 STOCK DEL DEPÓSITO — fila del sistema, NO BORRAR» como un pedido y las fichas
      contaban un pedido de más. Los retiros ya se sumaron a RETIROS arriba; el stock en
      memoria manda mientras esté en cola (`filaSistemaEnVuelo`). */
+  try{ var _imG={}; deAca.forEach(function(k){ _imG[String(k)]=1; }); Object.keys(enCola).forEach(function(k){ _imG[String(k)]=1; });
+    pendRet.forEach(function(r){ if(r && r.id!=null) _imG[String(r.id)]=1; }); imColaLimpiar(_imG); }catch(eIm){}   // 📷 (14/12, 3ª revisión)
   MERGE_DE_ACA=deAca.sort().join('|');   // ⚡ (§4oa, N3) si cambia (venció la ventana de 90 s, salió de la cola), `refrescarEstadoYa` no la da por «sin cambios»
   return serverList.concat(pend.filter(function(p){ return !esFilaSistema(p); }));
 }

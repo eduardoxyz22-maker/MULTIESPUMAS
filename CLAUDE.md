@@ -3535,7 +3535,12 @@ correo + el mensaje de **WhatsApp**.
   la cola (`imColaLimpiar`, desde `mergePending`). Un rechazo `fotos` trae la fila de la planilla y la pone en pantalla (`imColaTraerDelServidor`;
   hasta entonces la sospecha es `2` y no se limpia sola). La marca se escribe con `lsPoner` DESPUÉS de la cola. Durante un lote no sale
   «Ya subiste las 10» (lo dice el resumen). El registro de rechazos del `.gs` dice «quitaba fotos» para el motivo `fotos`.
-- `tests/test_fotos_diez.js` (27), `tests/test_fotos_diez_servidor.js` (14; 5 rojas contra la 13-a). Cambiaron a conciencia:
+- 🔎 **Tercera revisión de Fable (14/12)**: un guardado directo (`apiSaveAhora`) de un id sospechoso también va sin `im`. El rechazo `fotos`
+  borra `SAVE_ULTIMO`/`SAVE_REV` de ese id (la copia recortada de acá no «manda» 90 s) y, con la fila YA fuera de la cola, pide una lectura
+  NORMAL (`imColaTraerDelServidor` → `refrescarEstado`): pasa por `mergePending`, así un retiro va a RETIROS (no a los pedidos) y lo que está en
+  camino sigue mandando. La sospecha (1 o 2; un 2 no baja a 1) se borra SOLO al final de `mergePending` si la pantalla quedó con la fila de la
+  planilla (`imColaLimpiar(guardar)`: no en `deAca`, ni en la cola, ni en camino, ni abierto en el formulario `EDIT_ID` o en `RET_FORM`).
+- `tests/test_fotos_diez.js` (32), `tests/test_fotos_diez_servidor.js` (14; 5 rojas contra la 13-a). Cambiaron a conciencia:
   `test_comp_varias` (12 → 10), `test_atc_obligatorio` (fija el tope en 2 para probar la lógica), `test_cruce_ventas` 8z.
 
 ## 🧩 La segunda propuesta de ChatGPT, 03 + 04 + 01 (14/12; dueño: «aplica las propuestas» → «publica»; PUBLICADO 14/12, página 2026-12-14-a, `c5a8eae5`; el servidor no cambia)

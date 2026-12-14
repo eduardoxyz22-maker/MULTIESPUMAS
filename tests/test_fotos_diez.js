@@ -167,6 +167,53 @@ const TXT = path.join(DIR, 'no-es-foto.png'); fs.writeFileSync(TXT, 'texto');
     return { im: body && body.im, mando: !!body };
   });
   chk('6e. un guardado DIRECTO (sin cola) de un pedido bajo sospecha también sale sin im', r.mando && r.im === undefined, r);
+  console.log('\n── 6b. Después de un rechazo por fotos (3ª revisión de Fable) ──');
+  r = await page.evaluate(async () => {
+    const esp = ms => new Promise(res => setTimeout(res, ms));
+    const base = (id, mp, rev) => ({ id, oc: '12-9' + id, cliente: 'C ' + id, vendedor: 'Isabel Robledo', fecha: '2026-12-16', turno: 'AM', productos: [{ desc: 'X', medida: '90x190', cant: 1, precio: 900 }], saldo: 0, acuenta: 900, pagado: true, metodoPago: mp, ts: Date.now(), fotos: [], rev: rev });
+    const o = {}; const ap = apiPost, al = apiList; CONNECTED = true;
+    // E1: la fila vieja + otra detrás que tarda
+    const srv = base('e1', '~QR BISA 900 @2026-12-14 #1 %B1 %B2 %B3 %B4 %B5 %B6', 5), vieja = Object.assign({}, srv, { metodoPago: '~QR BISA 900 @2026-12-14 #1 %B1 %B2 %B3 %B4' });
+    const otra = base('e1b', '~QR BISA 900 @2026-12-14 #1 %Z1', 2);
+    localStorage.setItem(LS_PEND, JSON.stringify([vieja])); upsert(JSON.parse(JSON.stringify(vieja))); upsert(JSON.parse(JSON.stringify(otra)));
+    setPending(getPending().concat([otra]));
+    apiPost = function (b) { if (b.action !== 'save') return ap(b);
+      if (b.pedido.id === 'e1') return Promise.resolve(!b.im ? { ok: false, error: 'actualizar', motivo: 'fotos' } : { ok: true, pedido: b.pedido });
+      return new Promise(res => setTimeout(() => res({ ok: true, pedido: Object.assign({}, b.pedido, { rev: 3 }) }), 800)); };
+    apiList = function () { return new Promise(res => setTimeout(() => res({ ok: true, pedidos: [JSON.parse(JSON.stringify(srv)), Object.assign({}, otra, { rev: 3 })] }), 100)); };
+    await flushPending(); await esp(400);
+    o.e1Pant = findById('e1').metodoPago;
+    let body = null; apiPost = function (b) { if (b.action === 'save') body = b; return Promise.resolve({ ok: true, pedido: b.pedido }); };
+    const q = JSON.parse(JSON.stringify(findById('e1'))); q.observaciones = 'toco'; await apiSaveAhora(q);
+    o.e1Mp = body && body.pedido.metodoPago;
+    // E2: un retiro
+    const sr = { id: '__ret_x1__', fecha: '', vendedor: 'Isabel Robledo', cliente: 'RETIRO', fotos: ['f1','f2','f3','f4','f5','f6'], rev: 4, ts: Date.now() };
+    localStorage.setItem(LS_PEND, JSON.stringify([Object.assign({}, sr, { fotos: ['f1','f2','f3','f4'] })]));
+    apiPost = function (b) { if (b.action !== 'save') return ap(b); return Promise.resolve(!b.im ? { ok: false, error: 'actualizar', motivo: 'fotos' } : { ok: true, pedido: b.pedido }); };
+    apiList = function () { return Promise.resolve({ ok: true, pedidos: [JSON.parse(JSON.stringify(sr)), JSON.parse(JSON.stringify(srv))] }); };
+    await flushPending(); await esp(300);
+    o.retEnState = STATE.some(p => String(p.id) === '__ret_x1__');
+    o.retFotos = (RETIROS || []).filter(x => x.id === '__ret_x1__').map(x => (x.fotos || []).length)[0];
+    // E4: la relectura falla → sigue sospechoso y su guardado va sin im
+    const s3 = base('e3', '~QR BISA 900 @2026-12-14 #1 %D1 %D2 %D3 %D4 %D5 %D6', 5);
+    localStorage.setItem(LS_PEND, JSON.stringify([Object.assign({}, s3, { metodoPago: '~QR BISA 900 @2026-12-14 #1 %D1 %D2 %D3 %D4' })]));
+    upsert(JSON.parse(JSON.stringify(Object.assign({}, s3, { metodoPago: '~QR BISA 900 @2026-12-14 #1 %D1 %D2 %D3 %D4' }))));
+    apiList = function () { return Promise.reject(new Error('Failed to fetch')); };
+    await flushPending(); await esp(300);
+    o.e3Sosp = imColaLeer().__s.e3;
+    body = null; apiPost = function (b) { if (b.action === 'save') body = b; return Promise.resolve({ ok: true, pedido: b.pedido }); };
+    await apiSaveAhora(JSON.parse(JSON.stringify(findById('e3')))); o.e3Im = body && body.im;
+    // el formulario abierto sobre ese pedido: la lectura buena no lo da por arreglado
+    delete SAVE_ULTIMO.e3; EDIT_ID = 'e3';
+    STATE = mergePending([JSON.parse(JSON.stringify(s3))]); o.e3SospForm = imColaLeer().__s.e3;
+    EDIT_ID = null; STATE = mergePending([JSON.parse(JSON.stringify(s3))]); o.e3SospFin = imColaLeer().__s.e3; o.e3Pant = findById('e3') && findById('e3').metodoPago;
+    apiPost = ap; apiList = al;
+    return o;
+  });
+  chk('6f. con otra fila detrás que tarda: la pantalla queda con las 6 fotos y el próximo guardado las manda todas', /%B6/.test(r.e1Pant || '') && /%B6/.test(r.e1Mp || ''), r);
+  chk('6g. un retiro rechazado: no entra a los pedidos y la ventana de retiros queda con sus 6 fotos', r.retEnState === false && r.retFotos === 6, r);
+  chk('6h. si la relectura falla, sigue sospechoso y su guardado sale sin im (el servidor cuida las fotos)', r.e3Sosp === 2 && r.e3Im === undefined, r);
+  chk('6i. con el formulario abierto sobre ese pedido sigue sospechoso; cerrado, la lectura buena lo libera con las 6 fotos', r.e3SospForm === 2 && r.e3SospFin === undefined && /%D6/.test(r.e3Pant || ''), r);
   chk('sin errores de la página', !err.length, err.slice(0, 3));
   await browser.close();
   console.log('\n' + PASS + ' bien · ' + FAIL + ' mal');
