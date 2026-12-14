@@ -3498,7 +3498,7 @@ try{ hdrCieloPintar(); setInterval(function(){ if(!document.hidden) hdrCieloPint
   <button id="tab-atc" onclick="showView('atc')"><span class="t-ic"><span class="ico-b" style="--c1:#f472b6;--c2:#be185d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 14v-2a6 6 0 0 1 12 0v2"/><rect x="4" y="13" width="4" height="6" rx="1.5"/><rect x="16" y="13" width="4" height="6" rx="1.5"/><path class="onda" d="M2 12a3 3 0 0 0 0 6"/><path class="onda" d="M22 12a3 3 0 0 1 0 6"/></svg></span></span><span class="t-lb">ATC</span><span class="t-cr">ATC</span></button>
   <!-- 📞 (20/11, dueño: «una pestaña que muestre un buscador donde coloquen un número de teléfono y salga si otro asesor lo está atendiendo»)
        Escondida en Playwright salvo QA_PRUEBA (`qaTabPintar`): las pruebas de siempre cuentan las pestañas. -->
-  <button id="tab-qa" hidden onclick="showView('qa')"><span class="t-ic"><span class="ico-b" style="--c1:#38bdf8;--c2:#0369a1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.4 4-1.9 1.3a10 10 0 0 0 6.5 6.5l1.3-1.9 4 1.4v2.6a2 2 0 0 1-2.2 2A16 16 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/><circle class="onda" cx="17" cy="7" r="3.2"/><path class="onda" d="M19.3 9.3l2.2 2.2"/></svg></span></span><span class="t-lb">¿Quién lo atiende?</span><span class="t-cr">Quién atiende</span></button>
+  <button id="tab-qa" aria-label="¿Quién lo atiende? ¿Libre?" hidden onclick="showView('qa')"><span class="t-ic"><span class="ico-b" style="--c1:#38bdf8;--c2:#0369a1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.4 4-1.9 1.3a10 10 0 0 0 6.5 6.5l1.3-1.9 4 1.4v2.6a2 2 0 0 1-2.2 2A16 16 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/><circle class="onda" cx="17" cy="7" r="3.2"/><path class="onda" d="M19.3 9.3l2.2 2.2"/></svg></span></span><span class="t-lb">¿Quién lo atiende?</span><span class="t-cr">¿Libre?</span></button>
   <button id="tab-admin" onclick="showView('admin')"><span class="t-ic"><span class="ico-b" style="--c1:#a78bfa;--c2:#6d28d9" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2"/><path class="arco" d="M8.5 11V8.5a3.5 3.5 0 0 1 7 0V11"/><circle cx="12" cy="15.5" r="1.2"/></svg></span></span><span class="t-lb">Administración</span><span class="t-cr">Admin</span></button>
   <!-- 🤖 (24/10, dueño: «lo del bot… en una pestaña nueva de solo BOT, y solo se habilite con la clave de administración o como logística»)
        Escondida hasta entonces (`botTabPintar`). -->
@@ -8940,6 +8940,74 @@ html.tema-todos-santos .cx-kt b{ color:#fcd34d; } html.tema-todos-santos .cx-kt 
 .fx-pr b{ font-weight:800; } .fx-pr .st{ font-size:.68rem; font-weight:800; margin-top:1px; } .fx-pr .m{ font-weight:800; white-space:nowrap; }
 .fx-tot{ border-top:1px dashed var(--gray-md); padding-top:8px; display:grid; grid-template-columns:1fr auto; gap:3px 10px; font-size:.82rem; }
 .fx-tot .gr{ font-size:1.05rem; font-weight:900; color:var(--teal-dk); }
+/* Piloto de lectura. La cifra completa es prioritaria en ambas fichas. */
+.cta-anc .cta-k3 b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.cta-anc .cta-k3 i,.cta-anc .cpl-n small.cpl-cu{color:#496361}
+.cta-anc .cta-k3 .k-ok b{color:#096840}
+.cta-anc .cta-t,.cta-anc .cpl-q{color:#00655e}
+#modal-box:has(.cta-anc),#modal-box:has(.crvd),#view-qa #qa-btn{
+  --teal:#00766f;--teal-dk:#005e59;--green:#0b704b;--amber:#904100;
+}
+#modal-box:has(.cta-anc) .wa-btn{background:#087244}
+@media(max-width:899px){.cta-anc .cta-c2 button[onclick^="ctaRegistrarPago"]{min-height:44px;font-size:.9rem}}
+#modal-box .crvd-rs label,#modal-box .crvd-quien label{align-items:center;min-height:44px;gap:9px;line-height:1.3;padding:4px}
+#modal-box .crvd-rs label:has(:checked),#modal-box .crvd-quien label:has(:checked){background:#e5f6f1;color:#054d42;border-radius:8px}
+#modal-box .crvd :is(input[type=checkbox],input[type=radio]){box-sizing:border-box;flex:none;width:24px;height:24px;margin:0;accent-color:#00655e}
+#modal-box .crvd .crv-ia button{min-height:44px}
+@media (max-width:639px){
+  .cta-anc .cta-k3{grid-template-columns:minmax(0,1fr);gap:4px}
+  .cta-anc .cta-k3 > div{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 10px;border-radius:8px}
+  .cta-anc .cta-k3 i{font-size:.7rem;line-height:1.24;min-width:0;overflow-wrap:anywhere;letter-spacing:.02em}
+  .cta-anc .cta-k3 b{flex:0 0 auto;max-width:70%;text-align:right;font-size:1rem}
+  .cta-anc .cta-c2 input:is([type=text],[type=date]){font-size:1rem;min-height:44px}
+}
+/* En portátiles reservamos el espacio de la miniatura mientras se carga el comprobante.
+   Método y receptor admiten salto de línea si aparecen más opciones o un nombre extenso. */
+.cta-anc .cta-pagos .fotos:has(.foto){min-height:64px}
+.cta-anc .cta-pagos .fotos .foto .foto-rota{min-height:44px;box-sizing:border-box}
+@media (min-width:1130px) and (max-height:800px){
+  .cta-anc .cta-c2 div:has(> .lb > #cta-mx-btn),
+  .cta-anc .cta-c2 #cta-recibio[data-modo="pa"]{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}
+  .cta-anc .cta-c2 div:has(> .lb > #cta-mx-btn) > .lb,
+  .cta-anc .cta-c2 #cta-recibio[data-modo="pa"] > .lb{margin-bottom:0}
+  .cta-anc .cta-c2 #cta-recibio[data-modo="pa"] > :nth-child(n+3){flex-basis:100%}
+  .cta-anc .cta-c2 #cta-recibio[data-modo="pa"] .btn{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+}
+/* Los cuatro pasos a la vista incluso cuando la columna de edición es estrecha. */
+#fp-barra{gap:3px;padding:5px;align-items:stretch}
+#fp-barra .fp-b{color:#45625f;min-height:44px}
+#fp-barra .fp-b.fp-ya{color:#005d55}
+#fp-barra .fp-b.fp-ok{color:#11613e}
+#fp-barra .fp-ya span,#view-form .fp-ya .fp-n{background-color:#006c65}
+#fp-barra .fp-ok span,#view-form .fp-ok .fp-n{background-color:#0a6944}
+#view-form .fp-no .fp-est{color:#45625f}
+#view-form .fp-ok .fp-est{color:#11613e}
+#fp-barra .fp-b:focus-visible{outline:2px solid #005d55;outline-offset:-2px}
+@container (max-width:640px){
+  .fp-barra i{display:none}
+  #fp-barra .fp-b{display:flex;flex:1 1 0;flex-direction:column;justify-content:center;min-width:0;
+    gap:3px;padding:4px 1px;white-space:normal;overflow-wrap:anywhere;border-radius:10px;line-height:1.24;font-size:.75rem}
+  #fp-barra .fp-b:nth-of-type(2){flex-grow:1.27}
+  #fp-barra .fp-b span{width:22px;height:22px;font-size:.75rem;box-shadow:none}
+}
+@container (max-width:300px){
+  #fp-barra .fp-b{font-size:.71rem}
+  #fp-barra .fp-b:nth-of-type(2){flex-grow:1.34}
+}
+#view-form #ffi-igual{color:#00655e}
+#view-form .glado-no{color:#435f5c}
+#view-form .glado-ok{background:#00766f}
+#f-turno.p399 button.active::after{background:#00675f}
+#view-form #f-turno.p399 .lib[style*="#16a34a"]{color:#11613e!important}
+#view-form #f-turno.p399 .lib[style*="#d97706"]{color:#914300!important}
+#view-form #f-turno.p399 .lib[style*="#e11d48"]{color:#b11a36!important}
+#view-form #f-turno.p399 .lib[style*="#64748b"]{color:#47566b!important}
+
+@media (max-width:355px){
+  #view-form .fh-top{gap:4px}
+  #view-form .fh-top h3{font-size:1rem}
+  #view-form .fh-vivo{padding-inline:6px}
+}
 /* Contraste del texto sobre el fondo claro del formulario y sus cupos. */
 #view-form{ --green:#14704b; --teal-dk:#006f69; --amber:#914600; }
 #view-form .seg button.active, #view-form #f-submit{ --teal:#00766f; }
@@ -25838,9 +25906,9 @@ function showContaModal(id){
              : (_stc ? '🔧 Registrar el pago de la reparación <span style="font-weight:400;color:var(--muted)">— ATC contra costo: entra a la caja (Cuadre, efectivo por retirar), no suma a las ventas</span>'
                      : '💵 Registrar un pago — falta <b style="color:var(--red)">'+fmtBs(falta)+'</b>'))+'</div>'+
          '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">'+
-           '<div style="flex:1;min-width:110px"><label class="lb">'+(_mxOn?'1️⃣ Monto del Pago 1':'Monto')+'</label><input type="text" inputmode="decimal" autocomplete="off" id="cta-pago-monto"'+(_mxOn?' oninput="ctaMxSugerir()"':'')+' data-def="'+esc(_stc?'':(esEnv?(envioPorCobrar(p)>0.005?r2(envioPorCobrar(p)):''):r2(falta)))+'" value="'+esc(_pv.monto!=null?_pv.monto:(_mxOn?'':(_stc?'':(esEnv?(envioPorCobrar(p)>0.005?r2(envioPorCobrar(p)):''):r2(falta)))))+'" placeholder="'+(esEnv?'ej. 150':(_stc?'lo que pagó':''))+'" style="width:100%"></div>'+
-           '<div style="flex:1;min-width:130px"><label class="lb">Fecha'+(esEnv?' del cobro':' del pago')+'</label><input type="date" id="cta-pago-fecha" value="'+esc(_pv.fecha!=null?_pv.fecha:todayStr())+'" style="width:100%"></div>'+
-           '<div style="flex:1;min-width:130px"><label class="lb">N° nota de venta <span style="color:var(--red)">*</span> <span style="font-weight:400;color:var(--muted)">del recibo</span></label><input type="text" id="cta-pago-nota" value="'+esc(_pv.nota||'')+'" placeholder="ej. 980" autocomplete="off" oninput="this.classList.remove(\'err\')" style="width:100%"></div>'+
+           '<div style="flex:1;min-width:110px"><label class="lb" for="cta-pago-monto">'+(_mxOn?'1️⃣ Monto del Pago 1':'Monto')+'</label><input type="text" inputmode="decimal" autocomplete="off" id="cta-pago-monto"'+(_mxOn?' oninput="ctaMxSugerir()"':'')+' data-def="'+esc(_stc?'':(esEnv?(envioPorCobrar(p)>0.005?r2(envioPorCobrar(p)):''):r2(falta)))+'" value="'+esc(_pv.monto!=null?_pv.monto:(_mxOn?'':(_stc?'':(esEnv?(envioPorCobrar(p)>0.005?r2(envioPorCobrar(p)):''):r2(falta)))))+'" placeholder="'+(esEnv?'ej. 150':(_stc?'lo que pagó':''))+'" style="width:100%"></div>'+
+           '<div style="flex:1;min-width:130px"><label class="lb" for="cta-pago-fecha">Fecha'+(esEnv?' del cobro':' del pago')+'</label><input type="date" id="cta-pago-fecha" value="'+esc(_pv.fecha!=null?_pv.fecha:todayStr())+'" style="width:100%"></div>'+
+           '<div style="flex:1;min-width:130px"><label class="lb" for="cta-pago-nota">N° nota de venta <span style="color:var(--red)">*</span> <span style="font-weight:400;color:var(--muted)">del recibo</span></label><input type="text" id="cta-pago-nota" value="'+esc(_pv.nota||'')+'" placeholder="ej. 980" autocomplete="off" oninput="this.classList.remove(\'err\')" style="width:100%"></div>'+
          '</div>'+
          '<div style="margin-top:9px"><label class="lb">'+(_mxOn?'Método del Pago 1':'Método')+
            ((!esEnv && !_mxOn) ? ' <button type="button" id="cta-mx-btn" class="btn btn-ghost btn-sm" style="width:auto;margin-left:10px;font-size:.72rem;padding:3px 9px;vertical-align:middle" onclick="ctaMxToggle('+esc(JSON.stringify(String(p.id)))+',true)" title="El cliente pagó una parte con un método y el resto con otro (ej. efectivo + QR)">➕ Pagó con dos métodos</button>' : '')+
@@ -34369,7 +34437,7 @@ function fpPintar(){
   var _f392=FALTA_INTENTO && faltaCampoVa();   // 🎨 (16/11, mejora 392) después de un Guardar que frenó: el paso con algo pendiente, con «!»
   var h=FP_PASOS.map(function(o,i){ if(!vis[i]) return ''; k++; var est=ok[i]?'ok':(i===act?'ya':'no'), f392=_f392 && !ok[i];
     var bar=(o.n===3 && VENTA_TIENDA && docColorVa()) ? 'Se lo lleva' : o.bar;   // 🎨 (16/11, mejora 398) en la venta de tienda no hay entrega
-    return (k>1?'<i></i>':'')+'<button type="button" class="fp-b fp-'+est+(f392?' p392-b':'')+'" onclick="fpIr('+o.n+')"'+(f392?' title="Falta algo en este paso"':'')+'><span>'+(ok[i]?'✓':(f392?'!':k))+'</span>'+bar+'</button>'; }).join('')+
+    return (k>1?'<i></i>':'')+'<button type="button" class="fp-b fp-'+est+(f392?' p392-b':'')+'"'+(i===act?' aria-current="step"':'')+' onclick="fpIr('+o.n+')"'+(f392?' title="Falta algo en este paso"':'')+'><span>'+(ok[i]?'✓':(f392?'!':k))+'</span>'+bar+'</button>'; }).join('')+
     '<span class="fp-av"><b>'+nOk+' de '+nV+'</b> '+(nOk===nV?'¡listo para guardar!':'listo')+'</span>';
   if(bar && bar._h!==h){ bar.innerHTML=h; bar._h=h; }
   if(bar) bar.style.top='';   // (§4mo) lo pega el CSS debajo del encabezado (`--hdr-h`), que se achica al bajar
