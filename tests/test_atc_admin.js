@@ -131,14 +131,16 @@ const PREPARAR = _src.slice(_src.indexOf('function PREPARAR(){'), _src.indexOf('
 
   // ---------- 10. lunes y martes ----------
   r = await page.evaluate(() => ({
-    jue: atcDiaMal('2026-11-26', null), lun: atcDiaMal('2026-11-30', null), mar: atcDiaMal('2026-12-01', null),
+    jue: atcDiaMal('2027-01-07', null), lun: atcDiaMal('2027-01-04', null), mar: atcDiaMal('2027-01-05', null),
+    lunDic: atcDiaMal('2026-11-30', null), viejaLun: atcDiaMal('2026-11-30', findById('a07')), viejaJue: atcDiaMal('2026-11-26', findById('a07')),
     dev: atcDiaMal('2026-11-26', findById('a06')), igual: atcDiaMal('2026-11-25', findById('a07'))
   }));
-  chk('10a · un jueves no vale para el recojo; lunes y martes sí', r.jue === true && r.lun === false && r.mar === false, r);
+  chk('10a · ATC nueva: un jueves no vale; lunes y martes desde el 04/01/2027 sí', r.jue === true && r.lun === false && r.mar === false, r);
+  chk('10a2 · (14/12) ATC nueva: un lunes de diciembre NO vale (desde enero 2027); una ya cargada sigue con la regla de antes (lunes sí, jueves no)', r.lunDic === true && r.viejaLun === false && r.viejaJue === true, r);
   chk('10b · la devolución, o una ATC a la que no le cambiaron el día, no se mira', r.dev === false && r.igual === false, r);
   await page.evaluate(() => { showView('form'); resetForm(); segSet('f-doc-tipo', 'ATC'); pintarDocTipo(true); });
   let lb = await T('#f-fecha-lbt');
-  chk('10c · en el formulario de una ATC la fecha dice «Día del recojo (lunes o martes)»', /Día del recojo \(lunes o martes\)/.test(lb), lb);
+  chk('10c · en el formulario de una ATC la fecha dice «Día del recojo (lunes o martes)»', /Día del recojo \(lunes o martes desde el 04\/01\/2027\)/.test(lb), lb);
   r = await page.evaluate(async () => {
     UNLOCKED = false;
     document.getElementById('f-fecha').value = '2026-11-26';
@@ -152,6 +154,14 @@ const PREPARAR = _src.slice(_src.indexOf('function PREPARAR(){'), _src.indexOf('
   });
   chk('10d · el vendedor no puede guardar una ATC un jueves (si lo demás está completo, lo dice)', r.n === 0, r);
 
+  r = await page.evaluate(() => {
+    var nueva = JSON.parse(JSON.stringify(findById('a06'))); nueva.id = 'a06n'; var a = atcDe(nueva) || {}; a.dr = 1; setAtcDatos(nueva, a);
+    var vieja = findById('a06'), tt = [], _t = window.toast; window.toast = function (m) { tt.push(m); };
+    UNLOCKED = false;
+    var o = { nuevaJue: atcFechaFrena(nueva, '2027-01-07'), nuevaDic: atcFechaFrena(nueva, '2026-12-28'), nuevaLun: atcFechaFrena(nueva, '2027-01-11'), vieja: atcFechaFrena(vieja, '2026-12-24') };
+    window.toast = _t; o.tt = tt[0] || ''; return o;
+  });
+  chk('10e · (14/12) ATC nueva: la devolución / reprogramar un jueves o en diciembre frena; un lunes de enero no; una ya cargada no se mira', r.nuevaJue === true && r.nuevaDic === true && r.nuevaLun === false && r.vieja === false && /04\/01\/2027|LUNES o MARTES/.test(r.tt), r);
   chk('sin errores en la página', !errs.length, errs);
   await browser.close();
   console.log('\n' + PASS + ' bien · ' + FAIL + ' mal');

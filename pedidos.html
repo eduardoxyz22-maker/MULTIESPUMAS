@@ -28611,12 +28611,13 @@ function submitPedido(){
     if(atcDiaMal(_fAtcD, EDIT_ID ? findById(EDIT_ID) : null)){
       if(!UNLOCKED){
         markErr('f-fecha');
-        toast('🎧 Las ATC se agendan solo los LUNES o MARTES. El '+fmtFecha(_fAtcD)+' es '+diaSemana(_fAtcD)+': elegí un lunes o un martes.','err',8000);
+        toast('🎧 '+atcDiaMalTxt(_fAtcD, atcReglaNueva(EDIT_ID ? findById(EDIT_ID) : null)),'err',9000);
         try{ var _ffD=document.getElementById('f-fecha'); _ffD.focus(); _ffD.scrollIntoView({block:'center'}); }catch(e){}
         return;
       }
-      var _rDia=preguntaYa('🎧 Las ATC se agendan los lunes o martes, y el '+fmtFecha(_fAtcD)+' es '+diaSemana(_fAtcD)+'.\n\nVos tenés la clave de Administración.\n\nAceptar: agendarla igual ese día.\nCancelar: cambiar el día.',
-        { icono:'🎧', aviso:true, titulo:'Las ATC van lunes o martes', lineas:['El '+fmtFecha(_fAtcD)+' es '+diaSemana(_fAtcD)+'. Un vendedor no puede agendarla ese día; vos tenés la clave de Administración.'],
+      var _txD=atcDiaMalTxt(_fAtcD, atcReglaNueva(EDIT_ID ? findById(EDIT_ID) : null));
+      var _rDia=preguntaYa('🎧 '+_txD+'\n\nVos tenés la clave de Administración.\n\nAceptar: agendarla igual ese día.\nCancelar: cambiar el día.',
+        { icono:'🎧', aviso:true, titulo:'Las ATC van lunes o martes', lineas:[_txD+' Un vendedor no puede agendarla ese día; vos tenés la clave de Administración.'],
           no:'📅 Cambiar el día', si:'💾 Agendarla igual' }, _otraVez);
       if(_rDia===null) return;
       if(!_rDia){ markErr('f-fecha'); try{ document.getElementById('f-fecha').focus(); }catch(e){} return; }
@@ -29629,6 +29630,7 @@ function submitPedido(){
     // (25/09) si vivía en su día de devolución, la fecha del formulario ES la de la devolución
     // (26/09) …también con el ✅ puesto (`atcViajeDevolucion`): con `atcEnDevolucion` la entregada quedaba en el día viejo
     if(prev && atcViajeDevolucion(prev)){ _n.pdev=rec.fecha; _n.pturno=normTurno(rec.turno); }
+    if(!prev || !esATC(prev.oc)) _n.dr=1;   // 📅 (14/12) ATC nueva: recojo y devolución lunes o martes desde enero 2027 (`atcReglaNueva`)
     setAtcDatos(rec, _n);
   }
   /* 🏷️ (mejora 466) Un precio MUY por debajo del de siempre pregunta por qué (nunca frena: «Corregir» vuelve al formulario). Solo los
@@ -30315,7 +30317,7 @@ function avisaFormPintar(){
   if(c && !puede) c.checked=false;
   var on=avisaFormOn(), view=document.getElementById('view-form');
   if(view) view.classList.toggle('avisa-cuando', on);
-  var lt=document.getElementById('f-fecha-lbt'); if(lt) lt.textContent = on ? 'Volver a llamar el…' : (docTipoSel()==='ATC' ? ((EDIT_ID && (function(){ try{ return atcViajeDevolucion(findById(EDIT_ID)); }catch(e){ return false; } })()) ? '🔁 Día de la devolución' : '🎧 Día del recojo (lunes o martes)') : 'Fecha de entrega');   // (Fable A3)
+  var lt=document.getElementById('f-fecha-lbt'); if(lt) lt.textContent = on ? 'Volver a llamar el…' : (docTipoSel()==='ATC' ? ((EDIT_ID && (function(){ try{ return atcViajeDevolucion(findById(EDIT_ID)); }catch(e){ return false; } })()) ? '🔁 Día de la devolución' : ('🎧 Día del recojo (lunes o martes'+((function(){ try{ return atcReglaNueva(EDIT_ID ? findById(EDIT_ID) : null); }catch(e){ return false; } })() ? (' desde el '+fmtFechaCorta(ATC_DIAS_DESDE)+'/'+ATC_DIAS_DESDE.slice(0,4)) : '')+')')) : 'Fecha de entrega');   // (Fable A3) · 📅 (14/12) la ATC nueva, desde enero 2027
   var inf=document.getElementById('f-avisa-info'); if(inf) inf.hidden=!on;
   var ff=document.getElementById('f-fecha');
   if(ff && on){ ff.min=tomorrowStr(); ff.max=stockSumarDias(todayStr(), AVISA_MAX_DIAS); }
@@ -41458,6 +41460,7 @@ function reproConfirmar(){
   var f=REPRO.fecha, t=REPRO.turno;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(f)){ toast('Elegí la nueva fecha','err'); return; }
   if(f===p.fecha && t===normTurno(p.turno)){ toast('Es la misma fecha y el mismo turno','err'); return; }
+  if(f!==p.fecha && atcFechaFrena(p, f, function(){ reproConfirmar(); })) return;   // 📅 (14/12) ATC nueva: lunes o martes desde enero 2027
   /* ❓ (16/11) Las preguntas de acá van en la ventana del panel: mientras se espera la respuesta no se mueve nada, y al contestar vuelve a
      correr (con lo ya contestado) hasta llegar al final. */
   var _otra=function(){ reproConfirmar(); };
@@ -46126,6 +46129,7 @@ function guardarProgramarDevAtc(id){
   if(!f){ toast('Falta el día de la devolución','err'); return; }
   if(f<todayStr()){ toast('La devolución no puede programarse para un día que ya pasó','err'); return; }
   if(atcDevuelta(p) && f<atcDevuelta(p)){ toast('No se le puede devolver antes de que volviera de fábrica ('+fmtFecha(atcDevuelta(p))+')','err'); return; }
+  if(atcFechaFrena(p, f, function(){ guardarProgramarDevAtc(id); })) return;   // 📅 (14/12) ATC nueva: lunes o martes desde enero 2027
   /* (26/09) El MISMO día del recojo el botón ya se habilita (la fecha «llegó»), y si el chofer no
      lo tildó puede que todavía no haya ido: programar muda la ATC al día de la devolución y el
      viaje de HOY a buscarlo sale de su lista y de la carga. Se pregunta antes. */
@@ -65735,11 +65739,38 @@ function atcRecogidoDesdeAtc(id){
 var ATC_DIAS_RECOJO=[1,2];
 function atcDiaPermitido(f){ return ATC_DIAS_RECOJO.indexOf(dowDe(f))>=0; }
 /* ¿Este día de recojo no vale? Una devolución, o una ATC a la que no le cambiaron el día, no se miran. */
+/* 📅 (14/12, dueño: «bloquea las ATC: que no se pueda elegir una fecha que no sea lunes o martes de enero 2027 en adelante» → «solo lunes o
+   martes desde enero», «con la clave, pregunta», «recojo y devolución de nuevas ATC, no las ya cargadas») Una ATC NUEVA lleva `atc.dr=1` (la
+   pone `submitPedido` al crearla): su recojo Y su devolución van lunes o martes desde el `ATC_DIAS_DESDE` (lunes 04/01/2027). Las ya cargadas
+   (sin `dr`) siguen con la regla del 19/11 (solo el recojo, lunes o martes, sin piso). Con la contraseña, se pregunta (`atcFechaFrena`). */
+var ATC_DIAS_DESDE='2027-01-04';
+function atcReglaNueva(p){ if(!p || !esATC(p.oc)) return true; var a=atcDe(p); return !!(a && a.dr); }
+function atcDiaOk(f, nueva){ return atcDiaPermitido(f) && (!nueva || String(f)>=ATC_DIAS_DESDE); }
 function atcDiaMal(f, prev){
   if(typeof navigator!=='undefined' && navigator.webdriver && !window.ATC_DIA_PRUEBA) return false;
-  if(!f || atcDiaPermitido(f)) return false;
-  if(prev && esATC(prev.oc) && (atcDevProg(prev) || atcViajeDevolucion(prev) || prev.fecha===f)) return false;
+  if(!f) return false;
+  var nueva=atcReglaNueva(prev);
+  if(atcDiaOk(f, nueva)) return false;
+  if(prev && esATC(prev.oc) && prev.fecha===f) return false;   // el día no se tocó
+  if(prev && esATC(prev.oc) && !nueva && (atcDevProg(prev) || atcViajeDevolucion(prev))) return false;   // una ya cargada: la devolución no se mira
   return true;
+}
+/* El texto del freno: con el piso de enero si es una ATC nueva. */
+function atcDiaMalTxt(f, nueva){
+  var dia=fmtFecha(f)+' es '+diaSemana(f);
+  if(nueva && String(f)<ATC_DIAS_DESDE) return 'Las ATC se agendan solo los LUNES o MARTES desde el '+fmtFecha(ATC_DIAS_DESDE)+' (el '+dia+'). Elegí un lunes o un martes desde esa fecha.';
+  return 'Las ATC se agendan solo los LUNES o MARTES. El '+dia+': elegí un lunes o un martes.';
+}
+/* Para mover una ATC NUEVA (programar o cambiar la devolución, 📅 Reprogramar, «No salió · reprogramar»): sin la contraseña no deja; con
+   ella pregunta. Devuelve true si hay que frenar (o esperar la respuesta). Las ya cargadas no se miran acá. */
+function atcFechaFrena(p, f, otra){
+  if(typeof navigator!=='undefined' && navigator.webdriver && !window.ATC_DIA_PRUEBA) return false;
+  if(!p || !esATC(p.oc) || !atcReglaNueva(p) || !f || atcDiaOk(f, true)) return false;
+  if(!UNLOCKED){ toast('🎧 '+atcDiaMalTxt(f, true),'err',9000); return true; }
+  var r=preguntaYa('🎧 '+atcDiaMalTxt(f, true)+'\n\nVos tenés la clave de Administración.\n\nAceptar: agendarla igual ese día.\nCancelar: cambiar el día.',
+    { icono:'🎧', aviso:true, titulo:'Las ATC van lunes o martes', lineas:[atcDiaMalTxt(f, true)+' Un vendedor no puede; vos tenés la clave de Administración.'],
+      no:'📅 Cambiar el día', si:'💾 Agendarla igual' }, otra);
+  return r!==true;
 }
 function atcFabDesdeFicha(id){ marcarRecogidoFab(id); try{ renderAdmin(); }catch(e){} try{ reabrirFicha(id); }catch(e){} }
 function atcFabDesdeLista(id){ marcarRecogidoFab(id); try{ renderAdmin(); }catch(e){} }
@@ -66449,6 +66480,7 @@ function cierreEntRpConfirmar(){
   var f=CIERRE_ENT_RP.f, t=CIERRE_ENT_RP.t;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(f)){ toast('Elegí el día nuevo','err'); return Promise.resolve(null); }
   if(f===p.fecha && t===normTurno(p.turno)){ toast('Es el mismo día y el mismo turno','err'); return Promise.resolve(null); }
+  if(f!==p.fecha && atcFechaFrena(p, f, function(){ cierreEntRpConfirmar(); })) return Promise.resolve(null);   // 📅 (14/12) ATC nueva
   var av=reproAvisos(p, f, t), _otra=function(){ cierreEntRpConfirmar(); };   // ❓ (16/11) al contestar en la ventana del panel, vuelve a correr
   if(av.length && !preguntaYa('⚠️ Ojo:\n\n   • '+av.join('\n   • ')+'\n\n¿Reprogramar igual?',
       { titulo:'¿Reprogramar igual?', icono:'⚠️', aviso:true, sub:(ocEtiq(p.oc)||p.cliente||'Pedido')+' → '+diaSemana(f)+' '+fmtFechaCorta(f)+' · '+t, lineas:av,
