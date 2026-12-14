@@ -2555,7 +2555,7 @@ programar la devolución movía la fecha y avisaba. `fhAtcViajes(H, p)` dice de 
 'quitar', o un cambio del recojo ('rec') / de la devolución ('dev'); `fcvDatos` NO avisa 'prog'/'quitar' y `fcvCambioTxt(e, vj)` empieza con
 «🎧 RECOJO ·» o «🔁 DEVOLUCIÓN ·». «Cambiar devolución» deja ahora «🎧 cambiar la devolución de la ATC» (un «programar» con la devolución ya puesta
 también cuenta como cambio). La historia del pedido (`pedHistDatos`) dice «programó la devolución para el…» y «Recojo · / Devolución · …», y la
-ficha de la ATC (`verAtc`) la muestra SOLO con la contraseña. Página 2026-12-14-b.
+ficha de la ATC (`verAtc`) la muestra SOLO con la contraseña. Página 2026-12-14-b, PUBLICADA 14/12 (`7b928baa`).
 
 ## 🧾 Quién puso o sacó el «Entregado» (§4pl, 10/11; dueño: *«quiero ver quién lo puso o qué pasó»* → *«si armalo»*; PUBLICADO 10/11, versión 2026-11-10-g, `4f830a3`)
 El 11-096 (entrega 13/11) salió ENTREGADO en Mis pedidos y no había forma de saber quién: la planilla no guarda historia del ✅. Ahora cada guardado
@@ -3518,7 +3518,7 @@ correo + el mensaje de **WhatsApp**.
 - Colores del formulario con más contraste (`#view-form{--green;--teal-dk;--amber}`, Guardar y los botones elegidos `#00766f`) y el texto nuevo de
   `claveMotivoLineas`. «Ir al monto del pago» (opcional de ChatGPT) NO se incluyó.
 
-## 📷 Las fotos: hasta 10, el error que queda escrito y la foto de la nota en las fichas (14/12; dueño: «permite que puedan subir hasta 10 fotos… ¿qué pasa si no se sube? ¿sale mensaje de error?» → «10» en comprobantes, ATC y revisiones; y «las fotos que suben los vendedores en PEDIDO… no se ven en contabilidad… debería verse todo lo que se sube de cada cliente»; página 2026-12-14-b y servidor 2026-12-14-a EN LA RAMA)
+## 📷 Las fotos: hasta 10, el error que queda escrito y la foto de la nota en las fichas (14/12; dueño: «permite que puedan subir hasta 10 fotos… ¿qué pasa si no se sube? ¿sale mensaje de error?» → «10» en comprobantes, ATC y revisiones; y «las fotos que suben los vendedores en PEDIDO… no se ven en contabilidad… debería verse todo lo que se sube de cada cliente»; PUBLICADO 14/12: servidor 2026-12-14-a por `publicar-gs.yml` (versión 113 de Google, contesta 2026-12-14-a; volver atrás: la versión 112 = la 13-a) y página 2026-12-14-b, `7b928baa`; volver atrás de la página: la 2026-12-14-a, `c5a8eae5`)
 - Topes: `COMP_MAX`=10 (antes 4: formulario, Contabilidad, retiros, cobranza), `ATC_FOTOS_MAX`=10 (antes 2), `CRV_FOTOS_MAX`/`CRP_FOTOS_MAX`=10
   (antes 4). Claude sigue leyendo 2 fotos de una ATC (`atfFotos`, el costo). ⚠️ `compsArr` corta al LEER en `COMP_MAX`: una página vieja lee 4.
   Por eso cada guardado lleva **`im:10`** y el servidor **2026-12-14-a** (`fotosQueSePierden_` en `doSave`) contesta `actualizar` (motivo
