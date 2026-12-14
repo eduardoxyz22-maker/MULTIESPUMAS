@@ -174,6 +174,26 @@ function PREPARAR(){
     return t2===t3;
   });
   chk('leer y volver a leer el stock da lo mismo', idem===true, idem);
+  /* ── 5. (14/12) La medida: «Otros… 50×90» en la CH2533 decía «📐 MEDIDA ESPECIAL · se fabrica a pedido» con 120 en almacén ── */
+  console.log('\n── 5. La medida de las NASA (14/12) ──');
+  const M = await ev(async () => {
+    var x=function(c, d, m){ return { codigo:c, desc:d, medida:m, cant:1 }; };
+    var r={
+      esp90:[saldoMedidaEspecial(x('CH2533','NASA ALTO FREEZE DUOFLEX','50×90')), saldoMedidaEspecial(x('CH1244','TRAVESSEIRO GELFLEX NASA ALTO DUOFLEX','50x90'))],
+      espAnt:saldoMedidaEspecial(x('CH1246','ALMOHADA TRAVESSEIRO ANTISOFOCANTE NASA','50x90')),
+      otro90:saldoCodigoOtro(x('CH2533','NASA ALTO FREEZE DUOFLEX','50×90')),
+      otro70:saldoCodigoOtro(x('CH2533','NASA ALTO FREEZE DUOFLEX','50x70')),
+      espColchon:saldoMedidaEspecial(x('CH1201','TITANIO ICE','160x200'))
+    };
+    var c=await _probarCodigo('CH2533'), card=document.querySelectorAll('#f-productos .prod-card')[0];
+    r.med=card.querySelector('.prod-medida').value;
+    return r; });
+  chk('NA20. la NASA FREEZE y la GELFLEX con 50×90 ya no son «medida especial» (el código dice qué producto es)', M.esp90 && M.esp90[0]===false && M.esp90[1]===false, M);
+  chk('NA21. la ANTISOFOCANTE (sin medida de venta) con stock en Moreno tampoco', M.espAnt===false, M.espAnt);
+  chk('NA22. con 50×90 avisa «el código es de 50x70»; con 50x70, nada', M.otro90 && M.otro90.m==='50x70' && M.otro90.por==='medida' && M.otro70===null, [M.otro90, M.otro70]);
+  chk('NA23. escribir CH2533 pone la medida 50x70 sola', M.med==='50x70', M.med);
+  chk('NA24. un colchón de la lista en 160x200 sigue siendo medida especial', M.espColchon===true, M.espColchon);
+
   chk('sin errores en la página', errores.length===0, errores.slice(0,3));
 
   console.log('\n'+PASS+' bien · '+FAIL+' mal');

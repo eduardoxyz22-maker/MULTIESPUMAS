@@ -248,6 +248,10 @@ Propiedades del script.
     NASA que se vende es la **CH1195** (ALM/NASA); **CH1244, CH2533 y CH1246 entraron a `CODIGOS` con el nombre del Excel y SIN medida**
     (PUBLICADO 16/10 11:42, `27f0134`, Pages OK): así su clave es la misma que ya tenían en el stock y no se parten. `PRY_NO_UNIDAD` lleva `TRAVESSEIRO` y `NASA` (si no,
     la Proyección las contaba como colchones). `tests/test_almohadas_nasa.js` (20).
+    · 📐 (14/12, dueño, con la CH2533 y la CH1244 en «Otros… 50×90» → «📐 MEDIDA ESPECIAL» con 120 y 44 en almacén: *«ESE PRODUCTO HAY EN ALMACÉN»*) un código de la lista SIN medida
+      no es «medida especial» si su clave tiene stock (`saldoMedidaEspecial`: el código dice qué producto es). La CH1244 y la CH2533 llevan **`mv:"50x70"`**
+      (la medida de VENTA, del sistema): escribir el código pone 50x70 y otra medida avisa «el código es de 50x70» (`saldoCodigoOtro`, `mv:true`).
+      ⚠️ `mv` NO es `m`: la clave del stock sigue sin medida. `test_almohadas_nasa` §5 (NA20-NA24).
   - 🎨 El encabezado del «📋 Plan de stock» va CLARO con letra oscura (§4lp, 16/10, dueño: *«fondo negro, letra gris… no leo»*): el
     `thead th` general es negro, y una tabla que ponga su color de letra en `th` tiene que poner también su fondo. `tests/test_stock_contraste.js`.
   - **🤖 Revisión automática** (§4cq, §4cr): `stockAsignar()` reparte el stock entre los
