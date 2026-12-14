@@ -76590,6 +76590,20 @@ function crvCambiar(id, fn){
   };
   return Promise.resolve(typeof refrescarEstadoYa==='function' ? refrescarEstadoYa() : null).catch(function(){}).then(function(){ return intentar(findById(id), 0); });
 }
+/* Evitar que una decisión use evidencia o un fallo que cambió con la ficha abierta.
+   La comparación ocurre de nuevo en el reintento con la versión que devolvió la hoja. */
+function crvEstadoDeFicha(c){
+  return JSON.stringify([c.t,c.por,c.vende,c.req||{},c.fot||[],c.fotK||[],c.pp||[],c.r||'',c.rt||0,c.rq||'',c.rm||'',c.rs||[]]);
+}
+function crvCambioDeFicha(c, estado, sugerencia){
+  if(estado!==crvEstadoDeFicha(c)) return 'Cambió la revisión. Leé la evidencia más reciente y volvé a abrir la ficha antes de confirmar.';
+  if(sugerencia && (!crvIaVigente(c) || sugerencia!==JSON.stringify(c.ia))) return 'Cambió la sugerencia. Volvé a revisar la ficha antes de usarla.';
+  return '';
+}
+function crvPuedeUsarIa(c){
+  if(!c || !c.ia || !crvIaVigente(c)){ toast('La sugerencia quedó desactualizada. Revisá la evidencia nueva.', 'err'); return false; }
+  return true;
+}
 var CRV_DEC={ id:'', modal:0 };
 function crvVolver(){ if(CRV_DEC.modal) crvAbrir(); else closeModal(); }
 /** Administración decide: abre la ficha de la decisión (quién, motivo y respaldo). Solo con la contraseña. */
@@ -76598,6 +76612,7 @@ function crvDecidirAbrir(id, quien){
   if(typeof UNLOCKED==='undefined' || !UNLOCKED){ toast('Para decidir hace falta la contraseña de Administración.', 'err'); return; }
   var p=findById(id), c=p && crvDe(p); if(!c){ toast('Ese pedido ya no está.', 'err'); return; }
   CRV_DEC={ id:String(id), modal:crvAbierta()?1:0, ia:0 };
+  CRV_DEC.estado=crvEstadoDeFicha(c);
   var ven=c.vende||p.vendedor||'', opc=[ven, c.por].filter(function(n, i, A){ return n && A.indexOf(n)===i; });
   var sel=quien || c.r || '';
   var h='<div class="modal-h"><h3>⚖️ ¿De quién es el cliente?</h3><button class="modal-x" onclick="crvVolver()" aria-label="Volver">✕</button></div>'+
@@ -76610,7 +76625,7 @@ function crvDecidirAbrir(id, quien){
       '<div class="crvd-rs">'+CRV_RESPALDO.map(function(x){ return '<label><input type="checkbox" value="'+x[0]+'"'+((c.r===sel && (c.rs||[]).indexOf(x[0])>=0)?' checked':'')+'> '+esc(x[1])+'</label>'; }).join('')+'</div></div>'+
     '<label class="crvd-q"><b>Motivo de la decisión</b> <span class="crv-s">(lo leen las dos vendedoras; mínimo '+CRV_MOTIVO_MIN+' letras)</span>'+
       '<textarea id="crvd-m" rows="4" maxlength="800" placeholder="Ej.: la cotización de Carola del 12/11 es del mismo modelo y medida, y el cliente confirmó el viernes con ella. Isabel solo cobró en tienda (Caso A).">'+esc(c.r===sel ? (c.rm||'') : '')+'</textarea></label>'+
-    '<div class="crvf-falta" id="crvd-falta" hidden></div>'+
+    '<div class="crvf-falta" id="crvd-falta" role="alert" hidden></div>'+
     '<div class="modal-actions"><button type="button" class="btn btn-sm btn-ghost" onclick="crvVolver()">Cancelar</button>'+
       '<button type="button" class="btn btn-sm btn-ghost" onclick="crvPruebasAbrir(\''+esc(String(id).replace(/'/g,''))+'\')">📎 Mejor pedir más pruebas</button><span style="flex:1"></span>'+
       '<button type="button" class="btn btn-sm btn-primary" id="crvd-ok" onclick="crvDecidirConfirmar()">⚖️ Guardar la decisión</button></div></div>';
@@ -76631,14 +76646,17 @@ function crvDecidirConfirmar(){
   if(D.falta.length){ decir('Falta: '+D.falta.join(' · ')); return; }
   if(btn){ btn.disabled=true; btn.textContent='⏳ Guardando…'; }
   var t=Date.now(), rq=String(quienEdita()||'Administración').slice(0,60), usoIa=!!CRV_DEC.ia;
+  var estado=CRV_DEC.estado, sugerencia=CRV_DEC.sugerencia;
   return crvCambiar(id, function(c){
+    var cambio=crvCambioDeFicha(c,estado,sugerencia); if(cambio) return cambio;
     if(c.r){ c.rh=(c.rh||[]).concat([{ r:c.r, rt:c.rt||0, rq:c.rq||'', rm:c.rm||'', rs:c.rs||[] }]).slice(-5); }
     c.r=String(D.r).slice(0,60); c.rt=t; c.rq=rq; c.rm=D.rm.slice(0,800); c.rs=D.rs.slice(0,16);
     if(usoIa) c.ri=1; else delete c.ri;   // 🤖 partió de la pre-decisión de Claude
     return '';
   }).then(function(R){
     if(!R.ok){ if(btn){ btn.disabled=false; btn.textContent='⚖️ Guardar la decisión'; } decir(R.msg); return R; }
-    toast('Anotado: el cliente es de '+D.r+'. Las dos vendedoras ven el motivo.', 'ok');
+    if(R.local) toast('Decisión pendiente de enviar. Quedó en este dispositivo. Las asesoras la verán al sincronizarse.', '', 8500);
+    else toast('Anotado: el cliente es de '+D.r+'. Las dos vendedoras ven el motivo.', 'ok');
     try{ admHacerPintar(); }catch(e){}
     try{ qaPugnaPintar(); }catch(e){}
     crvVolver(); return R;
@@ -76649,6 +76667,10 @@ function crvPruebasAbrir(id, o){
   if(typeof UNLOCKED==='undefined' || !UNLOCKED){ toast('Para pedir pruebas hace falta la contraseña de Administración.', 'err'); return; }
   var p=findById(id), c=p && crvDe(p); if(!c){ toast('Ese pedido ya no está.', 'err'); return; }
   if(!CRV_DEC.id || CRV_DEC.id!==String(id)) CRV_DEC={ id:String(id), modal:crvAbierta()?1:0 };
+  if(o && o.ia && !crvPuedeUsarIa(c)) return;
+  CRV_DEC.estado=crvEstadoDeFicha(c);
+  CRV_DEC.sugerencia=o && o.ia ? JSON.stringify(c.ia) : '';
+
   var ven=c.vende||p.vendedor||'';
   var h='<div class="modal-h"><h3>📎 Pedir más pruebas</h3><button class="modal-x" onclick="crvVolver()" aria-label="Volver">✕</button></div>'+
     '<div class="modal-b crvd">'+
@@ -76659,7 +76681,7 @@ function crvPruebasAbrir(id, o){
     '<label class="crvd-q"><b>Qué necesitás que muestren</b> <span class="crv-s">(lo leen en su «Para hacer»; mínimo 10 letras)</span>'+
       '<textarea id="crvp-x" rows="4" maxlength="800" placeholder="Ej.: la captura completa del chat de Kommo del 10 al 14/11 con las fechas, y la cotización que le mandaste (§6: no se aceptan capturas recortadas)."></textarea></label>'+
     '<a class="crv-instr" href="'+CRV_INSTR_URL+'" target="_blank" rel="noopener">📜 Ver el instructivo completo</a>'+
-    '<div class="crvf-falta" id="crvp-falta" hidden></div>'+
+    '<div class="crvf-falta" id="crvp-falta" role="alert" hidden></div>'+
     '<div class="modal-actions"><button type="button" class="btn btn-sm btn-ghost" onclick="crvVolver()">Cancelar</button><span style="flex:1"></span>'+
       '<button type="button" class="btn btn-sm btn-primary" id="crvp-ok" onclick="crvPruebasConfirmar()">📎 Pedir las pruebas</button></div></div>';
   openModal(h);
@@ -76677,9 +76699,13 @@ function crvPruebasConfirmar(){
   if(falta.length){ if(box){ box.hidden=false; box.textContent='Falta: '+falta.join(' · '); } return; }
   if(btn){ btn.disabled=true; btn.textContent='⏳ Guardando…'; }
   var t=Date.now(), q=String(quienEdita()||'Administración').slice(0,60);
-  return crvCambiar(id, function(c){ c.pp=(c.pp||[]).concat([{ t:t, q:q, a:a, x:x.slice(0,800), rsp:[] }]).slice(-6); return ''; }).then(function(R){
+  var estado=CRV_DEC.estado, sugerencia=CRV_DEC.sugerencia;
+  return crvCambiar(id, function(c){
+    var cambio=crvCambioDeFicha(c,estado,sugerencia); if(cambio) return cambio;
+    c.pp=(c.pp||[]).concat([{ t:t, q:q, a:a, x:x.slice(0,800), rsp:[] }]).slice(-6); return ''; }).then(function(R){
     if(!R.ok){ if(btn){ btn.disabled=false; btn.textContent='📎 Pedir las pruebas'; } if(box){ box.hidden=false; box.textContent=R.msg; } return R; }
-    toast('Listo: '+a.join(' y ')+' lo '+(a.length>1?'ven':'ve')+' en su «Para hacer».', 'ok');
+    if(R.local) toast('Solicitud de pruebas pendiente de enviar. Quedó en este dispositivo. Aparecerá en «Para hacer» al sincronizarse.', '', 8500);
+    else toast('Listo: '+a.join(' y ')+' lo '+(a.length>1?'ven':'ve')+' en su «Para hacer».', 'ok');
     try{ qaPugnaPintar(); }catch(e){}
     crvVolver(); return R;
   });
@@ -76727,13 +76753,17 @@ function crvIaHtml(p, enFicha){
   var id=String(p.id).replace(/'/g,''), ia=c.ia, vig=crvIaVigente(c);
   if(CRV_IA.corriendo[String(p.id)]) return '<div class="crv-ia"><b>🤖 Claude está revisando las capturas y Kommo…</b></div>';
   if(!ia) return crvIaActivo() ? '<div class="crv-ia crv-ia-0"><b>🤖 Pre-decisión de Claude</b> <span class="crv-s">'+esc(CRV_IA.err[String(p.id)]||'todavía no la pidió')+'</span> <button type="button" class="btn btn-sm btn-ghost" onclick="crvIaPedir(\''+id+'\',1)">🤖 Pedírsela</button></div>' : '';
+  if(!vig){
+    var accion=!enFicha && crvIaActivo() ? '<button type="button" class="btn btn-sm" onclick="crvIaPedir(\''+id+'\',1)">Actualizar sugerencia</button>' : '';
+    return '<div class="crv-ia" role="status"><b>Sugerencia anterior desactualizada</b><p>Desde la última revisión llegó evidencia nueva. Leela antes de decidir. Podés completar la ficha a mano o pedir otra sugerencia desde la lista.</p>'+accion+'</div>';
+  }
   var quien=ia.pr==='carga'||ia.pr==='reclama' ? ('es de '+(ia.r||'—')) : CRV_IA_PR[ia.pr]||'';
   var R=crvRespTxt(ia.rs);
   var usar=ia.pr==='faltan_pruebas' ? '<button type="button" class="btn btn-sm" onclick="crvPruebasAbrir(\''+id+'\',{ia:1})">📎 Pedir esas pruebas</button>'
     : '<button type="button" class="btn btn-sm" onclick="crvIaUsar(\''+id+'\')">⚖️ Usar esta pre-decisión</button>';
   if(enFicha) usar=ia.pr==='faltan_pruebas' ? '<button type="button" class="btn btn-sm" onclick="crvPruebasAbrir(\''+id+'\',{ia:1})">📎 Pedir esas pruebas</button>' : '<button type="button" class="btn btn-sm" onclick="crvIaLlenar()">⬇️ Pasarla al formulario</button>';
   return '<div class="crv-ia"><div class="crv-ia-cab"><b>🤖 Pre-decisión de Claude: '+esc(quien)+'</b>'+(ia.caso?' <span class="crv-est">Caso '+esc(ia.caso)+'</span>':'')+' <span class="crv-est crv-ia-'+esc(ia.conf||'baja')+'">confianza '+esc(ia.conf||'baja')+'</span>'+
-    (vig ? '' : ' <span class="crv-est pend">llegó evidencia nueva después</span>')+'</div>'+
+    '</div>'+
     (ia.m ? '<div class="crv-dec-m">'+esc(ia.m)+'</div>' : '')+
     (ia.pedir ? '<div class="crv-dec-m"><b>Pedir'+(ia.pa?(' a '+esc({reclama:c.por||'la que reclamó', carga:c.vende||p.vendedor||'la que cargó', las_dos:'las dos'}[ia.pa]||'')):'')+':</b> '+esc(ia.pedir)+'</div>' : '')+
     (R.length ? '<div class="crv-dec-r">'+R.map(function(t){ return '<span class="crv-est">'+esc(t)+'</span>'; }).join(' ')+'</div>' : '')+
@@ -76744,11 +76774,15 @@ function crvIaHtml(p, enFicha){
 /** «Usar esta pre-decisión»: abre la ficha de decidir ya llena con lo que propuso Claude (Eduardo lo cambia o agrega lo suyo). */
 function crvIaUsar(id){
   var p=findById(id), c=p && crvDe(p), ia=c && c.ia; if(!ia) return;
+  if(!crvPuedeUsarIa(c)) return;
   crvDecidirAbrir(id, ia.r||'');
   crvIaLlenar();
 }
 function crvIaLlenar(){
   var p=findById(CRV_DEC.id), c=p && crvDe(p), ia=c && c.ia; if(!ia) return;
+  if(!crvPuedeUsarIa(c)) return;
+  if(CRV_DEC.estado!==crvEstadoDeFicha(c)){ toast('Cambió la revisión. Volvé a abrir la ficha.', 'err'); return; }
+  CRV_DEC.sugerencia=JSON.stringify(ia);
   if(ia.r) document.querySelectorAll('input[name="crvd-r"]').forEach(function(i){ i.checked=(i.value===ia.r); });
   document.querySelectorAll('.crvd-rs input').forEach(function(i){ if((ia.rs||[]).indexOf(i.value)>=0) i.checked=true; });
   var m=document.getElementById('crvd-m'); if(m && !String(m.value||'').trim() && ia.kok) m.value=ia.m||'';   // con Kommo incompleto el motivo no se precarga
