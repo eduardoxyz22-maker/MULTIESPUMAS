@@ -31886,6 +31886,24 @@ function archivosVentaHtml(p){
   if(a) g.push('<div class="arv-g"><div class="arv-t">🎧 Fotos del producto (ATC)</div>'+a+'</div>');
   return g.length ? ('<div class="arv" id="cta-archivos">'+g.join('')+'</div>') : '';
 }
+/* 💵 (14/12, dueño con la venta 12-202: «¿dónde está la confirmación del pago? ahí yo no veo comprobante» → «agrega los comprobantes en la
+   ficha») Los comprobantes de cada pago registrado, agrupados por pago (método, monto, día, recibo), para la ficha de Mis pedidos y la de
+   Administración («Más datos»: lleva plata). En Contabilidad ya van al lado de cada pago. Salen de `contaPagos` (lo mismo que el Cuadre). */
+function pagosFotosLista(p){
+  var L=[]; try{ if(!p || esFilaSistema(p) || esBorrador(p)) return L; contaPagos(p).forEach(function(c){ var a=compsArr(c.comps!=null?c.comps:c.comp); if(a.length) L.push({ c:c, a:a }); }); }catch(e){}
+  return L;
+}
+function pagosFotosIds(p){ var ids=[]; pagosFotosLista(p).forEach(function(g){ g.a.forEach(function(f){ ids.push(f); }); }); return ids; }
+function pagosFotosHtml(p){
+  var L=pagosFotosLista(p); if(!L.length) return '';
+  var pid=String(p.id).replace(/[^\w-]/g,''), k=0;
+  return '<div class="arv pfo">'+L.map(function(g){
+    var c=g.c, n=limpiaNota(c.nota), m=Number(c.monto)||0;
+    var tit=(esEnvio(c)?'🚚 Recargo · ':'💵 ')+(cobroMetodoTxt(c)||'Pago')+(m>0?(' · '+fmtBs(m)):'')+(c.fecha?(' · '+fmtFechaCorta(c.fecha)):'')+(n?(' · recibo '+n):'');
+    return '<div class="arv-g"><div class="arv-t">'+esc(tit)+'</div><div class="atc-fotos">'+g.a.map(function(fid){ var i=k++;
+      return '<span class="foto">'+fotoImgHtml(fid,{alt:'Comprobante de pago', title:'Ver el comprobante en grande', onclick:"abrirVisor('"+pid+"',"+i+",'pagos')"})+'</span>'; }).join('')+'</div></div>';
+  }).join('')+'</div>';
+}
 function atcFotosTiraHtml(p){
   var a=atcFotos(p); if(!a.length) return '';
   var pid=String(p.id).replace(/[^\w-]/g,'');
@@ -47575,9 +47593,9 @@ var VISOR={ids:[], i:0, tit:'', pid:''};
 function abrirVisor(pid, idx, cual){
   var p=findById(pid); if(!p) return;
   /* 📷 (§4lh) `cual==='atc'` = las fotos del producto de la ATC; si no, las de la entrega (como las muestra `fotosHtml`). */
-  var a=(cual==='atc') ? atcFotos(p) : (cual==='nota') ? notaFotosDe(p) : fotosEntregaDe(p); if(!a.length) return;
+  var a=(cual==='atc') ? atcFotos(p) : (cual==='nota') ? notaFotosDe(p) : (cual==='pagos') ? pagosFotosIds(p) : fotosEntregaDe(p); if(!a.length) return;
   VISOR={ ids:a, i:Math.min(Math.max(0, idx||0), a.length-1), pid:pid,
-          tit:(p.cliente||'')+(p.oc?(' · '+ocEtiq(p.oc)):'')+(cual==='atc'?' · fotos del producto':cual==='nota'?(' · nota de venta'+(p.nota?(' N° '+p.nota):'')):(' · '+fmtFecha(p.fecha))) };
+          tit:(p.cliente||'')+(p.oc?(' · '+ocEtiq(p.oc)):'')+(cual==='atc'?' · fotos del producto':cual==='pagos'?' · comprobantes de pago':cual==='nota'?(' · nota de venta'+(p.nota?(' N° '+p.nota):'')):(' · '+fmtFecha(p.fecha))) };
   renderVisor();
 }
 function renderVisor(){
@@ -49879,6 +49897,7 @@ function misAnchaFichaHtml(p, o){
       rw('Fotos de la entrega', fotosHtml(p, false), true)+
       (atcFotos(p).length ? rw('📷 Fotos del producto', atcFotosTiraHtml(p), true) : '')+
       (notaFotoTiraHtml(p) ? rw('🧾 Foto de la nota de venta', notaFotoTiraHtml(p), true) : '')+   // 🧾 (14/12)
+      (pagosFotosHtml(p) ? rw('💵 Comprobantes de pago', pagosFotosHtml(p), true) : '')+   // 💵 (14/12)
     '</div>'+o.fleteSec+o.ubicSec;
   return '<div class="modal-h"><h3>'+esc(p.cliente||'Pedido')+(p.oc?(' · '+esc(ocEtiq(p.oc))):'')+
       ((misVeNota() && p.nota && !esATC(p.oc) && !esRPT(p.oc)) ? (' · Nota '+esc(p.nota)) : '')+
@@ -49944,7 +49963,8 @@ function showMisModal(id){
     row('Entrega', entrega)+row('Stock', estadoStockBadge(p))+row('Chofer', choferVal)+
     row('Fotos de la entrega', fotosHtml(p, false))+
     (atcFotos(p).length ? row('📷 Fotos del producto', atcFotosTiraHtml(p)) : '')+   // 🎧 (§4lh)
-    (notaFotoTiraHtml(p) ? row('🧾 Foto de la nota de venta', notaFotoTiraHtml(p)) : '');   // 🧾 (14/12)
+    (notaFotoTiraHtml(p) ? row('🧾 Foto de la nota de venta', notaFotoTiraHtml(p)) : '')+   // 🧾 (14/12)
+    (pagosFotosHtml(p) ? row('💵 Comprobantes de pago', pagosFotosHtml(p)) : '');   // 💵 (14/12)
   /* El flete se cobra en la puerta: acá es donde la vendedora lo reporta. */
   var fleteSec = envioPendiente(p)
     ? ('<div style="background:var(--red-lt);border:1px solid var(--red-border);border-radius:10px;padding:12px 14px;margin-top:14px">'+
@@ -65945,7 +65965,8 @@ function showPedidoModal(id){
       '<button class="btn btn-sm btn-ghost" onclick="pedirFoto(\''+p.id+'\')">📷 Agregar foto</button>'+
     '</div>';
   var mas='<details class="fl-mas"'+(FICHA_MAS_ABIERTA?' open':'')+' ontoggle="FICHA_MAS_ABIERTA=this.open"><summary>Más datos (venta, cobro, facturación)</summary><div class="fl-mas-in">'+
-    (notaFotoTiraHtml(p) ? ('<div class="fl-sub">🧾 Foto de la nota de venta</div>'+notaFotoTiraHtml(p)) : '')+   // 🧾 (14/12) en «Más datos»: la nota lleva los precios (§4lz, revisión de Fable)
+    (notaFotoTiraHtml(p) ? ('<div class="fl-sub">🧾 Foto de la nota de venta</div>'+notaFotoTiraHtml(p)) : '')+
+    (pagosFotosHtml(p) ? ('<div class="fl-sub">💵 Comprobantes de pago</div>'+pagosFotosHtml(p)) : '')+   // 💵 (14/12) también en «Más datos»   // 🧾 (14/12) en «Más datos»: la nota lleva los precios (§4lz, revisión de Fable)
       row('Nota de venta', esc(p.nota))+
       row(atc?'N° ATC':rpt?'N° de pedido':'N° OC', esc(p.oc))+row(rpt?'Solicitado por':'Vendedor', esc(p.vendedor))+
       row('Ingresado', esc(tsFmt(p.ts)))+row('Celular', esc(p.celular))+row('Garantía a', esc(p.garantia))+
@@ -75085,7 +75106,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-14-c';
+var PANEL_V='2026-12-14-d';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

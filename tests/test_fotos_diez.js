@@ -100,13 +100,18 @@ const TXT = path.join(DIR, 'no-es-foto.png'); fs.writeFileSync(TXT, 'texto');
     mb = document.getElementById('modal-box'); o.contaAngosta = mb.innerHTML.indexOf('NOTAFOTO1') >= 0 && /Fotos de esta venta/.test(mb.textContent);
     closeModal(); showMisModal('v1'); await esp(60);
     mb = document.getElementById('modal-box'); o.mis = mb.innerHTML.indexOf('NOTAFOTO1') >= 0 && /Foto de la nota de venta/.test(mb.textContent);
+    o.misPago = mb.innerHTML.indexOf('QRFOTO1') >= 0 && /Comprobantes de pago/.test(mb.textContent) && /QR/.test(mb.textContent) && /recibo 600/.test(mb.textContent);
     closeModal(); showPedidoModal('v1'); await esp(60);
-    mb = document.getElementById('modal-box'); o.adm = mb.innerHTML.indexOf('NOTAFOTO1') >= 0 && /Foto de la nota de venta/.test(mb.textContent) && !!mb.querySelector('details.fl-mas [src*="NOTAFOTO1"], details.fl-mas img');
+    mb = document.getElementById('modal-box'); o.admPago = !!mb.querySelector('details.fl-mas') && mb.querySelector('details.fl-mas').innerHTML.indexOf('QRFOTO1') >= 0 && /Comprobantes de pago/.test(mb.querySelector('details.fl-mas').textContent);
+    o.adm = mb.innerHTML.indexOf('NOTAFOTO1') >= 0 && /Foto de la nota de venta/.test(mb.textContent) && !!mb.querySelector('details.fl-mas [src*="NOTAFOTO1"], details.fl-mas img');
     closeModal();
     abrirVisor('v1', 0, 'nota'); await esp(40);
     o.visor = VISOR && VISOR.ids && VISOR.ids[0] === 'NOTAFOTO1' && /nota de venta N° 600/.test(VISOR.tit);
     try { cerrarVisor(); } catch (e) { const v = document.getElementById('visor'); if (v) v.classList.remove('on'); }
     o.entregaSinNota = fotosEntregaDe(findById('v1')).length === 0;
+    abrirVisor('v1', 0, 'pagos'); await esp(40);
+    o.visorPago = VISOR && VISOR.ids && VISOR.ids[0] === 'QRFOTO1' && /comprobantes de pago/.test(VISOR.tit);
+    try { cerrarVisor(); } catch (e) { const v = document.getElementById('visor'); if (v) v.classList.remove('on'); }
     return o;
   });
   chk('3a. Contabilidad (ficha ancha): «📎 Fotos de esta venta» con la nota N° 600, y el QR sigue en su pago', r.contaAncha.nota && r.contaAncha.qr && r.contaAncha.titulo, r.contaAncha);
@@ -114,6 +119,7 @@ const TXT = path.join(DIR, 'no-es-foto.png'); fs.writeFileSync(TXT, 'texto');
   chk('3c. Mis pedidos: la foto de la nota', r.mis, r);
   chk('3d. Administración: la foto de la nota, adentro de «Más datos» (lleva precios)', r.adm, r);
   chk('3e. se abre en el visor del panel', r.visor, r);
+  chk('3g. (14/12, venta 12-202) los comprobantes de pago se ven en la ficha de Mis pedidos y en «Más datos» de Administración, y se abren en el visor', r.misPago && r.admPago && r.visorPago, r);
   chk('3f. la foto de la nota no se cuenta como foto de la entrega', r.entregaSinNota, r);
 
   console.log('\n── 4. ATC y revisiones ──');

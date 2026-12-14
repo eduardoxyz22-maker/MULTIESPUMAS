@@ -3550,7 +3550,11 @@ correo + el mensaje de **WhatsApp**.
   NORMAL (`imColaTraerDelServidor` → `refrescarEstado`): pasa por `mergePending`, así un retiro va a RETIROS (no a los pedidos) y lo que está en
   camino sigue mandando. La sospecha (1 o 2; un 2 no baja a 1) se borra SOLO al final de `mergePending` si la pantalla quedó con la fila de la
   planilla (`imColaLimpiar(guardar)`: no en `deAca`, ni en la cola, ni en camino, ni abierto en el formulario `EDIT_ID` o en `RET_FORM`).
-- `tests/test_fotos_diez.js` (32), `tests/test_fotos_diez_servidor.js` (14; 5 rojas contra la 13-a). Cambiaron a conciencia:
+- 💵 **Los comprobantes de pago en las fichas** (14/12, dueño con la venta 12-202: *«¿dónde está la confirmación del pago? ahí yo no veo
+  comprobante»* → *«agrega los comprobantes en la ficha y publica»*): `pagosFotosHtml(p)` (de `contaPagos`, agrupados por pago con método,
+  monto, día y recibo) en la ficha de Mis pedidos y en «Más datos» de Administración (lleva plata); en Contabilidad ya van al lado de cada pago.
+  Visor: `abrirVisor(id, i, 'pagos')` (`pagosFotosIds`). Página 2026-12-14-d.
+- `tests/test_fotos_diez.js` (33), `tests/test_fotos_diez_servidor.js` (14; 5 rojas contra la 13-a). Cambiaron a conciencia:
   `test_comp_varias` (12 → 10), `test_atc_obligatorio` (fija el tope en 2 para probar la lógica), `test_cruce_ventas` 8z.
 
 ## 🧩 La segunda propuesta de ChatGPT, 03 + 04 + 01 (14/12; dueño: «aplica las propuestas» → «publica»; PUBLICADO 14/12, página 2026-12-14-a, `c5a8eae5`; el servidor no cambia)
