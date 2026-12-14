@@ -457,8 +457,8 @@ console.log('\n── 8. La página: el cartel en «Nuevo pedido» ──');
     out.faltaKommo = document.getElementById('crvf-falta').textContent;
     crvFotoQuitar(1);
     await crvFotosElegidas({ target:{ files:[{ name:'k.jpg' }], value:'' } }, 1); await espera(20);
-    /* lo que está subiendo ocupa lugar: con 2 y 2 subiendo, de 3 nuevas no sube ninguna */
-    var antes = CRUCE_F.fot.slice(), antesK = CRUCE_F.fotKm.slice(), nSub = nFoto; CRUCE_F.fotSub = 2;
+    /* lo que está subiendo ocupa lugar: con las que hay + las que suben = el tope (CRV_FOTOS_MAX, 10 desde el 14/12), de 3 nuevas no sube ninguna */
+    var antes = CRUCE_F.fot.slice(), antesK = CRUCE_F.fotKm.slice(), nSub = nFoto; CRUCE_F.fotSub = CRV_FOTOS_MAX - CRUCE_F.fot.length;
     await crvFotosElegidas({ target:{ files:[{}, {}, {}], value:'' } }, 1); await espera(20);
     out.lugar = nFoto - nSub; CRUCE_F.fotSub = 0; CRUCE_F.fot = antes; CRUCE_F.fotKm = antesK;
     setv('crvf-o-t', '');
@@ -536,7 +536,7 @@ console.log('\n── 8. La página: el cartel en «Nuevo pedido» ──');
   chk('8s. una gestión de hace 20 días no alcanza (son 15)', /más de 15 días/.test(r3.falta20), r3.falta20);
   chk('⚠️ 8v. capturas: con 1 pide mínimo 2; con 2 sin ninguna de Kommo pide la de Kommo', /mínimo 2 capturas/.test(r3.falta1foto) && !/mínimo 2/.test(r3.faltaKommo) && /de Kommo/.test(r3.faltaKommo), { uno:r3.falta1foto, kommo:r3.faltaKommo });
   chk('8w. «por qué la venta no es de la otra» también es obligatorio', /no es de la otra/.test(r3.faltaOtra), r3.faltaOtra);
-  chk('8z. lo que está subiendo ocupa lugar (máximo 4)', r3.lugar === 0, r3.lugar);
+  chk('8z. lo que está subiendo ocupa lugar (hasta el tope)', r3.lugar === 0, r3.lugar);
   chk('⚠️ 8u. completo: queda en la venta (quién pide, quién vendió, requisitos y capturas con la de Kommo) sin cambiar la vendedora', r3.crv && r3.crv.por === 'Carola Chavez' && r3.crv.vende === 'Isabel Robledo' && r3.crv.req.g.t === 'cot' && r3.crv.req.o.t === 'mia' && r3.crv.req.d === 1 && r3.crv.fot.length === 2 && r3.crv.fotK.length === 1 && r3.crv.fotK[0] === r3.crv.fot[1] && r3.vendedorIgual === 'Isabel Robledo', r3.crv);
   chk('⚠️ 8c1. (Fable 1) si no se pudo guardar, la ventana sigue abierta con los datos y las capturas, y lo dice', /No se pudo guardar el pedido de revisión/.test(r3.errSigue.falta) && r3.errSigue.fotos === 2 && r3.errSigue.ok, r3.errSigue);
   chk('⚠️ 8c2. (Fable 1) si otro tocó la venta en el medio (conflicto), el pedido de revisión va sobre la fila nueva (sin pisar lo de logística)', r3.reintentos === 2 && r3.sobreFresca, r3.reintentos);

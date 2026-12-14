@@ -20,6 +20,8 @@ const chk=(l,c,e)=>{ c?PASS++:FAIL++; console.log((c?'✓':'✗'), l, e!=null?('
   await page.clock.install({ time: new Date('2026-10-15T10:00:00-04:00') });
   await page.goto('file://' + path.resolve(process.env.PEDIDOS || 'pedidos.html'), { waitUntil:'load' });
   await page.clock.runFor(400);
+  /* 📷 (14/12) el tope pasó de 2 a 10 fotos: esta prueba sigue cuidando la lógica del tope con 2 (la de 10 está en test_fotos_diez) */
+  await page.evaluate(() => { ATC_FOTOS_MAX = 2; });
   /* Contra una página sin esto (PEDIDOS=…), una función que falta no corta la prueba: el chequeo queda en rojo. */
   const VACIO=new Proxy(function(){}, { get:(t,k)=> k==='length' ? 0 : (k===Symbol.toPrimitive || k==='toString') ? (()=>'') : (typeof k==='string' && k in Array.prototype) ? Array.prototype[k].bind([]) : VACIO });
   /* …y un paso que se cuelga (contra una página sin esto, una promesa que nunca vuelve) se corta a los 25 s. */

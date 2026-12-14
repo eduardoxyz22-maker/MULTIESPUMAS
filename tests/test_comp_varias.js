@@ -2,7 +2,7 @@
    ⚠️ LO QUE CUIDA (rojo contra lo publicado, `e2f1021`, que solo aceptaba una):
    1. Formulario: elegir 3 imágenes juntas las sube las 3 al pago, de a una.
    2. Contabilidad (el pago que se está por registrar): 2 juntas → las 2.
-   3. Elegir 6 sube solo hasta el tope (4) y lo dice.
+   3. Elegir 12 sube solo hasta el tope (10 desde el 14/12; antes 4) y lo dice.
    Imágenes de 1 píxel hechas en la prueba; la subida a Drive es de mentira.  Se corre:  node tests/test_comp_varias.js */
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
@@ -11,7 +11,7 @@ const chk=(l,c,e)=>{ c?PASS++:FAIL++; console.log((c?'✓':'✗'), l, e!=null?('
 const PEDIDOS = process.env.PEDIDOS || path.resolve('pedidos.html');
 const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'comp-'));
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
-const IMGS = [0,1,2,3,4,5].map(i => { const f = path.join(DIR, 'c'+i+'.png'); fs.writeFileSync(f, PNG); return f; });
+const IMGS = [0,1,2,3,4,5,6,7,8,9,10,11].map(i => { const f = path.join(DIR, 'c'+i+'.png'); fs.writeFileSync(f, PNG); return f; });
 
 (async () => {
   const browser = await chromium.launch({ executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args:['--no-sandbox'] });
@@ -55,7 +55,7 @@ const IMGS = [0,1,2,3,4,5].map(i => { const f = path.join(DIR, 'c'+i+'.png'); fs
   await page.setInputFiles('#fcomp-input', IMGS);
   await esperaQuieta();
   r = await page.evaluate(() => ({ n:FORM_COMPS.length, max:COMP_MAX, toasts:window._toasts }));
-  chk('6 elegidas → se suben hasta el tope y se dice', r.n===r.max && r.toasts.some(t => /se suben las primeras/.test(t)), r);
+  chk('12 elegidas → se suben hasta el tope (10) y se dice', r.n===r.max && r.toasts.some(t => /se suben las primeras/.test(t)), r);
 
   chk('sin errores de la página', errores.length===0, errores.slice(0,3));
   await browser.close();

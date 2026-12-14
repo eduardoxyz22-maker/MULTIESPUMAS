@@ -1,0 +1,113 @@
+/* 📷 (14/12) LAS FOTOS: hasta 10, el error que queda escrito y la foto de la nota de venta en las fichas.
+   Dueño: «permite que puedan subir hasta 10 fotos… ¿qué pasa si no se sube? ¿sale mensaje de error?» y «las fotos que suben los vendedores
+   en PEDIDO… no se ven en contabilidad… debería verse todo lo que se sube de cada cliente indistintamente de dónde se suba».
+   1. Comprobantes: 10 por pago (antes 4); elegir 12 sube 10 y lo dice; mientras sube, «Subiendo la imagen 2 de 3».
+   2. Si NO se sube (sin red, Google dice que no, no es una foto), el motivo queda escrito en el recuadro con «Elegir de nuevo» y se va
+      con la próxima subida buena; el aviso de «sin red» no promete que «se manda solo».
+   3. La foto de la nota de venta (`nfot`) se ve en la ficha de Contabilidad (ancha y angosta), la de Mis pedidos y la de Administración, y
+      se abre en el visor. 4. ATC: 10 fotos. 5. La página manda `im` (el servidor 2026-12-14-a frena a una sin F5).
+   Imágenes de 1 píxel hechas acá; la subida a Drive es de mentira (nada sale a la red). Se corre: node tests/test_fotos_diez.js */
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const path = require('path'), fs = require('fs'), os = require('os');
+let PASS = 0, FAIL = 0;
+const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'), l, e != null ? ('· ' + (typeof e === 'string' ? e : JSON.stringify(e)).slice(0, 300)) : ''); };
+const PEDIDOS = process.env.PEDIDOS || path.resolve('pedidos.html');
+const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'f10-'));
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+const IM = Array.from({ length: 12 }, (_, i) => { const f = path.join(DIR, 'c' + i + '.png'); fs.writeFileSync(f, PNG); return f; });
+const TXT = path.join(DIR, 'no-es-foto.png'); fs.writeFileSync(TXT, 'texto');
+(async () => {
+  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--no-sandbox'] });
+  const page = await browser.newPage({ viewport: { width: 1366, height: 900 }, timezoneId: 'America/La_Paz' });
+  const err = []; page.on('pageerror', e => err.push(e.message)); page.on('dialog', d => d.accept());
+  await page.route(/^https?:/, r => r.abort());
+  await page.clock.setFixedTime(new Date('2026-12-14T10:00:00-04:00'));
+  await page.goto('file://' + PEDIDOS, { waitUntil: 'load' }); await page.waitForTimeout(1200);
+  await page.evaluate(() => {
+    CONNECTED = true; CARGA_GEN++; CARGA_ESTADO = 'ok'; try { clearTimeout(CARGA_TIMER); clearInterval(CARGA_TIC); } catch (e) {}
+    loadFromServer = function () {}; apiList = function () { return Promise.resolve({ ok: true, pedidos: JSON.parse(JSON.stringify(STATE)) }); };
+    window._t = []; const t0 = toast; toast = function (m, k) { window._t.push((k || '') + ': ' + m); return t0.apply(this, arguments); };
+    window._n = 0; window.MODO = 'ok'; window._sub = [];
+    apiFoto = function () { window._n++; const m = window.MODO;
+      if (m === 'ok') return new Promise(r => setTimeout(() => { window._sub.push(document.querySelector('.comp-subiendo') ? document.querySelector('.comp-subiendo').textContent : ''); r({ ok: true, fotoId: 'F' + window._n, version: 'x' }); }, 60));
+      if (m === 'no') return Promise.resolve({ ok: false, error: 'carpeta_llena', version: 'x' });
+      return Promise.reject(new Error('Failed to fetch')); };
+    tabNuevoPedido(); renderCompForm(true);
+  });
+  const quieto = async () => { for (let i = 0; i < 80; i++) { await page.waitForTimeout(150); if (await page.evaluate(() => COMP_SUBIENDO === 0)) break; } await page.waitForTimeout(300); };
+  const tira = () => page.evaluate(() => document.getElementById('wrap-comp').innerText.replace(/\s+/g, ' '));
+
+  console.log('\n── 1. Hasta 10 por pago ──');
+  chk('1a. el tope es 10', await page.evaluate(() => COMP_MAX) === 10);
+  await page.evaluate(() => { FORM_COMPS = []; window._t = []; window._sub = []; });
+  await page.setInputFiles('#fcomp-input', IM.slice(0, 3)); await quieto();
+  let r = await page.evaluate(() => ({ n: FORM_COMPS.length, sub: window._sub, t: window._t }));
+  chk('1b. 3 juntas → las 3, y mientras sube dice «2 de 3»', r.n === 3 && r.sub.some(s => /2 de 3/.test(s)), r.sub);
+  chk('1c. …y al final «Las 3 imágenes se subieron»', r.t.some(t => /Las 3 imágenes se subieron/.test(t)), r.t.slice(-2));
+  const t1 = await tira();
+  chk('1d. el recuadro dice que quedan con el pago AL GUARDAR (no «ya quedó»)', /3 imágenes subidas/.test(t1) && /al guardar/.test(t1) && !/ya quedaron con este pago/.test(t1), t1.slice(0, 220));
+  await page.evaluate(() => { FORM_COMPS = []; window._t = []; });
+  await page.setInputFiles('#fcomp-input', IM); await quieto();
+  r = await page.evaluate(() => ({ n: FORM_COMPS.length, t: window._t }));
+  chk('1e. 12 elegidas → se suben 10 y se dice', r.n === 10 && r.t.some(t => /primeras 10/.test(t)), r);
+  r = await page.evaluate(() => compsArr(['a','b','c','d','e','f','g','h','i','j','k']).length);
+  chk('1f. leer un pago guardado con 10 imágenes las trae todas (no corta en 4)', r === 10, r);
+
+  console.log('\n── 2. Si NO se sube ──');
+  for (const [modo, archivo, re, nom] of [['red', IM[0], /Sin conexión con Google: el comprobante NO se subió/, 'sin red'], ['no', IM[0], /Google no guardó el comprobante \(carpeta_llena\)/, 'Google dice que no'], ['ok', TXT, /no es una foto/, 'no es una foto']]) {
+    await page.evaluate((m) => { FORM_COMPS = []; window.MODO = m; window._t = []; renderCompForm(true); }, modo);
+    await page.setInputFiles('#fcomp-input', [archivo]); await quieto();
+    const x = await page.evaluate(() => ({ err: (document.querySelector('#wrap-comp .comp-err') || {}).innerText || '', boton: !!document.querySelector('#wrap-comp .comp-err button'), t: window._t.slice(-1)[0] || '' }));
+    chk('2. ' + nom + ': el motivo queda ESCRITO en el recuadro, con «Elegir de nuevo»', re.test(x.err) && x.boton, x);
+    if (modo === 'red') chk('2a. …y no promete que «se manda solo»', !/se manda cuando conecte|Se vuelve a intentar solo/.test(x.err + x.t), x.t);
+  }
+  await page.evaluate(() => { window.MODO = 'ok'; });
+  await page.setInputFiles('#fcomp-input', [IM[1]]); await quieto();
+  chk('2b. la próxima subida buena borra el error', await page.evaluate(() => !document.querySelector('#wrap-comp .comp-err') && FORM_COMPS.length === 1));
+  await page.evaluate(() => { FORM_COMPS = []; window._t = []; window._n = 0; window.MODO = 'mitad';
+    apiFoto = function () { window._n++; return window._n === 2 ? Promise.resolve({ ok: false, error: 'x', version: 'x' }) : Promise.resolve({ ok: true, fotoId: 'G' + window._n, version: 'x' }); }; });
+  await page.setInputFiles('#fcomp-input', IM.slice(0, 3)); await quieto();
+  r = await page.evaluate(() => ({ n: FORM_COMPS.length, t: window._t.filter(t => /De 3 imágenes/.test(t)) }));
+  chk('2c. de 3, una falla: suben 2 y lo dice al final («De 3 imágenes se subieron 2 y 1 NO»)', r.n === 2 && r.t.length === 1 && /se subieron 2 y 1 NO/.test(r.t[0]), r);
+
+  console.log('\n── 3. La foto de la nota de venta en las fichas ──');
+  r = await page.evaluate(async () => {
+    const esp = ms => new Promise(res => setTimeout(res, ms));
+    STATE = [{ id: 'v1', oc: '12-166', nota: '600', cliente: 'CLIENTE INVENTADO', celular: '70000001', vendedor: 'Fernando Peinado', fecha: '2026-12-14', turno: 'PM', zona: 'Norte', direccion: 'Calle 1',
+      productos: [{ desc: 'COLCHON SEMIORTOP.', medida: '105x190', cant: 2, precio: 680, nfot: ['NOTAFOTO1'] }], saldo: 0, acuenta: 1360, pagado: true, metodoPago: '~QR Ganadero 1360 @2026-12-11 #600 %QRFOTO1', ts: Date.now(), fotos: ['NOTAFOTO1'] }];
+    saveMirror(); UNLOCKED = true; const o = {};
+    window.CTA_ANCHA_PRUEBA = 1; showContaModal('v1'); await esp(60);
+    let mb = document.getElementById('modal-box'); o.contaAncha = { nota: !!mb.querySelector('#cta-archivos img, #cta-archivos [data-fid="NOTAFOTO1"]') || mb.innerHTML.indexOf('NOTAFOTO1') >= 0, qr: mb.innerHTML.indexOf('QRFOTO1') >= 0, titulo: /Fotos de esta venta/.test(mb.textContent) && /Nota de venta N° 600/.test(mb.textContent) };
+    closeModal(); window.CTA_ANCHA_PRUEBA = 0; showContaModal('v1'); await esp(60);
+    mb = document.getElementById('modal-box'); o.contaAngosta = mb.innerHTML.indexOf('NOTAFOTO1') >= 0 && /Fotos de esta venta/.test(mb.textContent);
+    closeModal(); showMisModal('v1'); await esp(60);
+    mb = document.getElementById('modal-box'); o.mis = mb.innerHTML.indexOf('NOTAFOTO1') >= 0 && /Foto de la nota de venta/.test(mb.textContent);
+    closeModal(); showPedidoModal('v1'); await esp(60);
+    mb = document.getElementById('modal-box'); o.adm = mb.innerHTML.indexOf('NOTAFOTO1') >= 0 && /Foto de la nota de venta/.test(mb.textContent);
+    closeModal();
+    abrirVisor('v1', 0, 'nota'); await esp(40);
+    o.visor = VISOR && VISOR.ids && VISOR.ids[0] === 'NOTAFOTO1' && /nota de venta N° 600/.test(VISOR.tit);
+    try { cerrarVisor(); } catch (e) { const v = document.getElementById('visor'); if (v) v.classList.remove('on'); }
+    o.entregaSinNota = fotosEntregaDe(findById('v1')).length === 0;
+    return o;
+  });
+  chk('3a. Contabilidad (ficha ancha): «📎 Fotos de esta venta» con la nota N° 600, y el QR sigue en su pago', r.contaAncha.nota && r.contaAncha.qr && r.contaAncha.titulo, r.contaAncha);
+  chk('3b. Contabilidad (ficha angosta): también', r.contaAngosta, r);
+  chk('3c. Mis pedidos: la foto de la nota', r.mis, r);
+  chk('3d. Administración: la foto de la nota', r.adm, r);
+  chk('3e. se abre en el visor del panel', r.visor, r);
+  chk('3f. la foto de la nota no se cuenta como foto de la entrega', r.entregaSinNota, r);
+
+  console.log('\n── 4. ATC y revisiones ──');
+  r = await page.evaluate(() => ({ atc: ATC_FOTOS_MAX, crv: CRV_FOTOS_MAX, crp: CRP_FOTOS_MAX }));
+  chk('4a. ATC 10 fotos, revisión 10 capturas, pruebas 10', r.atc === 10 && r.crv === 10 && r.crp === 10, r);
+
+  console.log('\n── 5. El servidor sabe que esta página lee 10 ──');
+  r = await page.evaluate(async () => { let body = null; const ap = apiPost; apiPost = function (b) { body = b; return Promise.resolve({ ok: true, pedido: b.pedido }); };
+    try { await apiSaveAhora(findById('v1')); } catch (e) {} apiPost = ap; return body && body.im; });
+  chk('5a. cada guardado lleva im:10', r === 10, r);
+  chk('sin errores de la página', !err.length, err.slice(0, 3));
+  await browser.close();
+  console.log('\n' + PASS + ' bien · ' + FAIL + ' mal');
+  process.exit(FAIL ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

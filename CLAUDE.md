@@ -3511,7 +3511,23 @@ correo + el mensaje de **WhatsApp**.
 - Colores del formulario con más contraste (`#view-form{--green;--teal-dk;--amber}`, Guardar y los botones elegidos `#00766f`) y el texto nuevo de
   `claveMotivoLineas`. «Ir al monto del pago» (opcional de ChatGPT) NO se incluyó.
 
-## 🧩 La segunda propuesta de ChatGPT, 03 + 04 + 01 (14/12; dueño: «aplica las propuestas»; página 2026-12-14-a, EN LA RAMA hasta su «publica»; el servidor no cambia)
+## 📷 Las fotos: hasta 10, el error que queda escrito y la foto de la nota en las fichas (14/12; dueño: «permite que puedan subir hasta 10 fotos… ¿qué pasa si no se sube? ¿sale mensaje de error?» → «10» en comprobantes, ATC y revisiones; y «las fotos que suben los vendedores en PEDIDO… no se ven en contabilidad… debería verse todo lo que se sube de cada cliente»; página 2026-12-14-b y servidor 2026-12-14-a EN LA RAMA)
+- Topes: `COMP_MAX`=10 (antes 4: formulario, Contabilidad, retiros, cobranza), `ATC_FOTOS_MAX`=10 (antes 2), `CRV_FOTOS_MAX`/`CRP_FOTOS_MAX`=10
+  (antes 4). Claude sigue leyendo 2 fotos de una ATC (`atfFotos`, el costo). ⚠️ `compsArr` corta al LEER en `COMP_MAX`: una página vieja lee 4.
+  Por eso cada guardado lleva **`im:10`** y el servidor **2026-12-14-a** (`fotosQueSePierden_` en `doSave`) contesta `actualizar` (motivo
+  `fotos`) a una página sin `im` que reescribe una fila con un pago de más de 4 imágenes o una ATC de más de 2 fotos y no las manda todas.
+  ⚠️ Primero el servidor, después la página (la página sola manda `im` y una vieja no se frena hasta el servidor).
+- Si una imagen NO se sube: `fotoFallo(e|res, qué, dónde)` arma el motivo en palabras (sin red / Google no la guardó / no es una foto /
+  tardó) y lo deja en `FOTO_ERR`; la tira de comprobantes (`compTiraHtml` → `fotoErrHtml('comp')`) y la de la ATC (`'atc'`) lo muestran
+  hasta la próxima subida buena (`fotoErrBorrar`), con «🔄 Elegir de nuevo». Varias juntas: «Subiendo la imagen 2 de 6» y al final un resumen
+  (`COMP_LOTE`). El recuadro dice «N imágenes subidas… quedan con el pago al guardar» (antes «ya quedó», antes de guardar).
+  ⚠️ Un camino NUEVO que suba fotos usa `fotoFallo` en sus dos errores (respuesta mala y `catch`).
+- La foto de la nota de venta (`nfot`) en las fichas: Contabilidad «📎 Fotos de esta venta» (`archivosVentaHtml`: nota + entrega + ATC; los
+  comprobantes siguen en cada pago), Mis pedidos y Administración (`notaFotoTiraHtml`); visor `abrirVisor(id, i, 'nota')`.
+- `tests/test_fotos_diez.js` (21), `tests/test_fotos_diez_servidor.js` (11; 3 rojas contra la 13-a). Cambiaron a conciencia:
+  `test_comp_varias` (12 → 10), `test_atc_obligatorio` (fija el tope en 2 para probar la lógica), `test_cruce_ventas` 8z.
+
+## 🧩 La segunda propuesta de ChatGPT, 03 + 04 + 01 (14/12; dueño: «aplica las propuestas» → «publica»; PUBLICADO 14/12, página 2026-12-14-a, `c5a8eae5`; el servidor no cambia)
 - **03** la decisión de un «Pedir revisión» (`crvEstadoDeFicha`, `crvCambioDeFicha`, `crvPuedeUsarIa`): si la revisión cambió desde que se abrió la ficha
   (evidencia nueva), no deja confirmar («Cambió la revisión…»); en cola dice «quedó en cola y se manda sola» (nunca «ya lo ven»); la pre-decisión de
   Claude vieja sale «Sugerencia anterior desactualizada» y no se usa. ⚠️ Rechazada al reconectar, el motivo hay que escribirlo de nuevo (pendiente).
