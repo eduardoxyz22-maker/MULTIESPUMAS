@@ -11274,7 +11274,20 @@ function uid(){ return 'p'+Date.now().toString(36)+Math.floor(Math.random()*1e6)
 function upsert(rec){ for(var i=0;i<STATE.length;i++){ if(STATE[i].id===rec.id){ STATE[i]=rec; return; } } STATE.unshift(rec); }
 
 function getPending(){ try{ return JSON.parse(localStorage.getItem(LS_PEND))||[]; }catch(e){ return []; } }
-function setPending(a){ try{ lsPoner(LS_PEND, JSON.stringify(a)); }catch(e){} }   // 🛟 (§4oa) sin lugar, primero se va la copia de la planilla
+function setPending(a){ try{ imColaMarcar(a); }catch(e){} try{ lsPoner(LS_PEND, JSON.stringify(a)); }catch(e){} }
+/* 📷 (14/12, revisión de Fable) Lo que ESTA página puso en la cola lleva `im` (lee hasta 10 fotos); lo que dejó en la cola una página VIEJA
+   (que lee 4 por pago y 2 por ATC) sale SIN `im`: si recortó fotos, el servidor 2026-12-14-a contesta `actualizar` (motivo `fotos`) y se saca
+   de la cola con aviso, en vez de entrar con el `im` de esta página. Se anota la huella del texto exacto de cada fila que esta página escribió
+   (las que ya estaban, de antes, no se anotan). `setPending` es el único que escribe la cola. */
+var IM_COLA_K='me_im_cola';
+function imColaLeer(){ try{ var o=JSON.parse(localStorage.getItem(IM_COLA_K)||'{}'); return (o && typeof o==='object') ? o : {}; }catch(e){ return {}; } }
+function imColaMarcar(a){
+  var antes={}; getPending().forEach(function(q){ antes[huellaId(JSON.stringify(q))]=1; });
+  var M=imColaLeer(), nuevo={};
+  (a||[]).forEach(function(r){ var h=huellaId(JSON.stringify(r)); if(M[h] || !antes[h]) nuevo[h]=1; });
+  try{ localStorage.setItem(IM_COLA_K, JSON.stringify(nuevo)); }catch(e){}
+}
+function imColaEs(rec){ return !!imColaLeer()[huellaId(JSON.stringify(rec))]; }   // 🛟 (§4oa) sin lugar, primero se va la copia de la planilla
 /* ⚠️ Un «no» FIRME del servidor (conflicto, día cerrado, cupos, OC repetida) no se encola:
    reintentarlo es exactamente pisar lo que el servidor protegió, y además quedaría de
    zombi para siempre. `apiSave` lo anota en NO_ENCOLAR y acá se respeta (§4ce). */
@@ -12312,7 +12325,7 @@ function apiSaveAhora(rec, opts){
   payload.av=1;
   /* 📷 (14/12) Esta página lee hasta 10 imágenes por pago y 10 fotos por ATC: el servidor 2026-12-14-a no deja que una página sin F5 (que
      lee solo 4 y 2) reescriba una fila que ya tiene más, porque las de más se perderían (le contesta `actualizar`). */
-  payload.im=10;
+  if(!(opts && opts.imNo)) payload.im=10;   // (revisión de Fable) lo que dejó en la cola una página vieja va sin `im`
   /* ⏳ (revisión del 14/11, servidor 2026-11-14-b) El APARATO que guarda, el mismo texto que manda `apartarCupo` (`apartoAparato` =
      `entAparato()`). Va en TODO guardado, también en el de la cola: el portero no le cuenta a este aparato como «de otra venta» lo que él
      mismo tiene apartado (un lugar que quedó huérfano no le frena la venta a la vendedora que lo apartó), y lo suelta al escribir la fila.
@@ -12612,7 +12625,8 @@ function mismoContenido(a, b, permitirRenumeracion){
        viejo de A (1.500 + 1.500) se tomaba por igual a la corrección de B (2.000 + 1.000): A se quedaba con el sello de B y SUS precios, y
        su próximo guardado volvía a poner 1.500 + 1.500 sin que nadie lo viera. */
     if(k==='productos'){ if(JSON.stringify((a[k]||[]).map(prodHuellaComparar))!==JSON.stringify((b[k]||[]).map(prodHuellaComparar))) return false; continue; }
-    if(k==='fotos'){ if(compsArr(a[k]).join(',')!==compsArr(b[k]).join(',')) return false; continue; }
+    if(k==='fotos'){ var _fa=function(x){ return (Array.isArray(x)?x:(x?[x]:[])).map(function(v){ return String(v||'').replace(/[^A-Za-z0-9_-]/g,''); }).filter(Boolean).join(','); };   // (14/12, Fable) sin el tope de compsArr
+      if(_fa(a[k])!==_fa(b[k])) return false; continue; }
     if(norm(a[k])!==norm(b[k])) return false;
   }
   return true;
@@ -12848,8 +12862,15 @@ function flushPending(){
       var forz=forzarColaEs(rec);   // (25/10, ORD-2) lo que Administración forzó, forzado sigue
       var apC=''; try{ apC=apartoColaDe(rec); }catch(eA){}   // ⏳ (revisión del 14/11) la venta que cayó a la cola con su lugar apartado, con él
       var oC=(forz || apC) ? {} : undefined; if(forz) oC.forzar=true; if(apC) oC.aparto=apC;
+      if(!imColaEs(rec)){ oC=oC||{}; oC.imNo=1; }   // 📷 (14/12) no la encoló esta página: puede traer las fotos recortadas
       var envio=(rec && rec._cambios && typeof REESCRITAS!=='undefined' && REESCRITAS[String(rec.id)]) ? mandarReescritaDeCola(rec) : apiSave(rec, oC);
       return envio.then(function(res){
+        /* 📷 (14/12) Lo que una página vieja dejó en la cola y le recortaba fotos: no entra; sale de la cola y se dice. */
+        if(res && res.ok===false && res.error==='actualizar' && res.motivo==='fotos'){
+          listos[String(rec.id)]=enviado; rechazados++; negativos.push(String(rec.id));
+          toast('⚠️ Un cambio que quedó guardado en este aparato con la página de antes NO se aplicó a «'+String(rec.cliente||rec.oc||rec.id)+'»: le borraba fotos. Si hacía falta, hacelo de nuevo.','err',12000);
+          return;
+        }
         // Un «no» firme (conflicto, cupos, día cerrado, OC) sale de la cola: reintentarlo no sirve.
         if((res && res.ok) || (res && RECHAZOS_FIRMES[res.error])){ listos[String(rec.id)]=enviado; if(forz) forzarColaOlvidar(rec.id); if(apC) try{ apartoColaOlvidar(rec.id, enviado); }catch(eA){} }
         if(res && !res.ok && RECHAZOS_FIRMES[res.error]){ rechazados++; negativos.push(String(rec.id)); }
@@ -16423,9 +16444,9 @@ function cbzPagoSubir(f){
   cbzPagoRecordar(); CBZ.subiendo++; cbzPintar(); toast('Achicando y subiendo el comprobante…','ok');
   return fotoCronometro(f, 1280, 0.72).then(function(dataUrl){ return subirFoto(p.id, 'comprobante_'+(p.cliente||''), dataUrl); }).then(function(res){
     CBZ.subiendo--; cbzPagoRecordar();   // (revisión de Fable 4) lo tipeado mientras subía no se pierde
-    if(!res || !res.ok || !res.fotoId){ cbzPintar(); toast(fotoFallo(res||{}, 'el comprobante', 'cbz'),'err',10000); return; }
+    if(!res || !res.ok || !res.fotoId){ cbzPintar(); toast(fotoFallo(res||{}, 'el comprobante'),'err',10000); return; }
     CBZ.pago.comps=compsArr(compsArr(CBZ.pago.comps).concat([res.fotoId])); cbzPintar(); toast('Imagen lista ✓','ok');
-  }).catch(function(e){ if(CBZ.subiendo>0) CBZ.subiendo--; cbzPagoRecordar(); cbzPintar(); toast(fotoFallo(e, 'el comprobante', 'cbz'),'err',10000); });
+  }).catch(function(e){ if(CBZ.subiendo>0) CBZ.subiendo--; cbzPagoRecordar(); cbzPintar(); toast(fotoFallo(e, 'el comprobante'),'err',10000); });
 }
 /* Registra un pago por OC tildada, de a una y en orden (cada guardado es el de siempre: `aplicarCobros` → `persistPedido`). Antes de
    cada una se vuelve a mirar su saldo: si mientras tanto alguien le registró un pago, se saltea y se dice. */
@@ -22928,7 +22949,7 @@ function retFormVacio(){
            notas:[], tipo:'Facturado', fotos:[], obs:'', notasR:[], montoF:'', tipoMano:false };
 }
 function abrirRetiros(){
-  RET_FORM=retFormVacio();
+  RET_FORM=retFormVacio(); try{ fotoErrOlvidar('retAdjuntarFoto'); }catch(e){}
   var m=document.getElementById('ret-mes'); if(m && !m.value) m.value=diaNegocio().slice(0,7);
   document.getElementById('retiros-overlay').style.display='flex';
   llenarSelectRetVendedor();
@@ -23266,14 +23287,14 @@ function onRetFotoElegida(ev){
     return subirFoto('retiro_'+(RET_FORM.entrega||''), 'recibo_retiro', dataUrl);
   }).then(function(res){
     if(!res || !res.ok || !res.fotoId){
-      toast(fotoFallo(res||{}, 'la foto del recibo', 'comp'),'err',10000); renderRetiros();
+      toast(fotoFallo(res||{}, 'la foto del recibo', fotoErrClave('retAdjuntarFoto()')),'err',10000); renderRetiros();
       return;
     }
-    fotoErrBorrar('comp');
+    fotoSubioBien(fotoErrClave('retAdjuntarFoto()'));
     RET_FORM.fotos=compsArr(compsArr(RET_FORM.fotos).concat([res.fotoId]));
     renderRetiros();
     toast((RET_FORM.fotos.length<COMP_MAX ? 'Imagen lista ✓ — podés sumar otra' : 'Las '+COMP_MAX+' imágenes listas ✓')+' · '+fotoTiempoTxt(),'ok');
-  }).catch(function(e){ toast(fotoFallo(e, 'la foto del recibo', 'comp'),'err',10000); renderRetiros(); });
+  }).catch(function(e){ toast(fotoFallo(e, 'la foto del recibo', fotoErrClave('retAdjuntarFoto()')),'err',10000); renderRetiros(); });
 }
 function retQuitarFoto(i){
   retLeerForm();
@@ -25067,6 +25088,7 @@ function onCompElegido(ev){
   var f=(ev.target.files||[])[0]; if(!f) return;
   var pid=ev.target.dataset.pedido||'', p=findById(pid); if(!p) return;
   var destino=COMP_DESTINO; COMP_DESTINO=null;
+  var _errK=(!destino || destino.mx) ? ((destino && destino.mx ? 'ctaAdjuntarMx(' : 'ctaAdjuntar(')+JSON.stringify(pid)+')') : '';   // 📷 (14/12) la tira del pago que se está por registrar
   // Cuántas tiene ya: las del pago que se está por registrar, o las del pago elegido.
   var yaTiene = !destino ? compsArr(CTA_PAGO.comps).length
     : destino.mx ? compsArr(CTA_PAGO.mx && CTA_PAGO.mx.comps).length   // 💳 (20/11) el Pago 2 que se está por registrar
@@ -25085,11 +25107,11 @@ function onCompElegido(ev){
     COMP_SUBIENDO--;
     p=findById(pid)||p;                             // 🖼️ §4ep: el refresco pudo cambiar el objeto mientras subía
     if(!res || !res.ok || !res.fotoId){
-      toast(fotoFallo(res||{}, 'el comprobante', 'comp'),'err',10000);
+      toast(fotoFallo(res||{}, 'el comprobante', _errK),'err',10000);
       showContaModal(p.id);
       return;
     }
-    fotoErrBorrar('comp');
+    fotoSubioBien(_errK);
     if(destino && destino.mx){
       // 💳 (20/11) Al PAGO 2 del «Pagó con dos métodos» que se está por registrar.
       if(CTA_PAGO.mx){ CTA_PAGO.mx.comps=compsArr(compsArr(CTA_PAGO.mx.comps).concat([res.fotoId])); toast('Imagen del Pago 2 lista ✓','ok'); }
@@ -25139,7 +25161,7 @@ function onCompElegido(ev){
     }
   }).catch(function(e){
     if(COMP_SUBIENDO>0) COMP_SUBIENDO--;          // que no quede colgado en "Subiendo…"
-    toast(fotoFallo(e, 'el comprobante', 'comp'),'err',10000);
+    toast(fotoFallo(e, 'el comprobante', _errK),'err',10000);
     showContaModal(p.id);
   });
 }
@@ -27423,11 +27445,14 @@ function compVarias(ev, fn){
   try{ inp.value=''; }catch(e){}                   // así se puede volver a elegir la misma imagen
   if(fs.length>COMP_MAX){ toast('Elegiste '+fs.length+' imágenes: se suben las primeras '+COMP_MAX+' (es el tope por pago).','err',6000); fs=fs.slice(0, COMP_MAX); }
   var i=0;
-  COMP_LOTE={ i:0, n:fs.length, mal:0 };
+  COMP_LOTE={ i:0, n:fs.length, mal:0, ok:0 };
   var sig=function(){
     if(i>=fs.length){
-      var L=COMP_LOTE; COMP_LOTE={ i:0, n:0, mal:0 };
-      if(L.n>1 && L.mal) toast('⚠️ De '+L.n+' imágenes se subieron '+(L.n-L.mal)+' y '+(L.mal===1?'1 NO':(L.mal+' NO'))+': el motivo quedó escrito en el recuadro. Elegí de nuevo '+(L.mal===1?'la que falta':'las que faltan')+'.','err',10000);
+      var L=COMP_LOTE; COMP_LOTE={ i:0, n:0, mal:0, ok:0 };
+      var fuera=Math.max(0, L.n-L.ok-L.mal);   // las que no entraron (el pago ya tenía 10) o no se pudieron empezar
+      if(L.n>1 && (L.mal || fuera)) toast('⚠️ De '+L.n+' imágenes se subieron '+L.ok+
+        (L.mal?(' · '+L.mal+' NO se '+(L.mal===1?'subió':'subieron')+' (el motivo quedó escrito en el recuadro)'):'')+
+        (fuera?(' · '+fuera+' no '+(fuera===1?'entró':'entraron')+' (el pago ya tiene las '+COMP_MAX+')'):'')+'.','err',10000);
       else if(L.n>1) toast('✅ Las '+L.n+' imágenes se subieron.','ok');
       try{ compRepintar(); }catch(e){}
       return;
@@ -27450,11 +27475,11 @@ function onCompFormElegido(ev){
   }).then(function(res){
     COMP_SUBIENDO--;
     if(!res || !res.ok || !res.fotoId){
-      toast(fotoFallo(res||{}, 'el comprobante', 'comp'),'err',10000);
+      toast(fotoFallo(res||{}, 'el comprobante', fotoErrClave(_dest===2?'adjuntarCompForm2()':'adjuntarCompForm()')),'err',10000);
       compRepintar();
       return;
     }
-    fotoErrBorrar('comp');
+    fotoSubioBien(fotoErrClave(_dest===2?'adjuntarCompForm2()':'adjuntarCompForm()'));
     if(_dest===2){
       FORM_COMPS2=compsArr(compsArr(FORM_COMPS2).concat([res.fotoId]));
       var w2=document.getElementById('wrap-comp2'); if(w2) w2.classList.remove('seg-err');
@@ -27470,7 +27495,7 @@ function onCompFormElegido(ev){
     toast((FORM_COMPS.length<COMP_MAX ? 'Imagen lista ✓ — podés sumar el recibo' : 'Las '+COMP_MAX+' imágenes listas ✓')+' · '+fotoTiempoTxt(),'ok');
   }).catch(function(e){
     if(COMP_SUBIENDO>0) COMP_SUBIENDO--;          // que no quede colgado en "Subiendo…"
-    toast(fotoFallo(e, 'el comprobante', 'comp'),'err',10000);
+    toast(fotoFallo(e, 'el comprobante', fotoErrClave(_dest===2?'adjuntarCompForm2()':'adjuntarCompForm()')),'err',10000);
     compRepintar();
   });
 }
@@ -31681,7 +31706,7 @@ function atcTipoElegido(){
 
 /* ============================================================================
    📷 FOTOS DEL PRODUCTO DE LA ATC (15/10, §4lh) — dueño: *«añade la función adjuntar imágenes para que puedan adjuntar
-   fotos del producto, hasta dos imágenes»*.
+   fotos del producto, hasta dos imágenes»* (desde el 14/12, hasta 10: ATC_FOTOS_MAX).
    · Suben a Drive apenas se eligen (el mismo canal que los comprobantes: `fotoCronometro` + `subirFoto`) y viven en
      FORM_ATC_FOTOS hasta guardar.
    · Al guardar quedan en DOS lugares: dentro de la ATC (`atc.fot`, para saber cuáles son del producto) y en la columna de
@@ -31708,7 +31733,7 @@ function renderAtcFotosForm(){
   if(ATC_FOTO_SUBIENDO>0) h+='<span class="atc-foto-sub">⏳ Subiendo la foto… esperá un momento</span>';
   else if(arr.length<ATC_FOTOS_MAX)
     h+='<button type="button" class="atc-foto-add" id="atc-foto-add" onclick="adjuntarAtcFoto()"><span>📷</span>'+(arr.length?'Agregar otra foto':'Adjuntar foto')+'</button>';
-  box.innerHTML='<div class="atc-fotos">'+h+'</div>'+(ATC_FOTO_SUBIENDO>0?'':fotoErrHtml('atc', arr.length<ATC_FOTOS_MAX?'adjuntarAtcFoto()':''))+
+  box.innerHTML='<div class="atc-fotos">'+h+'</div>'+(ATC_FOTO_SUBIENDO>0?'':fotoErrHtml('adjuntarAtcFoto()', arr.length<ATC_FOTOS_MAX))+
     '<div style="font-size:.72rem;color:var(--muted);margin-top:4px">'+
       (arr.length ? ('✅ '+arr.length+' de '+ATC_FOTOS_MAX+(arr.length===1?' foto lista':' fotos listas')+' — quedan con la ATC al guardar')
                   : 'De la galería o con la cámara. Ayuda a fábrica a ver el problema antes de recogerlo.')+'</div>';
@@ -31749,10 +31774,10 @@ function subirAtcFoto(f){
     ATC_FOTO_SUBIENDO=Math.max(0, ATC_FOTO_SUBIENDO-1);
     if(!res || !res.ok || !res.fotoId){
       renderAtcFotosForm();
-      toast(fotoFallo(res||{}, 'la foto', 'atc'),'err',10000); renderAtcFotosForm();
+      toast(fotoFallo(res||{}, 'la foto', fotoErrClave('adjuntarAtcFoto()')),'err',10000); renderAtcFotosForm();
       return;
     }
-    fotoErrBorrar('atc');
+    fotoSubioBien(fotoErrClave('adjuntarAtcFoto()'));
     if(compsArr(FORM_ATC_FOTOS).length>=ATC_FOTOS_MAX){ tirar(res.fotoId); renderAtcFotosForm(); return; }
     FORM_ATC_FOTOS=compsArr(FORM_ATC_FOTOS).concat([res.fotoId]);
     renderAtcFotosForm();
@@ -31760,7 +31785,7 @@ function subirAtcFoto(f){
   }).catch(function(e){
     if(gen!==ATC_FOTO_GEN) return;
     ATC_FOTO_SUBIENDO=Math.max(0, ATC_FOTO_SUBIENDO-1);
-    toast(fotoFallo(e, 'la foto', 'atc'),'err',10000);
+    toast(fotoFallo(e, 'la foto', fotoErrClave('adjuntarAtcFoto()')),'err',10000);
     renderAtcFotosForm();
   });
 }
@@ -31772,7 +31797,7 @@ function quitarAtcFotoForm(i){
   var prev=EDIT_ID ? findById(EDIT_ID) : null;
   if(!(prev && atcFotos(prev).indexOf(fid)>=0)) borrarFotoSiNadieLaUsa(fid);
 }
-/* Las fotos del producto ya guardadas, para las fichas. Tocar una abre el visor de la app con esas dos. */
+/* Las fotos del producto ya guardadas, para las fichas. Tocar una abre el visor de la app con esas fotos (hasta 10). */
 /* 🧾 (14/12, dueño: «las fotos que suben los vendedores en PEDIDO… no se ven en contabilidad… debería verse todo lo que se sube de cada
    cliente indistintamente de dónde se suba») La foto de la nota de venta (`nfot`, la obligatoria del formulario) se ve en la ficha de
    Contabilidad, la de Mis pedidos y la de Administración. Se abre en el visor del panel (‹ › y teclado). */
@@ -31833,6 +31858,7 @@ function confirmarReemplazoForm(otraVez){
   return true;
 }
 function resetForm(){
+  try{ fotoErrOlvidar('adjuntarCompForm'); fotoErrOlvidar('adjuntarAtcFoto'); }catch(e){}   // 📷 (14/12) el error de una foto era del pedido de antes
   try{ apartoOlvidar(); }catch(e){}            // ⏳ (14/11, 267) el lugar apartado era del pedido que se estaba cargando: se suelta
   EDIT_ID=null; EDIT_REV=null; EDIT_DESDE='admin'; EDIT_PLATA0=null; EDIT_TIENDA_SUC0=null; PAGO_NO_VISTO=null;
   recibioFormOlvidar();                        // 💵 (07/11) quién recibió el efectivo se elige de nuevo en cada pedido
@@ -33216,7 +33242,7 @@ function renderCupoFormBase(){
    cuando hace falta (lleno, quedan pocos, sin conexión, la copia vieja). Día cerrado, domingo y feriado reemplazan las tarjetas; el sábado la
    tarde va apagada. Las cuentas son las del cartel de siempre (`limTurno`, `cuposUsadosTurno`, `diaCerrado`, `feriadoDe`, `cupoFechaNota`),
    que se sigue armando escondido. En Playwright, lo de antes salvo `FH_PRUEBA`. */
-var NOVEDADES_V='2026-11-17', LS_NOV='me_novedades_visto';
+var NOVEDADES_V='2026-12-14', LS_NOV='me_novedades_visto';
 function fhVa(){ return !(navigator.webdriver && !window.FH_PRUEBA); }
 function fhNovedadVista(){ try{ localStorage.setItem(LS_NOV, NOVEDADES_V); }catch(e){} setTimeout(function(){ try{ fhPintar(); }catch(e){} }, 60); }
 /* 🎨 (16/11, mejora 367; dueño: «Nuevo pedido: los campos a la vista al abrir») En una compu de 1.366 × 768 el primer campo (Fecha de entrega)
@@ -33959,7 +33985,7 @@ function notaFotoSubir(f){
   }).catch(function(e){
     if(gen!==NOTA_FOTO.gen) return;
     NOTA_FOTO.sub=0; notaFotoPintar();
-    toast(fotoFallo(e, 'la foto de la nota', 'nota'),'err',10000);
+    toast(fotoFallo(e, 'la foto de la nota'),'err',10000);
   });
 }
 function notaFotoLeer(dataUrl, fid, gen){
@@ -47437,7 +47463,7 @@ function onFotoElegida(ev){
       });
     };
     return pegar(0);
-  }).catch(function(e){ toast(fotoFallo(e, 'la foto', 'ent'),'err',10000); });
+  }).catch(function(e){ toast(fotoFallo(e, 'la foto'),'err',10000); });
 }
 function quitarFoto(id, idx){
   var p=findById(id); if(!p) return;
@@ -51538,8 +51564,16 @@ var COMP_SUBIENDO=0;
 /* 📷 (14/12, dueño: «¿qué pasa si no se sube? ¿sale mensaje de error? ¿cómo verifican?») Si una imagen NO se sube, el motivo queda escrito
    en el recuadro (no solo un aviso que se va) hasta la próxima subida buena, con qué hacer. `FOTO_ERR.donde`: 'comp' (comprobantes, recibos)
    o 'atc' (fotos del producto). `COMP_LOTE`: «Subiendo 2 de 6» cuando se eligen varias juntas. */
-var FOTO_ERR={ t:'', donde:'' }, COMP_LOTE={ i:0, n:0, mal:0 };
-function fotoFallo(e, que, donde){
+var FOTO_ERR={ t:'', k:'' }, COMP_LOTE={ i:0, n:0, mal:0, ok:0 };
+/* (revisión de Fable, 14/12) El error es de UNA tira: la clave es la función de «Adjuntar» de esa tira (la misma que recibe `compTiraHtml`)
+   más el pedido o retiro que se edita. Así no sale en otra venta, en el Pago 2 o en un pedido nuevo. */
+function fotoErrClave(agregarFn){
+  var f=String(agregarFn||'');
+  if(f==='adjuntarCompForm()' || f==='adjuntarCompForm2()' || f==='adjuntarAtcFoto()') return f+'|'+(EDIT_ID||'');
+  if(f==='retAdjuntarFoto()') return f+'|'+((typeof RET_FORM!=='undefined' && RET_FORM && RET_FORM.id)||'');
+  return f;
+}
+function fotoFallo(e, que, k){
   var m=String((e && e.message) || e || ''), res=(e && typeof e==='object' && !(e instanceof Error)) ? e : null, t;
   que=que||'la imagen';
   if(res && !res.version) t='No se pudo subir '+que+': el servidor del panel está desactualizado. Avisá a Administración.';
@@ -51548,15 +51582,16 @@ function fotoFallo(e, que, donde){
   else if(/tardo/i.test(m)) t='Google tardó demasiado y se cortó la espera: '+que+' NO se subió. Probá de nuevo.';
   else if(/Failed to fetch|NetworkError|Load failed|network|aborted|^http/i.test(m)) t='Sin conexión con Google: '+que+' NO se subió. Revisá el internet y probá de nuevo.';
   else t='No se pudo subir '+que+' ('+(motivoDeError(e)||m||'error')+'). Probá de nuevo.';
-  FOTO_ERR={ t:t, donde:donde||'comp' };
-  if(COMP_LOTE.n) COMP_LOTE.mal++;
+  if(k){ FOTO_ERR={ t:t, k:k }; if(COMP_LOTE.n && k.indexOf('adjuntarAtcFoto')<0) COMP_LOTE.mal++; }
   return '⚠️ '+t;
 }
-function fotoErrHtml(donde, agregarFn){
-  if(!FOTO_ERR.t || FOTO_ERR.donde!==donde) return '';
-  return '<div class="comp-err" role="alert">⚠️ '+esc(FOTO_ERR.t)+(agregarFn?(' <button type="button" class="btn btn-sm" onclick="'+esc(agregarFn)+'">🔄 Elegir de nuevo</button>'):'')+'</div>';
+/* El motivo escrito en la tira cuya «Adjuntar» es `agregarFn`; `puede`: todavía hay lugar (si no, sin el botón). */
+function fotoErrHtml(agregarFn, puede){
+  if(!FOTO_ERR.t || !agregarFn || FOTO_ERR.k!==fotoErrClave(agregarFn)) return '';
+  return '<div class="comp-err" role="alert">⚠️ '+esc(FOTO_ERR.t)+(puede?(' <button type="button" class="btn btn-sm" onclick="'+esc(agregarFn)+'">🔄 Elegir de nuevo</button>'):'')+'</div>';
 }
-function fotoErrBorrar(donde){ if(FOTO_ERR.donde===donde) FOTO_ERR={ t:'', donde:'' }; }
+function fotoSubioBien(k){ if(FOTO_ERR.k===k) FOTO_ERR={ t:'', k:'' }; if(COMP_LOTE.n && String(k).indexOf('adjuntarAtcFoto')<0) COMP_LOTE.ok++; }
+function fotoErrOlvidar(pref){ if(!pref || String(FOTO_ERR.k).indexOf(pref)===0) FOTO_ERR={ t:'', k:'' }; }
 function compTiraHtml(arr, quitarFn, agregarFn, hint){
   arr=compsArr(arr);
   var thumbs=arr.map(function(fid,i){
@@ -51576,7 +51611,7 @@ function compTiraHtml(arr, quitarFn, agregarFn, hint){
   var ok = (arr.length && COMP_SUBIENDO<=0)
     ? '<div class="comp-ok">✅ '+arr.length+(arr.length===1?' imagen subida':' imágenes subidas')+' (la'+(arr.length===1?'':'s')+' ves arriba; tocala'+(arr.length===1?'':'s')+' para verla'+(arr.length===1?'':'s')+' en grande) — queda'+(arr.length===1?'':'n')+' con el pago al guardar</div>'
     : '';
-  return '<div class="fotos" style="align-items:center">'+thumbs+btn+'</div>'+(COMP_SUBIENDO>0?'':fotoErrHtml('comp', arr.length<COMP_MAX?agregarFn:''))+ok+
+  return '<div class="fotos" style="align-items:center">'+thumbs+btn+'</div>'+(COMP_SUBIENDO>0?'':fotoErrHtml(agregarFn, arr.length<COMP_MAX))+ok+
     (hint?('<div style="font-size:.72rem;color:var(--muted);margin-top:2px">'+hint+'</div>'):'');
 }
 var COMP_HINT='Se pueden subir hasta '+COMP_MAX+': la <b>captura del pago</b> y el <b>recibo</b> que le diste al cliente.';
@@ -64567,6 +64602,7 @@ function naceCerrar(box){
 function closeModal(){
   var ov=document.getElementById('modal'), estaba=ov.classList.contains('on');
   if(estaba) try{ naceCerrar(document.getElementById('modal-box')); }catch(e){}   // 🪄 (§4pj, 168) antes de esconderla: hace falta su lugar
+  try{ fotoErrOlvidar('ctaAdjuntar'); }catch(e){}   // 📷 (14/12) el error de una foto no queda para otra venta
   try{ ctaDocOlvidar(); }catch(e){}   // 🧾 (06/11) la factura o remisión elegida y sin guardar no queda para la próxima vez
   CTA_REG_DOC=null;                   // 🧾 (mejora 379) …ni la cajita del N° al marcarla cargada
   ov.classList.remove('on');
@@ -65778,7 +65814,6 @@ function showPedidoModal(id){
         (nAuto ? ('<button type="button" class="fl-auto" onclick="fichaSugUsarStock(\''+pid+'\',\'todo\')" title="Marca lo que está sin marcar o en «✗ no hay» como dice la 🤖 Revisión automática">✨ Marcar '+(nAuto===1?'el producto':('los '+nAuto))+' como dice el stock</button>') : '')+
       '</h4>'+fichaBultos(p, N)+fichaProdsHtml(p, N, S)+
       (atcFotos(p).length ? ('<div class="fl-sub">📷 Fotos del producto</div>'+atcFotosTiraHtml(p)) : '')+   // 🎧 (§4lh)
-      (notaFotoTiraHtml(p) ? ('<div class="fl-sub">🧾 Foto de la nota de venta</div>'+notaFotoTiraHtml(p)) : '')+   // 🧾 (14/12)
     '</div>';
   /* (24/10, dueño: «eso de stock como se marca solo podría ir abajo») el estado de stock y sus tres botones, en una franja debajo de las
      dos columnas: siguen a la vista (logística los usa), pero ya no ocupan la columna de los productos. */
@@ -65801,6 +65836,7 @@ function showPedidoModal(id){
       '<button class="btn btn-sm btn-ghost" onclick="pedirFoto(\''+p.id+'\')">📷 Agregar foto</button>'+
     '</div>';
   var mas='<details class="fl-mas"'+(FICHA_MAS_ABIERTA?' open':'')+' ontoggle="FICHA_MAS_ABIERTA=this.open"><summary>Más datos (venta, cobro, facturación)</summary><div class="fl-mas-in">'+
+    (notaFotoTiraHtml(p) ? ('<div class="fl-sub">🧾 Foto de la nota de venta</div>'+notaFotoTiraHtml(p)) : '')+   // 🧾 (14/12) en «Más datos»: la nota lleva los precios (§4lz, revisión de Fable)
       row('Nota de venta', esc(p.nota))+
       row(atc?'N° ATC':rpt?'N° de pedido':'N° OC', esc(p.oc))+row(rpt?'Solicitado por':'Vendedor', esc(p.vendedor))+
       row('Ingresado', esc(tsFmt(p.ts)))+row('Celular', esc(p.celular))+row('Garantía a', esc(p.garantia))+
@@ -82762,7 +82798,7 @@ var ASIS_AYUDA=[
   { q:'¿Cómo anoto el pago o un adelanto?', k:'pago adelanto a cuenta cobro qr efectivo tarjeta comprobante saldo', v:'form', f:['#wrap-metodo','#wrap-cobro-todo'], alt:[['#f-doc-tipo',['🧾 En una ATC o RPT no se cobra','Elegí 📄 OC arriba y aparece la parte del pago.']]], p:['Elegí cómo pagó: efectivo, QR o tarjeta.','Si pagó una parte, poné el monto en «A cuenta»: el saldo se calcula solo.','Adjuntá la foto del recibo que le diste (también en efectivo: sin foto no se guarda). Con QR o tarjeta, sumá la captura del pago.','Si pagó en efectivo, tocá quién recibió la plata: vos, o el chofer si le pagó en la puerta (sin eso no se guarda).','Lo que paga después (el saldo) se registra en Contabilidad desde la ficha de la venta: «💵 Registrar un pago».','🎬 Hay un video de cómo cobrar el saldo: «▶️ Ver el video».'], vid:'pago' },
   { q:'¿Por qué no me deja elegir un día?', k:'dia fecha feriado cupo lleno domingo camion turno', v:'form', f:'#f-fecha', p:['El camión no sale los domingos ni los feriados.','Cada turno tiene cupo: 12 a la mañana y 13 a la tarde (el sábado 15, solo a la mañana).','Si el turno está lleno, elegí otro día. Administración puede forzar uno con su clave.'] },
   { q:'¿Qué significa el cuadrito debajo del producto?', k:'saldo stock disponible produccion moreno fabricar almacen', v:'form', f:'#f-productos', p:['✅ DISPONIBLE: hay en PTF o Banzer, podés agendar.','📥 HAY EN MORENO: logística lo trae en 1 día.','🏭 NO HAY: se manda a producir; decile al cliente cuántos días tarda.','⏳ EN PRODUCCIÓN: ya se pidió a fábrica; dice qué día llega.','📐 MEDIDA ESPECIAL: se fabrica a pedido, nunca sale del stock.','📅 Los números son para el día que elegiste: lo vendido para después no se descuenta, y abajo dice cuánto hay pendiente en total.','Siempre podés guardar igual: es un aviso.'] },
-  { q:'¿Cómo cargo una ATC (reclamo o reparación)?', k:'atc reclamo reparacion garantia', v:'form', f:'#f-doc-tipo', vid:'atc', p:['En Nuevo pedido, arriba, elegí 🎧 ATC en vez de 📄 OC.','Obligatorio: si es 🛡️ garantía o 🔧 contra costo (STC), el motivo, el detalle de qué le pasa, la fecha de compra y qué se le recoge. Sin eso no se guarda.','Podés adjuntar hasta 2 fotos del producto. No se cobra: la parte del pago se esconde sola.'] },
+  { q:'¿Cómo cargo una ATC (reclamo o reparación)?', k:'atc reclamo reparacion garantia', v:'form', f:'#f-doc-tipo', vid:'atc', p:['En Nuevo pedido, arriba, elegí 🎧 ATC en vez de 📄 OC.','Obligatorio: si es 🛡️ garantía o 🔧 contra costo (STC), el motivo, el detalle de qué le pasa, la fecha de compra y qué se le recoge. Sin eso no se guarda.','Podés adjuntar hasta 10 fotos del producto. No se cobra: la parte del pago se esconde sola.'] },
   { q:'¿Cómo pido reposición para mi tienda (RPT)?', k:'rpt reposicion tienda sucursal', v:'form', f:'#f-doc-tipo', vid:'rpt', p:['En Nuevo pedido elegí 🏪 RPT.','Elegí la sucursal: la zona y la ubicación se completan solas.','Cargá los productos y marcá si es Reposición o Adicional.','Al guardar, bajá el Excel y mandalo por correo.'] },
   { q:'¿Cómo aviso a mis clientes de mañana?', k:'avisar cliente whatsapp manana entrega', v:'mis', f:'#mis-vendedor', p:['Entrá a 📋 Mis pedidos y elegí tu nombre.','Desde las 17:00 aparece «🔔 Mañana» con tus clientes.','Tocá 💬 WhatsApp en cada uno: el mensaje sale armado.'] },
   { q:'¿Cómo busco un pedido?', k:'buscar encontrar pedido nota cliente producto', v:'mis', f:['#mis-q','#mis-vendedor'], p:['En 📋 Mis pedidos, escribí en el buscador el N° de nota, el cliente, el producto o la OC.','Busca en todos tus pedidos, no solo en los de este mes.'] },

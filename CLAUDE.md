@@ -3523,8 +3523,14 @@ correo + el mensaje de **WhatsApp**.
   (`COMP_LOTE`). El recuadro dice «N imágenes subidas… quedan con el pago al guardar» (antes «ya quedó», antes de guardar).
   ⚠️ Un camino NUEVO que suba fotos usa `fotoFallo` en sus dos errores (respuesta mala y `catch`).
 - La foto de la nota de venta (`nfot`) en las fichas: Contabilidad «📎 Fotos de esta venta» (`archivosVentaHtml`: nota + entrega + ATC; los
-  comprobantes siguen en cada pago), Mis pedidos y Administración (`notaFotoTiraHtml`); visor `abrirVisor(id, i, 'nota')`.
-- `tests/test_fotos_diez.js` (21), `tests/test_fotos_diez_servidor.js` (11; 3 rojas contra la 13-a). Cambiaron a conciencia:
+  comprobantes siguen en cada pago), Mis pedidos y Administración (en «Más datos»; `notaFotoTiraHtml`); visor `abrirVisor(id, i, 'nota')`.
+- 🔎 **Revisión de Fable (14/12), arreglada**: `im` es de la FILA, no de la página: `setPending` (el único que escribe la cola) anota la
+  huella de lo que ESTA página encola (`me_im_cola`, `imColaMarcar`/`imColaEs`); lo que dejó una página vieja sale sin `im` (`opts.imNo`) y un
+  `actualizar` con motivo `fotos` lo saca de la cola con aviso. El servidor también frena un RETIRO (`__ret_`, columna «Fotos» con más de 4) y
+  `idsFotoEnUso_` cuenta `atc.fot` y `nfot`. El error escrito es de UNA tira (`fotoErrClave(agregarFn)`: la función de «Adjuntar» + el pedido
+  o retiro), se olvida en `resetForm`, `closeModal` y `abrirRetiros`. El resumen de varias juntas dice cuántas no entraron. En Administración
+  la foto de la nota va en «Más datos» (lleva precios, §4lz). `mismoContenido` compara las fotos sin el tope. Guía: «hasta 10» (`NOVEDADES_V`).
+- `tests/test_fotos_diez.js` (25), `tests/test_fotos_diez_servidor.js` (14; 5 rojas contra la 13-a). Cambiaron a conciencia:
   `test_comp_varias` (12 → 10), `test_atc_obligatorio` (fija el tope en 2 para probar la lógica), `test_cruce_ventas` 8z.
 
 ## 🧩 La segunda propuesta de ChatGPT, 03 + 04 + 01 (14/12; dueño: «aplica las propuestas» → «publica»; PUBLICADO 14/12, página 2026-12-14-a, `c5a8eae5`; el servidor no cambia)

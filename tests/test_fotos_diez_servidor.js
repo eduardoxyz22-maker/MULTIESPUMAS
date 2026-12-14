@@ -52,7 +52,7 @@ function servidor(src) {
   const filas = () => sh._datos.slice(1).map(r => ctx.rowToRec_(r));
   const fila = (id) => filas().filter(r => String(r.id) === String(id))[0] || null;
   const guardar = (rec) => JSON.parse(post(JSON.stringify({ action: 'save', pedido: rec })));
-  return { post, filas, fila, guardar, rechazos: () => shR._datos.slice(1) };
+  return { post, filas, fila, guardar, rechazos: () => shR._datos.slice(1), ctx };
 }
 
 /* Un día hábil que viene (ni sábado, ni domingo, ni feriado) y el sábado y el domingo que vienen. */
@@ -109,6 +109,20 @@ const ped = (o) => Object.assign({ id: 'F' + (++n), oc: '12-' + String(800 + n),
   v = conRev(p3); v.productos[0].atc.fot = tres.slice(0, 2);
   r = g(v, true);
   chk('3c. la página nueva puede dejar 2', r.ok === true, r);
+  console.log('\n── 3b. Un retiro con 6 fotos del recibo ──');
+  const retF = ids(6, 'RET');
+  const pr = { id: '__ret_prueba1__', fecha: '', turno: '', vendedor: 'Carola Chavez', cliente: 'RETIRO DE EFECTIVO', productos: [], celular: '', zona: 'FACTURADO', direccion: '', maps: '',
+    pagado: false, saldo: 500, metodoPago: '', observaciones: '', estado: '', entregado: false, verificado: false, vehiculo: '', chofer: 'Contabilidad', fotos: retF.slice(), nota: '701', acuenta: 0, ts: Date.now(), rev: 0 };
+  r = g(pr, true);
+  chk('3b1. la página nueva guarda el retiro con 6 fotos', r.ok === true, r);
+  v = conRev(pr); v.fotos = retF.slice(0, 4);
+  r = g(v, false);
+  chk('3b2. una página VIEJA que corrige el retiro mandando 4 recibe «actualizar»', r.ok === false && r.error === 'actualizar' && r.motivo === 'fotos', r);
+  console.log('\n── 3c. El barrido de fotos cuida las de la ATC y la nota ──');
+  const p3c = ped({ fotos: [], productos: [{ desc: 'X', medida: '90x190', cant: 1, nfot: ['NOTAX1'], atc: { fot: ['ATCX1'] } }] });
+  r = g(p3c, true);
+  const enUso = S.ctx ? S.ctx.idsFotoEnUso_() : null;
+  chk('3c. idsFotoEnUso_ cuenta la foto de la nota y las de la ATC aunque no estén en la columna', !!enUso && enUso.NOTAX1 === 1 && enUso.ATCX1 === 1, enUso && Object.keys(enUso).filter(k => /X1/.test(k)));
   console.log('\n── 4. Un pedido NUEVO de una página vieja ──');
   r = g(ped({ metodoPago: 'QR BISA %X1 %X2' }), false);
   chk('4a. un pedido nuevo de una página vieja entra como siempre', r.ok === true, r);

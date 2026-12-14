@@ -2597,6 +2597,11 @@ function fotosAtcDe_(pj) {
 function fotosQueSePierden_(viejo, p) {
   try {
     var r = rowToRec_(viejo), mp = String(r.metodoPago || ''), muchas = false;
+    /* (revisión de Fable, 14/12) un RETIRO guarda la foto del recibo en la columna «Fotos»: la página vieja lee 4 */
+    if (String(r.id || '').indexOf('__ret_') === 0) {
+      var fV = (r.fotos || []).map(String), fN = ((p && p.fotos) || []).map(String);
+      return fV.length > 4 && fV.some(function (f) { return fN.indexOf(f) < 0; });
+    }
     mp.split(' + ').forEach(function (seg) { if (fotosIdsDe_(seg).length > 4) muchas = true; });
     var atcV = fotosAtcDe_(r.productos), atcN = fotosAtcDe_(p && p.productos);
     var pierdeAtc = atcV.length > 2 && atcV.some(function (f) { return atcN.indexOf(f) < 0; });
@@ -3643,6 +3648,9 @@ function idsFotoEnUso_() {
     /* 🔎 (2026-11-20-c) las capturas de un pedido de revisión del cliente (`crv.fot`, adentro de los productos) */
     var pj = String(vals[i][14] || '');
     if (pj.indexOf('"crv"') >= 0) { try { (JSON.parse(pj) || []).forEach(function (x) { ((x && x.crv && x.crv.fot) || []).forEach(function (f) { if (f) set[String(f)] = 1; }); }); } catch (e) {} }
+    /* 📷 (2026-12-14-a, revisión de Fable) las fotos del producto de una ATC (`atc.fot`) y la de la nota de venta (`nfot`) también cuentan:
+       si una página sin F5 las sacó de la columna de fotos, el barrido no se las lleva */
+    if (pj.indexOf('"fot"') >= 0 || pj.indexOf('"nfot"') >= 0) { try { (JSON.parse(pj) || []).forEach(function (x) { ((x && x.atc && x.atc.fot) || []).concat((x && x.nfot) || []).forEach(function (f) { if (f) set[String(f)] = 1; }); }); } catch (e) {} }
   }
   return set;
 }

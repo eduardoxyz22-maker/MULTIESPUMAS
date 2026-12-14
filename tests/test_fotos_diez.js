@@ -68,7 +68,25 @@ const TXT = path.join(DIR, 'no-es-foto.png'); fs.writeFileSync(TXT, 'texto');
     apiFoto = function () { window._n++; return window._n === 2 ? Promise.resolve({ ok: false, error: 'x', version: 'x' }) : Promise.resolve({ ok: true, fotoId: 'G' + window._n, version: 'x' }); }; });
   await page.setInputFiles('#fcomp-input', IM.slice(0, 3)); await quieto();
   r = await page.evaluate(() => ({ n: FORM_COMPS.length, t: window._t.filter(t => /De 3 imágenes/.test(t)) }));
-  chk('2c. de 3, una falla: suben 2 y lo dice al final («De 3 imágenes se subieron 2 y 1 NO»)', r.n === 2 && r.t.length === 1 && /se subieron 2 y 1 NO/.test(r.t[0]), r);
+  chk('2c. de 3, una falla: suben 2 y lo dice al final («De 3 imágenes se subieron 2 · 1 NO se subió»)', r.n === 2 && r.t.length === 1 && /se subieron 2 · 1 NO se subió/.test(r.t[0]), r);
+
+  await page.evaluate(() => { FORM_COMPS = []; window._t = []; apiFoto = function () { return Promise.reject(new Error('Failed to fetch')); }; renderCompForm(true); });
+  await page.setInputFiles('#fcomp-input', [IM[0]]); await quieto();
+  r = await page.evaluate(async () => {
+    const esp = ms => new Promise(res => setTimeout(res, ms));
+    const enForm = !!document.querySelector('#wrap-comp .comp-err');
+    STATE = [{ id: 'z1', oc: '12-901', cliente: 'OTRA VENTA', vendedor: 'Isabel Robledo', fecha: '2026-12-15', turno: 'AM', productos: [{ desc: 'X', medida: '90x190', cant: 1, precio: 900 }], saldo: 900, acuenta: 0, pagado: false, metodoPago: '', ts: Date.now(), fotos: [] }];
+    UNLOCKED = true; CTA_PAGO = null; showContaModal('z1'); await esp(60);
+    const enOtra = !!document.querySelector('#modal-box .comp-err');
+    closeModal(); resetForm(); renderCompForm(true); await esp(30);
+    return { enForm, enOtra, trasReset: !!document.querySelector('#wrap-comp .comp-err') };
+  });
+  chk('2d. el error queda solo en SU recuadro: no sale en «Registrar pago» de otra venta, y un pedido nuevo arranca sin él', r.enForm && !r.enOtra && !r.trasReset, r);
+  await page.evaluate(() => { FORM_COMPS = ['A1','A2','A3','A4','A5','A6','A7','A8']; window._t = []; window._n = 0;
+    apiFoto = function () { window._n++; return Promise.resolve({ ok: true, fotoId: 'H' + window._n, version: 'x' }); }; renderCompForm(true); });
+  await page.setInputFiles('#fcomp-input', IM.slice(0, 5)); await quieto();
+  r = await page.evaluate(() => ({ n: FORM_COMPS.length, t: window._t.filter(t => /De 5 imágenes/.test(t) || /Las 5 imágenes/.test(t)) }));
+  chk('2e. con 8 puestas y 5 elegidas: suben 2 y el resumen dice que 3 no entraron (no «las 5 se subieron»)', r.n === 10 && r.t.length === 1 && /se subieron 2/.test(r.t[0]) && /3 no entraron/.test(r.t[0]), r);
 
   console.log('\n── 3. La foto de la nota de venta en las fichas ──');
   r = await page.evaluate(async () => {
@@ -83,7 +101,7 @@ const TXT = path.join(DIR, 'no-es-foto.png'); fs.writeFileSync(TXT, 'texto');
     closeModal(); showMisModal('v1'); await esp(60);
     mb = document.getElementById('modal-box'); o.mis = mb.innerHTML.indexOf('NOTAFOTO1') >= 0 && /Foto de la nota de venta/.test(mb.textContent);
     closeModal(); showPedidoModal('v1'); await esp(60);
-    mb = document.getElementById('modal-box'); o.adm = mb.innerHTML.indexOf('NOTAFOTO1') >= 0 && /Foto de la nota de venta/.test(mb.textContent);
+    mb = document.getElementById('modal-box'); o.adm = mb.innerHTML.indexOf('NOTAFOTO1') >= 0 && /Foto de la nota de venta/.test(mb.textContent) && !!mb.querySelector('details.fl-mas [src*="NOTAFOTO1"], details.fl-mas img');
     closeModal();
     abrirVisor('v1', 0, 'nota'); await esp(40);
     o.visor = VISOR && VISOR.ids && VISOR.ids[0] === 'NOTAFOTO1' && /nota de venta N° 600/.test(VISOR.tit);
@@ -94,7 +112,7 @@ const TXT = path.join(DIR, 'no-es-foto.png'); fs.writeFileSync(TXT, 'texto');
   chk('3a. Contabilidad (ficha ancha): «📎 Fotos de esta venta» con la nota N° 600, y el QR sigue en su pago', r.contaAncha.nota && r.contaAncha.qr && r.contaAncha.titulo, r.contaAncha);
   chk('3b. Contabilidad (ficha angosta): también', r.contaAngosta, r);
   chk('3c. Mis pedidos: la foto de la nota', r.mis, r);
-  chk('3d. Administración: la foto de la nota', r.adm, r);
+  chk('3d. Administración: la foto de la nota, adentro de «Más datos» (lleva precios)', r.adm, r);
   chk('3e. se abre en el visor del panel', r.visor, r);
   chk('3f. la foto de la nota no se cuenta como foto de la entrega', r.entregaSinNota, r);
 
@@ -106,6 +124,21 @@ const TXT = path.join(DIR, 'no-es-foto.png'); fs.writeFileSync(TXT, 'texto');
   r = await page.evaluate(async () => { let body = null; const ap = apiPost; apiPost = function (b) { body = b; return Promise.resolve({ ok: true, pedido: b.pedido }); };
     try { await apiSaveAhora(findById('v1')); } catch (e) {} apiPost = ap; return body && body.im; });
   chk('5a. cada guardado lleva im:10', r === 10, r);
+  console.log('\n── 6. La cola de una página vieja no entra con el «im» de esta ──');
+  r = await page.evaluate(async () => {
+    const vieja = { id: 'q1', oc: '12-950', cliente: 'COLA VIEJA', vendedor: 'Isabel Robledo', fecha: '2026-12-16', turno: 'AM', productos: [{ desc: 'X', medida: '90x190', cant: 1, precio: 900 }], saldo: 0, acuenta: 900, pagado: true, metodoPago: '~QR BISA 900 @2026-12-14 #1 %A1 %A2 %A3 %A4', ts: Date.now(), fotos: [], rev: 3 };
+    const nueva = Object.assign({}, vieja, { id: 'q2', cliente: 'COLA NUEVA' });
+    localStorage.setItem(LS_PEND, JSON.stringify([vieja]));   // la dejó una página de antes (sin pasar por setPending)
+    setPending(getPending().concat([nueva]));                   // esta página encola otra
+    const mandado = {}; window._t = []; CONNECTED = true;
+    const ap = apiPost; apiPost = function (b) { if (b.action !== 'save') return ap(b); mandado[b.pedido.id] = b.im;
+      return Promise.resolve(b.pedido.id === 'q1' && !b.im ? { ok: false, error: 'actualizar', motivo: 'fotos', version: '2026-12-14-a' } : { ok: true, pedido: Object.assign({}, b.pedido, { rev: 4 }) }); };
+    let R; try { R = await flushPending(); } catch (e) { R = { err: String(e) }; }
+    apiPost = ap;
+    return { mandado, cola: getPending().map(q => q.id), aviso: window._t.filter(t => /página de antes/.test(t)).length, R };
+  });
+  chk('6a. lo que dejó una página vieja va SIN im; lo que encoló esta, CON im', r.mandado.q1 === undefined && r.mandado.q2 === 10, r.mandado);
+  chk('6b. si el servidor dice «actualizar» por fotos, sale de la cola y se avisa', r.cola.indexOf('q1') < 0 && r.aviso === 1, r);
   chk('sin errores de la página', !err.length, err.slice(0, 3));
   await browser.close();
   console.log('\n' + PASS + ' bien · ' + FAIL + ' mal');
