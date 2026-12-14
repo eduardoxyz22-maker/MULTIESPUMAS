@@ -11274,20 +11274,44 @@ function uid(){ return 'p'+Date.now().toString(36)+Math.floor(Math.random()*1e6)
 function upsert(rec){ for(var i=0;i<STATE.length;i++){ if(STATE[i].id===rec.id){ STATE[i]=rec; return; } } STATE.unshift(rec); }
 
 function getPending(){ try{ return JSON.parse(localStorage.getItem(LS_PEND))||[]; }catch(e){ return []; } }
-function setPending(a){ try{ imColaMarcar(a); }catch(e){} try{ lsPoner(LS_PEND, JSON.stringify(a)); }catch(e){} }
+function setPending(a){ var M=null; try{ M=imColaCalcular(a); }catch(e){} try{ lsPoner(LS_PEND, JSON.stringify(a)); }catch(e){} if(M) try{ lsPoner(IM_COLA_K, JSON.stringify(M)); }catch(e){} }
 /* 📷 (14/12, revisión de Fable) Lo que ESTA página puso en la cola lleva `im` (lee hasta 10 fotos); lo que dejó en la cola una página VIEJA
    (que lee 4 por pago y 2 por ATC) sale SIN `im`: si recortó fotos, el servidor 2026-12-14-a contesta `actualizar` (motivo `fotos`) y se saca
    de la cola con aviso, en vez de entrar con el `im` de esta página. Se anota la huella del texto exacto de cada fila que esta página escribió
    (las que ya estaban, de antes, no se anotan). `setPending` es el único que escribe la cola. */
 var IM_COLA_K='me_im_cola';
-function imColaLeer(){ try{ var o=JSON.parse(localStorage.getItem(IM_COLA_K)||'{}'); return (o && typeof o==='object') ? o : {}; }catch(e){ return {}; } }
-function imColaMarcar(a){
-  var antes={}; getPending().forEach(function(q){ antes[huellaId(JSON.stringify(q))]=1; });
-  var M=imColaLeer(), nuevo={};
-  (a||[]).forEach(function(r){ var h=huellaId(JSON.stringify(r)); if(M[h] || !antes[h]) nuevo[h]=1; });
-  try{ localStorage.setItem(IM_COLA_K, JSON.stringify(nuevo)); }catch(e){}
+/* (segunda revisión de Fable) La sospecha va también por ID (`__s`): si en la cola hubo una fila SIN marca de ese pedido (la dejó una
+   página vieja, o se sacó y se repuso), lo que esta página encole de ese pedido tampoco se marca —la pantalla pudo quedar con las fotos
+   recortadas— hasta que la cola no tenga nada de ese pedido y una lectura buena lo traiga de la planilla (`imColaLimpiar`). Sin `im`, el
+   servidor solo frena si de verdad se pierden fotos. La marca se escribe con `lsPoner`, después de la cola. */
+function imColaLeer(){ try{ var o=JSON.parse(localStorage.getItem(IM_COLA_K)||'{}'); if(!o || typeof o!=='object') o={}; if(!o.__s || typeof o.__s!=='object') o.__s={}; return o; }catch(e){ return { __s:{} }; } }
+function imColaCalcular(a){
+  var M=imColaLeer(), sosp=M.__s, nuevo={ __s:sosp }, antes={};
+  getPending().forEach(function(q){ var h=huellaId(JSON.stringify(q)); antes[h]=1; if(!M[h] && q && q.id!=null) sosp[String(q.id)]=1; });
+  (a||[]).forEach(function(r){ var h=huellaId(JSON.stringify(r)); if(M[h] || (!antes[h] && !(r && sosp[String(r.id)]))) nuevo[h]=1; });
+  return nuevo;
 }
-function imColaEs(rec){ return !!imColaLeer()[huellaId(JSON.stringify(rec))]; }   // 🛟 (§4oa) sin lugar, primero se va la copia de la planilla
+function imColaEs(rec){ var M=imColaLeer(); return !!M[huellaId(JSON.stringify(rec))] && !(rec && M.__s[String(rec.id)]); }
+function imColaSospechar(id, v){ try{ var M=imColaLeer(); M.__s[String(id)]=v||1; lsPoner(IM_COLA_K, JSON.stringify(M)); }catch(e){} }
+function imColaSospechaFin(id){ try{ var M=imColaLeer(); delete M.__s[String(id)]; lsPoner(IM_COLA_K, JSON.stringify(M)); }catch(e){} }
+/* El pedido cuyo cambio el servidor rechazó por fotos: la pantalla puede tener las fotos recortadas (la junta de una lectura prefiere lo de
+   acá un rato). Se trae la fila de la planilla y se pone en pantalla; recién ahí deja de ser sospechoso (2 = solo así). */
+function imColaTraerDelServidor(id){
+  return Promise.resolve().then(function(){ return conTopeDuro(apiList(), CARGA_TOPE, 'tardo_datos'); }).then(function(j){
+    var f=(j && j.ok && Array.isArray(j.pedidos)) ? j.pedidos.filter(function(x){ return x && String(x.id)===String(id); })[0] : null;
+    if(!f) return;
+    upsert(JSON.parse(JSON.stringify(f))); try{ saveMirror(); }catch(e){}
+    imColaSospechaFin(id);
+    try{ updateStats(); }catch(e){} try{ renderContaSiActiva(); }catch(e){} try{ renderMis(); }catch(e){}
+    try{ var va=document.getElementById('view-admin'); if(va && va.classList.contains('active')) renderAdmin(); }catch(e){}
+  }).catch(function(){});
+}
+/* Después de una lectura BUENA de la planilla: un pedido sospechoso que ya no está en la cola vuelve a la normalidad (la pantalla tiene lo de la planilla). */
+function imColaLimpiar(){
+  try{ var M=imColaLeer(), en={}, cambia=false; getPending().forEach(function(q){ if(q && q.id!=null) en[String(q.id)]=1; });
+    Object.keys(M.__s).forEach(function(id){ if(!en[id] && M.__s[id]!==2){ delete M.__s[id]; cambia=true; } });
+    if(cambia) lsPoner(IM_COLA_K, JSON.stringify(M)); }catch(e){}
+}   // 🛟 (§4oa) sin lugar, primero se va la copia de la planilla
 /* ⚠️ Un «no» FIRME del servidor (conflicto, día cerrado, cupos, OC repetida) no se encola:
    reintentarlo es exactamente pisar lo que el servidor protegió, y además quedaría de
    zombi para siempre. `apiSave` lo anota en NO_ENCOLAR y acá se respeta (§4ce). */
@@ -12868,7 +12892,9 @@ function flushPending(){
         /* 📷 (14/12) Lo que una página vieja dejó en la cola y le recortaba fotos: no entra; sale de la cola y se dice. */
         if(res && res.ok===false && res.error==='actualizar' && res.motivo==='fotos'){
           listos[String(rec.id)]=enviado; rechazados++; negativos.push(String(rec.id));
-          toast('⚠️ Un cambio que quedó guardado en este aparato con la página de antes NO se aplicó a «'+String(rec.cliente||rec.oc||rec.id)+'»: le borraba fotos. Si hacía falta, hacelo de nuevo.','err',12000);
+          imColaSospechar(rec.id, 2);   // la pantalla puede tener las fotos recortadas: se trae la fila de la planilla
+          imColaTraerDelServidor(rec.id);
+          toast('⚠️ Un cambio que quedó guardado en este aparato NO se aplicó a «'+String(rec.cliente||rec.oc||rec.id)+'»: quitaba fotos que la planilla tiene (pasa con la página de antes). Si hacía falta, hacelo de nuevo.','err',12000);
           return;
         }
         // Un «no» firme (conflicto, cupos, día cerrado, OC) sale de la cola: reintentarlo no sirve.
@@ -13047,7 +13073,7 @@ function renderRechazos(R, res, err){
       var abrir=(r.id && findById(r.id))?(' <a onclick="showPedidoModal(\''+esc(r.id)+'\')" style="text-decoration:underline;cursor:pointer">abrir</a>'):'';
       var solo=rechazoSeReintentaSolo(r.error);
       return '<tr'+(solo?' style="background:#f0fdf4"':'')+'><td style="white-space:nowrap">'+cuando+'</td><td>'+esc(r.quien||'—')+' <span style="color:var(--muted)">'+esc(r.dispositivo)+'</span></td><td>'+que+abrir+'</td><td><b'+(solo?' style="color:#0a6b47"':'')+'>'+esc(rechazoTxt(r.error))+'</b> <span style="color:var(--muted)">('+esc(r.accion)+')</span>'+
-        (solo?'<br><span style="color:#0a6b47;font-size:.92em">'+(r.error==='actualizar'?'🔄 entra solo cuando esa computadora recargue la página':'🔁 el panel lo reenvió solo')+'</span>':'')+'</td><td style="color:var(--muted)">'+esc(r.detalle||'')+'</td></tr>';
+        (solo?'<br><span style="color:#0a6b47;font-size:.92em">'+(r.error==='actualizar'?(r.detalle && /fotos/.test(String(r.detalle)) ? '📷 no entra: quitaba fotos (página vieja); hay que hacerlo de nuevo' : '🔄 entra solo cuando esa computadora recargue la página'):'🔁 el panel lo reenvió solo')+'</span>':'')+'</td><td style="color:var(--muted)">'+esc(r.detalle||'')+'</td></tr>';
     }).join('')+'</table></div>'+
     '<div style="font-size:.74rem;color:var(--muted);margin-top:4px">«Lo modificó otra persona antes» = la pantalla de quien guardaba estaba vieja: el panel se recargó y el cambio hay que volver a hacerlo. «Día cerrado» / «turno lleno» / «OC repetida» = el panel lo avisó en el momento y no entró. <b>«El servidor estaba ocupado» no se pierde</b>: vuelve a la cola y se reenvía solo, por eso está en verde. <b>«Página vieja»</b> tampoco: esa computadora tiene la página de antes; lo suyo espera en su cola y entra al recargar (F5).</div>';
   }
@@ -23281,7 +23307,7 @@ function onRetFotoElegida(ev){
   var f=(ev.target.files||[])[0]; if(!f) return;
   if(!CONNECTED){ toast('Sin conexión: conectate al servidor para subir la foto','err'); return; }
   retLeerForm();
-  if(compsArr(RET_FORM.fotos).length>=COMP_MAX){ toast('Ya subiste las '+COMP_MAX+' imágenes','err'); return; }
+  if(compsArr(RET_FORM.fotos).length>=COMP_MAX){ if(!(COMP_LOTE.n>1)) toast('Ya subiste las '+COMP_MAX+' imágenes','err'); return; }
   toast('Achicando y subiendo la foto del recibo…','ok');
   return fotoCronometro(f, 1280, 0.72).then(function(dataUrl){
     return subirFoto('retiro_'+(RET_FORM.entrega||''), 'recibo_retiro', dataUrl);
@@ -25098,7 +25124,7 @@ function onCompElegido(ev){
         ? (function(){ var c=anticipoDe(p); return c ? compsArr(c.comps!=null?c.comps:c.comp).length : 0; })()
         : (function(){ var a=cobrosDe(p), c=a[destino.idx];
             return c ? compsArr(c.comps!=null?c.comps:c.comp).length : 0; })();
-  if(yaTiene>=COMP_MAX){ toast('Ese pago ya tiene las '+COMP_MAX+' imágenes','err'); return; }
+  if(yaTiene>=COMP_MAX){ if(!(COMP_LOTE.n>1)) toast('Ese pago ya tiene las '+COMP_MAX+' imágenes','err'); return; }
   toast('Achicando y subiendo el comprobante…','ok');
   COMP_SUBIENDO++; showContaModal(p.id);          // que se vea "⏳ Subiendo…" desde ya
   return fotoCronometro(f, 1280, 0.72).then(function(dataUrl){
@@ -27466,7 +27492,7 @@ function compVarias(ev, fn){
 function onCompFormElegido(ev){
   var f=(ev.target.files||[])[0]; if(!f) return;
   // El tope va acá y no solo en el botón: así no se sube nada a Drive de más.
-  if(compsArr(COMP_DESTINO===2?FORM_COMPS2:FORM_COMPS).length>=COMP_MAX){ toast('Ya subiste las '+COMP_MAX+' imágenes','err'); return; }
+  if(compsArr(COMP_DESTINO===2?FORM_COMPS2:FORM_COMPS).length>=COMP_MAX){ if(!(COMP_LOTE.n>1)) toast('Ya subiste las '+COMP_MAX+' imágenes','err'); return; }
   var _dest=COMP_DESTINO;                          // por si cambian de bloque mientras sube
   toast('Achicando y subiendo el comprobante…','ok');
   COMP_SUBIENDO++; compRepintar();                 // que se vea "⏳ Subiendo…" desde ya
@@ -35432,6 +35458,7 @@ function borradoFuera(loc){
   try{ toast('🗑 El pedido de '+(loc.cliente||'sin nombre')+' ya no está en la planilla: lo borraron desde otro equipo (o en la hoja).','err',9000); }catch(e){}
 }
 function mergePending(serverList){
+  try{ setTimeout(imColaLimpiar, 0); }catch(e){}   // 📷 (14/12) después de una lectura buena
   STATE_RECORTADO=false;   // (D11) todas las lecturas de la planilla pasan por acá
   /* (28/09) En qué momento se pidió esta lectura (`apiList`). Sin la marca —una prueba que llama directo— cuenta como
      pedida ahora: después de todo lo ya confirmado. */

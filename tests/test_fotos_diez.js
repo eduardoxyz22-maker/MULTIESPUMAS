@@ -139,6 +139,24 @@ const TXT = path.join(DIR, 'no-es-foto.png'); fs.writeFileSync(TXT, 'texto');
   });
   chk('6a. lo que dejó una página vieja va SIN im; lo que encoló esta, CON im', r.mandado.q1 === undefined && r.mandado.q2 === 10, r.mandado);
   chk('6b. si el servidor dice «actualizar» por fotos, sale de la cola y se avisa', r.cola.indexOf('q1') < 0 && r.aviso === 1, r);
+  r = await page.evaluate(async () => {
+    const esp = ms => new Promise(res => setTimeout(res, ms));
+    const srv = { id: 'q3', oc: '12-951', cliente: 'TOCADA', vendedor: 'Isabel Robledo', fecha: '2026-12-16', turno: 'AM', productos: [{ desc: 'X', medida: '90x190', cant: 1, precio: 900 }], saldo: 0, acuenta: 900, pagado: true, metodoPago: '~QR BISA 900 @2026-12-14 #1 %B1 %B2 %B3 %B4 %B5 %B6', ts: Date.now(), fotos: [], rev: 5 };
+    const vieja = Object.assign({}, srv, { metodoPago: '~QR BISA 900 @2026-12-14 #1 %B1 %B2 %B3 %B4' });
+    localStorage.setItem(LS_PEND, JSON.stringify([vieja])); upsert(JSON.parse(JSON.stringify(vieja)));
+    const q = JSON.parse(JSON.stringify(findById('q3'))); q.observaciones = 'toqué algo'; queuePending(q);   // la persona la toca antes de que salga la cola
+    const marcadaAlTocar = imColaEs(getPending().filter(x => x.id === 'q3')[0]);
+    const mandado = {}; CONNECTED = true; window._t = [];
+    const ap = apiPost, al = apiList;
+    apiPost = function (b) { if (b.action !== 'save') return ap(b); mandado[b.pedido.id] = b.im; return Promise.resolve(!b.im ? { ok: false, error: 'actualizar', motivo: 'fotos', version: '2026-12-14-a' } : { ok: true, pedido: b.pedido }); };
+    apiList = function () { return Promise.resolve({ ok: true, pedidos: [srv] }); };
+    await flushPending(); await esp(400);
+    const pantalla = (findById('q3') || {}).metodoPago;
+    apiPost = ap; apiList = al;
+    return { marcadaAlTocar, im: mandado.q3, pantalla, cola: getPending().filter(x => x.id === 'q3').length };
+  });
+  chk('6c. tocar el pedido antes de que salga la fila vieja NO la «blanquea»: sale sin im y el servidor la frena', r.marcadaAlTocar === false && r.im === undefined && r.cola === 0, r);
+  chk('6d. después del rechazo, la pantalla trae de la planilla las 6 fotos', /%B6/.test(r.pantalla || ''), r.pantalla);
   chk('sin errores de la página', !err.length, err.slice(0, 3));
   await browser.close();
   console.log('\n' + PASS + ' bien · ' + FAIL + ' mal');

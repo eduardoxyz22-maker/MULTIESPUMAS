@@ -1543,7 +1543,7 @@ function rechazoDetalle_(body, o) {
   if (o.error === 'falta_cliente') d.push('falta el nombre del cliente. No se guardó');
   if (o.error === 'fecha_invalida') d.push('revisar la fecha de entrega');
   if (o.error === 'monto_invalido') d.push('revisar ' + o.campo);
-  if (o.error === 'actualizar') d.push('panel viejo (de antes del ' + SCRIPT_VERSION + '): esa computadora tiene que recargar la página');
+  if (o.error === 'actualizar') d.push(o.motivo === 'fotos' ? 'panel viejo: quitaba fotos (lee 4 por pago y 2 por ATC); no entra, hay que hacerlo de nuevo después de recargar' : ('panel viejo (de antes del ' + SCRIPT_VERSION + '): esa computadora tiene que recargar la página'));
   if (o.motivo) d.push(String(o.motivo));
   if (String(p.id || '').indexOf('__ret_') === 0) d.push('RETIRO DE EFECTIVO ' + (p.acuenta != null ? ('Bs ' + p.acuenta) : ''));
   return d.join(' · ');

@@ -3530,7 +3530,12 @@ correo + el mensaje de **WhatsApp**.
   `idsFotoEnUso_` cuenta `atc.fot` y `nfot`. El error escrito es de UNA tira (`fotoErrClave(agregarFn)`: la función de «Adjuntar» + el pedido
   o retiro), se olvida en `resetForm`, `closeModal` y `abrirRetiros`. El resumen de varias juntas dice cuántas no entraron. En Administración
   la foto de la nota va en «Más datos» (lleva precios, §4lz). `mismoContenido` compara las fotos sin el tope. Guía: «hasta 10» (`NOVEDADES_V`).
-- `tests/test_fotos_diez.js` (25), `tests/test_fotos_diez_servidor.js` (14; 5 rojas contra la 13-a). Cambiaron a conciencia:
+- 🔎 **Segunda revisión de Fable (14/12)**: la sospecha va también por ID (`me_im_cola.__s`): si en la cola hubo una fila sin marca de un
+  pedido, lo que esta página encole de ese pedido tampoco se marca (`imColaCalcular`); se limpia tras una lectura buena sin nada de ese id en
+  la cola (`imColaLimpiar`, desde `mergePending`). Un rechazo `fotos` trae la fila de la planilla y la pone en pantalla (`imColaTraerDelServidor`;
+  hasta entonces la sospecha es `2` y no se limpia sola). La marca se escribe con `lsPoner` DESPUÉS de la cola. Durante un lote no sale
+  «Ya subiste las 10» (lo dice el resumen). El registro de rechazos del `.gs` dice «quitaba fotos» para el motivo `fotos`.
+- `tests/test_fotos_diez.js` (27), `tests/test_fotos_diez_servidor.js` (14; 5 rojas contra la 13-a). Cambiaron a conciencia:
   `test_comp_varias` (12 → 10), `test_atc_obligatorio` (fija el tope en 2 para probar la lógica), `test_cruce_ventas` 8z.
 
 ## 🧩 La segunda propuesta de ChatGPT, 03 + 04 + 01 (14/12; dueño: «aplica las propuestas» → «publica»; PUBLICADO 14/12, página 2026-12-14-a, `c5a8eae5`; el servidor no cambia)
