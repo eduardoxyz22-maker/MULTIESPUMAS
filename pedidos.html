@@ -3029,6 +3029,11 @@ html.wco.practica .pr-franja{padding-left:calc(14px + var(--wco-l,0px));padding-
 .comp-err{margin-top:6px;padding:8px 11px;border-radius:9px;background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;font-size:.8rem;font-weight:600;line-height:1.35}
 .comp-err .btn{margin-left:6px;width:auto;padding:4px 10px;font-size:.76rem}
 .arv{display:flex;flex-wrap:wrap;gap:10px 18px;margin:4px 0 6px}
+.cpv{border-radius:10px;padding:9px 12px;margin:6px 0;font-size:.86rem;line-height:1.4}
+.cpv-mal{background:var(--red-lt,#fdecec);border:1px solid var(--red-border,#f3b4b4);color:#7f1d1d}
+.cpv-am{background:#fff7e6;border:1px solid #f5d08a;color:#6b4300}
+.cpv-gris{background:#f3f4f6;border:1px solid #e5e7eb;color:#4b5563}
+.cpv-bs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
 .arv-g{min-width:0}
 .arv-t{font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:4px}
 .arv .fotos,.arv .atc-fotos{margin:0}
@@ -16791,6 +16796,7 @@ function cxHacerDatos(list, R){
   var pst=[]; try{ pst=nxPstLista(); }catch(e){}
   var porQue={}; pst.forEach(function(x){ x.falta.forEach(function(f){ var k=f.replace(/^(el|la) /,'').replace(/ \(.*$/,''); porQue[k]=(porQue[k]||0)+1; }); });
   add({ sev:'r', ic:'🧾', n:pst.length, t:'Pagos sin terminar', s:Object.keys(porQue).map(function(k){ return porQue[k]+' sin '+k; }).join(' · ')+' · completalos antes del cierre', b:'Completar', p:1, fn:'nxPstAbrir()', ok:'Pagos completos (recibo, foto y banco)' });
+  try{ add(cpvHacerItem(list, '')); }catch(e){}   // 💵 (14/12) el comprobante no coincide con la venta
   var nd=(DUP_IDX&&DUP_IDX.n)||0;
   var nSdoc=list.filter(docVentaFalta).length;   // 🧾 (06/11) la factura o nota de remisión, obligatoria desde DOCV_DESDE
   add({ sev:'r', ic:'🧾', n:nSdoc, t:'Sin N° de factura o nota de remisión', s:'obligatorio · anotalo en la ficha de cada venta (🧾 Factura / 📄 Remisión y su N°)', b:'Ver', p:1, fn:"cxTopFiltro('sdoc')", ok:'Todas con su factura o nota de remisión' });
@@ -25896,6 +25902,7 @@ function ctaAnchaHtml(p, o){
   var izq='@@REG@@<div class="cta-t">🛏️ Qué compró</div><div class="cta-prods">'+contaProdHtml(p.productos)+'</div>'+ctaCambiarProdHtml(p)+
     ((esATC(p.oc) || esRPT(p.oc)) ? '' : ('<div class="cta-t">🧾 Factura o remisión</div>'+ctaDocHtml(p)))+
     ((ventaMesPuede(p) || ventaMesMarca(p)) ? ('<div class="cta-t">📅 Mes de la venta</div>'+ctaVentaMesHtml(p)) : '')+
+    cpvBox(p)+   // 💵 (14/12) el comprobante contra lo anotado y el total
     (function(){ var h=archivosVentaHtml(p); return h ? ('<div class="cta-t">📎 Fotos de esta venta</div>'+h) : ''; })()+   // 🧾 (14/12)
     '<div class="cta-t">📋 Datos</div><div class="cta-dl cta-dl2">'+
       rw('Ingresado', esc(tsFmt(p.ts)||fmtFecha(p.fecha)))+
@@ -26075,6 +26082,7 @@ function showContaModal(id){
       (_stc ? row('ATC contra costo', '<b>🔧 Reparación que paga el cliente</b> <span style="color:var(--muted)">· no suma a las ventas</span>')   // 🔧 (20/11)
             : row('Total de la venta', '<b>'+fmtBs(ventaTotal(p))+'</b>'))+
       row('Pagos', contaPagosHtml(p)+ctaDevHtml(p))+
+      cpvBox(p)+   // 💵 (14/12) el comprobante contra lo anotado y el total (vacía si cuadra)
       row('📎 Fotos de esta venta', archivosVentaHtml(p))+   // 🧾 (14/12) la nota de venta, la entrega y la ATC
       // 25/09: saldo 0 sin NADA anotado no es «PAGADO» (el aviso del Cuadre manda acá a completarla).
       (_stc ? row('Cobrado', '<b>'+fmtBs(atcCobrado(p))+'</b>') : row('Saldo', falta>0.005?('<b style="color:var(--red)">'+fmtBs(falta)+'</b>'):(sinMontoAnotado(p)?badgeSinMonto():'<span class="badge b-green">PAGADO</span>')))+
@@ -29663,6 +29671,33 @@ function submitPedido(){
     var _dT=Date.now(), _dQ=quienEdita()||vendedor||'?';
     _dsc.forEach(function(f){ f.x.dsc={ m:String(_dR), tip:f.tip, t:_dT, q:_dQ }; if(_dX) f.x.dsc.x=_dX; });
   }
+  /* 💵 (14/12) El comprobante contra lo anotado y contra el total (`cpvEstado`, solo con fotos subidas en esta pantalla y ya leídas). */
+  var _cpvPrev=(isEdit && prev) ? cpvRespDe(prev) : null, _cpvNuevo=null, _cpvE=null;
+  try{ _cpvE=cpvEstado(rec, true); }catch(e){ _cpvE=null; }
+  if(cpvProblema(_cpvE) && !(_cpvPrev && _cpvPrev.sig===_cpvE.sig)){
+    var _cTxt=cpvTxt(_cpvE), _cOps=[{ v:'prod', t:'➕ Falta cargar un producto (volver al pedido)' }];
+    if(_cpvE.mas) _cOps.push({ v:'corr', t:'✏️ El pago es de '+iasBs(_cpvE.dice)+': corregir lo anotado' });
+    if(_cpvE.favor>=CPV_TOL) _cOps.push({ v:'dev', t:'↩️ Está bien: hay que devolverle '+iasBs(_cpvE.favor) });
+    _cOps.push({ v:'otro', t:'📝 Está bien así por otro motivo (escribirlo)' });
+    var _cR=preguntaOpcionYa('💵 El comprobante no coincide con la venta\n\n'+_cTxt, { icono:'💵', aviso:true, titulo:'El comprobante no coincide con la venta',
+      lineas:[_cTxt, 'Claude leyó la foto del comprobante. Si es un error, corregilo; si está bien, decí por qué y queda anotado.'], opciones:_cOps, no:'Volver al pedido' }, _otraVez);
+    if(_cR===null) return;   // ❓ esperando la respuesta
+    if(!_cR || _cR==='prod' || _cR==='corr'){
+      toast(_cR==='corr' ? ('✏️ Corregí el monto del pago a '+iasBs(_cpvE.dice)+' y volvé a guardar.') : '➕ Cargá lo que falta y volvé a guardar.','err',8000);
+      try{ var _cF=document.getElementById(_cR==='corr' ? (segVal('f-pagado')==='SI' ? 'f-cobrado' : 'f-acuenta') : 'f-productos'); if(_cF){ _cF.scrollIntoView({block:'center'}); if(_cF.focus) _cF.focus(); } }catch(e){}
+      return;
+    }
+    var _cX='';
+    if(_cR==='otro'){
+      var _cN0=PREG_ABIERTAS;
+      var _cO=preguntaTextoYa('📝 ¿Por qué está bien así?', '', { icono:'📝', titulo:'¿Por qué está bien así?', sub:_cTxt, campoAyuda:'p. ej. el comprobante es de dos ventas, el cliente dejó a cuenta para otra compra…', no:'Volver al pedido', si:'💾 Guardar con este motivo' }, _otraVez);
+      if(_cO==null && PREG_ABIERTAS>_cN0) return;
+      _cX=String(_cO||'').replace(/\s+/g,' ').trim().slice(0, 120);
+      if(!_cX){ toast('📝 Escribí por qué está bien así (o corregí el pago).','err',7000); return; }
+    }
+    _cpvNuevo={ r:String(_cR), x:_cX, sig:_cpvE.sig, t:Date.now(), q:quienEdita()||vendedor||'?' };
+  }
+  if(_cpvNuevo || _cpvPrev) (rec.productos||[]).forEach(function(x){ if(x) x.cpv=_cpvNuevo||_cpvPrev; });
   /* ✅ (16/10, §4lo) Un pedido ENTREGADO que se pasa desde ✏️ Editar a hoy o más adelante no se entregó: se pregunta y pierde el ✅
      (ver `entregadoSeMueve`). Cancelar deja el formulario como está, sin guardar. Y un pedido que no está entregado no lleva el
      registro del cierre (`eF`, que manda en las salidas del stock, quedaba de un ✅ destildado). */
@@ -47956,6 +47991,7 @@ function misHacerDatos(v, mine){
   try{ add(crdHacerItem(v)); }catch(e){}   // ⚖️ (12/12) Administración decidió una revisión que pidió o que era de su venta
   try{ add(crxHacer(v)); }catch(e){}   // 🔀 (20/11) otra vendedora le vendió a un cliente que atendía: puede pedir revisión
   try{ add(fcvHacerItem(v, mine)); }catch(e){}
+  try{ add(cpvHacerItem(mine, v)); }catch(e){}   // 💵 (14/12) el comprobante no coincide con su venta
   try{ add(tr4HacerItem(v)); }catch(e){}   // 📥 (07/12; 10/12 para todos los vendedores) lo que falta cargar al TR4   // 📅 (27/11) otra persona le cambió el día o el turno de una entrega suya
   /* 📣 (26/10) lo que Contabilidad le pidió revisar de sus pagos (`ctaAvAbiertos`), primero */
   /* 📅 (30/10, §78) lo que es SOLO de la fecha de la foto no es plata: va aparte, en ámbar (`ctaAvSoloFecha`) */
@@ -49897,7 +49933,7 @@ function misAnchaFichaHtml(p, o){
       rw('Fotos de la entrega', fotosHtml(p, false), true)+
       (atcFotos(p).length ? rw('📷 Fotos del producto', atcFotosTiraHtml(p), true) : '')+
       (notaFotoTiraHtml(p) ? rw('🧾 Foto de la nota de venta', notaFotoTiraHtml(p), true) : '')+   // 🧾 (14/12)
-      (pagosFotosHtml(p) ? rw('💵 Comprobantes de pago', pagosFotosHtml(p), true) : '')+   // 💵 (14/12)
+      (pagosFotosHtml(p) ? rw('💵 Comprobantes de pago', cpvBox(p)+pagosFotosHtml(p), true) : '')+   // 💵 (14/12)
     '</div>'+o.fleteSec+o.ubicSec;
   return '<div class="modal-h"><h3>'+esc(p.cliente||'Pedido')+(p.oc?(' · '+esc(ocEtiq(p.oc))):'')+
       ((misVeNota() && p.nota && !esATC(p.oc) && !esRPT(p.oc)) ? (' · Nota '+esc(p.nota)) : '')+
@@ -49964,7 +50000,7 @@ function showMisModal(id){
     row('Fotos de la entrega', fotosHtml(p, false))+
     (atcFotos(p).length ? row('📷 Fotos del producto', atcFotosTiraHtml(p)) : '')+   // 🎧 (§4lh)
     (notaFotoTiraHtml(p) ? row('🧾 Foto de la nota de venta', notaFotoTiraHtml(p)) : '')+   // 🧾 (14/12)
-    (pagosFotosHtml(p) ? row('💵 Comprobantes de pago', pagosFotosHtml(p)) : '');   // 💵 (14/12)
+    (pagosFotosHtml(p) ? row('💵 Comprobantes de pago', cpvBox(p)+pagosFotosHtml(p)) : '');   // 💵 (14/12)
   /* El flete se cobra en la puerta: acá es donde la vendedora lo reporta. */
   var fleteSec = envioPendiente(p)
     ? ('<div style="background:var(--red-lt);border:1px solid var(--red-border);border-radius:10px;padding:12px 14px;margin-top:14px">'+
@@ -65966,7 +66002,7 @@ function showPedidoModal(id){
     '</div>';
   var mas='<details class="fl-mas"'+(FICHA_MAS_ABIERTA?' open':'')+' ontoggle="FICHA_MAS_ABIERTA=this.open"><summary>Más datos (venta, cobro, facturación)</summary><div class="fl-mas-in">'+
     (notaFotoTiraHtml(p) ? ('<div class="fl-sub">🧾 Foto de la nota de venta</div>'+notaFotoTiraHtml(p)) : '')+
-    (pagosFotosHtml(p) ? ('<div class="fl-sub">💵 Comprobantes de pago</div>'+pagosFotosHtml(p)) : '')+   // 💵 (14/12) también en «Más datos»   // 🧾 (14/12) en «Más datos»: la nota lleva los precios (§4lz, revisión de Fable)
+    (pagosFotosHtml(p) ? ('<div class="fl-sub">💵 Comprobantes de pago</div>'+cpvBox(p)+pagosFotosHtml(p)) : '')+   // 💵 (14/12) también en «Más datos»   // 🧾 (14/12) en «Más datos»: la nota lleva los precios (§4lz, revisión de Fable)
       row('Nota de venta', esc(p.nota))+
       row(atc?'N° ATC':rpt?'N° de pedido':'N° OC', esc(p.oc))+row(rpt?'Solicitado por':'Vendedor', esc(p.vendedor))+
       row('Ingresado', esc(tsFmt(p.ts)))+row('Celular', esc(p.celular))+row('Garantía a', esc(p.garantia))+
@@ -75106,7 +75142,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-14-d';
+var PANEL_V='2026-12-14-e';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -80179,6 +80215,152 @@ function iasFechaVenta(f){
   e.value=f;
   try{ e.dispatchEvent(new Event('change', { bubbles:true })); }catch(x){}
   iasRepintar(); toast('📅 Fecha de la venta: '+fmtFecha(f)+'.','ok');
+}
+/* ============================================================================
+   💵 (14/12, dueño con la venta 12-202: «el comprobante dice 1.900… ¿acaso Claude no lee los comprobantes?», «debió mencionar saldo a favor o
+   pago de más» → «sí, ármalo y publica») EL COMPROBANTE CONTRA LO ANOTADO Y CONTRA EL TOTAL DE LA VENTA.
+   La lectura de cada foto (`IAC.res`, la misma de «🤖 Revisar las fotos con IA» y de la lectura al subir) se suma por venta:
+   · `dice`  = lo que dicen los comprobantes de los pagos con foto (sin el efectivo ni los recargos; por pago, como `iacComparar`: si una
+     foto dice justo lo anotado vale eso, si no la suma; un mismo N° de comprobante cuenta una vez).
+   · `dif`   = dice − lo anotado en esos pagos (> 0: se anotó de menos).
+   · `favor` = lo cobrado (`contaCobrado`) + dif − lo que suman los productos (`prodTotal`): > 0 = el cliente pagó DE MÁS (saldo a favor)
+     o falta cargar un producto. Solo con todos los precios puestos (`preciosCompletos`).
+   Al GUARDAR el formulario (`cpvFreno`, en `submitPedido`): si se anotó de menos o hay saldo a favor, no guarda sin una respuesta:
+   «Falta cargar un producto» / «Corregir lo anotado» (vuelven al pedido), «Está bien: hay que devolverle» o «Otro motivo» (escrito).
+   La respuesta queda en los productos (`cpv` = {r, x, sig, t, q}); vale mientras los números sean los mismos (`sig`).
+   A LA VISTA hasta resolverse: la ficha (Contabilidad, Mis pedidos, «Más datos» de Administración: `cpvBox`) y «Para hacer» de la
+   vendedora y de Contabilidad (`cpvPendiente`). Se resuelve solo cuando cuadra (corregir el pago, cargar el producto, «↩️ Se devolvió la
+   diferencia»). Solo mira la lectura que ya está (y pide la ya hecha con `leer:1`, que no gasta). En Playwright, solo con `CPV_PRUEBA`.
+   ========================================================================== */
+/* Lo que no cuenta: menos de `CPV_TOL` Bs (redondeos de la lectura o del precio: con la planilla del 14/12, 2 de 4 avisos eran de Bs 2 y de 1 centavo). */
+var CPV_TOL=5;
+function cpvActivo(){ return !navigator.webdriver || !!window.CPV_PRUEBA; }
+function cpvEstado(p, soloMias){
+  if(!p || !cpvActivo()) return null;
+  try{ if(esFilaSistema(p) || esBorrador(p) || esATC(p.oc) || esRPT(p.oc)) return null; }catch(e){ return null; }
+  var L=compsPagosDe(p).filter(function(x){ return !x.envio; }); if(!L.length) return null;
+  var vistos={}, dice=0, anot=0, n=0, mias=false, otras=cpvOtrasVentas(p);
+  for(var i=0;i<L.length;i++){
+    var x=L[i];
+    if(x.comps.some(function(f){ return IAS.mias[f]; })) mias=true;
+    if(x.comps.some(function(f){ return !IAC.res[f]; })) continue;
+    /* (revisión de Fable) una transferencia que paga DOS ventas (la misma foto o el mismo N° en otra venta): ese pago no se compara */
+    if(x.comps.some(function(f){ var o=IAC.res[f], r=o ? iacRefLimpia(o.ref) : ''; return otras['f:'+f] || (r && otras['r:'+r]); })) continue;
+    var bs=x.comps.filter(function(f){ var o=IAC.res[f]; return iacBuena(o) && o.mo!=='USD'; }); if(!bs.length) continue;
+    var suma=0, justo=false;
+    bs.forEach(function(f){ var o=IAC.res[f], r=iacRefLimpia(o.ref)||('f:'+f); if(Math.abs(Number(o.m)-x.monto)<0.005) justo=true; if(vistos[r]) return; vistos[r]=1; suma=r2(suma+Number(o.m)); });
+    dice=r2(dice+(justo ? x.monto : suma)); anot=r2(anot+x.monto); n++;
+  }
+  if(!n || (soloMias && !mias)) return null;
+  var dif=r2(dice-anot), cob=contaCobrado(p), tot=prodTotal(p);
+  var fav=(typeof preciosCompletos==='function' && preciosCompletos(p)) ? r2(cob+dif-tot) : 0;
+  return { dice:dice, anot:anot, dif:dif, mas:dif>=CPV_TOL, favor:(fav>=CPV_TOL ? fav : 0), total:tot, cobrado:cob, sig:[dice, anot, (fav>=CPV_TOL ? fav : 0)].join('|') };   // (revisión de Fable) la respuesta vale mientras el comprobante, lo anotado y lo a favor sean los mismos
+}
+/* Las fotos y N° de comprobante de los pagos de las OTRAS ventas de los últimos 45 días (`iasPagosRecientes`, una cuenta por lectura). */
+var CPV_OTRAS={ k:'', m:null };
+function cpvOtrasVentas(p){
+  var id=String(p && p.id), M=null;
+  try{
+    var L=iasPagosRecientes(), k=IAS.recK+'|'+Object.keys(IAC.res).length;
+    if(CPV_OTRAS.k!==k || !CPV_OTRAS.m){
+      M={}; var pon=function(key, pid){ (M[key]=M[key]||{})[pid]=1; };
+      L.forEach(function(z){ var pid=String(z.p && z.p.id); z.comps.forEach(function(f){ pon('f:'+f, pid); var o=IAC.res[f], r=o ? iacRefLimpia(o.ref) : ''; if(r && iacBuena(o)) pon('r:'+r, pid); }); });
+      CPV_OTRAS={ k:k, m:M };
+    }
+    M=CPV_OTRAS.m;
+  }catch(e){ M={}; }
+  /* «otra venta» = alguna que no es esta */
+  return new Proxy({}, { get:function(_, key){ var s=M[key]; if(!s) return false; for(var q in s) if(q!==id) return true; return false; } });
+}
+function cpvProblema(e){ return !!e && (e.mas || e.favor>=CPV_TOL); }
+function cpvRespDe(p){ var r=null; ((p && p.productos)||[]).some(function(x){ if(x && x.cpv && typeof x.cpv==='object'){ r=x.cpv; return true; } return false; }); return r; }
+/* → null (nada que hacer) o { e, r, k:'sin' (nadie contestó) | 'dev' (hay que devolverle) | 'otro' (explicado: solo se muestra) }. */
+function cpvPendiente(p){
+  var e=null; try{ e=cpvEstado(p); }catch(err){ e=null; }
+  if(!cpvProblema(e)) return null;
+  var r=cpvRespDe(p); if(!(r && r.sig===e.sig)) r=null;
+  if(r && r.r==='otro') return { e:e, r:r, k:'otro' };
+  if(r && r.r==='dev') return e.favor>=CPV_TOL ? { e:e, r:r, k:'dev' } : null;
+  return { e:e, r:null, k:'sin' };
+}
+function cpvTxt(e){
+  if(e.favor>=CPV_TOL && e.mas) return 'El comprobante dice '+iasBs(e.dice)+', el pago está anotado '+iasBs(e.anot)+' y la venta suma '+iasBs(e.total)+': hay '+iasBs(e.favor)+' a favor del cliente (o falta cargar un producto).';
+  if(e.favor>=CPV_TOL) return 'Según los comprobantes el cliente pagó '+iasBs(e.cobrado+e.dif)+' y la venta suma '+iasBs(e.total)+': hay '+iasBs(e.favor)+' a favor del cliente (o falta cargar un producto).';
+  return 'El comprobante dice '+iasBs(e.dice)+' y el pago está anotado '+iasBs(e.anot)+': falta anotar '+iasBs(e.dif)+'. Corregí el pago a '+iasBs(e.dice)+'.';
+}
+function cpvQuien(r){ return r ? ((r.q?(' · '+r.q):'')+(r.t?(' · '+fmtFechaCorta(isoDeTsBolivia(r.t))+' '+hhmmDeTs(r.t)):'')) : ''; }
+function cpvFichaHtml(p){
+  var P=cpvPendiente(p); if(!P) return '';
+  if(P.k==='otro') return '<div class="cpv cpv-gris">💵 '+esc(cpvTxt(P.e))+' <b>Explicado:</b> '+esc(P.r.x||'')+esc(cpvQuien(P.r))+'</div>';
+  if(P.k==='dev') return '<div class="cpv cpv-am">↩️ <b>Hay que devolverle '+esc(iasBs(P.e.favor))+' al cliente.</b> '+esc(cpvTxt(P.e))+' <small>Lo dijo'+esc(cpvQuien(P.r))+'. Cuando se devuelva: Contabilidad → «↩️ Se devolvió la diferencia».</small></div>';
+  var id=esc(String(p.id).replace(/'/g,''));
+  return '<div class="cpv cpv-mal">⚠️ <b>El comprobante no coincide.</b> '+esc(cpvTxt(P.e))+
+    '<div class="cpv-bs">'+(P.e.favor>=CPV_TOL ? ('<button type="button" class="btn btn-sm" onclick="event.stopPropagation();cpvResponder(\''+id+'\',\'dev\')">↩️ Está bien: hay que devolverle '+esc(iasBs(P.e.favor))+'</button>') : '')+
+    '<button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation();cpvResponder(\''+id+'\',\'otro\')">📝 Está bien así (escribir por qué)</button></div>'+
+    '<small>Si es un error: corregí el pago (Contabilidad → ✏️ Corregir este pago) o cargá el producto que falta.</small></div>';
+}
+/* (revisión de Fable) Contestar desde la ficha o la lista: lo que se registró por Contabilidad, lo guardado antes de que llegara la
+   lectura o lo de antes de este cambio no pasa por la pregunta de «Guardar». Queda en `cpv` de los productos y se guarda (`persistPedido`). */
+function cpvResponder(id, r, _otra){
+  var p=findById(id); if(!p) return;
+  var P=cpvPendiente(p); if(!P || P.k!=='sin'){ toast('Ya no hay nada que contestar en esta venta.'); cpvRepintar(); return; }
+  var x='';
+  if(r==='otro'){
+    var n0=PREG_ABIERTAS;
+    var t=preguntaTextoYa('📝 ¿Por qué está bien así?', '', { icono:'📝', titulo:'¿Por qué está bien así?', sub:cpvTxt(P.e), campoAyuda:'p. ej. el comprobante es de dos ventas, el cliente dejó a cuenta para otra compra…', no:'Cancelar', si:'💾 Guardar el motivo' }, function(){ cpvResponder(id, r, true); });
+    if(t==null && PREG_ABIERTAS>n0) return;
+    x=String(t||'').replace(/\s+/g,' ').trim().slice(0, 120);
+    if(!x){ toast('📝 Escribí por qué está bien así.','err',6000); return; }
+  }
+  var c={ r:String(r), x:x, sig:P.e.sig, t:Date.now(), q:quienEdita()||'?' };
+  p.productos=(p.productos||[]).map(function(y){ var q=Object.assign({}, y); q.cpv=c; return q; });
+  try{ pagDonde('💵 comprobante que no coincide'); }catch(e){}
+  persistPedido(p);
+  toast(r==='dev' ? ('↩️ Anotado: hay que devolverle '+iasBs(P.e.favor)+' al cliente.') : '📝 Anotado el motivo.','ok',6000);
+  cpvRepintar(); try{ renderContaSiActiva(); }catch(e){} try{ renderMis(); }catch(e){}
+}
+/* La caja de la ficha: lo que ya se sabe y, si faltan lecturas de sus fotos, las pide (`leer:1`, no gasta) y se repinta sola. */
+var CPV_LEIDO={};
+function cpvBox(p){
+  if(!p || !cpvActivo()) return '';
+  var id=String(p.id), h=''; try{ h=cpvFichaHtml(p); }catch(e){ h=''; }
+  try{ cpvLeer(p); }catch(e){}
+  return '<div class="cpv-box" data-id="'+esc(id)+'">'+h+'</div>';
+}
+function cpvLeer(p){
+  if(!p || !iacServidorOk() || !CONNECTED) return;
+  var ids=[]; compsPagosDe(p).forEach(function(x){ x.comps.forEach(function(f){ if(!IAC.res[f] && ids.indexOf(f)<0) ids.push(f); }); });
+  var k=String(p.id); if(!ids.length || (CPV_LEIDO[k] && Date.now()-CPV_LEIDO[k]<10*60000)) return;
+  CPV_LEIDO[k]=Date.now();
+  conTopeDuro(apiPost({ action:'iaComprobantes', fotos:ids, leer:1 }), IAS_TOPE_MS, 'tardo_ia').then(function(r){ if(r && r.ok) iacTomar(r); }, function(){})
+    .then(function(){ cpvRepintar(); });
+}
+function cpvRepintar(){
+  [].slice.call(document.querySelectorAll('.cpv-box')).forEach(function(b){ var p=findById(b.getAttribute('data-id')); var h=''; try{ h=p ? cpvFichaHtml(p) : ''; }catch(e){} if(b._h!==h){ b.innerHTML=h; b._h=h; } });
+}
+/* «Para hacer»: las ventas con el comprobante sin resolver ('sin') o con la devolución pendiente ('dev'). */
+function cpvLista(list){
+  try{ iasRefsCargar(); }catch(e){}   // la lectura ya hecha de los pagos de los últimos 45 días (no gasta; cada 30 min)
+  var out=[]; (list||[]).forEach(function(p){ var P=cpvPendiente(p); if(P && P.k!=='otro') out.push({ p:p, P:P }); });
+  return out;
+}
+function cpvHacerItem(list, vend){
+  var L=cpvLista(list); if(!L.length) return null;
+  var vq=esc(String(vend||'').replace(/'/g,''));
+  return { sev:'r', ic:'💵', n:L.length, t:'Comprobante que no coincide con la venta'+(L.length>1?(' ('+L.length+')'):''),
+    s:misNom2(L.map(function(x){ return x.p; }))+' · '+(L.length===1 ? cpvTxt(L[0].P.e) : 'pagaron de más o falta anotar plata'),
+    b:'Ver', p:1, fn:"cpvAbrir('"+vq+"')" };
+}
+function cpvAbrir(vend){
+  var list=(STATE||[]).filter(function(p){ return p && (!vend || mismoVendedor(p.vendedor, vend)); }), L=cpvLista(list);
+  if(!L.length){ toast('✅ No hay comprobantes sin resolver.'); return; }
+  openModal('<div class="modal-h"><h3>💵 Comprobantes que no coinciden</h3><button class="modal-x" onclick="closeModal()">✕</button></div><div class="modal-b">'+
+    '<div style="font-size:.84rem;color:var(--muted);margin-bottom:10px">Claude leyó el comprobante y no cuadra con lo anotado o con lo que suma la venta. Corregí el pago, cargá el producto que falta o, si hay que devolverle al cliente, anotalo en Contabilidad («↩️ Se devolvió la diferencia»).</div>'+
+    L.map(function(x){ var p=x.p, id=esc(String(p.id));
+      return '<div class="t2-f" style="flex-wrap:wrap;gap:4px 10px"><b>'+esc(p.cliente||'—')+'</b><span style="color:var(--muted)">'+esc([ocEtiq(p.oc||''), p.vendedor||''].filter(Boolean).join(' · '))+'</span>'+
+        '<div style="flex-basis:100%">'+cpvFichaHtml(p)+'</div>'+
+        '<div style="display:flex;gap:8px;margin-top:4px"><button type="button" class="btn btn-sm" onclick="closeModal();'+(UNLOCKED||quienRol()==='conta' ? 'showContaModal' : 'showMisModal')+'(\''+id+'\')">Ver la venta</button></div></div>'; }).join('')+
+  '</div>');
 }
 /* ============================================================================
    🧾 (16/11, mejora 353; el dueño la eligió) LA NOTA DE VENTA CONTRA LOS PRECIOS QUE CARGASTE.

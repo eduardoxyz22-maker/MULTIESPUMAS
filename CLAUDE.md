@@ -3554,6 +3554,16 @@ correo + el mensaje de **WhatsApp**.
   comprobante»* → *«agrega los comprobantes en la ficha y publica»*): `pagosFotosHtml(p)` (de `contaPagos`, agrupados por pago con método,
   monto, día y recibo) en la ficha de Mis pedidos y en «Más datos» de Administración (lleva plata); en Contabilidad ya van al lado de cada pago.
   Visor: `abrirVisor(id, i, 'pagos')` (`pagosFotosIds`). Página 2026-12-14-d.
+- 💵 **El comprobante contra lo anotado y el total de la venta** (14/12, dueño con la 12-202: *«el comprobante dice 1.900… ¿acaso Claude no lee los
+  comprobantes?»*, *«debió mencionar saldo a favor o pago de más»* → *«ármalo y publica»*; página 2026-12-14-e): `cpvEstado(p)` suma lo que dicen las
+  fotos leídas (`IAC.res`) de los pagos con comprobante (sin efectivo ni recargos; por pago, como `iacComparar`; un N° cuenta una vez; un pago cuya
+  foto o N° está en OTRA venta no se compara, `cpvOtrasVentas`), y da `dif` (contra lo anotado) y `favor` (= `contaCobrado` + dif − `prodTotal`,
+  solo con todos los precios). Menos de `CPV_TOL`=5 Bs no cuenta. Al GUARDAR el formulario con una foto subida ahí y ya leída (`cpvEstado(rec,
+  true)`), si se anotó de menos o hay saldo a favor, pregunta (después de `dscRevisar`): «Falta un producto» / «Corregir lo anotado» vuelven;
+  «hay que devolverle» / «otro motivo» (escrito) guardan `cpv` {r, x, sig, t, q} en los productos (vale mientras `sig` = dice|anot|favor). A la
+  vista hasta resolverse: `cpvBox` en la ficha de Contabilidad, Mis pedidos y «Más datos» de Administración (pide la lectura ya hecha con
+  `leer:1`, no gasta), con botones para contestar ahí (`cpvResponder`), y «Para hacer» de la vendedora y de Contabilidad (`cpvHacerItem`).
+  Con la planilla del 14/12, 2 de 393 ventas de 45 días. Playwright: `CPV_PRUEBA`. `tests/test_comprobante_total.js` (13).
 - `tests/test_fotos_diez.js` (33), `tests/test_fotos_diez_servidor.js` (14; 5 rojas contra la 13-a). Cambiaron a conciencia:
   `test_comp_varias` (12 → 10), `test_atc_obligatorio` (fija el tope en 2 para probar la lógica), `test_cruce_ventas` 8z.
 
