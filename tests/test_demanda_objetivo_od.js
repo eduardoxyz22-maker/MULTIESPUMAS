@@ -387,9 +387,9 @@ function PREPARAR(){
   const f2 = await E(() => {
     var D=stockDescontinuadoK;
     return { si:[ D('SOMIER BAHIA BEIGE|140X190'), D('SOMIER BAHIA BEIGE|193X203'), D('SOMIER BAHIA NEGRO|105X190'), D('SOMIER BAHIA NEGRO T.A|158X198'), D('somier bahia negro t.a.|158x198') ],
-             no:[ D('SOMIER BAHIA|140X190'), D('BAHIA|105X190'), D('SOMIER NEGRO|140X190'), D('SOMIER ORO|140X190'), D('TITANIO LATEX|140X190'), D('BAHIA BEIGE SOMIER|140X190') ], lista:Array.isArray(STOCK_DESC_NOMBRES) && STOCK_DESC_NOMBRES.length>=1 };
+             no:[ D('SOMIER BAHIA|140X190'), D('BAHIA|105X190'), D('SOMIER NEGRO|140X190'), D('SOMIER ORO|140X190'), D('TITANIO LATEX|140X190'), D('BAHIA BEIGE SOMIER|140X190') ], lista:Array.isArray(STOCK_DESC_NOMBRES) };
   });
-  chk('F2a. SOMIER BAHIA BEIGE y SOMIER BAHIA NEGRO (todas las medidas, también «T.A») están discontinuados (07/12, dueño: el negro se hace a pedido para Tienda Amiga)', f2.si && f2.si.every(Boolean), f2.si);
+  chk('F2a. (14/12, dueño: «los somier bahía sí se fabrican, son para Tienda Amiga») SOMIER BAHIA BEIGE y NEGRO (también «T.A») ya NO están discontinuados', f2.si && f2.si.every(function(x){ return x===false; }), f2.si);
   chk('F2b. el SOMIER BAHIA y la clave cruda BAHIA se venden (07/12, dueño), el SOMIER NEGRO (ROHO), el ORO y los demás no; la lista por nombre es una constante', f2.no && f2.no.every(function(x){ return x===false; }) && f2.lista, f2);
   const f2b = await E(async () => {
     var K='SOMIER BAHIA NEGRO T.A|158X198';
@@ -398,7 +398,7 @@ function PREPARAR(){
     await _cargar(ped, _stock(function(st){ st.c.u[K]=0; st.g[_IM].u[K]=6; }));
     var o=_fila(K); return o ? Object.assign(_o(o), { k:o.k }) : null;
   });
-  chk('F2c. con 3 entregas y 2 vendidos sin stock en PTF: no se fabrica, se traen de Moreno (lo que queda) y no tiene objetivo', f2b && f2b.descont && f2b.fab===0 && f2b.rec===2 && f2b.objS==null, f2b);
+  chk('F2c. (14/12) con 3 entregas y 2 vendidos sin stock en PTF: es un producto común (no discontinuado), se trae de Moreno lo que hay y no se fabrica de más', f2b && !f2b.descont && f2b.fab===0 && f2b.rec>=2, f2b);
 
   chk('sin errores de la página', errores.length===0, errores.slice(0,3));
   await browser.close();

@@ -374,8 +374,8 @@ Propiedades del script.
     · Con la planilla del 01/11 (c+s, «7 / 15 / 30 d / dic / 15 d + dic»): 42/145/387/674/819 → **64/187/430/685/872**; 28 con
     objetivo, 25 rota y 3 cayendo (ORTOPÉDICO SUEÑA 140, SEMIORTOP. 140, ESPECIAL SEMIORTOP. 140, con stock: caída real).
   - **📅 El 24/09/2026 no se trabajó** (§4od): entra a `FERIADOS_PASADOS` → `pryDiaHabil` (proyección y `stockObjVentana`;
-    septiembre = 24 días hábiles). `FERIADOS` (entregas, cupos, `.gs`) no cambia. **🛑 SOMIER BAHIA BEIGE y NEGRO (también «T.A»)
-    discontinuados** por NOMBRE en **`STOCK_DESC_NOMBRES`** (la lista de `stockCariocaDescontinuado`), no en `CODIGOS`.
+    septiembre = 24 días hábiles). `FERIADOS` (entregas, cupos, `.gs`) no cambia. ~~SOMIER BAHIA BEIGE y NEGRO discontinuados~~ → **desde el 14/12 se FABRICAN** (dueño: *«los somier bahía sí se fabrican,
+    son para Tienda Amiga… quita lo de ya no se fabrica»*): `STOCK_DESC_NOMBRES` quedó VACÍA (el mecanismo por nombre sigue para otra línea).
     · `tests/test_demanda_objetivo_od.js` (53). Cambiadas A CONCIENCIA: `test_rotacion` §6, `test_eduardo_multicenter`, `test_banzer_ptf`
     §2, `test_adm_alta` §3, `test_stock_final_cuenta` FC4, `test_circuito.cjs`, `test_stock_reunion` RN-U37, `test_stock_rev2_cuanto`,
     `test_producir`, `test_proyeccion_suma`, `test_stock_rev2_calculo`, `test_stock`, `test_proyeccion` §18, `test_rev30_proyeccion` §2.

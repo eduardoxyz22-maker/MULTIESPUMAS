@@ -29,7 +29,7 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
   r.pares.forEach(p=>chk('1. el código viejo '+p[0]+' = '+p[2], p[1]===p[3], p));
   r.mano.forEach((p,i)=>chk('2.'+(i+1)+' escrito a mano sin código = el producto actual', p[0]===p[1], p));
   chk('3a. Confort Plus (ex Carioca Premier), Premier Deluxe (ex Bahía) y Somier Bahía 105/140 NO discontinuados', !r.desc.cp && !r.desc.bahia && !r.desc.somBahia && !r.desc.somBahia105 && !r.desc.x.length, r.desc);
-  chk('3b. el SOMIER BAHIA BEIGE/NEGRO de Tienda Amiga sigue afuera de «hay que fabricar»', r.desc.ta && r.desc.negro, r.desc);
+  chk('3b. (14/12, dueño: «sí se fabrican, son para Tienda Amiga») el SOMIER BAHIA BEIGE/NEGRO ya no está discontinuado', r.desc.ta===false && r.desc.negro===false, r.desc);
   chk('sin errores de la página', !err.length, err);
   await browser.close(); console.log('\n'+PASS+' bien · '+FAIL+' mal'); process.exit(FAIL?1:0);
 })();
