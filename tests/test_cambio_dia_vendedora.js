@@ -86,6 +86,12 @@ const PREPARAR = _src.slice(_src.indexOf('function PREPARAR(){'), _src.indexOf('
   const H8=await page.evaluate(`(function(){ UNLOCKED=true; verAtc('a3'); var m=document.getElementById('modal-box'); var con=!!(m && /Historia del pedido/.test(m.innerHTML)); closeModal();
     UNLOCKED=false; verAtc('a3'); m=document.getElementById('modal-box'); var sin=!!(m && /Historia del pedido/.test(m.innerHTML)); closeModal(); return { con:con, sin:sin }; })()`);
   chk('8d · la ficha de la ATC muestra la historia SOLO con la contraseña', H8.con && !H8.sin, H8);
+  const G2=await page.evaluate(`(function(){ var H=[{ t:1, de:'2026-12-01|AM', a:'2026-12-05|AM', q:'Administración', d:'🎧 programar la devolución de la ATC' }];
+    var p={ oc:'ATC 11-990', fecha:'2026-12-05', productos:[{ atc:{ rec:'2026-11-27', pdev:'2026-12-05' } }] };
+    var q={ oc:'ATC 11-991', fecha:'2026-12-05', productos:[{ atc:{ pdev:'2026-12-05' } }] };
+    var r={ oc:'ATC 11-992', fecha:'2026-12-01', productos:[{ atc:{ rec:'2026-12-01', pdev:'2026-12-05' } }] };
+    return [fhAtcViajes(H, p)[0], fhAtcViajes(H, q)[0], fhAtcViajes(H, r)[0]].join(','); })()`);
+  chk('8e · un «programar» que no sale del recojo guardado (renglón de antes, o sin a.rec) es un cambio de la DEVOLUCIÓN; desde el recojo, es programar', G2==='dev,dev,prog', G2);
   chk('sin errores en la página', !errs.length, errs);
   console.log(`\n${PASS} bien · ${FAIL} mal`);
   await browser.close(); process.exit(FAIL?1:0);

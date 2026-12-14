@@ -14280,12 +14280,16 @@ function fhHistDe(p){ var pr=(p&&p.productos)||[]; for(var i=0;i<pr.length;i++) 
    renglón de `fH`: 'prog' = el paso de recojo a devolución (programarla), 'quitar' = la vuelta, y si no, de qué viaje era el cambio
    ('rec' / 'dev'), siguiendo los renglones en orden. Sin renglones de antes, vale el viaje de ahora. */
 function fhAtcViajes(H, p){
-  var R=[], est='rec', hayPaso=false;
+  var R=[], est='rec', hayPaso=false, aR={}; try{ aR=atcDe(p)||{}; }catch(err){}
+  var recDia=String(aR.rec||'').slice(0,10);
+  /* (revisión de Fable) un «programar» de verdad sale del RECOJO guardado (`a.rec`): si salió de otra fecha era «Cambiar devolución» (renglones
+     de antes del 14/12, o una ATC sin `a.rec`) y avisa como cambio de la devolución. */
+  var esPaso=function(e){ var de=fhDia(String((e && e.de)||'')); if(!de) return true; return recDia ? (de===recDia) : false; };
   (H||[]).forEach(function(e){ var d=String((e && e.d)||''); if(/programar la devoluci/i.test(d) || /quitar la devoluci/i.test(d)) hayPaso=true; });
   if(!hayPaso){ var v=''; try{ v=atcViaje(p)||''; }catch(err){} est=(v==='dev') ? 'dev' : 'rec'; }
   (H||[]).forEach(function(e){
     var d=String((e && e.d)||'');
-    if(/programar la devoluci/i.test(d)){ R.push(est==='dev' ? 'dev' : 'prog'); est='dev'; }   // ya en la devolución: era «Cambiar devolución»
+    if(/programar la devoluci/i.test(d)){ R.push(est==='dev' || !esPaso(e) ? 'dev' : 'prog'); est='dev'; }   // ya en la devolución: era «Cambiar devolución»
     else if(/quitar la devoluci/i.test(d)){ R.push('quitar'); est='rec'; }
     else R.push(est);
   });
@@ -46143,10 +46147,11 @@ function guardarProgramarDevAtc(id){
   /* El día del recojo —y su turno, `rturno` (26/09)— se guardan antes de mover la fecha. Si ya vive en su
      devolución («Cambiar devolución») se conservan: `p.fecha`/`p.turno` ya son los de la devolución. */
   var _yaDev=!!(a.pdev && a.rec);
+  var _eraDev=_yaDev; try{ _eraDev=_yaDev || !!atcViajeDevolucion(p); }catch(eV){}   // (revisión de Fable) para el texto de la historia
   var rec=_yaDev ? a.rec : (p.fecha||''), rturno=_yaDev ? (a.rturno||'') : (p.turno||'');
   mergeAtcDatos(p, { rec:rec, rturno:rturno, pdev:f, pturno:t, pdevQ:(getVendedorMem()||'logística'), pdevH:horaCorta() });
   p.fecha=f; p.turno=t; p.entregado=false;
-  fhDonde(_yaDev ? '🎧 cambiar la devolución de la ATC' : '🎧 programar la devolución de la ATC');   // 📅 (mejora 212; 14/12: cambiarla es otra cosa)
+  fhDonde(_eraDev ? '🎧 cambiar la devolución de la ATC' : '🎧 programar la devolución de la ATC');   // 📅 (mejora 212; 14/12: cambiarla es otra cosa)
   persistPedido(p, _avisos.length?{forzar:true}:undefined); closeModal(); renderAtc();
   pdevVolver(id);   // 🎧 (19/11) desde Administración: repinta y vuelve a la ficha si se abrió desde ahí
   toast('Devolución programada para el '+fmtFecha(f)+' '+t+' ✓ — ocupa un cupo ese día','ok');
