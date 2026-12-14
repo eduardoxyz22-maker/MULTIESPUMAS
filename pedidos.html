@@ -35515,7 +35515,7 @@ function mergePending(serverList){
     if(!locS || esFilaSistema(locS) || esBorrador(locS)) continue;
     /* (28/09, revisión de Codex) …solo si esta lectura salió ANTES de que el servidor lo confirmara. Si salió después y no
        lo trae, lo borraron desde otro equipo: conservarlo lo volvía a crear en la planilla al editarlo. */
-    if(localManda(kS, locS, null, t0, enCola, tPed, ahS)){ serverList.push(locS); ids[kS]=1; }
+    if(localManda(kS, locS, null, t0, enCola, tPed, ahS)){ serverList.push(locS); ids[kS]=1; deAca.push(kS); }
     else borradoFuera(locS);
   }
   /* 💵 LOS RETIROS EN COLA TAMBIÉN (§4ek). `leerCierresDeLista` acaba de dejar en RETIROS
