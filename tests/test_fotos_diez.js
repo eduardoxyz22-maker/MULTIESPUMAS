@@ -157,6 +157,16 @@ const TXT = path.join(DIR, 'no-es-foto.png'); fs.writeFileSync(TXT, 'texto');
   });
   chk('6c. tocar el pedido antes de que salga la fila vieja NO la «blanquea»: sale sin im y el servidor la frena', r.marcadaAlTocar === false && r.im === undefined && r.cola === 0, r);
   chk('6d. después del rechazo, la pantalla trae de la planilla las 6 fotos', /%B6/.test(r.pantalla || ''), r.pantalla);
+  r = await page.evaluate(async () => {
+    const vieja = { id: 'q4', oc: '12-952', cliente: 'DIRECTO', vendedor: 'Isabel Robledo', fecha: '2026-12-16', turno: 'AM', productos: [{ desc: 'X', medida: '90x190', cant: 1, precio: 900 }], saldo: 0, acuenta: 900, pagado: true, metodoPago: '~QR BISA 900 @2026-12-14 #1 %C1 %C2 %C3 %C4', ts: Date.now(), fotos: [], rev: 5 };
+    localStorage.setItem(LS_PEND, JSON.stringify([vieja])); upsert(JSON.parse(JSON.stringify(vieja)));
+    const q = JSON.parse(JSON.stringify(findById('q4'))); q.entregado = true; queuePending(q);   // la cola ve la fila vieja: el pedido queda sospechoso
+    let body = null; const ap = apiPost; apiPost = function (b) { if (b.action === 'save') body = b; return Promise.resolve({ ok: true, pedido: b.pedido }); };
+    try { await apiSaveAhora(JSON.parse(JSON.stringify(findById('q4')))); } catch (e) {}
+    apiPost = ap;
+    return { im: body && body.im, mando: !!body };
+  });
+  chk('6e. un guardado DIRECTO (sin cola) de un pedido bajo sospecha también sale sin im', r.mando && r.im === undefined, r);
   chk('sin errores de la página', !err.length, err.slice(0, 3));
   await browser.close();
   console.log('\n' + PASS + ' bien · ' + FAIL + ' mal');

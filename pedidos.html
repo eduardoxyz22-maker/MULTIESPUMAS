@@ -11300,6 +11300,10 @@ function imColaTraerDelServidor(id){
   return Promise.resolve().then(function(){ return conTopeDuro(apiList(), CARGA_TOPE, 'tardo_datos'); }).then(function(j){
     var f=(j && j.ok && Array.isArray(j.pedidos)) ? j.pedidos.filter(function(x){ return x && String(x.id)===String(id); })[0] : null;
     if(!f) return;
+    /* Un guardado de ESE pedido en camino o esperando (o algo de él en la cola) no se pisa: queda sospechoso «normal» (sus guardados van
+       sin `im`) y se limpia con la próxima lectura buena sin nada de él en la cola. */
+    var ocupado=false; try{ ocupado=!!(SAVE_EN_VUELO[id] || SAVE_EN_ESPERA[id] || getPending().some(function(q){ return q && String(q.id)===String(id); })); }catch(eO){}
+    if(ocupado){ imColaSospechar(id, 1); return; }
     upsert(JSON.parse(JSON.stringify(f))); try{ saveMirror(); }catch(e){}
     imColaSospechaFin(id);
     try{ updateStats(); }catch(e){} try{ renderContaSiActiva(); }catch(e){} try{ renderMis(); }catch(e){}
@@ -12349,7 +12353,10 @@ function apiSaveAhora(rec, opts){
   payload.av=1;
   /* 📷 (14/12) Esta página lee hasta 10 imágenes por pago y 10 fotos por ATC: el servidor 2026-12-14-a no deja que una página sin F5 (que
      lee solo 4 y 2) reescriba una fila que ya tiene más, porque las de más se perderían (le contesta `actualizar`). */
-  if(!(opts && opts.imNo)) payload.im=10;   // (revisión de Fable) lo que dejó en la cola una página vieja va sin `im`
+  /* (revisión de Fable) lo que dejó en la cola una página vieja va sin `im`; y tampoco un guardado DIRECTO de un pedido bajo sospecha
+     (la pantalla pudo quedar con las fotos recortadas de esa fila vieja): sin `im` el servidor solo frena si de verdad se pierden fotos. */
+  var _imSosp=false; try{ _imSosp=!!(rec && rec.id!=null && imColaLeer().__s[String(rec.id)]); }catch(eS){}
+  if(!(opts && opts.imNo) && !_imSosp) payload.im=10;
   /* ⏳ (revisión del 14/11, servidor 2026-11-14-b) El APARATO que guarda, el mismo texto que manda `apartarCupo` (`apartoAparato` =
      `entAparato()`). Va en TODO guardado, también en el de la cola: el portero no le cuenta a este aparato como «de otra venta» lo que él
      mismo tiene apartado (un lugar que quedó huérfano no le frena la venta a la vendedora que lo apartó), y lo suelta al escribir la fila.
