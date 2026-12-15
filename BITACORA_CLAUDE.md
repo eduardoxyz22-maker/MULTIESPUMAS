@@ -19033,3 +19033,20 @@ entregado y lo pendiente… en ese espacio en blanco»* y *«dijimos que ENTREGA
 - `tests/test_comision_escalones.js` (27; contra la página de antes no corre: no existen las funciones). Cambiadas a conciencia: `test_cierre_comercial`
   3 (el texto de arriba es más largo), `test_metas_vendedoras` 6 (`ccmMetaDe` devuelve 3 cosas), `test_wa_cierre_metas` 1h y con
   `CCM_TRAMOS_PRUEBA`, `test_servidor` l (la versión).
+
+### §4oe (STOCK, fin de año) — 🎄 Sueña y ROHO con +1 día del 20/12 al 15/01 (15/12/2026, tarea programada; PUBLICADO, página 2026-12-15-b; batería 640 suites: ninguna roja nueva contra main; dueño, 02/11: *«anótalo para recordarme y hacerlo en la fecha que mencionas»*)
+- ⚠️ Hay DOS §4oe: «💵 El precio de venta es obligatorio» (31/10) y este del stock.
+- **Qué**: en `stockObjetivo`, si `todayStr()` está entre `STOCK_FINDEANIO_DESDE`='2026-12-20' y `STOCK_FINDEANIO_HASTA`='2027-01-15' (inclusive) y el
+  producto es de Sueña o ROHO (`STOCK_FINDEANIO_MARCAS`, por el bloque de «Qué producir»: `stockBloqueDe`, el nombre y si no la fábrica), un colchón o
+  somier que rota y no viene cayendo lleva `STOCK_OBJ_EXTRA` (+1) sobre el punto de pedido en vez de `STOCK_OBJ_EXTRA_ROTA` (+5). Marca `o.objFinAnio`;
+  `o.objClase` sigue «rota». Heaven sigue +5; almohadas (+5) y lo que cae (+1) no cambian. El 16/01 vuelve solo: no hay que tocar nada.
+- **Por qué**: la simulación del 01-02/11/2026 (nov–dic, 24 réplicas desde el stock real del 31/10) dio ~360 u de stock de lo que rota al 31/12 con +5,
+  unos 17 días hábiles de venta de enero (ROHO ~24, Sueña ~17): según el ERP 2025, en enero Sueña y ROHO venden la mitad que en diciembre y Heaven el
+  75 %. La regla de «cayendo» tarda 5-8 días hábiles en reaccionar.
+- **Se ve**: Plan → «Tener» con «rota» + «fin de año +1» (`.pl-cl-finanio`, título con el porqué), «Cómo se calcula» (`stockObjClasePorque`), la leyenda
+  del Plan y la regla que se copia a la fábrica (`stockObjReglaTxt`) mientras dure (`stockFinAnioHoy`, `stockFinAnioTxt`).
+- Todo lo derivado (7/15/30 días, el mes, Pedido a producción, Qué va a dónde) sale del mismo `o.objS`: baja solo.
+- `tests/test_fin_de_anio.js` (13; reloj clavado el 18/12, el 21/12 y el 16/01/2027; contra la página de antes cae).
+- ⚠️ Entorno (15/12): el Chromium del contenedor pasó a `chromium-1243/chrome-linux64`; las pruebas tienen la ruta de `chromium-1194/chrome-linux`. Para
+  correr la batería se hizo un enlace en el contenedor (`/opt/pw-browsers/chromium-1194/chrome-linux/chrome` → el de 1243), nada en el repo.
+

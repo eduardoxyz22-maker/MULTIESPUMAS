@@ -383,6 +383,14 @@ Propiedades del script.
     · `tests/test_demanda_objetivo_od.js` (53). Cambiadas A CONCIENCIA: `test_rotacion` §6, `test_eduardo_multicenter`, `test_banzer_ptf`
     §2, `test_adm_alta` §3, `test_stock_final_cuenta` FC4, `test_circuito.cjs`, `test_stock_reunion` RN-U37, `test_stock_rev2_cuanto`,
     `test_producir`, `test_proyeccion_suma`, `test_stock_rev2_calculo`, `test_stock`, `test_proyeccion` §18, `test_rev30_proyeccion` §2.
+  - **🎄 Fin de año: Sueña y ROHO con +1 del 20/12 al 15/01** (§4oe del STOCK, 15/12/2026, PUBLICADO con la página 2026-12-15-b; dueño, 02/11: *«anótalo para recordarme y hacerlo en la fecha que
+    mencionas»*). ⚠️ Hay DOS §4oe: el precio obligatorio (31/10) y este. En `stockObjetivo`, con `todayStr()` entre **`STOCK_FINDEANIO_DESDE`**='2026-12-20' y
+    **`STOCK_FINDEANIO_HASTA`**='2027-01-15' (inclusive), un colchón o somier que rota y NO cae y cuyo bloque de «Qué producir» (`stockBloqueDe`) está en
+    **`STOCK_FINDEANIO_MARCAS`** (Sueña, ROHO) lleva `STOCK_OBJ_EXTRA` (+1) en vez de `STOCK_OBJ_EXTRA_ROTA` (+5): `o.objFinAnio`, clase sigue «rota». Heaven, las
+    almohadas y lo que cae no cambian. El 16/01 vuelve solo a +5. Se ve en el Plan («rota» + «fin de año +1», `.pl-cl-finanio`), «Cómo se calcula», la leyenda
+    y la regla copiable (`stockFinAnioTxt`, `stockFinAnioHoy`). Por qué: la simulación del 01-02/11 dio ~360 u de lo que rota al 31/12 con +5 (≈ 17 días
+    hábiles de venta de enero; ROHO ~24, Sueña ~17): en enero Sueña y ROHO venden la mitad que en diciembre (ERP 2025) y «cayendo» tarda 5-8 días hábiles.
+    Para otro año, cambiar las dos fechas. `tests/test_fin_de_anio.js` (13).
   - **⚠️ Si volvés a tocar `STOCK_VENTANA` o los umbrales de rotación**: revisá que ningún
     texto quede con un número hardcodeado (pasó dos veces, §4dc — «4 semanas» sobrevivió un
     cambio de ventana entero) y que los fixtures de `test_stock.js`/`test_rotacion.js`, que

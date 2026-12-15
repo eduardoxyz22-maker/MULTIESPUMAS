@@ -6580,6 +6580,7 @@ a.rev-ped{ display:inline-block; padding:6px 4px; min-height:28px; box-sizing:bo
 .pl-clase{ display:inline-block; vertical-align:middle; margin-left:4px; border-radius:6px; padding:1px 6px; font-size:.68rem; font-weight:800; letter-spacing:.02em; white-space:nowrap; }
 .pl-cl-rota{ background:#e3f3f1; color:#0f766e; border:1px solid #8fd0c6; }
 .pl-cl-cayendo{ background:#eef2f3; color:#4b5563; border:1px solid #d1d5db; }
+.pl-cl-finanio{ background:#fdf2f2; color:#9f1239; border:1px solid #f9a8b4; }   /* 🎄 (15/12, §4oe) Sueña y ROHO del 20/12 al 15/01: +1 */
 .pl-cl-falto{ background:#fff; color:#4b5563; border:1px dashed #9ca3af; font-weight:700; }   /* (02/11) «¿cayó o faltó?»: solo aviso */
 .pl-hoy{ color:#b4182b; font-weight:700; }
 .pl-que{ display:inline-block; border-radius:8px; padding:3px 8px; font-weight:800; font-size:.78rem; }
@@ -53107,6 +53108,22 @@ var STOCK_OBJ_EXTRA_ALMOHADA=5;  // las almohadas: 5 días de venta
    objetivo (punto de pedido) sigue incluyendo hoy, como la regla validada de §4ls. Las almohadas siguen con STOCK_OBJ_EXTRA_ALMOHADA; lo que no rota y lo discontinuado no tienen objetivo
    (no cambió). La clase (`o.objClase`: rota / cayendo / almohada) se muestra en el Plan para que se vea por qué un producto tiene más. */
 var STOCK_OBJ_EXTRA_ROTA=5;      // colchones y somieres que rotan y no caen: 5 días de venta
+/* 🎄 (15/12, §4oe, dueño 02/11: «anótalo para recordarme y hacerlo en la fecha que mencionas») FIN DE AÑO: entre el 20/12 y el 15/01
+   (día de Bolivia, `todayStr()`, los dos inclusive) los colchones y somieres de SUEÑA y ROHO que rotan y no vienen cayendo llevan
+   STOCK_OBJ_EXTRA (+1 día de venta) en vez de STOCK_OBJ_EXTRA_ROTA (+5). Heaven sigue con +5; las almohadas y lo que cae no cambian.
+   Por qué: la simulación del 01-02/11 (nov-dic, 24 réplicas desde el stock real del 31/10) dio ~360 u de lo que rota al 31/12 con +5,
+   unos 17 días hábiles de venta de enero (ROHO ~24, Sueña ~17): según el ERP 2025, en enero Sueña y ROHO venden la mitad que en
+   diciembre (Heaven el 75 %), y la regla de «cayendo» tarda 5-8 días hábiles en reaccionar. La marca es la del bloque de «Qué producir»
+   (`stockBloqueDe`: el nombre y, si no dice, la fábrica). El 16/01 vuelve sola a +5: no hay que tocar nada. */
+var STOCK_FINDEANIO_DESDE='2026-12-20';
+var STOCK_FINDEANIO_HASTA='2027-01-15';
+var STOCK_FINDEANIO_MARCAS=['suena','roho'];
+function stockFinAnioHoy(hoy){ hoy=hoy||todayStr(); return hoy>=STOCK_FINDEANIO_DESDE && hoy<=STOCK_FINDEANIO_HASTA; }
+function stockFinDeAnio(o, hoy){
+  hoy=hoy||todayStr();
+  if(!o || hoy<STOCK_FINDEANIO_DESDE || hoy>STOCK_FINDEANIO_HASTA) return false;
+  return STOCK_FINDEANIO_MARCAS.indexOf(stockBloqueDe(o).k)>=0;
+}
 var STOCK_OBJ_CAIDA_VENTANA=15;  // días hábiles COMPLETOS de la ventana corta con que se mide si viene cayendo (02/11, dueño: 15, no 10; sin histéresis)
 var STOCK_OBJ_CAIDA_UMBRAL=0.75; // cae si el ritmo corto es menor que el 75 % del ritmo de STOCK_OBJ_VENTANA
 var STOCK_OBJ_Z=1.28, STOCK_OBJ_Z_ALTO=1.645, STOCK_OBJ_ALTO=4;
@@ -56138,7 +56155,7 @@ function stockHabilesEntre(a, b){ var n=0, f=stockSumarDias(a,1); for(var g=0; f
    de 15 días sigue siendo el de la proyección («Se corta»), del plan de «Banzer o PTF» y de las vistas (cambiar cómo se mide el ritmo es
    otra decisión del dueño, «ritmo 15+30», que no se tomó); esta ventana es solo la de la regla del cuánto. */
 function stockObjetivo(o, V){
-  o.objS=null; o.objPP=null; o.objetivo=null; o.puntoPedido=null; o.objClase=''; o.objCaida=false;   // (§4od) `objClase`: rota / cayendo / almohada, solo con objetivo
+  o.objS=null; o.objPP=null; o.objetivo=null; o.puntoPedido=null; o.objClase=''; o.objCaida=false; o.objFinAnio=false;   // (§4od) `objClase`: rota / cayendo / almohada, solo con objetivo
   if(!o.rota || !V || !V.nMu) return null;
   var dia=o.objDia||{}, n=V.nMu, tot=0, sq=0, i, x;
   for(i=0;i<n;i++) tot+=Number(dia[i])||0;
@@ -56169,7 +56186,9 @@ function stockObjetivo(o, V){
     var muC=nC ? totC/nC : 0, muL=nL ? totL/nL : 0;
     o.objMuCorta=muC; o.objVendidosCorta=totC; o.objNCorta=nC; o.objMuLarga=muL; o.objNLarga=nL; o.objSinHoy=true;   // (02/11) siempre días completos: hoy hábil se saltea, hoy domingo/feriado se descuenta
     o.objCaida=(muC < STOCK_OBJ_CAIDA_UMBRAL*muL - 1e-9);
-    if(o.objCaida){ extra=STOCK_OBJ_EXTRA; clase='cayendo'; } else { extra=STOCK_OBJ_EXTRA_ROTA; clase='rota'; }
+    if(o.objCaida){ extra=STOCK_OBJ_EXTRA; clase='cayendo'; }
+    else if(stockFinDeAnio(o)){ extra=STOCK_OBJ_EXTRA; clase='rota'; o.objFinAnio=true; }   // 🎄 (§4oe) Sueña y ROHO del 20/12 al 15/01: +1
+    else { extra=STOCK_OBJ_EXTRA_ROTA; clase='rota'; }
   }
   var S=Math.max(prot + mu*extra, tipico);
   o.objTipico=tipico; o.objZ=z; o.objMargen=z*sd*Math.sqrt(LR); o.objExtra=extra; o.objClase=clase;
@@ -56239,14 +56258,21 @@ function stockObjClaseHtml(o){
   var cae=(o.objClase==='cayendo'), comp=o.objSinHoy ? ' completos' : '';
   return ' <span class="pl-clase pl-cl-'+o.objClase+'" title="'+esc(cae
     ? ('Viene cayendo: en los últimos '+STOCK_OBJ_CAIDA_VENTANA+' días hábiles'+comp+' vende '+stockNum(o.objMuCorta||0,2)+' por día hábil, menos del '+Math.round(STOCK_OBJ_CAIDA_UMBRAL*100)+' % de los '+stockNum(o.objMuLarga||0,2)+' de '+STOCK_OBJ_VENTANA+' días. Objetivo = punto de pedido + '+o.objExtra+' día de venta.')
-    : ('Rota y no viene cayendo: en los últimos '+STOCK_OBJ_CAIDA_VENTANA+' días hábiles'+comp+' vende '+stockNum(o.objMuCorta||0,2)+' por día hábil contra '+stockNum(o.objMuLarga||0,2)+' en '+STOCK_OBJ_VENTANA+'. Objetivo = punto de pedido + '+o.objExtra+' días de venta.'))+'">'+
+    : ('Rota y no viene cayendo: en los últimos '+STOCK_OBJ_CAIDA_VENTANA+' días hábiles'+comp+' vende '+stockNum(o.objMuCorta||0,2)+' por día hábil contra '+stockNum(o.objMuLarga||0,2)+' en '+STOCK_OBJ_VENTANA+'. Objetivo = punto de pedido + '+o.objExtra+' día'+(o.objExtra===1?'':'s')+' de venta.'+(o.objFinAnio?(' '+stockFinAnioTxt()):'')))+'">'+
     (cae ? 'cayendo' : 'rota')+'</span>'+
+    (o.objFinAnio ? (' <span class="pl-clase pl-cl-finanio" title="'+esc(stockFinAnioTxt())+'">fin de año +'+o.objExtra+'</span>') : '')+
     (stockObjFalto(o) ? (' <span class="pl-clase pl-cl-falto" title="'+esc(stockObjFaltoTxt(o))+'">¿cayó o faltó?</span>') : '');
+}
+function stockFinAnioDia(f){ return f.slice(8,10)+'/'+f.slice(5,7); }
+function stockFinAnioTxt(){   // 🎄 (§4oe) el porqué, en palabras
+  return 'Del '+stockFinAnioDia(STOCK_FINDEANIO_DESDE)+' al '+stockFinAnioDia(STOCK_FINDEANIO_HASTA)+' Sueña y ROHO llevan +'+STOCK_OBJ_EXTRA+' día de venta en vez de +'+STOCK_OBJ_EXTRA_ROTA+
+    ': en enero venden la mitad que en diciembre y no conviene llegar con stock de más. Heaven sigue con +'+STOCK_OBJ_EXTRA_ROTA+'.';
 }
 function stockObjClasePorque(o){   // el paréntesis de «Cómo se calcula»
   if(!o || !o.objClase) return '';
   if(o.objClase==='almohada') return ' (almohada: valen poco)';
   var r=' (los últimos '+STOCK_OBJ_CAIDA_VENTANA+' días hábiles'+(o.objSinHoy?' completos':'')+' venden '+stockNum(o.objMuCorta||0,2)+' por día hábil contra '+stockNum(o.objMuLarga||0,2)+' en '+STOCK_OBJ_VENTANA+': ';
+  if(o.objFinAnio) return r+'rota y no cae, pero es fin de año: '+stockFinAnioTxt()+' Así que '+STOCK_OBJ_EXTRA+' día)';
   return r+(o.objClase==='cayendo' ? ('viene cayendo, menos del '+Math.round(STOCK_OBJ_CAIDA_UMBRAL*100)+' %, así que '+STOCK_OBJ_EXTRA+' día'+(stockObjFalto(o)?('; ¿cayó o faltó? '+stockObjFaltoTxt(o)):'')+')') : ('rota y no cae, así que '+STOCK_OBJ_EXTRA_ROTA+' días)'));
 }
 function stockObjPorque(o){   // la razón del número de hoy, en una línea
@@ -58374,7 +58400,8 @@ function revSoltarHtml(L){
 /* 🎯 (18/10, §4ls) La regla en una frase, para lo que se copia (la fábrica, logística). */
 function stockObjReglaTxt(){
   return 'Lo que rota: cuando lo libre (PTF + Banzer + lo que viene − lo vendido para los próximos '+STOCK_HORIZ_VENDIDO+' días) baja al punto de pedido '+
-    '(la venta de '+(STOCK_OBJ_FABRICA+STOCK_OBJ_REVISION)+' días hábiles + un margen), se pide hasta el objetivo (+'+STOCK_OBJ_EXTRA_ROTA+' días de venta si rota y no viene cayendo; +'+STOCK_OBJ_EXTRA+' si viene cayendo; las almohadas, +'+STOCK_OBJ_EXTRA_ALMOHADA+'): '+
+    '(la venta de '+(STOCK_OBJ_FABRICA+STOCK_OBJ_REVISION)+' días hábiles + un margen), se pide hasta el objetivo (+'+STOCK_OBJ_EXTRA_ROTA+' días de venta si rota y no viene cayendo; +'+STOCK_OBJ_EXTRA+' si viene cayendo; las almohadas, +'+STOCK_OBJ_EXTRA_ALMOHADA+')'+
+    (stockFinAnioHoy() ? (' — fin de año: del '+stockFinAnioDia(STOCK_FINDEANIO_DESDE)+' al '+stockFinAnioDia(STOCK_FINDEANIO_HASTA)+' Sueña y ROHO, +'+STOCK_OBJ_EXTRA+' aunque roten') : '')+': '+
     'primero se trae de Moreno y lo que falta se fabrica. Lo que no rota: solo lo vendido.';
 }
 /* El mensaje para mandarle a la fábrica, con lo que hay que pedir y por qué. */
@@ -73740,7 +73767,7 @@ function stockPlanHtml(d, lista){
       (filas || '<tr><td colspan="9" class="pl-vacio">Nada con este filtro.</td></tr>')+'</tbody></table></div>'+
     planNombreHtml(d, 'plan')+   // ❓ (15/11, mejora 316)
     iapHtml()+   // 🧠 (16/11, mejora 360) lo escrito a mano, con lo que propone Claude
-    ayudaComo('plan', '<div class="pl-ley">🎯 <b>Tener</b> es el TOTAL que hay que tener (ya incluye los días de reserva: no se suma nada encima); «Pedí N ya» es lo que falta para llegar a ese total. Lo que rota se pide hasta el objetivo cuando lo libre (PTF + Banzer + lo que viene − lo vendido para los próximos '+STOCK_HORIZ_VENDIDO+' días) baja al punto de pedido: la venta de '+(STOCK_OBJ_FABRICA+STOCK_OBJ_REVISION)+' días hábiles ('+STOCK_OBJ_FABRICA+' de fábrica + '+STOCK_OBJ_REVISION+' de revisión) más un margen; el objetivo, <b>'+STOCK_OBJ_EXTRA_ROTA+' días</b> más si <span class="pl-clase pl-cl-rota">rota</span> y no viene cayendo, '+STOCK_OBJ_EXTRA+' si viene <span class="pl-clase pl-cl-cayendo">cayendo</span> (los últimos '+STOCK_OBJ_CAIDA_VENTANA+' días hábiles completos venden menos del '+Math.round(STOCK_OBJ_CAIDA_UMBRAL*100)+' % del ritmo de '+STOCK_OBJ_VENTANA+'; «¿cayó o faltó?» = quizá fue falta de stock); las almohadas, '+STOCK_OBJ_EXTRA_ALMOHADA+'. Primero se trae de Moreno y lo que falta se fabrica. Lo que no rota, «a pedido»: solo lo vendido.</div>')+
+    ayudaComo('plan', '<div class="pl-ley">🎯 <b>Tener</b> es el TOTAL que hay que tener (ya incluye los días de reserva: no se suma nada encima); «Pedí N ya» es lo que falta para llegar a ese total. Lo que rota se pide hasta el objetivo cuando lo libre (PTF + Banzer + lo que viene − lo vendido para los próximos '+STOCK_HORIZ_VENDIDO+' días) baja al punto de pedido: la venta de '+(STOCK_OBJ_FABRICA+STOCK_OBJ_REVISION)+' días hábiles ('+STOCK_OBJ_FABRICA+' de fábrica + '+STOCK_OBJ_REVISION+' de revisión) más un margen; el objetivo, <b>'+STOCK_OBJ_EXTRA_ROTA+' días</b> más si <span class="pl-clase pl-cl-rota">rota</span> y no viene cayendo, '+STOCK_OBJ_EXTRA+' si viene <span class="pl-clase pl-cl-cayendo">cayendo</span> (los últimos '+STOCK_OBJ_CAIDA_VENTANA+' días hábiles completos venden menos del '+Math.round(STOCK_OBJ_CAIDA_UMBRAL*100)+' % del ritmo de '+STOCK_OBJ_VENTANA+'; «¿cayó o faltó?» = quizá fue falta de stock); '+(stockFinAnioHoy()?('<span class="pl-clase pl-cl-finanio">fin de año +'+STOCK_OBJ_EXTRA+'</span> = '+esc(stockFinAnioTxt())+' '):'')+'las almohadas, '+STOCK_OBJ_EXTRA_ALMOHADA+'. Primero se trae de Moreno y lo que falta se fabrica. Lo que no rota, «a pedido»: solo lo vendido.</div>')+
     (F.length>PLAN_TOPE ? ('<button type="button" class="btn btn-ghost btn-sm" onclick="PLAN_TODOS=!PLAN_TODOS;planRepintar()">'+(PLAN_TODOS?'🙈 Ver solo los primeros '+PLAN_TOPE:('👁️ Ver los '+(F.length-PLAN_TOPE)+' que siguen'))+'</button>') : '')+
   '</div>';
 }
@@ -75155,7 +75182,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-15-a';
+var PANEL_V='2026-12-15-b';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
