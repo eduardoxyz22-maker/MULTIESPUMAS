@@ -2389,6 +2389,11 @@ o el chofer; sin eso no se guarda («Para guardar» y el paso del cobro lo piden
 (`recibioAplicar`; el adelanto suelto nuevo pasa a renglón `~… >Chofer`). No en venta de tienda, ATC/RPT, Eduardo, ROHO ni internos; al editar sin
 tocar el efectivo (`EDIT_PLATA0.ef`) no pregunta; el chofer puesto solo el día de la entrega (§4ok-112) cuenta. ⚠️ Un camino NUEVO que anote efectivo
 pide lo mismo. Playwright solo con `RECIBIO_PRUEBA`. `tests/test_recibio_obligatorio.js` (21).
+**📌 Lo de noviembre sin retiro va APARTE en el aviso del efectivo** (servidor `2026-12-15-b`, 15/12, dueño: *«olvidate de noviembre, noviembre ya está
+cuadrado… lo de Isabel esos 980 salga en mensaje aparte, pendiente de ver con Contabilidad, solo me interesa lo nuevo»*): desde el 01/12, lo cobrado hasta
+`WA_EFE_APARTE_HASTA` ('2026-11-30') que ningún retiro tapó no suma a «sin recoger» ni al ⚠️ (`waEfeResumen_` → `o.ap`, `R.aparte`); va al final de la
+lista del `efectivo_del_dia` («📌 Aparte, a ver con Contabilidad: Isabel Robledo Bs 980 (nov.)», `waEfeAparteTxt_`; la lista se achica para dejarle lugar)
+y de la pregunta «efectivo» del dueño. La página (Contabilidad, «Tu día») no cambió. `tests/test_efe_aparte.js` (6).
 **💵🔗 Cada retiro tapa sus cobros** (§4ov, 07/11, dueño: *«¿no cuadra porque ingresó en octubre y se retiró en noviembre?… al darle al efectivo
 ¿no debería mostrar qué clientes pagaron?»*; PUBLICADO 08/11, versión 2026-11-08-a, `529c21a`): desde `EFE_EMPAREJA` (octubre) el Cuadre empareja cada retiro con los cobros en efectivo
 que tapa (`efePareo` = `waEfeCuentas_` del `.gs` 07-f: mismo monto → tira seguida que dé justo, la más nueva primero → del más viejo; mismo

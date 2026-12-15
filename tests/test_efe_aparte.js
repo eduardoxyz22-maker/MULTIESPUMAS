@@ -1,0 +1,31 @@
+/* 📌 (2026-12-15-b, dueño 15/12) El efectivo de noviembre que sigue sin retiro va APARTE en el aviso del bot («a ver con Contabilidad»): no
+   suma al «sin recoger», no lleva ⚠️ y no esconde lo nuevo de la misma persona. Datos SINTÉTICOS. Se corre: node tests/test_efe_aparte.js */
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const src = fs.readFileSync(process.env.GS || path.resolve('google-apps-script.gs'), 'utf8');
+let PASS = 0, FAIL = 0;
+const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'), l, e != null ? '· ' + JSON.stringify(e).slice(0, 400) : ''); };
+const props = {};
+const ctx = { console, Logger: { log() {} }, PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, getProperties: () => props, setProperty() {} }) },
+  CacheService: { getScriptCache: () => ({ get: () => null, put() {} }) }, LockService: {}, SpreadsheetApp: {}, UrlFetchApp: {}, Session: { getScriptTimeZone: () => 'America/La_Paz' },
+  Utilities: { formatDate: (d, tz, f) => { const b = new Date(d.getTime() - 4 * 3600e3), p = n => String(n).padStart(2, '0');
+    return f.replace('yyyy', b.getUTCFullYear()).replace('MM', p(b.getUTCMonth() + 1)).replace('dd', p(b.getUTCDate())).replace('HH', p(b.getUTCHours())).replace('mm', p(b.getUTCMinutes())); } } };
+vm.createContext(ctx); vm.runInContext(src, ctx);
+const ped = (id, vend, mp, ts) => ({ id, oc: '11-' + id, vendedor: vend, cliente: 'CLIENTE ' + id, productos: [{ desc: 'COLCHON', cant: 1, precio: 1000 }], metodoPago: mp, ts: ts || Date.UTC(2026, 10, 1, 16), fecha: '2026-11-10' });
+const L = [
+  ped('a1', 'Isabel Robledo', 'Efectivo 980 @2026-11-12 #100'),                       // noviembre, sin retiro → aparte
+  ped('a2', 'Isabel Robledo', 'Efectivo 500 @2026-12-10 #101', Date.UTC(2026, 11, 9, 16)),   // diciembre → como siempre (⚠️)
+  ped('a3', 'Maria Flores', 'Efectivo 140 @2026-12-15 #102', Date.UTC(2026, 11, 15, 16)),
+];
+const B = { hoy: '2026-12-15', hora: 18, txt: '15/12 18:05' }, T = ctx.waEfeTramo_(B.hoy, 18);
+const R = ctx.waEfeResumen_(L, B.hoy, T.de, T.a), Rv = ctx.waEfeDe_(R, false), P = ctx.waEfeParams_(Rv, B, false, T);
+const isa = Rv.find(o => o.nombre === 'Isabel Robledo');
+chk('1 Isabel: sin recoger solo lo de diciembre (Bs 500 desde 10/12, ⚠️), no los 980 de noviembre', isa && isa.bs === 500 && isa.desde === '2026-12-10' && isa.atr, isa);
+chk('2 el total «sin recoger» del aviso no cuenta noviembre (Bs 640 de 2 vendedores)', P[3] === 'Bs 640 de 2 vendedores', P[3]);
+chk('3 la lista termina con el renglón aparte', /· 📌 Aparte, a ver con Contabilidad: Isabel Robledo Bs 980 \(nov\.\)$/.test(P[4]), P[4]);
+chk('4 la pregunta «efectivo» del dueño lo dice aparte', /📌 Aparte, a ver con Contabilidad \(de noviembre\): Isabel Robledo Bs 980/.test(ctx.waPregEfectivoTxt_(L, B)));
+const R11 = ctx.waEfeResumen_(L.slice(0, 1), '2026-11-20', '2026-11-20', '2026-11-20');
+chk('5 en noviembre (antes de cerrar el mes) se contaba como siempre', R11[0] && R11[0].bs === 980 && !(R11.aparte || []).length, R11[0]);
+const muchos = []; for (let i = 0; i < 25; i++) muchos.push(ped('m' + i, 'Vendedor Numero ' + i, 'Efectivo 100 @2026-12-14 #' + (200 + i), Date.UTC(2026, 11, 13, 16)));
+const P2 = ctx.waEfeParams_(ctx.waEfeDe_(ctx.waEfeResumen_(muchos.concat(L), B.hoy, T.de, T.a), false), B, false, T);
+chk('6 con la lista larga el renglón aparte entra igual y todo cabe en 250', /📌 Aparte, a ver con Contabilidad: Isabel Robledo Bs 980 \(nov\.\)$/.test(P2[4]) && P2[4].length <= 250 && /y \d+ más/.test(P2[4]), P2[4].length);
+console.log('\n' + PASS + ' bien · ' + FAIL + ' mal'); process.exit(FAIL ? 1 : 0);
