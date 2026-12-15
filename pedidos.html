@@ -43167,7 +43167,7 @@ function atcMarcasHtml(){
   var sm=document.getElementById('atc-marca'), st=document.getElementById('atc-tipo');
   var selM=(sm&&sm.value)||'', selT=(st&&st.value)||'';
   if(sm) sm.value=''; if(st) st.value='';
-  var base=atcLista(); if(sm) sm.value=selM; if(st) st.value=selT;
+  var base=atcLista(false, true); if(sm) sm.value=selM; if(st) st.value=selT;   // sin la celda del mapa de calor (Fable): tocar un número muestra ese número
   if(!base.length) return '';
   var C={}, tot={ gar:0, stc:0, sin:0, n:0 };
   base.forEach(function(p){ var m=atciMarcaAtc(p)||'sin', t=atcTipo(p)||'sin'; if(!C[m]) C[m]={ gar:0, stc:0, sin:0, n:0 }; C[m][t]++; C[m].n++; tot[t]++; tot.n++; });
@@ -43186,6 +43186,7 @@ function atcMarcaFiltro(m, t){
   var sm=document.getElementById('atc-marca'), st=document.getElementById('atc-tipo'); if(!sm) return;
   if(sm.value===m && (st ? st.value : '')===(t||'')){ sm.value=''; if(st && t) st.value=''; }
   else { sm.value=m; if(st) st.value=t||''; }
+  if(typeof ATC_CALOR!=='undefined') ATC_CALOR={ k:'', t:-1 };   // la tabla cuenta sin el mapa de calor
   renderAtc();
 }
 function atcTipoFiltro(k){ var s=document.getElementById('atc-tipo'); if(!s) return; s.value=(s.value===k ? '' : k); renderAtc(); }
@@ -46466,7 +46467,8 @@ function copiarAtc(){
   var list=atcLista();
   if(!list.length){ toast('No hay ATC para copiar','err'); return; }
   var _tip=(document.getElementById('atc-tipo')||{}).value||'';
-  var txt='🎧 ATC — '+list.length+' atencion'+(list.length===1?'':'es')+atciTipoEtq({ tipo:_tip })+'\n\n'+ATC_COPIA_ENC.join('\t')+'\n'+
+  var _mar=(document.getElementById('atc-marca')||{}).value||'', _mM=_mar ? ATCI_MARCAS.filter(function(M){ return (M.k||'sin')===_mar; })[0] : null;
+  var txt='🎧 ATC — '+list.length+' atencion'+(list.length===1?'':'es')+atciTipoEtq({ tipo:_tip })+(_mM ? ' · '+(_mar==='roho'?'ROHO':_mM.lbl) : '')+'\n\n'+ATC_COPIA_ENC.join('\t')+'\n'+
     list.map(atcCopiaFila).join('\n');
   copyText(txt); toast('Matriz de ATC copiada ✓','ok');
 }
