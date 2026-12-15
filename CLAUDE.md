@@ -1130,6 +1130,13 @@ día» ni el bono (`alDiaDatos` no lo mira). `test_bloki_golpe` 14-18, `test_mis
 sigue ROJA en «Para hacer» (`doc:1`), pero el golpe de Bloki la suma solo si `blokiDocPuede` (`me_bk_doc`: `BLOKI_DOC_VECES`=2 por día y vendedora, con
 `BLOKI_DOC_ENTRE_MS`=4 h entre una y otra); sola, el pie dice «Lo de la factura te lo recuerdo 2 veces por día». `test_bloki_golpe` 19-21.
 
+## 💚🛏️ ATC: garantía y contra costo, por marca (15/12; dueño: *«quiero ver cuántas son de Sueña y cuántas de Heaven en el mes»* → *«atc por garantía, atc contra
+costo, atc garantía x marca»*; página 2026-12-15-d)
+En la pestaña ATC, arriba de «Garantía o contra costo», la tablita `atcMarcasHtml` (`.atc-mx`): una fila por marca del PRODUCTO (`atciMarcaAtc`, la
+del informe PDF; sin producto de marca, la del vendedor) y columnas Garantía / Contra costo (/ Sin marcar) / Total, con los otros filtros. Tocar un número
+pone los filtros «Marca» (`#atc-marca`, nuevo, en `atcLista`) y «Tipo»; otra vez, los saca (`atcMarcaFiltro`). Diciembre real: Heaven 7+1, Sueña 3+0,
+1 sin marca. Solo mira. `tests/test_atc_marca.js` (5).
+
 ## 🔐🛏️📷 Las ideas 451-470 elegidas por el dueño (22/11; «Quiero las ideas 451, 452, 453, 456, 457, 458, 459, 461, 462, 464, 465, 466, 467, 469, 470» y la 455 con las fotos reales; PÁGINA PUBLICADA 22/11, versión 2026-11-22-c (dueño: «1,2,3,4 si»: la Papelera 30 días, el «sin camión» de mañana una vez arriba, 2 h / 4 h hábiles del cliente que espera, publicar); la 451-453 piden el servidor `2026-11-22-a`, lo implementa el dueño (enlace fijo `5b9059f…`, 14.430 líneas); volver atrás: ✏️ a la versión anotada Y pegar la 21-a de `92c7cfa…`, 14.111 líneas)
 Muestra de las ideas: https://claude.ai/artifact/AS5G5Tp85Bmq7d2VDKq1rk. Cinco agentes en ramas aparte (`ag-a`…`ag-e`) juntadas a mano; todo lo nuevo de la página apagado en
 Playwright salvo su bandera.

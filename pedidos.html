@@ -156,6 +156,14 @@ input.err,textarea.err,select.err{border-color:var(--red);box-shadow:0 0 0 3px v
 .atc-tipos button{font:inherit;font-size:.82rem;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid var(--gray-md);background:#fff;color:var(--text);cursor:pointer}
 .atc-tipos button.on{outline:2px solid var(--teal);outline-offset:1px}
 .atc-tipos button b{font-size:.95rem;margin-left:4px}
+.atc-mx{background:#fff;border:1px solid var(--gray-md);border-radius:12px;padding:10px 12px;margin:0 0 12px;color:var(--text);max-width:640px;overflow-x:auto}
+.atc-mx-t{font-weight:800;margin:0 0 6px}.atc-mx-t small{font-weight:500;color:#6b7280;margin-left:6px}
+.atc-mx table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
+.atc-mx th,.atc-mx td{padding:5px 8px;text-align:center;border-bottom:1px solid var(--gray-lt,#eef2f7);white-space:nowrap}
+.atc-mx th:first-child{text-align:left}.atc-mx thead th{font-size:.76rem;color:#6b7280;font-weight:700}
+.atc-mx td button{font:inherit;font-weight:800;min-width:40px;padding:4px 10px;border-radius:999px;border:1px solid var(--gray-md);background:#fff;color:var(--text);cursor:pointer}
+.atc-mx td button.cero{color:#9ca3af;font-weight:600}.atc-mx td button.on{outline:2px solid var(--teal);outline-offset:1px;background:#e6fffb}
+.atc-mx tr.tot th,.atc-mx tr.tot td{font-weight:800;border-bottom:0}
 .atc-falta{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:9px;padding:8px 11px;font-size:.8rem;margin:2px 0 10px;line-height:1.45}
 .atc-falta b{font-weight:800}
 .atc-fotos{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -4986,6 +4994,16 @@ function glSigue(){
             <option value="gar">🛡️ Garantía</option>
             <option value="stc">🔧 Contra costo (STC)</option>
             <option value="sin">❓ Sin marcar</option>
+          </select>
+        </div>
+        <div class="field atc-f-sel">
+          <label class="lb">Marca</label>
+          <select id="atc-marca">
+            <option value="">Todas</option>
+            <option value="heaven">💚 Heaven</option>
+            <option value="suena">🛏️ Sueña</option>
+            <option value="roho">🔷 ROHO</option>
+            <option value="sin">❓ Sin marca</option>
           </select>
         </div>
         <div class="field atc-f-sel">
@@ -42912,6 +42930,8 @@ function atcLista(sinEstado, sinCalor){
   if(mode==='mes' && mes) list=list.filter(function(p){ var e=atcEntro(p).slice(0,7); return e===mes || (atcViejasVer() && e<mes && atcEstado(p)!=='cerrada'); });
   if(mot) list=list.filter(function(p){ return atcMotivo(p)===mot; });
   if(tip) list=list.filter(function(p){ return atcTipoFiltra(p, tip); });
+  var mar=(document.getElementById('atc-marca')||{}).value||'';   // 💚🛏️ (15/12, dueño: «cuántas son de Sueña y cuántas de Heaven en el mes») la marca del producto, como el informe
+  if(mar) list=list.filter(function(p){ return (atciMarcaAtc(p)||'sin')===mar; });
   if(est==='sinmotivo')      list=list.filter(function(p){ return !atcMotivo(p); });
   /* «Sin cerrar» junta los tres estados que todavía dan trabajo: es la vista del día a día. */
   else if(est==='abiertas')  list=list.filter(function(p){ return atcEstado(p)!=='cerrada'; });
@@ -43008,7 +43028,7 @@ function renderAtc(){
   /* ✨ (12/10, dueño: «falta modernizar la pestaña de ATC al nuevo estilo») Cada motivo es una barra: el largo es cuántas, lo
      verde lo cerrado. Tocar uno filtra por ese motivo (y otra vez, lo saca). */
   var motSel=(document.getElementById('atc-motivo')||{}).value||'', maxM=claves.length?byM[claves[0]].n:0;
-  document.getElementById('atc-por-motivo').innerHTML = atcTiposHtml() + (claves.length
+  document.getElementById('atc-por-motivo').innerHTML = atcMarcasHtml() + atcTiposHtml() + (claves.length
     ? ('<div class="atv-mot"><div class="atv-t">💬 Por qué se generaron <small>tocá uno para ver solo esas</small></div>'+
        claves.map(function(k, i){
          var o=byM[k], pc=list.length?Math.round(o.n/list.length*100):0, sinM=(k==='(sin motivo anotado)');
@@ -43137,6 +43157,36 @@ function atcTiposHtml(){
   };
   return '<div class="atc-tipos"><div class="atv-t">🛡️🔧 Garantía o contra costo <small>tocá uno para ver solo esas</small></div>'+
     b('gar','🛡️ Garantía')+b('stc','🔧 Contra costo (STC)')+(n.sin ? b('sin','❓ Sin marcar') : '')+'</div>';
+}
+/* 💚🛏️ (15/12, dueño: «quiero ver cuántas son de Sueña y cuántas de Heaven en el mes» → «atc por garantía, atc contra costo, atc garantía x
+   marca») Una tablita: una fila por marca (la del PRODUCTO, `atciMarcaAtc`: la misma del informe PDF) y columnas Garantía / Contra costo /
+   Total, con los OTROS filtros (mes, motivo, estado, búsqueda). Tocar un número filtra por esa marca y ese tipo; el total, solo la marca;
+   otra vez, lo saca. */
+function atcMarcasDe(base){ var n={}; base.forEach(function(p){ var m=atciMarcaAtc(p)||'sin'; n[m]=(n[m]||0)+1; }); return n; }
+function atcMarcasHtml(){
+  var sm=document.getElementById('atc-marca'), st=document.getElementById('atc-tipo');
+  var selM=(sm&&sm.value)||'', selT=(st&&st.value)||'';
+  if(sm) sm.value=''; if(st) st.value='';
+  var base=atcLista(); if(sm) sm.value=selM; if(st) st.value=selT;
+  if(!base.length) return '';
+  var C={}, tot={ gar:0, stc:0, sin:0, n:0 };
+  base.forEach(function(p){ var m=atciMarcaAtc(p)||'sin', t=atcTipo(p)||'sin'; if(!C[m]) C[m]={ gar:0, stc:0, sin:0, n:0 }; C[m][t]++; C[m].n++; tot[t]++; tot.n++; });
+  var conSin=tot.sin>0;
+  var celda=function(m, t, n){
+    var on=(selM===m && (t ? selT===t : !selT));
+    return '<td><button type="button" class="'+(on?'on':'')+(n?'':' cero')+'" data-m="'+m+'" data-t="'+(t||'')+'" onclick="atcMarcaFiltro(\''+m+'\',\''+(t||'')+'\')">'+n+'</button></td>';
+  };
+  var filas=ATCI_MARCAS.map(function(M){ var m=M.k||'sin', c=C[m]; if(!c) return '';
+    return '<tr><th>'+M.ico+' '+esc(m==='roho'?'ROHO':M.lbl)+'</th>'+celda(m,'gar',c.gar)+celda(m,'stc',c.stc)+(conSin?celda(m,'sin',c.sin):'')+celda(m,'',c.n)+'</tr>'; }).join('');
+  return '<div class="atc-mx"><div class="atc-mx-t">💚🛏️ Garantía y contra costo, por marca <small>tocá un número para ver solo esas</small></div>'+
+    '<table><thead><tr><th>Marca</th><th>🛡️ Garantía</th><th>🔧 Contra costo</th>'+(conSin?'<th>❓ Sin marcar</th>':'')+'<th>Total</th></tr></thead><tbody>'+filas+
+    '<tr class="tot"><th>Total</th><td>'+tot.gar+'</td><td>'+tot.stc+'</td>'+(conSin?'<td>'+tot.sin+'</td>':'')+'<td>'+tot.n+'</td></tr></tbody></table></div>';
+}
+function atcMarcaFiltro(m, t){
+  var sm=document.getElementById('atc-marca'), st=document.getElementById('atc-tipo'); if(!sm) return;
+  if(sm.value===m && (st ? st.value : '')===(t||'')){ sm.value=''; if(st && t) st.value=''; }
+  else { sm.value=m; if(st) st.value=t||''; }
+  renderAtc();
 }
 function atcTipoFiltro(k){ var s=document.getElementById('atc-tipo'); if(!s) return; s.value=(s.value===k ? '' : k); renderAtc(); }
 function atvMotivo(b){
@@ -75182,7 +75232,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-15-c';
+var PANEL_V='2026-12-15-d';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -87512,7 +87562,7 @@ document.addEventListener('DOMContentLoaded',function(){
     renderAtc();
   });
   document.getElementById('atc-mes').value=monthStr();
-  ['atc-motivo','atc-estado','atc-tipo'].forEach(function(id){
+  ['atc-motivo','atc-estado','atc-tipo','atc-marca'].forEach(function(id){
     document.getElementById(id).addEventListener('change',renderAtc);
   });
   document.getElementById('atc-search').addEventListener('input',renderAtc);
