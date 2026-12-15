@@ -78,7 +78,8 @@ function PREPARAR(){
   const r2 = await ev(async () => { MIS_HACER_MAS=true; renderMis(); var it=[].map.call(document.querySelectorAll('#mis-top .ah-it'), function(x){ return x.className.replace('ah-it ','')+'|'+x.querySelector('.ah-n').textContent+'|'+x.querySelector('.ah-tx b').textContent; });
     var ok=[].map.call(document.querySelectorAll('#mis-top .ph-ok-l span'), function(x){ return x.textContent; }); return { it:it, ok:ok }; });
   const sev = r2.it.map(s=>s.split('|')[0]);
-  chk('2a. lo rojo va primero (sin stock y atrasados)', /Productos que no hay/.test(r2.it[0]) && sev.indexOf('ah-r')===0 && sev.lastIndexOf('ah-r') < sev.indexOf('ah-a'), r2.it);
+  /* 🟠 (15/12, dueño) «Productos que no hay» pasó a naranja: va detrás de lo rojo, primero entre lo naranja */
+  chk('2a. lo rojo va primero (atrasados) y «Productos que no hay» es el primero en naranja', /Pasaron su turno/.test(r2.it[0]) && sev.indexOf('ah-r')===0 && sev.lastIndexOf('ah-r') < sev.indexOf('ah-a') && /ah-a\|1\|🟠 Productos que no hay/.test(r2.it[sev.indexOf('ah-a')]), r2.it);
   // (30/10, §81, a conciencia) la de Kommo con el mismo celular y vendedora que a3 ya está cargada: no cuenta → 1 de Kommo (antes 2)
   chk('2b. los números: 1 sin stock, 1 atrasado, 1 sin ubicación, 1 de Kommo (la otra ya está cargada), 1 con saldo', ['Productos que no hay','Pasaron su turno','Sin ubicación','Ventas de Kommo','Saldo por cobrar'].every(function(t, i){ var f=r2.it.filter(function(s){ return s.indexOf(t)>=0; })[0]; return f && f.split('|')[1]===['1','1','1','1','1'][i]; }), r2.it);
   chk('2c. lo que no tiene pendiente va a «Al día» (recargos, bot)', r2.ok.some(t=>/Recargos reportados/.test(t)) && r2.ok.some(t=>/respuestas del bot/.test(t)), r2.ok);

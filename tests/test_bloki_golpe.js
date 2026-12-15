@@ -98,6 +98,38 @@ const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'),
   });
   chk('12 · suena el «golpe 3» (bloki-golpe.mp3, se carga y dura ~1,6 s)', snd.sono === 'mp3' && /bloki-golpe\.mp3/.test(snd.src || '') && !snd.err && snd.dur > 1.2 && snd.dur < 2, snd);
   chk('13 · con el 🔇 de Bloki no suena', snd.mudo === '', snd.mudo);
+  /* 🟠 (15/12, dueño: «por productos que no hay… debería estar como alerta naranja no roja, y gritalo 1 vez en la mañana la primera vez que
+     abren el panel, no cada 3 min») */
+  const st = await ev(async () => {
+    var o = {}, mv = document.getElementById('mis-vendedor');
+    var abierto = function () { var b = document.getElementById('bk-golpe'); return !!b && !b.hidden; };
+    var tic = function () { blokiGolpeTic(); return abierto(); };
+    blokiGolpeCerrar();
+    try { localStorage.removeItem(BLOKI_GOLPE_LS); localStorage.removeItem(BLOKI_STOCK_LS); } catch (e) {}
+    BKG.vistos = {}; BKG.ult = 0; UNLOCKED = false; quienRol('');
+    STATE = [{ id: 's1', oc: '12-201', vendedor: 'Carola Chavez', cliente: 'LUIS PAZ', celular: '70000002', zona: 'Norte', direccion: 'X', maps: 'https://maps.google.com/?q=-17.78,-63.18',
+      fecha: '2026-12-15', turno: 'AM', ts: Date.now() - 86400000, saldo: 0, acuenta: 0, pagado: true, metodoPago: '', entregado: false, vehiculo: 'Carry',
+      productos: [{ desc: 'COLCHON SOFT', medida: '140x190', cant: 1, precio: 1000, chk: 'no', fdoc: 'F', fdocn: '1201' }] }];
+    saveMirror(); mv.value = 'Carola Chavez';
+    var H = misHacerDatos('Carola Chavez', STATE), it = H.filter(function (x) { return /no hay/.test(x.t); })[0];
+    o.sev = it && it.sev; o.ic = it && it.ic;
+    o.primera = tic();
+    var b = document.getElementById('bk-golpe'); o.txt = b ? b.innerText : '';
+    blokiGolpeCerrar();
+    BKG.ult = Date.now() - BLOKI_GOLPE_CADA_MS - 1000; var M = blokiGolpeMem(); M.t = BKG.ult; localStorage.setItem(BLOKI_GOLPE_LS, JSON.stringify(M));
+    o.a15 = tic(); blokiGolpeCerrar();
+    BKG.vistos = {}; localStorage.removeItem(BLOKI_GOLPE_LS);
+    o.otraApertura = tic(); blokiGolpeCerrar();         // como si abriera el panel de nuevo el mismo día
+    var mem = JSON.parse(localStorage.getItem(BLOKI_STOCK_LS) || '{}'); mem[normNombre('Carola Chavez')] = '2026-12-14'; localStorage.setItem(BLOKI_STOCK_LS, JSON.stringify(mem));
+    o.otroDia = tic(); blokiGolpeCerrar();             // al día siguiente vuelve a decirlo una vez
+    o.aviso = avisoMisHtml(STATE);
+    return o;
+  });
+  chk('14 · «Productos que no hay» va en NARANJA en su «Para hacer» (no rojo)', st.sev === 'a' && st.ic === '🟠', st);
+  chk('15 · Bloki lo dice la primera vez que abre el panel ese día, sin «Alerta roja»', st.primera === true && /Ojo, Carola/i.test(st.txt) && /una vez por día/.test(st.txt) && !/Alerta roja/.test(st.txt), st.txt);
+  chk('16 · no lo vuelve a decir a los 15 minutos ni en otra apertura del mismo día', st.a15 === false && st.otraApertura === false, st);
+  chk('17 · al día siguiente lo dice otra vez (una)', st.otroDia === true, st.otroDia);
+  chk('18 · el cartel de Mis pedidos de lo que no hay va en naranja', /var\(--amber-lt\)/.test(st.aviso || '') && !/var\(--red-lt\)/.test(st.aviso || ''), (st.aviso || '').slice(0, 200));
   chk('sin errores en la página', errors.length === 0, errors);
   await browser.close();
   console.log('\n' + PASS + ' bien, ' + FAIL + ' mal');
