@@ -28,4 +28,17 @@ chk('5 en noviembre (antes de cerrar el mes) se contaba como siempre', R11[0] &&
 const muchos = []; for (let i = 0; i < 25; i++) muchos.push(ped('m' + i, 'Vendedor Numero ' + i, 'Efectivo 100 @2026-12-14 #' + (200 + i), Date.UTC(2026, 11, 13, 16)));
 const P2 = ctx.waEfeParams_(ctx.waEfeDe_(ctx.waEfeResumen_(muchos.concat(L), B.hoy, T.de, T.a), false), B, false, T);
 chk('6 con la lista larga el renglón aparte entra igual y todo cabe en 250', /📌 Aparte, a ver con Contabilidad: Isabel Robledo Bs 980 \(nov\.\)$/.test(P2[4]) && P2[4].length <= 250 && /y \d+ más/.test(P2[4]), P2[4].length);
+
+/* (Fable) Un CHOFER con noviembre sin retiro: «Ya lo recibí» (waErPend_) no lo cuenta, igual que el aviso a Contabilidad. */
+const pc = (id, mp, ts) => Object.assign(ped(id, 'Isabel Robledo', mp, ts), {});
+const Lc = [ped('c1', 'Juan Pablo Paredes', 'Efectivo 700 @2026-11-20 #300 >Omar'), ped('c2', 'Juan Pablo Paredes', 'Efectivo 300 @2026-12-14 #301 >Omar', Date.UTC(2026, 11, 13, 16))];
+const Pe = ctx.waErPend_(Lc, '2026-12-15'), Rc = ctx.waEfeDe_(ctx.waEfeResumen_(Lc, '2026-12-15', T.de, T.a), true);
+chk('7 chofer: «Ya lo recibí» pide solo lo de diciembre (Bs 300), lo mismo que el aviso', Pe.length === 1 && Pe[0].bs === 300 && Pe[0].cobs.length === 1 && Rc[0] && Rc[0].bs === 300, Pe);
+const Pc = ctx.waEfeParams_(Rc, B, true, T);
+chk('8 el aviso del chofer dice Bs 300 y lo de noviembre aparte', Pc[3] === 'Bs 300 de 1 chofer' && /📌 Aparte, a ver con Contabilidad: Omar Bs 700 \(nov\.\)$/.test(Pc[4]), Pc);
+const solo = ctx.waEfeParams_(ctx.waEfeDe_(ctx.waEfeResumen_(L.slice(0, 1), '2026-12-15', T.de, T.a), false), B, false, T);
+chk('9 solo con algo aparte: «Bs 0» (no «todo recogido») y el renglón aparte', solo[3] === 'Bs 0' && /📌 Aparte/.test(solo[4]), solo);
+const varios = []; for (let i = 0; i < 9; i++) varios.push(ped('n' + i, 'Persona Con Nombre Largo ' + i, 'Efectivo 100 @2026-11-1' + (i % 9) + ' #' + (400 + i)));
+const Pv = ctx.waEfeParams_(ctx.waEfeDe_(ctx.waEfeResumen_(varios.concat(muchos), B.hoy, T.de, T.a), false), B, false, T);
+chk('10 con muchos aparte: el dato entra en 250 y el aparte termina en «y N más» sin cortar un nombre', Pv[4].length <= 250 && /📌 Aparte, a ver con Contabilidad: .* y \d+ más$/.test(Pv[4]), [Pv[4].length, Pv[4].slice(-80)]);
 console.log('\n' + PASS + ' bien · ' + FAIL + ' mal'); process.exit(FAIL ? 1 : 0);

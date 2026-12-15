@@ -4872,14 +4872,14 @@ function waEfeParams_(R, B, choferes, T) {
   return [waDiaTxt_(B.hoy) + ', ' + (String(B.txt).split(' ')[1] || ''),
           T.txt,
           ing > 0.005 ? waBs_(ing) + ' (' + ingN + ' cobro' + (ingN === 1 ? '' : 's') + ')' : 'Bs 0',
-          sin > 0.005 ? waBs_(sin) + ' de ' + quien(conSin) : 'Bs 0, todo recogido',
+          sin > 0.005 ? waBs_(sin) + ' de ' + quien(conSin) : ((R.aparte && R.aparte.length) ? 'Bs 0' : 'Bs 0, todo recogido'),   // (Fable) con algo aparte, no «todo recogido»
           (function () { var apT = waEfeAparteTxt_(R.aparte);   // 📌 el renglón aparte entra siempre: la lista se achica para dejarle lugar
             return (items.length ? waListaCabe_(items.map(waParam_), ' · ', Math.max(80, WA_LISTA_MAX - apT.length)) : 'nada pendiente') + apT; })()];
 }
 /** 📌 (12-15-b) El renglón aparte: lo de hasta WA_EFE_APARTE_HASTA que sigue sin retiro, «a ver con Contabilidad». '' si no hay. */
 function waEfeAparteTxt_(A) {
   if (!A || !A.length) return '';
-  return ' · 📌 Aparte, a ver con Contabilidad: ' + A.map(function (o) { return o.nombre + ' ' + waBs_(o.bs) + ' (nov.)'; }).join(', ');
+  return ' · 📌 Aparte, a ver con Contabilidad: ' + waListaCabe_(A.map(function (o) { return o.nombre + ' ' + waBs_(o.bs) + ' (nov.)'; }), ', ', 150);   // (Fable) con tope: siempre entra
 }
 /** ▶ Desde el editor: lo que dirían AHORA los avisos del efectivo (no manda nada ni escribe). */
 function probarEfectivo() {
@@ -7866,6 +7866,7 @@ function waErPend_(lista, hoy) {
     var o = { q:k, nombre:K.nombres[k], bs:0, n:0, desde:'', cobs:[] };
     L.forEach(function (c) {
       if (c.f < WA_EFE_DESDE || c.f > hoy) return;
+      if (c.f <= WA_EFE_APARTE_HASTA && hoy > WA_EFE_APARTE_HASTA) return;   // 📌 (12-15-b, Fable) lo «aparte» no se recibe por el botón: = el aviso
       var falta = Math.round((c.m - c.cub) * 100) / 100; if (falta <= 0.005) return;
       o.bs = Math.round((o.bs + falta) * 100) / 100; o.n++; if (!o.desde || c.f < o.desde) o.desde = c.f;
       o.cobs.push({ id:c.id, f:c.f, m:c.m, falta:falta, oc:c.oc, nv:c.nv || '', rc:c.rc || '' });
