@@ -1126,6 +1126,9 @@ En «📋 Para hacer» de la vendedora y del equipo va con `sev:'a'` y 🟠 (`st
 ámbar. El golpe de Bloki (`blokiGolpeDatos`) lo suma SOLO si hoy no se lo dijo a esa vendedora en este aparato (`blokiStockGritado`/`blokiStockMarcar`,
 `me_bk_stock`); sin nada rojo, el golpe dice «🟠 ¡Ojo, …!» y «Te lo digo una vez por día». Las demás alertas rojas siguen cada 15 min. No toca el «al
 día» ni el bono (`alDiaDatos` no lo mira). `test_bloki_golpe` 14-18, `test_mis_arriba` 2a (cambiada a conciencia).
+🧾 **La factura, 2 veces por día** (15/12, dueño: *«lo de factura 2 veces al día»*; página 2026-12-15-c): «Anotá la factura o la nota de remisión»
+sigue ROJA en «Para hacer» (`doc:1`), pero el golpe de Bloki la suma solo si `blokiDocPuede` (`me_bk_doc`: `BLOKI_DOC_VECES`=2 por día y vendedora, con
+`BLOKI_DOC_ENTRE_MS`=4 h entre una y otra); sola, el pie dice «Lo de la factura te lo recuerdo 2 veces por día». `test_bloki_golpe` 19-21.
 
 ## 🔐🛏️📷 Las ideas 451-470 elegidas por el dueño (22/11; «Quiero las ideas 451, 452, 453, 456, 457, 458, 459, 461, 462, 464, 465, 466, 467, 469, 470» y la 455 con las fotos reales; PÁGINA PUBLICADA 22/11, versión 2026-11-22-c (dueño: «1,2,3,4 si»: la Papelera 30 días, el «sin camión» de mañana una vez arriba, 2 h / 4 h hábiles del cliente que espera, publicar); la 451-453 piden el servidor `2026-11-22-a`, lo implementa el dueño (enlace fijo `5b9059f…`, 14.430 líneas); volver atrás: ✏️ a la versión anotada Y pegar la 21-a de `92c7cfa…`, 14.111 líneas)
 Muestra de las ideas: https://claude.ai/artifact/AS5G5Tp85Bmq7d2VDKq1rk. Cinco agentes en ramas aparte (`ag-a`…`ag-e`) juntadas a mano; todo lo nuevo de la página apagado en

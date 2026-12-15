@@ -48014,7 +48014,7 @@ function misHacerDatos(v, mine){
      lista abre la ficha de Contabilidad, donde se anota (`ctaDocHtml`). */
   var sd=(mine||[]).filter(docVentaFalta);
   MIS_LISTAS.sdoc={ t:'🧾 Sin N° de factura o nota de remisión', s:'Tocá cada venta y anotá si va con factura o con nota de remisión y su número. Es obligatorio.', L:sd, abrir:'showContaModal' };
-  add({ sev:'r', ic:'🧾', n:sd.length, t:'Anotá la factura o la nota de remisión', s:misNom2(sd)+' · obligatorio, cuando ya tengas el número', b:'Anotar', p:1, fn:"misVerLista('sdoc')", ok:'Todas tus ventas con factura o remisión' });
+  add({ sev:'r', doc:1, ic:'🧾', n:sd.length, t:'Anotá la factura o la nota de remisión', s:misNom2(sd)+' · obligatorio, cuando ya tengas el número', b:'Anotar', p:1, fn:"misVerLista('sdoc')", ok:'Todas tus ventas con factura o remisión' });
   var fl=q.sinFlete, fBs=0; fl.forEach(function(p){ fBs=r2(fBs+envioPorCobrar(p)); });
   MIS_LISTAS.flete={ t:'🚚 Recargo por entrega sin reportar', s:'Cuando lo cobres, entrá al pedido y tocá «Cobré el flete» (hay que subir el comprobante).', L:fl, m:function(p){ return fmtBs(envioPorCobrar(p)); } };
   add({ sev:'a', ic:'🚚', n:fl.length, t:'Recargo por entrega sin reportar', s:fmtBs(fBs)+' · '+misNom2(fl), b:'Ver', fn:"misVerLista('flete')", ok:'Recargos reportados' });
@@ -75182,7 +75182,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-15-b';
+var PANEL_V='2026-12-15-c';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -85088,7 +85088,11 @@ function blokiGolpeDatos(){
   var S=blokiAlcance(); if(!S.yo || S.rol==='logistica' || S.rol==='admin' || S.rol==='conta') return null;
   var v=S.yo; if(esVendedorLite(v) || cliEsInterno(v)) return null;
   var mine=(STATE||[]).filter(function(p){ return p && mismoVendedor(p.vendedor, v); });
-  var H=misHacerDatos(v, mine), R=H.filter(function(o){ return o && o.sev==='r' && o.n>0; });
+  var H=misHacerDatos(v, mine), R=H.filter(function(o){ return o && o.sev==='r' && o.n>0 && !o.doc; });
+  /* 🧾 (15/12, dueño: «lo de factura 2 veces al día») «Anotá la factura o la nota de remisión» sigue en rojo en su «Para hacer», pero Bloki la
+     golpea como mucho DOS veces por día y vendedor (la primera al abrir el panel, la otra pasadas BLOKI_DOC_ENTRE_MS), en este aparato. */
+  var doc=H.filter(function(o){ return o && o.doc && o.n>0; })[0];
+  if(doc && blokiDocPuede(v)) R.push(doc);
   /* 🟠 (15/12, dueño: «por productos que no hay… debería estar como alerta naranja no roja, y gritalo 1 vez en la mañana la primera vez que
      abren el panel, no cada 3 min») «Productos que no hay» ya no es rojo: Bloki lo golpea UNA vez por día y vendedor (la primera vez que
      abre el panel), en este aparato (`BLOKI_STOCK_LS`). Las demás alertas rojas siguen como siempre (dueño: «solo cambia lo de stock»). */
@@ -85098,6 +85102,11 @@ function blokiGolpeDatos(){
   return { v:v, R:R };
 }
 var BLOKI_STOCK_LS='me_bk_stock';
+var BLOKI_DOC_LS='me_bk_doc', BLOKI_DOC_VECES=2, BLOKI_DOC_ENTRE_MS=4*3600000;
+function blokiDocMem(){ try{ return JSON.parse(localStorage.getItem(BLOKI_DOC_LS)||'null')||{}; }catch(e){ return {}; } }
+function blokiDocPuede(v){ var m=blokiDocMem()[normNombre(v)]; if(!m || m.d!==todayStr()) return true; return (Number(m.n)||0)<BLOKI_DOC_VECES && Date.now()-(Number(m.t)||0)>=BLOKI_DOC_ENTRE_MS; }
+function blokiDocMarcar(v){ try{ var M=blokiDocMem(), k=normNombre(v), m=M[k], o={}; for(var x in M){ if(M[x] && M[x].d===todayStr()) o[x]=M[x]; }
+  o[k]={ d:todayStr(), n:(m && m.d===todayStr() ? (Number(m.n)||0) : 0)+1, t:Date.now() }; localStorage.setItem(BLOKI_DOC_LS, JSON.stringify(o)); }catch(e){} }
 function blokiStockGritado(v){ try{ var m=JSON.parse(localStorage.getItem(BLOKI_STOCK_LS)||'null')||{}; return m[normNombre(v)]===todayStr(); }catch(e){ return false; } }
 function blokiStockMarcar(v){ try{ var m=JSON.parse(localStorage.getItem(BLOKI_STOCK_LS)||'null')||{}; var o={}; o[normNombre(v)]=todayStr(); for(var k in m){ if(m[k]===todayStr()) o[k]=m[k]; } localStorage.setItem(BLOKI_STOCK_LS, JSON.stringify(o)); }catch(e){} }
 function blokiGolpeClave(o){ return String(o.ic||'')+String(o.t||'')+'#'+(Number(o.n)||0); }
@@ -85130,7 +85139,7 @@ function blokiGolpe(D){
   if(!box){ box=document.createElement('div'); box.id='bk-golpe'; box.className='bkg no-print'; box.setAttribute('role','alertdialog'); box.setAttribute('aria-labelledby','bkg-t');
     box.onclick=function(e){ if(e.target===box && Date.now()-BKG.t0>1500) blokiGolpeCerrar(); };
     document.body.appendChild(box); }
-  var nom=String(D.v||'').split(' ')[0], n=D.R.length, vk=esc(String(D.v).replace(/'/g,'')), rojas=D.R.some(function(o){ return o.sev==='r'; });
+  var nom=String(D.v||'').split(' ')[0], n=D.R.length, vk=esc(String(D.v).replace(/'/g,'')), rojas=D.R.some(function(o){ return o.sev==='r'; }), cada15=D.R.some(function(o){ return o.sev==='r' && !o.doc; });
   var items=D.R.slice(0, 6).map(function(o, i){
     return '<div class="bkg-it"><span class="n">'+esc(String(o.nTxt||o.n))+'</span><div><b>'+esc((o.ic?(o.ic+' '):'')+o.t)+'</b>'+(o.s?('<small>'+esc(String(o.s).slice(0,120))+'</small>'):'')+'</div>'+
       '<button type="button" data-i="'+i+'" onclick="blokiGolpeIr(this.dataset.i)">'+esc(o.b||'Ver')+'</button></div>';
@@ -85139,10 +85148,11 @@ function blokiGolpe(D){
     '<div class="bkg-caja"><em>'+(rojas ? ('🚨 ¡Alerta roja, '+esc(nom)+'!') : ('🟠 ¡Ojo, '+esc(nom)+'!'))+'</em><strong id="bkg-t">'+(rojas ? (n===1 ? 'Tenés 1 cosa URGENTE sin resolver' : ('Tenés '+n+' cosas URGENTES sin resolver')) : 'Avisale al cliente que hay que esperar')+'</strong>'+
       '<div class="bkg-lista">'+items+'</div>'+(n>6?('<div class="bkg-pie">… y '+(n-6)+' más en tu «📋 Para hacer».</div>'):'')+
       '<button type="button" class="bkg-ok" onclick="blokiGolpeCerrar()">👍 Ya lo veo, lo resuelvo</button>'+
-      '<span class="bkg-pie">'+(rojas ? ('Bloki vuelve a golpear cada '+Math.round(BLOKI_GOLPE_CADA_MS/60000)+' minutos mientras quede algo en rojo.') : 'Te lo digo una vez por día.')+'</span></div>';
+      '<span class="bkg-pie">'+(cada15 ? ('Bloki vuelve a golpear cada '+Math.round(BLOKI_GOLPE_CADA_MS/60000)+' minutos mientras quede algo en rojo.') : (rojas ? 'Lo de la factura te lo recuerdo 2 veces por día.' : 'Te lo digo una vez por día.'))+'</span></div>';
   try{ if(!asisMudo()) blokiGolpeAudioPreparar(); }catch(e){}
   BKG.D=D; BKG.abierto=true; BKG.t0=Date.now(); BKG.ult=BKG.t0;
-  if(D.R.some(function(o){ return o.stk; })) blokiStockMarcar(D.v);   // 🟠 (15/12) lo de stock, una vez por día
+  if(D.R.some(function(o){ return o.stk; })) blokiStockMarcar(D.v);
+  if(D.R.some(function(o){ return o.doc; })) blokiDocMarcar(D.v);   // 🧾 (15/12) la factura, 2 veces por día   // 🟠 (15/12) lo de stock, una vez por día
   D.R.forEach(function(o){ BKG.vistos[blokiGolpeClave(o)]=1; });
   var k={}; D.R.forEach(function(o){ k[blokiGolpeClave(o)]=1; });
   try{ localStorage.setItem(BLOKI_GOLPE_LS, JSON.stringify({ v:D.v, t:BKG.t0, k:k })); }catch(e){}

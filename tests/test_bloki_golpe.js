@@ -130,6 +130,30 @@ const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'),
   chk('16 · no lo vuelve a decir a los 15 minutos ni en otra apertura del mismo día', st.a15 === false && st.otraApertura === false, st);
   chk('17 · al día siguiente lo dice otra vez (una)', st.otroDia === true, st.otroDia);
   chk('18 · el cartel de Mis pedidos de lo que no hay va en naranja', /var\(--amber-lt\)/.test(st.aviso || '') && !/var\(--red-lt\)/.test(st.aviso || ''), (st.aviso || '').slice(0, 200));
+  /* 🧾 (15/12, dueño: «lo de factura 2 veces al día») */
+  const dc = await ev(async () => {
+    var o = {}, mv = document.getElementById('mis-vendedor'), off = 0, T0 = Date.now(), dn = Date.now;
+    Date.now = function () { return T0 + off; };
+    var abierto = function () { var b = document.getElementById('bk-golpe'); return !!b && !b.hidden; };
+    blokiGolpeCerrar();
+    try { localStorage.removeItem(BLOKI_GOLPE_LS); localStorage.removeItem(BLOKI_STOCK_LS); localStorage.removeItem(BLOKI_DOC_LS); } catch (e) {}
+    BKG.vistos = {}; BKG.ult = 0; UNLOCKED = false; quienRol('');
+    STATE = [{ id: 'd1', oc: '12-301', vendedor: 'Carola Chavez', cliente: 'ALVARO PAZ', celular: '70000004', zona: 'Norte', direccion: 'X', maps: 'https://maps.google.com/?q=-17.78,-63.18',
+      fecha: '2026-12-10', turno: 'AM', ts: T0 - 6 * 86400000, saldo: 0, acuenta: 0, pagado: true, metodoPago: '', entregado: true, vehiculo: 'Carry',
+      productos: [{ desc: 'COLCHON SOFT', medida: '140x190', cant: 1, precio: 1000 }] }];
+    saveMirror(); mv.value = 'Carola Chavez';
+    var it = misHacerDatos('Carola Chavez', STATE).filter(function (x) { return /factura/.test(x.t); })[0];
+    o.sev = it && it.sev;
+    var veces = []; for (var m = 0; m <= 11 * 60; m++) { off = m * 60000; blokiGolpeTic(); if (abierto()) { veces.push(m); o.pie = document.getElementById('bk-golpe').innerText; blokiGolpeCerrar(); } }
+    o.veces = veces;
+    var mem = blokiDocMem(); mem[normNombre('Carola Chavez')].d = '2026-12-14'; localStorage.setItem(BLOKI_DOC_LS, JSON.stringify(mem));
+    off += 16 * 60000; blokiGolpeTic(); o.otroDia = abierto(); blokiGolpeCerrar();
+    Date.now = dn;
+    return o;
+  });
+  chk('19 · «Anotá la factura» sigue en ROJO en su «Para hacer»', dc.sev === 'r', dc);
+  chk('20 · Bloki la golpea DOS veces por día (al abrir y 4 horas después), no cada 15 minutos', JSON.stringify(dc.veces) === '[0,240]' && /2 veces por día/.test(dc.pie || ''), dc.veces);
+  chk('21 · al día siguiente vuelve a empezar', dc.otroDia === true, dc.otroDia);
   chk('sin errores en la página', errors.length === 0, errors);
   await browser.close();
   console.log('\n' + PASS + ' bien, ' + FAIL + ' mal');
