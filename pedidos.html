@@ -77649,6 +77649,8 @@ function rdActivo(){ try{ return !(navigator.webdriver && !window.RD_PRUEBA); }c
 function rdServidorOk(){ return servidorTiene(RD_SERVIDOR); }
 function rdTomar(j){
   RD_PEDIDOS = (rdServidorOk() && j && Array.isArray(j.rd)) ? j.rd.filter(function(r){ return r && r.k && r.id && /^\d{4}-\d{2}-\d{2}$/.test(String(r.f||'')); }) : [];
+  /* (Fable) una toma sin respuesta deja de valer cuando el servidor ya no manda esa tarjeta (la resolvió alguien): no se cree propia después. */
+  if(rdServidorOk() && j && Array.isArray(j.rd)) Object.keys(RD_TOMA_SINRESP).forEach(function(k){ if(!RD_PEDIDOS.some(function(r){ return r.k===k; })) delete RD_TOMA_SINRESP[k]; });
   try{ rdPintarTodo(); }catch(e){}
 }
 function rdLista(){ return (RD_PEDIDOS||[]).filter(function(r){ return !RD_HECHOS[r.k]; }); }
@@ -77820,8 +77822,8 @@ function rdMover(k){
     rdDespues(r.id, true);
     /* (Fable) el «✓» recién con el sí de la planilla; sin lugar en el aparato (`almacenamiento`) o un «no» firme = NO se movió, en grande. */
     return Promise.resolve(pr).then(function(sv){
-      if(sv && sv.ok===false && !sv.local && (RECHAZOS_FIRMES[sv.error] || sv.error==='almacenamiento')) avisarNo('la planilla no lo aceptó: '+(sv.motivo || sv.error));
-      else if(sv && sv.ok===false) toast('📅 '+cli+': quedó en cola para '+fmtFecha(f)+' · '+t+' — se guarda cuando vuelva la conexión. Mirá que el pedido quede en ese día.', 'err', 9000);
+      if(sv && sv.ok===false && !sv.local && (RECHAZOS_FIRMES[sv.error] || sv.error==='almacenamiento')) avisarNo(sv.error==='almacenamiento' ? 'este aparato no tiene lugar para guardar el cambio: no se mandó a la planilla' : 'la planilla no lo aceptó: '+(sv.motivo || sv.error));
+      else if(sv && sv.ok===false) toast('📅 '+cli+': quedó en cola para '+fmtFecha(f)+' · '+t+' — se manda solo en un rato. Mirá que el pedido quede en ese día.', 'err', 9000);
       else toast('📅 '+cli+': '+antes+' → '+fmtFecha(f)+' · '+t+' ✓ · el bot le avisa el día nuevo', 'ok', 6000);
       return sv;
     });
