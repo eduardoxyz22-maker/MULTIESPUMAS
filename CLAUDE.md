@@ -1040,7 +1040,13 @@ las respuestas del cliente (`enc|…`) van al motor de la encuesta ANTES que Cla
   logística (`logistica_cambio_v2`). 🚫 **La fila del pedido no se toca**: el panel (`rd*`: pestaña Bot, «Para hacer», la ficha) ofrece «📅 Mover» (= `reproAplicar`,
   con `forzar` y la clave si hay avisos) y «No, dejarlo»; `rdMarcar` lo marca. Sin plantillas nuevas (los botones son mensaje interactivo). Solo con Claude prendido.
   `rdNoVa_` = `waNoCliente_` + lo que retira el cliente. Página con servidor ≥ `RD_SERVIDOR`; Playwright con `RD_PRUEBA`. `tests/test_wa_otro_dia.js` (60),
-  `tests/test_wa_otro_dia_pagina.js` (20).
+  `tests/test_wa_otro_dia_pagina.js` (29).
+  🔒 **«📅 Mover» toma ANTES de mover** (16/12, revisión de Jarvis W05-W08; dueño: *«arregla lo que haya que arreglar»*; página 2026-12-16-a, sin tocar el `.gs`):
+  `rdMover` llama primero a `rdTomarPedido` (= `rdMarcar` «hecho», bajo el candado del servidor) y mueve SOLO si contesta `ok` sin `ya`; con `ya`
+  (el cliente eligió otro día, otra persona tocó «No, dejarlo» o ya lo movió), «no está», un error o sin conexión, NO mueve y lo dice. Si después la
+  planilla no acepta el cambio, la tarjeta ya quedó tomada: `avisoVentana` «El pedido NO se movió… movelo con 📅 Reprogramar». Una tarjeta pedida
+  desde un celular que ya no es el del pedido (`cliCelClave(r.num)` ≠ el de la fila) es `otronum`: sin «Mover», ámbar en «Para hacer» (también las
+  de prueba de `WA_PRUEBA`). ⚠️ No volver a mover primero y marcar después. El cambio automático del bot (la v2, `RD_MOVER`) sigue SIN publicar.
 - **⚡ 218 Frases rápidas en las observaciones** (`#frq`, `solo-entrega`; `FRQ`, `frqPintar`/`frqTocar`): 📞 Llamar 1 h antes · 📞 Media hora antes · 🏢 Edificio · piso
   · 💵 Paga al recibir · 🛍️ Doble bolsa. Van al final con «. »; prendido = la nota ya lo dice (también escrito a mano: misma lectura que `fichaNota`);
   tocarlo prendido saca SOLO ese pedazo (también lo escrito a mano); los dos «llamar» se reemplazan. La ficha de logística suma «🏢 Es un edificio» (sin piso).

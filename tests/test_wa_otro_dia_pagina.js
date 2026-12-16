@@ -3,11 +3,15 @@
    mueve solo.» Lo que cuida, con el servidor de mentira:
      1. Con un servidor anterior no se toma ni se pide nada; con el 14-a, `rd` llega con `waRespuestas`.
      2. Se ve en los tres lugares: la pestaña Bot (con el número rojo), «📋 Para hacer» de Administración y la ficha del pedido.
-     3. «📅 Mover» llama a `reproAplicar` con el día y el turno que eligió (sin avisos: sin `forzar`, un toque) y después `rdMarcar` «hecho»;
+     3. «📅 Mover» PRIMERO toma el pedido del cliente con `rdMarcar` «hecho» (16/12, Jarvis W06/W07) y recién después llama a `reproAplicar`
+        con el día y el turno que eligió (sin avisos: sin `forzar`, un toque);
         con el turno lleno pregunta y va con `forzar`; con el `reproAplicar` de verdad el pedido queda en ese día (persistPedido).
      4. «No, dejarlo» manda `rdMarcar` «no» y no mueve nada.
      5. Uno que ya no hace falta (lo movieron, se entregó) se ve «viejo», solo con «Quitar».
      6. En Playwright sin RD_PRUEBA no se muestra nada.
+     7. (16/12, Jarvis W05-W08) Una tarjeta pedida desde un celular que ya no es el del pedido no tiene «Mover»; si el servidor dice que
+        el cliente eligió otro día, que otra persona tocó «No, dejarlo» o ya lo movió, o no contesta, NO se mueve; si se tomó y la planilla
+        no acepta el cambio, se avisa en grande que NO se movió.
    Se corre:  node tests/test_wa_otro_dia_pagina.js   (desde la raíz; con HTTPS_PROXY=http://127.0.0.1:9 como toda la batería) */
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const path = require('path');
@@ -78,7 +82,7 @@ const ARCH = 'file://' + (process.env.PEDIDOS || path.resolve('pedidos.html'));
     return { repro: __repro, marca: __ll.filter(function (x) { return x.action === 'rdMarcar'; }), queda: document.getElementById('rd-bot').innerText, pend: rdPendientes() };
   });
   chk('3a «📅 Mover»: reproAplicar(JUAN PEREZ, «2026-11-18», «AM») sin forzar (sin avisos: un toque, sin preguntar)', r.repro.length === 1 && r.repro[0].id === 'c1' && r.repro[0].f === '2026-11-18' && r.repro[0].t === 'AM' && r.repro[0].forzar === false, r.repro);
-  chk('3b …y después rdMarcar «hecho» con quién; la tarjeta se va y el número también', r.marca.length === 1 && r.marca[0].k === 'c1@a' && r.marca[0].est === 'hecho' && !!r.marca[0].quien && r.queda.trim() === '' && r.pend === 0, r);
+  chk('3b …y antes, rdMarcar «hecho» con quién; la tarjeta se va y el número también', r.marca.length === 1 && r.marca[0].k === 'c1@a' && r.marca[0].est === 'hecho' && !!r.marca[0].quien && r.queda.trim() === '' && r.pend === 0, r);
   chk('3c sin preguntar nada (no había avisos)', dialogos.length === 0, dialogos);
 
   await preparar({ relleno: Array.from({ length: 12 }, () => ['2026-11-18', 'AM']) }); await espera();
@@ -138,6 +142,51 @@ const ARCH = 'file://' + (process.env.PEDIDOS || path.resolve('pedidos.html'));
   chk('5a lo movieron a otro día / ya se entregó: «Ya no hace falta moverlo…», solo «Quitar»', r.mover === 0 && r.quitar === 2 && /lo movieron al viernes 20\/11/.test(r.txt) && /ya figura entregado/.test(r.txt), r.txt);
   chk('5b «Para hacer» lo pone en azul (no cuenta como urgente) y la pestaña no lo cuenta', r.hacer && r.hacer.sev === 'i' && r.pend === 0, r.hacer);
   chk('5c «Quitar» manda rdMarcar «quitar»', r.marca.length === 1 && r.marca[0].est === 'quitar', r.marca);
+
+  // 7. (16/12) Lo que encontró Jarvis: el celular cambiado, la tarjeta vieja y la planilla que no acepta
+  const tocar = (resp, repro) => page.evaluate(async ({ resp, repro }) => {
+    var real = reproAplicar, rt = toast, seq = [];
+    window.__toasts = []; toast = function (m) { __toasts.push(String(m)); };
+    var api = apiPost;
+    apiPost = function (b) { if (b.action === 'rdMarcar') { seq.push('marca'); __ll.push(JSON.parse(JSON.stringify(b)));
+        return resp === 'caida' ? Promise.reject(new Error('red')) : Promise.resolve(Object.assign({ k: b.k }, resp)); } return api(b); };
+    reproAplicar = function (p, f, t) { seq.push('mueve'); __repro.push({ id: p.id, f: f, t: t }); return Promise.resolve(repro || { ok: true }); };
+    showView('bot'); waRespPintar();
+    var btn = document.querySelector('#rd-bot .rd-mover'); if (!btn) { reproAplicar = real; toast = rt; apiPost = api; return { sinBoton: true }; }
+    await rdMover(btn.getAttribute('data-k'));
+    await new Promise(function (ok) { setTimeout(ok, 150); });
+    reproAplicar = real; toast = rt; apiPost = api;
+    var el = document.getElementById('rd-bot');
+    return { seq: seq, repro: __repro.length, toasts: __toasts, mover: el.querySelectorAll('.rd-mover').length, txt: el.innerText, fecha: findById('c1').fecha };
+  }, { resp, repro });
+  await preparar({ rd: [] }); await espera();
+  r = await page.evaluate(() => { __RD[0].num = '59177777777'; rdTomar({ rd: JSON.parse(JSON.stringify(__RD)) }); showView('bot'); waRespPintar();
+    var el = document.getElementById('rd-bot'); return { est: rdEstado(RD_PEDIDOS[0]).k, mover: el.querySelectorAll('.rd-mover').length, txt: el.innerText, pend: rdPendientes(), hacer: admHacerDatos().filter(function (x) { return x.k === 'rd'; })[0] || null }; });
+  chk('7a pedido desde otro celular (el del pedido lo corrigieron): sin «Mover», «para revisar», «No se mueve desde acá… terminado en 7777», no cuenta como pendiente', r.est === 'otronum' && r.mover === 0 && /para revisar/.test(r.txt) && !/ya no hace falta/.test(r.txt) && /No se mueve desde acá/.test(r.txt) && /terminado en 7777/.test(r.txt) && r.pend === 0, r);
+  chk('7a2 «Para hacer» lo pone en ámbar: «desde un celular que ya no es el del pedido»', r.hacer && r.hacer.sev === 'a' && /celular que ya no es el del pedido/.test(r.hacer.t), r.hacer);
+  await preparar(); await espera();
+  r = await tocar({ ok: true, ya: true, est: 'otro' });
+  chk('7b el cliente eligió OTRO día mientras tanto: se pregunta al servidor primero y NO se mueve; lo dice', r.seq.join() === 'marca' && r.repro === 0 && r.fecha === '2026-11-17' && r.toasts.some(t => /no se movió — el cliente eligió OTRO día/.test(t)), r);
+  await preparar(); await espera();
+  r = await tocar({ ok: true, ya: true, est: 'no' });
+  chk('7c otra persona tocó «No, dejarlo»: NO se mueve y lo dice', r.seq.join() === 'marca' && r.repro === 0 && r.toasts.some(t => /otra persona tocó «No, dejarlo»/.test(t)), r);
+  await preparar(); await espera();
+  r = await tocar({ ok: true, ya: true, est: 'hecho' });
+  chk('7d otra persona ya lo movió: NO se mueve otra vez', r.seq.join() === 'marca' && r.repro === 0 && r.toasts.some(t => /otra persona ya lo movió/.test(t)), r);
+  await preparar(); await espera();
+  r = await tocar('caida');
+  chk('7e sin conexión al tomarlo: NO se mueve, la tarjeta sigue con su «Mover»', r.seq.join() === 'marca' && r.repro === 0 && r.mover === 1 && r.toasts.some(t => /sin conexión/.test(t)), r);
+  await preparar(); await espera();
+  r = await tocar({ ok: false, error: 'busy' });
+  chk('7f el servidor ocupado: NO se mueve, la tarjeta sigue', r.repro === 0 && r.mover === 1 && r.toasts.some(t => /no lo aceptó \(busy\)/.test(t)), r);
+  await preparar(); await espera();
+  var n0 = dialogos.length;
+  r = await tocar({ ok: true, est: 'hecho' }, { ok: false, error: 'conflicto', motivo: 'otra persona lo cambió' });
+  chk('7g tomado y la planilla no acepta el cambio: primero tomar, después mover, y se avisa en grande «NO se movió» con el día que pidió', r.seq.join() === 'marca,mueve' &&
+      dialogos.slice(n0).some(d => /NO se movió/.test(d) && /miércoles|18\/11/.test(d) && /Reprogramar/.test(d)), { r: r, d: dialogos.slice(n0) });
+  await preparar(); await espera();
+  r = await tocar({ ok: true, est: 'hecho' });
+  chk('7h lo normal: tomar y después mover, la tarjeta se va', r.seq.join() === 'marca,mueve' && r.repro === 1 && r.mover === 0, r);
 
   // 6. Playwright sin RD_PRUEBA
   await preparar(); await espera();
