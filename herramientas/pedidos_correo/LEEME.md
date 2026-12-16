@@ -138,6 +138,10 @@ TIENDA AMIGA ER S.A. con UN «Nro. Doc.» de 9 dígitos (ej. `260600230`):
 - `observaciones`: `A CRÉDITO — DEBE Bs X. OC Tienda Amiga N del dd/mm/aaaa (Marketplace NNNNN; pedido de venta de origen N). <producto como
   lo dice la OC>; código en la OC: PN20309-…. Recepción en Almacenes Ferrotodo, Bodega 14, de 09:00 a 16:00.`
 - Es mayorista: el stock no lo cuenta como demanda (`STOCK_CLIENTES_FUERA`), eso lo hace el panel solo.
+- 🛏️ **Colchones de Sueña: no antes del lunes 21/12** (16/12, dueño: *«pedidos de tienda amiga de colchones de espuma los de sueña, no tenemos
+  así que se programan a partir del próximo lunes»*): lo hace `cargar_pedidos.py` solo (`espuma_suena_dia`, `ESPUMA_SUENA_DESDE`): una OC de Tienda
+  Amiga con algún COLCHÓN de Sueña (Essential, Soft, Semiortop., Ortopédico Sueña, Premier Deluxe, Confort…) se pide para ese lunes, y después el
+  stock y el cupo pueden correrla más. Somieres y Heaven, como siempre. La respuesta del correo dice el día nuevo. Pasado el 21/12 no hace nada.
 - ⚠️ El 09/11 el Gmail conectado (mithoseg@gmail.com) NO tenía ningún correo de Tienda Amiga: las OC le llegan al dueño a otra casilla. Hasta
   que las reenvíe a esa cuenta, la vuelta no encuentra nada y él las sube al chat. Primeros cargados acá: 11-104, 11-105 y 11-106.
 

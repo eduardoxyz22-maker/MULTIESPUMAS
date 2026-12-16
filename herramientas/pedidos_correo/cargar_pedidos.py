@@ -407,6 +407,30 @@ def _stock_libre(P, cod):
     return hay - usado
 
 
+# 🛏️ (16/12, dueño: «pedidos de tienda amiga de colchones de espuma los de sueña, no tenemos así que se programan a partir del próximo
+# lunes… si entran por correo») Una OC de TIENDA AMIGA con algún COLCHÓN de Sueña no se pide antes de ESPUMA_SUENA_DESDE: el día pedido pasa
+# a ese (y después el stock y el cupo pueden correrlo más). Los somieres, Heaven y los demás clientes, como siempre. Con `dia_del_dueno`, manda
+# el dueño. Pasado ese día, no hace nada.
+ESPUMA_SUENA_DESDE = '2026-12-21'
+_SUENA_COLCHON = re.compile(r'\b(SUENA|ESSENTIAL|PREMIER DELUXE|CONFORT (?:PLUS|ELITE)|SEMI ?ORTOP\w*|SOFT|LITE|SMART|CUNA|ORTOPEDICO)\b')
+_HEAVEN = re.compile(r'\b(ESPECIAL|TITANIO|ICE|LATEX|ORO|PLATA|DREAM|TROPICAL|CLOUD|HEAVEN|VISCOLASTICO|VISCOELASTICO)\b')
+
+
+def colchon_suena(x):
+    s = re.sub(r'[^A-Z0-9 ]+', ' ', nn((x or {}).get('desc')))
+    return bool(re.match(r'\s*COLCHON', s)) and 'SOMIER' not in s and not _HEAVEN.search(s) and bool(_SUENA_COLCHON.search(s))
+
+
+def espuma_suena_dia(d):
+    """El día mínimo para una OC de Tienda Amiga con colchones de Sueña: ESPUMA_SUENA_DESDE si el pedido lo pedía antes; si no, None."""
+    if d.get('dia_del_dueno') is True or emisor(d.get('cliente')) != 'TIENDA AMIGA':
+        return None
+    if not any(colchon_suena(x) for x in (d.get('productos') or []) if isinstance(x, dict)):
+        return None
+    f = str(d.get('fecha') or '')
+    return ESPUMA_SUENA_DESDE if f < ESPUMA_SUENA_DESDE else None
+
+
 # 🚫 (07/12, dueño: «deja de juntar las entregas, se están confundiendo… que entren individual y no las junten») APAGADO: cada OC va a su
 # propio día (el que le toca por cupo), sin adelantarla a otra entrega ni forzar el turno. Prender = True, solo si el dueño lo pide.
 JUNTAR_ACTIVO = False
@@ -545,6 +569,11 @@ def main():
         sys.exit(2)
     guardar = '--guardar' in sys.argv[2:]
     pedidos = json.load(open(sys.argv[1], encoding='utf-8'))
+    for d in pedidos:   # 🛏️ (16/12) Tienda Amiga con colchones de Sueña: no antes del lunes (ESPUMA_SUENA_DESDE)
+        nf = espuma_suena_dia(d)
+        if nf:
+            d['_espuma_pedida'] = d.get('fecha') or ''
+            d['fecha'] = nf
     resumen = []
     P = leer()
     # 📦 Los que se van a cargar (no los que ya están ni los del día que dijo el dueño) se miran juntos y en orden: cada uno aparta su stock.
@@ -579,6 +608,9 @@ def main():
             resumen.append({"clave": clave, "resultado": "NO cargado: " + str(e)})
             continue
         notas = rec.pop('_notas', [])
+        if d.get('_espuma_pedida') is not None:
+            notas.append('🛏️ Colchón de Sueña para Tienda Amiga: se pidió para el %s y va desde el %s (dueño, 16/12: no hay hasta el lunes).' % (
+                _dia_corto(d['_espuma_pedida']) if d['_espuma_pedida'] else 'sin día', _dia_corto(ESPUMA_SUENA_DESDE)))
         if d.get('dia_del_dueno') is not True:
             if stock is None:
                 resumen.append({"clave": clave, "resultado": "NO cargado: " + stock_mal + ' (no se carga sin revisar el stock; la próxima vuelta lo intenta de nuevo)'})
