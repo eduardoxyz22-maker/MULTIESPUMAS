@@ -77644,7 +77644,7 @@ function waRespAtender(w){
    · Lo del servidor se pide SOLO con `servidorTiene(RD_SERVIDOR)`. En Playwright no se muestra salvo `window.RD_PRUEBA`.
    `tests/test_wa_otro_dia_pagina.js`.
    ========================================================================== */
-var RD_SERVIDOR='2026-11-14-a', RD_PEDIDOS=[], RD_HECHOS={};
+var RD_SERVIDOR='2026-11-14-a', RD_PEDIDOS=[], RD_HECHOS={}, RD_TOMA_SINRESP={};   // (16/12, Fable) tomas propias que se mandaron y no contestaron
 function rdActivo(){ try{ return !(navigator.webdriver && !window.RD_PRUEBA); }catch(e){ return true; } }
 function rdServidorOk(){ return servidorTiene(RD_SERVIDOR); }
 function rdTomar(j){
@@ -77662,8 +77662,10 @@ function rdEstado(r){
   if(!p) return { k:'borrado', t:'el pedido ya no está en la planilla' };
   if(p.entregado) return { k:'entregado', t:'ya figura entregado', p:p };
   /* 📞 (16/12, Jarvis W05) Lo pidió desde un celular que ya no es el del pedido (lo corrigieron después): no se mueve desde acá. */
-  var cR=cliCelClave(r.num);
-  if(cR && cliCelClave(p.celular)!==cR) return { k:'otronum', t:'lo pidió desde un celular que ya no es el del pedido (terminado en '+String(r.num).replace(/\D/g,'').slice(-4)+'): confirmá con el cliente antes de moverlo', p:p };
+  /* (Fable) con la MISMA regla del servidor (`waCel_` = `misWaCliente`: el primer celular del campo), no los últimos 8 dígitos: un pedido con
+     dos números («70000031 / 76543210») no es «otro celular». */
+  var cR=String(r.num||'').replace(/\D/g,'');
+  if(cR && misWaCliente(p.celular).replace(/\D/g,'')!==cR) return { k:'otronum', t:'lo pidió desde un celular que ya no es el del pedido (terminado en '+String(r.num).replace(/\D/g,'').slice(-4)+'): confirmá con el cliente antes de moverlo', p:p };
   var ahora=String(p.fecha||'')+'|'+normTurno(p.turno);
   if(ahora===r.f+'|'+r.t) return { k:'ya', t:'ya está para ese día', p:p };
   if(r.de && ahora!==r.de) return { k:'movido', t:'lo movieron '+(p.fecha ? ('al '+rdCuandoTxt(p.fecha, normTurno(p.turno))) : 'a «sin día»')+' después de que lo pidió', p:p };
@@ -77792,8 +77794,11 @@ function rdMover(k){
     return null;
   };
   return rdTomarPedido(k).then(function(res){
-    if(!res) return noMovido('no hubo respuesta del servidor. Probá de nuevo.');
-    if(res.error==='no está' || (res.ok && res.ya)){
+    if(!res){ RD_TOMA_SINRESP[k]=1; return noMovido('no hubo respuesta del servidor. Probá de nuevo.'); }
+    /* (Fable) la toma anterior SÍ llegó pero se perdió la respuesta: el «ya hecho» es nuestro y el pedido sigue en su día → se mueve ahora. */
+    var propia=!!(res.ok && res.ya && res.est==='hecho' && RD_TOMA_SINRESP[k]);
+    delete RD_TOMA_SINRESP[k];
+    if(!propia && (res.error==='no está' || (res.ok && res.ya))){
       RD_PEDIDOS=(RD_PEDIDOS||[]).filter(function(x){ return x.k!==k; }); delete RD_HECHOS[k];
       var porque=res.ya ? (res.est==='hecho' ? 'otra persona ya lo movió.' : res.est==='no' ? 'otra persona tocó «No, dejarlo».' : res.est==='otro' ? 'el cliente eligió OTRO día después (mirá la lista de nuevo).' : 'ya lo resolvieron.') : 'ya no está en la lista del bot.';
       try{ waRespTraer(); }catch(e){}
@@ -77811,14 +77816,16 @@ function rdMover(k){
     var pr;
     try{ pr=reproAplicar(p, f, t, forz); }
     catch(err){ avisarNo(String((err && err.message) || err)); return null; }
-    toast('📅 '+cli+': '+antes+' → '+fmtFecha(f)+' · '+t+' ✓ · el bot le avisa el día nuevo', 'ok', 6000);
     RD_PEDIDOS=(RD_PEDIDOS||[]).filter(function(x){ return x.k!==k; }); delete RD_HECHOS[k];
     rdDespues(r.id, true);
+    /* (Fable) el «✓» recién con el sí de la planilla; sin lugar en el aparato (`almacenamiento`) o un «no» firme = NO se movió, en grande. */
     return Promise.resolve(pr).then(function(sv){
-      if(sv && sv.ok===false && !sv.local && RECHAZOS_FIRMES[sv.error]) avisarNo('la planilla no lo aceptó: '+(sv.motivo || sv.error));
+      if(sv && sv.ok===false && !sv.local && (RECHAZOS_FIRMES[sv.error] || sv.error==='almacenamiento')) avisarNo('la planilla no lo aceptó: '+(sv.motivo || sv.error));
+      else if(sv && sv.ok===false) toast('📅 '+cli+': quedó en cola para '+fmtFecha(f)+' · '+t+' — se guarda cuando vuelva la conexión. Mirá que el pedido quede en ese día.', 'err', 9000);
+      else toast('📅 '+cli+': '+antes+' → '+fmtFecha(f)+' · '+t+' ✓ · el bot le avisa el día nuevo', 'ok', 6000);
       return sv;
     });
-  }, function(){ return noMovido('sin conexión con el servidor. Probá de nuevo.'); });
+  }, function(){ RD_TOMA_SINRESP[k]=1; return noMovido('sin conexión con el servidor. Probá de nuevo.'); });
 }
 /* 🔒 (16/12) Toma el pedido del cliente ANTES de mover: `rdMarcar` «hecho» bajo el candado del servidor.
    {ok, ya, est} tal cual lo contesta el servidor; null si no hubo respuesta. No repinta ni avisa: eso lo hace `rdMover`. */

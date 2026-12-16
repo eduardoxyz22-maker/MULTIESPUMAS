@@ -188,6 +188,22 @@ const ARCH = 'file://' + (process.env.PEDIDOS || path.resolve('pedidos.html'));
   r = await tocar({ ok: true, est: 'hecho' });
   chk('7h lo normal: tomar y después mover, la tarjeta se va', r.seq.join() === 'marca,mueve' && r.repro === 1 && r.mover === 0, r);
 
+  // 7i-7k (Fable, 16/12)
+  r = await page.evaluate(() => { var p = findById('c1'), out = {}; ['70000031 / 76543210', '70000031-76543210', 'Cel: 70000031 casa 3345678', '+591 70000031'].forEach(function (c) {
+    p.celular = c; out[c] = rdEstado({ k: 'x', id: 'c1', f: '2026-11-18', t: 'AM', de: '2026-11-17|AM', num: '59170000031' }).k; }); p.celular = '70000031'; return out; });
+  chk('7i dos celulares en el campo (el primero es el que pidió): NO es «otro celular»', Object.keys(r).every(k => r[k] === 'ok'), r);
+  await preparar(); await espera();
+  r = await tocar('caida');
+  var r2 = await tocar({ ok: true, ya: true, est: 'hecho' });
+  chk('7j la toma llegó pero se perdió la respuesta; al reintentar, el «ya hecho» es propio y SE MUEVE', r.repro === 0 && r2.seq.join() === 'marca,mueve' && r2.repro === 1, { r: r, r2: r2 });
+  await preparar(); await espera();
+  n0 = dialogos.length;
+  r = await tocar({ ok: true, est: 'hecho' }, { ok: false, error: 'almacenamiento', local: false });
+  chk('7k sin lugar en el aparato (almacenamiento): aviso grande «NO se movió», sin «✓»', dialogos.slice(n0).some(d => /NO se movió/.test(d)) && !r.toasts.some(t => /✓/.test(t)), { r: r, d: dialogos.slice(n0) });
+  await preparar(); await espera();
+  r = await tocar({ ok: true, est: 'hecho' }, { ok: false, error: 'busy', local: true });
+  chk('7l en cola (sin conexión al guardar): sin «✓», dice que quedó en cola', !r.toasts.some(t => /✓/.test(t)) && r.toasts.some(t => /quedó en cola/.test(t)), r);
+
   // 6. Playwright sin RD_PRUEBA
   await preparar(); await espera();
   r = await page.evaluate(() => { window.RD_PRUEBA = false; showView('bot'); waRespPintar(); showPedidoModal('c1'); var f = !!document.querySelector('#modal-box .rd-ficha'); closeModal();
