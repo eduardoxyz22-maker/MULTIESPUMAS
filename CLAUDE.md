@@ -3494,6 +3494,11 @@ se carga con `<script src="productos-mes.js?v=…">`, así que al tocarlo hay qu
 `node --check productos-mes.js`. `tests/test_productos_mes.cjs`.
 
 ## 🏪 RPT — Reposición de tienda (§4dk)
+- 🏪 **Una RPT atrasada no va en el rojo «Pasaron su turno sin entregar»** (16/12, dueño con la RPT 12-005 de Central: «no debería salir rojo y perjudicar
+  su puntaje del vendedor»; PUBLICADO 16/12, versión 2026-12-16-b): sale aparte en gris (`atrRptItem`: «🏪 reposición de tienda que todavía no llegó ·
+  la lleva logística»), en «Para hacer» de la vendedora y en «👑 Ver todos»; tampoco cuenta para el número rojo ni para Bloki (`blokiGolpeDatos`). El
+  «Panel al día» y el bono nunca la contaron (miran factura, avisos, ubicaciones, Kommo y efectivo). Un pedido de cliente atrasado sigue en rojo.
+  `tests/test_rpt_atraso.js`.
 Tercer botón junto a 📄 OC y 🎧 ATC. El vendedor pide lo que necesita su tienda, logística lo
 ve y lo **agenda como cualquier entrega**, y sale el **Excel del formato** para mandar por
 correo + el mensaje de **WhatsApp**.

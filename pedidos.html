@@ -48031,6 +48031,16 @@ function atrGpsItem(G, k, nom){
     L:L, m:function(p){ var o=G.filter(function(x){ return x.p===p; })[0]; return o ? ('📍 '+esc(atrGpsTxt(o))) : ''; } };
   return { sev:'i', ic:'📍', n:L.length, t:'El camión estuvo en la puerta · falta el ✅ de logística', s:(G.length===1 ? (misNom2(L)+': '+atrGpsTxt(G[0])) : nom(L))+' · casi seguro se entregó', b:'Ver', fn:"misVerLista('"+k+"')" };
 }
+/* 🏪 (17/12, dueño con la captura de la RPT 12-005 de Central: «no debería salir rojo y perjudicar su puntaje») Una REPOSICIÓN de tienda que pasó su
+   turno no es una entrega a un cliente de la vendedora: la carga y la lleva logística. No va en el rojo «Pasaron su turno sin entregar»: sale
+   aparte, en gris, para que sepa que todavía no llegó. (El «Panel al día» y el bono nunca la contaron: miran factura, avisos, ubicaciones,
+   Kommo y efectivo.) */
+function atrRptItem(L, k, nom){
+  if(!L || !L.length) return null;
+  MIS_LISTAS[k]={ t:'🏪 Reposiciones de tienda que todavía no llegaron', s:'Las lleva logística: no es una entrega a un cliente tuyo. Si la tienda la necesita ya, avisale a logística.',
+    L:L, m:function(p){ return esc((p.cliente||'')+(textoAtraso(p)?(' · hace '+textoAtraso(p)):'')); } };
+  return { sev:'i', ic:'🏪', n:L.length, t:(L.length===1?'Una reposición de tienda':'Reposiciones de tienda')+' que todavía no llegó', s:nom(L)+' · la lleva logística', b:'Ver', fn:"misVerLista('"+k+"')" };
+}
 function misIrA(id){ var el=document.getElementById(id); if(!el) return; try{ el.scrollIntoView({ behavior:'smooth', block:'start' }); }catch(e){} el.classList.remove('ah-destello'); void el.offsetWidth; el.classList.add('ah-destello'); }
 function misHacerDatos(v, mine){
   var I=[], OK=[], add=function(o){ if(o && o.n>0) I.push(o); else if(o && o.ok) OK.push(o.ok); };
@@ -48056,9 +48066,11 @@ function misHacerDatos(v, mine){
     add({ sev:'i', ic:'🗂️', n:avV.length, t:(avV.length===1?'Un aviso':'Avisos')+' de antes de noviembre', s:'no cuentan para tu panel al día · revisalos cuando puedas', b:'Ver', fn:_avFn, av:avV }); }catch(e){}
   add({ sev:'a', stk:1, ic:'🟠', n:q.sinStock.length, t:'Productos que no hay', s:misNom2(q.sinStock.map(function(x){ return x.p; }))+' · avisales que hay que esperar', b:'Ver qué hacer', p:1, fn:'abrirMisAvisos()', ok:'Todos tus productos tienen stock' });
   var atr=mine.filter(function(p){ return minutosAtraso(p)>0; });
+  var _atrRpt=atr.filter(function(p){ return esRPT(p.oc); }); atr=atr.filter(function(p){ return !esRPT(p.oc); });   // 🏪 (17/12) la RPT, aparte y en gris
   /* 📍 (mejora 387) los que el GPS vio con el camión en la puerta: casi seguro se entregaron, falta el ✅ de logística (no van en rojo) */
   var _ag=atrGpsPartir(atr); atr=_ag.rojo;
   add({ sev:'r', ic:'⏰', n:atr.length, t:'Pasaron su turno sin entregar', s:misNom2(atr)+(_ag.hayGps && atr.length ? ' · el GPS no vio el camión en la puerta: llamá a logística' : ''), b:'Ver', fn:"setMisFiltro('atras');misIrA('mis-chips')", ok:'Ningún pedido atrasado' });
+  try{ add(atrRptItem(_atrRpt, 'atrRpt', function(L){ return L.map(function(p){ return p.cliente||'—'; }).slice(0,3).join(' · '); })); }catch(e){}
   try{ add(atrGpsItem(_ag.gps, 'atrGps', function(L){ return misNom2(L); })); }catch(e){}
   var M=nxM1Datos(v, false);
   add({ sev:(M.tarde?'r':'a'), ic:'🔔', n:M.faltan, t:'Avisar a los clientes de '+(M.dia===tomorrowStr()?'mañana':nxDiaTxt(M.dia)), s:misNom2(M.L.filter(function(p){ return !nxM1Avisado(p); })), b:'🔔 Avisar', p:1, fn:"NX_M1_ABIERTA=true;renderMis();misIrA('nx-m1')", ok:'Clientes del próximo día avisados' });
@@ -48817,9 +48829,11 @@ function misEqHacerDatos(T){
   MIS_LISTAS.eqSin={ t:'🟠 Productos que no hay', s:'Las vendedoras tienen que avisarle al cliente que hay que esperar.', L:sin, m:function(p){ return esc(nombreCanonico(p.vendedor||'')); } };
   add({ sev:'a', ic:'🟠', n:sin.length, t:'Productos que no hay', s:misEqQuienes(sin, pv), b:'Ver', p:1, fn:"misVerLista('eqSin')", ok:'Todos los productos tienen stock' });
   var atr=T.filter(function(p){ return minutosAtraso(p)>0; });
+  var _atrRptE=atr.filter(function(p){ return esRPT(p.oc); }); atr=atr.filter(function(p){ return !esRPT(p.oc); });   // 🏪 (17/12) la RPT, aparte y en gris
   var _ag=atrGpsPartir(atr); atr=_ag.rojo;   // 📍 (mejora 387)
   add({ sev:'r', ic:'⏰', n:atr.length, t:'Pasaron su turno sin entregar', s:misEqQuienes(atr, pv), b:'Ver', fn:"setMisFiltro('atras');misIrA('mis-chips')", ok:'Ningún pedido atrasado' });
   try{ add(atrGpsItem(_ag.gps, 'eqAtrGps', function(L){ return misEqQuienes(L, pv); })); }catch(e){}
+  try{ add(atrRptItem(_atrRptE, 'eqAtrRpt', function(L){ return misEqQuienes(L, pv); })); }catch(e){}
   try{ add(avisaHacerItem(T, 'eqAvisa', function(L){ return misEqQuienes(L, pv); })); }catch(e){}   // 📦 (propuesta 76)
   var fl=q.sinFlete, fBs=0; fl.forEach(function(p){ fBs=r2(fBs+envioPorCobrar(p)); });
   MIS_LISTAS.eqFlete={ t:'🚚 Recargo por entrega sin reportar', s:'Lo reporta la vendedora desde el pedido: «Cobré el flete».', L:fl, m:function(p){ return fmtBs(envioPorCobrar(p)); } };
@@ -75234,7 +75248,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-16-a';
+var PANEL_V='2026-12-16-b';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
