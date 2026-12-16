@@ -156,7 +156,8 @@ function PREPARAR(){
       mys:(function(){ var S=mysSaldos('2026-11-14'), o={}; S.filas.forEach(function(f){ o[f.nombre]=f.saldo; }); return o; })() };
   }); r=D0(r, { am:[], pm:[], cob:[], formas:[], gente:[], E:{ filas:[] }, F:{ sinComp:[], sinDoc:[], chofer:[] }, V:{}, mys:{} });
   chk('2a · la ventana se llama «🏬 Caja de Ventura Sur» y dice el día', /Caja de Ventura Sur/.test(r.titulo) && /Sábado 14\/11\/2026 · hoy/.test(r.txt), [r.titulo, (r.txt||'').slice(0,160)]);
-  chk('2b · la gente de la tienda ese día: Andrea, Fabián, Lucía y Rodrigo (sin el chofer)', r.gente.join('|')==='Andrea Orias|Fabián Godoy|Lucia Prueba|Rodrigo Prueba', r.gente);
+  /* (16/12) Patricia Landivar entró a Ventura Mall (VENDEDOR_SUCURSAL no tiene fecha de entrada: sale también en un día de noviembre) */
+  chk('2b · la gente de la tienda ese día: Andrea, Fabián, Lucía, Patricia y Rodrigo (sin el chofer)', r.gente.join('|')==='Andrea Orias|Fabián Godoy|Lucia Prueba|Patricia Landivar|Rodrigo Prueba', r.gente);
   chk('2c · 🌅 mañana: la venta de tienda de Andrea (09:40, Bs 1.200 en efectivo, F 515) y la OC de Lucía (10:15, total 4.000, a cuenta 1.500, saldo 2.500)',
     r.am.length===2 && r.am[0].v==='Andrea Orias' && r.am[0].h==='09:40' && r.am[0].total===1200 && r.am[0].cuenta===1200 && r.am[0].med==='Efectivo' && r.am[0].doc==='F' && r.am[0].docN==='515'
     && r.am[1].v==='Lucia Prueba' && r.am[1].total===4000 && r.am[1].cuenta===1500 && r.am[1].saldo===2500, r.am);
