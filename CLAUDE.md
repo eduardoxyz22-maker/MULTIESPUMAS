@@ -1047,6 +1047,10 @@ las respuestas del cliente (`enc|…`) van al motor de la encuesta ANTES que Cla
   planilla no acepta el cambio, la tarjeta ya quedó tomada: `avisoVentana` «El pedido NO se movió… movelo con 📅 Reprogramar». Una tarjeta pedida
   desde un celular que ya no es el del pedido (`r.num` ≠ `misWaCliente(p.celular)`, la regla del servidor) es `otronum`: sin «Mover», ámbar en «Para hacer» (también las
   de prueba de `WA_PRUEBA`). ⚠️ No volver a mover primero y marcar después. El cambio automático del bot (la v2, `RD_MOVER`) sigue SIN publicar.
+- 💰 **La venta grande va por MARCA** (16/12, dueño: *«una venta grande para Heaven es arriba de 10.000 Bs, para Sueña arriba de 5.000»*, con la de
+  Carola de Bs 8.070 que le llegó; `.gs` 2026-12-16-a): `VG_UMBRAL_MARCA` (marca de `WA_MARCAS`; sin marca, la de Heaven), y «arriba de» = MÁS que
+  (Bs 10.000 justos no; `vgPasa_`, centavo 0.005). `VENTA_GRANDE_BS` ya no cambia el monto: solo «0» la apaga (`vgApagada_`); otro número,
+  probarAntesDeImplementar lo avisa. Un umbral nuevo de una marca va en `VG_UMBRAL_MARCA`. `test_servidor_mall` §4 y 6r/6s cambiaron a conciencia.
 - **⚡ 218 Frases rápidas en las observaciones** (`#frq`, `solo-entrega`; `FRQ`, `frqPintar`/`frqTocar`): 📞 Llamar 1 h antes · 📞 Media hora antes · 🏢 Edificio · piso
   · 💵 Paga al recibir · 🛍️ Doble bolsa. Van al final con «. »; prendido = la nota ya lo dice (también escrito a mano: misma lectura que `fichaNota`);
   tocarlo prendido saca SOLO ese pedazo (también lo escrito a mano); los dos «llamar» se reemplazan. La ficha de logística suma «🏢 Es un edificio» (sin piso).

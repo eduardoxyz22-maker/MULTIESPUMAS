@@ -5,7 +5,7 @@
         que `__caja_tienda__`; las filas del sistema no cuentan como pedidos.
      3. `apartarCupo` / `soltarCupo`: un lugar apartado 10 minutos; la lectura lo dice (`apartados`); el portero lo cuenta como ocupado para los
         DEMÁS, el guardado con `aparto` no cuenta el suyo y lo suelta; vence solo.
-     4. La venta grande: el alta de una venta del equipo desde VENTA_GRANDE_BS (8.000) le llega UNA vez al PRIMERO de WA_DUENO (`venta_grande`),
+     4. La venta grande: el alta de una venta del equipo de MÁS del umbral de su marca (12-16-a: Heaven 10.000, Sueña 5.000) le llega UNA vez al PRIMERO de WA_DUENO (`venta_grande`),
         con quién, la tienda, el monto y los productos. Sin Eduardo, ROHO, internos, ATC, RPT ni borradores.
      5. La versión.
      6. La revisión del 14/11: el apartado propio no frena a su aparato (`aparato` en el guardado), uno por aparato y turno, tope de 3 por
@@ -322,11 +322,11 @@ const ON = { WA_ACTIVO: '1', WA_TOKEN: 'tok-de-mentira', WA_PHONE_ID: '123456789
 seccion('4. La venta grande, al dueño', () => {
   poner(HOY + ' 15:10');
   const S = servidor(ON);
-  const g = PED({ vendedor: 'Carola Chavez', saldo: 6000, acuenta: 3400, metodoPago: '~Efectivo 3400 @' + HOY + ' #77',
+  const g = PED({ vendedor: 'Carola Chavez', saldo: 8000, acuenta: 3400, metodoPago: '~Efectivo 3400 @' + HOY + ' #77',
     productos: [{ desc: 'COLCHON TITANIO ICE', medida: '160x200', codigo: 'CH1222', cant: 2, precio: 3700 }, { desc: 'SOMIER ORO', medida: '160x200', cant: 1, precio: 2000 }] });
   let r = S.post({ action: 'save', pedido: g });
   const cola = JSON.parse(S.P.WA_COLA || '[]');
-  chk('4a. el alta de una venta de Bs 9.400 deja en la cola su `g` (aparte de su `n`)', r.ok && cola.some(e => e.id === g.id && e.t === 'g') && cola.some(e => e.id === g.id && e.t === 'n'), cola);
+  chk('4a. el alta de una venta de Heaven de Bs 11.400 deja en la cola su `g` (aparte de su `n`)', r.ok && cola.some(e => e.id === g.id && e.t === 'g') && cola.some(e => e.id === g.id && e.t === 'n'), cola);
   r = S.post({ action: 'save', pedido: Object.assign({}, g, { direccion: 'Otra calle', rev: r.pedido.rev }) });
   const cola2 = JSON.parse(S.P.WA_COLA || '[]');
   chk('4b. corregirla no agrega otro `g`, y el `n` sigue siendo uno', r.ok && cola2.filter(e => e.t === 'g').length === 1 && cola2.filter(e => e.t === 'n').length === 1, cola2);
@@ -334,8 +334,8 @@ seccion('4. La venta grande, al dueño', () => {
   S.ctx.waRepaso();
   const vg = S.salen('venta_grande');
   chk('4c. a los 2 minutos sale `venta_grande` UNA vez, solo al PRIMERO de WA_DUENO (el jefe no)', vg.length === 1 && vg[0].to === '59170000099', vg);
-  chk('4d. con el vendedor, la tienda (vacía → «—» sin Kommo), «Bs 9.400» y los productos con cantidad y medida',
-      vg[0] && vg[0].p.length === 4 && vg[0].p[0] === 'Carola Chavez' && vg[0].p[1] === '—' && vg[0].p[2] === 'Bs 9.400' && vg[0].p[3] === '2 × COLCHON TITANIO ICE 160x200, 1 × SOMIER ORO 160x200', vg[0] && vg[0].p);
+  chk('4d. con el vendedor, la tienda (vacía → «—» sin Kommo), «Bs 11.400» y los productos con cantidad y medida',
+      vg[0] && vg[0].p.length === 4 && vg[0].p[0] === 'Carola Chavez' && vg[0].p[1] === '—' && vg[0].p[2] === 'Bs 11.400' && vg[0].p[3] === '2 × COLCHON TITANIO ICE 160x200, 1 × SOMIER ORO 160x200', vg[0] && vg[0].p);
   chk('4e. el cliente y logística reciben lo de siempre (confirmación y pedido nuevo)', S.salen().some(x => /^confirmacion_pedido/.test(x.pl)) && S.salen().some(x => /^logistica_pedido_nuevo/.test(x.pl)), S.salen().map(x => x.pl));
   pasan(10); S.ctx.waRepaso();
   chk('4f. otra vuelta del bot no la repite', S.salen('venta_grande').length === 1);
@@ -343,7 +343,9 @@ seccion('4. La venta grande, al dueño', () => {
   chk('4g. queda anotado en «Bot WhatsApp» («Dueño: venta grande», ✅)', hoja.some(f => f[3] === 'Dueño: venta grande' && /enviado/.test(f[7])), hoja.map(f => f[3]));
   /* lo que no */
   const NO = [
-    ['Bs 7.999', PED({ saldo: 7999 })],
+    ['Heaven Bs 10.000 justos (no es «arriba de»)', PED({ saldo: 10000 })],
+    ['Heaven Bs 8.070 (la de Carola del 16/12)', PED({ saldo: 8070 })],
+    ['Sueña Bs 5.000 justos', PED({ vendedor: 'Mauricio Merida', saldo: 5000 })],
     ['Eduardo', PED({ vendedor: 'Eduardo Añez', saldo: 20000 })],
     ['ROHO', PED({ vendedor: 'ROHO', saldo: 20000 })],
     ['interno (ALBA)', PED({ vendedor: 'ALBA', saldo: 20000 })],
@@ -354,7 +356,7 @@ seccion('4. La venta grande, al dueño', () => {
   S.meta.llamadas.length = 0;
   NO.forEach(x => S.post({ action: 'save', pedido: x[1] }));
   const colaNo = JSON.parse(S.P.WA_COLA || '[]').filter(e => e.t === 'g');
-  chk('4h. no: menos de 8.000, Eduardo, ROHO, interno, ATC, RPT ni un borrador de Kommo', colaNo.length === 0, colaNo);
+  chk('4h. no: Heaven hasta 10.000 (8.070 tampoco), Sueña hasta 5.000, Eduardo, ROHO, interno, ATC, RPT ni un borrador de Kommo', colaNo.length === 0, colaNo);
   /* el borrador que se completa SÍ (recién ahí es venta) */
   const bor = S.sh._datos.find(f => f[0] === 'kommo-555');
   r = S.post({ action: 'save', pedido: Object.assign(S.ctx.rowToRec_(bor), { fecha: JUE, turno: 'PM', estado: '', oc: '11-300' }) });
@@ -368,12 +370,14 @@ seccion('4. La venta grande, al dueño', () => {
   chk('4j. una venta de TIENDA (sin fecha) también, con la tienda de la dirección y lo cobrado («Bs 12.400»)', r.ok && vt1 && vt1.p[1] === 'Ventura Mall' && vt1.p[2] === 'Bs 12.400', S.salen('venta_grande'));
   chk('4k. …y a la venta de tienda no le sale confirmación al cliente', !S.salen().some(x => /^confirmacion_pedido/.test(x.pl) && x.to === '591' + vt.celular), S.salen().map(x => x.pl + '→' + x.to));
   /* el umbral */
-  const U = servidor(Object.assign({}, ON, { VENTA_GRANDE_BS: '12.000' }));
-  chk('4l. VENTA_GRANDE_BS «12.000» = doce mil; «0» apaga; «abc» = 8.000', U.ctx.vgUmbral_() === 12000 &&
-      servidor(Object.assign({}, ON, { VENTA_GRANDE_BS: '0' })).ctx.vgUmbral_() === 0 && servidor(Object.assign({}, ON, { VENTA_GRANDE_BS: 'abc' })).ctx.vgUmbral_() === 8000 &&
-      servidor(Object.assign({}, ON, { VENTA_GRANDE_BS: 'Bs 9.500,50' })).ctx.vgUmbral_() === 9500.5 && servidor(ON).ctx.vgUmbral_() === 8000);
-  U.post({ action: 'save', pedido: PED({ saldo: 9000 }) }); U.post({ action: 'save', pedido: PED({ saldo: 12500 }) });
-  chk('4m. con 12.000: la de 9.000 no, la de 12.500 sí', JSON.parse(U.P.WA_COLA || '[]').filter(e => e.t === 'g').length === 1);
+  const U = servidor(Object.assign({}, ON, { VENTA_GRANDE_BS: '8.000' }));
+  const umb = (sv, v) => sv.ctx.vgUmbral_({ vendedor: v });
+  chk('4l. el umbral es de la MARCA: Heaven 10.000, Sueña 5.000, sin marca 10.000; VENTA_GRANDE_BS «8.000» ya no lo cambia; «0» apaga', umb(U, 'Carola Chavez') === 10000 &&
+      umb(U, 'Juan Pablo Paredes') === 5000 && umb(U, 'Alguien Nuevo') === 10000 && umb(servidor(ON), 'Mauricio Merida') === 5000 &&
+      umb(servidor(Object.assign({}, ON, { VENTA_GRANDE_BS: '0' })), 'Carola Chavez') === 0 && umb(servidor(Object.assign({}, ON, { VENTA_GRANDE_BS: 'abc' })), 'Carola Chavez') === 10000);
+  U.post({ action: 'save', pedido: PED({ saldo: 9000 }) }); U.post({ action: 'save', pedido: PED({ saldo: 10000.01 }) });
+  U.post({ action: 'save', pedido: PED({ vendedor: 'Juan Pablo Paredes', saldo: 5200 }) }); U.post({ action: 'save', pedido: PED({ vendedor: 'Juan Pablo Paredes', saldo: 4900 }) });
+  chk('4m. Heaven: 9.000 no, 10.000,01 sí · Sueña: 5.200 sí, 4.900 no', JSON.parse(U.P.WA_COLA || '[]').filter(e => e.t === 'g').length === 2);
   const O = servidor(Object.assign({}, ON, { VENTA_GRANDE_BS: '0' }));
   O.post({ action: 'save', pedido: PED({ saldo: 50000 }) });
   chk('4n. con 0, nada', JSON.parse(O.P.WA_COLA || '[]').filter(e => e.t === 'g').length === 0);
@@ -382,32 +386,32 @@ seccion('4. La venta grande, al dueño', () => {
   chk('4o. con el bot apagado (WA_ACTIVO), nada', !A.P.WA_COLA && !A.P.WA_VG);
   /* corregida por debajo antes de salir → no sale */
   const C = servidor(ON);
-  const c1 = PED({ saldo: 9000 }); let rc = C.post({ action: 'save', pedido: c1 });
+  const c1 = PED({ saldo: 12000 }); let rc = C.post({ action: 'save', pedido: c1 });
   C.post({ action: 'save', pedido: Object.assign({}, c1, { saldo: 4000, rev: rc.pedido.rev }) });
   pasan(3); C.ctx.waRepaso();
   const hc = C.hojas['Bot WhatsApp']._datos;
-  chk('4p. corregida a Bs 4.000 antes de salir: no sale, y queda anotado por qué', C.salen('venta_grande').length === 0 && hc.some(f => f[3] === 'Dueño: venta grande' && /ya no llega/.test(f[8])), hc.map(f => f[8]));
+  chk('4p. corregida a Bs 4.000 antes de salir: no sale, y queda anotado por qué', C.salen('venta_grande').length === 0 && hc.some(f => f[3] === 'Dueño: venta grande' && /ya no pasa/.test(f[8])), hc.map(f => f[8]));
   /* una vez por pedido aunque la borren y la vuelvan a cargar */
   const D = servidor(ON);
-  const d1 = PED({ saldo: 9000 }); let rd = D.post({ action: 'save', pedido: d1 });
+  const d1 = PED({ saldo: 12000 }); let rd = D.post({ action: 'save', pedido: d1 });
   D.post({ action: 'delete', id: d1.id, rev: rd.pedido.rev });
   D.post({ action: 'save', pedido: Object.assign({}, d1) });
   chk('4q. borrada y cargada de nuevo con el mismo id: una sola vez (WA_VG)', JSON.parse(D.P.WA_COLA || '[]').filter(e => e.t === 'g').length === 1 && JSON.parse(D.P.WA_VG)[d1.id] > 0);
   /* WA_PRUEBA */
   const Pr = servidor(Object.assign({}, ON, { WA_PRUEBA: '59170000077' }));
-  Pr.post({ action: 'save', pedido: PED({ saldo: 9000 }) }); pasan(3); Pr.ctx.waRepaso();
+  Pr.post({ action: 'save', pedido: PED({ saldo: 12000 }) }); pasan(3); Pr.ctx.waRepaso();
   chk('4r. con WA_PRUEBA va al número de prueba', Pr.salen('venta_grande').length === 1 && Pr.salen('venta_grande')[0].to === '59170000077');
   /* la tienda de Kommo */
   const Kc = servidor(Object.assign({}, ON, { KOMMO_TOKEN: 'tok-kommo' }));
   Kc.kommo.usuarios = [{ id: 11, name: 'Carola Chávez - Tienda Banzer' }, { id: 12, name: 'Fabián Godoy - Ventura Mall' }];
-  Kc.post({ action: 'save', pedido: PED({ vendedor: 'Fabián Godoy', saldo: 9000 }) }); Kc.post({ action: 'save', pedido: PED({ vendedor: 'Carola Chavez', saldo: 8500 }) });
+  Kc.post({ action: 'save', pedido: PED({ vendedor: 'Fabián Godoy', saldo: 12000 }) }); Kc.post({ action: 'save', pedido: PED({ vendedor: 'Carola Chavez', saldo: 11000 }) });
   pasan(3); Kc.ctx.waRepaso();
   const kv = Kc.salen('venta_grande').map(x => x.p[0] + '=' + x.p[1]).sort();
   chk('4s. sin la tienda en la dirección: la de su usuario de Kommo («Nombre - Sucursal»), una lectura de /users para las dos', kv.join(',') === 'Carola Chavez=Tienda Banzer,Fabián Godoy=Ventura Mall' &&
       Kc.kommo.llamadas.filter(l => /\/users/.test(l.url)).length === 1, { kv, users: Kc.kommo.llamadas.filter(l => /\/users/.test(l.url)).length });
   /* sin WA_DUENO */
   const Sd = servidor(Object.assign({}, ON, { WA_DUENO: '' }));
-  Sd.post({ action: 'save', pedido: PED({ saldo: 9000 }) }); pasan(3); Sd.ctx.waRepaso();
+  Sd.post({ action: 'save', pedido: PED({ saldo: 12000 }) }); pasan(3); Sd.ctx.waRepaso();
   chk('4t. sin WA_DUENO no sale a nadie', Sd.salen('venta_grande').length === 0);
   /* productos largos */
   const largos = { productos: Array.from({ length: 12 }, (x, i) => ({ desc: 'COLCHON MUY LARGO NUMERO ' + i, medida: '160x200', cant: 1, precio: 1000 })) };
@@ -428,7 +432,7 @@ seccion('5. La versión', () => {
   S.post({ action: 'mallToque', toques: [TQ()] });
   const pr = S.ctx.probarAntesDeImplementar();
   chk('5b. probarAntesDeImplementar dice lo de la hoja «Mall», los cupos de más y la venta grande, sin ❌ por esto',
-      pr.lineas.some(l => /hoja «Mall» tiene 1 toque/.test(l)) && pr.lineas.some(l => /Cupos de más/.test(l)) && pr.lineas.some(l => /venta grande: desde Bs 8\.000/.test(l)) &&
+      pr.lineas.some(l => /hoja «Mall» tiene 1 toque/.test(l)) && pr.lineas.some(l => /Cupos de más/.test(l)) && pr.lineas.some(l => /venta grande: Heaven más de Bs 10\.000, Sueña más de Bs 5\.000/.test(l)) &&
       !pr.lineas.some(l => /^❌/.test(l) && /Mall|venta grande|Faltan funciones/.test(l)), pr.lineas.filter(l => /Mall|Cupos de más|venta grande|Faltan/.test(l)));
   const sinComentarios = SRC.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   chk('5c. el .gs sigue siendo ES5 (sin let/const/=>/` en el código)', !/^\s*(let|const)\s/m.test(sinComentarios) && !/=>/.test(sinComentarios) && !/`/.test(sinComentarios));
@@ -505,12 +509,13 @@ seccion('6. Revisión del 14/11: el apartado propio, el tope, la vida, «Rechazo
       M.post({ action: 'mallLeer', desde: '2026-02-30', hasta: '2026-03-01' }).error === 'fechas' && M.post({ action: 'mallLeer', desde: '2026-01-01', hasta: '2026-13-01' }).error === 'fechas' &&
       M.post({ action: 'mallLeer', desde: '2026-11-01', hasta: '2026-11-18' }).ok);
   /* (8) VENTA_GRANDE_BS */
-  const um = (v) => { M.P.VENTA_GRANDE_BS = v; return M.ctx.vgUmbral_(); };
-  chk('6r. VENTA_GRANDE_BS «8,000» = 8.000 (antes 8); «1,500» = 1.500; «8.000», «8000,50», «Bs 8.000» como antes', um('8,000') === 8000 && um('1,500') === 1500 && um('12,000.50') === 12000.5 &&
-      um('8.000') === 8000 && um('8000,50') === 8000.5 && um('Bs 8.000') === 8000 && um('0') === 0 && um('') === 8000, [um('8,000'), um('1,500'), um('8000,50')]);
+  const um = (v) => { M.P.VENTA_GRANDE_BS = v; return M.ctx.vgUmbral_({ vendedor: 'Carola Chavez' }); };
+  chk('6r. (12-16-a) VENTA_GRANDE_BS solo apaga: «0», «Bs 0», «0,00» = 0; «8,000», «12.000», «abc» o vacía = el de Heaven (10.000)', um('0') === 0 && um('Bs 0') === 0 && um('0,00') === 0 &&
+      um('8,000') === 10000 && um('12.000') === 10000 && um('abc') === 10000 && um('') === 10000, [um('0'), um('8,000'), um('')]);
   const ojoVg = (v) => { const T = servidor(Object.assign({}, ON, { VENTA_GRANDE_BS: v })); return T.ctx.probarAntesDeImplementar().lineas.filter(l => /VENTA_GRANDE_BS/.test(l) && /^⚠️/.test(l)); };
-  chk('6s. probarAntesDeImplementar avisa ⚠️ si el umbral queda menor que 500 («80», «1,5»), no con 0 (apagado) ni con «8,000»', ojoVg('80').length === 1 && ojoVg('1,5').length === 1 && ojoVg('0').length === 0 &&
-      ojoVg('8,000').length === 0 && ojoVg('500').length === 0, [ojoVg('80'), ojoVg('1,5')]);
+  const lineaVg = servidor(ON).ctx.probarAntesDeImplementar().lineas.filter(l => /venta grande/i.test(l));
+  chk('6s. probarAntesDeImplementar: ⚠️ si VENTA_GRANDE_BS tiene otro número (ya no cambia el monto), nada con 0 ni vacía; y dice los dos umbrales', ojoVg('8000').length === 1 && ojoVg('0').length === 0 &&
+      ojoVg('').length === 0 && lineaVg.some(l => /Heaven más de Bs 10\.000/.test(l) && /Sueña más de Bs 5\.000/.test(l)), [ojoVg('8000'), lineaVg]);
 });
 
 console.log('\n' + PASS + ' bien · ' + FAIL + ' mal');
