@@ -3666,6 +3666,7 @@ El monto de «Vendido en» (y «Ver la lista ›»), «✅ Entregado o facturado
 
 ## Vendedoras
 Mirian Salazar, Maria Flores, Isabel Robledo, Carola Chavez (+ Jonathan Monje). Sucursales: Mia Plaza, Buenos Aires, Central.
+**👥 (16/12, dueño) Midori Saavedra → Central y Patricia Landivar → Ventura Mall, Heaven; Valeria Barboza pasa de «Nueva en práctica» a la Tienda Banzer** (página 2026-12-16-c, servidor 2026-12-16-b solo con `WA_MARCAS`). ⚠️ En `VENDEDOR_SUCURSAL` `/LANDIVAR/` va ANTES de `/CAROLA/` (su nombre completo es «Carola Patricia Landívar»). Su WhatsApp para el bot va en la propiedad `WA_VENDEDORAS`.
 **👥 Desde el 02/11/2026 (dueño): Andrea Orias y Fabián Godoy, los dos de Heaven** — Andrea en la **Tienda Banzer** y Fabián en **Ventura Mall** (desde el 07/11, como dice Kommo, Fabián en Central hasta que abra Ventura, §4oo),
 tiendas nuevas. Un vendedor nuevo va en: `VENDEDORES`, `MARCAS`, `BANCOS_POR_VENDEDOR`, `VENDEDOR_SUCURSAL` (pedidos.html) y en el `.gs`
 `WA_MARCAS` + `WA_VENDEDOR_HOMBRE` (servidor **`2026-11-02-a`**, solo eso; IMPLEMENTADO por el dueño, el 04/11 ya contesta `2026-11-02-a`; volver atrás: ✏️ a la
