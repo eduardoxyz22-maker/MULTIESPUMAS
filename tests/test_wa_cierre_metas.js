@@ -363,7 +363,8 @@ const txt = (body) => ({ type: 'text', text: { body } });
     S.limpiar(); hook(S, '59177000007', txt('tienda banzer'));
     chk('6c «tienda banzer» = la Tienda Banzer', /^🏬 \*Tienda Banzer · noviembre\*/.test(textos(S, '59177000007').join('\n')), textos(S, '59177000007'));
     S.limpiar(); hook(S, '59177000007', txt('tienda xyz'));
-    chk('6d una tienda que no existe: lo dice y nombra las que hay', /No encontré la tienda «xyz»\. Las tiendas: Mutualista, Charcas, Carmelo, Tienda Banzer/.test(textos(S, '59177000007').join('\n')), textos(S, '59177000007'));
+    /* (17/12, D31) El orden de las tiendas sigue la tabla de la página (Landívar va antes que Carola): mira que estén las ocho. */
+    chk('6d una tienda que no existe: lo dice y nombra las que hay', (function (t) { var m = /No encontré la tienda «xyz»\. Las tiendas: ([^.]+)\./.exec(t); if (!m) return false; var l = m[1].split(', ').sort().join('|'); return l === ['Buenos Aires', 'Carmelo', 'Central', 'Charcas', 'Mia Plaza', 'Mutualista', 'Tienda Banzer', 'Ventura Mall'].join('|'); })(textos(S, '59177000007').join('\n')), textos(S, '59177000007'));
     S.limpiar(); hook(S, '59177000007', txt('mayoristas'));
     const t3 = textos(S, '59177000007').join('\n');
     chk('6e «mayoristas»: el total y cada cliente contra octubre a los mismos días hábiles (13/10 a las 18:00: sin la que se cargó el 16/10)',
@@ -461,7 +462,7 @@ const txt = (body) => ({ type: 'text', text: { body } });
     await page.clock.install({ time: new Date('2026-11-14T18:00:00-04:00') });
     await page.goto('file://' + PEDIDOS, { waitUntil: 'load' });
     await page.waitForTimeout(300);
-    const NOMS = ['Carola Chávez', 'carola chavez', 'Jonathan Monje', 'Maria Flores', 'FLORES', 'Mirian Salazar', 'Miriam', 'Isabel Robledo', 'Mauricio Merida', 'Fernando Peinado',
+    const NOMS = ['Patricia Landívar', 'PATRICIA LANDIVAR', 'Carola Patricia Landívar', 'Valeria Barboza', 'Midori Saavedra', 'Carola Chávez', 'carola chavez', 'Jonathan Monje', 'Maria Flores', 'FLORES', 'Mirian Salazar', 'Miriam', 'Isabel Robledo', 'Mauricio Merida', 'Fernando Peinado',
                   'Juan Pablo Paredes', 'Andrea Orias', 'Fabián Godoy', 'GODOY', 'Eduardo Añez', 'ROHO', 'Pedro Nuevo', '', null];
     const DIAS = ['2026-09-15', '2026-10-31', '2026-11-01', '2026-11-14', '2027-01-10'];
     const pag = await page.evaluate(({ L, NOMS, DIAS }) => {
