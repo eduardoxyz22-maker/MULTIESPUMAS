@@ -2378,6 +2378,14 @@ de «Pedidos»: la celda `__stock__` sigue con sus 3 días. La página la manda 
 es ≥ `2026-10-09-a` (con uno anterior caería en «Rechazos» como «no id»). 730 días, junta por almacén, el Excel más nuevo gana.
 `test_servidor` §23, `tests/test_historial_stock.js`.
 
+## 🧾🗑 Página 2026-12-17-d (17/12, PUBLICADA; dueño: «publica todo si está bien»; el servidor sigue 2026-12-16-b)
+- **«Partir en dos recibos» se SACÓ de la página** (se usó una vez y podía dejar Bs 140 en vez de 100: eran dos guardados sueltos). En la
+  tarjeta del retiro con las dos cosas mezcladas dice «Por ahora se deja así: no lo borres ni lo cargues de nuevo». `test_retiro_doc` §5.
+  ⚠️ Una página 16-c abierta sin F5 todavía puede partir: lo frena recién el servidor 2026-12-18-a (rama `caja-tanda1`, sin publicar).
+- **«🗑 Borrar el pedido» en la ficha de Mis pedidos** (dueño: *«falta mi botón, solo a mí, Eduardo, borrar pedido»*): solo con Eduardo
+  elegido y en SUS pedidos (no ATC, RPT ni filas del sistema; `misVeBorrar`); borra por `fichaEliminar` (la misma pregunta de Administración,
+  5 s para deshacer y, con pagos, la contraseña). `tests/test_mis_borrar.js`.
+
 ## 💵 Efectivo: quién tiene la plata (§4eq)
 Cada cobro en efectivo puede decir **quién lo recibió**: la vendedora (sin marca, todo lo viejo)
 o un **chofer** (`>Nombre` pegado a la nota en `metodoPago`: `Efectivo 500 @… #1004 >Luis
