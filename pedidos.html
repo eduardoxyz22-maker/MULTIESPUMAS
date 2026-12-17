@@ -7866,8 +7866,7 @@ td.csg-c.csg-borde{ background:#fff7e6; }
 .rdc-ret{ border:1px solid #f5c26b; background:#fff7e6; border-radius:10px; padding:9px 11px; color:#7c4b00; font-size:.8rem; line-height:1.45; }
 .rdc-ret b{ color:#5c3700; }
 .rdc-acc{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:7px; }
-.rdc-part{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-.rdc-rec{ width:210px; max-width:100%; }
+.rdc-manual{ font-size:.8rem; color:var(--txt-2,#555); }
 .rdc-b{ background:#00B5AD; color:#fff; border:0; font-weight:700; width:auto; }
 .rdc-b2{ background:#fff; color:#00A09A; border:1px solid #00B5AD; }
 .rdc-n{ font-size:.74rem; color:var(--muted); margin-top:8px; }
@@ -23961,8 +23960,7 @@ function renderCuadreRetiros(){
    después nadie lo vuelve a mirar (la factura se anota más tarde, en Contabilidad).
    · Debajo de «Efectivo cobrado vs. retirado» del Cuadre, por persona: lo retirado de ventas con factura contra lo retirado como «Facturado»
      (y lo mismo con remisión), y cada retiro guardado que no coincide con sus ventas: «⚠️ su cobro es de una venta con factura 14», con
-     «Pasar a «Facturado»» (todo lo que tapa es del otro tipo) o «🧾+📄 Partir en dos recibos» (tapa de los dos: la parte del otro tipo pasa a
-     un retiro nuevo con el N° del otro recibo; el de antes queda con su recibo, su tipo y lo demás). En la lista de retiros, la marca ⚠️.
+     «Pasar a «Facturado»» (todo lo que tapa es del otro tipo); si tapa de los dos, solo el aviso (17/12: «Partir en dos recibos» se sacó). En la lista de retiros, la marca ⚠️.
    · Qué tapa cada retiro = `efePareo` (la regla del efectivo: lo tildado, el mismo monto, cobros seguidos, del más viejo); de qué es cada venta
      = `docVentaDe` (lo que anotó Contabilidad). Lo que no tiene factura ni remisión va con lo no facturado, como en «Las dos» (13/11).
    · Corregir pasa por `persistRetiro` (`guardarDurable`) con el sello que se ve, como ✏️; la hora del retiro no cambia. Nada se corrige solo.
@@ -24015,9 +24013,11 @@ function retDocRetHtml(o){
   var ventas=o.otras.map(retDocVentaTxt);
   var btn = o.est==='pasar'
     ? '<button type="button" class="btn btn-sm rdc-b" data-id="'+esc(r.id)+'" onclick="retDocPasar(this.getAttribute(\'data-id\'))">Pasar a «'+esc(otroTipo)+'»</button>'
-    : '<span class="rdc-part"><input type="text" class="rdc-rec" autocomplete="off" placeholder="N° del recibo de lo '+(otroTipo==='Facturado' ? 'facturado' : 'no facturado')+'" aria-label="N° del otro recibo">'+
-      '<button type="button" class="btn btn-sm rdc-b rdc-b2" data-id="'+esc(r.id)+'" onclick="retDocPartir(this.getAttribute(\'data-id\'), this)">🧾+📄 Partir en dos recibos</button></span>';
-  var parte = o.est==='partir' ? (' Pasaría '+fmtBs(o.malBs)+' a un retiro «'+otroTipo+'» con el otro recibo; este queda con '+fmtBs(r2(r.monto-o.malBs))+'.') : '';
+    : '<span class="rdc-manual">Por ahora se deja así: no lo borres ni lo cargues de nuevo (partirlo en dos recibos se sacó porque podía duplicar la plata).</span>';
+  /* 🧾 (17/12, revisión de Jarvis de la tanda 1c, C01–C06) «Partir en dos recibos» se SACÓ del panel publicado: se usó una vez desde que
+     existe y, sin señal o con dos equipos tocando el mismo retiro, podía dejar Bs 140 (o 60) de un retiro de 100. Borrar y volver a cargar
+     tampoco es seguro (puede duplicar o quedar a medias). Hasta que haya una corrección que se guarde entera, solo se avisa. */
+  var parte = o.est==='partir' ? (' De eso, '+fmtBs(o.malBs)+' es de «'+otroTipo+'».') : '';
   return '<div class="rdc-ret" data-id="'+esc(r.id)+'"><b>Retiro del '+esc(fmtFechaCorta(r.fecha))+' · '+esc(r.entrega||'—')+' · '+fmtBs(r.monto)+' · «'+esc(r.tipo)+'»'+(r.notas.length ? (' · recibo '+esc(r.notas.join(', '))) : '')+'</b><br>'+
     '⚠️ '+(ventas.length===1 ? 'El cobro que tapa es de ' : 'Tapa cobros de ')+esc(ventas.join('; '))+'.'+esc(parte)+
     '<div class="rdc-acc">'+btn+'</div></div>';
@@ -24075,40 +24075,6 @@ function retDocPasar(id){
   var G=retDocGuardar(f, r, { tipo:nuevo });
   renderRetirosSiActivo(); renderCuadreSiActivo();
   return G.prom.then(function(res){ retDocAviso(res, 'Retiro pasado a «'+nuevo+'»'); renderRetirosSiActivo(); renderCuadreSiActivo(); return res; });
-}
-function retDocPartir(id, btn, recYa){
-  var f=retDocFila(id); if(!f) return;
-  var r=retiroDe(f), o=retDocDeRetiro(r); if(!o || o.est!=='partir'){ renderCuadreSiActivo(); return; }
-  var box=btn && btn.closest ? btn.closest('.rdc-ret') : null, inp=box ? box.querySelector('.rdc-rec') : null;
-  var rec=(recYa!=null) ? recYa : (inp ? limpiaNota(inp.value) : '');   // ❓ (16/11) al volver a correr, el N° que se escribió antes de preguntar
-  if(!rec){ if(inp){ inp.classList.add('err'); inp.focus(); } toast('Anotá el N° del otro recibo (el que firma por la otra parte)','err'); return; }
-  if(r.notas.indexOf(rec)>=0){ if(inp) inp.focus(); toast('El recibo '+rec+' ya es el de este retiro: cada recibo va en uno solo','err'); return; }
-  var nuevo = r.tipo==='Facturado' ? 'No facturado' : 'Facturado', mueve=o.malBs, queda=r2(r.monto-mueve);
-  if(!(mueve>0.005) || !(queda>0.005)) return;
-  /* qué cobros van con cada parte: los del otro tipo (y, si este es «Facturado», también lo sin anotar) pasan al retiro nuevo */
-  var pasa=function(t){ return r.tipo==='Facturado' ? t.d!=='F' : t.d==='F'; };
-  var tk=function(t){ return { id:t.c.id, f:t.c.f, m:r2(t.c.m) }; };
-  var tickN=o.tapa.filter(pasa).map(tk), tickV=o.tapa.filter(function(t){ return !pasa(t); }).map(tk);
-  /* ❓ (16/11, la 282 en todo el panel) al contestar vuelve a correr con el mismo N° de recibo (hasta acá solo leyó y calculó) */
-  if(!preguntaYa('¿Partir el retiro del '+fmtFechaCorta(r.fecha)+' de '+r.entrega+' ('+fmtBs(r.monto)+') en dos recibos?\n\n'+
-              '· «'+r.tipo+'» '+fmtBs(queda)+' (recibo '+(r.notas.join(', ')||'—')+')\n· «'+nuevo+'» '+fmtBs(mueve)+' (recibo '+rec+')',
-      { titulo:'¿Partir el retiro en dos recibos?', icono:'🧾', sub:fmtFechaCorta(r.fecha)+' · '+r.entrega+' · '+fmtBs(r.monto),
-        lineas:[ '«'+r.tipo+'» '+fmtBs(queda)+' (recibo '+(r.notas.join(', ')||'—')+')', '«'+nuevo+'» '+fmtBs(mueve)+' (recibo '+rec+')' ],
-        no:'No, dejarlo así', si:'🧾+📄 Sí, partirlo' },
-      function(){ retDocPartir(id, btn, rec); })) return;
-  var base=String(r.obs||''), nota=function(otro){ return (base ? (base+' · ') : '')+'retiro en dos recibos: el otro es el '+otro; };
-  var G1=retDocGuardar(f, r, { monto:queda, tick:tickV, obs:nota(rec) });
-  var x={ id:RETIRO_PREF+uid()+'__', fecha:r.fecha, entrega:r.entrega, retira:r.retira, monto:mueve, notas:[rec], tipo:nuevo, fotos:r.fotos, obs:nota(r.notas.join(', ')||'—'), tick:tickN };
-  var f2=filaDeRetiro(x); f2.ts=Number(f.ts)||f2.ts;
-  var p2=persistRetiro(f2);
-  renderRetirosSiActivo(); renderCuadreSiActivo();
-  toast('⏳ Guardando los dos retiros…','ok');
-  return Promise.all([G1.prom, p2]).then(function(R2){
-    var ok=R2.filter(function(z){ return z && z.ok; }).length;
-    if(ok===2) toast('Retiro partido en dos recibos ✓ («'+r.tipo+'» '+fmtBs(queda)+' · «'+nuevo+'» '+fmtBs(mueve)+')','ok',7000);
-    else retDocAviso(R2[0] && R2[0].ok ? R2[1] : R2[0], 'Retiro partido');
-    renderRetirosSiActivo(); renderCuadreSiActivo(); return R2;
-  });
 }
 
 /* ============================================================================
@@ -75252,7 +75218,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-16-c';
+var PANEL_V='2026-12-17-c';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

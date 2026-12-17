@@ -8,8 +8,7 @@
       factura ni remisión va con lo no facturado (como «Las dos»).
    2. Por persona: lo retirado de ventas con factura contra lo retirado como «Facturado» (y con remisión), y cuánto está en el otro tipo.
    3. «Pasar a «Facturado»» cambia solo el tipo (mismo id, misma hora, mismo sello, mismos cobros tildados), con confirm.
-   4. «🧾+📄 Partir en dos recibos» pide el N° del otro recibo (distinto): el de antes queda con su recibo y lo suyo, y la parte del otro tipo pasa
-      a un retiro nuevo con ese recibo y esos cobros. Después todo coincide.
+   4. «🧾+📄 Partir en dos recibos» ya no existe (17/12, revisión de Jarvis de la tanda 1c): un retiro que tapa de los dos tipos solo avisa.
    5. La marca ⚠️ en la lista de retiros; sin la bandera `RET_DOC_PRUEBA`, nada; en «Todo» (sin emparejamiento), nada.
    Datos SINTÉTICOS. Reloj clavado: jueves 12/11/2026 a las 19:00 de Bolivia.
    Se corre:  node tests/test_retiro_doc.js */
@@ -68,9 +67,9 @@ const L=[ P('f1','CLIENTE FACTURA UNO',1000,'2026-11-10','F','55'), P('f2','CLIE
              todo:retDocDatos({ modo:'todo', val:'' }, ''), abajo:(function(){ var a=document.getElementById('cua-retiros'), b=document.getElementById('cua-doc-box'); return !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); })() }; });
   chk('2a. Carola: de ventas con factura 1.500 · retirado «Facturado» 1.200 · con remisión 700 · «No facturado» 1.300 · sin anotar 300 · 1.700 en el otro tipo',
       r.f && r.f.F===1500 && r.f.fac===1200 && r.f.R===700 && r.f.nofac===1300 && r.f.X===300 && r.f.malBs===1700 && r.mal===2 && r.sin===300, r.f);
-  chk('2b. debajo de «Efectivo cobrado vs. retirado»: la tabla y dos retiros que no coinciden, cada uno con su botón', r.abajo && /🧾 Retirado con factura y sin factura — noviembre de 2026/i.test(r.t) && r.cards===2 && r.btnP===2 && /⚠️ Bs 1\.700,00 en el otro tipo/.test(r.t), r.t.slice(0,600));
+  chk('2b. debajo de «Efectivo cobrado vs. retirado»: la tabla y dos retiros que no coinciden (botón solo para «Pasar»: partir se sacó, 17/12)', r.abajo && /🧾 Retirado con factura y sin factura — noviembre de 2026/i.test(r.t) && r.cards===2 && r.btnP===1 && /⚠️ Bs 1\.700,00 en el otro tipo/.test(r.t), r.t.slice(0,600));
   chk('2c. «⚠️ El cobro que tapa es de una venta con factura 55 (CLIENTE FACTURA UNO, 10/11, Bs 1.000,00)» y «Pasar a «Facturado»»', /El cobro que tapa es de una venta con factura 55 \(CLIENTE FACTURA UNO, 10\/11, Bs 1\.000,00\)\. Pasar a «Facturado»/.test(r.t), r.t);
-  chk('2d. el 702: tapa una venta con remisión 1714; partir pasaría Bs 700 a «No facturado» y quedan Bs 500', /venta con remisión 1714 \(CLIENTE REMISION, 11\/11, Bs 700,00\)\. Pasaría Bs 700,00 a un retiro «No facturado» con el otro recibo; este queda con Bs 500,00\./.test(r.t), r.t);
+  chk('2d. el 702: tapa una venta con remisión 1714; de eso Bs 700 es de «No facturado»', /venta con remisión 1714 \(CLIENTE REMISION, 11\/11, Bs 700,00\)\. De eso, Bs 700,00 es de «No facturado»\./.test(r.t), r.t);
   chk('2e. «Bs 300,00 retirado es de ventas sin factura ni remisión anotada: el tipo se eligió a ojo»; en «Todo» no hay emparejamiento: nada', /Bs 300,00 retirado es de ventas sin factura ni remisión anotada/.test(r.t) && r.todo===null, r.todo);
 
   console.log('\n── 3. La marca en la lista de retiros ──');
@@ -85,22 +84,11 @@ const L=[ P('f1','CLIENTE FACTURA UNO',1000,'2026-11-10','F','55'), P('f2','CLIE
       r.ts===new Date('2026-11-12T18:00:00-04:00').getTime() && r.gar==='efe:f1|2026-11-10|1000' && r.monto===1000 && r.notas==='701' && r.fotos==='FOTO_a', r);
   chk('4b. después coincide y queda una sola tarjeta', r.est==='ok' && r.cards===1, r);
 
-  console.log('\n── 5. Partir en dos recibos ──');
-  r = await ev(async () => { window._g=[]; var box=document.querySelector('#cua-doc .rdc-ret[data-id="__ret_b__"]'), o={};
-    box.querySelector('button').click(); await new Promise(function(x){ setTimeout(x, 60); }); o.sinRecibo=_g.length;
-    box=document.querySelector('#cua-doc .rdc-ret[data-id="__ret_b__"]'); box.querySelector('.rdc-rec').value='702'; box.querySelector('button').click(); await new Promise(function(x){ setTimeout(x, 60); }); o.mismo=_g.length;
-    box=document.querySelector('#cua-doc .rdc-ret[data-id="__ret_b__"]'); box.querySelector('.rdc-rec').value='704'; box.querySelector('button').click(); await new Promise(function(x){ setTimeout(x, 200); });
-    var a=_g.filter(function(g){ return g.id==='__ret_b__'; })[0], n=_g.filter(function(g){ return g.id!=='__ret_b__'; })[0];
-    o.n=_g.length; o.a=a && Object.assign(retiroDe(a), { rev:a.rev, ts:a.ts, gar:a.garantia }); o.b=n && Object.assign(retiroDe(n), { ts:n.ts, gar:n.garantia, esRet:/^__ret_/.test(n.id) });
-    var D=retDocDatos({ modo:'mes', val:'2026-11' }, ''); o.mal=D.mal.length; o.malBs=D.filas[0].malBs;
-    var PAR=efePareo(); o.tapaNuevo=n && PAR.porRet[n.id] ? PAR.porRet[n.id].tapa.map(function(t){ return t.c.id+':'+t.u; }) : null;
-    return o; });
-  chk('5a. sin el N° del otro recibo, o con el mismo (702), no guarda nada', r.sinRecibo===0 && r.mismo===0, r);
-  chk('5b. el 702 queda «Facturado» con Bs 500, su recibo, su sello, su hora y solo la venta con factura', r.n===2 && r.a && r.a.tipo==='Facturado' && r.a.monto===500 && r.a.notas.join(',')==='702' && r.a.rev===3 &&
-      r.a.ts===new Date('2026-11-12T18:00:00-04:00').getTime() && r.a.gar==='efe:f2|2026-11-11|500' && /el otro es el 704/.test(r.a.obs), r.a);
-  chk('5c. el nuevo: «No facturado» Bs 700, recibo 704, la venta con remisión tildada, la foto y la misma hora', r.b && r.b.esRet && r.b.tipo==='No facturado' && r.b.monto===700 && r.b.notas.join(',')==='704' &&
-      r.b.gar==='efe:r1|2026-11-11|700' && r.b.fotos.join(',')==='FOTO_b' && r.b.ts===r.a.ts && /el otro es el 702/.test(r.b.obs), r.b);
-  chk('5d. después todo coincide (el nuevo tapa la venta con remisión)', r.mal===0 && r.malBs===0 && JSON.stringify(r.tapaNuevo)==='["r1:700"]', [r.mal, r.malBs, r.tapaNuevo]);
+  console.log('\n── 5. «Partir en dos recibos» ya no existe (17/12, revisión de Jarvis de la tanda 1c, C01–C06) ──');
+  r = await ev(() => { var box=document.querySelector('#cua-doc .rdc-ret[data-id="__ret_b__"]');
+    return { fn:typeof retDocPartir, inp:document.querySelectorAll('#cua-doc .rdc-rec').length, btn:box ? box.querySelectorAll('button').length : -1, txt:box ? box.textContent : '' }; });
+  chk('5a. ni la función, ni el campo del otro recibo, ni un botón en la tarjeta del 702', r.fn==='undefined' && r.inp===0 && r.btn===0, r);
+  chk('5b. la tarjeta del 702 avisa que por ahora queda así y que no se borre', /Por ahora se deja así: no lo borres ni lo cargues de nuevo/.test(r.txt), r.txt);
 
   console.log('\n── 6. Sin la bandera ──');
   r = await ev(() => { window.RET_DOC_PRUEBA=0; CUADRE(); var o={ box:document.getElementById('cua-doc').innerHTML };
