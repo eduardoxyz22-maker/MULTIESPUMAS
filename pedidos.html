@@ -49984,7 +49984,7 @@ function misAnchaFichaHtml(p, o){
         misEntBtnHtml(p)+   // ✅ (11/12) marcar entregado
         '<button class="btn btn-sm" style="background:var(--teal);color:#fff;font-weight:700" onclick="editarDesdeMis(\''+p.id+'\')">✏️ Editar el pedido</button>'+
         '<button class="btn btn-sm wa-btn" onclick="copyPedido(\''+p.id+'\')">📋 Copiar para WhatsApp</button>'+
-        (misVeRepetir() ? repetirBtnHtml(p, 'btn btn-sm btn-ghost') : '')+
+        (misVeRepetir() ? repetirBtnHtml(p, 'btn btn-sm btn-ghost') : '')+misBorrarBtnHtml(p)+
         '<button class="btn btn-primary btn-sm" onclick="closeModal()">✓ Listo</button>'+
       '</div>'+
     '</div>';
@@ -50064,7 +50064,7 @@ function showMisModal(id){
         misEntBtnHtml(p)+   // ✅ (11/12) marcar entregado
         '<button class="btn btn-sm" style="background:var(--teal);color:#fff;font-weight:700" onclick="editarDesdeMis(\''+p.id+'\')">✏️ Editar el pedido</button>'+
         '<button class="btn btn-sm wa-btn" onclick="copyPedido(\''+p.id+'\')">📋 Copiar para WhatsApp</button>'+
-        (misVeRepetir() ? repetirBtnHtml(p, 'btn btn-sm btn-ghost') : '')+   // 🔁 (§4ok-101) solo con Eduardo elegido
+        (misVeRepetir() ? repetirBtnHtml(p, 'btn btn-sm btn-ghost') : '')+misBorrarBtnHtml(p)+   // 🔁 (§4ok-101) solo con Eduardo elegido
       '</div>'+
       '<button class="btn btn-primary" style="width:100%;margin-top:12px" onclick="closeModal()">✓ Listo</button>'+
     '</div>';
@@ -51311,6 +51311,18 @@ document.addEventListener('change', function(ev){ var t=ev.target; if(t && /^f-(
    · No se repite una ATC, una RPT, una venta de tienda, un borrador de Kommo ni una fila del sistema (`repetirPuede`).
    ========================================================================== */
 var REPETIR_VEN=['Eduardo Añez'], REPETIR_DE='';
+/* 🗑 (17/12, dueño: «falta mi botón, solo a mí, Eduardo, borrar pedido») en la ficha de Mis pedidos, SOLO con Eduardo elegido y SOLO en un pedido
+   suyo (no en ATC, RPT ni filas del sistema). Borra por el camino de siempre (`fichaEliminar` → la misma pregunta de Administración →
+   `borrarConDeshacer`: 5 s para deshacer y, con pagos, la contraseña). */
+function misVeBorrar(p){
+  if(!p || !misVeRepetir()) return false;
+  if(esFilaSistema(p) || esATC(p.oc) || esRPT(p.oc)) return false;
+  return REPETIR_VEN.some(function(n){ return mismoVendedor(p.vendedor, n); });
+}
+function misBorrarBtnHtml(p){
+  if(!misVeBorrar(p)) return '';
+  return '<button class="btn btn-sm" style="background:#fff;color:#c0392b;border:1px solid #e8b4ae;font-weight:700" onclick="fichaEliminar(\''+String(p.id).replace(/'/g,"\\'")+'\')">🗑 Borrar el pedido</button>';
+}
 function misVeRepetir(v){ if(v===undefined) v=misVendedorSel(); return REPETIR_VEN.some(function(n){ return mismoVendedor(v, n); }); }
 function repetirPuede(p){
   return !!p && !esFilaSistema(p) && !esBorrador(p) && String(p.id||'').indexOf('__')!==0 && !esATC(p.oc) && !esRPT(p.oc) && !esVentaTienda(p) &&
@@ -75218,7 +75230,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-17-c';
+var PANEL_V='2026-12-17-d';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
