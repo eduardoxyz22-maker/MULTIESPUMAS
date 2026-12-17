@@ -2386,6 +2386,17 @@ es ≥ `2026-10-09-a` (con uno anterior caería en «Rechazos» como «no id»).
   elegido y en SUS pedidos (no ATC, RPT ni filas del sistema; `misVeBorrar`); borra por `fichaEliminar` (la misma pregunta de Administración,
   5 s para deshacer y, con pagos, la contraseña). `tests/test_mis_borrar.js`.
 
+## 🗑🏬 Página 2026-12-17-e y servidor 2026-12-17-e (17/12, EN LA RAMA `arreglos-1712`, sin publicar; revisión de Jarvis de la 1d, D29 y D31)
+- **🗑 Borrar no pierde una corrección sin enviar** (D29): «Borrar con deshacer» saca de la cola la corrección del pedido por 5 s y ahora
+  la guarda con la intención de borrar (`q` en `LS_BORRAR_PEND`, `borrarPendPoner`). Si el borrado no sale (sin señal, rechazo firme,
+  conflicto, la intención vencida) `realDelete` la devuelve a la cola, también tras recargar; si Google no confirma (incierto) vuelve solo
+  la que tiene sello (si el borrado sí entró, el servidor la rechaza «borrado»). Nunca encima de una versión más nueva de la cola.
+  `tests/test_borrar_correccion.js` (4; 3 rojas contra 17-d); la prueba de Jarvis `mis.cjs` N01–N07 pasa entera.
+- **🏬 El cierre de las 21:15 por tienda** (D31): `WA_SUC_VEND` = `VENDEDOR_SUCURSAL` de la página (Patricia Landívar → Ventura Mall,
+  también «Carola Patricia Landívar»; Midori Saavedra → Central; Valeria Barboza → Tienda Banzer). `test_wa_cierre_metas` 10a deja de estar
+  rojo. ⚠️ Una vendedora nueva va en las DOS tablas. Pendiente (D32): «Carola Patricia Landívar» no entra en Heaven por la marca (en el
+  panel se elige como «Patricia Landivar», que sí).
+
 ## 💵 Efectivo: quién tiene la plata (§4eq)
 Cada cobro en efectivo puede decir **quién lo recibió**: la vendedora (sin marca, todo lo viejo)
 o un **chofer** (`>Nombre` pegado a la nota en `metodoPago`: `Efectivo 500 @… #1004 >Luis

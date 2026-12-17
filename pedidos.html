@@ -32258,6 +32258,11 @@ function realDelete(id){
      no salió («no hay conexión», un error firme), vuelve tal cual: antes la pantalla reponía la corrección pero la cola quedaba vacía y
      la planilla se quedaba con lo de antes. */
   var pendAntes=getPending().filter(function(p){ return String(p.id)===String(id); }).map(function(p){ return JSON.stringify(p); });
+  /* 🗑 (17/12, Jarvis D29) «Borrar con deshacer» ya sacó de la cola la corrección de este pedido antes de llegar acá: viaja en la
+     intención de borrar (`q`), también si la página se recargó en el medio. Se suma a lo que haya en la cola, sin repetir. */
+  (function(){ if(pendAntes.length) return;   // ya hay otra versión en la cola (más nueva que la apartada): esa manda
+    var x0=borrarPendLeer()[String(id)]; (x0 && Array.isArray(x0.q) ? x0.q : []).forEach(function(q){
+    var t=JSON.stringify(q); if(q && String(q.id)===String(id) && pendAntes.indexOf(t)<0) pendAntes.push(t); }); })();
   var reponerCola=function(){
     if(!pendAntes.length) return;
     var cola=getPending(), ya={}; cola.forEach(function(p){ ya[JSON.stringify(p)]=1; });
@@ -32279,7 +32284,7 @@ function realDelete(id){
   if(!CONNECTED){ borrarPendPoner(id, null); toast('Pedido eliminado','ok'); return Promise.resolve({ ok:false, local:true }); }
   /* 🗑 (§4nl, 27/10, Astra A09) Confirmado: si la página se cierra antes de que Google conteste, se retoma al volver
      (`borrarPendRetomar`). Se limpia cuando termina, salga como salga: el resultado ya se le dijo a la persona. */
-  if(copia) borrarPendPoner(id, { c:copia, t:Date.now(), ya:1 });
+  if(copia) borrarPendPoner(id, { c:copia, t:Date.now(), ya:1, q:pendAntes.map(function(t){ return JSON.parse(t); }) });
   var listo=function(){ borrarPendPoner(id, null); };
   toast('Eliminando… (primero se mira que nadie la haya cambiado)','ok');
   /* §4fz: se borra en el servidor SOLO si la fila sigue siendo la que se vio. Si no, vuelve
@@ -32289,12 +32294,16 @@ function realDelete(id){
     if(r.ok){ toast('Pedido eliminado ✓','ok'); return r; }
     if(r.incierto) delete BORRADO_AQUI[String(id)];   // «si sigue en la planilla, vuelve sola»: que vuelva
     if(r.conflicto){
-      volver(r.actual);
+      volver(r.actual); reponerCola();   // (17/12, D29) la corrección que esperaba vuelve a la cola: al mandarse choca con lo nuevo y se avisa como siempre
       toast('⚠️ NO se borró: '+((r.actual&&r.actual.cliente)||(copia&&copia.cliente)||'esta venta')+' cambió desde que la abriste — '+queCambioTxt(copia, r.actual)+
             '. Quedó en pantalla con los datos nuevos: revisala y, si igual hay que borrarla, volvé a tocar Eliminar.','err',15000);
       return r;
     }
     if(r.incierto){
+      /* (17/12, D29) La corrección que esperaba vuelve a la cola SOLO si lleva el sello de la fila: si el borrado sí entró, el servidor
+         la rechaza («borrado») y no la vuelve a crear; si no entró, llega como cualquier corrección. Sin sello se descarta (antes igual). */
+      pendAntes=pendAntes.filter(function(t){ try{ return (Number(JSON.parse(t).rev)||0)>0; }catch(eR){ return false; } });
+      reponerCola();
       toast('⚠️ Google no confirmó el borrado ('+r.error+'). Se sacó de la pantalla: si sigue en la planilla, vuelve a aparecer sola en el próximo refresco y la podés borrar de nuevo. No la cargues otra vez.','err',14000);
       return r;
     }
@@ -33082,6 +33091,8 @@ function borrarPendRetomar(){
       var x=borrarPendLeer()[id]; if(!borrarPendToca(id, x)) return;
       if(borrarPendVencida(x)){
         borrarPendPoner(id, null);
+        /* (17/12, D29) No se borró: la corrección apartada vuelve a la cola (si no hay ya otra más nueva de ese pedido). */
+        if(Array.isArray(x.q) && x.q.length && !getPending().some(function(q){ return q && String(q.id)===String(id); })) setPending(getPending().concat(x.q));
         toast('⚠️ El borrado de '+(x.c.cliente||'un pedido')+' no se terminó (la página se cerró antes) y ya pasaron más de '+BORRAR_PEND_DIAS+' días: NO se borró. Si hay que borrarlo, hacelo de nuevo.','err',12000);
         return;
       }
@@ -33099,12 +33110,14 @@ function borrarConDeshacer(id){
   var copia=JSON.parse(JSON.stringify(loc));
   /* ⚠️ (28/10, revalidación de Codex A09) Sin poder dejar la intención en el aparato (almacenamiento lleno o bloqueado) no se promete
      «se borra en 5 segundos»: cerrar la página la perdía callada y el pedido volvía. Se borra YA, por el camino de siempre, y se dice. */
-  if(!borrarPendPoner(id, { c:copia, t:Date.now() })){          // (§4nl, A09) si la página se cierra, se retoma al volver
+  var cola=getPending().filter(function(q){ return q && q.id===id; });
+  /* (17/12, Jarvis D29) La corrección que esperaba en la cola sale de la cola por 5 s (si no, volvía a poner el pedido en pantalla) y
+     viaja en la intención de borrar (`q`): si el borrado no sale, `realDelete` la devuelve; si la página se cierra, también. */
+  if(!borrarPendPoner(id, { c:copia, t:Date.now(), q:cola })){  // (§4nl, A09) si la página se cierra, se retoma al volver
     borrarPendPoner(id, null);
     toast('⚠️ Este aparato no puede guardar el borrado para después (el almacenamiento del navegador está lleno o bloqueado): se borra AHORA, sin «Deshacer».','err',10000);
     return realDelete(id);
   }
-  var cola=getPending().filter(function(q){ return q && q.id===id; });
   STATE=STATE.filter(function(p){ return p.id!==id; });
   if(cola.length) setPending(getPending().filter(function(q){ return !(q && q.id===id); }));   // si no, la cola lo volvía a poner en pantalla
   BORRADO_AQUI[String(id)]=Date.now();
@@ -33113,7 +33126,7 @@ function borrarConDeshacer(id){
     borrarPendPoner(id, null);                                   // (§4nl, A09) deshecho: no se retoma
     delete BORRADO_AQUI[String(id)];
     if(!findById(id)) upsert(copia);
-    if(cola.length) setPending(getPending().concat(cola));
+    if(cola.length && !getPending().some(function(q){ return q && q.id===id; })) setPending(getPending().concat(cola));   // (17/12) sin pisar una versión más nueva
     deshRepintar();
     toast('↩️ No se borró: '+(copia.cliente||'el pedido')+' sigue en la lista','ok');
   }, function(){
@@ -75230,7 +75243,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-17-d';
+var PANEL_V='2026-12-17-e';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
