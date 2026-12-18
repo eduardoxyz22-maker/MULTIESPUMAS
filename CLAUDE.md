@@ -2477,6 +2477,15 @@ retiro (o que uno de los dos recibos de «Las dos») NO se guarda sin la contras
 tildada en un recibo Facturado (o con factura en uno No facturado) se marca ⛔ en su renglón y pregunta al guardar (`retDocCruzado`/`retCruzados`); y una
 venta que ya está en parte en otro recibo lo dice con el N° de ese recibo (`retCobroAvisos`). `retSetTipo` repinta los renglones. `tests/test_retiro_tildar.js` (11).
 **🧾 El N° del recibo escrito sin «＋ Agregar» cuenta** (09/12, dueño con una foto: «no cierra el retiro… no funciona el botón»; página 2026-12-09-c): `retAbsorberNotas` toma al guardar lo que quedó escrito en el campo (también los dos de «Las dos»), sobre una COPIA: si el guardado se frena, el número sigue en su campo y no se suma a un recibo corregido después (revisión de Fable, página 2026-12-09-d); «＋ Agregar» vacío avisa. `tests/test_retiro_recibo_sin_agregar.js` (11).
+**🧷 La caja del 19/12** (revisión de Jarvis D17, D21 y D26; página y servidor **2026-12-19-a**, en la rama `caja-v2`): (1) **un tilde de un retiro cuyo
+cobro ya no está** (le corrigieron el monto o el recibo: 100 → 10 + 120) se sigue llevando su monto del efectivo de ESE pedido, del más viejo al
+más nuevo; si el cobro tildado sigue pero pasó a QR o tarjeta (mismo día y monto, `nc`), no se lleva nada. Antes no tapaba nada y el bot pedía
+otra vez esa plata. `efeTapar` (página) = `waEfeTapar_` (.gs), tercera vuelta después de «el mismo cobro» y «mismo pedido y monto». (2) **«Ya lo
+recibí» en dos tiempos**: una pregunta nueva primero ANULA la anterior (`waErEstPoner_(de, null)`, con el candado si se puede; si no se puede
+guardar, no se manda) y recién enviada se guarda abierta con su `wamid`; cada opción lleva la huella de los cobros que mostró (`waErHuella_`):
+si al contestar cambiaron, no anota nada; un texto que CITA un mensaje que no es la pregunta abierta no anota ni cancela nada. (3) **«Corregir
+precios y montos» de una venta cobrada de MÁS** (saldo negativo): si «Saldo por cobrar» queda con el número que puso el panel (sin tocar, «0»,
+«0,00», «100,00»), el saldo negativo se conserva; para cambiarlo, otro número. `tests/test_caja_1219.js` (25; 16 rojas contra la 18-c).
 **🧾 Una venta con NIT es con FACTURA** (27/11, dueño: *«no deberían anotar en remisión si es una venta facturada, por algo en el pedido tiene datos
 de la factura»*; versión 2026-11-27-b): `docRemisionNoVa` en `ctaDocGuardar` y `ctaRegDocGuardar` no deja anotar «remisión» si el pedido
 tiene NIT (`ventaTieneNit`: 5+ dígitos); para una remisión de verdad, primero se borra el NIT. En el retiro, una venta con NIT anotada con remisión (de
