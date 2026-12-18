@@ -2386,7 +2386,9 @@ es ≥ `2026-10-09-a` (con uno anterior caería en «Rechazos» como «no id»).
   elegido y en SUS pedidos (no ATC, RPT ni filas del sistema; `misVeBorrar`); borra por `fichaEliminar` (la misma pregunta de Administración,
   5 s para deshacer y, con pagos, la contraseña). `tests/test_mis_borrar.js`.
 
-## 🌙 El bono Titanio: hasta el lunes a las 21:00 (18/12, página y servidor 2026-12-18-b, EN LA RAMA `arreglos-1712`, sin publicar)
+## 🌙 El bono Titanio: hasta el lunes a las 21:00 (18/12; PUBLICADO 18/12 por orden del dueño («publica») SIN la revisión de Jarvis: página 2026-12-18-b, `main` 60df7f88; servidor 2026-12-18-b con `publicar-gs.yml` = versión 117 de Google, contesta 2026-12-18-b; volver atrás: versión 116 = 2026-12-16-b)
+- 🟠 Con lo mismo: «Te cambiaron el día o el turno» ya NO avisa por una ATC y va en ÁMBAR («no afecta tu bono»), no en rojo (dueño, 18/12).
+- 🙏 El dueño perdonó a Isabel Robledo los lunes 07/12 y 14/12 (en `__al_dia_sem__`: `r:0` + `perdon` + `antes`, escrito a mano el 18/12).
 El dueño (18/12, con la foto del 14/12 de Isabel: la venta 12-098 sin N° a las 08:10, factura F 440 anotada a las 14:40): *«démosle hasta
 cada lunes a las 21:00 para arreglar sus cosas; si no, sí pierden el bono»*. Desde el lunes `AL_DIA_NOCHE_DESDE`='2026-12-21':
 - la foto de las 08:00 queda como AVISO («Tu día»: «tenés hasta las 21:00 de hoy para arreglarlo»);
@@ -2396,7 +2398,7 @@ cada lunes a las 21:00 para arreglar sus cosas; si no, sí pierden el bono»*. D
 Los lunes de antes siguen con la de las 08:00 (el 14/12 de Isabel NO cambia: decisión aparte del dueño). ⚠️ Misma regla en el `.gs`
 (`waAlDiaBonoCumple_`, `WA_AL_DIA_NOCHE_DESDE`): `test_bono_al_dia_gs` §2h-2m compara las dos; `test_bono_al_dia` §7 (la foto sola y «Tu día»).
 
-## 🗑🏬 Página 2026-12-17-e y servidor 2026-12-17-e (17/12, EN LA RAMA `arreglos-1712`, sin publicar; revisión de Jarvis de la 1d, D29 y D31)
+## 🗑🏬 Borrar con una corrección (D29) y el cierre por tienda (D31) (17/12; PUBLICADO 18/12 dentro de la 2026-12-18-b, sin la revisión de Jarvis)
 - **🗑 Borrar no pierde una corrección sin enviar** (D29): «Borrar con deshacer» saca de la cola la corrección del pedido por 5 s y ahora
   la guarda con la intención de borrar (`q` en `LS_BORRAR_PEND`, `borrarPendPoner`). Si el borrado no sale (sin señal, rechazo firme,
   conflicto, la intención vencida) `realDelete` la devuelve a la cola, también tras recargar; si Google no confirma (incierto) vuelve solo
