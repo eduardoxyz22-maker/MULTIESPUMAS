@@ -42,7 +42,8 @@ const PREPARAR = _src.slice(_src.indexOf('function PREPARAR(){'), _src.indexOf('
     return { ids:R.map(function(x){ return x.p.id; }).sort().join(','), it:I?{ sev:I.sev, n:I.n, t:I.t, s:I.s, fn:I.fn }:null,
       txt:R.map(function(x){ return x.p.id+': '+fcvCambioTxt(x.e)+' / '+fcvQuienTxt(x.e); }) }; })()`);
   chk('1 · solo los suyos, sin entregar, de hoy en adelante, de los últimos 7 días, que cambió OTRA persona y siguen en ese día', A.ids==='k1,k2', A);
-  chk('2 · «Para hacer» en rojo: «Te cambiaron el día o el turno de 2 entregas»', A.it && A.it.sev==='r' && A.it.n===2 && /de 2 entregas/.test(A.it.t) && /fcvAbrir/.test(A.it.fn), A.it);
+  /* 🟠 (18/12, a conciencia; dueño: «que sí avisen normal en gris o naranja pero no debería afectar al bono») ámbar, no rojo */
+  chk('2 · «Para hacer» en ÁMBAR: «Te cambiaron el día o el turno de 2 entregas» · «no afecta tu bono»', A.it && A.it.sev==='a' && /no afecta tu bono/.test(A.it.s) && A.it.n===2 && /de 2 entregas/.test(A.it.t) && /fcvAbrir/.test(A.it.fn), A.it);
   chk('3 · dice de qué a qué y quién lo cambió', A.txt.some(function(t){ return /k1: 🕐 pasó a la tarde/.test(t) && /lo cambió Juan Pablo Paredes · 27\/11 11:00 · desde 📅 Reprogramar/.test(t); }) &&
       A.txt.some(function(t){ return /k2: 📅 del 28\/11 🌅 al 01\/12 🌅/.test(t) && /Logística · Ernesto/.test(t); }), A.txt);
 

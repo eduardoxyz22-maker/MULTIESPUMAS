@@ -48143,8 +48143,8 @@ function fcvQuienTxt(e){
 function fcvHacerItem(v, mine){
   var R=fcvDatos(v, mine); if(!R.length) return null;
   var vq=esc(String(v||'').replace(/'/g,''));
-  return { sev:'r', ic:'📅', n:R.length, t:'Te cambiaron el día o el turno de '+(R.length===1?'una entrega':(R.length+' entregas')),
-    s:(R.length===1 ? (misNom2([R[0].p])+': '+fcvCambioTxt(R[0].e, R[0].vj).replace(/^[^\wÁÉÍÓÚÑáéíóúñ]+\s*/,'')) : misNom2(R.map(function(x){ return x.p; })))+' · avisale al cliente si hace falta',
+  return { sev:'a', ic:'📅', n:R.length, t:'Te cambiaron el día o el turno de '+(R.length===1?'una entrega':(R.length+' entregas')),
+    s:(R.length===1 ? (misNom2([R[0].p])+': '+fcvCambioTxt(R[0].e, R[0].vj).replace(/^[^\wÁÉÍÓÚÑáéíóúñ]+\s*/,'')) : misNom2(R.map(function(x){ return x.p; })))+' · avisale al cliente si hace falta (no afecta tu bono)',
     b:'Ver', p:1, fn:"fcvAbrir('"+vq+"')" };
 }
 function fcvAbrir(v){
@@ -48152,7 +48152,7 @@ function fcvAbrir(v){
   if(!R.length){ toast('✅ No hay entregas tuyas cambiadas sin ver.'); try{ renderMis(); }catch(e){} return; }
   var vq=esc(String(v||'').replace(/'/g,''));
   openModal('<div class="modal-h"><h3>📅 Te cambiaron el día o el turno</h3><button class="modal-x" onclick="closeModal()">✕</button></div><div class="modal-b">'+
-    '<div style="font-size:.84rem;color:var(--muted);margin-bottom:10px">Otra persona (logística o Administración) movió estas entregas tuyas. Mirá si hay que avisarle al cliente y tocá «✓ Visto».</div>'+
+    '<div style="font-size:.84rem;color:var(--muted);margin-bottom:10px">Otra persona (logística o Administración) movió estas entregas tuyas. Mirá si hay que avisarle al cliente y tocá «✓ Visto». Es solo un aviso: no afecta tu bono Titanio.</div>'+
     R.map(function(x){ var p=x.p, id=esc(String(p.id));
       return '<div class="t2-f fcv-f" style="flex-wrap:wrap;gap:4px 10px"><b>'+esc(p.cliente||'—')+'</b><span style="color:var(--muted)">'+esc([ocEtiq(p.oc||''), p.nota?('nota '+p.nota):''].filter(Boolean).join(' · '))+'</span>'+
         '<div style="flex-basis:100%;font-weight:600">'+esc(fcvCambioTxt(x.e, x.vj))+'</div>'+
@@ -83032,7 +83032,7 @@ function asisAvisos(){
     }catch(e){}
     try{   // 📅 (27/11) otra persona le cambió el día o el turno de una entrega suya
       var FC=fcvDatos(v, (STATE||[]).filter(function(p){ return p && mismoVendedor(p.vendedor, v); }));
-      if(FC.length) A.push({ k:'fcv|'+FC.map(function(x){ return x.p.id+':'+x.t; }).join(','), sev:'ro', ico:'📅',
+      if(FC.length) A.push({ k:'fcv|'+FC.map(function(x){ return x.p.id+':'+x.t; }).join(','), sev:'am', ico:'📅',   // 🟠 (18/12, dueño) aviso, no rojo
         t:'Te cambiaron el día o el turno de '+(FC.length===1?'una entrega':(FC.length+' entregas')),
         x:(FC.length===1 ? (String(FC[0].p.cliente||'')+': '+fcvCambioTxt(FC[0].e)+' ('+fcvQuienTxt(FC[0].e)+'). ') : '')+'Mirá si hay que avisarle al cliente y tocá «✓ Visto».',
         b:['Ver cuáles', "fcvAbrir('"+esc(String(v).replace(/'/g,''))+"')"] });
