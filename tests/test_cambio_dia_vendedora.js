@@ -80,8 +80,10 @@ const PREPARAR = _src.slice(_src.indexOf('function PREPARAR(){'), _src.indexOf('
     var h=pedHistDatos(findById('a1')).map(function(z){ return z.html; }).join(' | ');
     var h3=pedHistDatos(findById('a3')).map(function(z){ return z.html; }).join(' | ');
     return { ids:R.map(function(x){ return x.p.id; }).sort().join(','), t:t, h:h, h3:h3 }; })()`);
-  chk('8a · ATC: programar la devolución NO avisa; mover el recojo o la devolución sí', G.ids==='a2,a3,a4', G);
-  chk('8b · la alerta dice cuál se movió: RECOJO o DEVOLUCIÓN', /^🎧 RECOJO/.test(G.t.a2||'') && /^🔁 DEVOLUCIÓN/.test(G.t.a3||'') && /^🔁 DEVOLUCIÓN/.test(G.t.a4||''), G.t);
+  /* 🎧 (18/12, a conciencia; dueño: «esto no debería salir si es ATC… no afecta a los vendedores») ninguna ATC avisa: ni programar la
+     devolución ni mover el recojo o la devolución. Antes (14/12) avisaban a2, a3 y a4. */
+  chk('8a · ATC: ningún cambio de una ATC le avisa a la vendedora (programar, mover el recojo o la devolución)', G.ids==='', G);
+
   chk('8c · la historia dice «programó la devolución» y después «Devolución · … lo pasó…»', /programó la <b>devolución<\/b> para el/.test(G.h) && /<b>Devolución<\/b> · /.test(G.h3), [G.h, G.h3]);
   const H8=await page.evaluate(`(function(){ UNLOCKED=true; verAtc('a3'); var m=document.getElementById('modal-box'); var con=!!(m && /Historia del pedido/.test(m.innerHTML)); closeModal();
     UNLOCKED=false; verAtc('a3'); m=document.getElementById('modal-box'); var sin=!!(m && /Historia del pedido/.test(m.innerHTML)); closeModal(); return { con:con, sin:sin }; })()`);

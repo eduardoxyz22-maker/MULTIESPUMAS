@@ -48121,7 +48121,8 @@ function fcvDatos(v, mine){
       var H=fhHistDe(p); if(!H.length) return;
       var e=H[H.length-1], t=Number(e && e.t)||0; if(!(t>=lim)) return;
       if(t<=(Number(V[String(p.id)])||0)) return;
-      var vj=''; if(esATC(p.oc)){ vj=fhAtcViajes(H, p)[H.length-1]; if(vj==='prog' || vj==='quitar') return; }   // 🎧 (14/12) programar la devolución no es un cambio
+      if(esATC(p.oc)) return;   // 🎧 (18/12, dueño: «esto no debería salir si es ATC… no afecta a los vendedores») una ATC no avisa
+      var vj='';
       if(!fhMismo(e.a, fhClave(p))) return;
       var q=String(e.q||'').trim(); if(q && q!=='?' && mismoVendedor(q, v)) return;
       R.push({ p:p, e:e, t:t, vj:vj });
