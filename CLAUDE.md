@@ -2386,6 +2386,12 @@ es ≥ `2026-10-09-a` (con uno anterior caería en «Rechazos» como «no id»).
   elegido y en SUS pedidos (no ATC, RPT ni filas del sistema; `misVeBorrar`); borra por `fichaEliminar` (la misma pregunta de Administración,
   5 s para deshacer y, con pagos, la contraseña). `tests/test_mis_borrar.js`.
 
+## 📒 La foto diaria de las proyecciones (18/12; dueño: «sí agrégalas a la foto diaria», con la validación de la proyección de Jarvis; PUBLICADO 18/12, servidor y página 2026-12-18-c)
+Cada noche, con el MISMO corte del cierre de las 21:15, el servidor (`waPdGuardar_`) deja en la hoja «Proyección diaria» una fila por marca:
+vendido, oficial (`waPrLiveFoto_`, curva o ritmo), la lineal (ritmo; `b[g][3]`, nuevo 4.º dato), la «Prueba Heaven» de cupos
+(`waCdCapDatos_` → `XC.cap`) y si sus cupos se pudieron verificar; la columna «Propuesta logística» queda vacía hasta tener el cálculo exacto
+de Jarvis. Mismo día y marca = se reemplaza. Solo anota: no cambia ningún número. `tests/test_proyeccion_diaria.js` (5).
+
 ## 🌙 El bono Titanio: hasta el lunes a las 21:00 (18/12; PUBLICADO 18/12 por orden del dueño («publica») SIN la revisión de Jarvis: página 2026-12-18-b, `main` 60df7f88; servidor 2026-12-18-b con `publicar-gs.yml` = versión 117 de Google, contesta 2026-12-18-b; volver atrás: versión 116 = 2026-12-16-b)
 - 🟠 Con lo mismo: «Te cambiaron el día o el turno» ya NO avisa por una ATC y va en ÁMBAR («no afecta tu bono»), no en rojo (dueño, 18/12).
 - 🙏 El dueño perdonó a Isabel Robledo los lunes 07/12 y 14/12 (en `__al_dia_sem__`: `r:0` + `perdon` + `antes`, escrito a mano el 18/12).
