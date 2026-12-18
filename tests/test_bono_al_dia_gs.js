@@ -26,10 +26,13 @@ const FOTOS = {
   '2026-11-30': F({ 'Isabel Robledo': { r: 0, d: '' }, 'Jonathan Monje': { r: 0, d: '' }, 'Maria Flores': { r: 1, d: 'Ubicaciones (3)' } }),
   '2026-12-07': F({ 'Isabel Robledo': { r: 0, d: '' }, 'Carola Chavez': { r: 1, d: 'Kommo (5 sin cargar)' } }),
   '2026-12-14': F({ 'Isabel Robledo': { r: 0, d: '' } }),
-  '2026-12-21': F({ 'Isabel Robledo': { r: 1, d: 'Efectivo' } }),
+  /* 🌙 (18/12, el dueño: hasta las 21:00 del lunes) desde el 21/12 decide la foto de las 21:00 (`n`): la de las 08:00 solo avisa. */
+  '2026-12-21': Object.assign(F({ 'Isabel Robledo': { r: 1, d: 'Efectivo' }, 'Maria Flores': { r: 1, d: 'Factura (1)' } }),
+                              { n: { t: 2, por: { 'Isabel Robledo': { r: 1, d: 'Efectivo' }, 'Maria Flores': { r: 0, d: '' } } } }),
+  '2026-12-28': F({ 'Jonathan Monje': { r: 1, d: 'Kommo (2)' } }),   // solo la de las 08:00: no hubo foto de las 21:00
 };
 const CASOS = [];
-['2026-11-20', '2026-11-23', '2026-11-24', '2026-12-01', '2026-12-10', '2026-12-31', '2027-01-02'].forEach(hoy => {
+['2026-11-20', '2026-11-23', '2026-11-24', '2026-12-01', '2026-12-10', '2026-12-21', '2026-12-28', '2026-12-31', '2027-01-02'].forEach(hoy => {
   [['Isabel Robledo', 130000, 120000], ['Jonathan Monje', 90000, 125000], ['Jonathan Monje', 130000, 125000], ['carola chavez', 50000, 0],
    ['Maria Flores', 100000, 100000.004], ['Fabián Godoy', 10, 5]].forEach(([v, bs, mi]) => {
     ['2026-11', '2026-12'].forEach(ym => { if (ym <= hoy.slice(0, 7)) CASOS.push({ v, ym, bs, mi, hoy }); });
@@ -79,7 +82,17 @@ const corta = o => ({ rige: o.rige, ok: o.ok, min: o.min, sinMin: o.sinMin, rojo
   o = S('Isabel Robledo', '2026-12', 130000, 120000, '2026-12-10');
   chk('2g. diciembre mirado el 10/12: solo los lunes que ya pasaron (7/12)', o.rige && o.semanas.map(x => x.lun).join() === '2026-12-07', o);
   o = S('Isabel Robledo', '2026-12', 130000, 120000, '2026-12-31');
-  chk('2h. diciembre al final: el 21/12 en rojo saca el bono', !o.ok && o.rojo.lun === '2026-12-21', o);
+  chk('2h. diciembre al final: el 21/12 en rojo A LAS 21:00 saca el bono, y la razón dice «a las 21:00»', !o.ok && o.rojo.lun === '2026-12-21' && /21\/12 a las 21:00/.test(o.razon), o);
+  o = S('Maria Flores', '2026-12', 130000, 120000, '2026-12-31');
+  chk('2i. 🌙 Maria: en rojo a las 08:00 del 21/12 pero lo arregló antes de las 21:00 → cobra', o.ok && !o.rojo, o);
+  o = S('Isabel Robledo', '2026-12', 130000, 120000, '2026-12-21');
+  chk('2j. 🌙 el mismo lunes 21/12 todavía sin foto de las 21:00 (otras fotos): de Isabel sí está la de las 21:00 → ya decide', !o.ok && o.rojo.lun === '2026-12-21', o);
+  o = S('Jonathan Monje', '2026-12', 130000, 125000, '2026-12-28');
+  chk('2k. 🌙 el lunes 28/12 solo con la foto de las 08:00 en rojo: mientras es ese lunes no se decide (pendiente), no castiga', o.ok && !o.rojo && o.semanas.some(w => w.lun === '2026-12-28' && w.pend), o);
+  o = S('Jonathan Monje', '2026-12', 130000, 125000, '2026-12-31');
+  chk('2l. 🌙 pasado ese lunes sin foto de las 21:00: no castiga (como un lunes sin foto)', o.ok && !o.rojo && o.sinFoto.indexOf('2026-12-28') >= 0, o);
+  o = S('Isabel Robledo', '2026-12', 130000, 120000, '2026-12-15');
+  chk('2m. los lunes de antes del 21/12 siguen con la foto de las 08:00 (el 14/12 de Isabel al día)', o.ok && o.semanas.map(x => x.lun).join() === '2026-12-07,2026-12-14', o);
 
   console.log('\n── 3. El bono en el cierre (`waCcmBonoRegla_`) ──');
   const fila = { id: '__al_dia_sem__', observaciones: JSON.stringify({ v: 1, s: FOTOS }) };
