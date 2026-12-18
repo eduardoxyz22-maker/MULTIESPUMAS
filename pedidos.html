@@ -11941,7 +11941,7 @@ function dayNumMap(){ var byF={},map={},i,f; for(i=0;i<STATE.length;i++){ var p=
 /* Version del Apps Script que hay PUBLICADA (no la guardada). El servidor la manda en cada
    respuesta; sirve para saber si el "Implementar → Nueva versión" realmente se hizo. */
 var SERVER_VER='';
-var SCRIPT_VERSION_ESPERADA='2026-12-18-c';   // (18/12) 📒 la foto diaria de las proyecciones en la hoja «Proyección diaria» · antes «2026-12-18-b»: (18/12, dueño) 🌙 el bono Titanio lo decide la foto del lunes a las 21:00 · antes «2026-12-17-e»: (17/12, Jarvis D31) 🏬 el cierre de las 21:15 pone a las vendedoras nuevas en su tienda · antes «2026-12-16-b»: (16/12) 👥 Midori Saavedra y Patricia Landivar en las vendedoras de Heaven del bot · antes «2026-12-16-a»: (16/12) 💰 la venta grande va por marca: Heaven más de 10.000, Sueña más de 5.000 · (15/12) 📌 el efectivo de noviembre sin retiro va aparte en el aviso del bot · antes «2026-12-14-a»: (14/12) 📷 hasta 10 fotos: una página sin F5 no pisa las de más ·   // (13/12) 🛡️ montos y fechas que no se pierden, la serie RPT y la referencia de ROHO · (12/12) ⚖️🤖 la pre-decisión de Claude de una revisión de venta (crvPredecir) · (10/12) Bloki para todos; antes «2026-11-23-h»:   // (23/11, 11-23-h) ✍️ «¿Quién lo atiende?» y el cruce: quien CREÓ el lead y anota en él (cualquier nota) lo atiende 15 días desde la nota; es la 21-a + eso, SIN la Papelera ni la prueba del respaldo (22-a, descartadas) · (21/11, 11-21-a) 📝 la nota de Kommo de visita o compra cuenta en «¿Quién lo atiende?» y en el cruce de ventas · (20/11, 11-20-d) 📅 un pedido NUEVO forzado (Importar ROHO para el día elegido, aunque esté lleno o cerrado) entra · (20/11, 11-20-c, IMPLEMENTADO por el dueño) 🔀 el cruce de ventas («tu cliente acaba de comprar» a la asesora que lo atendía, list.cx para «Pedir revisión») · (20/11, 11-20-b) 📄 el PDF del pedido del cliente (pdfPedido), 🔧 la ATC contra costo en el efectivo del WhatsApp y 📥 las ventas de Sueña desde su Kommo a la bandeja (20/11, 11-20-a) 📞 «¿Quién lo atiende?» (quienAtiende) · antes: (16/11, 11-16-a) 💬 el chat del equipo, 🤖 Claude lee las observaciones, las fotos de las ATC y la nota contra los precios, 🧠 el porqué de la semana, la mano del equipo, las ATC, los productos y el stock de la semana, 🏆 el bono Titanio con la foto del lunes · antes: (15/11, 11-15-a) 💳 el voucher de la tarjeta trae el lote, la autorización y el banco del POS (mejora 331: la página los muestra y compara solo con esta versión); el cierre del día con la meta y las tiendas, por qué se movió la proyección, el cierre del mes, Black Friday y las preguntas del dueño (332, 336, 339, 340, 341)
+var SCRIPT_VERSION_ESPERADA='2026-12-19-a';   // (19/12) 🧷 el efectivo con el tilde que perdió su cobro y el bot «Ya lo recibí» en dos tiempos (Jarvis D17/D21) · (18/12) 📒 la foto diaria de las proyecciones en la hoja «Proyección diaria» · antes «2026-12-18-b»: (18/12, dueño) 🌙 el bono Titanio lo decide la foto del lunes a las 21:00 · antes «2026-12-17-e»: (17/12, Jarvis D31) 🏬 el cierre de las 21:15 pone a las vendedoras nuevas en su tienda · antes «2026-12-16-b»: (16/12) 👥 Midori Saavedra y Patricia Landivar en las vendedoras de Heaven del bot · antes «2026-12-16-a»: (16/12) 💰 la venta grande va por marca: Heaven más de 10.000, Sueña más de 5.000 · (15/12) 📌 el efectivo de noviembre sin retiro va aparte en el aviso del bot · antes «2026-12-14-a»: (14/12) 📷 hasta 10 fotos: una página sin F5 no pisa las de más ·   // (13/12) 🛡️ montos y fechas que no se pierden, la serie RPT y la referencia de ROHO · (12/12) ⚖️🤖 la pre-decisión de Claude de una revisión de venta (crvPredecir) · (10/12) Bloki para todos; antes «2026-11-23-h»:   // (23/11, 11-23-h) ✍️ «¿Quién lo atiende?» y el cruce: quien CREÓ el lead y anota en él (cualquier nota) lo atiende 15 días desde la nota; es la 21-a + eso, SIN la Papelera ni la prueba del respaldo (22-a, descartadas) · (21/11, 11-21-a) 📝 la nota de Kommo de visita o compra cuenta en «¿Quién lo atiende?» y en el cruce de ventas · (20/11, 11-20-d) 📅 un pedido NUEVO forzado (Importar ROHO para el día elegido, aunque esté lleno o cerrado) entra · (20/11, 11-20-c, IMPLEMENTADO por el dueño) 🔀 el cruce de ventas («tu cliente acaba de comprar» a la asesora que lo atendía, list.cx para «Pedir revisión») · (20/11, 11-20-b) 📄 el PDF del pedido del cliente (pdfPedido), 🔧 la ATC contra costo en el efectivo del WhatsApp y 📥 las ventas de Sueña desde su Kommo a la bandeja (20/11, 11-20-a) 📞 «¿Quién lo atiende?» (quienAtiende) · antes: (16/11, 11-16-a) 💬 el chat del equipo, 🤖 Claude lee las observaciones, las fotos de las ATC y la nota contra los precios, 🧠 el porqué de la semana, la mano del equipo, las ATC, los productos y el stock de la semana, 🏆 el bono Titanio con la foto del lunes · antes: (15/11, 11-15-a) 💳 el voucher de la tarjeta trae el lote, la autorización y el banco del POS (mejora 331: la página los muestra y compara solo con esta versión); el cierre del día con la meta y las tiendas, por qué se movió la proyección, el cierre del mes, Black Friday y las preguntas del dueño (332, 336, 339, 340, 341)
 // antes:   // (14/11, 11-14-b) 🏬 la tienda del mall: los toques del mostrador y la rueda (mallToque/mallLeer), cupos de más (__cupos_extra__), apartar el lugar mientras se cobra (apartarCupo), la caja de Ventura (__caja_tienda__ con sello), la venta grande al dueño, las cotizaciones (cotGuardar/cotMarcar/cotLeer) y el bot de las 48 h (apagado: COT_BOT)
 // antes:   // (14/11, 11-14-a) 🧾 «Leer la nota» (mejora 216) y 📅 el cliente elige el día nuevo por el bot (mejora 217): los dos botones aparecen solo con esta versión · (13/11, 11-13-b) 🛰️📚 «🚚 Entregas por camión» pide `gpsHist` (cómo le fue a cada camión según el GPS: la hoja «Historial GPS») solo con esta versión · 🏭⏳ lo vencido de los mayoristas, los lunes a las 08:00 a Contabilidad (solo el servidor) · (13/11, 11-13-a) 🪶 las almohadas no cuentan como productos en el cierre del día · (11/11, 11-11-a) 🛏️💚 el cierre del día con la proyección de Heaven y de Sueña (solo el servidor)   // (09/11, 11-09-a) 👥 lo que escribe un número del equipo no es un cliente (solo el servidor)   // (07/11, 11-07-f) 📍📉💬 la ubicación 2 días antes, «cómo va cada vendedor» los lunes y el dueño le pregunta al bot (solo el servidor)
 // antes: '2026-11-07-d' (07/11) 🎙️ al que le manda un audio al bot, le recuerda que es un asistente automático; el cierre con productos y el botón
@@ -23733,14 +23733,15 @@ function efePareo(){
   var cob={}, porCob={}, porRet={}, ret=[];
   STATE.forEach(function(p){
     if(fueraDeCaja(p)) return;   // 🔧 (20/11) el efectivo de una ATC contra costo también se retira
-    var j=0;
-    contaPagos(p).forEach(function(c, ix){
+    var j=0, nc=null, pags=contaPagos(p);
+    pags.forEach(function(c, ix){
       var m=r2(Number(c.monto)||0);
       if(c.metodo!=='Efectivo' || !(m>0)) return;
       var jj=j++;
       if(!c.fecha || c.fecha<EFE_EMPAREJA) return;
       var q=pagoRecibio(c, p), k=normNombre(q);
-      var o={ f:c.fecha, m:m, cub:0, p:p, id:String(p.id||''), ix:ix, j:jj, de:[], q:q,
+      if(!nc) nc=pags.filter(function(z){ return z.metodo!=='Efectivo' && z.fecha && (Number(z.monto)||0)>0.005; }).map(function(z){ return { f:z.fecha, m:r2(Number(z.monto)||0) }; });   // 🧷 lo que NO es efectivo (`efeTapar`)
+      var o={ f:c.fecha, m:m, cub:0, p:p, id:String(p.id||''), ix:ix, j:jj, de:[], q:q, nc:nc,
               t:(isoDeTsBolivia(p.ts)===c.fecha ? (Number(p.ts)||null) : null) };   // la hora, solo si es del día en que se cargó la venta
       (cob[k]=cob[k]||[]).push(o); porCob[o.id+'|'+ix]=o;
     });
@@ -23776,9 +23777,24 @@ function efeTapar(L, x){
     for(var j=0;j<L.length;j++){ var c=L[j]; if(c.id===k.id && c.f===k.f && Math.abs(c.m-k.m)<0.005 && falta(c)>0.005){ tomar(c, Math.min(resto, falta(c))); return; } }
     sinT.push(k);
   });
+  var huerf=[];
   sinT.forEach(function(k){
     if(resto<=0.005) return;
     for(var j=0;j<L.length;j++){ var c=L[j]; if(c.id===k.id && Math.abs(c.m-k.m)<0.005 && falta(c)>0.005){ tomar(c, Math.min(resto, falta(c))); return; } }
+    huerf.push(k);
+  });
+  /* 🧷 (2026-12-19, Jarvis D17: «el bot acepta 220 sobre 130») UN TILDE CUYO COBRO YA NO ESTÁ se sigue llevando su monto del efectivo de ESE
+     MISMO pedido, del más viejo al más nuevo. Antes no tapaba nada: si le corregían el monto o el recibo al cobro tildado (100 → 10 + 120), la
+     plata de ese retiro volvía a quedar «sin recoger» y el bot la pedía otra vez. Si el cobro tildado sigue en el pedido pero ya NO es
+     efectivo (mismo día y monto, pasado a QR o tarjeta), no se lleva nada: ese retiro no tapó efectivo de esta venta. Igual en
+     `waEfeTapar_` del .gs (`test_efe_regla` compara las dos). */
+  huerf.forEach(function(k){
+    if(resto<=0.005) return;
+    var c0=null, j;
+    for(j=0;j<L.length;j++) if(L[j].id===k.id){ c0=L[j]; break; }
+    if(!c0 || (c0.nc||[]).some(function(n){ return n.f===k.f && Math.abs(n.m-k.m)<0.005; })) return;
+    var q=r2(Math.min(resto, k.m));
+    for(j=0;j<L.length && q>0.005;j++){ var c=L[j]; if(c.id===k.id && falta(c)>0.005){ var u=r2(Math.min(q, falta(c))); tomar(c, u); q=r2(q-u); } }
   });
   if(resto>0.005){ var ex=null; for(i=0;i<L.length;i++) if(vale(L[i]) && Math.abs(falta(L[i])-resto)<0.005) ex=L[i]; if(ex) tomar(ex, falta(ex)); }   // 1. el mismo monto
   for(var e=L.length-1; e>=0 && resto>0.005; e--){                                                          // 2. una tira seguida que dé justo
@@ -26315,6 +26331,7 @@ function ctaEditHtml(p){
       '<div style="flex:1;min-width:120px"><label class="lb">Saldo por cobrar</label>'+
         '<input type="text" inputmode="decimal" autocomplete="off" id="cta-saldo" data-k="sal" data-def="'+_dSal+'" value="'+esc(_vSal)+'" oninput="ctaRecalc()" style="width:100%"></div>'+
     '</div>'+
+    ((Number(p.saldo)||0)< -0.005?('<div class="cta-demas" style="margin-top:7px;font-size:.78rem;color:#7c4b00">⚠️ Esta venta está cobrada de MÁS por '+fmtBs(Math.abs(r2(Number(p.saldo)||0)))+'. Si no cambiás «Saldo por cobrar», eso se conserva (no pasa a ser venta).</div>'):'')+
     (pagos>0.005?('<div style="margin-top:7px;font-size:.78rem;color:var(--muted)">➕ Ya hay '+fmtBs(pagos)+' en pagos registrados (con su recibo y su foto). Eso no se toca desde acá.</div>'):'')+
     '<div id="cta-tot-aviso" style="margin-top:9px;font-size:.83rem"></div>'+
     // ⚠️ Por esc(): con JSON.stringify las comillas dobles cortaban el atributo y el botón
@@ -26381,6 +26398,12 @@ function ctaGuardarMontos(id){
     return;
   }
   var acu=parseMonto(acuEl.value), sal=parseMonto(salEl.value);
+  /* 🧷 (2026-12-19, Jarvis D26: «"0" conserva el exceso y "0,00" lo convierte en venta») Una venta COBRADA DE MÁS (saldo negativo) muestra en
+     «Saldo por cobrar» lo que falta según los productos (o 0), porque un saldo negativo no se escribe. Si ese campo queda con ese MISMO número
+     (sin tocar, o escrito igual: «0», «0,00», «0.00», «100,00»), el saldo guardado (negativo) se conserva: lo cobrado de más no pasa a ser
+     venta ni la venta vuelve a deber. Para cambiarlo, se escribe otro número. */
+  var _salHoy=r2(Number(p.saldo)||0), _salDef=parseMonto(salEl.getAttribute('data-def'));
+  if(_salHoy< -0.005 && Math.abs(sal-_salDef)<0.005) sal=_salHoy;
   /* ⚠️ EL FRENO QUE FALTABA (§4cb).
      Bajar el adelanto REESCRIBE el historial, y si queda en 0 el anticipo desaparece
      con su recibo y su foto — plata que el contador ya dio por cobrada. Antes esto
@@ -75266,7 +75289,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-19-c';
+var PANEL_V='2026-12-19-d';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
