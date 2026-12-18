@@ -8178,7 +8178,7 @@ function waErResponder_(sh, de, m, quien, cfg) {
   /* 🧷 (2026-12-19, Jarvis W19–W22, W29) Un texto que CITA («Responder») un mensaje que no es la pregunta abierta contesta a una pregunta vieja:
      no se anota ni se cancela nada. */
   var cita = String((m.context || {}).id || '');
-  if (cita && !(Q.de === 'boton' || Q.t === 'elegir') && Q.t !== 'deshacer' && !(paso && s.wamid && cita === s.wamid)) {
+  if (cita && !(Q.de === 'boton' || Q.t === 'elegir') && Q.t !== 'deshacer' && (!paso || (s.wamid && cita !== s.wamid))) {   // una pregunta abierta sin wamid (guardada por la 18-c) vale
     if (!waActivo_() || !cfg || !cfg.ok) return true;
     var rv = waErMandar_(cfg, de, { txt:'Ese mensaje es de una pregunta anterior: no anoté ni cambié nada.' + (paso ? ' Contestá la última que te mandé.' : ' Escribí *recibí* para ver lo de ahora.') });
     sh.appendRow(filaTexto_([waBo_(Date.now()).txt, '', '', '💵 Contabilidad: respuesta', nom, de, rv.como, rv.ok ? '✅ enviado' : '❌ error', rv.ok ? (rv.id || '') : rv.detalle, '', '', Date.now(), '', '', '', 'pregunta anterior citada']));
