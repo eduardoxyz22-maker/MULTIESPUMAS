@@ -421,14 +421,22 @@ def colchon_suena(x):
     return bool(re.match(r'\s*COLCHON', s)) and 'SOMIER' not in s and not _HEAVEN.search(s) and bool(_SUENA_COLCHON.search(s))
 
 
+# 📅 (19/12, dueño: «todos los pedidos de tienda amiga que ingresen a partir del martes o miércoles en adelante» → «miércoles 23/12») Toda OC
+# de TIENDA AMIGA, tenga lo que tenga, no se pide antes de TIENDA_AMIGA_DESDE (después el stock y el cupo pueden correrla más). Con
+# `dia_del_dueno`, manda el dueño. Pasado ese día, no hace nada.
+TIENDA_AMIGA_DESDE = '2026-12-23'
+
+
 def espuma_suena_dia(d):
-    """El día mínimo para una OC de Tienda Amiga con colchones de Sueña: ESPUMA_SUENA_DESDE si el pedido lo pedía antes; si no, None."""
+    """El día mínimo para una OC de Tienda Amiga: TIENDA_AMIGA_DESDE para todas y ESPUMA_SUENA_DESDE si trae colchones de Sueña (el más
+    tarde de los que corresponden), si el pedido lo pedía antes; si no, None."""
     if d.get('dia_del_dueno') is True or emisor(d.get('cliente')) != 'TIENDA AMIGA':
         return None
-    if not any(colchon_suena(x) for x in (d.get('productos') or []) if isinstance(x, dict)):
-        return None
+    desde = TIENDA_AMIGA_DESDE
+    if any(colchon_suena(x) for x in (d.get('productos') or []) if isinstance(x, dict)) and ESPUMA_SUENA_DESDE > desde:
+        desde = ESPUMA_SUENA_DESDE
     f = str(d.get('fecha') or '')
-    return ESPUMA_SUENA_DESDE if f < ESPUMA_SUENA_DESDE else None
+    return desde if f < desde else None
 
 
 # 🚫 (07/12, dueño: «deja de juntar las entregas, se están confundiendo… que entren individual y no las junten») APAGADO: cada OC va a su
@@ -609,8 +617,8 @@ def main():
             continue
         notas = rec.pop('_notas', [])
         if d.get('_espuma_pedida') is not None:
-            notas.append('🛏️ Colchón de Sueña para Tienda Amiga: se pidió para el %s y va desde el %s (dueño, 16/12: no hay hasta el lunes).' % (
-                _dia_corto(d['_espuma_pedida']) if d['_espuma_pedida'] else 'sin día', _dia_corto(ESPUMA_SUENA_DESDE)))
+            notas.append('📅 Tienda Amiga: se pidió para el %s y va desde el %s (dueño, 19/12: los pedidos de Tienda Amiga desde el miércoles 23/12).' % (
+                _dia_corto(d['_espuma_pedida']) if d['_espuma_pedida'] else 'sin día', _dia_corto(d.get('fecha') or '')))
         if d.get('dia_del_dueno') is not True:
             if stock is None:
                 resumen.append({"clave": clave, "resultado": "NO cargado: " + stock_mal + ' (no se carga sin revisar el stock; la próxima vuelta lo intenta de nuevo)'})

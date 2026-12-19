@@ -142,6 +142,10 @@ TIENDA AMIGA ER S.A. con UN «Nro. Doc.» de 9 dígitos (ej. `260600230`):
   así que se programan a partir del próximo lunes»*): lo hace `cargar_pedidos.py` solo (`espuma_suena_dia`, `ESPUMA_SUENA_DESDE`): una OC de Tienda
   Amiga con algún COLCHÓN de Sueña (Essential, Soft, Semiortop., Ortopédico Sueña, Premier Deluxe, Confort…) se pide para ese lunes, y después el
   stock y el cupo pueden correrla más. Somieres y Heaven, como siempre. La respuesta del correo dice el día nuevo. Pasado el 21/12 no hace nada.
+- 📅 **Toda OC de Tienda Amiga, no antes del miércoles 23/12** (19/12, dueño: *«todos los pedidos de tienda amiga que ingresen a partir del
+  martes o miércoles en adelante»* → «miércoles 23/12»): lo hace `cargar_pedidos.py` solo (`TIENDA_AMIGA_DESDE`, en `espuma_suena_dia`): tenga
+  lo que tenga, se pide para ese día, y después el stock y el cupo pueden correrla más. La respuesta del correo dice el día nuevo. Pasado el 23/12
+  no hace nada. El 12-281 (OC 260600357) se movió a mano a ese día.
 - ⚠️ El 09/11 el Gmail conectado (mithoseg@gmail.com) NO tenía ningún correo de Tienda Amiga: las OC le llegan al dueño a otra casilla. Hasta
   que las reenvíe a esa cuenta, la vuelta no encuentra nada y él las sube al chat. Primeros cargados acá: 11-104, 11-105 y 11-106.
 
