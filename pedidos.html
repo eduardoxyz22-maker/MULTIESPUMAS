@@ -7208,7 +7208,8 @@ html.tw-mas-on #cx-tw::-webkit-scrollbar-track, html.tw-mas-on #atv-tw::-webkit-
 .ag-yo img{ width:100%; height:100%; display:block; object-fit:contain; filter:drop-shadow(0 22px 26px rgba(0,0,0,.6)); }
 /* 🧸 (19/12) con la foto 3D: dada vuelta para que el megáfono apunte al cartel, y las ondas salen de su boca */
 .ag-yo img[src*="bloki-3d"]{ transform:scaleX(-1); }
-.ag-yo:has(img[src*="bloki-3d"]) .ag-ondas{ left:97%; top:44%; transform:rotate(-8deg); }
+.ag-yo:has(img[src*="bloki-3d"]) .ag-ondas{ left:90%; top:68%; transform:rotate(12deg); }   /* la boca del megáfono del «gritando 3D», ya dado vuelta */
+.asis-vacio .asis-ok-img{ display:block; width:84px; height:84px; object-fit:contain; margin:0 auto 6px; filter:drop-shadow(0 4px 6px rgba(0,0,0,.18)); }
 .ag-ondas{ position:absolute; left:93%; top:13%; width:0; height:0; pointer-events:none; transform:rotate(-40deg); }   /* la boca del megáfono de Bloki */
 .ag-ondas i{ position:absolute; left:0; top:0; width:44px; height:88px; margin:-44px 0 0 -10px; border:6px solid #fde047; border-left-color:transparent; border-top-color:transparent; border-bottom-color:transparent; border-radius:50%; opacity:0; }
 .ag-va .ag-ondas i{ animation:ag-onda 1.1s ease-out infinite; }
@@ -7238,7 +7239,7 @@ body.anu-tiembla > .nav, body.anu-tiembla > .wrap{ animation:ag-sacude .45s cubi
   .ag-c{ flex-direction:column; gap:4px; }
   .ag-yo{ height:min(calc(30vh / var(--vz,1)),230px); }
   .ag-ondas{ transform:rotate(-40deg) scale(.6); }
-  .ag-yo:has(img[src*="bloki-3d"]) .ag-ondas{ transform:rotate(-8deg) scale(.6); }
+  .ag-yo:has(img[src*="bloki-3d"]) .ag-ondas{ transform:rotate(12deg) scale(.6); }
   .ag-burbuja{ padding:16px 16px 12px; }
   .ag-burbuja::before{ left:22%; top:-25px; border:12px solid transparent; border-bottom:20px solid #ea580c; border-top:0; }
 }
@@ -82930,28 +82931,60 @@ var BLOKI_GESTOS={
   duerme:'.bk-ojos{animation:none;transform:scaleY(.1)}.bk-mano{animation:none;transform:rotate(14deg)}.bk-chispa{animation:none;opacity:.25}'
 };
 /* la memoria va por traje Y tema (el mismo traje en otro mes es otro dibujo) y, si hay, por gesto */
-/* 🧸 BLOKI EN 3D (19/12, dueño, con sus imágenes: «a bloki si podés hacerlo ya así? y no tan plano como hoy?» y después los cuatro
-   trajes). La figura es una FOTO por traje (`asistente/bloki-3d-<traje>.webp`, las que mandó el dueño, achicadas a 320 px, fondo
-   transparente): vendedor (saluda con la tabla; también para «bloki» a secas), logística (casco y camión), contabilidad (lentes,
-   lápiz y calculadora), cuando festeja (al guardar) la de la copa y el ANUNCIO, la de Jarvis (19/12: enojado, con megáfono y gorro de
-   Papá Noel; 640 px porque el grito la muestra grande; en el grito va dada vuelta para que grite hacia el cartel). Los otros gestos (señala, mira, duerme) quedan con lo de la página (`.asis-g-…`: inclinación, «Zzz»). Las
-   fotos son las de Navidad (gorro, acebo, bufanda): para enero hacen falta las mismas sin eso. Si una foto no carga, vuelve el dibujo de
-   siempre (`BLOKI_FOTO_MAL`). En Playwright sigue el dibujo salvo `BLOKI_FOTO_PRUEBA`. Cambiar una foto = subir `BLOKI_FOTO_V`. */
-var BLOKI_FOTO_V='20261219a', BLOKI_FOTO_MAL=false;
+/* 🧸 BLOKI EN 3D (19/12, dueño, con sus imágenes: «a bloki si podés hacerlo ya así? y no tan plano como hoy?»; después subió 19 quietas y
+   4 animadas al Drive y eligió dónde va cada una: «si armalo así, el gritando 3D para el grito»). Una FOTO por traje y por momento
+   (`asistente/bloki-3d-<nombre>.webp`, fondo transparente; las quietas a 320 px, las animadas achicadas a la mitad de cuadros):
+   · trajes: vendedor (también «bloki»), logística, contabilidad y anuncio (enojado gritando, quieto: la esquina y «Decir anuncio»);
+   · momentos (gestos): festeja = el campeón ANIMADO (al guardar), señala = el que señala, mira = el alegre ANIMADO con megáfono (aviso
+     nuevo), navidad = regalo, campana o árbol al azar (de vez en cuando en diciembre, si no hay nada que decir); duerme sigue con el traje;
+   · el grito a pantalla completa = el «gritando 3D» ANIMADO (`blokiGritoSrc`), dado vuelta para que grite hacia el cartel;
+   · «Todo en orden» en la ventana de Bloki = el del pulgar arriba (`blokiAprobadoHtml`).
+   Son las de Navidad: para enero hacen falta sin gorro ni acebo. Si una foto no carga, vuelve el dibujo (`BLOKI_FOTO_MAL`). En Playwright
+   sigue el dibujo salvo `BLOKI_FOTO_PRUEBA`. Cambiar una foto = subir `BLOKI_FOTO_V`. */
+var BLOKI_FOTO_V='20261219b', BLOKI_FOTO_MAL=false;
 var BLOKI_FOTOS={ bloki:'vendedor', vendedor:'vendedor', logistica:'logistica', conta:'conta', anuncio:'anuncio' };
+var BLOKI_FOTO_GESTO={ festeja:'festeja', senala:'senala', mira:'mira' };
+var BLOKI_NAVIDAD=['regalo','campana','arbol'];
+function blokiFotoVa(){
+  if(BLOKI_FOTO_MAL) return false;
+  try{ if(navigator.webdriver && !window.BLOKI_FOTO_PRUEBA) return false; }catch(e){}
+  return true;
+}
+function blokiFotoUrl(f){ return 'asistente/bloki-3d-'+f+'.webp?v='+BLOKI_FOTO_V; }
 function blokiFoto(traje, gesto){
-  if(BLOKI_FOTO_MAL || !BLOKI_FOTOS[traje]) return '';
-  try{ if(navigator.webdriver && !window.BLOKI_FOTO_PRUEBA) return ''; }catch(e){}
-  var f=(gesto==='festeja' && (traje==='vendedor' || traje==='bloki')) ? 'festeja' : BLOKI_FOTOS[traje];
-  return 'asistente/bloki-3d-'+f+'.webp?v='+BLOKI_FOTO_V;
+  if(!blokiFotoVa() || !BLOKI_FOTOS[traje]) return '';
+  var f=BLOKI_FOTOS[traje];
+  if(traje!=='anuncio'){
+    if(gesto==='navidad') f=ASIS.navidadFoto||BLOKI_NAVIDAD[0];
+    else if(BLOKI_FOTO_GESTO[gesto]) f=BLOKI_FOTO_GESTO[gesto];
+  }
+  return blokiFotoUrl(f);
+}
+/* el grito a pantalla completa: la animación «gritando 3D»; sin fotos, el dibujo de siempre */
+function blokiGritoSrc(){ return blokiFotoVa() ? blokiFotoUrl('grito') : blokiSrc('anuncio'); }
+/* «Todo en orden»: el del pulgar arriba (vacío sin fotos) */
+function blokiAprobadoHtml(){ return blokiFotoVa() ? '<img class="asis-ok-img" src="'+blokiFotoUrl('aprobado')+'" alt="" width="84" height="84">' : ''; }
+/* 🎄 de vez en cuando, en diciembre y sin nada que decir, Bloki sale un rato con un regalo, la campana o el árbol */
+var BLOKI_NAVIDAD_CADA_MS=240000, BLOKI_NAVIDAD_ULT=Date.now();
+function blokiNavidadTic(){
+  if(!blokiFotoVa() || ASIS.gesto || ASIS.abierto || ASIS.anuncioFig) return;
+  if(Date.now()-BLOKI_NAVIDAD_ULT < BLOKI_NAVIDAD_CADA_MS) return;
+  var tema=''; try{ tema=blokiTema(); }catch(e){} if(tema!=='navidad') return;
+  var n=document.getElementById('asis-n'); if(n && !n.hidden) return;   // hay avisos: no distrae
+  BLOKI_NAVIDAD_ULT=Date.now();
+  ASIS.navidadFoto=BLOKI_NAVIDAD[Math.floor(Math.random()*BLOKI_NAVIDAD.length)];
+  blokiGesto('navidad', 7000);
 }
 try{ document.addEventListener('error', function(ev){ var t=ev.target;
   if(!t || t.tagName!=='IMG' || String(t.getAttribute('src')||'').indexOf('bloki-3d')<0) return;
-  BLOKI_FOTO_MAL=true; var tr=t.getAttribute('data-traje')||'bloki'; t.setAttribute('src', blokiSrc(tr, t.getAttribute('data-gesto')||'')); }, true); }catch(e){}
+  BLOKI_FOTO_MAL=true;
+  if(t.classList.contains('asis-ok-img')){ t.remove(); return; }
+  var tr=t.getAttribute('data-traje')||'bloki'; t.setAttribute('src', blokiSrc(tr, t.getAttribute('data-gesto')||'')); }, true); }catch(e){}
 /* las fotos se piden de entrada: al cambiar de pestaña o festejar, Bloki no queda un instante en blanco */
-try{ setTimeout(function(){ ['vendedor','logistica','conta','festeja','anuncio'].forEach(function(f){ if(blokiFoto(f==='festeja'?'vendedor':f, f==='festeja'?'festeja':'')){ var im=new Image(); im.src='asistente/bloki-3d-'+f+'.webp?v='+BLOKI_FOTO_V; } }); }, 3000); }catch(e){}
-function blokiSrc(traje, gesto){ traje=BLOKI_TRAJES[traje] ? traje : 'bloki'; gesto=BLOKI_GESTOS[gesto] ? gesto : '';
-  var foto=blokiFoto(traje, gesto); if(foto) return foto;
+try{ setTimeout(function(){ if(!blokiFotoVa()) return; ['vendedor','logistica','conta','anuncio','festeja','senala','mira','aprobado'].forEach(function(f){ var im=new Image(); im.src=blokiFotoUrl(f); }); }, 3000); }catch(e){}
+function blokiSrc(traje, gesto){ traje=BLOKI_TRAJES[traje] ? traje : 'bloki';
+  var foto=blokiFoto(traje, gesto); if(foto) return foto;   // 🧸 «navidad» existe solo con las fotos (no es un gesto del dibujo)
+  gesto=BLOKI_GESTOS[gesto] ? gesto : '';
   var k=traje+'|'+blokiTema()+(gesto?('|'+gesto):'');
   return BLOKI_SRC[k] || (BLOKI_SRC[k]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(blokiSvg(traje, gesto))); }
 function blokiTraje(){
@@ -82978,7 +83011,7 @@ function blokiPoner(){
 var BLOKI_GESTO_T=0;
 function blokiGesto(g, ms){
   var yo=document.getElementById('asis-yo'); if(!yo || !ASIS.montado) return;
-  g=BLOKI_GESTOS[g] ? g : '';
+  g=(BLOKI_GESTOS[g] || (g==='navidad' && blokiFotoVa())) ? g : '';   // 🎄 «navidad» solo con las fotos 3D
   if(g===(ASIS.gesto||'')){ if(g && ms){ clearTimeout(BLOKI_GESTO_T); BLOKI_GESTO_T=setTimeout(function(){ blokiGesto(''); }, ms); } return; }
   clearTimeout(BLOKI_GESTO_T);
   ['festeja','senala','mira','duerme'].forEach(function(x){ yo.classList.toggle('asis-g-'+x, x===g); });
@@ -83441,7 +83474,7 @@ function asisMontar(){
   /* 🫣🙌 (§4pj) no tapar y los gestos: se mira al mover la página y cada segundo y medio; se duerme sin actividad */
   var _tt=0, _mirar=function(){ clearTimeout(_tt); _tt=setTimeout(function(){ try{ asisTapaMirar(); }catch(e){} }, 120); };
   window.addEventListener('scroll', _mirar, { passive:true, capture:true }); window.addEventListener('resize', _mirar);
-  setInterval(function(){ if(document.hidden) return; try{ asisTapaMirar(); if(!ASIS.gesto && !ASIS.abierto && Date.now()-BLOKI_ULT>BLOKI_DUERME_MS) blokiGesto('duerme'); }catch(e){} }, 1500);
+  setInterval(function(){ if(document.hidden) return; try{ asisTapaMirar(); if(!ASIS.gesto && !ASIS.abierto && Date.now()-BLOKI_ULT>BLOKI_DUERME_MS) blokiGesto('duerme'); }catch(e){} try{ blokiNavidadTic(); }catch(e){} }, 1500);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(ev){ document.addEventListener(ev, blokiActividad, { passive:true, capture:true }); });
   d.querySelector('#asis-yo').insertAdjacentHTML('beforeend', '<span class="asis-zz" aria-hidden="true">z</span><span class="asis-zz" aria-hidden="true">z</span><span class="asis-zz" aria-hidden="true">Z</span>');
   clearInterval(ANUNCIO.tic); ANUNCIO.tic=setInterval(anuncioTic, ANUNCIO_TIC_MS);   // 📢 (13/10) el reloj del anuncio
@@ -83541,7 +83574,7 @@ function asisPanelPintar(){
     }).join('') : (asisSinDatos()
       ? ('<div class="asis-vacio asis-sindatos">⚠️ <b>No pude leer la planilla.</b> Lo que ves es la copia de este aparato:'+desdeCuandoLaCopia()+
          ' No te fíes de que no haya avisos hasta que vuelva la conexión.<br><button type="button" class="asis-b si" onclick="cargaInicial(0)">🔄 Volver a intentar</button></div>')
-      : '<div class="asis-vacio">✅ Todo en orden por acá. Si necesitás algo, escribime en «💬 Preguntame».</div>');
+      : '<div class="asis-vacio">'+blokiAprobadoHtml()+'✅ Todo en orden por acá. Si necesitás algo, escribime en «💬 Preguntame».</div>');
   }else{
     var qv=ASIS.q||'', idx=asisBuscar(qv);
     /* 💬 (07/11, idea 118) «Preguntame algo…»: mientras se escribe, la ayuda de siempre se filtra; con Enter o «Preguntar», Bloki contesta
@@ -85279,7 +85312,7 @@ function blokiGolpe(D){
     return '<div class="bkg-it"><span class="n">'+esc(String(o.nTxt||o.n))+'</span><div><b>'+esc((o.ic?(o.ic+' '):'')+o.t)+'</b>'+(o.s?('<small>'+esc(String(o.s).slice(0,120))+'</small>'):'')+'</div>'+
       '<button type="button" data-i="'+i+'" onclick="blokiGolpeIr(this.dataset.i)">'+esc(o.b||'Ver')+'</button></div>';
   }).join('');
-  box.innerHTML=blokiGolpeGrietas()+'<div class="bkg-flash"></div><img class="bkg-yo" src="'+blokiSrc('anuncio')+'" alt="" width="390" height="348">'+
+  box.innerHTML=blokiGolpeGrietas()+'<div class="bkg-flash"></div><img class="bkg-yo" src="'+blokiGritoSrc()+'" data-traje="anuncio" alt="" width="390" height="348">'+
     '<div class="bkg-caja"><em>'+(rojas ? ('🚨 ¡Alerta roja, '+esc(nom)+'!') : ('🟠 ¡Ojo, '+esc(nom)+'!'))+'</em><strong id="bkg-t">'+(rojas ? (n===1 ? 'Tenés 1 cosa URGENTE sin resolver' : ('Tenés '+n+' cosas URGENTES sin resolver')) : 'Avisale al cliente que hay que esperar')+'</strong>'+
       '<div class="bkg-lista">'+items+'</div>'+(n>6?('<div class="bkg-pie">… y '+(n-6)+' más en tu «📋 Para hacer».</div>'):'')+
       '<button type="button" class="bkg-ok" onclick="blokiGolpeCerrar()">👍 Ya lo veo, lo resuelvo</button>'+
@@ -85387,7 +85420,7 @@ function anuncioGrito(a){
     document.body.appendChild(box);
   }
   box.innerHTML='<div class="ag-c">'+
-      '<div class="ag-yo" aria-hidden="true"><img src="'+blokiSrc('anuncio')+'" data-traje="anuncio" alt="" width="390" height="348">'+
+      '<div class="ag-yo" aria-hidden="true"><img src="'+blokiGritoSrc()+'" data-traje="anuncio" alt="" width="390" height="348">'+
         '<span class="ag-ondas"><i></i><i></i><i></i></span></div>'+
       '<div class="ag-burbuja">'+
         '<em class="ag-tag">'+esc(a.tag||'📢 Anuncio de Administración')+'</em>'+
