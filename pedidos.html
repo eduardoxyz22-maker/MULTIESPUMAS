@@ -7008,6 +7008,7 @@ html.cc-on .ci-carril:hover .ci-van{ animation-play-state:paused; }
 .asis-fig{ position:absolute; left:50%; bottom:4px; height:96px; aspect-ratio:260/232; transform:translateX(-50%); transform-origin:50% 100%;
   animation:asis-mece 6.5s ease-in-out infinite; }
 .asis-yo img{ display:block; width:100%; height:100%; filter:drop-shadow(0 6px 8px rgba(0,0,0,.22)); transition:filter .2s; }
+img[src*="bloki-3d"]{ object-fit:contain; }   /* 🧸 (19/12) la foto 3D es cuadrada: entra entera en la caja del dibujo */
 @keyframes asis-mece{ 0%,100%{ transform:translateX(-50%) rotate(0) scale(1); } 25%{ transform:translateX(-50%) rotate(-1.6deg) scale(1.012,1.025); }
   50%{ transform:translateX(-50%) rotate(0) scale(1); } 75%{ transform:translateX(-50%) rotate(1.6deg) scale(1.012,1.025); } }
 .asis-piso{ position:absolute; left:50%; bottom:0; width:74px; height:14px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(closest-side, rgba(0,0,0,.32), rgba(0,0,0,0)); }
@@ -75244,7 +75245,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-18-c';
+var PANEL_V='2026-12-19-b';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -82925,7 +82926,29 @@ var BLOKI_GESTOS={
   duerme:'.bk-ojos{animation:none;transform:scaleY(.1)}.bk-mano{animation:none;transform:rotate(14deg)}.bk-chispa{animation:none;opacity:.25}'
 };
 /* la memoria va por traje Y tema (el mismo traje en otro mes es otro dibujo) y, si hay, por gesto */
-function blokiSrc(traje, gesto){ traje=BLOKI_TRAJES[traje] ? traje : 'bloki'; gesto=BLOKI_GESTOS[gesto] ? gesto : ''; var k=traje+'|'+blokiTema()+(gesto?('|'+gesto):'');
+/* 🧸 BLOKI EN 3D (19/12, dueño, con sus imágenes: «a bloki si podés hacerlo ya así? y no tan plano como hoy?» y después los cuatro
+   trajes). La figura es una FOTO por traje (`asistente/bloki-3d-<traje>.webp`, las que mandó el dueño, achicadas a 320 px, fondo
+   transparente): vendedor (saluda con la tabla; también para «bloki» a secas), logística (casco y camión), contabilidad (lentes,
+   lápiz y calculadora) y, cuando festeja (al guardar), la de la copa. El ANUNCIO (megáfono y cejas de enojo) sigue con el dibujo hasta
+   que haya una foto de ese. Los otros gestos (señala, mira, duerme) quedan con lo de la página (`.asis-g-…`: inclinación, «Zzz»). Las
+   fotos son las de Navidad (gorro, acebo, bufanda): para enero hacen falta las mismas sin eso. Si una foto no carga, vuelve el dibujo de
+   siempre (`BLOKI_FOTO_MAL`). En Playwright sigue el dibujo salvo `BLOKI_FOTO_PRUEBA`. Cambiar una foto = subir `BLOKI_FOTO_V`. */
+var BLOKI_FOTO_V='20261219a', BLOKI_FOTO_MAL=false;
+var BLOKI_FOTOS={ bloki:'vendedor', vendedor:'vendedor', logistica:'logistica', conta:'conta' };
+function blokiFoto(traje, gesto){
+  if(BLOKI_FOTO_MAL || !BLOKI_FOTOS[traje]) return '';
+  try{ if(navigator.webdriver && !window.BLOKI_FOTO_PRUEBA) return ''; }catch(e){}
+  var f=(gesto==='festeja' && (traje==='vendedor' || traje==='bloki')) ? 'festeja' : BLOKI_FOTOS[traje];
+  return 'asistente/bloki-3d-'+f+'.webp?v='+BLOKI_FOTO_V;
+}
+try{ document.addEventListener('error', function(ev){ var t=ev.target;
+  if(!t || t.tagName!=='IMG' || String(t.getAttribute('src')||'').indexOf('bloki-3d')<0) return;
+  BLOKI_FOTO_MAL=true; var tr=t.getAttribute('data-traje')||'bloki'; t.setAttribute('src', blokiSrc(tr, t.getAttribute('data-gesto')||'')); }, true); }catch(e){}
+/* las fotos se piden de entrada: al cambiar de pestaña o festejar, Bloki no queda un instante en blanco */
+try{ setTimeout(function(){ ['vendedor','logistica','conta','festeja'].forEach(function(f){ if(blokiFoto(f==='festeja'?'vendedor':f, f==='festeja'?'festeja':'')){ var im=new Image(); im.src='asistente/bloki-3d-'+f+'.webp?v='+BLOKI_FOTO_V; } }); }, 3000); }catch(e){}
+function blokiSrc(traje, gesto){ traje=BLOKI_TRAJES[traje] ? traje : 'bloki'; gesto=BLOKI_GESTOS[gesto] ? gesto : '';
+  var foto=blokiFoto(traje, gesto); if(foto) return foto;
+  var k=traje+'|'+blokiTema()+(gesto?('|'+gesto):'');
   return BLOKI_SRC[k] || (BLOKI_SRC[k]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(blokiSvg(traje, gesto))); }
 function blokiTraje(){
   if(ASIS.anuncioFig) return 'anuncio';
