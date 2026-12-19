@@ -2324,8 +2324,9 @@ filtro de estado; tocar un paso filtra), motivos en barras que filtran y tarjeta
   🎨 Rediseño DESCARTADO (31/10): se le mostraron seis mascotas («Ni uno»), Bloki con lentes estilo ACME y la A con manos y colores; el dueño:
   *«Nah olvídalo»*. Bloki queda como está: no volver a proponer otro diseño sin que lo pida. Bitácora §4og.
 - **🧸 Bloki en 3D** (19/12, dueño, con sus cuatro imágenes: *«a bloki si podés hacerlo ya así? y no tan plano como hoy?»*; página 2026-12-19-b, en la
-  rama `bloki-3d`): la figura es una FOTO por traje (`asistente/bloki-3d-{vendedor,logistica,conta,festeja}.webp`, 320 px, fondo transparente;
-  `blokiFoto` → `blokiSrc`): vendedor también para «bloki», la de la copa al festejar. El ANUNCIO sigue con el dibujo. Son las de Navidad: para
+  rama `bloki-3d`): la figura es una FOTO por traje (`asistente/bloki-3d-{vendedor,logistica,conta,festeja,anuncio}.webp`, 320 px, fondo transparente;
+  `blokiFoto` → `blokiSrc`): vendedor también para «bloki», la de la copa al festejar y el ANUNCIO la de Jarvis (enojado con megáfono, 640 px; en el grito
+  `.ag-yo` va dada vuelta, `scaleX(-1)`, y las ondas en la boca del megáfono). Son las de Navidad: para
   enero hacen falta sin gorro ni acebo. Sin foto (o si no carga, `BLOKI_FOTO_MAL`), el dibujo de siempre. Playwright: dibujo salvo `BLOKI_FOTO_PRUEBA`.
 
 ## 🧑‍💼 Eduardo, el asistente (§4jx, 11/10; PUBLICADO 22:45, `7f54c33`; dueño: *«no me gusta… una cara en un círculo cuando podemos usar un avatar 3D»*) — desde §4lg la figura es BLOKI (arriba); lo demás sigue
