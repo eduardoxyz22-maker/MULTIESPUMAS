@@ -83001,7 +83001,8 @@ function blokiFotoVa(){
    🎬 (19/12 a la tarde, dueño: «los Bloki no tienen animaciones, solo el bot y el de anuncios… ahí Jarvis prepara animaciones» → «ya subió
    Jarvis las animaciones al Drive»): vendedor, logística, contador, bot (Navidad y enero), anuncio, aprobado, señala, regalo, campana y
    árbol pasaron a ser animadas (352 px, 28 cuadros, 36 los bots, 5 s en bucle, < 500 KB). Su movimiento ya trae las pausas: la caja no
-   se mece encima (CSS `:has(img[src*="bloki-3d"])`), y el bot ya no lleva las burbujas de CSS (la animación trae el chat). */
+   se mece encima (CSS `:has(img[src*="bloki-3d"])`). 🤖 El bot se mueve con su animación Y ENCIMA siguen las burbujas de CSS que salen del
+   celular (dueño, con la captura: «me gusta el celular de Bloki de ahora pero él debe animarse también»). */
 var BLOKI_FOTO_ANIM={ vendedor:1, logistica:1, conta:1, anuncio:1, aprobado:1, senala:1, regalo:1, campana:1, arbol:1, bot:1, 'bot-enero':1, festeja:1, mira:1 };
 var BLOKI_FOTO_QUIETA={ grito:'anuncio-quieto' };
 function blokiSinMovimiento(){ try{ return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } }
@@ -83086,7 +83087,7 @@ function blokiCambiarSrc(img, src){
 }
 function blokiPoner(){
   var t=blokiTraje(), g=(t==='anuncio') ? '' : (ASIS.gesto||''), img=document.querySelector('#asis-yo img');
-  try{ blokiBotAnim(false); }catch(e){}   // 🎬 (19/12) la animación del bot ya trae el chat
+  try{ blokiBotAnim(t==='bot' && !g); }catch(e){}
   if(img && (img.getAttribute('data-traje')!==t || (img.getAttribute('data-gesto')||'')!==g)){ img.setAttribute('data-traje', t); img.setAttribute('data-gesto', g); blokiCambiarSrc(img, blokiSrc(t, g)); }
 }
 /* 🙌 Un gesto por un rato (`ms`; «duerme» queda hasta que alguien toque algo). Solo dibujo. */

@@ -4,7 +4,8 @@
       (Jarvis: «Fijos/ incluye una alternativa por gesto para movimiento reducido»).
    2. En la esquina sale la animación del traje de la pestaña; con «menos movimiento» sale la quieta (también el grito).
    3. La caja no se mece encima de la animación (Jarvis: «evitá agregar un segundo movimiento al contenedor»).
-   4. El bot ya no lleva las burbujas de CSS (la animación trae el chat).
+   4. El bot se mueve con su animación Y ENCIMA siguen las burbujas de CSS que salen del celular (dueño: «me gusta el celular de Bloki de
+      ahora pero él debe animarse también»).
    5. Mientras baja una foto, queda la de antes; si no existe, vuelve el dibujo.
    Se corre:  node tests/test_bloki_3d.js   (desde la raíz del repo) */
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
@@ -54,10 +55,10 @@ const esAnim = f => { try { const b=fs.readFileSync(f); return b.indexOf(Buffer.
     await srcEn(page, 'form');
     const an=await page.evaluate(() => getComputedStyle(document.querySelector('#asis-yo .asis-fig')).animationName);
     chk('.asis-fig sin balanceo con la foto animada', an==='none', an);
-    console.log('\n── 4. El bot sin burbujas de CSS ──');
+    console.log('\n── 4. El bot animado, con las burbujas del celular ──');
     await srcEn(page, 'bot');
     const bb=await page.evaluate(() => { const y=document.getElementById('asis-yo'); return { cls:y.classList.contains('asis-bot'), vis:!!(y.querySelector('.bkb-chat') && getComputedStyle(y.querySelector('.bkb-chat')).display!=='none') }; });
-    chk('sin las burbujas viejas', !bb.cls && !bb.vis, bb);
+    chk('con las burbujas del celular encima', bb.cls && bb.vis, bb);
     console.log('\n── 5. Mientras baja / si no existe ──');
     const r=await page.evaluate(async () => { const img=document.querySelector('#asis-yo img'), antes=img.getAttribute('src');
       blokiCambiarSrc(img, 'asistente/bloki-3d-no-existe.webp?v=x');
