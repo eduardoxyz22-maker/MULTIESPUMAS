@@ -7009,6 +7009,10 @@ html.cc-on .ci-carril:hover .ci-van{ animation-play-state:paused; }
   animation:asis-mece 6.5s ease-in-out infinite; }
 .asis-yo img{ display:block; width:100%; height:100%; filter:drop-shadow(0 6px 8px rgba(0,0,0,.22)); transition:filter .2s; }
 img[src*="bloki-3d"]{ object-fit:contain; }
+/* 🎬 (19/12, Jarvis: «evitá agregar un segundo movimiento al contenedor») la foto animada ya se mueve sola: la caja no se mece ni respira
+   encima (los saltos de festejar y el gesto de señalar siguen, son de un momento) */
+.asis-fig:has(img[src*="bloki-3d"]), .asis-yo.asis-salta .asis-fig:has(img[src*="bloki-3d"]), .asis-yo.asis-g-duerme .asis-fig:has(img[src*="bloki-3d"]){ animation:none; }
+.asis-yo.asis-g-festeja .asis-fig:has(img[src*="bloki-3d"]){ animation:asis-salta .7s cubic-bezier(.3,1.5,.5,1) 3; }
 /* 🤖 (19/12) Bloki bot: burbujas verdes que suben desde el celular y los puntitos de «escribiendo…» */
 .bkb-chat{ position:absolute; inset:0; pointer-events:none; display:none; }
 .asis-yo.asis-bot .bkb-chat{ display:block; }
@@ -75289,7 +75293,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-19-d';
+var PANEL_V='2026-12-19-e';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -82980,7 +82984,7 @@ var BLOKI_GESTOS={
    · «Todo en orden» en la ventana de Bloki = el del pulgar arriba (`blokiAprobadoHtml`).
    Son las de Navidad: para enero hacen falta sin gorro ni acebo. Si una foto no carga, vuelve el dibujo (`BLOKI_FOTO_MAL`). En Playwright
    sigue el dibujo salvo `BLOKI_FOTO_PRUEBA`. Cambiar una foto = subir `BLOKI_FOTO_V`. */
-var BLOKI_FOTO_V='20261219b', BLOKI_FOTO_MAL=false;
+var BLOKI_FOTO_V='20261219d', BLOKI_FOTO_MAL=false;
 var BLOKI_FOTOS={ bloki:'vendedor', vendedor:'vendedor', logistica:'logistica', conta:'conta', anuncio:'anuncio', bot:'bot' };
 /* 🤖 (19/12, dueño: «falta bloki bot») el traje de la pestaña Bot (auriculares y celular con el chat) existe solo con las fotos; tiene su
    versión SIN gorro ni acebo, que sale fuera de la Navidad. Una foto nueva de enero para otro traje se agrega acá. */
@@ -82992,10 +82996,16 @@ function blokiFotoVa(){
   try{ if(navigator.webdriver && !window.BLOKI_FOTO_PRUEBA) return false; }catch(e){}
   return true;
 }
-/* (19/12, el LEEME de Jarvis: «con movimiento reducido, usá la imagen fija») las tres animadas tienen su versión quieta */
-var BLOKI_FOTO_QUIETA={ festeja:'festeja-quieto', mira:'mira-quieto', grito:'anuncio' };
+/* (19/12, el LEEME de Jarvis: «con movimiento reducido, usá la imagen fija») TODAS son animadas y cada una tiene su versión quieta
+   (`bloki-3d-<nombre>-quieto.webp`, el mismo encuadre); el grito usa la quieta del anuncio.
+   🎬 (19/12 a la tarde, dueño: «los Bloki no tienen animaciones, solo el bot y el de anuncios… ahí Jarvis prepara animaciones» → «ya subió
+   Jarvis las animaciones al Drive»): vendedor, logística, contador, bot (Navidad y enero), anuncio, aprobado, señala, regalo, campana y
+   árbol pasaron a ser animadas (352 px, 28 cuadros, 36 los bots, 5 s en bucle, < 500 KB). Su movimiento ya trae las pausas: la caja no
+   se mece encima (CSS `:has(img[src*="bloki-3d"])`), y el bot ya no lleva las burbujas de CSS (la animación trae el chat). */
+var BLOKI_FOTO_ANIM={ vendedor:1, logistica:1, conta:1, anuncio:1, aprobado:1, senala:1, regalo:1, campana:1, arbol:1, bot:1, 'bot-enero':1, festeja:1, mira:1 };
+var BLOKI_FOTO_QUIETA={ grito:'anuncio-quieto' };
 function blokiSinMovimiento(){ try{ return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } }
-function blokiFotoUrl(f){ if(BLOKI_FOTO_QUIETA[f] && blokiSinMovimiento()) f=BLOKI_FOTO_QUIETA[f]; return 'asistente/bloki-3d-'+f+'.webp?v='+BLOKI_FOTO_V; }
+function blokiFotoUrl(f){ if(blokiSinMovimiento()){ if(BLOKI_FOTO_QUIETA[f]) f=BLOKI_FOTO_QUIETA[f]; else if(BLOKI_FOTO_ANIM[f]) f=f+'-quieto'; } return 'asistente/bloki-3d-'+f+'.webp?v='+BLOKI_FOTO_V; }
 function blokiFoto(traje, gesto){
   if(!blokiFotoVa() || !BLOKI_FOTOS[traje]) return '';
   var f=BLOKI_FOTOS[traje];
@@ -83027,7 +83037,12 @@ try{ document.addEventListener('error', function(ev){ var t=ev.target;
   if(t.classList.contains('asis-ok-img')){ t.remove(); return; }
   var tr=t.getAttribute('data-traje')||'bloki'; t.setAttribute('src', blokiSrc(tr, t.getAttribute('data-gesto')||'')); }, true); }catch(e){}
 /* las fotos se piden de entrada: al cambiar de pestaña o festejar, Bloki no queda un instante en blanco */
-try{ setTimeout(function(){ if(!blokiFotoVa()) return; ['vendedor','logistica','conta','anuncio','festeja','senala','mira','aprobado','bot'].forEach(function(f){ var im=new Image(); im.src=blokiFotoUrl(f); }); }, 3000); }catch(e){}
+/* 🎬 (19/12) ahora pesan ~450 KB cada una: de a una, los gestos primero, y no en el celular con datos ahorrados */
+try{ setTimeout(function(){ if(!blokiFotoVa()) return;
+  try{ if(navigator.connection && navigator.connection.saveData) return; }catch(e){}
+  var L=['festeja','mira','senala','vendedor','logistica','conta','aprobado','anuncio','bot'], i=0;
+  (function sig(){ if(i>=L.length) return; var u=blokiFotoUrl(L[i++]), im=new Image(); im.onload=function(){ BLOKI_YA[u]=1; setTimeout(sig, 400); }; im.onerror=function(){ setTimeout(sig, 400); }; im.src=u; })();
+}, 4000); }catch(e){}
 function blokiSrc(traje, gesto){
   var foto=blokiFoto(traje, gesto); if(foto) return foto;
   traje=BLOKI_TRAJES[traje] ? traje : 'bloki';   // 🧸 «navidad» existe solo con las fotos (no es un gesto del dibujo)
@@ -83058,10 +83073,21 @@ function blokiBotAnim(on){
   if(on && !yo.querySelector('.bkb-chat')){ var d=document.createElement('span'); d.className='bkb-chat'; d.setAttribute('aria-hidden','true');
     d.innerHTML='<i class="bkb-b"></i><i class="bkb-b"></i><i class="bkb-b"></i><em class="bkb-esc"><b></b><b></b><b></b></em>'; yo.appendChild(d); }
 }
+/* 🎬 (19/12) una foto animada pesa ~450 KB: la de antes queda puesta hasta que la nueva terminó de bajar (sin un instante en blanco);
+   el dibujo (data:) y una foto ya bajada cambian al momento. Si mientras baja se pidió otra, gana la última. */
+var BLOKI_YA={};
+function blokiCambiarSrc(img, src){
+  img._blokiQuiere=src;
+  if(src.indexOf('data:')===0 || BLOKI_YA[src] || img.getAttribute('src')===src){ img.setAttribute('src', src); return; }
+  var im=new Image(), fin=function(){ BLOKI_YA[src]=1; if(img._blokiQuiere===src) img.setAttribute('src', src); };
+  im.onload=fin; im.onerror=function(){ if(img._blokiQuiere===src) img.setAttribute('src', src); };   // el error lo atrapa el de siempre → dibujo
+  im.src=src;
+  setTimeout(function(){ if(img._blokiQuiere===src && img.getAttribute('src')!==src) img.setAttribute('src', src); }, 6000);
+}
 function blokiPoner(){
   var t=blokiTraje(), g=(t==='anuncio') ? '' : (ASIS.gesto||''), img=document.querySelector('#asis-yo img');
-  try{ blokiBotAnim(t==='bot' && !g); }catch(e){}
-  if(img && (img.getAttribute('data-traje')!==t || (img.getAttribute('data-gesto')||'')!==g)){ img.setAttribute('src', blokiSrc(t, g)); img.setAttribute('data-traje', t); img.setAttribute('data-gesto', g); }
+  try{ blokiBotAnim(false); }catch(e){}   // 🎬 (19/12) la animación del bot ya trae el chat
+  if(img && (img.getAttribute('data-traje')!==t || (img.getAttribute('data-gesto')||'')!==g)){ img.setAttribute('data-traje', t); img.setAttribute('data-gesto', g); blokiCambiarSrc(img, blokiSrc(t, g)); }
 }
 /* 🙌 Un gesto por un rato (`ms`; «duerme» queda hasta que alguien toque algo). Solo dibujo. */
 var BLOKI_GESTO_T=0;

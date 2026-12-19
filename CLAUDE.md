@@ -2332,6 +2332,12 @@ filtro de estado; tocar un paso filtra), motivos en barras que filtran y tarjeta
   Con «reducir movimiento», las animadas van quietas (`BLOKI_FOTO_QUIETA`). 🤖 Pestaña Bot (19/12, *«falta bloki bot»*, página 2026-12-19-c): traje `bot` (auriculares y celular; solo con fotos, NO en `BLOKI_TRAJES`)
   con burbujas que suben y «escribiendo…» en CSS (`blokiBotAnim`, `.bkb-*`); fuera de la Navidad, `bot-enero` (`BLOKI_FOTO_ENERO`). Son de Navidad: para enero hacen falta sin gorro ni acebo. Sin foto (o si no carga, `BLOKI_FOTO_MAL`), el dibujo. Cambiar una foto = subir
   `BLOKI_FOTO_V`. Playwright: dibujo salvo `BLOKI_FOTO_PRUEBA`.
+  🎬 **Todas animadas** (19/12 a la tarde, dueño: *«los Bloki no tienen animaciones, solo el bot y el de anuncios… ahí Jarvis prepara
+  animaciones»*; página 2026-12-19-e, en la rama `bloki-anim`): vendedor, logística, contador, bot y bot-enero, anuncio, aprobado, señala,
+  regalo, campana y árbol = las animaciones de Jarvis (352 px, 28 cuadros, 36 los bots, 5 s en bucle, < 500 KB), cada una con su
+  `-quieto.webp` para «reducir movimiento» (`BLOKI_FOTO_ANIM`; el grito → `anuncio-quieto`). La caja ya no se mece encima
+  (`.asis-fig:has(img[src*="bloki-3d"])`), el bot sin las burbujas de CSS (`blokiBotAnim(false)`: el chat viene en la animación), el cambio
+  de foto espera a que baje (`blokiCambiarSrc`) y se precargan de a una (no con «ahorro de datos»). `tests/test_bloki_3d.js` (43).
 
 ## 🧑‍💼 Eduardo, el asistente (§4jx, 11/10; PUBLICADO 22:45, `7f54c33`; dueño: *«no me gusta… una cara en un círculo cuando podemos usar un avatar 3D»*) — desde §4lg la figura es BLOKI (arriba); lo demás sigue
 Su imagen 3D de cuerpo entero en la esquina (`asistente/eduardo-3d.webp`, cabecera `eduardo-busto.webp`; `?v=` en `ASIS_IMG`/`ASIS_BUSTO`).
