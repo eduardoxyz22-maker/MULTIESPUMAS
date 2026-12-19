@@ -82950,7 +82950,10 @@ function blokiFotoVa(){
   try{ if(navigator.webdriver && !window.BLOKI_FOTO_PRUEBA) return false; }catch(e){}
   return true;
 }
-function blokiFotoUrl(f){ return 'asistente/bloki-3d-'+f+'.webp?v='+BLOKI_FOTO_V; }
+/* (19/12, el LEEME de Jarvis: «con movimiento reducido, usá la imagen fija») las tres animadas tienen su versión quieta */
+var BLOKI_FOTO_QUIETA={ festeja:'festeja-quieto', mira:'mira-quieto', grito:'anuncio' };
+function blokiSinMovimiento(){ try{ return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } }
+function blokiFotoUrl(f){ if(BLOKI_FOTO_QUIETA[f] && blokiSinMovimiento()) f=BLOKI_FOTO_QUIETA[f]; return 'asistente/bloki-3d-'+f+'.webp?v='+BLOKI_FOTO_V; }
 function blokiFoto(traje, gesto){
   if(!blokiFotoVa() || !BLOKI_FOTOS[traje]) return '';
   var f=BLOKI_FOTOS[traje];

@@ -2329,7 +2329,7 @@ filtro de estado; tocar un paso filtra), motivos en barras que filtran y tarjeta
   logística, contabilidad, anuncio (enojado, quieto). Momentos: festeja = campeón ANIMADO, señala, mira = alegre con megáfono ANIMADO, `navidad` =
   regalo/campana/árbol al azar cada `BLOKI_NAVIDAD_CADA_MS` en diciembre sin avisos (`blokiNavidadTic`; NO está en `BLOKI_GESTOS`: solo existe con
   fotos). El grito = «gritando 3D» ANIMADO (`blokiGritoSrc`, dado vuelta con `scaleX(-1)`); «Todo en orden» = pulgar arriba (`blokiAprobadoHtml`).
-  Son de Navidad: para enero hacen falta sin gorro ni acebo. Sin foto (o si no carga, `BLOKI_FOTO_MAL`), el dibujo. Cambiar una foto = subir
+  Con «reducir movimiento», las animadas van quietas (`BLOKI_FOTO_QUIETA`). Son de Navidad: para enero hacen falta sin gorro ni acebo. Sin foto (o si no carga, `BLOKI_FOTO_MAL`), el dibujo. Cambiar una foto = subir
   `BLOKI_FOTO_V`. Playwright: dibujo salvo `BLOKI_FOTO_PRUEBA`.
 
 ## 🧑‍💼 Eduardo, el asistente (§4jx, 11/10; PUBLICADO 22:45, `7f54c33`; dueño: *«no me gusta… una cara en un círculo cuando podemos usar un avatar 3D»*) — desde §4lg la figura es BLOKI (arriba); lo demás sigue
