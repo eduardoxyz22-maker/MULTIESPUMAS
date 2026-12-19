@@ -7008,7 +7008,23 @@ html.cc-on .ci-carril:hover .ci-van{ animation-play-state:paused; }
 .asis-fig{ position:absolute; left:50%; bottom:4px; height:96px; aspect-ratio:260/232; transform:translateX(-50%); transform-origin:50% 100%;
   animation:asis-mece 6.5s ease-in-out infinite; }
 .asis-yo img{ display:block; width:100%; height:100%; filter:drop-shadow(0 6px 8px rgba(0,0,0,.22)); transition:filter .2s; }
-img[src*="bloki-3d"]{ object-fit:contain; }   /* 🧸 (19/12) la foto 3D es cuadrada: entra entera en la caja del dibujo */
+img[src*="bloki-3d"]{ object-fit:contain; }
+/* 🤖 (19/12) Bloki bot: burbujas verdes que suben desde el celular y los puntitos de «escribiendo…» */
+.bkb-chat{ position:absolute; inset:0; pointer-events:none; display:none; }
+.asis-yo.asis-bot .bkb-chat{ display:block; }
+.bkb-b{ position:absolute; right:4px; bottom:46px; width:20px; height:13px; border-radius:7px 7px 7px 2px; background:#25b34b; box-shadow:0 2px 4px rgba(0,0,0,.18); opacity:0;
+  animation:bkb-sube 3.6s ease-out infinite; }
+.bkb-b::after{ content:""; position:absolute; left:4px; right:4px; top:5px; height:2px; border-radius:2px; background:rgba(255,255,255,.85); box-shadow:0 -3px 0 rgba(255,255,255,0); }
+.bkb-b:nth-child(2){ animation-delay:1.2s; right:12px; width:16px; }
+.bkb-b:nth-child(3){ animation-delay:2.4s; right:0; }
+@keyframes bkb-sube{ 0%{ opacity:0; transform:translate(0,0) scale(.5); } 15%{ opacity:1; transform:translate(4px,-10px) scale(1); }
+  75%{ opacity:.9; } 100%{ opacity:0; transform:translate(14px,-58px) scale(.9); } }
+.bkb-esc{ position:absolute; right:-6px; top:4px; display:flex; gap:3px; padding:5px 7px; border-radius:10px 10px 10px 3px; background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.2); }
+.bkb-esc b{ width:5px; height:5px; border-radius:50%; background:#25b34b; animation:bkb-punto 1.2s ease-in-out infinite; }
+.bkb-esc b:nth-child(2){ animation-delay:.2s; } .bkb-esc b:nth-child(3){ animation-delay:.4s; }
+@keyframes bkb-punto{ 0%,60%,100%{ transform:translateY(0); opacity:.45; } 30%{ transform:translateY(-3px); opacity:1; } }
+@media (prefers-reduced-motion: reduce){ .bkb-b{ display:none; } .bkb-esc b{ animation:none; opacity:.8; } }   /* 🧸 (19/12) la foto 3D es cuadrada: entra entera en la caja del dibujo */
 @keyframes asis-mece{ 0%,100%{ transform:translateX(-50%) rotate(0) scale(1); } 25%{ transform:translateX(-50%) rotate(-1.6deg) scale(1.012,1.025); }
   50%{ transform:translateX(-50%) rotate(0) scale(1); } 75%{ transform:translateX(-50%) rotate(1.6deg) scale(1.012,1.025); } }
 .asis-piso{ position:absolute; left:50%; bottom:0; width:74px; height:14px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(closest-side, rgba(0,0,0,.32), rgba(0,0,0,0)); }
@@ -75250,7 +75266,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-19-b';
+var PANEL_V='2026-12-19-c';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -82942,7 +82958,10 @@ var BLOKI_GESTOS={
    Son las de Navidad: para enero hacen falta sin gorro ni acebo. Si una foto no carga, vuelve el dibujo (`BLOKI_FOTO_MAL`). En Playwright
    sigue el dibujo salvo `BLOKI_FOTO_PRUEBA`. Cambiar una foto = subir `BLOKI_FOTO_V`. */
 var BLOKI_FOTO_V='20261219b', BLOKI_FOTO_MAL=false;
-var BLOKI_FOTOS={ bloki:'vendedor', vendedor:'vendedor', logistica:'logistica', conta:'conta', anuncio:'anuncio' };
+var BLOKI_FOTOS={ bloki:'vendedor', vendedor:'vendedor', logistica:'logistica', conta:'conta', anuncio:'anuncio', bot:'bot' };
+/* 🤖 (19/12, dueño: «falta bloki bot») el traje de la pestaña Bot (auriculares y celular con el chat) existe solo con las fotos; tiene su
+   versión SIN gorro ni acebo, que sale fuera de la Navidad. Una foto nueva de enero para otro traje se agrega acá. */
+var BLOKI_FOTO_ENERO={ bot:'bot-enero' };
 var BLOKI_FOTO_GESTO={ festeja:'festeja', senala:'senala', mira:'mira' };
 var BLOKI_NAVIDAD=['regalo','campana','arbol'];
 function blokiFotoVa(){
@@ -82957,6 +82976,7 @@ function blokiFotoUrl(f){ if(BLOKI_FOTO_QUIETA[f] && blokiSinMovimiento()) f=BLO
 function blokiFoto(traje, gesto){
   if(!blokiFotoVa() || !BLOKI_FOTOS[traje]) return '';
   var f=BLOKI_FOTOS[traje];
+  if(BLOKI_FOTO_ENERO[f]){ var tm=''; try{ tm=blokiTema(); }catch(e){} if(tm!=='navidad') f=BLOKI_FOTO_ENERO[f]; }
   if(traje!=='anuncio'){
     if(gesto==='navidad') f=ASIS.navidadFoto||BLOKI_NAVIDAD[0];
     else if(BLOKI_FOTO_GESTO[gesto]) f=BLOKI_FOTO_GESTO[gesto];
@@ -82984,9 +83004,10 @@ try{ document.addEventListener('error', function(ev){ var t=ev.target;
   if(t.classList.contains('asis-ok-img')){ t.remove(); return; }
   var tr=t.getAttribute('data-traje')||'bloki'; t.setAttribute('src', blokiSrc(tr, t.getAttribute('data-gesto')||'')); }, true); }catch(e){}
 /* las fotos se piden de entrada: al cambiar de pestaña o festejar, Bloki no queda un instante en blanco */
-try{ setTimeout(function(){ if(!blokiFotoVa()) return; ['vendedor','logistica','conta','anuncio','festeja','senala','mira','aprobado'].forEach(function(f){ var im=new Image(); im.src=blokiFotoUrl(f); }); }, 3000); }catch(e){}
-function blokiSrc(traje, gesto){ traje=BLOKI_TRAJES[traje] ? traje : 'bloki';
-  var foto=blokiFoto(traje, gesto); if(foto) return foto;   // 🧸 «navidad» existe solo con las fotos (no es un gesto del dibujo)
+try{ setTimeout(function(){ if(!blokiFotoVa()) return; ['vendedor','logistica','conta','anuncio','festeja','senala','mira','aprobado','bot'].forEach(function(f){ var im=new Image(); im.src=blokiFotoUrl(f); }); }, 3000); }catch(e){}
+function blokiSrc(traje, gesto){
+  var foto=blokiFoto(traje, gesto); if(foto) return foto;
+  traje=BLOKI_TRAJES[traje] ? traje : 'bloki';   // 🧸 «navidad» existe solo con las fotos (no es un gesto del dibujo)
   gesto=BLOKI_GESTOS[gesto] ? gesto : '';
   var k=traje+'|'+blokiTema()+(gesto?('|'+gesto):'');
   return BLOKI_SRC[k] || (BLOKI_SRC[k]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(blokiSvg(traje, gesto))); }
@@ -82999,6 +83020,7 @@ function blokiTraje(){
   if(v==='form' || v==='mis') return 'vendedor';
   if(v==='conta') return 'conta';
   if(v==='admin') return 'logistica';
+  if(v==='bot' && blokiFotoVa()) return 'bot';   // 🤖 solo con las fotos 3D
   /* En las pestañas sin traje propio (ATC, Bot, Chofer), el de quien eligió ser («¿Quién está usando el panel?»). */
   var rol=''; try{ rol=quienRol(); }catch(e){}
   if(rol==='logistica') return 'logistica';
@@ -83006,8 +83028,16 @@ function blokiTraje(){
   if(rol!=='admin' && asisVendedor()) return 'vendedor';
   return 'bloki';
 }
+/* 🤖 Bloki bot: burbujas de chat que salen del celular y los tres puntitos de «escribiendo…» (solo dibujo, CSS) */
+function blokiBotAnim(on){
+  var yo=document.getElementById('asis-yo'); if(!yo) return;
+  yo.classList.toggle('asis-bot', !!on);
+  if(on && !yo.querySelector('.bkb-chat')){ var d=document.createElement('span'); d.className='bkb-chat'; d.setAttribute('aria-hidden','true');
+    d.innerHTML='<i class="bkb-b"></i><i class="bkb-b"></i><i class="bkb-b"></i><em class="bkb-esc"><b></b><b></b><b></b></em>'; yo.appendChild(d); }
+}
 function blokiPoner(){
   var t=blokiTraje(), g=(t==='anuncio') ? '' : (ASIS.gesto||''), img=document.querySelector('#asis-yo img');
+  try{ blokiBotAnim(t==='bot' && !g); }catch(e){}
   if(img && (img.getAttribute('data-traje')!==t || (img.getAttribute('data-gesto')||'')!==g)){ img.setAttribute('src', blokiSrc(t, g)); img.setAttribute('data-traje', t); img.setAttribute('data-gesto', g); }
 }
 /* 🙌 Un gesto por un rato (`ms`; «duerme» queda hasta que alguien toque algo). Solo dibujo. */
