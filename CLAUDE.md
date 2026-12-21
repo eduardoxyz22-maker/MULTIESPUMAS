@@ -1255,6 +1255,24 @@ Playwright salvo su bandera.
   igual»); sin Claude (tope, práctica, red…) se guarda igual. Mientras lee, Guardar espera hasta `NOTA_FOTO_ESPERA_MS`. En el pedido queda
   `nfia` {n, t, ok, av, g, err}. ⚠️ `notaFotoAlRec` va DESPUÉS de la pregunta (si no, «Guardar igual» no se anota).
 - Una página sin F5 no lo pide (no hay control en el servidor). Playwright solo con `NOTA_FOTO_PRUEBA`. `tests/test_nota_foto.js` (36).
+- 🛡️ **El servidor también la exige, no se saca al editar, y la página nueva se pone sola** (21/12; dueño, con la 12-267 de María: *«¿cómo pudo
+  cargar un pedido sin SUBIR LA NOTA DE VENTA?»* → *«si arma 1 y 2, menos la 3»*, y *«las actualizaciones se deben forzar y hacer solas»*; servidor y
+  página **2026-12-21-b**, EN LA RAMA `nota-foto-servidor`). Cinco ventas sin foto (12-188 del 12/12; 12-255, 12-259, 12-267 del 17/12; 12-278 del 18/12):
+  la planilla no dice con qué página se guardaron; lo más probable, una ventana sin F5 o una edición.
+  · Servidor: `notaFotoFalta_` en `doSave` (después de `falta_cliente`) → **`falta_nota_foto`** (a «Rechazos»): venta del equipo (OC; no ATC/RPT,
+    Eduardo, ROHO, `WA_EFE_FUERA`, `__`, borradores) sin `nfot` en NINGÚN producto, nueva, al completar un borrador o al editar una que ya la tenía;
+    con `nfia.err='sin_foto'` (la contraseña) pasa; una vieja sin foto se sigue corrigiendo. 🔌 **Solo con la propiedad `NOTA_FOTO_SRV`=1**, que pone
+    ▶ `prenderFotoNotaServidorUnaVez` del archivo APARTE `herramientas/foto_nota_servidor.gs` (sin ella, como antes: así las pruebas de siempre, que
+    guardan ventas inventadas sin foto, no cambian). ⚠️ Un camino NUEVO que cree ventas del equipo manda `nfot`.
+  · Página: editar una venta CON la foto la sigue pidiendo (`notaFotoTenia`); ✕ pasa a 🔄 cambiar (`notaFotoFija`, `notaFotoAdjuntar(true)`; la que
+    se cambió y nadie guardó se borra); con la contraseña se puede quitar. Una venta vieja sin foto muestra la caja para subírsela (`notaFotoDelEquipo`),
+    sin exigirla. `falta_nota_foto` en `RECHAZOS_FIRMES`, `motivoDelServidor`, `rechazoTxt`; el formulario marca la caja.
+  · 🔄⏱️ **La versión nueva se pone sola** (`verAuto*`): con `panel-version.json` más nuevo, la página se recarga sola cuando `verOcupado()` da ''
+    (sin pedido a medio escribir ni corrección, guardado en el aire, ventana del panel o de pantalla completa —`VER_VENTANAS`, la misma lista de la
+    franja—, campo con el cursor, imágenes sin pegar, y quieta `VER_AUTO_QUIETO_MS`=60 s; escondida, enseguida). Avisa 15 s con «Actualizar ahora» y
+    «✋»; tocar la frena. Freno de vueltas: si se recargó por X y llegó una más vieja, no vuelve a recargar sola por X (`me_ver_auto_no`). Solo
+    alcanza a las ventanas que ya tienen esta página: lo abierto hoy necesita UNA recarga más. Playwright: solo con `VER_AUTO_PRUEBA`.
+  · `tests/test_nota_foto_servidor.js` (42); `test_nota_foto` 10a cambió a conciencia (editar con foto la sigue pidiendo).
 - ✅ **Marcar entregado desde la ficha de Mis pedidos** (11/12, dueño: *«en mis fichas poneme un botón para marcar entregado»*; página 2026-12-11-f):
   con Eduardo elegido (`MIS_VE_DEP`) o con la contraseña, «✅ Marcar entregado» / «↩️ Sacar» (`misEntBtnHtml` → `misEntregado` → `toggleEntregado(id,
   donde)`, lo mismo que Administración; queda «Mis pedidos (ficha)» en la historia). Una vendedora no lo ve. `tests/test_mis_entregado.js` (7).
