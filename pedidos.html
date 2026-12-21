@@ -34073,9 +34073,13 @@ var FORM_NOTA_FOTOS=[], NOTA_FOTO={ sub:0, gen:0, ia:null, vuelo:false, esp:null
 function notaFotoActiva(){ try{ return !navigator.webdriver || !!window.NOTA_FOTO_PRUEBA; }catch(e){ return true; } }
 function notaFotosDe(p){ var x=p && p.productos && p.productos[0]; return compsArr(x && x.nfot).slice(0, 1); }
 function notaFotoVend(){ return String((document.getElementById('f-vendedor')||{}).value||'').trim(); }
-function notaFotoPide(){
+/* Una venta del equipo (📄 OC, no Eduardo, ROHO ni internos): la que puede llevar la foto. */
+function notaFotoDelEquipo(){
   if(!notaFotoActiva() || docTipoSel()!=='OC') return false;
-  var v=notaFotoVend(); if(!v || esVendedorLite(v) || cliEsInterno(v)) return false;
+  var v=notaFotoVend(); return !!(v && !esVendedorLite(v) && !cliEsInterno(v));
+}
+function notaFotoPide(){
+  if(!notaFotoDelEquipo()) return false;
   if(EDIT_ID && !borradorDe(EDIT_ID) && !notaFotoTenia()) return false;   // 📷 (21/12) una venta que YA tenía la foto la sigue pidiendo
   return true;
 }
@@ -34118,7 +34122,7 @@ function notaFotoIaHtml(){
 }
 function notaFotoPintar(){
   var box=document.getElementById('nota-foto-box'); if(!box) return;
-  var arr=compsArr(FORM_NOTA_FOTOS), pide=notaFotoPide(), ve=notaFotoActiva() && docTipoSel()==='OC' && (pide || arr.length>0);
+  var arr=compsArr(FORM_NOTA_FOTOS), pide=notaFotoPide(), ve=notaFotoActiva() && docTipoSel()==='OC' && (pide || arr.length>0 || notaFotoDelEquipo());   // 📷 (21/12) una venta vieja sin foto se la puede subir al corregirla
   if(!ve){ if(!box.hidden){ box.hidden=true; box.innerHTML=''; } return; }
   var h='<div class="nfo-t">📷 Foto de la nota de venta'+(pide?' <span class="req">*</span>':'')+'</div><div class="nfo-fila">';
   arr.forEach(function(fid, i){ h+='<span class="foto">'+fotoImgHtml(fid,{ alt:'Foto de la nota de venta', title:'Ver en grande', onclick:'notaFotoVer()' })+
@@ -34148,7 +34152,8 @@ function notaFotoElegida(ev){
 }
 /* Sube la foto y, si la venta la pide, se la pasa a Claude. Devuelve la promesa (las pruebas la esperan). */
 function notaFotoSubir(f){
-  if(!f || NOTA_FOTO.sub>0 || compsArr(FORM_NOTA_FOTOS).length) return Promise.resolve();
+  if(!f || NOTA_FOTO.sub>0 || (compsArr(FORM_NOTA_FOTOS).length && !notaFotoFija())) return Promise.resolve();   // 🔄 (21/12) la fija se cambia por otra
+  var antesFid=compsArr(FORM_NOTA_FOTOS)[0]||'';
   var gen=++NOTA_FOTO.gen; NOTA_FOTO.ia=null; NOTA_FOTO.vuelo=false; NOTA_FOTO.sinEsperar=false; NOTA_FOTO.igual=null;
   NOTA_FOTO.sub=1; notaFotoPintar();
   toast('Achicando y subiendo la foto de la nota…','ok');
@@ -34162,6 +34167,7 @@ function notaFotoSubir(f){
     NOTA_FOTO.sub=0;
     if(!res || !res.ok || !res.fotoId){ notaFotoPintar(); toast('No se pudo guardar la foto de la nota'+(res && res.error ? (' ('+res.error+')') : '')+': probá de nuevo.','err'); return; }
     FORM_NOTA_FOTOS=[res.fotoId];
+    if(antesFid && antesFid!==res.fotoId){ var _pv=EDIT_ID ? findById(EDIT_ID) : null; if(!(_pv && notaFotosDe(_pv).indexOf(antesFid)>=0)) borrarFotoSiNadieLaUsa(antesFid); }   // la que se cambió y nadie guardó
     notaFotoPintar(); notaFotoAvisar();
     toast('Foto de la nota lista ✓ · '+fotoTiempoTxt(),'ok');
     if(notaFotoPide()) return notaFotoLeer(dataUrl, res.fotoId, gen);
@@ -75301,8 +75307,8 @@ window.addEventListener('beforeunload', function(e){
    🔄 «HAY UNA VERSIÓN NUEVA DEL PANEL» (30/10, §4nx; dueño: «la app del panel se actualiza sola o que onda?» → «si hazlo»).
    La página nunca se guarda en el aparato (sw.js va siempre a internet), pero una ventana que quedó ABIERTA sigue con la
    versión con la que se abrió hasta que alguien aprieta F5. Esto mira cada `VER_CADA_MS` (y al volver a la ventana) el
-   archivo chico `panel-version.json`; si dice una versión más nueva que `PANEL_V`, sale un cartel con «Recargar». Nunca
-   recarga solo: puede haber un pedido a medio escribir.
+   archivo chico `panel-version.json`; si dice una versión más nueva que `PANEL_V`, sale un cartel con «Recargar».
+   Desde el 21/12 se recarga SOLA cuando nadie la está usando (ver «LA VERSIÓN NUEVA SE PONE SOLA», abajo).
    ⚠️ AL PUBLICAR pedidos.html, subir `PANEL_V` y `panel-version.json` JUNTOS (fecha-letra; comparar como texto ordena).
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
@@ -75375,7 +75381,8 @@ function verIr(){
   location.href=location.pathname+'?'+q.join('&')+location.hash;
 }
 /* 🔄⏱️ LA VERSIÓN NUEVA SE PONE SOLA (21/12; dueño: «las actualizaciones se deben forzar y hacer solas, los vendedores no le dan
-   actualizar»). El 17-18/12 entraron ventas sin la foto de la nota desde ventanas que seguían con una página de antes de la regla.
+   actualizar»). El 12 y el 17-18/12 entraron ventas sin la foto de la nota; una ventana con una página de antes es la causa más probable
+   (no se puede saber con los datos de la planilla).
    Ahora, con una versión nueva, la página se recarga SOLA apenas nadie la está usando (`verOcupado` da ''): sin un pedido a medio
    escribir ni en corrección, sin un guardado en el aire, sin una ventana del panel abierta, sin el cursor en un campo, sin imágenes
    sin pegar y sin tocar nada hace `VER_AUTO_QUIETO_MS` (con la pestaña escondida, enseguida). Antes avisa `VER_AUTO_AVISO_MS` con
@@ -75384,9 +75391,14 @@ function verIr(){
 var VER_AUTO_QUIETO_MS=60000, VER_AUTO_AVISO_MS=15000, VER_AUTO_CADA_MS=20000;
 var VER_AUTO={ toque:Date.now(), hasta:0, tic:0, motivo:'' };
 function verAutoActivo(){
+  if(VER.nueva && verAutoNoVa(VER.nueva)) return false;   // ya se recargó por esa versión y no llegó: el cartel de siempre
   try{ if(window.VER_AUTO_PRUEBA) return true; if(navigator.webdriver) return false; }catch(e){}
   return verActivo();
 }
+/* 🔁 Freno de vueltas: si se recargó por la versión X y la página que llegó sigue siendo más vieja (el archivo de la versión se publicó antes
+   que la página, o GitHub todavía da la copia vieja), no se vuelve a recargar sola por X en esta pestaña: queda el cartel con «Recargar». */
+function verAutoNoVa(v){ try{ return sessionStorage.getItem('me_ver_auto_no')===String(v); }catch(e){ return false; } }
+(function(){ try{ var v=window.VER_VINO_NV; if(v && /^\d{4}-\d{2}-\d{2}-[a-z]$/.test(v) && v>PANEL_V) sessionStorage.setItem('me_ver_auto_no', v); }catch(e){} })();
 function verOcupado(){
   try{
     var b=document.getElementById('f-submit'); if(b && b.disabled) return 'enviando';
@@ -75395,12 +75407,24 @@ function verOcupado(){
     if(FORM_NUEVO_BASE && formNuevoHuella()!==FORM_NUEVO_BASE) return 'pedido';
     if(typeof imagenesSinPegar==='function' && imagenesSinPegar().length) return 'pedido';
     if(CTA_PAGO && compsArr(CTA_PAGO.comps).length) return 'pago';
+    if(Object.keys(CTA_PAGO_POR_ID||{}).some(function(k){ return compsArr((CTA_PAGO_POR_ID[k]||{}).comps).length; })) return 'pago';
     var m=document.getElementById('modal'); if(m && m.classList.contains('on')) return 'ventana';
+    if(verVentanaAbierta()) return 'ventana';
     var a=document.activeElement;
     if(a && a!==document.body && (a.isContentEditable || /^(TEXTAREA|SELECT)$/.test(a.tagName) || (a.tagName==='INPUT' && !/^(button|submit|checkbox|radio|reset|file|image)$/i.test(a.type||'')))) return 'escribiendo';
   }catch(e){ return 'error'; }
   if(!document.hidden && Date.now()-VER_AUTO.toque<VER_AUTO_QUIETO_MS) return 'usando';
   return '';
+}
+/* Una ventana de pantalla completa a la vista (cierre de entregas, Excel, retiro, ROHO, Stock, chat, la ciudad…): alguien está trabajando ahí.
+   La lista es la de la franja de arriba (`html.wco …`): una ventana NUEVA a pantalla completa va en las dos. */
+var VER_VENTANAS='.adm-ov,#stock-overlay,#alm-overlay,#visor,.modal-overlay,#pap-overlay,#obs-conf,.pal-ov,.dep-modal,.pm-overlay,#pt-ov,.preg-ov,#nb-ov,.quien,[id$="-overlay"]';
+function verVentanaAbierta(){
+  try{
+    var L=document.querySelectorAll(VER_VENTANAS);
+    for(var i=0;i<L.length;i++){ var e=L[i]; if(e.hidden || !e.getClientRects().length) continue; var cs=getComputedStyle(e); if(cs.display!=='none' && cs.visibility!=='hidden' && cs.opacity!=='0') return true; }
+  }catch(e){}
+  return false;
 }
 function verAutoTic(){
   if(!VER.nueva || !verAutoActivo()){ VER_AUTO.hasta=0; return; }

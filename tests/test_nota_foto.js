@@ -212,7 +212,7 @@ const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'),
     o.guardo = window._saves > n0; o.nfot = u.productos[0].nfot; o.fotos2 = u.fotos; o.nfia = u.productos[0].nfia;
     return o;
   }, id3);
-  chk('10a · editar una venta guardada no la vuelve a pedir y conserva su foto y lo que dijo Claude', !c10.pide && c10.guardo && JSON.stringify(c10.nfot) === JSON.stringify([fid3]) && (c10.fotos2 || []).indexOf(fid3) >= 0 && c10.nfia && c10.nfia.ok === true, c10);
+  chk('10a · editar una venta guardada con la foto la sigue pidiendo (21/12: no se puede sacar) y la guarda con lo que dijo Claude sin volver a subirla', c10.pide && c10.guardo && JSON.stringify(c10.nfot) === JSON.stringify([fid3]) && (c10.fotos2 || []).indexOf(fid3) >= 0 && c10.nfia && c10.nfia.ok === true, c10);
   const c10b = await ev(async () => {
     var viejo = { id: 'viejo1', oc: '11-500', nota: '999', vendedor: 'Carola Chavez', cliente: 'LUIS PAZ', celular: '71111111', zona: 'Norte', direccion: 'X', fecha: '2026-12-15', turno: 'AM',
       ts: Date.now() - 86400000 * 5, saldo: 1000, acuenta: 0, pagado: false, metodoPago: '', productos: [{ desc: 'TITANIO LATEX', medida: '160x190', cant: 1, precio: 1000 }], fotos: [] };

@@ -2707,15 +2707,21 @@ function importePedidoValido_(v, anterior) {
    sin SUBIR LA NOTA DE VENTA?» → «si arma 1 y 2»). Desde la página 2026-12-11-e el formulario la pide, pero solo la página: el 12 y el
    17-18/12 entraron cinco ventas del equipo sin foto desde ventanas que seguían con una página de antes (nadie recarga) o editándolas.
    Ahora una venta del equipo (📄 OC: no ATC ni RPT, no Eduardo, ROHO ni los internos de `WA_EFE_FUERA`, no filas del sistema, retiros
-   ni borradores de Kommo) sin `productos[0].nfot` no entra: NUEVA, al completar un borrador, o al editar una que YA tenía la foto
+   ni borradores de Kommo) sin `nfot` en sus productos no entra: NUEVA, al completar un borrador, o al editar una que YA tenía la foto
    (sacarla no se puede, solo reemplazarla). Una venta vieja sin foto se sigue pudiendo corregir. Con la contraseña de Administración la
-   página deja guardar sin foto y lo anota (`nfia.err='sin_foto'`): esa pasa. ⚠️ Un camino NUEVO que cree ventas del equipo manda `nfot`. */
-function notaFotoTiene_(prods) {
-  var x = (prods && prods[0]) || {}, f = x.nfot;
-  if (typeof f === 'string') return !!f.trim();
-  return !!(f && f.length && f.some(function (i) { return String(i || '').trim(); }));
+   página deja guardar sin foto y lo anota (`nfia.err='sin_foto'`): esa pasa. ⚠️ Un camino NUEVO que cree ventas del equipo manda `nfot`.
+   🔌 Corre solo con la propiedad `NOTA_FOTO_SRV`=1, que pone ▶ `prenderFotoNotaServidorUnaVez` (archivo APARTE
+   `herramientas/foto_nota_servidor.gs`; Propiedades del script es de solo lectura con más de 50). Sin ella, todo sigue como antes: así
+   las pruebas de siempre, que guardan ventas inventadas sin foto, no cambian. */
+function notaFotoTiene_(prods) {   // en CUALQUIER producto (la página la pone en el primero; un camino que reordene no tiene que chocar)
+  return (prods || []).some(function (x) {
+    var f = x && x.nfot;
+    if (typeof f === 'string') return !!f.trim();
+    return !!(f && f.length && f.some(function (i) { return String(i || '').trim(); }));
+  });
 }
 function notaFotoFalta_(p, viejo) {
+  if (cfgProp_('NOTA_FOTO_SRV') !== '1') return false;   // el interruptor (archivo aparte herramientas/foto_nota_servidor.gs): sin él, como antes
   var id = String((p && p.id) || '');
   if (!id || id.indexOf('__') === 0) return false;
   if (String(p.estado || '').toLowerCase().indexOf('borrador') >= 0) return false;
@@ -2724,8 +2730,7 @@ function notaFotoFalta_(p, viejo) {
   if (!v || waEfeFuera_(v) || /\broho\b/i.test(v)) return false;
   var prods = Array.isArray(p.productos) ? p.productos : [];
   if (notaFotoTiene_(prods)) return false;
-  var ia = (prods[0] && prods[0].nfia) || null;
-  if (ia && ia.err === 'sin_foto') return false;   // con la contraseña de Administración
+  if (prods.some(function (x) { return x && x.nfia && x.nfia.err === 'sin_foto'; })) return false;   // con la contraseña de Administración
   if (!viejo) return true;
   if (String(viejo[HEADERS.indexOf('Estado stock')] || '').toLowerCase().indexOf('borrador') >= 0) return true;
   var vp = [];

@@ -34,11 +34,11 @@ function hacerPlanilla(filas) {
     })
   };
 }
-function servidor(src) {
+function servidor(src, props0) {
   const HDR = ['id', 'Fecha', 'N° OC', 'Vendedor', 'Cliente', 'Productos', 'Celular', 'Turno', 'Zona', 'Dirección', 'Link Maps', 'Pagado', 'Saldo (Bs)', 'ts',
     '_productos_json', 'Método pago', 'Observaciones', 'Estado stock', 'Entregado', 'Vehículo', 'Chofer', 'Garantía (a nombre de)', 'Nota de venta',
     'A cuenta (Bs)', 'Facturar a', 'NIT', 'N° del día', 'Verificado', 'Fotos entrega', 'Revisión'];
-  const sh = hacerPlanilla([HDR]), shR = hacerPlanilla([]), props = {};
+  const sh = hacerPlanilla([HDR]), shR = hacerPlanilla([]), props = Object.assign({}, props0 || {});
   const cache = { _m: {}, get(k) { return Object.prototype.hasOwnProperty.call(this._m, k) ? this._m[k] : null; }, put(k, v) { this._m[k] = String(v); }, putAll(o) { for (const k in o) this._m[k] = String(o[k]); }, remove(k) { delete this._m[k]; }, removeAll() {} };
   const ctx = {
     console, Date,
@@ -75,7 +75,14 @@ const conFoto = (p, f) => { p.productos[0].nfot = [f || 'FOTO1']; return p; };
 (async () => {
   console.log('\n── 1. El servidor ──');
   {
-    const S = servidor(fs.readFileSync(GS, 'utf8'));
+    const S0 = servidor(fs.readFileSync(GS, 'utf8'));
+    const r0 = S0.guardar(venta('A0'));
+    chk('1·. sin el interruptor (NOTA_FOTO_SRV) el servidor sigue como antes', r0.ok === true, r0);
+    const ap = fs.readFileSync(path.join(RAIZ, 'herramientas', 'foto_nota_servidor.gs'), 'utf8'), P = {};
+    const c2 = { PropertiesService: { getScriptProperties: () => ({ setProperty: (k, v) => { P[k] = v; }, deleteProperty: (k) => { delete P[k]; }, getProperty: (k) => P[k] == null ? null : P[k] }) }, Logger: { log() {} } };
+    vm.createContext(c2); vm.runInContext(ap, c2); c2.prenderFotoNotaServidorUnaVez();
+    chk('1··. el archivo aparte lo prende (y no choca con nombres de Código.gs)', P.NOTA_FOTO_SRV === '1' && !/function (notaFoto|doSave|doPost)/.test(ap), P);
+    const S = servidor(fs.readFileSync(GS, 'utf8'), P);
     let r = S.guardar(venta('A1'));
     chk('1a. una venta nueva del equipo sin la foto → falta_nota_foto y no entra', r.ok === false && r.error === 'falta_nota_foto' && !S.fila('A1'), r);
     chk('1b. …y queda en «Rechazos» con el motivo', S.rechazos().some(f => /falta la foto de la nota/.test(f.join('|'))), S.rechazos().length);
@@ -114,7 +121,7 @@ const conFoto = (p, f) => { p.productos[0].nfot = [f || 'FOTO1']; return p; };
     r = S.guardar(p2);
     chk('1o. y con la contraseña se puede sacar', r.ok === true && !(S.fila('A2').productos[0].nfot || []).length, r);
     r = S.guardar(Object.assign(venta('A5'), { productos: [{ desc: 'X', cant: 1 }, { desc: 'Y', cant: 1, nfot: ['F9'] }] }));
-    chk('1p. la foto tiene que estar en el PRIMER producto', r.ok === false && r.error === 'falta_nota_foto', r);
+    chk('1p. la foto en otro producto (no el primero) también vale', r.ok === true, r);
   }
 
   console.log('\n── 2 y 3. La página ──');
@@ -123,7 +130,7 @@ const conFoto = (p, f) => { p.productos[0].nfot = [f || 'FOTO1']; return p; };
   await ctx.route(/^https:\/\//, r => r.abort());
   const page = await ctx.newPage();
   const errores = []; page.on('pageerror', e => errores.push(e.message));
-  page.on('dialog', d => d.dismiss());
+  page.on('dialog', d => d.accept());
   await page.goto('file://' + PEDIDOS, { waitUntil: 'load' });
   await page.waitForTimeout(500);
   const ev = (f, a) => page.evaluate(f, a).catch(e => ({ __err: String((e && e.message) || e).slice(0, 200) }));
@@ -151,6 +158,24 @@ const conFoto = (p, f) => { p.productos[0].nfot = [f || 'FOTO1']; return p; };
   await ev(() => { try { resetForm(); } catch (e) {} EDIT_ID = null; });
   e = await abrirEd('SINF');
   chk('2f. una venta vieja SIN foto se edita como antes (no la pide)', e.pide === false, e);
+  chk('2f2. …pero la caja está, para subírsela', /Subir la foto de la nota/.test(e.html), e.html.slice(0, 200));
+  await ev(() => { try { resetForm(); } catch (e) {} EDIT_ID = null; });
+  // 2h. Cambiar la foto de punta a punta: subir otra sobre la que tenía, guardar, y ver qué queda en el pedido
+  await abrirEd('CONF');
+  q = await ev(async () => {
+    window._n = 0; subirFoto = function () { return Promise.resolve({ ok: true, fotoId: 'NUEVA' + (++window._n) }); };
+    fotoCronometro = function () { return Promise.resolve('data:image/jpeg;base64,QUJDRA=='); };
+    servidorTiene = function () { return false; };
+    await notaFotoSubir(new File(['x'], 'nota.jpg', { type: 'image/jpeg' }));
+    await new Promise(r => setTimeout(r, 80));
+    var f = FORM_NOTA_FOTOS.slice(), n0 = window._saves.length;
+    submitPedido(); await new Promise(r => setTimeout(r, 700));
+    var g = window._saves[window._saves.length - 1] || {};
+    return { f: f, guardo: window._saves.length > n0, nfot: g.productos && g.productos[0] && g.productos[0].nfot, fotos: g.fotos };
+  });
+  chk('2h. 🔄 cambia la foto: se guarda la NUEVA en el pedido y la vieja sale de la columna de fotos',
+    q.guardo && (q.nfot || [])[0] === 'NUEVA1' && (q.fotos || []).indexOf('NUEVA1') >= 0 && (q.fotos || []).indexOf('FOTOX') < 0, q);
+  await ev(() => { try { closeModal(); } catch (e) {} try { resetForm(); } catch (e) {} EDIT_ID = null; });
   q = await ev(() => { try { resetForm(); } catch (e) {} EDIT_ID = null; return [motivoDelServidor('falta_nota_foto'), RECHAZOS_FIRMES.falta_nota_foto, rechazoTxt('falta_nota_foto')]; });
   chk('2g. la página conoce el rechazo nuevo (firme, con su texto)', /foto de la nota/.test(q[0]) && q[1] === 1 && /foto de la nota/.test(q[2]), q);
 
@@ -197,8 +222,16 @@ const conFoto = (p, f) => { p.productos[0].nfot = [f || 'FOTO1']; return p; };
   chk('3e. corrigiendo un pedido tampoco recarga', q.fue === 0 && q.m === 'corrigiendo', q);
   q = await ev(() => { window._fue = 0; VER_AUTO.hasta = 0; VER_AUTO.toque = 0; openModal('<div>hola</div>'); verAutoTic(); var r = { fue: window._fue, m: VER_AUTO.motivo }; closeModal(); return r; });
   chk('3f. con una ventana del panel abierta tampoco', q.fue === 0 && q.m === 'ventana', q);
+  q = await ev(() => { window._fue = 0; VER_AUTO.hasta = 0; VER_AUTO.toque = 0;
+    var d = document.createElement('div'); d.className = 'adm-ov'; d.style.cssText = 'position:fixed;inset:0;display:flex'; d.textContent = 'cierre'; document.body.appendChild(d);
+    verAutoTic(); var r = { fue: window._fue, m: VER_AUTO.motivo }; d.remove(); return r; });
+  chk('3f2. con una ventana de pantalla completa abierta (cierre, Excel, Stock…) tampoco', q.fue === 0 && q.m === 'ventana', q);
   q = await ev(() => { window._fue = 0; VER.nueva = ''; VER_AUTO.hasta = 0; VER_AUTO.toque = 0; verAutoTic(); return window._fue; });
   chk('3g. sin versión nueva no hace nada', q === 0, q);
+  q = await ev(() => { window._fue = 0; VER.nueva = '2099-01-01-a'; sessionStorage.setItem('me_ver_auto_no', '2099-01-01-a'); VER_AUTO.hasta = 0; VER_AUTO.toque = 0;
+    verAutoTic(); verPintar(); var b = document.getElementById('ver-nueva'); var r = { fue: window._fue, t: b && !b.hidden ? b.innerText : '' };
+    sessionStorage.removeItem('me_ver_auto_no'); VER.nueva = ''; verPintar(); return r; });
+  chk('3h. freno de vueltas: si ya se recargó por esa versión y no llegó, no recarga sola otra vez (queda «Recargar»)', q.fue === 0 && /Recargar/.test(q.t) && !/se actualiza en/.test(q.t), q);
 
   chk('4. sin errores en la página', errores.length === 0, errores.join(' | '));
   await browser.close();
