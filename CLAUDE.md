@@ -3728,6 +3728,7 @@ El monto de «Vendido en» (y «Ver la lista ›»), «✅ Entregado o facturado
 
 ## Vendedoras
 Mirian Salazar, Maria Flores, Isabel Robledo, Carola Chavez (+ Jonathan Monje). Sucursales: Mia Plaza, Buenos Aires, Central.
+**👤 (21/12, dueño: «arregla lo del nombre completo») «Carola Patricia Landívar» = Patricia Landivar**: `VENDEDOR_ALIAS` (página: `vendClave` en `mismoVendedor`, `nombreCanonico`) y `WA_VEND_ALIAS` (`.gs`, en `waMarca_`) → Heaven, misma fila; página 2026-12-21-a, servidor 2026-12-21-a. Un alias nuevo va en los DOS (`tests/test_vendedor_alias.js` los compara).
 **👥 (16/12, dueño) Midori Saavedra → Central y Patricia Landivar → Ventura Mall, Heaven; Valeria Barboza pasa de «Nueva en práctica» a la Tienda Banzer** (página 2026-12-16-c, servidor 2026-12-16-b solo con `WA_MARCAS`). ⚠️ En `VENDEDOR_SUCURSAL` `/LANDIVAR/` va ANTES de `/CAROLA/` (su nombre completo es «Carola Patricia Landívar»). Su WhatsApp para el bot va en la propiedad `WA_VENDEDORAS`.
 **👥 Desde el 02/11/2026 (dueño): Andrea Orias y Fabián Godoy, los dos de Heaven** — Andrea en la **Tienda Banzer** y Fabián en **Ventura Mall** (desde el 07/11, como dice Kommo, Fabián en Central hasta que abra Ventura, §4oo),
 tiendas nuevas. Un vendedor nuevo va en: `VENDEDORES`, `MARCAS`, `BANCOS_POR_VENDEDOR`, `VENDEDOR_SUCURSAL` (pedidos.html) y en el `.gs`
