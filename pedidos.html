@@ -11951,7 +11951,7 @@ function dayNumMap(){ var byF={},map={},i,f; for(i=0;i<STATE.length;i++){ var p=
 /* Version del Apps Script que hay PUBLICADA (no la guardada). El servidor la manda en cada
    respuesta; sirve para saber si el "Implementar → Nueva versión" realmente se hizo. */
 var SERVER_VER='';
-var SCRIPT_VERSION_ESPERADA='2026-12-21-a';   // (21/12) 👥 «Carola Patricia Landívar» = Patricia Landivar en la marca del bot · antes «2026-12-19-a»: (19/12) 🧷 el efectivo con el tilde que perdió su cobro y el bot «Ya lo recibí» en dos tiempos (Jarvis D17/D21) · (18/12) 📒 la foto diaria de las proyecciones en la hoja «Proyección diaria» · antes «2026-12-18-b»: (18/12, dueño) 🌙 el bono Titanio lo decide la foto del lunes a las 21:00 · antes «2026-12-17-e»: (17/12, Jarvis D31) 🏬 el cierre de las 21:15 pone a las vendedoras nuevas en su tienda · antes «2026-12-16-b»: (16/12) 👥 Midori Saavedra y Patricia Landivar en las vendedoras de Heaven del bot · antes «2026-12-16-a»: (16/12) 💰 la venta grande va por marca: Heaven más de 10.000, Sueña más de 5.000 · (15/12) 📌 el efectivo de noviembre sin retiro va aparte en el aviso del bot · antes «2026-12-14-a»: (14/12) 📷 hasta 10 fotos: una página sin F5 no pisa las de más ·   // (13/12) 🛡️ montos y fechas que no se pierden, la serie RPT y la referencia de ROHO · (12/12) ⚖️🤖 la pre-decisión de Claude de una revisión de venta (crvPredecir) · (10/12) Bloki para todos; antes «2026-11-23-h»:   // (23/11, 11-23-h) ✍️ «¿Quién lo atiende?» y el cruce: quien CREÓ el lead y anota en él (cualquier nota) lo atiende 15 días desde la nota; es la 21-a + eso, SIN la Papelera ni la prueba del respaldo (22-a, descartadas) · (21/11, 11-21-a) 📝 la nota de Kommo de visita o compra cuenta en «¿Quién lo atiende?» y en el cruce de ventas · (20/11, 11-20-d) 📅 un pedido NUEVO forzado (Importar ROHO para el día elegido, aunque esté lleno o cerrado) entra · (20/11, 11-20-c, IMPLEMENTADO por el dueño) 🔀 el cruce de ventas («tu cliente acaba de comprar» a la asesora que lo atendía, list.cx para «Pedir revisión») · (20/11, 11-20-b) 📄 el PDF del pedido del cliente (pdfPedido), 🔧 la ATC contra costo en el efectivo del WhatsApp y 📥 las ventas de Sueña desde su Kommo a la bandeja (20/11, 11-20-a) 📞 «¿Quién lo atiende?» (quienAtiende) · antes: (16/11, 11-16-a) 💬 el chat del equipo, 🤖 Claude lee las observaciones, las fotos de las ATC y la nota contra los precios, 🧠 el porqué de la semana, la mano del equipo, las ATC, los productos y el stock de la semana, 🏆 el bono Titanio con la foto del lunes · antes: (15/11, 11-15-a) 💳 el voucher de la tarjeta trae el lote, la autorización y el banco del POS (mejora 331: la página los muestra y compara solo con esta versión); el cierre del día con la meta y las tiendas, por qué se movió la proyección, el cierre del mes, Black Friday y las preguntas del dueño (332, 336, 339, 340, 341)
+var SCRIPT_VERSION_ESPERADA='2026-12-21-b';   // (21/12, b) 📷 el servidor también exige la foto de la nota de venta (falta_nota_foto) · (21/12) 👥 «Carola Patricia Landívar» = Patricia Landivar en la marca del bot · antes «2026-12-19-a»: (19/12) 🧷 el efectivo con el tilde que perdió su cobro y el bot «Ya lo recibí» en dos tiempos (Jarvis D17/D21) · (18/12) 📒 la foto diaria de las proyecciones en la hoja «Proyección diaria» · antes «2026-12-18-b»: (18/12, dueño) 🌙 el bono Titanio lo decide la foto del lunes a las 21:00 · antes «2026-12-17-e»: (17/12, Jarvis D31) 🏬 el cierre de las 21:15 pone a las vendedoras nuevas en su tienda · antes «2026-12-16-b»: (16/12) 👥 Midori Saavedra y Patricia Landivar en las vendedoras de Heaven del bot · antes «2026-12-16-a»: (16/12) 💰 la venta grande va por marca: Heaven más de 10.000, Sueña más de 5.000 · (15/12) 📌 el efectivo de noviembre sin retiro va aparte en el aviso del bot · antes «2026-12-14-a»: (14/12) 📷 hasta 10 fotos: una página sin F5 no pisa las de más ·   // (13/12) 🛡️ montos y fechas que no se pierden, la serie RPT y la referencia de ROHO · (12/12) ⚖️🤖 la pre-decisión de Claude de una revisión de venta (crvPredecir) · (10/12) Bloki para todos; antes «2026-11-23-h»:   // (23/11, 11-23-h) ✍️ «¿Quién lo atiende?» y el cruce: quien CREÓ el lead y anota en él (cualquier nota) lo atiende 15 días desde la nota; es la 21-a + eso, SIN la Papelera ni la prueba del respaldo (22-a, descartadas) · (21/11, 11-21-a) 📝 la nota de Kommo de visita o compra cuenta en «¿Quién lo atiende?» y en el cruce de ventas · (20/11, 11-20-d) 📅 un pedido NUEVO forzado (Importar ROHO para el día elegido, aunque esté lleno o cerrado) entra · (20/11, 11-20-c, IMPLEMENTADO por el dueño) 🔀 el cruce de ventas («tu cliente acaba de comprar» a la asesora que lo atendía, list.cx para «Pedir revisión») · (20/11, 11-20-b) 📄 el PDF del pedido del cliente (pdfPedido), 🔧 la ATC contra costo en el efectivo del WhatsApp y 📥 las ventas de Sueña desde su Kommo a la bandeja (20/11, 11-20-a) 📞 «¿Quién lo atiende?» (quienAtiende) · antes: (16/11, 11-16-a) 💬 el chat del equipo, 🤖 Claude lee las observaciones, las fotos de las ATC y la nota contra los precios, 🧠 el porqué de la semana, la mano del equipo, las ATC, los productos y el stock de la semana, 🏆 el bono Titanio con la foto del lunes · antes: (15/11, 11-15-a) 💳 el voucher de la tarjeta trae el lote, la autorización y el banco del POS (mejora 331: la página los muestra y compara solo con esta versión); el cierre del día con la meta y las tiendas, por qué se movió la proyección, el cierre del mes, Black Friday y las preguntas del dueño (332, 336, 339, 340, 341)
 // antes:   // (14/11, 11-14-b) 🏬 la tienda del mall: los toques del mostrador y la rueda (mallToque/mallLeer), cupos de más (__cupos_extra__), apartar el lugar mientras se cobra (apartarCupo), la caja de Ventura (__caja_tienda__ con sello), la venta grande al dueño, las cotizaciones (cotGuardar/cotMarcar/cotLeer) y el bot de las 48 h (apagado: COT_BOT)
 // antes:   // (14/11, 11-14-a) 🧾 «Leer la nota» (mejora 216) y 📅 el cliente elige el día nuevo por el bot (mejora 217): los dos botones aparecen solo con esta versión · (13/11, 11-13-b) 🛰️📚 «🚚 Entregas por camión» pide `gpsHist` (cómo le fue a cada camión según el GPS: la hoja «Historial GPS») solo con esta versión · 🏭⏳ lo vencido de los mayoristas, los lunes a las 08:00 a Contabilidad (solo el servidor) · (13/11, 11-13-a) 🪶 las almohadas no cuentan como productos en el cierre del día · (11/11, 11-11-a) 🛏️💚 el cierre del día con la proyección de Heaven y de Sueña (solo el servidor)   // (09/11, 11-09-a) 👥 lo que escribe un número del equipo no es un cliente (solo el servidor)   // (07/11, 11-07-f) 📍📉💬 la ubicación 2 días antes, «cómo va cada vendedor» los lunes y el dueño le pregunta al bot (solo el servidor)
 // antes: '2026-11-07-d' (07/11) 🎙️ al que le manda un audio al bot, le recuerda que es un asistente automático; el cierre con productos y el botón
@@ -12024,7 +12024,7 @@ var CLAVE_RECHAZADA=false;   // la última llamada volvió con «clave»
 var NO_ENCOLAR={};           // id → cuándo el servidor dio un «no» firme (ver queuePending)
 /* 🗑 `borrado` (28/09, .gs 2026-09-28-a): se guardó con sello una fila que ya no está — la borraron desde otro lado. Es un «no»
    definitivo: reintentarlo no la trae de vuelta, y volver a crearla es un pedido nuevo, a propósito. */
-var RECHAZOS_FIRMES={conflicto:1, cupos_llenos:1, dia_cerrado:1, oc_repetida:1, admin:1, borrado:1, feriado:1, falta_cliente:1, fecha_invalida:1, monto_invalido:1, cuenta_vieja:1};   // 🏭📲 (08/12) `cuenta_vieja`: .gs 2026-12-08-b, la cuenta de producción con una lectura vieja   // 🧾 (16/11) `falta_cliente`: .gs 2026-11-16-a   // (30/09) `feriado`: el portero del .gs 2026-09-30-a
+var RECHAZOS_FIRMES={conflicto:1, cupos_llenos:1, dia_cerrado:1, oc_repetida:1, admin:1, borrado:1, feriado:1, falta_cliente:1, falta_nota_foto:1, fecha_invalida:1, monto_invalido:1, cuenta_vieja:1};   // 🏭📲 (08/12) `cuenta_vieja`: .gs 2026-12-08-b, la cuenta de producción con una lectura vieja   // 🧾 (16/11) `falta_cliente`: .gs 2026-11-16-a   // (30/09) `feriado`: el portero del .gs 2026-09-30-a
 /* «El servidor estaba ocupado» NO es un guardado perdido: al no estar en `RECHAZOS_FIRMES`,
    el panel lo devuelve a la cola y lo reenvía solo hasta que entra. El servidor igual lo
    anota en su lista de rechazos (registra todo lo que contestó que no), así que la pantalla
@@ -12785,7 +12785,7 @@ function rechazoFirme(rec, res, colaTxt){
     if(res.error==='admin' && res.motivo==='clave_mal'){ ADMIN_KEY_LOCAL=''; try{ localStorage.removeItem(LS_ADMIN_KEY); }catch(e){} }
     if(res.error==='borrado' && !BORRADO_FUERA[String(rec.id)]) BORRADO_FUERA[String(rec.id)]={ t:Date.now(), cliente:String(rec.cliente||'') };   // (28/09) el formulario lo dice así
     var _fr=res.fecha||rec.fecha||'';   // (29/11) si el servidor no manda la fecha, la del pedido: decía «el  está cerrado»
-    var m={fecha_invalida:'la fecha de entrega no es válida', falta_cliente:'falta el nombre del cliente',
+    var m={fecha_invalida:'la fecha de entrega no es válida', falta_cliente:'falta el nombre del cliente', falta_nota_foto:'falta la foto de la nota de venta',
            monto_invalido:res.campo==='acuenta'?'revisá el monto a cuenta':'revisá el saldo',
            cupos_llenos:'el turno '+(res.turno||rec.turno||'')+' del '+fmtFecha(_fr)+' está lleno',
            dia_cerrado:'el '+fmtFecha(_fr)+' está cerrado',
@@ -30007,8 +30007,8 @@ function submitPedido(){
         if(prev) upsert(prev); else STATE=STATE.filter(function(p){return p.id!==rec.id;}); saveMirror(); updateStats();   // §4eo
         if(UNLOCKED) renderAdmin();
         var _e=String(res.error||'');
-        if(_e==='fecha_invalida' || _e==='monto_invalido' || _e==='falta_cliente'){
-          var campo=_e==='fecha_invalida'?'f-fecha':_e==='falta_cliente'?(_rpt?'f-rpt-suc':'f-cliente'):(res.campo==='acuenta'?'f-acuenta':'f-saldo');
+        if(_e==='fecha_invalida' || _e==='monto_invalido' || _e==='falta_cliente' || _e==='falta_nota_foto'){
+          var campo=_e==='fecha_invalida'?'f-fecha':_e==='falta_cliente'?(_rpt?'f-rpt-suc':'f-cliente'):_e==='falta_nota_foto'?'nota-foto-box':(res.campo==='acuenta'?'f-acuenta':'f-saldo');
           markErr(campo); var control=document.getElementById(campo); if(control) control.focus();
           var _mt=motivoDelServidor(_e); toast('❌ No se guardó: '+_mt+'.','err',9000);
           renderCupoForm(); return;
@@ -34076,9 +34076,13 @@ function notaFotoVend(){ return String((document.getElementById('f-vendedor')||{
 function notaFotoPide(){
   if(!notaFotoActiva() || docTipoSel()!=='OC') return false;
   var v=notaFotoVend(); if(!v || esVendedorLite(v) || cliEsInterno(v)) return false;
-  if(EDIT_ID && !borradorDe(EDIT_ID)) return false;
+  if(EDIT_ID && !borradorDe(EDIT_ID) && !notaFotoTenia()) return false;   // 📷 (21/12) una venta que YA tenía la foto la sigue pidiendo
   return true;
 }
+/* 📷 (21/12, dueño: «si arma 1 y 2») La venta que se corrige YA tenía la foto de la nota: no se puede sacar, solo cambiar por otra
+   (con la contraseña de Administración, sí). El servidor 2026-12-21-b tampoco deja guardarla sin foto (`falta_nota_foto`). */
+function notaFotoTenia(){ var p=EDIT_ID ? findById(EDIT_ID) : null; return !!(p && notaFotosDe(p).length); }
+function notaFotoFija(){ return !!(EDIT_ID && !UNLOCKED && notaFotoTenia()); }
 function notaFotoListo(){ return !notaFotoPide() || UNLOCKED || compsArr(FORM_NOTA_FOTOS).length>0; }
 function notaFotoDig(t){ return String(t==null?'':t).replace(/\D+/g,'').replace(/^0+/,''); }
 function notaFotoSumaForm(){ var t=0; try{ getProductos().forEach(function(x){ t=r2(t+(Number(x.cant)||0)*(Number(x.precio)||0)); }); }catch(e){} return t; }
@@ -34118,7 +34122,8 @@ function notaFotoPintar(){
   if(!ve){ if(!box.hidden){ box.hidden=true; box.innerHTML=''; } return; }
   var h='<div class="nfo-t">📷 Foto de la nota de venta'+(pide?' <span class="req">*</span>':'')+'</div><div class="nfo-fila">';
   arr.forEach(function(fid, i){ h+='<span class="foto">'+fotoImgHtml(fid,{ alt:'Foto de la nota de venta', title:'Ver en grande', onclick:'notaFotoVer()' })+
-    '<button type="button" title="Quitar la foto" onclick="notaFotoQuitar()">✕</button></span>'; });
+    (notaFotoFija() ? '<button type="button" class="nfo-cambiar" title="Cambiar por otra foto (sacarla no se puede)" onclick="notaFotoAdjuntar(true)">🔄</button>'
+                    : '<button type="button" title="Quitar la foto" onclick="notaFotoQuitar()">✕</button>')+'</span>'; });
   if(NOTA_FOTO.sub>0) h+='<span class="atc-foto-sub">⏳ Subiendo la foto… esperá un momento</span>';
   else if(!arr.length) h+='<button type="button" class="nfo-add" id="nota-foto-add" onclick="notaFotoAdjuntar()">📷 Subir la foto de la nota</button>';
   h+='</div>';
@@ -34128,9 +34133,9 @@ function notaFotoPintar(){
   box.hidden=false;
 }
 function notaFotoVer(){ var a=compsArr(FORM_NOTA_FOTOS); if(a[0]) window.open(fotoVer(fidLimpio(a[0])),'_blank'); }
-function notaFotoAdjuntar(){
+function notaFotoAdjuntar(cambiar){
   if(!CONNECTED){ toast('Sin conexión: conectate para subir la foto de la nota','err'); return; }
-  if(NOTA_FOTO.sub>0 || compsArr(FORM_NOTA_FOTOS).length) return;
+  if(NOTA_FOTO.sub>0 || (compsArr(FORM_NOTA_FOTOS).length && !cambiar)) return;
   var el=document.getElementById('notafoto-input'); if(!el) return;
   el.value=''; el.click();
 }
@@ -34188,6 +34193,7 @@ function notaFotoAvisar(){ try{ if(typeof fxDerPintar==='function') fxDerPintar(
 /* Quitar: una recién subida (que ningún pedido nombra) se borra de Drive; la que el pedido ya tenía sale al guardar. */
 function notaFotoQuitar(){
   var arr=compsArr(FORM_NOTA_FOTOS), fid=arr[0]; if(!fid) return;
+  if(notaFotoFija()){ toast('📷 La foto de la nota no se puede sacar: tocá 🔄 para cambiarla por otra.','err',7000); return; }
   FORM_NOTA_FOTOS=[]; NOTA_FOTO.gen++; NOTA_FOTO.ia=null; NOTA_FOTO.vuelo=false; NOTA_FOTO.esp=null; NOTA_FOTO.sinEsperar=false; NOTA_FOTO.igual=null;
   notaFotoPintar(); notaFotoAvisar();
   var prev=EDIT_ID ? findById(EDIT_ID) : null;
@@ -34933,7 +34939,8 @@ function motivoDelServidor(err){
   if(m==='feriado') return 'ese día es feriado y el camión no sale: elegí otra fecha';
   if(m==='fecha_invalida') return 'revisá el día, mes y año de entrega';
   if(m==='monto_invalido') return 'revisá el saldo y lo que pagó a cuenta';
-  if(m==='falta_cliente') return 'falta el nombre del cliente';   // 🧾 (16/11, .gs 2026-11-16-a)
+  if(m==='falta_cliente') return 'falta el nombre del cliente';
+  if(m==='falta_nota_foto') return 'falta la foto de la nota de venta (subila en el pedido)';   // 📷 (21/12, .gs 2026-12-21-b)   // 🧾 (16/11, .gs 2026-11-16-a)
   return 'el servidor contestó: '+m.slice(0,80);
 }
 /* 🧾 (27/09) La lectura que está en camino: el cuadrito del saldo la espera en vez de pedir otra (`saldoLeer`, §4gj). */
@@ -35078,7 +35085,7 @@ function rechazoTxt(err){
            busy:'el servidor estaba ocupado', actualizar:'página vieja: esa computadora tiene que recargar (F5)',
            celda_llena:'no entraba en la celda de la planilla (más de 50.000 letras)',
            borrado:'lo habían borrado desde otro equipo (no se volvió a crear)',
-           falta_cliente:'faltaba el nombre del cliente', fecha_invalida:'la fecha de entrega no era válida',
+           falta_cliente:'faltaba el nombre del cliente', falta_nota_foto:'faltaba la foto de la nota de venta', fecha_invalida:'la fecha de entrega no era válida',
            monto_invalido:'el saldo o lo pagado a cuenta no tenían un importe válido',
            feriado:'era para un feriado (el camión no sale)' }[err] || err;
 }
@@ -64697,6 +64704,7 @@ function confirmarImportRoho(){
           e==='feriado'      ? ('el '+fmtFecha(p.fecha)+' es feriado'+(res.nombre?(' ('+res.nombre+')'):'')+' y el camión no sale: cargalo con otra fecha') :   // (30/09) portero del .gs 2026-09-30-a
           e==='oc_repetida'  ? ('esa nota ya la tiene '+((res.otro&&res.otro.cliente)||'otro pedido')) :
           e==='falta_cliente'? 'no tiene el nombre del cliente' :
+          e==='falta_nota_foto'? 'no tiene la foto de la nota de venta' :
           (e||'el servidor no lo aceptó')});
       }
       setTimeout(uno,0);
@@ -75299,7 +75307,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-21-a';
+var PANEL_V='2026-12-21-b';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -75328,13 +75336,14 @@ function verMirar(forzar){
     .then(function(j){
       var v=String((j&&j.v)||'');
       if(/^\d{4}-\d{2}-\d{2}-[a-z]$/.test(v) && v>PANEL_V){ VER.nueva=v; } else VER.nueva='';
-      verPintar(); return VER.nueva||null;
+      verPintar(); if(VER.nueva && verAutoActivo() && !VER_AUTO.hasta) verAutoTic(); return VER.nueva||null;
     })
     .catch(function(){ return null; })
     .then(function(x){ clearTimeout(tope); VER.corre=false; return x; });
 }
 function verPintar(){
   var b=document.getElementById('ver-nueva');
+  if(VER.nueva && verAutoActivo()){ verAutoPintar(); return; }
   var mostrar=!!VER.nueva && !((VER.despues[VER.nueva]||0)>Date.now());
   if(!mostrar){ if(b) b.hidden=true; return; }
   if(!b){ b=document.createElement('div'); b.id='ver-nueva'; b.className='ver-nueva no-print'; b.setAttribute('role','status'); document.body.appendChild(b); }
@@ -75357,11 +75366,74 @@ function verRecargar(){
       { titulo:'Estás corrigiendo un pedido y todavía no lo guardaste', icono:'✏️', aviso:true,
         lineas:['Si recargás ahora, se pierden los cambios sin guardar.', 'Si no, seguí y recargá después de guardar.'],
         no:'✏️ Seguir corrigiendo', si:'🔄 Recargar igual' }, _otra)) return false;
+  verIr();
+  return true;
+}
+function verIr(){
   var q=location.search.replace(/^\?/,'').split('&').filter(function(x){ return x && !/^nv=/.test(x); });
   q.push('nv='+encodeURIComponent(VER.nueva||PANEL_V));
   location.href=location.pathname+'?'+q.join('&')+location.hash;
-  return true;
 }
+/* 🔄⏱️ LA VERSIÓN NUEVA SE PONE SOLA (21/12; dueño: «las actualizaciones se deben forzar y hacer solas, los vendedores no le dan
+   actualizar»). El 17-18/12 entraron ventas sin la foto de la nota desde ventanas que seguían con una página de antes de la regla.
+   Ahora, con una versión nueva, la página se recarga SOLA apenas nadie la está usando (`verOcupado` da ''): sin un pedido a medio
+   escribir ni en corrección, sin un guardado en el aire, sin una ventana del panel abierta, sin el cursor en un campo, sin imágenes
+   sin pegar y sin tocar nada hace `VER_AUTO_QUIETO_MS` (con la pestaña escondida, enseguida). Antes avisa `VER_AUTO_AVISO_MS` con
+   «Actualizar ahora» y «Esperar»; tocar la página lo frena. Con algo a medio hacer espera y el cartel dice que se pone sola al
+   guardar. Lo guardado y la cola viven en el aparato: no se pierden. Ya no hay «✕ después». Playwright: solo con `VER_AUTO_PRUEBA`. */
+var VER_AUTO_QUIETO_MS=60000, VER_AUTO_AVISO_MS=15000, VER_AUTO_CADA_MS=20000;
+var VER_AUTO={ toque:Date.now(), hasta:0, tic:0, motivo:'' };
+function verAutoActivo(){
+  try{ if(window.VER_AUTO_PRUEBA) return true; if(navigator.webdriver) return false; }catch(e){}
+  return verActivo();
+}
+function verOcupado(){
+  try{
+    var b=document.getElementById('f-submit'); if(b && b.disabled) return 'enviando';
+    if(Object.keys(SAVE_EN_VUELO||{}).length || Object.keys(SAVE_EN_ESPERA||{}).length) return 'guardando';
+    if(EDIT_ID) return 'corrigiendo';
+    if(FORM_NUEVO_BASE && formNuevoHuella()!==FORM_NUEVO_BASE) return 'pedido';
+    if(typeof imagenesSinPegar==='function' && imagenesSinPegar().length) return 'pedido';
+    if(CTA_PAGO && compsArr(CTA_PAGO.comps).length) return 'pago';
+    var m=document.getElementById('modal'); if(m && m.classList.contains('on')) return 'ventana';
+    var a=document.activeElement;
+    if(a && a!==document.body && (a.isContentEditable || /^(TEXTAREA|SELECT)$/.test(a.tagName) || (a.tagName==='INPUT' && !/^(button|submit|checkbox|radio|reset|file|image)$/i.test(a.type||'')))) return 'escribiendo';
+  }catch(e){ return 'error'; }
+  if(!document.hidden && Date.now()-VER_AUTO.toque<VER_AUTO_QUIETO_MS) return 'usando';
+  return '';
+}
+function verAutoTic(){
+  if(!VER.nueva || !verAutoActivo()){ VER_AUTO.hasta=0; return; }
+  var r=verOcupado(); VER_AUTO.motivo=r;
+  if(r){ VER_AUTO.hasta=0; verAutoPintar(); return; }
+  if(document.hidden){ verIr(); return; }
+  if(!VER_AUTO.hasta) VER_AUTO.hasta=Date.now()+VER_AUTO_AVISO_MS;
+  if(Date.now()>=VER_AUTO.hasta){ verIr(); return; }
+  verAutoPintar();
+  clearTimeout(VER_AUTO.tic); VER_AUTO.tic=setTimeout(verAutoTic, 1000);
+}
+function verAutoEsperar(){ VER_AUTO.toque=Date.now(); VER_AUTO.hasta=0; clearTimeout(VER_AUTO.tic); verAutoPintar(); }
+function verAutoPintar(){
+  var b=document.getElementById('ver-nueva');
+  if(!b){ b=document.createElement('div'); b.id='ver-nueva'; b.className='ver-nueva no-print'; b.setAttribute('role','status'); document.body.appendChild(b); }
+  var seg=VER_AUTO.hasta ? Math.max(0, Math.ceil((VER_AUTO.hasta-Date.now())/1000)) : 0, r=VER_AUTO.motivo;
+  var tit=seg ? 'El panel se actualiza en '+seg+' s' : 'Hay una versión nueva<span class="vn-l"> del panel</span>';
+  var sub=seg ? 'Lo que ya guardaste no se pierde.' :
+    (r==='pedido' || r==='corrigiendo' || r==='enviando' || r==='guardando' || r==='pago') ? 'Se pone sola apenas guardes lo que estás cargando.' :
+    'Se pone sola cuando dejes el panel quieto un minuto.';
+  b.innerHTML='<span class="vn-ic" aria-hidden="true">🔄</span><span class="vn-tx"><b>'+tit+'</b><small>'+sub+'</small></span>'+
+    '<button type="button" class="vn-ok" onclick="verRecargar()">'+(seg?'Actualizar ahora':'Recargar')+'</button>'+
+    (seg ? '<button type="button" class="vn-x" onclick="verAutoEsperar()" title="Esperar (sigo trabajando)" aria-label="Esperar">✋</button>' : '');
+  b.hidden=false;
+}
+(function(){
+  function toco(e){
+    if(e && e.target && e.target.closest && e.target.closest('#ver-nueva')) return;
+    VER_AUTO.toque=Date.now();
+    if(VER_AUTO.hasta){ VER_AUTO.hasta=0; clearTimeout(VER_AUTO.tic); if(VER.nueva) verAutoPintar(); }
+  }
+  ['pointerdown','keydown','input','wheel','touchstart'].forEach(function(ev){ try{ document.addEventListener(ev, toco, {capture:true, passive:true}); }catch(e){} });
+})();
 /* ============================================================================
    ⚡ FACILIDAD Y VELOCIDAD (15/11/2026, mejoras 294-303; el dueño eligió 294, 295, 296, 297, 298, 299, 301, 302 y 303 — la 300 no).
    Cada una va APAGADA en Playwright salvo su bandera (`window.<ALGO>_PRUEBA`): las pruebas de siempre no cambian.
@@ -76049,8 +76121,9 @@ function wcoMedir(){
 (function(){
   if(!verActivo()) return;
   setTimeout(function(){ verMirar(true); }, window.VER_PRUEBA?50:20000);   // no compite con la primera lectura de la planilla
-  setInterval(function(){ verMirar(false); }, VER_CADA_MS);
-  document.addEventListener('visibilitychange', function(){ if(!document.hidden) verMirar(false); });
+  setInterval(function(){ verMirar(verAutoActivo()); }, VER_CADA_MS);   // 🔄⏱️ (21/12) con la recarga sola mira también escondida
+  setInterval(function(){ if(!VER_AUTO.hasta) verAutoTic(); }, VER_AUTO_CADA_MS);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) verMirar(false); else if(VER.nueva) verAutoTic(); });
   window.addEventListener('focus', function(){ verMirar(false); });
 })();
 /* ============================================================================
