@@ -75351,7 +75351,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-21-d';
+var PANEL_V='2026-12-21-e';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -90176,7 +90176,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
    queda la calle de siempre. Se detiene con la pestaña escondida, el encabezado chico o «reducir movimiento». Sin red, sin datos del panel.
    ⚠️ Cambiar los archivos = subir `NAV3D_V`. Playwright: solo con `NAV3D_PRUEBA`. */
 (function(){
-  var NAV3D_V='20261221a', R=null;
+  var NAV3D_V='20261221b', R=null;
   function va(){
     try{ if(navigator.webdriver && !window.NAV3D_PRUEBA) return false; }catch(e){}
     return document.documentElement.matches('.tema-navidad, .nochebuena');

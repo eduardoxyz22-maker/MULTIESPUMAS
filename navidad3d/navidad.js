@@ -6,40 +6,40 @@ const doc=document,raiz=doc.documentElement;
 const base=new URL('arte/',doc.currentScript?.src||location.href);
 const mapa=[["casa",0.051702,0.632461,1.58],["casa",0.105397,0.641042,1.58],["casa",0.219972,0.608464,1.58],["casa",0.28153,0.680413,1.58],["casa",0.369922,0.601242,1.58],["casa",0.427547,0.638264,1.58],["casa",0.527502,0.54077,1.58],["casa",0.589532,0.611069,1.58],["casa",0.651521,0.6254,1.58],["casa",0.722433,0.648883,1.58],["casa",0.868854,0.623319,1.58],["casa",0.95357,0.640902,1.58],["estrella",0.768951,0.38889,0.78],["templo",0.749554,0.246859,1.17],["templo",0.787283,0.253142,1.17],["templo",0.494643,0.671177,2.23],["estrella",0.094568,0.38826,1.1],["estrella",0.20692,0.518755,1.1],["estrella",0.295208,0.541071,1.1],["estrella",0.407366,0.455868,1.1],["estrella",0.513966,0.458415,1.1],["estrella",0.575275,0.450651,1.1],["estrella",0.63192,0.461281,1.1],["estrella",0.71808,0.453537,1.1],["estrella",0.85372,0.356783,1.1],["estrella",0.93407,0.482275,1.1],["estrella",0.144814,0.153988,1.75],["estrella",0.679539,0.316431,1.75],["estrella",0.92724,0.277903,1.75],["farol",0.01689,0.66013,1.11],["farol",0.067708,0.677583,1.11],["farol",0.118304,0.663966,1.11],["farol",0.16942,0.697808,1.11],["farol",0.220833,0.672637,1.11],["farol",0.275744,0.700313,1.11],["farol",0.331771,0.655323,1.11],["farol",0.386458,0.720251,1.11],["farol",0.435491,0.694605,1.11],["farol",0.480476,0.682703,1.11],["farol",0.54093,0.710885,1.11],["farol",0.589762,0.705208,1.11],["farol",0.642061,0.667265,1.11],["farol",0.697344,0.679224,1.11],["farol",0.738177,0.694476,1.11],["farol",0.794122,0.656676,1.11],["farol",0.848668,0.700635,1.11],["farol",0.895566,0.67188,1.11],["farol",0.948616,0.683952,1.11],["farol",0.986734,0.697019,1.11]], rueda={
   "foco": [
-    0.135842,
-    0.724923
+    0.03518,
+    0.697096
   ],
   "piloto": [
-    0.963259,
-    0.683517
+    0.975299,
+    0.770211
   ],
   "led": [
-    0.186113,
-    0.359931
+    0.087176,
+    0.317072
   ],
   "eje0": [
-    0.254834,
-    0.849404
+    0.149451,
+    0.835327
   ],
   "suelo0": [
-    0.252024,
-    0.952867
+    0.149451,
+    0.946
   ],
   "eje1": [
-    0.751049,
-    0.780053
+    0.725399,
+    0.835327
   ],
   "suelo1": [
-    0.748239,
-    0.883515
+    0.725399,
+    0.946
   ],
   "eje2": [
-    0.853542,
-    0.765729
+    0.844361,
+    0.835327
   ],
   "suelo2": [
-    0.850733,
-    0.869191
+    0.844361,
+    0.946
   ]
 };
 const {sin,cos,PI,abs,sqrt,max,min,floor,round,pow}=Math, TAU=2*PI;
@@ -206,8 +206,7 @@ function camion(c,imgs,x,base,w,t,distancia,quieto,freno=0){
  const h=w*194/432,left=x-w/2,top=base-.946*h;
  const ancla=([u,v])=>[left+u*w,top+v*h];
  c.save();
- c.translate(x-.014*w,base-.028*h);
- c.rotate(-.0533);
+ c.translate(x,base-.008*h);
  halo(c,0,0,.58*w,.109*h,'#020717',.86);
  halo(c,0,0,.458*w,.074*h,'#00030b',.91);
  c.restore();
@@ -255,7 +254,7 @@ function posicion(t,W,ancho){
  const espera=s>=ritmo.llegada-1e-8&&s<ritmo.arranque-1e-8;
  const x=espera?centro:s<ritmo.llegada?mezcla(derecha,centro,suave(s/ritmo.llegada)):mezcla(centro,izquierda,suave((s-ritmo.arranque)/(ritmo.viaje-ritmo.arranque)));
  const freno=paso(3.17,4.04,s)*(1-paso(8.58,8.97,s));
- const avance=(derecha-x)/(ancho*TAU*.501*3*cos(.4538)/10.453);
+ const avance=(derecha-x)/(ancho*TAU*.501*3/10.02);
  return {s,x,espera,avance,freno,fase:espera?'parada':s<ritmo.llegada?'entrada':'salida'}
 }
 function volar(t,W,H,pan,especial,vertical,quieto){
