@@ -75351,7 +75351,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-21-c';
+var PANEL_V='2026-12-21-d';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -90167,6 +90167,34 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     }, 1500);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
+})();
+/* 🎄🚚 LA RUTA DE NAVIDAD EN 3D DE JARVIS (21/12; dueño: «jarvis te pasó el nuevo modelo de navidad para el fondo de arriba»; Drive, carpeta
+   «10 · Navidad 3D · Recorrido con parada · Para Claudio»). Archivos aparte en `navidad3d/` (navidad.css, navidad.js y 4 WebP, 2,3 MB): se
+   bajan SOLO con el tema de Navidad o en Nochebuena, así los otros meses no pesan nada. El camión con la marca entra por la derecha, frena en
+   el medio, espera y sale por la izquierda (14 s); Santa con los renos cruza el cielo detrás de los edificios (24 s); el 24 (`html.nochebuena`)
+   no hay camión y el trineo cruza al revés (16 s). Un lienzo adentro de `.header .h-ruta` (solo dibujo, sin clics); si una imagen no carga,
+   queda la calle de siempre. Se detiene con la pestaña escondida, el encabezado chico o «reducir movimiento». Sin red, sin datos del panel.
+   ⚠️ Cambiar los archivos = subir `NAV3D_V`. Playwright: solo con `NAV3D_PRUEBA`. */
+(function(){
+  var NAV3D_V='20261221a', R=null;
+  function va(){
+    try{ if(navigator.webdriver && !window.NAV3D_PRUEBA) return false; }catch(e){}
+    return document.documentElement.matches('.tema-navidad, .nochebuena');
+  }
+  window.nav3dMontar=function(){
+    if(R || !window.RutaNavidad3D || !va()) return;
+    var calle=document.querySelector('.header .h-ruta'); if(!calle) return;
+    try{ R=window.RutaNavidad3D.activar(calle); if(R && R.listo && R.listo.catch) R.listo.catch(function(){ R=null; }); }catch(e){ R=null; }
+  };
+  window.nav3dRuta=function(){ return R; };
+  function cargar(){
+    if(!va() || document.getElementById('nav3d-js')) return;
+    var l=document.createElement('link'); l.rel='stylesheet'; l.href='navidad3d/navidad.css?v='+NAV3D_V; document.head.appendChild(l);
+    var sc=document.createElement('script'); sc.id='nav3d-js'; sc.src='navidad3d/navidad.js?v='+NAV3D_V; sc.onload=window.nav3dMontar;
+    document.body.appendChild(sc);
+  }
+  window.nav3dCargar=cargar;
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', cargar); else cargar();
 })();
 </script>
 </body>

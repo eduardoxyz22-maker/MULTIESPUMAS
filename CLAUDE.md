@@ -1482,6 +1482,12 @@ Con el Excel del dueño (`_7`) el importador publicado y el de la rama leen las 
 «¿Quién está usando…?»/el anuncio/el login, campanitas WebAudio (`nbCampanitas`, calla con `asisMudo`). Playwright: solo con `NB_PRUEBA`. Solo dibujo.
 Muestra: https://claude.ai/artifact/PuSrKtwxD4EfeT8Nh4L7dV
 
+## 🎄🚚 La ruta de Navidad en 3D de Jarvis (21/12; dueño: «jarvis te pasó el nuevo modelo de navidad para el fondo de arriba»; página 2026-12-21-d, EN LA RAMA hasta que el dueño diga «publica»)
+Carpeta `navidad3d/` (navidad.css, navidad.js y 4 WebP, 2,3 MB; del Drive, carpeta «10 · Navidad 3D · Recorrido con parada · Para Claudio»), cargada
+SOLO con `tema-navidad` o `nochebuena` por el cargador del final de `pedidos.html` (`nav3dCargar`/`nav3dMontar`, `NAV3D_V`). Un lienzo dentro de
+`.header .h-ruta` (sin clics): el camión con la marca entra, frena en el medio 4,48 s y sale (14 s), Santa cruza detrás (24 s); el 24 sin camión y el
+trineo al revés (16 s). Si falta una imagen queda la calle de siempre. ⚠️ Cambiar los archivos = subir `NAV3D_V`. Playwright: solo `NAV3D_PRUEBA`.
+
 ## 🛍️ Tema de Black Friday (§4pr, 13/11; dueño: «ármame la muestra de black friday» → «C y sí también Dashboard»; PUBLICADO 13/11, versión 2026-11-13-a, `828251f`)
 `tema-black-friday`: negro con dorado. Etiqueta dorada al lado del nombre (🚫 SIN la cinta amarilla de arriba: el dueño la marcó, «no me gusta»), ciudad de noche,
 etiquetas de precio que caen en `#hdr-fx` (efecto `etiquetas`), fondo negro con etiquetas apenas visibles (`body::before`) y las tarjetas grandes en vidrio
