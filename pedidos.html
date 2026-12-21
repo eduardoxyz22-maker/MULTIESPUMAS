@@ -22957,6 +22957,29 @@ var RETIRA_DEFECTO='Eduardo Añez';    // quien pasa a recoger, salvo que pongan
    entrega», «Quién retira» se pone solo. */
 var RETIRA_CHOFER='Contabilidad';
 var RET_TIPOS=['Facturado','No facturado'];
+/* 🏦 (21/12, dueño: «en retiro de efectivo añade la opción DEPOSITADO AL BANCO solo para carola, patricia y fabian») estas tres vendedoras
+   no le entregan la plata a nadie: la depositan en el banco. «Quién RETIRA» = RET_DEPOSITO (la misma columna de siempre, `chofer`), así que la
+   cuenta del efectivo no cambia: sale de su mano igual que un retiro. El N° es el del comprobante del depósito. Solo para RET_DEPOSITAN. */
+var RET_DEPOSITO='DEPOSITADO AL BANCO';
+var RET_DEPOSITAN=['Carola Chavez','Patricia Landivar','Fabián Godoy'];
+function retEsDeposito(t){ return normNombre(String(t||''))===normNombre(RET_DEPOSITO); }
+function retPuedeDepositar(v){ return !!v && RET_DEPOSITAN.some(function(x){ return mismoVendedor(x, v); }); }
+function retDepPintar(){
+  var box=document.getElementById('ret-dep'); if(!box || !RET_FORM) return;
+  var R=RET_FORM;
+  if(!retPuedeDepositar(R.entrega)){ box.innerHTML=''; return; }
+  var on=retEsDeposito(R.retira);
+  box.innerHTML='<button type="button" class="btn btn-sm" id="ret-dep-btn" style="margin-top:6px;'+(on?'background:var(--teal);color:#fff':'background:#fff;border:1px solid var(--gray-md);color:var(--text,#333)')+
+    '" onclick="retDepToggle()">🏦 '+(on?'✓ Depositado al banco':'Depositado al banco')+'</button>'+
+    (on?'<div style="font-size:.76rem;color:var(--muted);margin-top:4px">Anotá abajo el N° del comprobante del depósito y subí su foto.</div>':'');
+}
+function retDepToggle(){
+  retLeerForm();
+  if(!retPuedeDepositar(RET_FORM.entrega)) return;
+  RET_FORM.retira = retEsDeposito(RET_FORM.retira) ? RETIRA_DEFECTO : RET_DEPOSITO;
+  var inp=document.getElementById('ret-retira'); if(inp) inp.value=RET_FORM.retira;
+  retDepPintar(); retTipoPintar();
+}
 /* Lo que se está cargando en el formulario. id≠'' = se está editando uno. */
 var RET_FORM=null;
 
@@ -23122,7 +23145,9 @@ function retEntregaCambio(){
   var esCh=esChoferNombre(RET_FORM.entrega), r=String(RET_FORM.retira||'').trim();
   if(esCh && (!r || mismoVendedor(r, RETIRA_DEFECTO))) RET_FORM.retira=RETIRA_CHOFER;
   else if(!esCh && mismoVendedor(r, RETIRA_CHOFER)) RET_FORM.retira=RETIRA_DEFECTO;
+  if(retEsDeposito(RET_FORM.retira) && !retPuedeDepositar(RET_FORM.entrega)) RET_FORM.retira = esCh ? RETIRA_CHOFER : RETIRA_DEFECTO;   // 🏦 (21/12)
   var inp=document.getElementById('ret-retira'); if(inp) inp.value=RET_FORM.retira;
+  retDepPintar();
   RET_FORM.tick=null; RET_FORM.tickMano=false;   // otra persona: sus cobros se tildan de nuevo
   retCobrosPintar();
 }
@@ -23309,7 +23334,10 @@ function retTipoPintar(){
          '<div class="num-money"><input type="text" inputmode="decimal" autocomplete="off" id="ret-monto-f" value="'+esc(String(R.montoF||'').trim() ? R.montoF : (T.F.bs ? String(r2(T.F.bs)) : ''))+'" placeholder="Ej. 2000" oninput="retLeerForm();retTipoNoFact()"></div>'+
          '<div id="ret-monto-r" style="font-size:.8rem;margin-top:5px;color:var(--muted)">'+(tot>0 ? ('📄 No facturado: <b>'+fmtBs(mr)+'</b>') : 'Poné arriba el monto total que entrega')+'</div></div>';
   } else {
-    h+=campo('N° del recibo de entrega', 'el que firma el vendedor al entregar la plata (el de la foto) · las ventas que cubre se tildan arriba', R.notas, 'ret-nota-nueva', 'retAgregarNota', 'retQuitarNota', 'retNotaTecla', R.notaTmp);
+    h+=(retEsDeposito(R.retira)
+      ? campo('N° del comprobante del depósito', 'el del comprobante del banco (el de la foto) · las ventas que cubre se tildan arriba', R.notas,
+              'ret-nota-nueva', 'retAgregarNota', 'retQuitarNota', 'retNotaTecla', R.notaTmp)
+      : campo('N° del recibo de entrega', 'el que firma el vendedor al entregar la plata (el de la foto) · las ventas que cubre se tildan arriba', R.notas, 'ret-nota-nueva', 'retAgregarNota', 'retQuitarNota', 'retNotaTecla', R.notaTmp));
   }
   box.innerHTML=h;
 }
@@ -23335,6 +23363,7 @@ function guardarRetiroAmbos(r){
   var falla=function(id, msg){ var e=document.getElementById(id); if(e){ e.classList.add('err'); e.focus(); e.scrollIntoView({block:'center'}); } toast(msg,'err'); return false; };
   if(!r.entrega) return falla('ret-entrega','Elegí de qué vendedor es el efectivo que se retira');
   if(!r.retira)  return falla('ret-retira','Poné quién retira el efectivo');
+  if(retEsDeposito(r.retira) && !retPuedeDepositar(r.entrega)) return falla('ret-retira','«Depositado al banco» es solo para '+RET_DEPOSITAN.join(', ')+': poné quién retira el efectivo');   // 🏦 (21/12)
   var _errM=montoError(r.monto); if(_errM) return falla('ret-monto', montoAviso('Monto del retiro', r.monto, _errM));
   if(!(monto>0)) return falla('ret-monto','Poné el monto total retirado');
   var T=retTipoDocs(r);
@@ -23457,10 +23486,11 @@ function guardarRetiroForm(){
   });
   if(!r.entrega)      return falla('ret-entrega','Elegí de qué vendedor es el efectivo que se retira');
   if(!r.retira)       return falla('ret-retira','Poné quién retira el efectivo');
+  if(retEsDeposito(r.retira) && !retPuedeDepositar(r.entrega)) return falla('ret-retira','«Depositado al banco» es solo para '+RET_DEPOSITAN.join(', ')+': poné quién retira el efectivo');   // 🏦 (21/12)
   var _errM=montoError(r.monto);    // (26/09, revisión de Codex) «−500», «Bs -500», «1e3», «.50»: el texto entero
   if(_errM)           return falla('ret-monto', montoAviso('Monto del retiro', r.monto, _errM));
   if(!(monto>0))      return falla('ret-monto','Poné el monto retirado');
-  if(!r.notas.length) return falla('ret-nota-nueva','Anotá el N° del recibo de entrega (el que firma el vendedor, el de la foto) — es lo que respalda el retiro');
+  if(!r.notas.length) return falla('ret-nota-nueva', retEsDeposito(r.retira) ? 'Anotá el N° del comprobante del depósito (el de la foto) — es lo que respalda el depósito' : 'Anotá el N° del recibo de entrega (el que firma el vendedor, el de la foto) — es lo que respalda el retiro');
   var esNuevo=!r.id;
   /* 💵☑️ (07/11) los cobros que entrega: lo tildado (o lo que tildó la regla). Si no da justo con el monto, se pregunta. */
   var _D=retCobrosDatos(r), _tick=_D ? _D.tick.slice() : [];
@@ -23626,7 +23656,7 @@ function renderRetiros(){
       '<div class="filters" style="margin-bottom:10px">'+
         '<div class="field"><label class="lb">Fecha del retiro</label><input type="date" id="ret-fecha" value="'+esc(R.fecha)+'" onchange="retCobrosPintar()"></div>'+
         '<div class="field" style="min-width:180px"><label class="lb">Quién ENTREGA <span class="req">*</span> <span class="hint">vendedor o chofer</span></label><select id="ret-entrega" onchange="retEntregaCambio()"></select></div>'+
-        '<div class="field" style="min-width:170px"><label class="lb">Quién RETIRA <span class="req">*</span> <span class="hint">un chofer rinde a Contabilidad</span></label><input type="text" id="ret-retira" value="'+esc(R.retira)+'" autocomplete="off"></div>'+
+        '<div class="field" style="min-width:170px"><label class="lb">Quién RETIRA <span class="req">*</span> <span class="hint">un chofer rinde a Contabilidad</span></label><input type="text" id="ret-retira" value="'+esc(R.retira)+'" autocomplete="off" oninput="retLeerForm();retDepPintar()"><div id="ret-dep"></div></div>'+
         '<div class="field" style="min-width:130px"><label class="lb">Monto <span class="req">*</span></label><div class="num-money"><input type="text" inputmode="decimal" autocomplete="off" id="ret-monto" value="'+esc(R.monto)+'" placeholder="Ej. 5000" oninput="retCobrosPintar()"></div></div>'+
       '</div>'+
       '<div id="ret-cobros" style="margin-bottom:10px"></div>'+
@@ -23641,6 +23671,7 @@ function renderRetiros(){
     '</div>';
   llenarSelectRetVendedor();
   var se=document.getElementById('ret-entrega'); if(se) se.value=R.entrega||'';
+  retDepPintar();
   retCobrosPintar();
 
   // ---- la lista de lo ya registrado
@@ -75351,7 +75382,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-21-e';
+var PANEL_V='2026-12-21-f';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

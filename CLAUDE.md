@@ -2533,6 +2533,10 @@ efectivo en mano del chofer de ventas de Juan Pablo»*; página 2026-12-12-c): �
 chofer — ventas de <vendedora>» (`chFicha`: lo que el chofer NO rindió = `falta` del emparejamiento, con cada chofer por su nombre: «sin rendir» / «✓ ya rindió»). Antes
 «lo tiene el chofer» sumaba también lo ya rendido (3.460 en vez de 1.980). Sin vendedora elegida, una sola ficha como siempre. Las fichas del Cuadre (`#cua-metrics`)
 tienen su propio estilo (blancas, franja de color arriba, «Tocá…» como botoncito); el dueño se las pasa a Jarvis para darles textura y sombras.
+**🏦 «Depositado al banco» en el retiro** (21/12, dueño: *«añade la opción DEPOSITADO AL BANCO solo para carola, patricia y fabian»*; página
+2026-12-21-f): con Carola, Patricia o Fabián en «Quién ENTREGA» sale «🏦 Depositado al banco» (`retDepPintar`/`retDepToggle`, `RET_DEPOSITAN`), que pone
+`RET_DEPOSITO` en «Quién RETIRA» (la misma columna `chofer`: la cuenta del efectivo no cambia) y pide el N° del comprobante del depósito; para otra
+vendedora no se guarda. Una vendedora nueva que deposite va en `RET_DEPOSITAN`. `tests/test_retiro_deposito.js` (8).
 **🚚 Los choferes fuera de «Retirado con factura y sin factura»** (27/11, dueño: «saca a los choferes del aviso»; versión 2026-11-27-c): `retDocDeRetiro` con `esChoferNombre(r.entrega)` da `ok` (el chofer rinde todo a Contabilidad) y la fila dice «✓ chofer». `test_retiro_doc` §7.
 **🧾 El retiro pide el N° del RECIBO de entrega** (13/11, dueño: *«ahí va el número del recibo que suben la imagen, porque es el recibo donde firma el
 vendedor a Eduardo que entregó el dinero… arriba en la lista va tildado qué ventas cubre»*): el campo de siempre (`nota` → `r.notas`, lo usa el control del
