@@ -2893,6 +2893,9 @@ html.sa-top .adm-ov,html.sa-top #stock-overlay,html.sa-top #alm-overlay,html.sa-
 html.sa-top [style*="position:fixed"][style*="inset:0"],html.sa-top [style*="position: fixed"][style*="inset: 0"],html.sa-top .modal-overlay,html.sa-top #obs-conf,html.sa-top .pal-ov,html.sa-top #salud-overlay,
 html.sa-top .dep-modal,html.sa-top .anu-grito,html.sa-top .anu,html.sa-top .quien,html.sa-top .pm-overlay,html.sa-top #pt-ov,html.sa-top .preg-ov,html.sa-top #nb-ov,html.sa-top .bkg{border-top:var(--sa-t,0px) solid var(--wco-bg,#0f4c5c)!important}
 @media(prefers-reduced-motion:reduce){.ver-nueva{animation:none}}
+.comp-nota{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 8px;padding:10px 12px;border:1.5px dashed var(--teal-mid,#00A09A);border-radius:10px;background:#effaf9;color:#0f3d3a;font:700 .86rem var(--font-sans);cursor:pointer;text-align:left;min-height:44px}
+.comp-nota:hover{background:#dff4f2}
+.comp-nota.ok{border-style:solid;cursor:default;background:#e9f8ef;border-color:#16a34a;color:#14532d;font-weight:700}
 /* 🧪 MODO PRÁCTICA (271, 14/11; dueño: «modo práctica para los nuevos» del mall). Solo con `html.practica` (lo pone el script de abajo):
    la franja de arriba, el velo a rayas sobre el encabezado (encima del color del tema, sin tocarlo) y la marca 🧪 de lo cargado de práctica.
    ⚠️ El aviso de WhatsApp/correo es una tarjeta, no una ventana a pantalla completa (si no, va en las listas de `html.wco`/`html.sa-top`). */
@@ -27266,7 +27269,7 @@ function renderCompForm(pide){
      que se muestre el bloque de método, así que borrarlo acá perdía el comprobante del
      pedido que se estaba editando y después no dejaba guardar. Se limpia en resetForm. */
   if(!esQR){ box.innerHTML=''; iasPintarForm(); return; }
-  box.innerHTML = compTiraHtml(FORM_COMPS, 'quitarCompForm', 'adjuntarCompForm()',
+  box.innerHTML = compNotaHtml() + compTiraHtml(FORM_COMPS, 'quitarCompForm', 'adjuntarCompForm()',
     'Hasta '+COMP_MAX+' im\u00e1genes: '+nombreComprobante(segVal('f-metodo'))+' y el <b>recibo</b> que le diste al cliente. <b>Al menos una es obligatoria.</b>');
   iasPintarForm();                                  // 🔎 (§78)
 }
@@ -27306,6 +27309,38 @@ function quitarCompForm(i){
   var a=compsArr(FORM_COMPS);
   if(i==null) a=[]; else a.splice(i,1);
   FORM_COMPS=a; renderCompForm(true);
+}
+/* 📷💵 LA NOTA DE VENTA ES EL RECIBO DEL EFECTIVO (21/12; dueño: «la nota es el comprobante, arma el botón… si paga en efectivo y ya subieron
+   la nota de venta, esa es el recibo»). Con el pago en EFECTIVO y la foto de la nota ya subida (`FORM_NOTA_FOTOS`), el comprobante del cobro
+   ofrece «📷 Usar la foto de la nota de venta como recibo»: pone la MISMA foto (el mismo id de Drive, sin subirla otra vez) en `FORM_COMPS`.
+   Si después se cambia la foto de la nota (🔄), el comprobante sigue a la nueva; si se quita, sale de los dos. */
+function compNotaFid(){ try{ return compsArr(FORM_NOTA_FOTOS)[0]||''; }catch(e){ return ''; } }
+function compNotaHtml(){
+  if(segVal('f-metodo')!=='Efectivo') return '';
+  var fid=compNotaFid(); if(!fid) return '';
+  var a=compsArr(FORM_COMPS).map(fidLimpio);
+  if(a.indexOf(fidLimpio(fid))>=0) return '<div class="comp-nota ok">✓ La foto de la nota de venta es el recibo de este pago</div>';
+  if(a.length>=COMP_MAX) return '';
+  return '<button type="button" class="comp-nota" id="comp-nota-btn" onclick="compUsarNota()">📷 Usar la foto de la nota de venta como recibo</button>';
+}
+function compUsarNota(){
+  var fid=compNotaFid(); if(!fid) return false;
+  var a=compsArr(FORM_COMPS); if(a.map(fidLimpio).indexOf(fidLimpio(fid))>=0) return true;
+  if(a.length>=COMP_MAX){ toast('Ya hay '+COMP_MAX+' imágenes en el comprobante: quitá una primero.','err'); return false; }
+  a.push(fid); FORM_COMPS=a; renderCompForm(true);
+  var w=document.getElementById('wrap-comp'); if(w) w.classList.remove('err');
+  try{ if(typeof fxDerPintar==='function') fxDerPintar(); }catch(e){} try{ faltaCampoLuego(); }catch(e){} try{ fpPintar(); }catch(e){}
+  toast('📷 La nota de venta quedó como recibo del pago en efectivo ✓','ok');
+  return true;
+}
+/* La foto de la nota cambió (`antes` → `ahora`, '' = se quitó): el comprobante que la usaba la sigue. */
+function compNotaSeguir(antes, ahora){
+  if(!antes) return;
+  var _pv=EDIT_ID ? findById(EDIT_ID) : null;
+  if(_pv && imgsPagoDe(_pv).indexOf(fidLimpio(antes))>=0) return;   // un pago ya registrado no se toca desde acá: sigue con la foto que tenía
+  var a=compsArr(FORM_COMPS), i=a.map(fidLimpio).indexOf(fidLimpio(antes)); if(i<0) return;
+  if(ahora) a[i]=ahora; else a.splice(i,1);
+  FORM_COMPS=a;
 }
 /* ============================================================================
    💳 PAGO MIXTO — dos métodos en la misma venta (§4ej)
@@ -34167,6 +34202,7 @@ function notaFotoSubir(f){
     NOTA_FOTO.sub=0;
     if(!res || !res.ok || !res.fotoId){ notaFotoPintar(); toast('No se pudo guardar la foto de la nota'+(res && res.error ? (' ('+res.error+')') : '')+': probá de nuevo.','err'); return; }
     FORM_NOTA_FOTOS=[res.fotoId];
+    compNotaSeguir(antesFid, res.fotoId);   // 📷💵 (21/12) el recibo del efectivo que era la nota sigue a la nueva
     if(antesFid && antesFid!==res.fotoId){ var _pv=EDIT_ID ? findById(EDIT_ID) : null; if(!(_pv && notaFotosDe(_pv).indexOf(antesFid)>=0)) borrarFotoSiNadieLaUsa(antesFid); }   // la que se cambió y nadie guardó
     notaFotoPintar(); notaFotoAvisar();
     toast('Foto de la nota lista ✓ · '+fotoTiempoTxt(),'ok');
@@ -34194,13 +34230,15 @@ function notaFotoLeer(dataUrl, fid, gen){
   });
 }
 /* «Para guardar», los pasos y la marca roja se repintan. */
-function notaFotoAvisar(){ try{ if(typeof fxDerPintar==='function') fxDerPintar(); }catch(e){} try{ faltaCampoLuego(); }catch(e){} try{ fpPintar(); }catch(e){}
+function notaFotoAvisar(){ try{ var _wc=document.getElementById('wrap-comp'); if(_wc && _wc.style.display!=='none') renderCompForm(true); }catch(e){}   // 📷💵 el botón «usar la nota como recibo»
+  try{ if(typeof fxDerPintar==='function') fxDerPintar(); }catch(e){} try{ faltaCampoLuego(); }catch(e){} try{ fpPintar(); }catch(e){}
   var b=document.getElementById('nota-foto-box'); if(b && compsArr(FORM_NOTA_FOTOS).length) b.classList.remove('err'); }
 /* Quitar: una recién subida (que ningún pedido nombra) se borra de Drive; la que el pedido ya tenía sale al guardar. */
 function notaFotoQuitar(){
   var arr=compsArr(FORM_NOTA_FOTOS), fid=arr[0]; if(!fid) return;
   if(notaFotoFija()){ toast('📷 La foto de la nota no se puede sacar: tocá 🔄 para cambiarla por otra.','err',7000); return; }
   FORM_NOTA_FOTOS=[]; NOTA_FOTO.gen++; NOTA_FOTO.ia=null; NOTA_FOTO.vuelo=false; NOTA_FOTO.esp=null; NOTA_FOTO.sinEsperar=false; NOTA_FOTO.igual=null;
+  compNotaSeguir(fid, '');   // 📷💵 (21/12) si era también el recibo del efectivo, sale de los dos
   notaFotoPintar(); notaFotoAvisar();
   var prev=EDIT_ID ? findById(EDIT_ID) : null;
   if(!(prev && notaFotosDe(prev).indexOf(fid)>=0)) borrarFotoSiNadieLaUsa(fid);
@@ -75313,7 +75351,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-21-b';
+var PANEL_V='2026-12-21-c';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

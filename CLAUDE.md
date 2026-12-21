@@ -1273,6 +1273,11 @@ Playwright salvo su bandera.
     «✋»; tocar la frena. Freno de vueltas: si se recargó por X y llegó una más vieja, no vuelve a recargar sola por X (`me_ver_auto_no`). Solo
     alcanza a las ventanas que ya tienen esta página: lo abierto hoy necesita UNA recarga más. Playwright: solo con `VER_AUTO_PRUEBA`.
   · `tests/test_nota_foto_servidor.js` (42); `test_nota_foto` 10a cambió a conciencia (editar con foto la sigue pidiendo).
+- 📷💵 **La nota de venta es el recibo del efectivo** (21/12; dueño: *«la nota es el comprobante, arma el botón… si paga en efectivo y ya subieron la
+  nota de venta, esa es el recibo»*; página **2026-12-21-c**): con el pago en EFECTIVO y la foto de la nota subida, el comprobante del cobro ofrece
+  «📷 Usar la foto de la nota de venta como recibo» (`compNotaHtml`/`compUsarNota`): la MISMA foto (mismo id de Drive) va a `FORM_COMPS`, sin subirla
+  otra vez. Cambiar la nota (🔄) lleva el recibo a la nueva y quitarla lo saca (`compNotaSeguir`), salvo un pago YA registrado al editar (sigue con
+  la que tenía). Con QR o tarjeta no aparece. `tests/test_nota_recibo.js` (11).
 - ✅ **Marcar entregado desde la ficha de Mis pedidos** (11/12, dueño: *«en mis fichas poneme un botón para marcar entregado»*; página 2026-12-11-f):
   con Eduardo elegido (`MIS_VE_DEP`) o con la contraseña, «✅ Marcar entregado» / «↩️ Sacar» (`misEntBtnHtml` → `misEntregado` → `toggleEntregado(id,
   donde)`, lo mismo que Administración; queda «Mis pedidos (ficha)» en la historia). Una vendedora no lo ve. `tests/test_mis_entregado.js` (7).
