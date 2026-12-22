@@ -38,7 +38,7 @@ function PREPARAR(){
   if(typeof AUTO_TIMER!=='undefined' && AUTO_TIMER) clearInterval(AUTO_TIMER);
   /* la tienda del mall con cuatro vendedores INVENTADOS */
   ['Ana Prueba','Beto Prueba','Caro Prueba','Dani Prueba'].forEach(function(v){ VENDEDORES.push(v); });
-  VENDEDOR_SUCURSAL.unshift([/PRUEBA/i, 'Ventura Mall']);
+  [VENDEDOR_SUCURSAL_NOV, VENDEDOR_SUCURSAL].forEach(function(L){ L.unshift([/PRUEBA/i, 'Ventura Mall']); });   // (22/12) las dos listas: el cambio de tienda del 21/12
   /* el servidor de mentira: guarda por id (idempotente), lee por día */
   window._srv={ toques:{}, envios:[], lecturas:0, red:'ok', hold:null };
   window._L=[]; window._saves=0;

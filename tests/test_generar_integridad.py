@@ -71,6 +71,7 @@ class Falla(Exception):
     pass
 SIN_CONTRATO = False
 
+USUARIOS_MAS = []    # (22/12) usuarios de Kommo de más, para la prueba 27
 NOMBRE_ANA = "Ana Prueba - Central"   # el caso 9 la cambia por «Ána Prúeba» (con tildes), como pasó con Carola en Kommo
 
 PANEL_PEDIDOS = []   # (175) lo que el generador le pidió al panel de pedidos (el Apps Script de mentira)
@@ -103,7 +104,7 @@ def fabricar_urlopen(fallar=None, panel=None):
             body = emb("pipelines", [{"id": 9911, "name": "Ventas", "is_main": True, "_embedded": {"statuses": [
                 {"id": ST_NUEVA, "name": "Nueva consulta"}, {"id": ST_COMPRA, "name": "Compradores"}]}}])
         elif path == "/users":
-            body = emb("users", [{"id": ANA, "name": NOMBRE_ANA}, {"id": BETO, "name": "Beto Prueba - Central"}])
+            body = emb("users", [{"id": ANA, "name": NOMBRE_ANA}, {"id": BETO, "name": "Beto Prueba - Central"}] + USUARIOS_MAS)
         elif path == "/leads/custom_fields":
             cfs = [{"id": CANAL, "name": "Canal", "type": "select", "enums": [{"id": 1, "value": "Facebook"}]}]
             if not SIN_CONTRATO: cfs.append({"id": CONTRATO, "name": "Fecha contrato", "type": "date"})
@@ -341,7 +342,7 @@ if hasattr(G, "SUC_DE_USUARIO"):
     G.SUC_DE_USUARIO.clear()
     G.SUC_DE_USUARIO.update({"isabel robledo": "Central", "carola chavez": "Tienda Banzer", "jonathan monje": "Mia Plaza",
                              "fabian godoy": "Ventura Mall", "maria flores": "Buenos Aires"})
-    fuera = lambda nombre, h, m=0, dia=9: G.off_hours(_ts(h, m, dia), G.sched_for(nombre))
+    fuera = lambda nombre, h, m=0, dia=9: G.off_hours(_ts(h, m, dia), G.sched_for(nombre, _ts(h, m, dia)))
     chk("10b. Isabel (Central): un lead del lunes a las 8:15 está EN horario (antes la medían con Mia Plaza, que abre a las 9)",
         fuera("Isabel Robledo", 8, 15) is False and fuera("Isabel Robledo", 19, 59) is False and fuera("Isabel Robledo", 20, 5) is True)
     chk("10c. Carola Chávez (Tienda Banzer): 8:30 a 20:30 — 8:20 fuera, 8:40 y 20:20 adentro, 20:40 fuera",
@@ -553,6 +554,45 @@ ana = {t["name"]: t for t in (pd or {}).get("team", [])}.get("Ana Prueba", {})
 chk("26h. sin ventas de Kommo con el mismo monto (el escenario de siempre): sin aviso", pd is not None and "panelDoble" not in ana and
     not (pd.get("panelSinFicha") or {}).get("dobles") and not any("dos veces" in a.get("t", "") for a in pd.get("alerts") or []),
     (ana.get("panelDoble"), (pd or {}).get("panelSinFicha")))
+
+# ── 27 · (22/12, dueño: «patricia sale 2 veces, hay un vendedor llamado heaven») quién es cada usuario de Kommo ──────────────
+if hasattr(G, "usuario_kommo"):
+    _cur0 = list(CUR)
+    USUARIOS_MAS[:] = [{"id": 31, "name": "Carola Landivar - Ventura"}, {"id": 32, "name": "Colchones Heaven - Principal"},
+                       {"id": 33, "name": "Midori Saavedra - Ventura"}]
+    CUR[:] = _cur0 + [lead(41, 31, M1, None, 0, ST_NUEVA), lead(42, 32, M1, None, 0, ST_NUEVA), lead(43, 33, M1, None, 0, ST_NUEVA)]
+    _hoy = _dt.date.today().isoformat()
+    _pat = fila("pat1", vendedor="Patricia Landivar", oc="12-900", celular="79990000", fecha=_hoy, direccion="SALIÓ DE TIENDA")
+    salio, pd, txt, archivos = correr_335(panel_lista([_pat]))
+    eq = [(t["name"], t["suc"], t["leads"]) for t in (pd or {}).get("team", [])]
+    pat = [t for t in (pd or {}).get("team", []) if "andivar" in t["name"]]
+    chk("27a. Patricia sale UNA vez, con su nombre del panel, sus leads de Kommo y su venta del panel juntos", len(pat) == 1 and pat[0]["name"] == "Patricia Landivar"
+        and pat[0]["leads"] == 1 and (pat[0].get("panel") or {}).get("c", 0) + (pat[0].get("panel") or {}).get("p", 0) == 1, (eq, pat and pat[0].get("panel")))
+    chk("27b. la tienda es la de la lista del dueño, no la escrita en Kommo", ("Patricia Landivar", "Ventura Mall", 1) in eq and ("Midori Saavedra", "Central", 1) in eq, eq)
+    chk("27c. «Colchones Heaven» no es un vendedor", not any("Heaven" in e[0] for e in eq) and "Colchones (" not in (pd or {}).get("wsp", ""), eq)
+    CUR[:] = _cur0 + [lead(44, 32, M1, M1, 500)]
+    salio, pd, txt, archivos = correr()
+    chk("27d. …pero si esa cuenta tiene una venta, se ve (la plata nunca se esconde)", any(t["name"] == "Colchones Heaven" and t["value"] == 500 for t in (pd or {}).get("team", [])))
+    CUR[:] = _cur0; USUARIOS_MAS[:] = []
+    # las listas, iguales a las de la página
+    _html = open(os.path.join(RAIZ, "pedidos.html"), encoding="utf-8").read()
+    def _js(nombre):
+        b = re.search(r"var " + nombre + r"=\[(.*?)\n\];", _html, re.S).group(1)
+        return [(re.compile(a, re.I), s) for a, s in re.findall(r"\[/(.*?)/i, '([^']+)'\]", b)]
+    _L = [_js("VENDEDOR_SUCURSAL_ANTES"), _js("VENDEDOR_SUCURSAL_NOV"), _js("VENDEDOR_SUCURSAL")]
+    _mal = []
+    for k, dia in enumerate(("2026-10-31", "2026-12-20", "2026-12-21")):
+        for v in G.PANEL_HEAVEN:
+            esp = next((s for rx, s in _L[k] if rx.search(G._norm_vend(v))), "")
+            if k == 0 and v in ("Valeria Barboza", "Midori Saavedra", "Patricia Landivar"): continue   # en octubre todavía no estaban
+            if G.suc_lista(v, dia) != esp: _mal.append((v, dia, G.suc_lista(v, dia), esp))
+    chk("27e. las tres listas de tiendas dicen lo mismo que la página, para los 10 de Heaven", not _mal, _mal)
+    _fe = re.search(r"VENDEDOR_SUC_DESDE='([^']+)', VENDEDOR_SUC_CAMBIO='([^']+)'", _html)
+    chk("27f. y las mismas fechas", _fe and _fe.groups() == G.SUC_FECHAS, _fe and _fe.groups())
+    _al = dict(re.findall(r"'([^']+)':'([^']+)'", re.search(r"var VENDEDOR_ALIAS = \{(.*?)\};", _html).group(1)))
+    chk("27g. y los mismos alias", _al == G.VEND_ALIAS, _al)
+else:
+    chk("27. generar.py sabe quién es cada usuario de Kommo", False)
 
 # ── 6 · que la prueba no tocó el panel del repo ───────────────────────────────────────────────────
 chk("6. el index.html del repo no se tocó (todo fue a una carpeta temporal)", not os.path.exists(os.path.join(RAIZ, "index.html")) or "tok_de_mentira" not in open(os.path.join(RAIZ, "index.html"), encoding="utf-8").read())

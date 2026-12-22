@@ -1403,6 +1403,18 @@ rama; LEEME). Una caja con fichas adentro deja ese turno sin el acomodo sin huec
 - Editar: el rescate del método de antes (§4jd A2-3) ya no corre con el mixto prendido ni cuando las fotos de antes se quitaron; y una red al final de
   `submitPedido` pega en un pago con lugar (`COMP_MAX`) toda imagen subida que no quedó en `metodoPago` (sin lugar, no guarda y lo dice). `tests/test_editar_partir_pago.js` (7).
 
+## 🏬 Las tiendas desde el 21/12 y quién es cada usuario de Kommo (22/12; dueño, con la lista de los 13; página 2026-12-22-d, servidor 2026-12-22-b)
+- *«a partir de hoy y toda venta ingresada desde 21 diciembre; las ventas hechas anterior a esa fecha sigue en la sucursal que era antes»*: Carola Chávez y
+  Fabián Godoy → Ventura Mall («Ventura Sur»). Tres listas por fecha: `VENDEDOR_SUCURSAL` (desde `VENDEDOR_SUC_CAMBIO`='2026-12-21'), `_NOV` y `_ANTES` =
+  `WA_SUC_VEND`, `_NOV`, `_ANTES` del `.gs` = `SUC_LISTAS` de `generar.py` (las compara `test_generar_integridad` §27 y `tests/test_tienda_desde_21dic.js`).
+  ⚠️ **Manda el día en que se CARGÓ la venta**: una cuenta por MES usa `sucursalDeVentaMes(v, ym, día de carga)` (`waSucDeVentaMes_`), nunca `ym+'-01'`
+  a secas. Quien cambió de tienda a mitad de mes reparte su meta por lo vendido en cada una (`pryTMetaDatos`, `waMetaPartes_`). Otro cambio = otra
+  fecha y otra lista en los TRES archivos. Una prueba que inventa vendedores los agrega a `VENDEDOR_SUCURSAL_NOV` y a `VENDEDOR_SUCURSAL`.
+- 👥 **Dashboard** (dueño: *«patricia sale 2 veces, hay un vendedor llamado heaven»*): `usuario_kommo` traduce cada usuario de Kommo al nombre del panel
+  («Carola Landivar» = Patricia Landivar, `VEND_ALIAS` = `VENDEDOR_ALIAS` = `WA_VEND_ALIAS`; en el `.gs`, `kUsuNom_`) y le pone la tienda de la lista,
+  no la escrita en Kommo. «Colchones Heaven» (`USUARIOS_GENERALES`) no lleva ficha salvo que tenga una venta o un monto. `sched_for(name, ts)` mide
+  con el horario de la tienda de ese día. ⚠️ Un usuario de Kommo NUEVO que lea el `.gs` pasa por `kUsuNom_`.
+
 ## 📄 El PDF del pedido del cliente en la ficha (20/11; dueño: *«cada vez que cargues un pedido de Multicenter, Tienda Amiga, debes adjuntar el PDF para que Ernesto lo pueda descargar… en el pedido en el panel»*; servidor `2026-11-20-b` lo implementa el dueño; página 2026-11-20-b en la rama)
 La revisión de correos pone `"pdf": "<ruta>"` en el JSON de cada pedido de Multicenter y Tienda Amiga; `cargar_pedidos.py` (`subir_pdf`, solo con
 servidor ≥ 20-b) lo sube con la acción **`pdfPedido`** (`guardarPdfPedido_`: solo `%PDF`, ≤ 10 MB, carpeta APARTE «PDF de pedidos MultiEspumas»

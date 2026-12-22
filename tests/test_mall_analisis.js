@@ -31,7 +31,7 @@ function PREPARAR(){
   try{ clearTimeout(CARGA_TIMER); clearInterval(CARGA_TIC); }catch(e){}
   if(typeof AUTO_TIMER!=='undefined' && AUTO_TIMER) clearInterval(AUTO_TIMER);
   ['Ana Prueba','Beto Prueba','Caro Prueba','Dani Prueba'].forEach(function(v){ if(VENDEDORES.indexOf(v)<0) VENDEDORES.push(v); });
-  VENDEDOR_SUCURSAL.unshift([/PRUEBA/i, 'Ventura Mall']);
+  [VENDEDOR_SUCURSAL_NOV, VENDEDOR_SUCURSAL].forEach(function(L){ L.unshift([/PRUEBA/i, 'Ventura Mall']); });   // (22/12) las dos listas: el cambio de tienda del 21/12
   window._srv={ toques:{}, cots:[], red:'ok', lecturas:0, cotLecturas:0 };
   window._L=[];
   var dia=function(t){ return isoDeTsBolivia(t.ts); };

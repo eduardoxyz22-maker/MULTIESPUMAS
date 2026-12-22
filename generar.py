@@ -78,6 +78,42 @@ def vendor_cfg(name):
     return None
 
 # ─────────────────────────────────────────────────────────────────────────────
+#  👥🏬 (22/12/2026; dueño, con la captura: «patricia sale 2 veces, hay un vendedor llamado heaven») QUIÉN ES CADA USUARIO DE KOMMO
+#  · ALIAS: el usuario de Kommo «Carola Landivar - Ventura» es la «Patricia Landivar» del panel (= VENDEDOR_ALIAS de pedidos.html).
+#  · LA TIENDA la dice la lista del dueño, no lo escrito después del guion en Kommo (decía «Tienda Mall Ventura Sur», «Ventura» y a Midori y
+#    Valeria las ponía en otra tienda). La misma lista de la página, con sus fechas (VENDEDOR_SUCURSAL, _NOV y _ANTES): el mes que se arma va
+#    con la tienda de su último día (o la de hoy). Quien no está en la lista sigue con la de Kommo.
+#  · USUARIOS_GENERALES no son vendedores: la cuenta principal no lleva ficha (solo si no tiene ni una venta ni un monto: la plata nunca se
+#    esconde). ⚠️ Un cambio de tienda va acá, en pedidos.html y en el .gs (tests/test_dashboard_usuarios.py compara las tres).
+VEND_ALIAS = {"carola patricia landivar": "Patricia Landivar", "carola landivar": "Patricia Landivar"}
+USUARIOS_GENERALES = {"colchones heaven"}
+SUC_FECHAS = ("2026-11-01", "2026-12-21")
+SUC_LISTAS = (
+    {"carola chavez": "Central", "jonathan monje": "Central", "maria flores": "Buenos Aires", "mirian salazar": "Mia Plaza",
+     "isabel robledo": "Mia Plaza", "andrea orias": "Tienda Banzer", "fabian godoy": "Ventura Mall"},
+    {"patricia landivar": "Ventura Mall", "carola chavez": "Tienda Banzer", "jonathan monje": "Mia Plaza", "maria flores": "Buenos Aires",
+     "mirian salazar": "Mia Plaza", "isabel robledo": "Central", "andrea orias": "Tienda Banzer", "fabian godoy": "Central",
+     "valeria barboza": "Tienda Banzer", "midori saavedra": "Central"},
+    {"patricia landivar": "Ventura Mall", "carola chavez": "Ventura Mall", "jonathan monje": "Mia Plaza", "maria flores": "Buenos Aires",
+     "mirian salazar": "Mia Plaza", "isabel robledo": "Central", "andrea orias": "Tienda Banzer", "fabian godoy": "Ventura Mall",
+     "valeria barboza": "Tienda Banzer", "midori saavedra": "Central"},
+)
+
+def suc_lista(name, dia):
+    """La tienda de un vendedor el día «AAAA-MM-DD» según la lista del dueño; '' si no está en la lista."""
+    n = _norm_vend(name)
+    n = _norm_vend(VEND_ALIAS.get(n, n))
+    return SUC_LISTAS[sum(1 for f in SUC_FECHAS if dia >= f)].get(n, "")
+
+def usuario_kommo(raw, dia):
+    """«Carola Landivar - Ventura» → «Patricia Landivar - Ventura Mall»: el nombre del panel y la tienda de la lista."""
+    nombre, _, suc = (raw or "").partition(" - ")
+    nombre, suc = nombre.strip(), suc.strip()
+    nombre = VEND_ALIAS.get(_norm_vend(nombre), nombre)
+    suc = suc_lista(nombre, dia) or suc
+    return f"{nombre} - {suc}" if (nombre and suc) else nombre
+
+# ─────────────────────────────────────────────────────────────────────────────
 #  🎯 (13/11, mejora 175) LA META EN Bs DE CADA VENDEDORA SALE DEL PANEL DE PEDIDOS
 #  El dueño quiere cargar las metas en UN solo lugar: el panel (Proyección → 🎯 Metas, o el Cierre comercial). Viven en la fila
 #  del sistema `__metas__` de la planilla, columna «observaciones»: `{"v":1, "m":{"2026-11":{"heaven":…, "vd":{"Nombre":[mínima,
@@ -756,6 +792,7 @@ YEAR  = ARGS.year  or now.year
 MONTH = ARGS.month or now.month
 DIM   = calendar.monthrange(YEAR, MONTH)[1]
 CURDAY = now.day if (YEAR == now.year and MONTH == now.month) else DIM
+DIA_SUC = f"{YEAR:04d}-{MONTH:02d}-{CURDAY:02d}"   # (22/12) la tienda de cada uno: la de hoy, o la del último día del mes cerrado
 # ⚠️ Los límites del mes van con huso horario de BOLIVIA (§4ew). Eran datetimes "naive", y
 # `.timestamp()` los interpreta en la zona del runner (UTC en GitHub Actions): el mes
 # empezaba y terminaba a las 20:00 del día anterior en Bolivia, así que las ventas cargadas
@@ -793,7 +830,7 @@ SCHED_B = {  # Buenos Aires: Lun–Vie 9–13 y 15–19 (pausa mediodía); Sáb 
 
 # (06/11, dueño) «el horario de central es de 8 a 20:00, banzer de 8:30 a 20:30». No dijo nada del sábado: va igual, lun–sáb
 # corrido. «Solo banzer y mia plaza atienden domingos» y «los domingos es de 10 a 16:00 banzer y mia plaza».
-# Central (y Ventura Mall, que todavía no abrió: «de momento usa el horario de central») cierran el domingo.
+# Central (y Ventura Mall: «de momento usa el horario de central») cierran el domingo.
 SCHED_CENTRAL = {d: [(8, 0, 20, 0)] for d in range(6)}
 SCHED_BANZER  = {d: ([(8, 30, 20, 30)] if d < 6 else [(10, 0, 16, 0)]) for d in range(7)}
 SCHED_POR_SUC = {"Mia Plaza": SCHED_A, "Central": SCHED_CENTRAL, "Tienda Banzer": SCHED_BANZER,
@@ -801,11 +838,13 @@ SCHED_POR_SUC = {"Mia Plaza": SCHED_A, "Central": SCHED_CENTRAL, "Tienda Banzer"
 # nombre (sin tildes) → la sucursal que dice Kommo después del guion («Isabel Robledo - Central»); lo llena main() con /users.
 SUC_DE_USUARIO = {}
 
-def sched_for(name):
+def sched_for(name, ts=None):
     """El horario de la SUCURSAL de la vendedora (06/11): la de Kommo después del guion; si no, la de VENDOR_CFG.
     Antes iba por el nombre (Mirian e Isabel = Mia Plaza): con Isabel en Central desde noviembre se le medía la respuesta
     con las horas de Mia Plaza."""
-    suc = SUC_DE_USUARIO.get(_norm_vend(name)) or (vendor_cfg(name) or {}).get("suc")
+    # 🏬 (22/12) la tienda del DÍA del lead: lo de antes de un cambio de tienda se mide con el horario de la de entonces.
+    dia = datetime.datetime.fromtimestamp(ts, BOL_TZ).strftime("%Y-%m-%d") if ts else DIA_SUC
+    suc = suc_lista(name, dia) or SUC_DE_USUARIO.get(_norm_vend(name)) or (vendor_cfg(name) or {}).get("suc")
     if suc in SCHED_POR_SUC:
         return SCHED_POR_SUC[suc]
     return SCHED_A if "mirian" in (name or "").lower() else SCHED_B
@@ -981,7 +1020,7 @@ def _panel_sumar(vcur, vprev, suc_of, panel_ventas):
             nombres[nk] = nm
             d = vd[nm]
             if nm not in suc_of:          # la que no está en Kommo: su tienda de Kommo o de VENDOR_CFG
-                suc_of[nm] = SUC_DE_USUARIO.get(nk) or (vendor_cfg(nm) or {}).get("suc") or "Sin sucursal"
+                suc_of[nm] = suc_lista(nm, DIA_SUC) or SUC_DE_USUARIO.get(nk) or (vendor_cfg(nm) or {}).get("suc") or "Sin sucursal"
             for dia, bs, ent in (o.get("ventas") or []):
                 wk = min(4, max(0, (int(dia) - 1) // 7))
                 if ent:
@@ -1023,7 +1062,7 @@ def aggregate(leads, stage_map, user_map, events, source_field_id, now_ts, won_l
         d["wl"][_wk] += 1
         # lead que INGRESA dentro vs fuera del horario laboral (según el responsable)
         if _cre:
-            if off_hours(_cre, sched_for(name)):
+            if off_hours(_cre, sched_for(name, _cre)):
                 d["entra_fuera"] += 1
             else:
                 d["entra_dentro"] += 1
@@ -1074,7 +1113,7 @@ def aggregate(leads, stage_map, user_map, events, source_field_id, now_ts, won_l
             first_seg = min((t for t in ((ev or {}).get("segs") or []) if t and (t - created) >= 60), default=None)
         if first_seg:
             mins = max(0, (first_seg - created) / 60)                    # reloj de pared (disciplina <24h)
-            biz = business_minutes(created, first_seg, sched_for(name))  # reloj laboral (tiempo de respuesta)
+            biz = business_minutes(created, first_seg, sched_for(name, created))  # reloj laboral (tiempo de respuesta)
             d["resp_minutes"].append(biz)                               # la respuesta se mide en horario hábil
             if mins <= 1440: d["u24"] += 1; d["wu"][_wk] += 1            # "<24h" sigue siendo reloj de pared
             else:            d["tarde"] += 1
@@ -1083,7 +1122,7 @@ def aggregate(leads, stage_map, user_map, events, source_field_id, now_ts, won_l
             d["wrl"][_wk].append(biz)
             # reconocimiento: atendió el lead FUERA de su horario (madrugada, noche,
             # o domingo). No la penaliza — suma como dedicación extra.
-            if off_hours(first_seg, sched_for(name)):
+            if off_hours(first_seg, sched_for(name, first_seg)):
                 d["fuera"] += 1
         else:
             never = not (ev and ev.get("last"))   # nunca tocado = ningún evento humano
@@ -1149,6 +1188,13 @@ def build_panel_data(cur, prev, stage_map, user_map, events, source_field_id, co
         if _n not in suc_of and _n in suc_prev:
             suc_of[_n] = suc_prev[_n]
     names += _solo_prev
+    # 👤 (22/12) la cuenta principal de Kommo no es una vendedora: sin ventas ni montos no lleva ficha (sus leads no son de nadie)
+    _generales = [n for n in names if _norm_vend(n) in USUARIOS_GENERALES
+                  and not any(vcur[n][k] or (n in vprev and vprev[n][k]) for k in ("cierres", "value", "pipeline"))
+                  and not (pipe_by_name or {}).get(n)]
+    for _n in _generales:
+        print(f"  👤 la cuenta general de Kommo no lleva ficha: {vcur[_n]['leads']} lead(s) sin vendedora asignada")
+        vcur.pop(_n, None); names.remove(_n)
 
     # ── calidad de datos REAL (recorre los leads del mes una vez) ──
     _abiertos_sin_valor = 0
@@ -2160,7 +2206,7 @@ def main():
 
     print("  👥 usuarios…")
     users = fetch_paginated("/users", {}, "users", max_pages=10)
-    user_map = {u["id"]: u.get("name", "") for u in users}
+    user_map = {u["id"]: usuario_kommo(u.get("name", ""), DIA_SUC) for u in users}   # 👥🏬 (22/12) el nombre y la tienda del panel
     SUC_DE_USUARIO.clear()
     for _nm in user_map.values():
         if " - " in (_nm or ""):

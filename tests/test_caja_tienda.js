@@ -38,7 +38,7 @@ function PREPARAR(){
   try{ clearTimeout(CARGA_TIMER); clearInterval(CARGA_TIC); }catch(e){}
   if(typeof AUTO_TIMER!=='undefined' && AUTO_TIMER) clearInterval(AUTO_TIMER);
   /* la tienda del mall, con su gente (para la prueba) */
-  VENDEDOR_SUCURSAL.unshift([/LUCIA PRUEBA/i, 'Ventura Mall'], [/RODRIGO PRUEBA/i, 'Ventura Mall'], [/FABIAN|GODOY/i, 'Ventura Mall'], [/ANDREA|ORIAS/i, 'Ventura Mall']);
+  [VENDEDOR_SUCURSAL_NOV, VENDEDOR_SUCURSAL].forEach(function(L){ L.unshift([/LUCIA PRUEBA/i, 'Ventura Mall'], [/RODRIGO PRUEBA/i, 'Ventura Mall'], [/FABIAN|GODOY/i, 'Ventura Mall'], [/ANDREA|ORIAS/i, 'Ventura Mall']); });   // (22/12) las dos listas: el cambio de tienda del 21/12
   var ts=function(d, h){ return new Date(d+'T'+(h||'10:00')+':00-04:00').getTime(); };
   var n=0;
   /* una venta: la venta de tienda lleva «SALIÓ DE TIENDA · Ventura Mall»; `cobros` con textoCobros; `doc` = ['F'|'R', N°] */
