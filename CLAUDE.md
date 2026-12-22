@@ -1414,6 +1414,9 @@ rama; LEEME). Una caja con fichas adentro deja ese turno sin el acomodo sin huec
   («Carola Landivar» = Patricia Landivar, `VEND_ALIAS` = `VENDEDOR_ALIAS` = `WA_VEND_ALIAS`; en el `.gs`, `kUsuNom_`) y le pone la tienda de la lista,
   no la escrita en Kommo. «Colchones Heaven» (`USUARIOS_GENERALES`) no lleva ficha salvo que tenga una venta o un monto. `sched_for(name, ts)` mide
   con el horario de la tienda de ese día. ⚠️ Un usuario de Kommo NUEVO que lea el `.gs` pasa por `kUsuNom_`.
+- 🕙 **Ventura Mall abre de lunes a LUNES, de 10 a 22** (dueño, 22/12; abrió el sábado 19/12): `TIENDAS_DOMINGO` = `WA_SUC_DOMINGO`, `PRY_DOM_TIENDA` =
+  `WA_DOM_TIENDA` (domingos desde el 20/12) y `SCHED_VENTURA` del dashboard. El «Buen día» del domingo usa la tienda de la lista, no la de Kommo. Página
+  2026-12-22-e, servidor 2026-12-22-c.
 
 ## 📄 El PDF del pedido del cliente en la ficha (20/11; dueño: *«cada vez que cargues un pedido de Multicenter, Tienda Amiga, debes adjuntar el PDF para que Ernesto lo pueda descargar… en el pedido en el panel»*; servidor `2026-11-20-b` lo implementa el dueño; página 2026-11-20-b en la rama)
 La revisión de correos pone `"pdf": "<ruta>"` en el JSON de cada pedido de Multicenter y Tienda Amiga; `cargar_pedidos.py` (`subir_pdf`, solo con

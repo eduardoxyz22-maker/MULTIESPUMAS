@@ -16,7 +16,7 @@ const M=[['2026-10','2026-10-05'],['2026-11','2026-10-20'],['2026-12','2026-11-2
     V.forEach(v=>{ o.dia[v]=D.map(d=>sucursalDeVendedor(v,d)); o.mes[v]=M.map(m=>sucursalDeVentaMes(v,m[0],m[1])); });
     o.v={}; pryVentas().forEach(x=>o.v[x.id]=[x.ym,x.st]); o.hoy=[sucursalDeVendedor('Carola Chavez'),sucursalDeVendedor('Fabián Godoy')];
     METAS_PRUEBA=1; const R=proyeccionMes('2026-12'); const T=cxPryTiendas(R); o.t={}; T.forEach(t=>o.t[t.st]=t.vendido); o.calor=pryCalorTienda(PS[1],'2026-12')+'|'+pryCalorTienda(PS[2],'2027-01');
-    return o; },[V,D,M,PS]);
+    o.dom=TIENDAS_DOMINGO.map(x=>sinTildes(x).toUpperCase()).sort(); o.ini=PRY_DOM_TIENDA; return o; },[V,D,M,PS]);
   await b.close();
   console.log('\n1 · La página');
   chk('Carola: Central en octubre, Banzer desde noviembre, Ventura Mall desde el 21/12', JSON.stringify(pag.dia['Carola Chavez'])===JSON.stringify(['Central','Tienda Banzer','Tienda Banzer','Tienda Banzer','Ventura Mall','Ventura Mall','Ventura Mall']), pag.dia['Carola Chavez']);
@@ -36,5 +36,11 @@ const M=[['2026-10','2026-10-05'],['2026-11','2026-10-20'],['2026-12','2026-11-2
   const T={ 'Tienda Banzer':{vends:{}}, 'Ventura Mall':{vends:{}} }, k=C.waEfeNorm_('Carola Chavez'); T['Tienda Banzer'].vends[k]={bs:1000,n:1}; T['Ventura Mall'].vends[k]={bs:3000,n:1};
   chk('la meta se parte por lo vendido en cada tienda (25 % y 75 %)', JSON.stringify(C.waMetaPartes_(T,'Carola Chavez','2026-12'))===JSON.stringify([['Tienda Banzer',0.25],['Ventura Mall',0.75]]), C.waMetaPartes_(T,'Carola Chavez','2026-12'));
   chk('sin ventas, la meta va entera a la de la lista', JSON.stringify(C.waMetaPartes_({},'Carola Chavez','2027-01'))===JSON.stringify([['Ventura Mall',1]]));
+  console.log('\n3 · Ventura abre los domingos (dueño: «de lunes a lunes de 10 a 22»)');
+  const K={ usuarios:{'carola chavez':'1','fabian godoy':'2','patricia landivar':'3','midori saavedra':'4','andrea orias':'5'}, nomDe:{}, dos:{}, sucs:{'1':'Tienda Mall Ventura Sur','2':'Central','3':'Ventura','4':'Ventura','5':'Tienda Banzer'} };
+  const RD=vm.runInContext('Date',C); vm.runInContext("var __D=Date; Date=function(a){ return arguments.length ? new __D(a) : new __D(Date.now()); }; Date.now=function(){ return __D.parse('2026-12-27T08:35:00-04:00'); }; Date.parse=__D.parse; Date.UTC=__D.UTC; Date.prototype=__D.prototype;",C);
+  const va=n=>!C.waBdDomingo_({nombre:n},K);
+  chk('el «Buen día» del domingo les llega a Carola, Fabián, Patricia y Andrea; a Midori (Central) no, diga lo que diga Kommo', va('Carola Chavez') && va('Fabián Godoy') && va('Patricia Landivar') && va('Andrea Orias') && !va('Midori Saavedra'));
+  chk('las tiendas del domingo son las mismas en la página', JSON.stringify(Array.from(C.WA_SUC_DOMINGO).sort())===JSON.stringify(pag.dom) && JSON.stringify(C.WA_DOM_TIENDA)===JSON.stringify(pag.ini), [pag.dom,pag.ini]);
   console.log('\n'+(mal?'❌':'✅')+' '+ok+' bien, '+mal+' mal'); process.exit(mal?1:0);
 })();

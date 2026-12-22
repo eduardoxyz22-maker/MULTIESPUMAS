@@ -589,6 +589,11 @@ if hasattr(G, "usuario_kommo"):
     chk("27e. las tres listas de tiendas dicen lo mismo que la página, para los 10 de Heaven", not _mal, _mal)
     _fe = re.search(r"VENDEDOR_SUC_DESDE='([^']+)', VENDEDOR_SUC_CAMBIO='([^']+)'", _html)
     chk("27f. y las mismas fechas", _fe and _fe.groups() == G.SUC_FECHAS, _fe and _fe.groups())
+    def _t(d, h, m=0): return int(_dt.datetime(2026, 12, d, h, m, tzinfo=_BO).timestamp())
+    _f = lambda v, d, h, m=0: G.off_hours(_t(d, h, m), G.sched_for(v, _t(d, h, m)))
+    chk("27h. «ventura abre de lunes a lunes de 10 a 22»: lunes y domingo, 9:50 fuera, 10:10 y 21:50 adentro, 22:10 fuera",
+        all(_f("Patricia Landivar", d, 9, 50) and not _f("Patricia Landivar", d, 10, 10) and not _f("Patricia Landivar", d, 21, 50) and _f("Patricia Landivar", d, 22, 10) for d in (21, 27)))
+    chk("27i. Carola el 20/12 se mide con Banzer (domingo a las 18: cerrado) y el 27/12 con Ventura (abierto)", _f("Carola Chávez", 20, 18) and not _f("Carola Chávez", 27, 18))
     _al = dict(re.findall(r"'([^']+)':'([^']+)'", re.search(r"var VENDEDOR_ALIAS = \{(.*?)\};", _html).group(1)))
     chk("27g. y los mismos alias", _al == G.VEND_ALIAS, _al)
 else:

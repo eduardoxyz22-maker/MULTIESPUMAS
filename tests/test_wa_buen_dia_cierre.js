@@ -688,8 +688,8 @@ const eventos = (S) => S.kommo.llamadas.filter(u => /\/events/.test(u));
     poner(DOM + ' 08:35'); Ot.repaso();
     chk('9p la tienda se compara ENTERA: «Tienda Banzer Norte» no es «Tienda Banzer»', JSON.stringify(tos(Ot)) === JSON.stringify(['59170000004']), tos(Ot));
     const sd = S.ctx.waSucDomingo_;
-    chk('9q waSucDomingo_: Mia Plaza, «tienda banzer», «Mía Plaza» sí; Banzer, Central, Buenos Aires, Ventura Mall y vacío no',
-        sd('Mia Plaza') && sd('tienda banzer') && sd('Mía Plaza') && sd('TIENDA BANZER') && !sd('Banzer') && !sd('Central') && !sd('Buenos Aires') && !sd('Ventura Mall') && !sd(''),
+    chk('9q waSucDomingo_: Mia Plaza, «tienda banzer», «Mía Plaza» y Ventura Mall (22/12) sí; Banzer, Central, Buenos Aires y vacío no',
+        sd('Mia Plaza') && sd('tienda banzer') && sd('Mía Plaza') && sd('TIENDA BANZER') && !sd('Banzer') && !sd('Central') && !sd('Buenos Aires') && sd('Ventura Mall') && !sd(''),
         Array.from(S.ctx.WA_SUC_DOMINGO));
 
     const Sa = domingo(null, (X) => { X.kommo.falla = true; }); poner(SAB + ' 08:35'); Sa.repaso();
@@ -709,7 +709,7 @@ const eventos = (S) => S.kommo.llamadas.filter(u => /\/events/.test(u));
         M.some(l => /^☀️ Maria Flores: es domingo y su tienda \(Buenos Aires\) no abre, no le saldría\./.test(l)) && M.some(l => /^☀️ Isabel Robledo: es domingo y su tienda \(Central\) no abre/.test(l)) &&
         M.some(l => /^☀️ Mirian Salazar diría: Mirian/.test(l)) && P2.meta.llamadas.length === 0, M.filter(l => /☀️/.test(l)));
     const Lp = P2.ctx.probarAntesDeImplementar().lineas;
-    chk('9w probarAntesDeImplementar lo dice (sin preguntarle a Kommo) y sin frenar', Lp.some(l => /^✅ ☀️ El domingo \(2026-11-07-b\) el «Buen día» va solo a las de las tiendas que abren el domingo \(MIA PLAZA, TIENDA BANZER\)/.test(l)) &&
+    chk('9w probarAntesDeImplementar lo dice (sin preguntarle a Kommo) y sin frenar', Lp.some(l => /^✅ ☀️ El domingo \(2026-11-07-b\) el «Buen día» va solo a las de las tiendas que abren el domingo \(MIA PLAZA, TIENDA BANZER, VENTURA MALL\)/.test(l)) &&
         !Lp.some(l => /^❌/.test(l)), Lp.filter(l => /domingo|^❌/.test(l)));
   });
 

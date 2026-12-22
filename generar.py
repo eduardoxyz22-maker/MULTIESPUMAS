@@ -830,11 +830,13 @@ SCHED_B = {  # Buenos Aires: Lun–Vie 9–13 y 15–19 (pausa mediodía); Sáb 
 
 # (06/11, dueño) «el horario de central es de 8 a 20:00, banzer de 8:30 a 20:30». No dijo nada del sábado: va igual, lun–sáb
 # corrido. «Solo banzer y mia plaza atienden domingos» y «los domingos es de 10 a 16:00 banzer y mia plaza».
-# Central (y Ventura Mall: «de momento usa el horario de central») cierran el domingo.
+# Central cierra el domingo.
+# (22/12, dueño) «ventura abre de lunes a lunes de 10 a 22».
 SCHED_CENTRAL = {d: [(8, 0, 20, 0)] for d in range(6)}
 SCHED_BANZER  = {d: ([(8, 30, 20, 30)] if d < 6 else [(10, 0, 16, 0)]) for d in range(7)}
+SCHED_VENTURA = {d: [(10, 0, 22, 0)] for d in range(7)}
 SCHED_POR_SUC = {"Mia Plaza": SCHED_A, "Central": SCHED_CENTRAL, "Tienda Banzer": SCHED_BANZER,
-                 "Buenos Aires": SCHED_B, "Ventura Mall": SCHED_CENTRAL}
+                 "Buenos Aires": SCHED_B, "Ventura Mall": SCHED_VENTURA}
 # nombre (sin tildes) → la sucursal que dice Kommo después del guion («Isabel Robledo - Central»); lo llena main() con /users.
 SUC_DE_USUARIO = {}
 
