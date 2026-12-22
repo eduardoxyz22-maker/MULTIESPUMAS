@@ -25463,7 +25463,7 @@ function ctaGuardarPago(id, i, igual){
   /* 🛑 (22/12) corregirlo a MÁS de lo que cubren sus comprobantes (o pasarlo de efectivo a QR sin el comprobante) no se guarda */
   if(crsActivo() && !esATC(p.oc)){
     var _crL=crsPagosDe(p).filter(function(x){ return x.ix!==i; }), _crCo=compsArr(c.comps!=null?c.comps:c.comp);
-    if(CTA_EDIT_M!=='Efectivo' && _crCo.length) _crL.push({ p:p, f:f, fCarga:contaFecha(p), ant:false, metB:CTA_EDIT_M, ban:banco, monto:monto, comps:_crCo, envio:esEnvio(c), ix:i });
+    if(_crCo.length && !(esEnvio(c) && CTA_EDIT_M==='Efectivo')) _crL.push({ efe:CTA_EDIT_M==='Efectivo', p:p, f:f, fCarga:contaFecha(p), ant:false, metB:CTA_EDIT_M, ban:banco, monto:monto, comps:_crCo, envio:esEnvio(c), ix:i });
     var _crG=crsFreno(p, _crL, crsFaltaDe(p), function(){ ctaGuardarPago(id, i, igual); });
     if(_crG===null || _crG===false) return;
     if(_crG!==true) p.productos=(p.productos||[]).map(function(y){ return Object.assign({}, y, { crs:_crG }); });
@@ -26903,11 +26903,17 @@ function ctaRegistrarPago(id){
         lineas:[ 'Si es el mismo pago, no lo anotes otra vez: el saldo bajaría dos veces.' ],
         no:'No, es el mismo', si:'Es otro pago: anotarlo' }, _otraP)) return;
   /* 🛑 (22/12) los comprobantes tienen que cubrir lo que se registra (también el flete): si no, no se anota */
-  var _crN=[linea, linea2].filter(function(l){ return l && l.metodo!=='Efectivo' && l.comps.length; }).map(function(l){
-    return { p:p, f:fecha, fCarga:contaFecha(p), ant:false, metB:l.metodo, ban:l.banco, monto:l.monto, comps:l.comps, envio:_env }; });
+  var _crN=[linea, linea2].filter(function(l){ return l && l.comps.length && !(_env && l.metodo==='Efectivo'); }).map(function(l){
+    return { efe:l.metodo==='Efectivo', p:p, f:fecha, fCarga:contaFecha(p), ant:false, metB:l.metodo, ban:l.banco, monto:l.monto, comps:l.comps, envio:_env }; });
   var _crC=_crN.length ? crsFreno(p, crsPagosDe(p).concat(_crN), crsFaltaDe(p), _otraP) : true;
   if(_crC===null || _crC===false) return;
   if(_crC!==true) p.productos=(p.productos||[]).map(function(y){ return Object.assign({}, y, { crs:_crC }); });
+  /* 🛑 (22/12, dueño: «si queda un saldo a favor tampoco debería permitirlo») más de lo que falta cobrar: solo con la contraseña */
+  if(crsActivo() && !_env && !atcCobra(p) && montoTot>Math.max(0,falta)+0.005){
+    var _sfT='Registrás '+fmtBs(montoTot)+' y a esta venta '+(falta>0.005?('le faltan '+fmtBs(falta)):'no le falta nada')+': quedarían '+fmtBs(r2(montoTot-Math.max(0,falta)))+' a favor del cliente.';
+    if(!UNLOCKED){ crsFavorAviso(_sfT); return; }
+    if(falta>0.005 && !preguntaYa('⚠️ Queda saldo a favor del cliente\n\n'+_sfT+'\n\n¿Anotarlo igual?', { icono:'⚠️', aviso:true, titulo:'Queda saldo a favor del cliente', lineas:[_sfT, 'Lo normal es que un precio esté mal cargado o falte un producto.'], no:'✏️ Volver y corregir', si:'Anotarlo igual' }, _otraP)) return;
+  }
   if(!_env && falta<=0.005 && !atcCobra(p)){   // 🔧 (20/11) la ATC contra costo no tiene saldo: cada pago es lo que pagó
     if(!preguntaYa('Esta venta ya está pagada: no le falta nada por cobrar.\n\n'+
                 '¿Anotar igual estos '+fmtBs(montoTot)+' como un cobro de MÁS de la venta?\n\n'+
@@ -29814,6 +29820,15 @@ function submitPedido(){
   /* 💵 (14/12) El comprobante contra lo anotado y contra el total (`cpvEstado`, solo con fotos subidas en esta pantalla y ya leídas). */
   var _cpvPrev=(isEdit && prev) ? cpvRespDe(prev) : null, _cpvNuevo=null, _cpvE=null;
   try{ _cpvE=cpvEstado(rec, true); }catch(e){ _cpvE=null; }
+  /* 🛑 (22/12, dueño: «si queda un saldo a favor tampoco deberían permitirlo, quiere decir que colocaron mal un precio») Lo cobrado (o lo que dice
+     el comprobante) es más que los productos: sin la contraseña no se guarda. Un pedido que ya lo tenía no se traba. */
+  if(crsActivo()){
+    var _sf=crsFavor(rec), _sfP=(isEdit && prev) ? crsFavor(prev) : 0;
+    if(_sf>_sfP+0.005 && !UNLOCKED){ crsFavorAviso('El cliente pagó '+iasBs(r2(prodTotal(rec)+_sf))+' y los productos suman '+iasBs(prodTotal(rec))+': quedarían '+iasBs(_sf)+' a favor del cliente.'); return; }
+    if(_sf>_sfP+0.005 && !cpvProblema(_cpvE) && !preguntaYa('⚠️ Queda saldo a favor del cliente\n\nPagó '+iasBs(r2(prodTotal(rec)+_sf))+' y los productos suman '+iasBs(prodTotal(rec))+'.\n\n¿Guardar igual?',
+         { icono:'⚠️', aviso:true, titulo:'Queda saldo a favor del cliente', lineas:['Pagó '+iasBs(r2(prodTotal(rec)+_sf))+' y los productos suman '+iasBs(prodTotal(rec))+': '+iasBs(_sf)+' de más.', 'Lo normal es que un precio esté mal cargado o falte un producto.'], no:'✏️ Volver y corregir', si:'Guardar igual' }, _otraVez)) return;
+    if(!UNLOCKED && cpvProblema(_cpvE) && !(_cpvPrev && _cpvPrev.sig===_cpvE.sig)){ avisoVentana('🛑 El comprobante no coincide con la venta\n\n'+cpvTxt(_cpvE), { icono:'🛑', aviso:true, titulo:'El comprobante no coincide con la venta', lineas:[cpvTxt(_cpvE), 'Corregí el monto del pago o cargá el producto que falta.', '¿Está bien así? Que Administración lo guarde con la contraseña.'], si:'✏️ Volver y corregir' }); return; }
+  }
   if(cpvProblema(_cpvE) && !(_cpvPrev && _cpvPrev.sig===_cpvE.sig)){
     var _cTxt=cpvTxt(_cpvE), _cOps=[{ v:'prod', t:'➕ Falta cargar un producto (volver al pedido)' }];
     if(_cpvE.mas) _cOps.push({ v:'corr', t:'✏️ El pago es de '+iasBs(_cpvE.dice)+': corregir lo anotado' });
@@ -80422,8 +80437,8 @@ function iasPagosRecientes(){
 function iasRefsCargar(){
   if(IAS.refsCorre || (IAS.refsT && Date.now()-IAS.refsT<IAS_REFS_CADA_MS) || !iacServidorOk() || !CONNECTED) return;
   IAS.refsT=Date.now();
-  var ids=[], v={}; iasPagosRecientes().forEach(function(x){ x.comps.forEach(function(f){ if(!v[f] && !IAC.res[f]){ v[f]=1; ids.push(f); } }); });
-  if(!ids.length) return;
+  var ids=[], v={}; iasPagosRecientes().concat(crsActivo() ? crsTodos() : []).forEach(function(x){ x.comps.forEach(function(f){ if(!v[f] && !IAC.res[f]){ v[f]=1; ids.push(f); } }); });   // 💵 (22/12) y las notas del efectivo
+  if(!ids.length){ IAS.refsOk=Date.now(); return; }
   IAS.refsCorre=true;
   conTopeDuro(apiPost({ action:'iaComprobantes', fotos:ids.slice(0, 1900), leer:1 }), IAS_TOPE_MS, 'tardo_ia')
     .then(function(r){ if(r && r.ok){ iacTomar(r); IAS.refsOk=Date.now(); } }, function(){})
@@ -80792,10 +80807,17 @@ function crsClave(f, o){
 }
 function crsPagosDe(p){
   if(!p || String(p.metodoPago||'').indexOf('%')<0 || esBorrador(p)) return [];
-  return compsPagosDe(p).filter(function(x){ return x.comps.length && !ctaAvVoucherTarjeta(x); });
+  return compsPagosDe(p).filter(function(x){ return x.comps.length && !ctaAvVoucherTarjeta(x); }).concat(crsEfectivosDe(p));
+}
+/* 💵 (22/12, dueño: «corroborar el pago tanto por QR, efectivo o mixto») El efectivo va contra la foto de la nota de venta o el recibo. */
+function crsEfectivosDe(p){
+  if(fueraDeCaja(p)) return [];
+  return contaPagos(p).map(function(c, i){ return { p:p, f:c.fecha||contaFecha(p), efe:true, monto:Number(c.monto)||0, comps:compsArr(c.comps!=null?c.comps:c.comp), ix:i, met:c.metodo, env:esEnvio(c) }; })
+    .filter(function(x){ return x.met==='Efectivo' && x.monto>0 && x.comps.length && !x.env && x.f>=CRS_DESDE; });
 }
 /* {id de la venta: {k, falta, dice, monto, otras, efe, sig}} de los pagos que se le pasan. */
 function crsCalc(P){
+  var EF=P.filter(function(x){ return x.efe; }); P=P.filter(function(x){ return !x.efe; });
   var pad=P.map(function(_, i){ return i; }), ult={};
   var raiz=function(i){ while(pad[i]!==i){ pad[i]=pad[pad[i]]; i=pad[i]; } return i; };
   var une=function(k, i){ if(ult[k]==null) ult[k]=i; else pad[raiz(i)]=raiz(ult[k]); };
@@ -80820,6 +80842,21 @@ function crsCalc(P){
     var ids=Object.keys(ventas), k=pe ? 'pe' : (nl ? 'nl' : (!cmp ? 'sin' : ((ef>0.005 && Math.abs(ef-falta)<0.005) ? 'efe' : (ids.length>1 ? 'rep' : 'menos'))));
     ids.forEach(function(id){ out[id]={ k:k, tec:tec, falta:falta, dice:dice, monto:monto, otras:ids.filter(function(j){ return j!==id; }).map(function(j){ return ventas[j]; }), sig:[k, monto, dice].join('|') }; });
   });
+  /* el efectivo de cada venta contra lo que dicen sus notas o recibos: lo pagado en efectivo si está escrito; si no, el total de la nota */
+  var H={}; EF.forEach(function(x){ var k=String(x.p.id); (H[k]=H[k]||[]).push(x); });
+  Object.keys(H).forEach(function(id){
+    if(out[id]) return;   // primero se arregla lo del banco
+    var monto=0, dice=0, vis={}, pe=false, nl=false, tec=false;
+    H[id].forEach(function(x){ monto=r2(monto+x.monto); x.comps.forEach(function(f){
+      if(vis[f]) return; vis[f]=1; var o=IAC.res[f]; if(!o){ pe=true; return; }
+      if(o.err){ nl=tec=true; return; }
+      var v=o.nv ? (Number(o.ne)>0.005 ? Number(o.ne) : (Number(o.nt)||0)) : (Number(o.m)||0);
+      if(v>0.005) dice=r2(dice+v); else if(o.le===false || o.nv) nl=true;
+    }); });
+    var falta=r2(monto-dice); if(!(falta>0.005)) return;
+    var k=pe ? 'pe' : (nl ? 'nl' : (dice>0.005 ? 'efn' : 'efs'));
+    out[id]={ k:k, tec:tec, falta:falta, dice:dice, monto:monto, otras:[], efe:true, sig:[k, monto, dice].join('|') };
+  });
   return out;
 }
 function crsTodos(sinId){
@@ -80843,13 +80880,16 @@ function crsDe(p){
 function crsPend(p){ var e=null; try{ e=crsDe(p); }catch(x){} return (e && !e.ok) ? e : null; }
 function crsCorto(e){
   if(e.k==='nl') return 'una foto no se pudo leer';
+  if(e.k==='efs') return iasBs(e.falta)+' en efectivo sin nota de venta';
   if(e.k==='sin') return 'sin comprobante de '+iasBs(e.falta);
   if(e.k==='efe') return iasBs(e.falta)+' fueron en efectivo';
   return 'faltan '+iasBs(e.falta);
 }
 function crsTxt(e){
   var ot=(e.otras||[]).map(function(p){ return ocEtiq(p.oc)+' de '+iacCliCorto(p); }).join(' y ');
-  if(e.k==='nl') return 'Está anotado '+iasBs(e.monto)+' y una de las fotos no se pudo leer (borrosa, cortada o en dólares): hay que mirarla a mano o subir otra.';
+  if(e.k==='efn') return 'Están anotados '+iasBs(e.monto)+' en efectivo y la nota de venta dice '+iasBs(e.dice)+': hay '+iasBs(e.falta)+' de más anotados.';
+  if(e.k==='efs') return 'Están anotados '+iasBs(e.monto)+' en efectivo y la foto no es la nota de venta ni el recibo. Falta subirla.';
+  if(e.k==='nl') return 'Está anotado '+iasBs(e.monto)+' '+(e.efe?'en efectivo ':'')+'y una de las fotos no se pudo leer (borrosa, cortada o en dólares): hay que mirarla a mano o subir otra.';
   if(e.k==='sin') return 'Está anotado '+iasBs(e.monto)+' y ninguna de las fotos es el comprobante del pago. Falta subirlo.';
   if(e.k==='efe') return 'Los comprobantes suman '+iasBs(e.dice)+' de '+iasBs(e.monto)+', y la nota de venta dice que los otros '+iasBs(e.falta)+' fueron en efectivo: hay que anotarlos aparte, como pago en efectivo.';
   if(e.k==='rep') return 'El mismo comprobante está también en la '+ot+'. Entre las dos hay '+iasBs(e.monto)+' anotados y los comprobantes suman '+iasBs(e.dice)+': faltan '+iasBs(e.falta)+'.';
@@ -80867,6 +80907,14 @@ function crsFichaHtml(p){
 /* Con las lecturas ya traídas, sus comprobantes todavía no se leyeron todos y lo leído no alcanza: no se dice «Pagado» (ni que falta). */
 function crsPorLeer(p){ if(!p || !crsActivo() || !IAS.refsOk) return false; var e=crsMapa()[String(p.id)]; return !!(e && e.k==='pe'); }
 function crsFaltaDe(p){ if(!p || !crsActivo()) return 0; var e=crsMapa()[String(p.id)]; return e ? e.falta : 0; }
+/* Lo que el cliente pagó de más sobre lo que suman los productos (todos con precio); 0 si no hay o no corresponde. */
+function crsFavor(p){
+  if(!p || noSeCobra(p) || fueraDeConta(p) || contaExcluido(p.vendedor) || !preciosCompletos(p)) return 0;
+  var f=r2(contaCobrado(p)-prodTotal(p)); return f>0.005 ? f : 0;
+}
+function crsFavorAviso(txt){
+  avisoVentana('🛑 Queda saldo a favor del cliente\n\n'+txt, { icono:'🛑', aviso:true, titulo:'Queda saldo a favor del cliente', lineas:[txt, 'Revisá el precio de cada producto, si falta cargar uno, o el monto del pago.', '¿De verdad pagó de más? Que Administración lo guarde con la contraseña.'], si:'✏️ Volver y corregir' });
+}
 /* EL FRENO. `P` = los pagos con foto como quedarían; `antes` = lo que ya le faltaba (solo frena si falta MÁS que antes). Devuelve true (seguir),
    false (no se guarda), null (leyendo la foto o esperando la respuesta: vuelve a correr `otraVez`) o la confirmación hecha con la contraseña.
    Lo que no se pudo leer por una falla (sin internet, Claude caído) no frena: se guarda «por verificar» y se avisa en rojo si no alcanza. */
@@ -80893,7 +80941,8 @@ function crsFreno(p, P, antes, otraVez){
     setTimeout(mira, 250); return null;
   }
   if(e.k==='nl' && e.tec) return true;
-  var que=e.k==='efe' ? ['Anotá los '+iasBs(e.falta)+' como otro pago, en efectivo.'] :
+  var que=(e.k==='efn' || e.k==='efs') ? [e.k==='efn' ? ('Corregí el efectivo a lo que dice la nota ('+iasBs(e.dice)+'), o subí también el recibo del resto.') : 'Subí la foto de la nota de venta o del recibo.', 'Si todavía no pagó todo: dejá lo que falta como saldo, así se le cobra.'] : e.k==='efe' ? ['Anotá los '+iasBs(e.falta)+' como otro pago, en efectivo.'] :
+    e.k==='nl' ? ['Subí una foto más clara, donde se vean el monto y la fecha.', 'Mientras tanto podés dejarlo como saldo y registrar el pago después.'] :
     ['Si pagó con otra transferencia: subí también ese comprobante.', 'Si una parte fue en efectivo: anotala como efectivo.', 'Si todavía no pagó todo: dejá los '+iasBs(e.falta)+' como saldo, así se le cobran.'];
   var tit=e.k==='nl' ? '🛑 No se puede leer el comprobante' : '🛑 No se puede marcar como pagado', txt=crsTxt(e);
   if(!UNLOCKED){
