@@ -4070,3 +4070,8 @@ Playwright: `CAB3D_PRUEBA`. ⚠️ En iPad y notebook va más apretado para que 
 ## 🙈 El mostrador de Ventura Mall, apagado para todos (22/12; dueño: *«quitalo hasta nuevo aviso que no les salga a nadie»*; PUBLICADO, página 2026-12-22-i)
 `MALL_RUEDA_VE=false`: ni barra, ni toques (tampoco los automáticos al vender o cotizar), ni «En el mostrador» en «Tu día», ni el botón de Herramientas.
 Volver a prender = `true`, SOLO si el dueño lo pide. La caja de la tienda no depende de esto. `tests/test_mall_apagado.js` (6).
+## 🎁 El regalo de Nochebuena de Jarvis (22/12; Drive carpeta 18; página 2026-12-22-j)
+SOLO el 24/12 (Bolivia), una vez por aparato: Bloki en 3D abre el regalo, con música, fuegos y la dedicatoria firmada «Con cariño, Eduardo». Es
+`nochebuena.js` (5,4 MB, tal cual lo mandó Jarvis; se baja solo el 24; cambiarlo = subir `NB_MOD_V`), abierto por `nbSaludo`; si no baja o falla, el
+saludo de antes (`nbSaludoViejo`). Espera al ingreso y a los anuncios; un panel abierto desde el 23 lo muestra al llegar el 24. Para verlo antes:
+`pedidos.html?nochebuena=1`. `tests/test_regalo_nochebuena.js` (14 + 7, `PARTE=1|2`).

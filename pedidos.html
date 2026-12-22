@@ -75585,7 +75585,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-22-i';
+var PANEL_V='2026-12-22-j';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -90609,8 +90609,6 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   function hoyBo(){ try{ return new Date(Date.now()-4*3600000).toISOString().slice(5,10); }catch(e){ return ''; } }
   var forzado=/[?&]nochebuena=1\b/.test(location.search||'');
   window.nochebuenaHoy=function(){ return forzado || hoyBo()==='12-24'; };
-  if(!window.nochebuenaHoy()) return;
-  document.documentElement.classList.add('nochebuena');
   function nieveHdr(){ var h=document.querySelector('.header'); if(h && !h.querySelector('.nb-nieve-hdr')){ var n=document.createElement('span'); n.className='nb-nieve-hdr'; n.setAttribute('aria-hidden','true'); h.insertBefore(n, h.firstChild); } }
   var AC=null;
   window.nbCampanitas=function(){
@@ -90625,7 +90623,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     }catch(e){ return false; }
   };
   function nombre(){ var v=''; try{ v=(typeof getVendedorMem==='function' && getVendedorMem()) || ''; }catch(e){}
-    v=String(v||'').trim().split(/\s+/)[0]||''; return /^(ROHO|LOGISTICA|ADMINISTRACION)$/i.test(v) ? '' : v; }
+    v=String(v||'').trim().split(/\s+/)[0]||''; return /^(ROHO|LOG[IÍ]STICA|ADMINISTRACI[OÓ]N|CONTABILIDAD)$/i.test(v) ? '' : v; }
   function blokiNavidad(){
     var cl=document.documentElement.classList, quita=[];
     try{ if(!cl.contains('tema-navidad')){ Array.prototype.slice.call(cl).forEach(function(c){ if(/^tema-/.test(c)){ quita.push(c); cl.remove(c); } }); cl.add('tema-navidad'); }
@@ -90633,7 +90631,41 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     }catch(e){ return ''; }
     finally{ if(quita.length){ cl.remove('tema-navidad'); quita.forEach(function(c){ cl.add(c); }); } }
   }
+  /* 🎁 EL REGALO DE NOCHEBUENA (22/12, diseño de Jarvis, Drive carpeta 18): Bloki en 3D abre el regalo, con música, fuegos y la dedicatoria de
+     Eduardo. Vive en `nochebuena.js` (5,4 MB: se baja SOLO el 24, sin nada de afuera); al cambiarlo, subir NB_MOD_V. Si no baja o no se puede
+     preparar, sale el saludo de siempre (`nbSaludoViejo`). Una vez por día y aparato: se anota recién cuando la tarjeta está a la vista. */
+  var NB_MOD_V='20261222a', NB_ESPERA_MS=25000, modulo=null, abriendo=false;
+  function hoyIso(){ return new Date(Date.now()-4*3600000).toISOString().slice(0,10); }
+  function anotar(){ try{ localStorage.setItem('me_nb_saludo', hoyIso()); }catch(e){} }
+  function yaSalio(){ var d=''; try{ d=localStorage.getItem('me_nb_saludo')||''; }catch(e){} return d===hoyIso() && !forzado; }
+  function cargarModulo(){
+    if(modulo) return modulo;
+    modulo=new Promise(function(si, no){
+      if(window.NochebuenaME) return si(window.NochebuenaME);
+      var sc=document.createElement('script'), t=setTimeout(function(){ no(new Error('tardo')); }, NB_ESPERA_MS);
+      sc.src='nochebuena.js?v='+NB_MOD_V; sc.async=true;
+      sc.onload=function(){ clearTimeout(t); if(window.NochebuenaME) si(window.NochebuenaME); else no(new Error('vacio')); };
+      sc.onerror=function(){ clearTimeout(t); no(new Error('no_bajo')); };
+      document.head.appendChild(sc);
+    });
+    modulo.catch(function(){ modulo=null; });
+    return modulo;
+  }
   window.nbSaludo=function(forzar){
+    if((!forzar && yaSalio()) || abriendo || document.getElementById('nb-ov')) return Promise.resolve(false);
+    abriendo=true;
+    var asis=null, vis='';
+    var soltar=function(){ if(asis){ asis.style.visibility=vis; asis=null; } };
+    return cargarModulo().then(function(M){
+      asis=document.getElementById('asis'); if(asis){ vis=asis.style.visibility; asis.style.visibility='hidden'; }
+      var c=M.abrir({ nombre:nombre(), alCerrar:soltar });
+      if(!c) throw new Error('sin_tarjeta');
+      /* en pantallas grandes el panel va agrandado (`--vz`): la tarjeta mide en vh/vw y se salía. Se le saca ese agrandado a ella sola. */
+      try{ var h=document.getElementById('nb-ov'), dl=h && h.shadowRoot && h.shadowRoot.querySelector('dialog'), z=zoomPag(); if(dl && z>1) dl.style.zoom=1/z; }catch(e){}
+      return c.listo;
+    }).then(function(){ abriendo=false; anotar(); return true; }, function(){ abriendo=false; soltar(); nbSaludoViejo(forzar); return false; });
+  };
+  function nbSaludoViejo(forzar){
     if(!forzar){ var d=''; try{ d=localStorage.getItem('me_nb_saludo')||''; }catch(e){} if(d===new Date(Date.now()-4*3600000).toISOString().slice(0,10) && !forzado) return; }
     if(document.getElementById('nb-ov')) return;
     var n=nombre(), ov=document.createElement('div'); ov.id='nb-ov'; ov.className='no-print'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-labelledby','nb-tit');
@@ -90652,10 +90684,12 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     if(!sono){ var una=function(){ ['touchend','keydown'].forEach(function(t){ document.removeEventListener(t, una, true); }); if(!sono) sono=window.nbCampanitas(); };
       ['touchend','keydown'].forEach(function(t){ document.addEventListener(t, una, true); }); }
     try{ var b=document.getElementById('nb-ok'); if(b) b.focus(); }catch(e){}
-  };
+  }
   function arrancar(){
+    document.documentElement.classList.add('nochebuena');
     nieveHdr();
     if(navigator.webdriver && !window.NB_PRUEBA) return;
+    if(!yaSalio()) cargarModulo().catch(function(){});   // que ya esté lista cuando termine de entrar
     var intentos=0, t=setInterval(function(){
       intentos++;
       var tapa=document.querySelector('#quien:not([hidden]), #anu-grito:not([hidden]), .login-ov:not([hidden])');
@@ -90663,7 +90697,10 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
       clearInterval(t); window.nbSaludo();
     }, 1500);
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
+  function empezar(){ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar(); }
+  if(window.nochebuenaHoy()){ document.documentElement.classList.add('nochebuena'); empezar(); return; }
+  /* el panel quedó abierto desde el 23 (la app de escritorio): al llegar el 24 se prende solo, sin recargar */
+  if(hoyBo()==='12-23') var vig=setInterval(function(){ if(window.nochebuenaHoy()){ clearInterval(vig); empezar(); } }, 60000);
 })();
 /* 🎄🚚 LA RUTA DE NAVIDAD EN 3D DE JARVIS (21/12; dueño: «jarvis te pasó el nuevo modelo de navidad para el fondo de arriba»; Drive, carpeta
    «10 · Navidad 3D · Recorrido con parada · Para Claudio»). Archivos aparte en `navidad3d/` (navidad.css, navidad.js y 4 WebP, 2,3 MB): se
