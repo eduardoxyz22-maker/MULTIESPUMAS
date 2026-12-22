@@ -3978,6 +3978,19 @@ con código/cantidad/precio, total y entrega (`waTr4Params_`). `tests/test_wa_tr
 📥 **Y a Ernesto** (`.gs` 2026-12-03-b, dueño 03/12: *«que le llegue a Ernesto… a veces no se entera que entraron pedidos»*): `cfg.tr4` = el dueño +
 los de la propiedad opcional `WA_TR4`; sin ella, los de WA_LOGISTICA/WA_PEDIR_HOY que se llaman Ernesto. Sin repetir un número.
 
+## 🛑 Pagado sin respaldo (22/12; dueño, con la 12-197 de Bs 7.336 y comprobantes por 3.336: *«no debería dejar marcar pagado 100 % si no coinciden los comprobantes»*, *«si queda un saldo a favor tampoco»*; PUBLICADO 22/12, versión 2026-12-22-b)
+El control del 14/12 (`cpv*`) solo avisaba cuando el comprobante decía DE MÁS. `crsCalc` junta los pagos con foto que comparten comprobante o venta y compara
+lo anotado con los comprobantes DISTINTOS (`crsClave`: N° sin ceros adelante + monto); el efectivo, contra la nota de venta o el recibo (`crsEfectivosDe`: lo escrito en
+efectivo; si no, el total). Desde `CRS_DESDE` = 01/12 (octubre y noviembre no se leen: dueño).
+- **`crsFreno`** (formulario, «Registrar pago», «Corregir este pago»): espera la lectura (30 s) y NO guarda si falta más que antes; la venta se guarda dejando la
+  diferencia como saldo. Con la contraseña, «✅ Lo vi en el banco» (`crs` en los productos, pasa por `heredarMarcas`, vale para esos números). Una falla de lectura no
+  frena: «⏳ PAGO POR VERIFICAR». Saldo a favor (`crsFavor`) solo con la contraseña. QR o tarjeta de un toque en Administración (`markPaid`) va a la ficha.
+- Lo ya cargado no dice «PAGADO» (`crsBadge`, `ctaK3Html`) y sale en rojo en «Para hacer» de Contabilidad, Administración y su vendedora, en Bloki y en «Entregas
+  de mañana en riesgo». 🚫 Nunca cambia `pagado`, el saldo ni lo que ve el chofer.
+- 📅 `iacFechaBien`: «03/12» leído como 12 de marzo se da vuelta (Bolivia es día/mes).
+- ⚠️ Un camino NUEVO que anote un pago pasa por `crsFreno`; un lugar nuevo que diga «PAGADO» usa `crsBadge`. Playwright: `CRS_PRUEBA`.
+  `tests/test_pago_sin_respaldo.js` (35), `tests/test_pago_simulacion.js` (16, el formulario de verdad). Con diciembre real: 2 de 311 pagos.
+
 ## 🧾💵🚚 Factura o remisión, el efectivo sin retirar y los recargos por vendedor (§4ol, 06/11; PÁGINA PUBLICADA 06/11, `51b4896`, versión 2026-11-06-c; servidor `2026-11-06-e` lo implementa el dueño, enlace fijo `92714a6…`, 6.263 líneas)
 - 🧾 **Factura o nota de remisión obligatoria, la anota la vendedora DESPUÉS, en Contabilidad** (dueño: *«aún no saben qué nro de factura o nota
   remisión les tocará… que lo puedan colocar en contabilidad»*): el formulario del pedido NO la pide (no volver a ponerla ahí). Fila de la ficha de
