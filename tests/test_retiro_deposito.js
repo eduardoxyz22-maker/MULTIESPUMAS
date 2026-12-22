@@ -63,6 +63,15 @@ const L=[ P('c1','Carola Chavez',1000,'2026-12-18'), P('p1','Patricia Landivar',
   r = await ev(async () => { abrirRetiros(); _ent('Isabel Robledo'); document.getElementById('ret-retira').value='depositado al banco'; var m=document.getElementById('ret-monto'); m.value='900'; retLeerForm(); retCobrosPintar();
     document.getElementById('ret-nota-nueva').value='77'; retAgregarNota(); window._g=[]; var ok=guardarRetiroForm(); await new Promise(function(x){ setTimeout(x, 150); }); return { ok:ok, g:_g.length }; });
   chk('5. escrito a mano para Isabel no guarda', r.ok===false && r.g===0, r);
+  r = await ev(async () => {
+    var F=async function(quien, dep){ abrirRetiros(); _ent(quien); if(dep) retDepToggle(); var m=document.getElementById('ret-monto'); m.value='1000'; retCobrosPintar(); retTickNada(); retSetTipo('Ambos');
+      document.getElementById('ret-monto-f').value='600'; document.getElementById('ret-nota-nueva').value='178'; retAgregarNota(); document.getElementById('ret-nota-nueva-r').value='178'; retAgregarNotaR();
+      window._g=[]; var ok=guardarRetiroForm(); await new Promise(function(x){ setTimeout(x, 200); });
+      return { ok:ok, R:_g.filter(function(x){ return /^__ret_/.test(x.id); }).map(function(x){ var o=retiroDe(x); return o.tipo+' '+o.monto+' '+o.notas.join(',')+' '+o.retira; }) }; };
+    window.retTickNada=function(){ [].forEach.call(document.querySelectorAll('#ret-cobros input[type=checkbox]'), function(c){ c.checked=false; }); retTickToggle(); };
+    return { dep:await F('Carola Chavez', true), rec:await F('Carola Chavez', false) }; });
+  chk('6. un solo depósito por lo facturado y lo no facturado: el mismo N° entra en los dos retiros', r.dep && r.dep.ok===true && r.dep.R.length===2 && r.dep.R.every(function(x){ return / 178 DEPOSITADO AL BANCO$/.test(x); }), r);
+  chk('6b. con recibos firmados, el mismo N° en los dos sigue sin entrar', r.rec && r.rec.ok===false && r.rec.R.length===0, r.rec);
   chk('sin errores de la página', errores.length===0, errores);
   console.log('\n'+PASS+' bien · '+FAIL+' mal');
   await browser.close(); process.exit(FAIL?1:0);

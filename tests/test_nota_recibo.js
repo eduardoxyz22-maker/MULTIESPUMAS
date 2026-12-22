@@ -85,6 +85,15 @@ const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'),
     e = await estado();
     chk('6. con ' + m + ' no aparece el botón (el comprobante es la captura o el voucher)', !e.btn, e);
   }
+  for (const m of ['QR', 'Tarjeta']) {
+    await llenar('Efectivo'); await subirNota(); await ev(() => document.getElementById('comp-nota-btn').click());   // la ventana de «guardado» del paso 5 sigue abierta
+    await ev((m) => document.querySelector('#f-metodo button[data-val="' + m + '"]').click(), m);
+    e = await estado();
+    chk('6b. la nota puesta como recibo y después cambian a ' + m + ': sale del comprobante y vuelve a pedirlo', e.comps.length === 0 && e.falta === true && e.nota.length === 1, e);
+    await ev(() => document.querySelector('#f-metodo button[data-val="Efectivo"]').click());
+    e = await estado();
+    chk('6c. de vuelta en efectivo, el botón aparece otra vez', e.btn && e.comps.length === 0, e);
+  }
   chk('7. sin errores en la página', errores.length === 0, errores.join(' | '));
   await browser.close();
   console.log(`\nnota_recibo :: ${PASS} bien · ${FAIL} mal`);

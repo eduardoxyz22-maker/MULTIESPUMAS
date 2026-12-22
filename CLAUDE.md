@@ -2536,7 +2536,10 @@ tienen su propio estilo (blancas, franja de color arriba, «Tocá…» como boto
 **🏦 «Depositado al banco» en el retiro** (21/12, dueño: *«añade la opción DEPOSITADO AL BANCO solo para carola, patricia y fabian»*; página
 2026-12-21-f): con Carola, Patricia o Fabián en «Quién ENTREGA» sale «🏦 Depositado al banco» (`retDepPintar`/`retDepToggle`, `RET_DEPOSITAN`), que pone
 `RET_DEPOSITO` en «Quién RETIRA» (la misma columna `chofer`: la cuenta del efectivo no cambia) y pide el N° del comprobante del depósito; para otra
-vendedora no se guarda. Una vendedora nueva que deposite va en `RET_DEPOSITAN`. `tests/test_retiro_deposito.js` (8).
+vendedora no se guarda. Una vendedora nueva que deposite va en `RET_DEPOSITAN`. `tests/test_retiro_deposito.js` (10).
+🔎 (22/12, revisión de lo del 21; página 2026-12-22-a) UN solo depósito por lo facturado y lo no facturado: «Las dos» acepta el mismo N° en los dos (solo
+con depósito); el N° de un depósito no cuenta como del talonario. La nota usada como recibo sale del comprobante si cambian a QR o tarjeta
+(`compNotaSoloEfectivo`; antes la venta se guardaba como QR sin la captura). Un mensaje del chat sin mandar frena la recarga sola.
 **🚚 Los choferes fuera de «Retirado con factura y sin factura»** (27/11, dueño: «saca a los choferes del aviso»; versión 2026-11-27-c): `retDocDeRetiro` con `esChoferNombre(r.entrega)` da `ok` (el chofer rinde todo a Contabilidad) y la fila dice «✓ chofer». `test_retiro_doc` §7.
 **🧾 El retiro pide el N° del RECIBO de entrega** (13/11, dueño: *«ahí va el número del recibo que suben la imagen, porque es el recibo donde firma el
 vendedor a Eduardo que entregó el dinero… arriba en la lista va tildado qué ventas cubre»*): el campo de siempre (`nota` → `r.notas`, lo usa el control del

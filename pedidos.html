@@ -15845,7 +15845,7 @@ function talonarioHuecos(enPeriodo, pe, vend){
   var desde=talPeriodoDesde(pe), rets=[];
   try{ rets=retirosTodos().filter(function(r){ return !desde || String(r.fecha||'')>=desde; }); }catch(e){}
   var deRet=function(v, n){
-    for(var i=0;i<rets.length;i++){ var r=rets[i]; if(!mismoVendedor(r.entrega, v)) continue;
+    for(var i=0;i<rets.length;i++){ var r=rets[i]; if(!mismoVendedor(r.entrega, v) || retEsDeposito(r.retira)) continue;   // 🏦 (22/12) el N° de un depósito es del banco, no del talonario
       for(var j=0;j<(r.notas||[]).length;j++) if(notaNumero(r.notas[j])===n) return r; }
     return null;
   };
@@ -23328,8 +23328,9 @@ function retTipoPintar(){
     '</div>';
   if(R.tipo==='Ambos'){
     var tot=parseMonto(R.monto||''), mf=String(R.montoF||'').trim() ? parseMonto(R.montoF) : (T.F.bs||0), mr=r2((tot>0?tot:0)-(mf>0?mf:0));
-    h+=campo('N° del recibo de lo FACTURADO', 'el que firma por la plata de ventas con factura', R.notas, 'ret-nota-nueva', 'retAgregarNota', 'retQuitarNota', 'retNotaTecla', R.notaTmp)+
-       campo('N° del recibo de lo NO FACTURADO', 'el que firma por la plata de ventas con nota de remisión', R.notasR, 'ret-nota-nueva-r', 'retAgregarNotaR', 'retQuitarNotaR', 'retNotaTeclaR', R.notaTmpR)+
+    var dep=retEsDeposito(R.retira);   // 🏦 (22/12) un solo depósito puede cubrir las dos: el mismo N° va en los dos
+    h+=campo(dep?'N° del comprobante del depósito · lo FACTURADO':'N° del recibo de lo FACTURADO', dep?'si hizo UN solo depósito por las dos, poné el mismo N° en los dos':'el que firma por la plata de ventas con factura', R.notas, 'ret-nota-nueva', 'retAgregarNota', 'retQuitarNota', 'retNotaTecla', R.notaTmp)+
+       campo(dep?'N° del comprobante del depósito · lo NO FACTURADO':'N° del recibo de lo NO FACTURADO', dep?'el mismo N° si fue un solo depósito':'el que firma por la plata de ventas con nota de remisión', R.notasR, 'ret-nota-nueva-r', 'retAgregarNotaR', 'retQuitarNotaR', 'retNotaTeclaR', R.notaTmpR)+
        '<div class="field" style="margin-bottom:10px;max-width:420px"><label class="lb">¿Cuánto es lo facturado? <span class="req">*</span> <span class="hint">el resto es lo no facturado</span></label>'+
          '<div class="num-money"><input type="text" inputmode="decimal" autocomplete="off" id="ret-monto-f" value="'+esc(String(R.montoF||'').trim() ? R.montoF : (T.F.bs ? String(r2(T.F.bs)) : ''))+'" placeholder="Ej. 2000" oninput="retLeerForm();retTipoNoFact()"></div>'+
          '<div id="ret-monto-r" style="font-size:.8rem;margin-top:5px;color:var(--muted)">'+(tot>0 ? ('📄 No facturado: <b>'+fmtBs(mr)+'</b>') : 'Poné arriba el monto total que entrega')+'</div></div>';
@@ -23371,10 +23372,11 @@ function guardarRetiroAmbos(r){
   var _errF=montoError(mfTxt); if(_errF) return falla('ret-monto-f', montoAviso('Lo facturado', mfTxt, _errF));
   var mf=r2(parseMonto(mfTxt)), mr=r2(monto-mf);
   if(!(mf>0.005) || !(mr>0.005)) return falla('ret-monto-f','Con «Las dos», lo facturado tiene que ser más que 0 y menos que el total ('+fmtBs(monto)+'). Si es todo de un tipo, elegí Facturado o No facturado.');
-  if(!r.notas.length)  return falla('ret-nota-nueva','Anotá el N° del recibo de lo FACTURADO');
-  if(!r.notasR.length) return falla('ret-nota-nueva-r','Anotá el N° del recibo de lo NO FACTURADO');
+  var _dep=retEsDeposito(r.retira), _nro=_dep ? 'comprobante del depósito' : 'recibo';
+  if(!r.notas.length)  return falla('ret-nota-nueva','Anotá el N° del '+_nro+' de lo FACTURADO');
+  if(!r.notasR.length) return falla('ret-nota-nueva-r','Anotá el N° del '+_nro+' de lo NO FACTURADO');
   var comun=r.notas.filter(function(n){ return r.notasR.indexOf(n)>=0; });
-  if(comun.length) return falla('ret-nota-nueva-r','El recibo '+comun.join(', ')+' está en los dos: cada recibo va en uno solo');
+  if(comun.length && !_dep) return falla('ret-nota-nueva-r','El recibo '+comun.join(', ')+' está en los dos: cada recibo va en uno solo');
   var tickF=T.F.k.slice(), tickR=T.R.k.concat(T.X.k);
   var sF=0; tickF.forEach(function(t){ sF=r2(sF+t.m); }); var sR=0; tickR.forEach(function(t){ sR=r2(sR+t.m); });
   /* 🧷 (27/11) también con dos recibos: si lo tildado de un lado suma MÁS que lo de ese recibo, una venta quedaría partida. No se guarda. */
@@ -27300,6 +27302,7 @@ function renderCompForm(pide){
      que se muestre el bloque de método, así que borrarlo acá perdía el comprobante del
      pedido que se estaba editando y después no dejaba guardar. Se limpia en resetForm. */
   if(!esQR){ box.innerHTML=''; iasPintarForm(); return; }
+  compNotaSoloEfectivo();
   box.innerHTML = compNotaHtml() + compTiraHtml(FORM_COMPS, 'quitarCompForm', 'adjuntarCompForm()',
     'Hasta '+COMP_MAX+' im\u00e1genes: '+nombreComprobante(segVal('f-metodo'))+' y el <b>recibo</b> que le diste al cliente. <b>Al menos una es obligatoria.</b>');
   iasPintarForm();                                  // 🔎 (§78)
@@ -27363,6 +27366,14 @@ function compUsarNota(){
   try{ if(typeof fxDerPintar==='function') fxDerPintar(); }catch(e){} try{ faltaCampoLuego(); }catch(e){} try{ fpPintar(); }catch(e){}
   toast('📷 La nota de venta quedó como recibo del pago en efectivo ✓','ok');
   return true;
+}
+/* 📷⛔ (22/12, revisión de lo del 21) La nota vale de recibo SOLO en efectivo: si después cambian a QR o tarjeta, sale del comprobante (con ella
+   adentro la venta se guardaba como QR sin la captura del banco). La de un pago YA registrado no se toca desde acá. */
+function compNotaSoloEfectivo(){
+  var m=segVal('f-metodo'), fid=compNotaFid(); if(!m || m==='Efectivo' || !fid) return;
+  fid=fidLimpio(fid);
+  var pv=EDIT_ID ? findById(EDIT_ID) : null; if(pv && imgsPagoDe(pv).indexOf(fid)>=0) return;
+  FORM_COMPS=compsArr(FORM_COMPS).filter(function(f){ return fidLimpio(f)!==fid; });
 }
 /* La foto de la nota cambió (`antes` → `ahora`, '' = se quitó): el comprobante que la usaba la sigue. */
 function compNotaSeguir(antes, ahora){
@@ -48889,7 +48900,7 @@ function misTopPintar(v, mine){
       '<button type="button" class="ah-go" onclick="setMisFiltro(\'pend\');misIrA(\'mis-chips\')">⏳ Mis pendientes</button>'+cajaBotonesHtml('ah-go', true)+antesIrteBotonHtml(v)+midiaBotonHtml(v)+'</div></div>';   // 🌙 (15/11, 310) «Me voy»   // 🏬 (254) «Caja de hoy» en el aparato del mall
   var det=(MIS_EF_ABIERTO && (E.nuevos.length || E.retiros.length)) ? ('<div class="t2-det" style="grid-column:1/-1"><div class="t2-cab">💵 Tu efectivo de '+esc(mesN(E.mes))+' · '+fmtBs0(E.tot)+' para rendir a Contabilidad</div>'+
       E.nuevos.slice().reverse().map(function(c){ return '<div class="t2-f" onclick="showMisModal(\''+esc(String(c.p.id))+'\')"><span>'+esc(fmtFechaCorta(c.f))+'</span><b>'+esc(c.p.cliente||'—')+(c.envio?' · 🚚 flete':'')+'</b><span class="t2-m">'+fmtBs(c.m)+'</span></div>'; }).join('')+
-      E.retiros.slice().reverse().map(function(r){ return '<div class="t2-f"><span>'+esc(fmtFechaCorta(r.fecha))+'</span><b>↩ Rendiste'+(r.retira?(' a '+esc(r.retira)):'')+'</b><span class="t2-m">− '+fmtBs(r.monto)+'</span></div>'; }).join('')+
+      E.retiros.slice().reverse().map(function(r){ return '<div class="t2-f"><span>'+esc(fmtFechaCorta(r.fecha))+'</span><b>'+(retEsDeposito(r.retira) ? '🏦 Depositaste al banco' : ('↩ Rendiste'+(r.retira?(' a '+esc(r.retira)):'')))+'</b><span class="t2-m">− '+fmtBs(r.monto)+'</span></div>'; }).join('')+
       '<div class="t2-pie">Recibiste '+fmtBs0(E.cobrado)+' − rendiste '+fmtBs0(E.retirado)+' = '+fmtBs0(r2(E.cobrado-E.retirado))+'. Es lo mismo que «Le queda en la mano» del Cuadre de '+esc(mesN(E.mes))+'.</div></div>') : '';
   var h=izq+der+det;
   if(el._h!==h){ el.innerHTML=h; el._h=h; plataEnNodo(el); }   // 💵 (15/11, mejora 291)
@@ -75382,7 +75393,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-21-f';
+var PANEL_V='2026-12-22-a';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -75479,6 +75490,7 @@ function verOcupado(){
     if(Object.keys(CTA_PAGO_POR_ID||{}).some(function(k){ return compsArr((CTA_PAGO_POR_ID[k]||{}).comps).length; })) return 'pago';
     var m=document.getElementById('modal'); if(m && m.classList.contains('on')) return 'ventana';
     if(verVentanaAbierta()) return 'ventana';
+    var ch=document.querySelector('#cht-panel textarea'); if(ch && String(ch.value||'').trim()) return 'escribiendo';   // 💬 (22/12) un mensaje del chat sin mandar
     var a=document.activeElement;
     if(a && a!==document.body && (a.isContentEditable || /^(TEXTAREA|SELECT)$/.test(a.tagName) || (a.tagName==='INPUT' && !/^(button|submit|checkbox|radio|reset|file|image)$/i.test(a.type||'')))) return 'escribiendo';
   }catch(e){ return 'error'; }
