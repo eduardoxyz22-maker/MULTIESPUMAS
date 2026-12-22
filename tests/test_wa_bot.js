@@ -442,7 +442,7 @@ console.log('\n── Las plantillas: crearPlantillasWhatsApp / verPlantillasWha
                      pedido_correo_tr4: 6,
                      efectivo_del_dia_boton: 5,
                      mayoristas_vencido: 6,
-                     venta_grande: 4,
+                     venta_grande: 4, deposito_banco: 5,
                      cotizacion_seguimiento: 7, vendedora_llamar_cliente: 3, cotizacion_sin_llamar: 4,
                      porque_semana: 4,
                      confirmacion_flota: 8, recordatorio_flota: 8,   // 🚌 (2026-12-02-a)
