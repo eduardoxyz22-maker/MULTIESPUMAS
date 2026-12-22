@@ -4075,3 +4075,6 @@ SOLO el 24/12 (Bolivia), una vez por aparato: Bloki en 3D abre el regalo, con m�
 `nochebuena.js` (5,4 MB, tal cual lo mandó Jarvis; se baja solo el 24; cambiarlo = subir `NB_MOD_V`), abierto por `nbSaludo`; si no baja o falla, el
 saludo de antes (`nbSaludoViejo`). Espera al ingreso y a los anuncios; un panel abierto desde el 23 lo muestra al llegar el 24. Para verlo antes:
 `pedidos.html?nochebuena=1`. `tests/test_regalo_nochebuena.js` (14 + 7, `PARTE=1|2`).
+- 🛡️ **El botón «A tarde / A mañana» también fuerza** (22/12, dueño: *«Ernesto quiere mover turnos y no le permite forzar… debería poder»*; página 2026-12-22-k):
+  con el turno lleno, `cambiarTurno` pregunta y, con la 🛡️ clave para forzar (ADMIN_KEY, no la del candado), pasa con `forzar` como 📅 Reprogramar. Domingo,
+  feriado y sábado a la tarde siguen sin turno. `tests/test_turno_forzar.js` (10).

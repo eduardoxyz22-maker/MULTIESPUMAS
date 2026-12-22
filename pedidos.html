@@ -33361,7 +33361,7 @@ function deshEntregaOfrecer(id, foto, ficha, pr){
 function deshTurnoOfrecer(id, antes, turno, quedan, pr){
   var p=findById(id); if(!p || !deshVa() || normTurno(p.turno)!==turno || (antes!=='AM' && antes!=='PM')) return;
   deshTaparAviso();
-  deshOfrecer((turno==='PM' ? '🌆 ' : '🌅 ')+(p.cliente||'El pedido')+' pasó a la '+(turno==='PM' ? 'tarde' : 'mañana')+' · quedan '+quedan+' cupo'+(quedan===1?'':'s'), function(){
+  deshOfrecer((turno==='PM' ? '🌆 ' : '🌅 ')+(p.cliente||'El pedido')+' pasó a la '+(turno==='PM' ? 'tarde' : 'mañana')+(quedan<0 ? ' · forzado' : (' · quedan '+quedan+' cupo'+(quedan===1?'':'s'))), function(){
     var abierta=document.getElementById('modal').classList.contains('on');
     fhDonde('↩️ Deshacer');                         // 📅 (mejora 212)
     cambiarTurno(id, antes, true);
@@ -38162,7 +38162,7 @@ function admTurnoCambiar(id){
     { icono:(a==='PM'?'🌆':'🌅'), titulo:'¿Pasarlo al turno de la '+(a==='PM'?'tarde':'mañana')+'?', sub:(p.cliente||'')+' · '+fmtFecha(p.fecha),
       no:'No, dejarlo', si:(a==='PM'?'🌆 Pasar a la tarde':'🌅 Pasar a la mañana') }, function(){ admTurnoCambiar(id); })) return;   // ❓ (16/11) la ventana del panel
   var abierta=document.getElementById('modal').classList.contains('on');
-  cambiarTurno(id, a);
+  cambiarTurno(id, a, false, function(){ admTurnoCambiar(id); });
   if(!abierta) closeModal();   // `cambiarTurno` reabre la ficha (lo usa la ficha grande): desde la ficha chica no hace falta
   renderAdmin();
 }
@@ -65408,8 +65408,9 @@ function turnoBotonesHtml(p){
       (x==='AM'?'🌅 AM':'🌆 PM')+'</button>';
   }).join('')+'</span>';
 }
-function cambiarTurno(id, turno, sinDeshacer){
+function cambiarTurno(id, turno, sinDeshacer, otraVez){
   var p=findById(id); if(!p) return;
+  var _otra=(typeof otraVez==='function') ? otraVez : function(){ cambiarTurno(id, turno, sinDeshacer); };
   turno=normTurno(turno);
   var _antes=normTurno(p.turno);                    // ↩️ (§4ni, 7) para «Deshacer»
   if(normTurno(p.turno)===turno) return;              // ya está en ese turno
@@ -65420,23 +65421,25 @@ function cambiarTurno(id, turno, sinDeshacer){
     return;
   }
   var usados=cuposUsadosTurno(p.fecha, turno);        // el pedido está en el OTRO turno, no se cuenta acá
-  if(usados>=lim){
-    toast('El turno '+turno+' del '+fmtFecha(p.fecha)+' está lleno ('+usados+'/'+lim+'). Reprogramá a otro día.','err');   // cuenta, no el límite dos veces (§4fh, 25/09)
-    return;
-  }
+  /* 🛡️ (22/12, dueño: «Ernesto quiere mover turnos y no le permite forzar, con clave de administrador debería poder») Lleno ya no es un «no»: se
+     pregunta y, con la 🛡️ clave para forzar, pasa igual — como en 📅 Reprogramar. La cuenta es `usados/lim`, no el límite dos veces (§4fh). */
+  var _lleno=usados>=lim, _tq='El turno '+turno+' del '+fmtFecha(p.fecha)+' está lleno ('+usados+'/'+lim+')';
+  if(_lleno && !sinDeshacer && !preguntaYa('⚠️ '+_tq+'.\n\n¿Pasarlo igual?', { icono:'⚠️', aviso:true, titulo:'La '+(turno==='PM'?'tarde':'mañana')+' ya está llena: ¿pasarlo igual?',
+      sub:(p.cliente||'')+' · '+fmtFecha(p.fecha), lineas:[_tq+'. Con este quedarían '+(usados+1)+'.', 'Hace falta la 🛡️ clave para forzar (si este aparato ya la tiene guardada, no la vuelve a pedir).'],
+      no:'No, dejarlo', si:'🛡️ Forzar y pasarlo' }, _otra)) return;
   /* 🔒 El pedido que YA está en un día cerrado se sigue corrigiendo EN ese día (§4be) — pero
      el portero del servidor mira «día cerrado» también cuando solo cambia el turno, y el
      panel decía «✓» y el servidor «❌ está cerrado» (§4ew). Se manda con `forzar`, que exige
      la clave de administración si el servidor tiene la del equipo puesta. */
-  var _forzar=diaCerrado(p.fecha);
-  if(_forzar && !asegurarClaveAdmin(function(){ cambiarTurno(id, turno, sinDeshacer); })) return;   // ❓ (16/11) con la clave en la ventana, sigue solo
+  var _forzar=_lleno || diaCerrado(p.fecha);
+  if(_forzar && !asegurarClaveAdmin(_otra)) return;   // ❓ (16/11) con la clave en la ventana, sigue solo
   var _enDev=atcViajeDevolucion(p);       // (25/09) la devolución de una ATC cambia de turno con el viaje — (26/09) también la YA entregada
   p.turno=turno;
   atcSeguirViaje(p, _enDev);
   if(!sinDeshacer) fhDonde('botón de turno ('+(turno==='PM'?'🌆 a la tarde':'🌅 a la mañana')+')');   // 📅 (mejora 212) «Deshacer» dice el suyo
   var _pr=persistPedido(p, _forzar?{forzar:true}:undefined);
   reabrirFicha(id);
-  toast('Pasa al turno '+turno+' ✓ — quedan '+(lim-usados-1)+' cupos','ok');
+  toast('Pasa al turno '+turno+' ✓ — '+(_lleno ? ('forzado: quedan '+(usados+1)+' de '+lim) : ('quedan '+(lim-usados-1)+' cupos')),'ok');
   if(!sinDeshacer) deshTurnoOfrecer(id, _antes, turno, lim-usados-1, _pr);   // (§4nl, A01) con el guardado, por si vuelve con un «no»
 }
 /* Editar desde la lista de carga: hay que cerrar TAMBIÉN la lista, si no el formulario
@@ -75585,7 +75588,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-22-j';
+var PANEL_V='2026-12-22-k';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
