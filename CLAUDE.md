@@ -4057,7 +4057,7 @@ El panel NUNCA borra `ME_CLAVE_EQUIPO_V1`: la ventana sale cuando el servidor co
 sitio (Chrome «borrar cookies y datos de sitios al cerrar», un limpiador) o la clave guardada ya no es la del servidor. Ahora la página pide
 `navigator.storage.persist()`, anota `me_ls_desde` (cuándo empezó este navegador a guardar) y `claveMotivoLineas()` dice en la ventana cuál de las
 dos pasó. El aviso «El servidor no aceptó el cambio: cuenta_vieja» ya no sale (como `rechazoNoSeMuestra`).
-## 🎨 La cabecera y los 7 botones de Jarvis, verde pino y dorado (22/12; página 2026-12-22-f, en la rama)
+## 🎨 La cabecera y los 7 botones de Jarvis, verde pino y dorado (22/12; PUBLICADO 22/12, página 2026-12-22-f)
 Drive, carpeta «17 · Panel actual · Íconos dorados y 7 botones» (la 16, con iconos 3D de color, la descartó el dueño: *«no, te pasara una nueva version»*).
 SOLO DIBUJO: `<style id="cab3d-css">` en el `<head>` + `cabecera3d/` (el arbolito y 2 letras). Las pestañas usan sus dibujos de línea de siempre; lupa,
 chat, campana y robot son máscaras de CSS sobre el emoji escondido: ningún texto, función, permiso ni contador cambia. `html:is(#_,.cab3d)` = la
