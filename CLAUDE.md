@@ -4066,4 +4066,4 @@ El arbolito y el cartel rojo («NOCHEBUENA faltan N días», antes «NAVIDAD»),
 Playwright: `CAB3D_PRUEBA`. ⚠️ En iPad y notebook va más apretado para que `hdrCompactar` no esconda más que antes. `tests/test_cabecera3d.js` (26).
 💡 (PUBLICADO 22/12, página 2026-12-22-g; dueño: *«al pasar el mouse… ¿no debería alumbrar su color?»*) Al pasar el mouse o tocar, cada pestaña alumbra con su
 `--c1/--c2` (antes, todas en dorado). Y `.header-in` se mide otra vez al terminar su transición de `max-width` (si no, quedaba sin «Ctrl K»).
-🤖 (página 2026-12-22-h, en la rama; dueño: *«mi robot me gusta a colores y 3D»*) La pestaña Bot lleva SIEMPRE `cabecera3d/nav-bot.webp` (elegida, chica y en el celular): no volver al de línea.
+🤖 (PUBLICADO 22/12, página 2026-12-22-h; dueño: *«mi robot me gusta a colores y 3D»*) La pestaña Bot lleva SIEMPRE `cabecera3d/nav-bot.webp` (elegida, chica y en el celular): no volver al de línea.
