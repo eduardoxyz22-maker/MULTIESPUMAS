@@ -3978,6 +3978,13 @@ con código/cantidad/precio, total y entrega (`waTr4Params_`). `tests/test_wa_tr
 📥 **Y a Ernesto** (`.gs` 2026-12-03-b, dueño 03/12: *«que le llegue a Ernesto… a veces no se entera que entraron pedidos»*): `cfg.tr4` = el dueño +
 los de la propiedad opcional `WA_TR4`; sin ella, los de WA_LOGISTICA/WA_PEDIR_HOY que se llaman Ernesto. Sin repetir un número.
 
+## 🏦 El bot avisa cuando depositan el efectivo en el banco (22/12; dueño: *«si notificas que Carola tiene xxx dinero en la mano y luego lo deposita, Walter y Eduardo deben enterarse»*; PUBLICADO 22/12, servidor `2026-12-22-a`, página 2026-12-22-c)
+Un retiro NUEVO «DEPOSITADO AL BANCO» (`waDepEs_`, `waDepAlGuardar_` en `doSave`, evento `t:'d'` de `WA_COLA`) manda `deposito_banco` (vendedor, monto, fecha, N° del comprobante
+con «⚠️ sin foto» si no tiene, y lo que le queda en la mano) a los mismos que el «efectivo del día» de los vendedores (`cfg.efe`: el primero de WA_DUENO + WA_EFECTIVO). «Las dos»
+= un solo mensaje con la suma. No es retroactivo. Hasta que Meta apruebe la plantilla (`crearPlantillasWhatsApp`), sale como texto común, que solo llega a quien le escribió al bot en
+las últimas 24 h. El lector de comprobantes (`IAC_PIDE`) dice que la fecha es DÍA/MES. `tests/test_wa_deposito.js` (13).
+Volver atrás: `publicar-gs.yml` con la `2026-12-21-b` (desde `7341ea1e`).
+
 ## 🛑 Pagado sin respaldo (22/12; dueño, con la 12-197 de Bs 7.336 y comprobantes por 3.336: *«no debería dejar marcar pagado 100 % si no coinciden los comprobantes»*, *«si queda un saldo a favor tampoco»*; PUBLICADO 22/12, versión 2026-12-22-b)
 El control del 14/12 (`cpv*`) solo avisaba cuando el comprobante decía DE MÁS. `crsCalc` junta los pagos con foto que comparten comprobante o venta y compara
 lo anotado con los comprobantes DISTINTOS (`crsClave`: N° sin ceros adelante + monto); el efectivo, contra la nota de venta o el recibo (`crsEfectivosDe`: lo escrito en
