@@ -3337,17 +3337,14 @@ window.v390Marcas=function(){ try{
 window.v390Marcas();
 </script>
 <style id="cab3d-css">
-/* 🎨 LA CABECERA Y LOS 7 BOTONES DE JARVIS (22/12; dueño: «jarvis te paso diseño de botones y panel revisa»; Drive, carpeta «16 · Panel actual ·
-   Solo cabecera y 7 botones», con los iconos de la 15). SOLO DIBUJO: los mismos botones, funciones, permisos, contadores y textos; los
-   iconos 3D reemplazan al dibujito/emoji con fondos de CSS (`cabecera3d/`), así ningún texto cambia. Vale todo el año; el arbolito y el cartel rojo
-   de Nochebuena, solo con el tema de Navidad. `K` = `html.cab3d` con el peso de un id (le gana a los temas). Playwright: solo con `CAB3D_PRUEBA`.
+/* 🎨 LA CABECERA Y LOS 7 BOTONES DE JARVIS (22/12; dueño: «jarvis te paso diseño de botones y panel revisa»; Drive, carpeta «17 · Panel actual ·
+   Íconos dorados y 7 botones»). SOLO DIBUJO: los mismos botones, funciones, permisos, contadores y textos. Las pestañas usan sus dibujos de línea de
+   siempre; la lupa, el chat, la campana y el robot se pintan con CSS (máscara) sobre el emoji escondido, así ningún texto cambia. Con fondo oscuro (Navidad,
+   Año Nuevo…) las teclas son verde pino con el dibujo dorado; con fondo claro, marfil con el dibujo verde. El arbolito y el cartel rojo, solo en Navidad. `K` = `html.cab3d` con el peso de un id (le gana a los temas). Playwright: solo con `CAB3D_PRUEBA`.
    ⚠️ Un color o tamaño de estos botones va ACÁ; cambiar un archivo de `cabecera3d/` = subir su `?v=`. */
 @font-face{ font-family:'SoraCab'; src:url(cabecera3d/sora.woff2) format('woff2'); font-weight:100 900; font-display:swap; }
 @font-face{ font-family:'JakartaCab'; src:url(cabecera3d/plusjakartasans.woff2) format('woff2'); font-weight:200 900; font-display:swap; }
-html.cab3d{ --cv-form:url(cabecera3d/nav-nuevo.webp?v=1); --cv-mis:url(cabecera3d/nav-mis.webp?v=1); --cv-conta:url(cabecera3d/nav-conta.webp?v=1); --cv-atc:url(cabecera3d/nav-atc.webp?v=1);
-  --cv-qa:url(cabecera3d/nav-quien.webp?v=1); --cv-admin:url(cabecera3d/nav-admin.webp?v=1); --cv-bot:url(cabecera3d/nav-bot.webp?v=1); }
-html:is(#_,.cab3d) :is(#tab-form,[data-tab="tab-form"]){ --ci:var(--cv-form); } html:is(#_,.cab3d) :is(#tab-mis,[data-tab="tab-mis"]){ --ci:var(--cv-mis); } html:is(#_,.cab3d) :is(#tab-conta,[data-tab="tab-conta"]){ --ci:var(--cv-conta); }
-html:is(#_,.cab3d) :is(#tab-atc,[data-tab="tab-atc"]){ --ci:var(--cv-atc); } html:is(#_,.cab3d) :is(#tab-qa,[data-tab="tab-qa"]){ --ci:var(--cv-qa); } html:is(#_,.cab3d) :is(#tab-admin,[data-tab="tab-admin"]){ --ci:var(--cv-admin); } html:is(#_,.cab3d) :is(#tab-bot,[data-tab="tab-bot"]){ --ci:var(--cv-bot); }
+html.cab3d{ --ic-lupa:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2210.4%22 cy=%2210.4%22 r=%226.8%22/%3E%3Cpath d=%22m15.5 15.5 5.6 5.6%22/%3E%3C/svg%3E"); --ic-chat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M9 19.4 4 22l.9-5.6a8.7 8.7 0 0 1-2-5.4c0-4.7 4-8.4 9.2-8.4s9.2 3.7 9.2 8.4-4.1 8.6-9.2 8.6Z%22/%3E%3Cpath d=%22M8.1 11H8m4.1 0H12m4.1 0H16%22 stroke-width=%222.5%22/%3E%3C/svg%3E"); --ic-camp:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 17.4c3.5-3.8.6-9.6 4.7-12.5a5.9 5.9 0 0 1 6.6 0c4.2 3 1.2 8.7 4.7 12.5a.57.57 0 0 1-.5.8h-15a.57.57 0 0 1-.5-.8Z%22 fill=%22%23000%22 fill-opacity=%22.12%22/%3E%3Cpath d=%22M12 2v1.6m-2 17a2.5 2.5 0 0 0 4 0%22/%3E%3C/svg%3E"); --ic-bot:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.15%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3v3.3m-1-3.5h2M2 12v3m20-3v3%22/%3E%3Crect x=%224%22 y=%226.3%22 width=%2216%22 height=%2213.7%22 rx=%224%22/%3E%3Cpath d=%22M9 11.8v1m6-1v1%22/%3E%3Cpath d=%22M10.2 16.2q1.8 1 3.6 0%22 stroke-width=%221.6%22/%3E%3C/svg%3E"); }
 /* Buscar, Chat y la campanita: teclas de marfil, turquesa y dorada */
 html:is(#_,.cab3d) .header-in > :is(.pal-btn,.cht-btn,.vivo-btn){ border-radius:999px; -webkit-backdrop-filter:none; backdrop-filter:none; transform:translateZ(0);
   transition:transform .25s cubic-bezier(.16,.76,.25,1.31), box-shadow .25s, filter .25s; }
@@ -3358,10 +3355,10 @@ html:is(#_,.cab3d) .header-in > :is(.pal-btn,.cht-btn,.vivo-btn){ box-shadow:ins
 html:is(#_,.cab3d) .header-in :is(.pal-btn-t,.cht-btn-t){ font-family:JakartaCab,Inter,sans-serif; font-weight:750; font-size:.88rem; letter-spacing:-.01em; text-shadow:0 1px #fff8; }
 html:is(#_,.cab3d) .header-in .pal-kbd{ color:#4f625e; background:#e2ebe7; border:1px solid #d5dfdc; opacity:1; }
 html:is(#_,.cab3d) .header-in > .pal-btn > span[aria-hidden]:first-child, html:is(#_,.cab3d) .header-in > .cht-btn > span[aria-hidden]:first-child, html:is(#_,.cab3d) .header-in > .vivo-btn::before{
-  content:''; display:block; flex:none; width:27px; height:27px; font-size:0; background:var(--cbi) center/contain no-repeat; filter:drop-shadow(0 1px 1px #072e4455); transition:transform .3s cubic-bezier(.16,.76,.25,1.31); }
-html:is(#_,.cab3d) .header-in > .pal-btn{ --cbi:url(cabecera3d/lupa.webp?v=1); } html:is(#_,.cab3d) .header-in > .cht-btn{ --cbi:url(cabecera3d/chat.webp?v=1); } html:is(#_,.cab3d) .header-in > .vivo-btn{ --cbi:url(cabecera3d/campana.webp?v=1); }
+  content:''; display:block; flex:none; width:22px; height:22px; font-size:0; background:var(--cbc); -webkit-mask:var(--cbi) center/contain no-repeat; mask:var(--cbi) center/contain no-repeat; transition:transform .3s cubic-bezier(.16,.76,.25,1.31); }
+html:is(#_,.cab3d) .header-in > .pal-btn{ --cbi:var(--ic-lupa); --cbc:#006d65; } html:is(#_,.cab3d) .header-in > .cht-btn{ --cbi:var(--ic-chat); --cbc:#034b41; } html:is(#_,.cab3d) .header-in > .vivo-btn{ --cbi:var(--ic-camp); --cbc:#995600; }
 html:is(#_,.cab3d) .header-in > .pal-btn > span[aria-hidden]:first-child, html:is(#_,.cab3d) .header-in > .cht-btn > span[aria-hidden]:first-child{ margin:-4px 0; }
-html:is(#_,.cab3d) .header-in > .vivo-btn::before{ width:29px; height:29px; transform:rotate(-12deg); transform-origin:50% 15%; }
+html:is(#_,.cab3d) .header-in > .vivo-btn::before{ width:24px; height:24px; transform-origin:50% 15%; }
 html:is(#_,.cab3d) .header-in :is(.cht-n,.vivo-n){ background:linear-gradient(172deg,#ff6471,#f01e34 52%,#d90924); border-color:#fff; box-shadow:0 2px 0 #bc0b24, 0 3px 7px #30000b98; }
 @media(hover:hover) and (pointer:fine){
   html:is(#_,.cab3d) .header-in > :is(.pal-btn,.cht-btn,.vivo-btn):hover{ transform:translateY(-2px) scale(1.04); filter:saturate(1.08) brightness(1.04); box-shadow:inset 0 1px 1px #fff9, 0 3px 0 var(--rim), 0 9px 14px -5px #001321a6; }
@@ -3370,7 +3367,7 @@ html:is(#_,.cab3d) .header-in :is(.cht-n,.vivo-n){ background:linear-gradient(17
 }
 html:is(#_,.cab3d) .header-in > :is(.pal-btn,.cht-btn,.vivo-btn):active{ transform:translateY(2px) scale(.975); box-shadow:inset 0 2px 5px #002e4030, 0 1px 0 var(--rim); transition-duration:65ms; }
 html:is(#_,.cab3d) .header-in > :is(.pal-btn,.cht-btn,.vivo-btn):focus-visible{ outline:3px solid #ffe686; outline-offset:3px; }
-@keyframes cab-campana{ 0%,100%{ transform:rotate(-12deg); } 20%{ transform:rotate(15deg); } 40%{ transform:rotate(-34deg); } 60%{ transform:rotate(2deg); } 80%{ transform:rotate(-20deg); } }
+@keyframes cab-campana{ 0%,100%{ transform:none; } 20%{ transform:rotate(22deg); } 40%{ transform:rotate(-20deg); } 60%{ transform:rotate(12deg); } 80%{ transform:rotate(-8deg); } }
 html:is(#_,.cab3d) .logo-h{ font-family:SoraCab,Inter,sans-serif; letter-spacing:.03em; } html:is(#_,.cab3d) #hdr-dia{ font-family:SoraCab,Inter,sans-serif; letter-spacing:-.02em; }
 /* Los cupos: AM y PM en su cajita, con el número sobre marfil (el arco y los colores de siempre) */
 @media(min-width:701px){
@@ -3392,28 +3389,37 @@ html:is(#_,.cab3d) .logo-h{ font-family:SoraCab,Inter,sans-serif; letter-spacing
     background-color:var(--c2); box-shadow:inset 0 1.5px 1px #ffffff85, inset 0 -2px 3px #081d4130, 0 3px 0 color-mix(in srgb,var(--c2),black 30%), 0 6px 9px -3px #00141b95, 0 0 19px -3px color-mix(in srgb,var(--c1),transparent 49%); }
   html:is(#_,.cab3d) #tab-form{ --c1:#1eb69f; } html:is(#_,.cab3d) #tab-conta.active{ color:#452407; text-shadow:0 1px 0 #ffffff44; }
   html:is(#_,.cab3d) .nav button.active[id]::after{ content:''; position:absolute; left:50%; bottom:-14px; width:22px; height:9px; margin-left:-11px; background:var(--c2); clip-path:polygon(0 0,50% 100%,100% 0); }
-  html:is(#_,.cab3d) .nav button[id] .t-ic{ margin:0; display:inline-grid; place-items:center; width:34px; height:34px; border-radius:50%; background:linear-gradient(160deg,#e5ebe9,#f7fbfa); box-shadow:inset 0 2px 3px #0f2d3117, 0 1px 0 #fffe; font-size:0; }
-  html:is(#_,.cab3d) .nav button.active[id] .t-ic{ background:linear-gradient(160deg,#fff,#e0f3fd); box-shadow:0 1px 2px #04152c66, inset 0 2px 1px #fff; }
-  html:is(#_,.cab3d) .nav button[id] .t-ic::before{ content:''; width:29px; height:29px; background:var(--ci) center/contain no-repeat; filter:drop-shadow(0 1.5px 1px #202d4140); transition:transform .32s cubic-bezier(.18,.82,.28,1.22); }
-  html:is(#_,.cab3d) .nav button[id] .ico-b{ display:none; }
+  html:is(#_,.cab3d) .nav button[id] .t-ic{ margin:0; display:inline-grid; place-items:center; width:30px; height:30px; border-radius:50%; color:#066d63; background:linear-gradient(160deg,#cfe9e3,#e5f6ed); box-shadow:inset 0 1px 2px #164c4214, 0 1px 1px #fff; font-size:0; }
+  html:is(#_,.cab3d) .nav button.active[id] .t-ic{ color:#fff; background:linear-gradient(145deg,#ffffff45,#ffffff24); box-shadow:inset 0 1px 1px #ffffff2b; } html:is(#_,.cab3d) #tab-conta.active .t-ic{ color:#582900; }
+  html:is(#_,.cab3d) .nav button[id] .ico-b{ margin:0; width:20px; height:20px; background:none; box-shadow:none; border-radius:0; } html:is(#_,.cab3d) .nav button[id] .ico-b svg{ width:20px; height:20px; stroke:currentColor; stroke-width:2.15; }
+  html:is(#_,.cab3d) .nav #tab-form .ico-b svg{ width:22px; height:22px; stroke-width:2.6; margin:-1px; }
+  html:is(#_,.cab3d) .nav button[id]:hover:not(.active) .ico-b svg{ stroke:currentColor; }
+  html:is(#_,.cab3d) #tab-bot .t-ic::before{ content:''; position:absolute; inset:0; margin:auto; width:20px; height:20px; background:currentColor; -webkit-mask:var(--ic-bot) center/contain no-repeat; mask:var(--ic-bot) center/contain no-repeat; }
+  /* con el fondo oscuro del mes: verde pino y dorado (los otros temas oscuros, en su negro) */
+  html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo){ --p1:#184535eb; --p2:#0c3127fa; --p3:#092921ef; --p4:#041d16; }
+  html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday){ --p1:#2a2622eb; --p2:#171412fa; --p3:#100e0cef; --p4:#050403; } html:is(#_,.cab3d).v-noche-dic.tema-anio-nuevo{ --p1:#1b2750eb; --p2:#0f1836fa; --p3:#0b122bef; --p4:#050818; }
+  html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo) .nav button[id]:not(.active){ color:#f7fffa; border-color:#d9f7e58a #c6e4c94f #95baa858; text-shadow:0 1px 2px #06291c;
+    background:linear-gradient(173deg,#ffffff14,#fff0 53%), linear-gradient(166deg,var(--p1),var(--p2) 60%,var(--p3)); box-shadow:inset 0 1px 1px #ffffff16, inset 0 -2px 4px #04160e21, 0 2px 0 var(--p4), 0 5px 9px -3px #010e0b94; }
+  html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo) .nav button[id]:not(.active) .t-ic{ color:#ffdb83; background:linear-gradient(154deg,#ffffff24,#ffffff0c); box-shadow:inset 0 1px 1px #e6f7d836, 0 1px 2px #01160d66; }
+  html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo) .nav button[id]:not(.active):hover{ color:#fff; border-color:#edd29bad; filter:brightness(1.25); box-shadow:inset 0 1px #ffffff22, 0 3px 0 var(--p4), 0 9px 16px -3px #011810d4, 0 0 14px -6px #ffdc85; }
   html:is(#_,.cab3d) .nav .nx-tb{ top:-9px; right:-7px; min-width:22px; height:22px; border:2px solid #fff; }
 }
 @media(min-width:701px) and (hover:hover) and (pointer:fine){
   html:is(#_,.cab3d) .nav button[id]:not(.active):hover{ transform:translateY(-3px) scale(1.03); z-index:5; box-shadow:inset 0 2px #fff, 0 4px 0 color-mix(in srgb,var(--c1),black 18%), 0 11px 15px -4px #0115159e; }
-  html:is(#_,.cab3d) .nav button[id]:not(.active):hover .t-ic::before{ transform:rotate(-9deg) scale(1.13); }
 }
+@media(min-width:701px) and (hover:hover) and (prefers-reduced-motion:no-preference){ html:is(#_,.cab3d) .nav #tab-form:hover svg{ transform:rotate(90deg); transition:transform .25s; } html:is(#_,.cab3d) .nav :is(#tab-atc,#tab-qa):hover svg{ animation:cab-campana .46s; } }
 @media(min-width:701px){ html:is(#_,.cab3d) .nav button[id]:active{ transform:translateY(2px) scale(.976); transition-duration:60ms; } html:is(#_,.cab3d) .nav button[id]:focus-visible{ outline:3px solid #ffe482; outline-offset:3px; } }
-@media(min-width:701px) and (max-width:1240px){ html:is(#_,.cab3d) .nav{ gap:8px; } html:is(#_,.cab3d) .nav button[id]{ height:40px; padding:0 12px 0 4px; gap:5px; font-size:.8rem; } html:is(#_,.cab3d) .nav button[id] .t-ic{ width:31px; height:31px; } html:is(#_,.cab3d) .nav button[id] .t-ic::before{ width:26px; height:26px; } }
-@media(min-width:701px) and (max-width:1000px){ html:is(#_,.cab3d) .nav{ gap:5px; padding-left:14px; padding-right:14px; } html:is(#_,.cab3d) .nav button[id]{ height:38px; padding:0 8px 0 3px; gap:3px; font-size:.72rem; } html:is(#_,.cab3d) .nav button[id] .t-ic{ width:26px; height:26px; } html:is(#_,.cab3d) .nav button[id] .t-ic::before{ width:22px; height:22px; } }
-/* En el celular, la barra de abajo con los mismos iconos */
+@media(min-width:701px) and (max-width:1240px){ html:is(#_,.cab3d) .nav{ gap:8px; } html:is(#_,.cab3d) .nav button[id]{ height:40px; padding:0 12px 0 4px; gap:5px; font-size:.8rem; } html:is(#_,.cab3d) .nav button[id] .t-ic{ width:28px; height:28px; } }
+@media(min-width:701px) and (max-width:1000px){ html:is(#_,.cab3d) .nav{ gap:5px; padding-left:14px; padding-right:14px; } html:is(#_,.cab3d) .nav button[id]{ height:38px; padding:0 8px 0 3px; gap:3px; font-size:.72rem; } html:is(#_,.cab3d) .nav button[id] .t-ic{ width:25px; height:25px; } html:is(#_,.cab3d) .nav button[id] .ico-b, html:is(#_,.cab3d) .nav button[id] .ico-b svg, html:is(#_,.cab3d) #tab-bot .t-ic::before{ width:17px; height:17px; } }
+/* En el celular, la barra de abajo sigue como estaba; el robot, con su dibujo de línea */
 @media(max-width:700px){
-  html:is(#_,.cab3d) .nav button[id] .t-ic{ font-size:0; line-height:0; display:block; } html:is(#_,.cab3d) .nav button[id] .t-ic::before{ content:''; display:block; width:27px; height:27px; background:var(--ci) center/contain no-repeat; } html:is(#_,.cab3d) .nav button[id] .ico-b{ display:none; }
-  html:is(#_,.cab3d) .nav button[id]:not(.active) .t-ic::before{ filter:saturate(.8); opacity:.85; }
+  html:is(#_,.cab3d) #tab-bot .t-ic{ font-size:0; line-height:0; } html:is(#_,.cab3d) #tab-bot .t-ic::before{ content:''; display:block; width:23px; height:20px; margin:1px auto 0; background:#7b8b8a; -webkit-mask:var(--ic-bot) center/contain no-repeat; mask:var(--ic-bot) center/contain no-repeat; } html:is(#_,.cab3d) #tab-bot.active .t-ic::before{ background:var(--c2); }
   html:is(#_,.cab3d) .header-in > :is(.pal-btn,.cht-btn,.vivo-btn) > span[aria-hidden]:first-child{ margin:0; }
 }
 /* Al bajar, las pestañas chicas del encabezado (429) */
-html:is(#_,.cab3d) .hdr-tabs .ht-ic{ background:linear-gradient(160deg,#fff,#e9f1ef); } html:is(#_,.cab3d) .hdr-tabs .ht-ic{ font-size:0; } html:is(#_,.cab3d) .hdr-tabs .ht-ic .ico-b{ display:none; }
-html:is(#_,.cab3d) .hdr-tabs .ht-ic::before{ content:''; width:22px; height:22px; background:var(--ci) center/contain no-repeat; }
+html:is(#_,.cab3d) .hdr-tabs .ht-b:not(.on){ color:#f7fffa; border-color:#c6e4c94f; background:linear-gradient(166deg,#184535cc,#092921d9); box-shadow:0 2px 0 #041d1699; } html:is(#_,.cab3d) .hdr-tabs .ht-b:not(.on) .ht-ic{ color:#ffdb83; background:#ffffff1c; }
+html:is(#_,.cab3d) .hdr-tabs .ht-b .ht-ic{ color:#fff; } html:is(#_,.cab3d) .hdr-tabs .ht-ic .ico-b svg{ stroke:currentColor; } html:is(#_,.cab3d) .hdr-tabs [data-tab="tab-bot"] .ht-ic{ font-size:0; position:relative; }
+html:is(#_,.cab3d) .hdr-tabs [data-tab="tab-bot"] .ht-ic::before{ content:''; position:absolute; inset:0; margin:auto; width:17px; height:17px; background:currentColor; -webkit-mask:var(--ic-bot) center/contain no-repeat; mask:var(--ic-bot) center/contain no-repeat; }
 /* Navidad: el arbolito al lado del nombre y el cartel rojo de Nochebuena */
 html:is(#_,.cab3d).tema-navidad .logo-h::before{ content:none; }
 @media(min-width:561px){ html:is(#_,.cab3d).tema-navidad .logo{ position:relative; padding-left:48px; } html:is(#_,.cab3d).tema-navidad .logo::before{ content:''; position:absolute; left:-4px; top:50%; width:48px; height:50px; margin-top:-26px; background:url(cabecera3d/arbol.webp?v=1) center/contain no-repeat; filter:drop-shadow(0 3px 3px #001d1eb5); } }
@@ -3433,6 +3439,7 @@ html:is(#_,.cab3d) .hdr-cuenta.nav{ border-radius:15px; border:1px solid #ffbe70
   box-shadow:inset 0 1.5px 1px #ffffff89, 0 2.5px 0 #861729, 0 6px 11px #00192066; }
 html:is(#_,.cab3d) .hdr-cuenta.nav .hc-ic{ font-size:0; width:29px; height:29px; background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22 fill=%22none%22 stroke=%22%23ffe1a1%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cg id=%22a%22%3E%3Cpath id=%22p%22 d=%22M32 32V4m-8 6 8 7 8-7m-17 10 9 6 9-6%22/%3E%3Cuse href=%22%23p%22 transform=%22rotate(60 32 32)%22/%3E%3Cuse href=%22%23p%22 transform=%22rotate(120 32 32)%22/%3E%3C/g%3E%3Cuse href=%22%23a%22 transform=%22rotate(180 32 32)%22/%3E%3C/svg%3E") center/contain no-repeat; }
 html:is(#_,.cab3d) .hdr-cuenta.nav .hc-t small{ color:#ffe3ab; opacity:1; } html:is(#_,.cab3d) .hdr-cuenta.nav .hc-t b{ font-family:SoraCab,Inter,sans-serif; } html:is(#_,.cab3d) .hdr-cuenta.nav .hc-f{ color:#fff; border-left-color:#ffdfad8c; font-family:SoraCab,Inter,sans-serif; }
+html:is(#_,.cab3d) .hdr-cuenta.nav .hc-f{ white-space:normal; width:min-content; text-align:center; line-height:1.2; text-transform:uppercase; font-size:.78rem; } html:is(#_,.cab3d) .hdr-cuenta.nav .hc-f::first-line{ font-size:.58rem; letter-spacing:.14em; }
 html:is(#_,.cab3d) .hdr-cuenta.nav .hc-n{ color:#b61220; background:linear-gradient(180deg,#fff,#fff6df 48%,#ffe4bc 52%,#fff8eb); box-shadow:0 2px #cc8e68, 0 3px 7px #6b0d1f77; }
 @media(prefers-reduced-motion:reduce){ html:is(#_,.cab3d) :is(.nav button[id], .nav .t-ic::before, .header-in > button, .header-in > button::before, .header-in > button > span){ transition:none; animation:none; } }
 </style>

@@ -4057,9 +4057,10 @@ El panel NUNCA borra `ME_CLAVE_EQUIPO_V1`: la ventana sale cuando el servidor co
 sitio (Chrome «borrar cookies y datos de sitios al cerrar», un limpiador) o la clave guardada ya no es la del servidor. Ahora la página pide
 `navigator.storage.persist()`, anota `me_ls_desde` (cuándo empezó este navegador a guardar) y `claveMotivoLineas()` dice en la ventana cuál de las
 dos pasó. El aviso «El servidor no aceptó el cambio: cuenta_vieja» ya no sale (como `rechazoNoSeMuestra`).
-## 🎨 La cabecera y los 7 botones 3D de Jarvis (22/12; página 2026-12-22-f, en la rama)
-Drive, «16 · Panel actual · Solo cabecera y 7 botones» (capturas) con los iconos y estilos de la 15. SOLO DIBUJO: `<style id="cab3d-css">` en el
-`<head>` + `cabecera3d/` (11 WebP y 2 letras, 232 KB); los iconos van como FONDO de CSS sobre los mismos botones, así ningún texto, función,
-permiso ni contador cambia. `html:is(#_,.cab3d)` = la clase con el peso de un id (le gana a los temas). Vale todo el año; el arbolito y el cartel rojo
-(«NOCHEBUENA faltan N días», antes «NAVIDAD»), solo con `tema-navidad`. Playwright: `CAB3D_PRUEBA`. Una pestaña NUEVA lleva su `--ci`.
-⚠️ En iPad y notebook lo de arriba va más apretado para que `hdrCompactar` no esconda más que antes. `tests/test_cabecera3d.js` (20).
+## 🎨 La cabecera y los 7 botones de Jarvis, verde pino y dorado (22/12; página 2026-12-22-f, en la rama)
+Drive, carpeta «17 · Panel actual · Íconos dorados y 7 botones» (la 16, con iconos 3D de color, la descartó el dueño: *«no, te pasara una nueva version»*).
+SOLO DIBUJO: `<style id="cab3d-css">` en el `<head>` + `cabecera3d/` (el arbolito y 2 letras). Las pestañas usan sus dibujos de línea de siempre; lupa,
+chat, campana y robot son máscaras de CSS sobre el emoji escondido: ningún texto, función, permiso ni contador cambia. `html:is(#_,.cab3d)` = la
+clase con el peso de un id (le gana a los temas). Fondo oscuro del mes → teclas oscuras con dibujo dorado; fondo claro → marfil con dibujo verde.
+El arbolito y el cartel rojo («NOCHEBUENA faltan N días», antes «NAVIDAD»), solo con `tema-navidad`. Un tema oscuro NUEVO va en las listas `:is(.tema-…)`.
+Playwright: `CAB3D_PRUEBA`. ⚠️ En iPad y notebook va más apretado para que `hdrCompactar` no esconda más que antes. `tests/test_cabecera3d.js` (24).
