@@ -3354,7 +3354,7 @@ var IAC_PIDE = 'Leé este comprobante y completá:\n' +
   '- legible: false si está borrosa, cortada o no se ve el monto.\n' +
   '- monto: el importe pagado, como número con punto decimal (Bs 12.500,50 → 12500.5).\n' +
   '- moneda: BOB o USD.\n' +
-  '- fecha: la de la operación, AAAA-MM-DD. hora: HH:MM (24 h).\n' +
+  '- fecha: la de la operación, AAAA-MM-DD. En Bolivia se escribe DÍA/MES/AÑO: 03/12/2026 es el 3 de diciembre (2026-12-03), nunca el 12 de marzo. hora: HH:MM (24 h).\n' +
   '- banco_origen: el banco o billetera desde donde pagó.\n' +
   '- banco_destino: el banco de la cuenta que RECIBIÓ el pago, solo si se ve.\n' +
   '- destinatario: a nombre de quién está la cuenta que recibió. ordenante: quién pagó.\n' +
