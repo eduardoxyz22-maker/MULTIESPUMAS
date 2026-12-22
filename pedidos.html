@@ -3339,12 +3339,12 @@ window.v390Marcas();
 <style id="cab3d-css">
 /* 🎨 LA CABECERA Y LOS 7 BOTONES DE JARVIS (22/12; dueño: «jarvis te paso diseño de botones y panel revisa»; Drive, carpeta «17 · Panel actual ·
    Íconos dorados y 7 botones»). SOLO DIBUJO: los mismos botones, funciones, permisos, contadores y textos. Las pestañas usan sus dibujos de línea de
-   siempre; la lupa, el chat, la campana y el robot se pintan con CSS (máscara) sobre el emoji escondido, así ningún texto cambia. Con fondo oscuro (Navidad,
+   siempre; la lupa, el chat y la campana se pintan con CSS (máscara) y el robot con su dibujo 3D, sobre el emoji escondido, así ningún texto cambia. Con fondo oscuro (Navidad,
    Año Nuevo…) las teclas son verde pino con el dibujo dorado; con fondo claro, marfil con el dibujo verde. El arbolito y el cartel rojo, solo en Navidad. `K` = `html.cab3d` con el peso de un id (le gana a los temas). Playwright: solo con `CAB3D_PRUEBA`.
    ⚠️ Un color o tamaño de estos botones va ACÁ; cambiar un archivo de `cabecera3d/` = subir su `?v=`. */
 @font-face{ font-family:'SoraCab'; src:url(cabecera3d/sora.woff2) format('woff2'); font-weight:100 900; font-display:swap; }
 @font-face{ font-family:'JakartaCab'; src:url(cabecera3d/plusjakartasans.woff2) format('woff2'); font-weight:200 900; font-display:swap; }
-html.cab3d{ --ic-lupa:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2210.4%22 cy=%2210.4%22 r=%226.8%22/%3E%3Cpath d=%22m15.5 15.5 5.6 5.6%22/%3E%3C/svg%3E"); --ic-chat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M9 19.4 4 22l.9-5.6a8.7 8.7 0 0 1-2-5.4c0-4.7 4-8.4 9.2-8.4s9.2 3.7 9.2 8.4-4.1 8.6-9.2 8.6Z%22/%3E%3Cpath d=%22M8.1 11H8m4.1 0H12m4.1 0H16%22 stroke-width=%222.5%22/%3E%3C/svg%3E"); --ic-camp:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 17.4c3.5-3.8.6-9.6 4.7-12.5a5.9 5.9 0 0 1 6.6 0c4.2 3 1.2 8.7 4.7 12.5a.57.57 0 0 1-.5.8h-15a.57.57 0 0 1-.5-.8Z%22 fill=%22%23000%22 fill-opacity=%22.12%22/%3E%3Cpath d=%22M12 2v1.6m-2 17a2.5 2.5 0 0 0 4 0%22/%3E%3C/svg%3E"); --ic-bot:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.15%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3v3.3m-1-3.5h2M2 12v3m20-3v3%22/%3E%3Crect x=%224%22 y=%226.3%22 width=%2216%22 height=%2213.7%22 rx=%224%22/%3E%3Cpath d=%22M9 11.8v1m6-1v1%22/%3E%3Cpath d=%22M10.2 16.2q1.8 1 3.6 0%22 stroke-width=%221.6%22/%3E%3C/svg%3E"); }
+html.cab3d{ --ic-lupa:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2210.4%22 cy=%2210.4%22 r=%226.8%22/%3E%3Cpath d=%22m15.5 15.5 5.6 5.6%22/%3E%3C/svg%3E"); --ic-chat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M9 19.4 4 22l.9-5.6a8.7 8.7 0 0 1-2-5.4c0-4.7 4-8.4 9.2-8.4s9.2 3.7 9.2 8.4-4.1 8.6-9.2 8.6Z%22/%3E%3Cpath d=%22M8.1 11H8m4.1 0H12m4.1 0H16%22 stroke-width=%222.5%22/%3E%3C/svg%3E"); --ic-camp:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 17.4c3.5-3.8.6-9.6 4.7-12.5a5.9 5.9 0 0 1 6.6 0c4.2 3 1.2 8.7 4.7 12.5a.57.57 0 0 1-.5.8h-15a.57.57 0 0 1-.5-.8Z%22 fill=%22%23000%22 fill-opacity=%22.12%22/%3E%3Cpath d=%22M12 2v1.6m-2 17a2.5 2.5 0 0 0 4 0%22/%3E%3C/svg%3E"); --ic-bot:url(cabecera3d/nav-bot.webp?v=1); }
 /* Buscar, Chat y la campanita: teclas de marfil, turquesa y dorada */
 html:is(#_,.cab3d) .header-in > :is(.pal-btn,.cht-btn,.vivo-btn){ border-radius:999px; -webkit-backdrop-filter:none; backdrop-filter:none; transform:translateZ(0);
   transition:transform .25s cubic-bezier(.16,.76,.25,1.31), box-shadow .25s, filter .25s; }
@@ -3367,6 +3367,7 @@ html:is(#_,.cab3d) .header-in :is(.cht-n,.vivo-n){ background:linear-gradient(17
 }
 html:is(#_,.cab3d) .header-in > :is(.pal-btn,.cht-btn,.vivo-btn):active{ transform:translateY(2px) scale(.975); box-shadow:inset 0 2px 5px #002e4030, 0 1px 0 var(--rim); transition-duration:65ms; }
 html:is(#_,.cab3d) .header-in > :is(.pal-btn,.cht-btn,.vivo-btn):focus-visible{ outline:3px solid #ffe686; outline-offset:3px; }
+@keyframes cab-saluda{ 0%,100%{ transform:none; } 28%{ transform:translateY(-12%) rotate(-8deg) scale(1.12); } 58%{ transform:translateY(-4%) rotate(8deg) scale(1.1); } 78%{ transform:translateY(-6%) rotate(-3deg); } }
 @keyframes cab-campana{ 0%,100%{ transform:none; } 20%{ transform:rotate(22deg); } 40%{ transform:rotate(-20deg); } 60%{ transform:rotate(12deg); } 80%{ transform:rotate(-8deg); } }
 html:is(#_,.cab3d) .logo-h{ font-family:SoraCab,Inter,sans-serif; letter-spacing:.03em; } html:is(#_,.cab3d) #hdr-dia{ font-family:SoraCab,Inter,sans-serif; letter-spacing:-.02em; }
 /* Los cupos: AM y PM en su cajita, con el número sobre marfil (el arco y los colores de siempre) */
@@ -3395,7 +3396,9 @@ html:is(#_,.cab3d) .logo-h{ font-family:SoraCab,Inter,sans-serif; letter-spacing
   html:is(#_,.cab3d) .nav #tab-form .ico-b svg{ width:22px; height:22px; stroke-width:2.6; margin:-1px; }
   html:is(#_,.cab3d) .nav button[id]:hover:not(.active) .ico-b svg{ stroke:currentColor; }
   html:is(#_,.cab3d) .nav button[id]:not(.active):is(:hover,:active) .t-ic{ color:var(--c2); background:color-mix(in srgb,var(--c1) 26%,#fff); }
-  html:is(#_,.cab3d) #tab-bot .t-ic::before{ content:''; position:absolute; inset:0; margin:auto; width:20px; height:20px; background:currentColor; -webkit-mask:var(--ic-bot) center/contain no-repeat; mask:var(--ic-bot) center/contain no-repeat; }
+  /* 🤖 (22/12, dueño: «mi robot me gusta a colores y 3D»; Drive, «00 · Corrección para Claudio») el Bot, con su dibujo 3D: también elegido, chico y en el celular */
+  html:is(#_,.cab3d) #tab-bot#tab-bot .t-ic{ position:relative; overflow:visible; background:radial-gradient(circle at 48% 60%,#71ceea38 0%,#387f9d12 54%,transparent 73%); box-shadow:none; }
+  html:is(#_,.cab3d) #tab-bot .t-ic::before{ content:''; position:absolute; inset:-8%; background:var(--ic-bot) center/contain no-repeat; filter:saturate(1.2) drop-shadow(0 1.35px 1px #001f397a); transform-origin:50% 64%; }
   /* con el fondo oscuro del mes: verde pino y dorado (los otros temas oscuros, en su negro) */
   html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo){ --p1:#184535eb; --p2:#0c3127fa; --p3:#092921ef; --p4:#041d16; }
   html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday){ --p1:#2a2622eb; --p2:#171412fa; --p3:#100e0cef; --p4:#050403; } html:is(#_,.cab3d).v-noche-dic.tema-anio-nuevo{ --p1:#1b2750eb; --p2:#0f1836fa; --p3:#0b122bef; --p4:#050818; }
@@ -3411,19 +3414,20 @@ html:is(#_,.cab3d) .logo-h{ font-family:SoraCab,Inter,sans-serif; letter-spacing
 @media(min-width:701px) and (hover:hover) and (pointer:fine){
   html:is(#_,.cab3d) .nav button[id]:not(.active):hover{ transform:translateY(-3px) scale(1.03); z-index:5; box-shadow:inset 0 2px #fff, 0 4px 0 color-mix(in srgb,var(--c1),black 18%), 0 11px 15px -4px #0115159e; }
 }
-@media(min-width:701px) and (hover:hover) and (prefers-reduced-motion:no-preference){ html:is(#_,.cab3d) .nav #tab-form:hover svg{ transform:rotate(90deg); transition:transform .25s; } html:is(#_,.cab3d) .nav :is(#tab-atc,#tab-qa):hover svg{ animation:cab-campana .46s; } }
+@media(min-width:701px) and (hover:hover) and (prefers-reduced-motion:no-preference){ html:is(#_,.cab3d) .nav #tab-form:hover svg{ transform:rotate(90deg); transition:transform .25s; } html:is(#_,.cab3d) .nav :is(#tab-atc,#tab-qa):hover svg{ animation:cab-campana .46s; } html:is(#_,.cab3d) #tab-bot:hover .t-ic::before{ animation:cab-saluda .65s ease-in-out; } }
 @media(min-width:701px){ html:is(#_,.cab3d) .nav button[id]:active{ transform:translateY(2px) scale(.976); transition-duration:60ms; } html:is(#_,.cab3d) .nav button[id]:focus-visible{ outline:3px solid #ffe482; outline-offset:3px; } }
 @media(min-width:701px) and (max-width:1240px){ html:is(#_,.cab3d) .nav{ gap:8px; } html:is(#_,.cab3d) .nav button[id]{ height:40px; padding:0 12px 0 4px; gap:5px; font-size:.8rem; } html:is(#_,.cab3d) .nav button[id] .t-ic{ width:28px; height:28px; } }
-@media(min-width:701px) and (max-width:1000px){ html:is(#_,.cab3d) .nav{ gap:5px; padding-left:14px; padding-right:14px; } html:is(#_,.cab3d) .nav button[id]{ height:38px; padding:0 8px 0 3px; gap:3px; font-size:.72rem; } html:is(#_,.cab3d) .nav button[id] .t-ic{ width:25px; height:25px; } html:is(#_,.cab3d) .nav button[id] .ico-b, html:is(#_,.cab3d) .nav button[id] .ico-b svg, html:is(#_,.cab3d) #tab-bot .t-ic::before{ width:17px; height:17px; } }
+@media(min-width:701px) and (max-width:1000px){ html:is(#_,.cab3d) .nav{ gap:5px; padding-left:14px; padding-right:14px; } html:is(#_,.cab3d) .nav button[id]{ height:38px; padding:0 8px 0 3px; gap:3px; font-size:.72rem; } html:is(#_,.cab3d) .nav button[id] .t-ic{ width:25px; height:25px; } html:is(#_,.cab3d) .nav button[id] .ico-b, html:is(#_,.cab3d) .nav button[id] .ico-b svg{ width:17px; height:17px; } }
 /* En el celular, la barra de abajo sigue como estaba; el robot, con su dibujo de línea */
 @media(max-width:700px){
-  html:is(#_,.cab3d) #tab-bot .t-ic{ font-size:0; line-height:0; } html:is(#_,.cab3d) #tab-bot .t-ic::before{ content:''; display:block; width:23px; height:20px; margin:1px auto 0; background:#7b8b8a; -webkit-mask:var(--ic-bot) center/contain no-repeat; mask:var(--ic-bot) center/contain no-repeat; } html:is(#_,.cab3d) #tab-bot.active .t-ic::before{ background:var(--c2); }
+  html:is(#_,.cab3d) #tab-bot .nx-tb{ top:-6px; right:-3px; }
+  html:is(#_,.cab3d) #tab-bot .t-ic{ font-size:0; line-height:0; } html:is(#_,.cab3d) #tab-bot .t-ic::before{ content:''; display:block; width:28px; height:27px; margin:-3px auto 0; background:var(--ic-bot) center/contain no-repeat; filter:saturate(1.2) drop-shadow(0 1px 1px #001f3955); }
   html:is(#_,.cab3d) .header-in > :is(.pal-btn,.cht-btn,.vivo-btn) > span[aria-hidden]:first-child{ margin:0; }
 }
 /* Al bajar, las pestañas chicas del encabezado (429) */
 html:is(#_,.cab3d) .hdr-tabs .ht-b:not(.on){ color:#f7fffa; border-color:#c6e4c94f; background:linear-gradient(166deg,#184535cc,#092921d9); box-shadow:0 2px 0 #041d1699; } html:is(#_,.cab3d) .hdr-tabs .ht-b:not(.on) .ht-ic{ color:#ffdb83; background:#ffffff1c; }
 html:is(#_,.cab3d) .hdr-tabs .ht-b .ht-ic{ color:#fff; } html:is(#_,.cab3d) .hdr-tabs .ht-b:not(.on):is(:hover,:active){ border-color:var(--c1); background:color-mix(in srgb,var(--c2) 55%,#0c3127); box-shadow:0 0 14px -2px var(--c1); } html:is(#_,.cab3d) .hdr-tabs .ht-b:not(.on):is(:hover,:active) .ht-ic{ color:color-mix(in srgb,var(--c1) 55%,#fff); } html:is(#_,.cab3d) .hdr-tabs .ht-ic .ico-b svg{ stroke:currentColor; } html:is(#_,.cab3d) .hdr-tabs [data-tab="tab-bot"] .ht-ic{ font-size:0; position:relative; }
-html:is(#_,.cab3d) .hdr-tabs [data-tab="tab-bot"] .ht-ic::before{ content:''; position:absolute; inset:0; margin:auto; width:17px; height:17px; background:currentColor; -webkit-mask:var(--ic-bot) center/contain no-repeat; mask:var(--ic-bot) center/contain no-repeat; }
+html:is(#_,.cab3d) .hdr-tabs [data-tab="tab-bot"] .ht-ic::before{ content:''; position:absolute; inset:-4%; background:var(--ic-bot) center/contain no-repeat; filter:saturate(1.2) drop-shadow(0 1px 1px #001f397a); }
 /* Navidad: el arbolito al lado del nombre y el cartel rojo de Nochebuena */
 html:is(#_,.cab3d).tema-navidad .logo-h::before{ content:none; }
 @media(min-width:561px){ html:is(#_,.cab3d).tema-navidad .logo{ position:relative; padding-left:48px; } html:is(#_,.cab3d).tema-navidad .logo::before{ content:''; position:absolute; left:-4px; top:50%; width:48px; height:50px; margin-top:-26px; background:url(cabecera3d/arbol.webp?v=1) center/contain no-repeat; filter:drop-shadow(0 3px 3px #001d1eb5); } }
@@ -75581,7 +75585,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-22-g';
+var PANEL_V='2026-12-22-h';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

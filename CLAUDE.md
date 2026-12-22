@@ -4059,10 +4059,11 @@ sitio (Chrome «borrar cookies y datos de sitios al cerrar», un limpiador) o la
 dos pasó. El aviso «El servidor no aceptó el cambio: cuenta_vieja» ya no sale (como `rechazoNoSeMuestra`).
 ## 🎨 La cabecera y los 7 botones de Jarvis, verde pino y dorado (22/12; PUBLICADO 22/12, página 2026-12-22-f)
 Drive, carpeta «17 · Panel actual · Íconos dorados y 7 botones» (la 16, con iconos 3D de color, la descartó el dueño: *«no, te pasara una nueva version»*).
-SOLO DIBUJO: `<style id="cab3d-css">` en el `<head>` + `cabecera3d/` (el arbolito y 2 letras). Las pestañas usan sus dibujos de línea de siempre; lupa,
-chat, campana y robot son máscaras de CSS sobre el emoji escondido: ningún texto, función, permiso ni contador cambia. `html:is(#_,.cab3d)` = la
+SOLO DIBUJO: `<style id="cab3d-css">` en el `<head>` + `cabecera3d/` (el arbolito, el robot y 2 letras). Las pestañas usan sus dibujos de línea de siempre; lupa,
+chat y campana son máscaras de CSS y el robot un dibujo 3D a color, sobre el emoji escondido: ningún texto, función, permiso ni contador cambia. `html:is(#_,.cab3d)` = la
 clase con el peso de un id (le gana a los temas). Fondo oscuro del mes → teclas oscuras con dibujo dorado; fondo claro → marfil con dibujo verde.
 El arbolito y el cartel rojo («NOCHEBUENA faltan N días», antes «NAVIDAD»), solo con `tema-navidad`. Un tema oscuro NUEVO va en las listas `:is(.tema-…)`.
 Playwright: `CAB3D_PRUEBA`. ⚠️ En iPad y notebook va más apretado para que `hdrCompactar` no esconda más que antes. `tests/test_cabecera3d.js` (26).
 💡 (PUBLICADO 22/12, página 2026-12-22-g; dueño: *«al pasar el mouse… ¿no debería alumbrar su color?»*) Al pasar el mouse o tocar, cada pestaña alumbra con su
 `--c1/--c2` (antes, todas en dorado). Y `.header-in` se mide otra vez al terminar su transición de `max-width` (si no, quedaba sin «Ctrl K»).
+🤖 (página 2026-12-22-h, en la rama; dueño: *«mi robot me gusta a colores y 3D»*) La pestaña Bot lleva SIEMPRE `cabecera3d/nav-bot.webp` (elegida, chica y en el celular): no volver al de línea.
