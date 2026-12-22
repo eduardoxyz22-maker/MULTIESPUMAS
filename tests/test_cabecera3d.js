@@ -4,6 +4,7 @@
    3. Lo escondido sigue escondido (Bot, ¿Quién lo atiende?, Chofer, la campanita, el contador en 0).
    4. El arbolito y las dos letras existen en `cabecera3d/` y los carga la página.
    5. En 1680, 1366, 1180 y 820 px: un renglón en el encabezado, uno de pestañas y nada se sale de la pantalla; en 390 y 360 nada tapa el nombre.
+   6-7. Claro u oscuro según el tema; al pasar el mouse cada pestaña alumbra con SU color.
    Se corre:  HTTPS_PROXY=http://127.0.0.1:9 TZ=America/La_Paz node tests/test_cabecera3d.js */
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const path=require('path'), fs=require('fs');
@@ -35,6 +36,8 @@ const RAIZ=path.resolve(__dirname,'..'), PEDIDOS=process.env.PEDIDOS||path.join(
     chk('5. '+w+' px · '+t, r.x<=0 && r.filas===1 && !r.env && !r.pisa && r.an<=0 && !p.er.length, [r,p.er]); await p.context().close(); })));
   for(const [t,osc] of [['navidad',1],['espuma',0],['halloween',1],['black-friday',1]]){ const p=await abrir(1400,900,true,t); const c=await p.evaluate(()=>{ var b=document.getElementById('tab-mis'), l=s=>{ var m=s.match(/[\d.]+/g); return (+m[0]+ +m[1]+ +m[2])/3; }; return { letra:l(getComputedStyle(b).color), dib:getComputedStyle(b.querySelector('svg')).stroke, bot:getComputedStyle(document.querySelector('#tab-bot .t-ic'),'::before').webkitMaskImage.length>50 }; });
     chk('6. '+t+': '+(osc?'letra clara y dibujo dorado':'letra oscura y dibujo verde'), (osc ? c.letra>200 && c.dib==='rgb(255, 219, 131)' : c.letra<90 && c.dib==='rgb(6, 109, 99)') && c.bot, c); await p.context().close(); }
+  for(const t of ['navidad','espuma']){ const p=await abrir(1500,900,true,t); const v=[]; await p.evaluate(()=>document.getElementById('tab-bot').hidden=false); for(const id of ['mis','conta','atc','admin','bot']){ await p.hover('#tab-'+id); await p.waitForTimeout(350); v.push(await p.evaluate(i=>getComputedStyle(document.querySelector('#tab-'+i+' .t-ic')).color, id)); }
+    chk('7. cada pestaña alumbra con su color al pasar el mouse · '+t, new Set(v).size===5, v); await p.context().close(); }
   chk('sin errores', !A.er.length && !B.er.length, [A.er,B.er]);
   await b.close(); console.log('\n'+PASS+' bien · '+FAIL+' mal'); process.exit(FAIL?1:0);
 })();

@@ -4063,4 +4063,6 @@ SOLO DIBUJO: `<style id="cab3d-css">` en el `<head>` + `cabecera3d/` (el arbolit
 chat, campana y robot son máscaras de CSS sobre el emoji escondido: ningún texto, función, permiso ni contador cambia. `html:is(#_,.cab3d)` = la
 clase con el peso de un id (le gana a los temas). Fondo oscuro del mes → teclas oscuras con dibujo dorado; fondo claro → marfil con dibujo verde.
 El arbolito y el cartel rojo («NOCHEBUENA faltan N días», antes «NAVIDAD»), solo con `tema-navidad`. Un tema oscuro NUEVO va en las listas `:is(.tema-…)`.
-Playwright: `CAB3D_PRUEBA`. ⚠️ En iPad y notebook va más apretado para que `hdrCompactar` no esconda más que antes. `tests/test_cabecera3d.js` (24).
+Playwright: `CAB3D_PRUEBA`. ⚠️ En iPad y notebook va más apretado para que `hdrCompactar` no esconda más que antes. `tests/test_cabecera3d.js` (26).
+💡 (página 2026-12-22-g, en la rama; dueño: *«al pasar el mouse… ¿no debería alumbrar su color?»*) Al pasar el mouse o tocar, cada pestaña alumbra con su
+`--c1/--c2` (antes, todas en dorado). Y `.header-in` se mide otra vez al terminar su transición de `max-width` (si no, quedaba sin «Ctrl K»).

@@ -3386,7 +3386,7 @@ html:is(#_,.cab3d) .logo-h{ font-family:SoraCab,Inter,sans-serif; letter-spacing
     box-shadow:inset 0 2px 1px #fff, inset 0 -2px 3px #e4ebe7, 0 3px 0 #a0bbb3, 0 4px 1px #071e1e40, 0 8px 9px -3px #011c1e80; transition:color .18s, border-color .22s, transform .23s cubic-bezier(.2,.78,.33,1.32), filter .2s, box-shadow .24s; }
   html:is(#_,.cab3d) .nav button[id]:hover:not(.active){ background:linear-gradient(177deg,#fff,#fafdf9); color:color-mix(in srgb,var(--c2),#142841 45%); border-color:color-mix(in srgb,var(--c1),white 49%); }
   html:is(#_,.cab3d) .nav button.active[id]{ color:#fff; text-shadow:0 1px 3px #05132370; border-color:color-mix(in srgb,var(--c1),white 38%); background:linear-gradient(174deg,#ffffff29,transparent 46%,#0112410f), linear-gradient(123deg,var(--c1),var(--c2) 78%);
-    background-color:var(--c2); box-shadow:inset 0 1.5px 1px #ffffff85, inset 0 -2px 3px #081d4130, 0 3px 0 color-mix(in srgb,var(--c2),black 30%), 0 6px 9px -3px #00141b95, 0 0 19px -3px color-mix(in srgb,var(--c1),transparent 49%); }
+    background-color:var(--c2); box-shadow:inset 0 1.5px 1px #ffffff85, inset 0 -2px 3px #081d4130, 0 3px 0 color-mix(in srgb,var(--c2),black 30%), 0 6px 9px -3px #00141b95, 0 0 24px 0 color-mix(in srgb,var(--c1),transparent 38%); }
   html:is(#_,.cab3d) #tab-form{ --c1:#1eb69f; } html:is(#_,.cab3d) #tab-conta.active{ color:#452407; text-shadow:0 1px 0 #ffffff44; }
   html:is(#_,.cab3d) .nav button.active[id]::after{ content:''; position:absolute; left:50%; bottom:-14px; width:22px; height:9px; margin-left:-11px; background:var(--c2); clip-path:polygon(0 0,50% 100%,100% 0); }
   html:is(#_,.cab3d) .nav button[id] .t-ic{ margin:0; display:inline-grid; place-items:center; width:30px; height:30px; border-radius:50%; color:#066d63; background:linear-gradient(160deg,#cfe9e3,#e5f6ed); box-shadow:inset 0 1px 2px #164c4214, 0 1px 1px #fff; font-size:0; }
@@ -3394,6 +3394,7 @@ html:is(#_,.cab3d) .logo-h{ font-family:SoraCab,Inter,sans-serif; letter-spacing
   html:is(#_,.cab3d) .nav button[id] .ico-b{ margin:0; width:20px; height:20px; background:none; box-shadow:none; border-radius:0; } html:is(#_,.cab3d) .nav button[id] .ico-b svg{ width:20px; height:20px; stroke:currentColor; stroke-width:2.15; }
   html:is(#_,.cab3d) .nav #tab-form .ico-b svg{ width:22px; height:22px; stroke-width:2.6; margin:-1px; }
   html:is(#_,.cab3d) .nav button[id]:hover:not(.active) .ico-b svg{ stroke:currentColor; }
+  html:is(#_,.cab3d) .nav button[id]:not(.active):is(:hover,:active) .t-ic{ color:var(--c2); background:color-mix(in srgb,var(--c1) 26%,#fff); }
   html:is(#_,.cab3d) #tab-bot .t-ic::before{ content:''; position:absolute; inset:0; margin:auto; width:20px; height:20px; background:currentColor; -webkit-mask:var(--ic-bot) center/contain no-repeat; mask:var(--ic-bot) center/contain no-repeat; }
   /* con el fondo oscuro del mes: verde pino y dorado (los otros temas oscuros, en su negro) */
   html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo){ --p1:#184535eb; --p2:#0c3127fa; --p3:#092921ef; --p4:#041d16; }
@@ -3401,7 +3402,10 @@ html:is(#_,.cab3d) .logo-h{ font-family:SoraCab,Inter,sans-serif; letter-spacing
   html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo) .nav button[id]:not(.active){ color:#f7fffa; border-color:#d9f7e58a #c6e4c94f #95baa858; text-shadow:0 1px 2px #06291c;
     background:linear-gradient(173deg,#ffffff14,#fff0 53%), linear-gradient(166deg,var(--p1),var(--p2) 60%,var(--p3)); box-shadow:inset 0 1px 1px #ffffff16, inset 0 -2px 4px #04160e21, 0 2px 0 var(--p4), 0 5px 9px -3px #010e0b94; }
   html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo) .nav button[id]:not(.active) .t-ic{ color:#ffdb83; background:linear-gradient(154deg,#ffffff24,#ffffff0c); box-shadow:inset 0 1px 1px #e6f7d836, 0 1px 2px #01160d66; }
-  html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo) .nav button[id]:not(.active):hover{ color:#fff; border-color:#edd29bad; filter:brightness(1.25); box-shadow:inset 0 1px #ffffff22, 0 3px 0 var(--p4), 0 9px 16px -3px #011810d4, 0 0 14px -6px #ffdc85; }
+  /* 💡 (22/12, dueño: «al pasar el mouse o seleccionar un icono no debería alumbrar su color») cada una alumbra con el color de SU sección */
+  html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo) .nav button[id]:not(.active):is(:hover,:active){ color:#fff; border-color:var(--c1); background:linear-gradient(173deg,#ffffff1f,#fff0 53%), linear-gradient(160deg,color-mix(in srgb,var(--c2) 62%,#0c3127),color-mix(in srgb,var(--c2) 34%,#092921));
+    box-shadow:inset 0 1px #ffffff33, 0 3px 0 color-mix(in srgb,var(--c2) 45%,#031410), 0 9px 16px -3px #011810b0, 0 0 20px -1px color-mix(in srgb,var(--c1) 75%,transparent); }
+  html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo) .nav button[id]:not(.active):is(:hover,:active) .t-ic{ color:color-mix(in srgb,var(--c1) 55%,#fff); background:color-mix(in srgb,var(--c1) 24%,transparent); box-shadow:0 0 12px -1px var(--c1); }
   html:is(#_,.cab3d) .nav .nx-tb{ top:-9px; right:-7px; min-width:22px; height:22px; border:2px solid #fff; }
 }
 @media(min-width:701px) and (hover:hover) and (pointer:fine){
@@ -3418,7 +3422,7 @@ html:is(#_,.cab3d) .logo-h{ font-family:SoraCab,Inter,sans-serif; letter-spacing
 }
 /* Al bajar, las pestañas chicas del encabezado (429) */
 html:is(#_,.cab3d) .hdr-tabs .ht-b:not(.on){ color:#f7fffa; border-color:#c6e4c94f; background:linear-gradient(166deg,#184535cc,#092921d9); box-shadow:0 2px 0 #041d1699; } html:is(#_,.cab3d) .hdr-tabs .ht-b:not(.on) .ht-ic{ color:#ffdb83; background:#ffffff1c; }
-html:is(#_,.cab3d) .hdr-tabs .ht-b .ht-ic{ color:#fff; } html:is(#_,.cab3d) .hdr-tabs .ht-ic .ico-b svg{ stroke:currentColor; } html:is(#_,.cab3d) .hdr-tabs [data-tab="tab-bot"] .ht-ic{ font-size:0; position:relative; }
+html:is(#_,.cab3d) .hdr-tabs .ht-b .ht-ic{ color:#fff; } html:is(#_,.cab3d) .hdr-tabs .ht-b:not(.on):is(:hover,:active){ border-color:var(--c1); background:color-mix(in srgb,var(--c2) 55%,#0c3127); box-shadow:0 0 14px -2px var(--c1); } html:is(#_,.cab3d) .hdr-tabs .ht-b:not(.on):is(:hover,:active) .ht-ic{ color:color-mix(in srgb,var(--c1) 55%,#fff); } html:is(#_,.cab3d) .hdr-tabs .ht-ic .ico-b svg{ stroke:currentColor; } html:is(#_,.cab3d) .hdr-tabs [data-tab="tab-bot"] .ht-ic{ font-size:0; position:relative; }
 html:is(#_,.cab3d) .hdr-tabs [data-tab="tab-bot"] .ht-ic::before{ content:''; position:absolute; inset:0; margin:auto; width:17px; height:17px; background:currentColor; -webkit-mask:var(--ic-bot) center/contain no-repeat; mask:var(--ic-bot) center/contain no-repeat; }
 /* Navidad: el arbolito al lado del nombre y el cartel rojo de Nochebuena */
 html:is(#_,.cab3d).tema-navidad .logo-h::before{ content:none; }
@@ -32770,6 +32774,8 @@ function hdrArrancar(){
      cada vez que el renglón cambia de tamaño. */
   var hi=document.querySelector('.header-in');
   if(hi && window.ResizeObserver){ try{ var hiAlto=0; new ResizeObserver(function(){ var a=hi.offsetHeight; if(a===hiAlto) return; hiAlto=a; if(!HDR.chico) hdrMedir(); }).observe(hi); }catch(e){} }
+  /* (22/12) `.header-in` cambia de ancho en 0,2 s (de Nuevo pedido a las otras, o al agrandar la ventana): medido a mitad de camino quedaba sin «Ctrl K». */
+  if(hi) hi.addEventListener('transitionend', function(e){ if(e.target===hi && e.propertyName==='max-width' && !HDR.chico) hdrMedir(true); });
   /* (27/10, §4ni) Si el «terminó de esconderse» llega cuando ya se volvió a subir (con la máquina cargada pasa), la ciudad está volviendo a
      crecer desde 0: medir ahí dejaba el encabezado entero en 84 px. Se mide solo con la ciudad quieta (su propio fin de transición). */
   var r=document.querySelector('.header .h-ruta'); if(r) r.addEventListener('transitionend', function(e){ if(e.target!==r || e.propertyName!=='height' || HDR.chico) return; try{ if(r.getAnimations && r.getAnimations().length) return; }catch(x){} hdrMedir(); });
@@ -75575,7 +75581,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-22-f';
+var PANEL_V='2026-12-22-g';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
