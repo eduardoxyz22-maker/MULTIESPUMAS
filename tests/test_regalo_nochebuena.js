@@ -26,7 +26,7 @@ const D=t=>new Date(t+'-04:00');
   chk('2. el 24 sale solo', await lista(p)); 
   const t=await en(p,r=>[r.querySelector('#titulo').textContent, r.querySelector('.firma').textContent, r.querySelector('.texto').textContent, r.querySelector('.gracias').textContent]);
   const quien=await p.evaluate(()=>String(getVendedorMem()||'').split(' ')[0]);
-  chk('3. con el nombre de quien usa el panel y la firma de Eduardo', t[0]===(quien?('Para vos, '+quien):'Para vos') && /Con cariño, Eduardo/.test(t[1]) && /primera llamada a la última entrega/.test(t[2]) && /Gracias por ser mi equipo/.test(t[3]), [t[0],t[1],quien]);
+  chk('3. con el nombre de quien usa el panel y la firma de Eduardo', t[0]===(quien?('Para vos, '+quien):'Para vos') && /Con cariño, Eduardo/.test(t[1]) && /primera llamada a la última entrega/.test(t[2]) && /Gracias por ser un equipo\./.test(t[3]), [t[0],t[1],quien]);
   chk('4. queda anotado y Bloki de la esquina espera', await p.evaluate(()=>localStorage.getItem('me_nb_saludo')==='2026-12-24' && (!document.getElementById('asis') || document.getElementById('asis').style.visibility==='hidden')));
   if(CAP){ await p.waitForTimeout(3500); await p.screenshot({path:CAP+'/pc1.png'}); }
   await p.evaluate(()=>document.getElementById('nb-ov').shadowRoot.querySelector('#regalo').click()); await p.waitForTimeout(8200);

@@ -90658,7 +90658,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     var soltar=function(){ if(asis){ asis.style.visibility=vis; asis=null; } };
     return cargarModulo().then(function(M){
       asis=document.getElementById('asis'); if(asis){ vis=asis.style.visibility; asis.style.visibility='hidden'; }
-      var c=M.abrir({ nombre:nombre(), alCerrar:soltar });
+      var c=M.abrir({ nombre:nombre(), gracias:'Gracias por ser un equipo. Que esta noche les sobren abrazos.', alCerrar:soltar })   /* «ser un equipo»: corrección del dueño, 22/12 */;
       if(!c) throw new Error('sin_tarjeta');
       /* en pantallas grandes el panel va agrandado (`--vz`): la tarjeta mide en vh/vw y se salía. Se le saca ese agrandado a ella sola. */
       try{ var h=document.getElementById('nb-ov'), dl=h && h.shadowRoot && h.shadowRoot.querySelector('dialog'), z=zoomPag(); if(dl && z>1) dl.style.zoom=1/z; }catch(e){}
