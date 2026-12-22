@@ -4067,3 +4067,6 @@ Playwright: `CAB3D_PRUEBA`. ⚠️ En iPad y notebook va más apretado para que 
 💡 (PUBLICADO 22/12, página 2026-12-22-g; dueño: *«al pasar el mouse… ¿no debería alumbrar su color?»*) Al pasar el mouse o tocar, cada pestaña alumbra con su
 `--c1/--c2` (antes, todas en dorado). Y `.header-in` se mide otra vez al terminar su transición de `max-width` (si no, quedaba sin «Ctrl K»).
 🤖 (PUBLICADO 22/12, página 2026-12-22-h; dueño: *«mi robot me gusta a colores y 3D»*) La pestaña Bot lleva SIEMPRE `cabecera3d/nav-bot.webp` (elegida, chica y en el celular): no volver al de línea.
+## 🙈 El mostrador de Ventura Mall, apagado para todos (22/12; dueño: *«quitalo hasta nuevo aviso que no les salga a nadie»*; PUBLICADO, página 2026-12-22-i)
+`MALL_RUEDA_VE=false`: ni barra, ni toques (tampoco los automáticos al vender o cotizar), ni «En el mostrador» en «Tu día», ni el botón de Herramientas.
+Volver a prender = `true`, SOLO si el dueño lo pide. La caja de la tienda no depende de esto. `tests/test_mall_apagado.js` (6).

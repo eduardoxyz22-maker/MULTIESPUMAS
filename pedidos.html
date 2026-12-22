@@ -75585,7 +75585,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-22-h';
+var PANEL_V='2026-12-22-i';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -86937,7 +86937,11 @@ var MALL_MOTIVOS=[{ k:'precio', t:'💲 Precio' }, { k:'medida', t:'📐 Medida'
 var MALL_MEDIDAS=['80x190','90x190','100x190','105x190','140x190','160x200','180x200','200x200'];
 var MALL={ dias:{}, leido:{}, leyendo:{}, mandados:{}, enviando:false, reint:0, intentos:0, ultErr:'', timer:0, tic:0, vigia:0, ui:{}, vs:[], llegan:[],
            prevDia:'', recoT:0, gen:0 };
-function mallActivo(){ return !navigator.webdriver || !!window.MALL_PRUEBA; }
+/* 🙈 (22/12, dueño: «quitalo hasta nuevo aviso que no les salga a nadie») La barra del mostrador, sus toques (también los automáticos al vender o cotizar),
+   «En el mostrador» de «Tu día» y el botón de Herramientas, APAGADOS para todos. Volver a prender = `MALL_RUEDA_VE=true`. La caja de la tienda no usa esto. */
+var MALL_RUEDA_VE=false;
+function mallRuedaVa(){ return MALL_RUEDA_VE || !!window.MALL_PRUEBA; }
+function mallActivo(){ return mallRuedaVa() && (!navigator.webdriver || !!window.MALL_PRUEBA); }
 function recoActivo(){ return !navigator.webdriver || !!window.RECO_PRUEBA; }
 function mallPuede(){ return servidorTiene(MALL_SERVIDOR); }
 function mallMin(hhmm){ var m=String(hhmm||'').match(/^(\d{1,2}):(\d{2})/); return m ? (+m[1])*60+(+m[2]) : 0; }
@@ -86960,6 +86964,7 @@ function mallAparatoCambiar(){
 }
 function mallAparatoBtn(){
   var b=document.getElementById('mall-ap-btn'); if(!b) return;
+  b.style.display=(!MALL_RUEDA_VE && !navigator.webdriver) ? 'none' : '';   // apagada la rueda, el botón no tiene qué prender (la caja se marca en «Caja de hoy»)
   var si=mallAparato(); b.textContent=si ? '🏬 ✓ Esta compu es la del mall' : '🏬 Esta compu es la del mall'; b.setAttribute('aria-pressed', si ? 'true' : 'false');
 }
 function mallBarraVe(){ return mallActivo() && (mallAparato() || mallEsVendedor(getVendedorMem())); }
@@ -87543,7 +87548,7 @@ function recoDatos(){
 }
 /* Lee lo del mall para la mejor conversión, como mucho cada 5 min (lo llama «Tu día»). */
 function mallRecoLeer(){
-  if(!recoActivo() || !mallPuede() || Date.now()-MALL.recoT<MALL_RECO_LEER_MS) return;
+  if(!mallRuedaVa() || !recoActivo() || !mallPuede() || Date.now()-MALL.recoT<MALL_RECO_LEER_MS) return;
   MALL.recoT=Date.now();
   var g=MALL.gen;
   Promise.all([mallLeerDia(diaNegocio()), mallLeerPrev()]).then(function(){
