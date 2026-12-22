@@ -88,7 +88,7 @@ function PREPARAR(){
   await page._ctx.close();
 
   console.log('\n── 3. Navidad y Espuma ──');
-  for (const [f, rx] of [['2026-12-14', /^🎄 NAVIDAD faltan 10 días jue 24\/12$/], ['2026-12-24', /^🎄 NAVIDAD ¡Feliz Navidad! jue 24\/12$/], ['2026-12-27', null]]) {
+  for (const [f, rx] of [['2026-12-14', /^🎄 NOCHEBUENA faltan 10 días jue 24\/12$/], ['2026-12-24', /^🎄 NAVIDAD ¡Feliz Navidad! jue 24\/12$/], ['2026-12-27', null]]) {
     page = await abrir({ flag:true, fecha:f });
     r = await leer(page);
     chk('3 · '+f+': '+(rx ? '«'+r.txt+'»' : 'no se ve'), rx ? (r.ve && rx.test(r.txt) && /\bnav\b/.test(r.cls)) : !r.ve, r);

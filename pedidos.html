@@ -3336,6 +3336,107 @@ window.v390Marcas=function(){ try{
 }catch(e){} };
 window.v390Marcas();
 </script>
+<style id="cab3d-css">
+/* 🎨 LA CABECERA Y LOS 7 BOTONES DE JARVIS (22/12; dueño: «jarvis te paso diseño de botones y panel revisa»; Drive, carpeta «16 · Panel actual ·
+   Solo cabecera y 7 botones», con los iconos de la 15). SOLO DIBUJO: los mismos botones, funciones, permisos, contadores y textos; los
+   iconos 3D reemplazan al dibujito/emoji con fondos de CSS (`cabecera3d/`), así ningún texto cambia. Vale todo el año; el arbolito y el cartel rojo
+   de Nochebuena, solo con el tema de Navidad. `K` = `html.cab3d` con el peso de un id (le gana a los temas). Playwright: solo con `CAB3D_PRUEBA`.
+   ⚠️ Un color o tamaño de estos botones va ACÁ; cambiar un archivo de `cabecera3d/` = subir su `?v=`. */
+@font-face{ font-family:'SoraCab'; src:url(cabecera3d/sora.woff2) format('woff2'); font-weight:100 900; font-display:swap; }
+@font-face{ font-family:'JakartaCab'; src:url(cabecera3d/plusjakartasans.woff2) format('woff2'); font-weight:200 900; font-display:swap; }
+html.cab3d{ --cv-form:url(cabecera3d/nav-nuevo.webp?v=1); --cv-mis:url(cabecera3d/nav-mis.webp?v=1); --cv-conta:url(cabecera3d/nav-conta.webp?v=1); --cv-atc:url(cabecera3d/nav-atc.webp?v=1);
+  --cv-qa:url(cabecera3d/nav-quien.webp?v=1); --cv-admin:url(cabecera3d/nav-admin.webp?v=1); --cv-bot:url(cabecera3d/nav-bot.webp?v=1); }
+html:is(#_,.cab3d) :is(#tab-form,[data-tab="tab-form"]){ --ci:var(--cv-form); } html:is(#_,.cab3d) :is(#tab-mis,[data-tab="tab-mis"]){ --ci:var(--cv-mis); } html:is(#_,.cab3d) :is(#tab-conta,[data-tab="tab-conta"]){ --ci:var(--cv-conta); }
+html:is(#_,.cab3d) :is(#tab-atc,[data-tab="tab-atc"]){ --ci:var(--cv-atc); } html:is(#_,.cab3d) :is(#tab-qa,[data-tab="tab-qa"]){ --ci:var(--cv-qa); } html:is(#_,.cab3d) :is(#tab-admin,[data-tab="tab-admin"]){ --ci:var(--cv-admin); } html:is(#_,.cab3d) :is(#tab-bot,[data-tab="tab-bot"]){ --ci:var(--cv-bot); }
+/* Buscar, Chat y la campanita: teclas de marfil, turquesa y dorada */
+html:is(#_,.cab3d) .header-in > :is(.pal-btn,.cht-btn,.vivo-btn){ border-radius:999px; -webkit-backdrop-filter:none; backdrop-filter:none; transform:translateZ(0);
+  transition:transform .25s cubic-bezier(.16,.76,.25,1.31), box-shadow .25s, filter .25s; }
+html:is(#_,.cab3d) .header-in > .pal-btn{ color:#163632; border-color:#fff; background:linear-gradient(172deg,#fffffc,#f7f8f1 49%,#edf2f0); --rim:#b9d0c8; }
+html:is(#_,.cab3d) .header-in > :is(.cht-btn,.cht-btn.on){ color:#004c42; border-color:#d5fff2; background:linear-gradient(168deg,#bdffee,#71f4d1 55%,#4cddb8); --rim:#148c77; margin-left:0; }
+html:is(#_,.cab3d) .header-in > .vivo-btn{ border-color:#fff0c5; background:linear-gradient(165deg,#fffefa,#fff0bd); --rim:#c9a25b; margin-left:0; font-size:0; }
+html:is(#_,.cab3d) .header-in > :is(.pal-btn,.cht-btn,.vivo-btn){ box-shadow:inset 0 1px 1px #ffffff94, 0 2.5px 0 var(--rim), 0 5px 6px -2px #00142880, 0 8px 15px -5px #001a23ac; }
+html:is(#_,.cab3d) .header-in :is(.pal-btn-t,.cht-btn-t){ font-family:JakartaCab,Inter,sans-serif; font-weight:750; font-size:.88rem; letter-spacing:-.01em; text-shadow:0 1px #fff8; }
+html:is(#_,.cab3d) .header-in .pal-kbd{ color:#4f625e; background:#e2ebe7; border:1px solid #d5dfdc; opacity:1; }
+html:is(#_,.cab3d) .header-in > .pal-btn > span[aria-hidden]:first-child, html:is(#_,.cab3d) .header-in > .cht-btn > span[aria-hidden]:first-child, html:is(#_,.cab3d) .header-in > .vivo-btn::before{
+  content:''; display:block; flex:none; width:27px; height:27px; font-size:0; background:var(--cbi) center/contain no-repeat; filter:drop-shadow(0 1px 1px #072e4455); transition:transform .3s cubic-bezier(.16,.76,.25,1.31); }
+html:is(#_,.cab3d) .header-in > .pal-btn{ --cbi:url(cabecera3d/lupa.webp?v=1); } html:is(#_,.cab3d) .header-in > .cht-btn{ --cbi:url(cabecera3d/chat.webp?v=1); } html:is(#_,.cab3d) .header-in > .vivo-btn{ --cbi:url(cabecera3d/campana.webp?v=1); }
+html:is(#_,.cab3d) .header-in > .pal-btn > span[aria-hidden]:first-child, html:is(#_,.cab3d) .header-in > .cht-btn > span[aria-hidden]:first-child{ margin:-4px 0; }
+html:is(#_,.cab3d) .header-in > .vivo-btn::before{ width:29px; height:29px; transform:rotate(-12deg); transform-origin:50% 15%; }
+html:is(#_,.cab3d) .header-in :is(.cht-n,.vivo-n){ background:linear-gradient(172deg,#ff6471,#f01e34 52%,#d90924); border-color:#fff; box-shadow:0 2px 0 #bc0b24, 0 3px 7px #30000b98; }
+@media(hover:hover) and (pointer:fine){
+  html:is(#_,.cab3d) .header-in > :is(.pal-btn,.cht-btn,.vivo-btn):hover{ transform:translateY(-2px) scale(1.04); filter:saturate(1.08) brightness(1.04); box-shadow:inset 0 1px 1px #fff9, 0 3px 0 var(--rim), 0 9px 14px -5px #001321a6; }
+  html:is(#_,.cab3d) .header-in > .pal-btn:hover > span:first-child{ transform:rotate(-12deg) scale(1.15); } html:is(#_,.cab3d) .header-in > .cht-btn:hover > span:first-child{ transform:translateY(-3px) rotate(-8deg) scale(1.1); }
+  html:is(#_,.cab3d) .header-in > .vivo-btn:hover::before{ animation:cab-campana .72s ease-out; }
+}
+html:is(#_,.cab3d) .header-in > :is(.pal-btn,.cht-btn,.vivo-btn):active{ transform:translateY(2px) scale(.975); box-shadow:inset 0 2px 5px #002e4030, 0 1px 0 var(--rim); transition-duration:65ms; }
+html:is(#_,.cab3d) .header-in > :is(.pal-btn,.cht-btn,.vivo-btn):focus-visible{ outline:3px solid #ffe686; outline-offset:3px; }
+@keyframes cab-campana{ 0%,100%{ transform:rotate(-12deg); } 20%{ transform:rotate(15deg); } 40%{ transform:rotate(-34deg); } 60%{ transform:rotate(2deg); } 80%{ transform:rotate(-20deg); } }
+html:is(#_,.cab3d) .logo-h{ font-family:SoraCab,Inter,sans-serif; letter-spacing:.03em; } html:is(#_,.cab3d) #hdr-dia{ font-family:SoraCab,Inter,sans-serif; letter-spacing:-.02em; }
+/* Los cupos: AM y PM en su cajita, con el número sobre marfil (el arco y los colores de siempre) */
+@media(min-width:701px){
+  html:is(#_,.cab3d) .h-anillos{ gap:8px; padding-bottom:0; }
+  html:is(#_,.cab3d) .h-an{ width:auto; height:44px; display:flex; flex-direction:row-reverse; align-items:center; gap:6px; padding:3px 6px 3px 8px; border-radius:14px; background:linear-gradient(172deg,#0a2e2ecc,#143d3b80);
+    border:1px solid #ccefe83d; box-shadow:0 1px 0 #eaffec2b, inset 0 2px 5px #030e2457; }
+  html:is(#_,.cab3d) .h-an svg{ width:38px; height:38px; } html:is(#_,.cab3d) .h-an .f{ fill:#fffcf3; stroke:#d9e2df; } html:is(#_,.cab3d) .h-an .v{ stroke:#f0a91f; } html:is(#_,.cab3d) .h-an.pm .v{ stroke:#29b8e8; } html:is(#_,.cab3d) .h-an.lleno .v{ stroke:#ff5a62; }
+  html:is(#_,.cab3d) .h-an b{ left:auto; right:6px; width:38px; color:#193448; text-shadow:none; font-family:SoraCab,Inter,sans-serif; font-size:.92rem; }
+  html:is(#_,.cab3d) .h-an i{ position:static; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:.62rem; font-weight:800; letter-spacing:.06em; color:#fff; text-shadow:none; }
+  html:is(#_,.cab3d) .h-an i::before{ content:''; width:15px; height:15px; background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23ffd35e%22 stroke-width=%222.6%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%224%22/%3E%3Cpath d=%22M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4%22/%3E%3C/svg%3E") center/contain no-repeat; }
+  html:is(#_,.cab3d) .h-an.pm i::before{ background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%238fdbff%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 9V2M8.5 5.5 12 9l3.5-3.5M4.9 11.9l1.4 1.4M2 19h2M20 19h2M17.7 13.3l1.4-1.4M16 19a4 4 0 0 0-8 0%22/%3E%3C/svg%3E"); }
+  /* Las siete pestañas: teclas de marfil con su icono; la elegida, con el color de su sección y su flechita */
+  html:is(#_,.cab3d) .nav{ gap:10px; margin-bottom:16px; }
+  html:is(#_,.cab3d) .nav button[id]{ position:relative; display:inline-flex; align-items:center; gap:7px; height:44px; padding:0 16px 0 5px; border:1px solid #fafffc; border-radius:999px; color:#143932; font-family:JakartaCab,Inter,sans-serif;
+    font-weight:750; font-size:.88rem; letter-spacing:-.012em; text-shadow:0 1px 1px #fff; background:linear-gradient(176deg,#fffefb 10%,#f9f8ef 51%,#eff1ec 54%,#e6f0ea 98%);
+    box-shadow:inset 0 2px 1px #fff, inset 0 -2px 3px #e4ebe7, 0 3px 0 #a0bbb3, 0 4px 1px #071e1e40, 0 8px 9px -3px #011c1e80; transition:color .18s, border-color .22s, transform .23s cubic-bezier(.2,.78,.33,1.32), filter .2s, box-shadow .24s; }
+  html:is(#_,.cab3d) .nav button[id]:hover:not(.active){ background:linear-gradient(177deg,#fff,#fafdf9); color:color-mix(in srgb,var(--c2),#142841 45%); border-color:color-mix(in srgb,var(--c1),white 49%); }
+  html:is(#_,.cab3d) .nav button.active[id]{ color:#fff; text-shadow:0 1px 3px #05132370; border-color:color-mix(in srgb,var(--c1),white 38%); background:linear-gradient(174deg,#ffffff29,transparent 46%,#0112410f), linear-gradient(123deg,var(--c1),var(--c2) 78%);
+    background-color:var(--c2); box-shadow:inset 0 1.5px 1px #ffffff85, inset 0 -2px 3px #081d4130, 0 3px 0 color-mix(in srgb,var(--c2),black 30%), 0 6px 9px -3px #00141b95, 0 0 19px -3px color-mix(in srgb,var(--c1),transparent 49%); }
+  html:is(#_,.cab3d) #tab-form{ --c1:#1eb69f; } html:is(#_,.cab3d) #tab-conta.active{ color:#452407; text-shadow:0 1px 0 #ffffff44; }
+  html:is(#_,.cab3d) .nav button.active[id]::after{ content:''; position:absolute; left:50%; bottom:-14px; width:22px; height:9px; margin-left:-11px; background:var(--c2); clip-path:polygon(0 0,50% 100%,100% 0); }
+  html:is(#_,.cab3d) .nav button[id] .t-ic{ margin:0; display:inline-grid; place-items:center; width:34px; height:34px; border-radius:50%; background:linear-gradient(160deg,#e5ebe9,#f7fbfa); box-shadow:inset 0 2px 3px #0f2d3117, 0 1px 0 #fffe; font-size:0; }
+  html:is(#_,.cab3d) .nav button.active[id] .t-ic{ background:linear-gradient(160deg,#fff,#e0f3fd); box-shadow:0 1px 2px #04152c66, inset 0 2px 1px #fff; }
+  html:is(#_,.cab3d) .nav button[id] .t-ic::before{ content:''; width:29px; height:29px; background:var(--ci) center/contain no-repeat; filter:drop-shadow(0 1.5px 1px #202d4140); transition:transform .32s cubic-bezier(.18,.82,.28,1.22); }
+  html:is(#_,.cab3d) .nav button[id] .ico-b{ display:none; }
+  html:is(#_,.cab3d) .nav .nx-tb{ top:-9px; right:-7px; min-width:22px; height:22px; border:2px solid #fff; }
+}
+@media(min-width:701px) and (hover:hover) and (pointer:fine){
+  html:is(#_,.cab3d) .nav button[id]:not(.active):hover{ transform:translateY(-3px) scale(1.03); z-index:5; box-shadow:inset 0 2px #fff, 0 4px 0 color-mix(in srgb,var(--c1),black 18%), 0 11px 15px -4px #0115159e; }
+  html:is(#_,.cab3d) .nav button[id]:not(.active):hover .t-ic::before{ transform:rotate(-9deg) scale(1.13); }
+}
+@media(min-width:701px){ html:is(#_,.cab3d) .nav button[id]:active{ transform:translateY(2px) scale(.976); transition-duration:60ms; } html:is(#_,.cab3d) .nav button[id]:focus-visible{ outline:3px solid #ffe482; outline-offset:3px; } }
+@media(min-width:701px) and (max-width:1240px){ html:is(#_,.cab3d) .nav{ gap:8px; } html:is(#_,.cab3d) .nav button[id]{ height:40px; padding:0 12px 0 4px; gap:5px; font-size:.8rem; } html:is(#_,.cab3d) .nav button[id] .t-ic{ width:31px; height:31px; } html:is(#_,.cab3d) .nav button[id] .t-ic::before{ width:26px; height:26px; } }
+@media(min-width:701px) and (max-width:1000px){ html:is(#_,.cab3d) .nav{ gap:5px; padding-left:14px; padding-right:14px; } html:is(#_,.cab3d) .nav button[id]{ height:38px; padding:0 8px 0 3px; gap:3px; font-size:.72rem; } html:is(#_,.cab3d) .nav button[id] .t-ic{ width:26px; height:26px; } html:is(#_,.cab3d) .nav button[id] .t-ic::before{ width:22px; height:22px; } }
+/* En el celular, la barra de abajo con los mismos iconos */
+@media(max-width:700px){
+  html:is(#_,.cab3d) .nav button[id] .t-ic{ font-size:0; line-height:0; display:block; } html:is(#_,.cab3d) .nav button[id] .t-ic::before{ content:''; display:block; width:27px; height:27px; background:var(--ci) center/contain no-repeat; } html:is(#_,.cab3d) .nav button[id] .ico-b{ display:none; }
+  html:is(#_,.cab3d) .nav button[id]:not(.active) .t-ic::before{ filter:saturate(.8); opacity:.85; }
+  html:is(#_,.cab3d) .header-in > :is(.pal-btn,.cht-btn,.vivo-btn) > span[aria-hidden]:first-child{ margin:0; }
+}
+/* Al bajar, las pestañas chicas del encabezado (429) */
+html:is(#_,.cab3d) .hdr-tabs .ht-ic{ background:linear-gradient(160deg,#fff,#e9f1ef); } html:is(#_,.cab3d) .hdr-tabs .ht-ic{ font-size:0; } html:is(#_,.cab3d) .hdr-tabs .ht-ic .ico-b{ display:none; }
+html:is(#_,.cab3d) .hdr-tabs .ht-ic::before{ content:''; width:22px; height:22px; background:var(--ci) center/contain no-repeat; }
+/* Navidad: el arbolito al lado del nombre y el cartel rojo de Nochebuena */
+html:is(#_,.cab3d).tema-navidad .logo-h::before{ content:none; }
+@media(min-width:561px){ html:is(#_,.cab3d).tema-navidad .logo{ position:relative; padding-left:48px; } html:is(#_,.cab3d).tema-navidad .logo::before{ content:''; position:absolute; left:-4px; top:50%; width:48px; height:50px; margin-top:-26px; background:url(cabecera3d/arbol.webp?v=1) center/contain no-repeat; filter:drop-shadow(0 3px 3px #001d1eb5); } }
+/* En el iPad y las compus angostas, más apretado: que siga entrando lo mismo que antes en un solo renglón */
+@media(min-width:561px) and (max-width:1400px){
+  html:is(#_,.cab3d) .logo-h{ font-size:1.06rem; letter-spacing:.01em; } html:is(#_,.cab3d).tema-navidad .logo{ padding-left:38px; } html:is(#_,.cab3d).tema-navidad .logo::before{ width:40px; height:42px; margin-top:-22px; left:-5px; }
+  html:is(#_,.cab3d) .header-in{ gap:12px; } html:is(#_,.cab3d) .logo{ padding-right:12px; } html:is(#_,.cab3d) #hdr-dia{ font-size:1rem; letter-spacing:-.035em; }
+  html:is(#_,.cab3d) .header-in > :is(.pal-btn,.cht-btn){ gap:5px; } html:is(#_,.cab3d) .header-in :is(.pal-btn-t,.cht-btn-t){ font-size:.82rem; }
+  html:is(#_,.cab3d) .h-anillos{ gap:5px; } html:is(#_,.cab3d) .hdr-cuenta.nav{ gap:7px; padding-left:9px; padding-right:11px; } html:is(#_,.cab3d) .hdr-cuenta.nav .hc-ic{ width:24px; height:24px; } html:is(#_,.cab3d) .hdr-cuenta .hc-f{ padding-left:8px; }
+}
+@media(min-width:701px) and (max-width:1400px){ html:is(#_,.cab3d) .h-an{ height:42px; gap:4px; padding:2px 4px 2px 6px; } html:is(#_,.cab3d) .h-an svg{ width:36px; height:36px; } html:is(#_,.cab3d) .h-an b{ right:4px; width:36px; } }
+@media(min-width:561px) and (max-width:1240px){ html:is(#_,.cab3d) .header-in > .pal-btn .pal-kbd{ display:none; } }
+@media(min-width:561px) and (max-width:900px){ html:is(#_,.cab3d) .logo-h{ font-size:.94rem; } html:is(#_,.cab3d) .header-in{ gap:9px; } html:is(#_,.cab3d) #hdr-dia{ font-size:.86rem; } html:is(#_,.cab3d) .htitle{ padding-right:6px; } }
+@media(max-width:560px){ html:is(#_,.cab3d) .logo-h{ font-size:.86rem; letter-spacing:0; } html:is(#_,.cab3d) .header-in{ gap:7px; padding-left:12px; padding-right:12px; } html:is(#_,.cab3d) .header-in > :is(.pal-btn,.cht-btn,.vivo-btn){ width:36px; height:36px; } }
+@media(max-width:370px){ html:is(#_,.cab3d) .logo-h{ font-size:.7rem; } }
+html:is(#_,.cab3d) .hdr-cuenta.nav{ border-radius:15px; border:1px solid #ffbe70db; background:radial-gradient(ellipse at 12% -45%,#ff7959,transparent 60%), linear-gradient(140deg,#df202e,#ca1024 56%,#a40b20); color:#fffaf4;
+  box-shadow:inset 0 1.5px 1px #ffffff89, 0 2.5px 0 #861729, 0 6px 11px #00192066; }
+html:is(#_,.cab3d) .hdr-cuenta.nav .hc-ic{ font-size:0; width:29px; height:29px; background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22 fill=%22none%22 stroke=%22%23ffe1a1%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cg id=%22a%22%3E%3Cpath id=%22p%22 d=%22M32 32V4m-8 6 8 7 8-7m-17 10 9 6 9-6%22/%3E%3Cuse href=%22%23p%22 transform=%22rotate(60 32 32)%22/%3E%3Cuse href=%22%23p%22 transform=%22rotate(120 32 32)%22/%3E%3C/g%3E%3Cuse href=%22%23a%22 transform=%22rotate(180 32 32)%22/%3E%3C/svg%3E") center/contain no-repeat; }
+html:is(#_,.cab3d) .hdr-cuenta.nav .hc-t small{ color:#ffe3ab; opacity:1; } html:is(#_,.cab3d) .hdr-cuenta.nav .hc-t b{ font-family:SoraCab,Inter,sans-serif; } html:is(#_,.cab3d) .hdr-cuenta.nav .hc-f{ color:#fff; border-left-color:#ffdfad8c; font-family:SoraCab,Inter,sans-serif; }
+html:is(#_,.cab3d) .hdr-cuenta.nav .hc-n{ color:#b61220; background:linear-gradient(180deg,#fff,#fff6df 48%,#ffe4bc 52%,#fff8eb); box-shadow:0 2px #cc8e68, 0 3px 7px #6b0d1f77; }
+@media(prefers-reduced-motion:reduce){ html:is(#_,.cab3d) :is(.nav button[id], .nav .t-ic::before, .header-in > button, .header-in > button::before, .header-in > button > span){ transition:none; animation:none; } }
+</style>
+<script>try{ if(!(navigator.webdriver && !window.CAB3D_PRUEBA)) document.documentElement.classList.add('cab3d'); }catch(e){}</script>
 </head>
 <body>
 <div id="bienv" class="bienv no-print" hidden aria-hidden="true"><div class="bienv-in"><svg viewBox="0 0 300 356"><path d="M150 0 C140 60 175 100 230 140 C280 176 300 230 296 282 C280 230 240 205 190 180 C130 150 115 90 150 0 Z" fill="#f6c437"/><path d="M62 78 C70 140 120 165 180 190 C240 215 280 255 296 318 C262 275 220 262 160 252 C90 240 52 180 62 78 Z" fill="#f08a24"/><path d="M0 168 C22 230 80 248 140 256 C200 264 262 290 296 352 C250 318 200 318 140 322 C70 326 18 270 0 168 Z" fill="#e9609a"/></svg><b>MultiEspumas</b><small>PEDIDOS</small></div></div>
@@ -4144,7 +4245,7 @@ function hcDatos(hoy){
   }
   if(html.classList.contains('tema-navidad')){
     var nv=a+'-12-24', m=hcDias(hoy, nv);
-    if(m>0) return { k:'nav', clase:'nav', ic:'🎄', small:'NAVIDAD', b:'faltan <span class="hc-n">'+m+'</span> día'+(m===1?'':'s'), f:hcDiaTxt(nv), tit:'Navidad: faltan '+m+' día'+(m===1?'':'s') };
+    if(m>0) return { k:'nav', clase:'nav', ic:'🎄', small:'NOCHEBUENA', b:'faltan <span class="hc-n">'+m+'</span> día'+(m===1?'':'s'), f:hcDiaTxt(nv), tit:'Nochebuena: faltan '+m+' día'+(m===1?'':'s') };
     if(m>=-1) return { k:'nav', clase:'nav', ic:'🎄', small:'NAVIDAD', b:'¡Feliz Navidad!', f:hcDiaTxt(m===0 ? nv : (a+'-12-25')), tit:'¡Feliz Navidad!' };
   }
   return null;
@@ -75467,7 +75568,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-22-e';
+var PANEL_V='2026-12-22-f';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
