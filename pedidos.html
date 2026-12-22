@@ -3044,6 +3044,11 @@ html.wco.practica .pr-franja{padding-left:calc(14px + var(--wco-l,0px));padding-
 .cpv-mal{background:var(--red-lt,#fdecec);border:1px solid var(--red-border,#f3b4b4);color:#7f1d1d}
 .cpv-am{background:#fff7e6;border:1px solid #f5d08a;color:#6b4300}
 .cpv-gris{background:#f3f4f6;border:1px solid #e5e7eb;color:#4b5563}
+.crs-k3{display:block;font-size:.8rem;font-weight:700;color:#c62a35}
+.crs-sub{font-size:.88rem;color:var(--muted);margin-bottom:10px}
+.crs-lb{background:#fdecec;border:1px solid #f3b4b4;color:#7f1d1d;border-radius:10px;padding:8px 11px;margin:8px 0;font-size:.84rem;cursor:pointer}
+.crs-it{border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px}
+.crs-h{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline} .crs-h b{font-size:1rem} .crs-h span{color:var(--muted);font-size:.86rem} .crs-h em{flex-basis:100%;font-style:normal;font-size:.84rem;color:var(--muted)} .crs-h em.crs-sale{color:#b3261e;font-weight:700}
 .cpv-bs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
 .arv-g{min-width:0}
 .arv-t{font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:4px}
@@ -14099,7 +14104,9 @@ function heredarMarcas(nuevos, viejos){
   var adelV=''; (viejos||[]).some(function(x){ if(x && x.adel){ adelV=String(x.adel); return true; } return false; });
   /* 📥 (07/12) …y la marca «cargado al TR4» de Eduardo (`tr4c`): es del pedido. */
   var tr4V=null; (viejos||[]).some(function(x){ if(x && x.tr4c && x.tr4c.t){ tr4V=x.tr4c; return true; } return false; });
-  var conReg=function(x){ if(reg){ x.eF=reg.eF; x.eT=reg.eT; x.eQ=reg.eQ; } if(rpf) x.rpf=rpf; if(fmov) x.fmov=fmov; if(adelV && !x.adel) x.adel=adelV; if(tr4V && !x.tr4c) x.tr4c=tr4V; if(eH) x.eH=eH.slice(); if(fH) x.fH=fH.slice(); if(cotV) x.cot=cotV;
+  /* 🛑 (22/12) …y que Contabilidad confirmó el pago en el banco (`crs`): es del pedido (vale mientras los números sean los mismos). */
+  var crsV=null; (viejos||[]).some(function(x){ if(x && x.crs && x.crs.sig){ crsV=x.crs; return true; } return false; });
+  var conReg=function(x){ if(crsV && !x.crs) x.crs=Object.assign({}, crsV); if(reg){ x.eF=reg.eF; x.eT=reg.eT; x.eQ=reg.eQ; } if(rpf) x.rpf=rpf; if(fmov) x.fmov=fmov; if(adelV && !x.adel) x.adel=adelV; if(tr4V && !x.tr4c) x.tr4c=tr4V; if(eH) x.eH=eH.slice(); if(fH) x.fH=fH.slice(); if(cotV) x.cot=cotV;
     if(rcV && !(Array.isArray(x.rc) && x.rc.length)) x.rc=JSON.parse(JSON.stringify(rcV)); if(pHV && !(Array.isArray(x.pH) && x.pH.length)) x.pH=JSON.parse(JSON.stringify(pHV)); if(prHV && !(Array.isArray(x.prH) && x.prH.length)) x.prH=JSON.parse(JSON.stringify(prHV)); if(dvlV && !(Array.isArray(x.dvl) && x.dvl.length)) x.dvl=JSON.parse(JSON.stringify(dvlV)); if(cmpV) x.cmp=cmpV.map(function(c){ return Object.assign({}, c); }); if(oiaV) x.oia=JSON.parse(JSON.stringify(oiaV)); if(opdfV && !(Array.isArray(x.opdf) && x.opdf.length)) x.opdf=JSON.parse(JSON.stringify(opdfV)); if(crvV && !(x.crv && x.crv.t)) x.crv=JSON.parse(JSON.stringify(crvV)); return x; };
   return (nuevos||[]).map(function(x){
     var v=porClave[prodClave(x)];
@@ -15517,7 +15524,7 @@ function contaPagoHtml(p){
   var acu=Number(p.acuenta)||0, sal=Number(p.saldo)||0;
   var metTxt=met?(' <span style="color:var(--muted)">· '+esc(met)+'</span>'):'';
   var pie=function(t){ return '<br><span style="color:var(--muted);font-size:.9em">'+t+'</span>'; };
-  if(p.pagado) return '<span class="badge b-green">PAGADO</span>'+metTxt;
+  if(p.pagado) return crsBadge(p, '<span class="badge b-green">PAGADO</span>')+metTxt;
   if(sinMontoAnotado(p)) return badgeSinMonto()+metTxt+pie('falta registrar el pago');
   if(acu>0)    return '<span class="badge b-amber">A CUENTA '+fmtBs(acu)+'</span>'+metTxt+debeLinea(p);
   /* Sin saldo y sin marca de pagada, pero CON plata anotada: se dice lo que entró.
@@ -16849,6 +16856,7 @@ function cxHacerDatos(list, R){
   var pst=[]; try{ pst=nxPstLista(); }catch(e){}
   var porQue={}; pst.forEach(function(x){ x.falta.forEach(function(f){ var k=f.replace(/^(el|la) /,'').replace(/ \(.*$/,''); porQue[k]=(porQue[k]||0)+1; }); });
   add({ sev:'r', ic:'🧾', n:pst.length, t:'Pagos sin terminar', s:Object.keys(porQue).map(function(k){ return porQue[k]+' sin '+k; }).join(' · ')+' · completalos antes del cierre', b:'Completar', p:1, fn:'nxPstAbrir()', ok:'Pagos completos (recibo, foto y banco)' });
+  try{ add(crsHacerItem(((document.getElementById('cta-vendedor')||{}).value||'').trim())); }catch(e){}   // 🛑 (22/12) pagos sin respaldo, de cualquier fecha
   try{ add(cpvHacerItem(list, '')); }catch(e){}   // 💵 (14/12) el comprobante no coincide con la venta
   var nd=(DUP_IDX&&DUP_IDX.n)||0;
   var nSdoc=list.filter(docVentaFalta).length;   // 🧾 (06/11) la factura o nota de remisión, obligatoria desde DOCV_DESDE
@@ -16896,6 +16904,8 @@ function cxTopPintar(list, vSel, R){
     '<div class="lb-ok"><small>Ya cobrado</small><b>'+fmtBs0(M.cobrado)+'</b><span>'+((M.exceso||0)>0.005?('⚠️ '+fmtBs0(M.exceso)+' de más'):'entró a caja o banco')+'</span></div>'+
     '<div class="'+(M.falta>0.005?'lb-mal lb-toca':((M.ant||[]).length?'lb-toca':'lb-ok'))+'"'+((M.falta>0.005||(M.ant||[]).length)?' onclick="abrirPorCobrar(\'ventas\')" title="Ver quiénes deben"':'')+'><small>Falta cobrar</small><b>'+(M.falta>0.005?fmtBs0(M.falta):'✅ Nada')+'</b><span>'+(M.nDeben ? (M.nDeben+' venta'+(M.nDeben===1?'':'s')+' con saldo') : 'no queda saldo')+
       ((M.ant||[]).length ? (' · '+esc(saldosAnterioresTxt(M.ant))) : '')+'</span></div></div>';   // §4ok-E7
+  /* 🛑 (22/12) lo anotado como cobrado sin comprobantes que lo cubran, al pie de los tres números */
+  try{ var _cl=crsLista(vSel ? String(vSel) : ''); if(_cl.length) tres+='<div class="crs-lb" role="button" tabindex="0" onclick="crsAbrir(\''+esc(String(vSel||'').replace(/'/g,''))+'\')">🛑 <b>'+esc(iasBs(crsSuma(_cl)))+' anotados sin comprobante que los cubra</b> · '+_cl.length+' venta'+(_cl.length===1?'':'s')+' · Ver</div>'; }catch(e){}
   var barra=M.vendido>0.009 ? ('<div class="lb-barra" title="Cobrado '+fmtBs0(cob)+' · falta '+fmtBs0(fal)+'"><i style="flex:'+Math.max(0,cob)+';background:#16a34a"></i><i style="flex:'+Math.max(0,fal)+';background:#CE2939"></i>'+
     ((M.vendido-cob-fal)>0.5?('<i style="flex:'+(M.vendido-cob-fal)+';background:#cbd5e1"></i>'):'')+'</div>') : '';
   var mks='', K=CX_TOP_MK||{ M:{}, sin:{n:0}, suya:'' }, D={};
@@ -25923,12 +25933,12 @@ function ctaK3Html(p, falta){
     return '<div class="cta-k3"><div><i>ATC contra costo</i><b>🔧 Reparación</b></div>'+
       '<div class="k-ok"><i>Cobrado</i><b>'+fmtBs(_ac)+'</b></div>'+
       '<div class="k-ok"><i>A las ventas</i><b class="k-gris">No suma</b></div></div>'; }
-  var tot=ventaTotal(p), cob=contaCobrado(p), sm=sinMontoAnotado(p) && !noSeCobra(p);
+  var tot=ventaTotal(p), cob=contaCobrado(p), sm=sinMontoAnotado(p) && !noSeCobra(p), cr=noSeCobra(p) ? null : crsPend(p);   // 🛑 (22/12) pagado sin comprobantes que lo cubran
   var f = noSeCobra(p) ? '<b class="k-gris">No se cobra</b>'
-        : (falta>0.005 ? ('<b>'+fmtBs(falta)+'</b>') : (sm ? badgeSinMonto() : '<b>✅ Pagado</b>'));
+        : (falta>0.005 ? ('<b>'+fmtBs(falta)+'</b>') : (sm ? badgeSinMonto() : (cr ? ('<b>⚠️ Sin respaldo</b><small class="crs-k3">'+esc(crsCorto(cr))+'</small>') : '<b>✅ Pagado</b>')));
   return '<div class="cta-k3"><div><i>Total de la venta</i><b>'+fmtBs(tot)+'</b></div>'+
-    '<div class="k-ok"><i>Cobrado</i><b>'+fmtBs(cob)+'</b></div>'+
-    '<div class="'+(falta>0.005 ? 'k-debe' : (sm ? 'k-sm' : 'k-ok'))+'"><i>Falta cobrar</i>'+f+'</div></div>';
+    '<div class="'+(cr ? 'k-debe' : 'k-ok')+'"><i>'+(cr ? 'Anotado como cobrado' : 'Cobrado')+'</i><b>'+fmtBs(cob)+'</b>'+((cr && cr.k!=='nl') ? ('<small class="crs-k3">con comprobante: '+esc(iasBs(cr.dice))+'</small>') : '')+'</div>'+
+    '<div class="'+((falta>0.005 || cr) ? 'k-debe' : (sm ? 'k-sm' : 'k-ok'))+'"><i>Falta cobrar</i>'+f+'</div></div>';
 }
 function ctaMasHtml(id, resumen, cuerpo, abierto){
   var ab=abierto || CTA_MAS_AB===String(id);
@@ -25968,10 +25978,9 @@ function ctaCambiarProductos(id){
 }
 function ctaAnchaHtml(p, o){
   var rw=ctaAnchaRow, reg=regEnSistema(p);
-  var izq='@@REG@@<div class="cta-t">🛏️ Qué compró</div><div class="cta-prods">'+contaProdHtml(p.productos)+'</div>'+ctaCambiarProdHtml(p)+
+  var izq=cpvBox(p)+'@@REG@@<div class="cta-t">🛏️ Qué compró</div><div class="cta-prods">'+contaProdHtml(p.productos)+'</div>'+ctaCambiarProdHtml(p)+   // 💵🛑 (14/12; arriba de todo desde el 22/12) el comprobante contra lo anotado
     ((esATC(p.oc) || esRPT(p.oc)) ? '' : ('<div class="cta-t">🧾 Factura o remisión</div>'+ctaDocHtml(p)))+
     ((ventaMesPuede(p) || ventaMesMarca(p)) ? ('<div class="cta-t">📅 Mes de la venta</div>'+ctaVentaMesHtml(p)) : '')+
-    cpvBox(p)+   // 💵 (14/12) el comprobante contra lo anotado y el total
     (function(){ var h=archivosVentaHtml(p); return h ? ('<div class="cta-t">📎 Fotos de esta venta</div>'+h) : ''; })()+   // 🧾 (14/12)
     '<div class="cta-t">📋 Datos</div><div class="cta-dl cta-dl2">'+
       rw('Ingresado', esc(tsFmt(p.ts)||fmtFecha(p.fecha)))+
@@ -26154,7 +26163,7 @@ function showContaModal(id){
       cpvBox(p)+   // 💵 (14/12) el comprobante contra lo anotado y el total (vacía si cuadra)
       row('📎 Fotos de esta venta', archivosVentaHtml(p))+   // 🧾 (14/12) la nota de venta, la entrega y la ATC
       // 25/09: saldo 0 sin NADA anotado no es «PAGADO» (el aviso del Cuadre manda acá a completarla).
-      (_stc ? row('Cobrado', '<b>'+fmtBs(atcCobrado(p))+'</b>') : row('Saldo', falta>0.005?('<b style="color:var(--red)">'+fmtBs(falta)+'</b>'):(sinMontoAnotado(p)?badgeSinMonto():'<span class="badge b-green">PAGADO</span>')))+
+      (_stc ? row('Cobrado', '<b>'+fmtBs(atcCobrado(p))+'</b>') : row('Saldo', falta>0.005?('<b style="color:var(--red)">'+fmtBs(falta)+'</b>'):(sinMontoAnotado(p)?badgeSinMonto():crsBadge(p, '<span class="badge b-green">PAGADO</span>'))))+
       /* Siempre visible en Contabilidad: si no hubiera recargo, la fila igual da el botón
          para ponerlo — antes, olvidarse el flete al cargar el pedido no tenía arreglo. */
       (_stc ? '' : row('🚚 Recargo por entrega', envioResumenHtml(p, true)))+   // 🔧 (20/11) contra costo: lo que pagó entra por «Registrar el pago»
@@ -29815,6 +29824,16 @@ function submitPedido(){
     _cpvNuevo={ r:String(_cR), x:_cX, sig:_cpvE.sig, t:Date.now(), q:quienEdita()||vendedor||'?' };
   }
   if(_cpvNuevo || _cpvPrev) (rec.productos||[]).forEach(function(x){ if(x) x.cpv=_cpvNuevo||_cpvPrev; });
+  /* 🛑 (22/12) Los comprobantes NO cubren lo que se pone como pagado (`crsDe`, solo con una foto subida en esta pantalla y ya leída). */
+  var _crs=null; try{ _crs=crsDe(rec, true); }catch(e){ _crs=null; }
+  if(_crs && !_crs.ok){
+    var _crR=preguntaOpcionYa('🛑 Los comprobantes no cubren el pago\n\n'+crsTxt(_crs), { icono:'🛑', aviso:true, titulo:'Los comprobantes no cubren el pago',
+      lineas:[crsTxt(_crs), 'Si lo guardás así, no va a figurar como pagado: queda en ROJO para vos, Contabilidad y Administración hasta que se arregle.'],
+      opciones:[{ v:'volver', t:'✏️ Volver y corregir (subir lo que falta, bajar el monto o anotar el efectivo)' }, { v:'igual', t:'⚠️ Guardar así: queda en rojo para Contabilidad' }], no:'Volver al pedido' }, _otraVez);
+    if(_crR===null) return;   // ❓ esperando la respuesta
+    if(_crR!=='igual'){ toast('✏️ Subí el comprobante que falta, bajá el monto o anotá el efectivo, y volvé a guardar.','err',8000);
+      try{ var _crF=document.getElementById('wrap-metodo'); if(_crF) _crF.scrollIntoView({block:'center'}); }catch(e){} return; }
+  }
   /* ✅ (16/10, §4lo) Un pedido ENTREGADO que se pasa desde ✏️ Editar a hoy o más adelante no se entregó: se pregunta y pierde el ✅
      (ver `entregadoSeMueve`). Cancelar deja el formulario como está, sin guardar. Y un pedido que no está entregado no lleva el
      registro del cierre (`eF`, que manda en las salidas del stock, quedaba de un ✅ destildado). */
@@ -38377,6 +38396,7 @@ function admHacerDatos(){
   var I=[], hoy=todayStr(), prox=proximoDiaEntrega();
   var add=function(o){ if(o && o.n>0) I.push(o); };
   // 💬 (22/11, 464) clientes que le escribieron al bot y llevan más de 4 horas hábiles sin respuesta: arriba de todo
+  try{ add(crsHacerItem('')); }catch(e){}   // 🛑 (22/12) plata anotada como pagada sin comprobantes que la cubran
   try{ add(sinRespHacerAdm()); }catch(e){}
   // 🚚 sin camión (hoy y el próximo reparto): la MISMA lista de «💡 Sugerir camión»
   try{
@@ -39881,23 +39901,25 @@ function riesgoDatos(){
     var sinCam=!vehiculoDe(p) && !ret, cob=0; try{ cob=saldoACobrar(p); }catch(e){}
     if(sinCam && camG) nSinCamG++;
     cob=cob>0.005 ? r2(cob) : 0;
-    var rojo=L.length>0 || !!ubE || (sinCam && !camG);
+    var crE=null; try{ crE=crsPend(p); }catch(e){}   // 🛑 (22/12) sale como pagada y falta respaldo: el chofer no va a cobrar
+    var rojo=L.length>0 || !!ubE || (sinCam && !camG) || !!crE;
     if(!rojo && !cob) return;
     F.push({ p:p, id:String(p.id), L:L, rev:L.filter(function(l){ return l.e==='rev'; }).length, nohay:L.filter(function(l){ return l.e==='nohay'; }).length,
-             ub:ubE, sinCam:sinCam && !camG, cob:cob, rojo:rojo, wa:(function(){ try{ return misWaCliente(p.celular); }catch(e){ return ''; } })() });
+             ub:ubE, sinCam:sinCam && !camG, crs:crE, cob:cob, rojo:rojo, wa:(function(){ try{ return misWaCliente(p.celular); }catch(e){ return ''; } })() });
   });
   var dn=dayNumMap(), tO=function(p){ var t=normTurno(p.turno); return t==='AM'?0:t==='PM'?1:2; };
   F.sort(function(a, b){ return tO(a.p)-tO(b.p) || (Number(dn[a.id])||999)-(Number(dn[b.id])||999); });
   var R=F.filter(function(x){ return x.rojo; }), C=F.filter(function(x){ return !x.rojo; }), bs=0;
   F.forEach(function(x){ bs=r2(bs+x.cob); });
   return { dia:dia, cuando:riesgoCuando(dia), F:F, R:R, C:C, bs:bs, nCob:F.filter(function(x){ return x.cob; }).length, total:P.length, camG:camG, nSinCamG:nSinCamG,
-           nStk:R.filter(function(x){ return x.L.length; }).length, nUb:R.filter(function(x){ return x.ub; }).length, nCam:R.filter(function(x){ return x.sinCam; }).length };
+           nStk:R.filter(function(x){ return x.L.length; }).length, nUb:R.filter(function(x){ return x.ub; }).length, nCrs:R.filter(function(x){ return x.crs; }).length, nCam:R.filter(function(x){ return x.sinCam; }).length };
 }
 function riesgoResumen(D){
   var a=[];
   if(D.nStk) a.push(D.nStk+' con el stock sin revisar o sin pedir');
   if(D.nUb) a.push(D.nUb+' sin ubicación');
   if(D.nCam) a.push(D.nCam+' sin camión');
+  if(D.nCrs) a.unshift(D.nCrs+' pagada'+(D.nCrs===1?'':'s')+' sin respaldo');
   return a.join(' · ');
 }
 /* El renglón de «Para hacer». */
@@ -39937,6 +39959,7 @@ function riesgoFilaHtml(x, dn){
     '<button type="button" class="btn btn-sm btn-ghost rsg-b" data-id="'+idA+'" onclick="riesgoPegar(this.getAttribute(\'data-id\'))">✏️ Pegar</button></div>');
   if(x.sinCam) pr.push('<div class="rsg-p rsg-r"><span>🚛 <b>Sin camión</b><small>sin camión no sale en la lista de carga</small></span>'+
     '<select class="rsg-cam" data-id="'+idA+'" aria-label="Asignar camión" onchange="riesgoAsignar(this.getAttribute(\'data-id\'), this.value)">'+camOpcionesHtml('', '🚚 Asignar camión…')+'</select></div>');
+  if(x.crs) pr.push('<div class="rsg-p rsg-r"><span>🛑 <b>Figura pagada y no está respaldada · '+esc(crsCorto(x.crs))+'</b><small>el chofer no va a cobrar nada: confirmalo con Contabilidad antes de que salga</small></span></div>');
   if(x.cob) pr.push('<div class="rsg-p rsg-a"><span>💵 <b>Cobrar '+esc(fmtBs(x.cob))+' al entregar</b><small>solo para saber: no frena la entrega</small></span></div>');
   return '<li class="rsg-f'+(x.rojo?'':' rsg-ok')+'" data-id="'+idA+'"><div class="rsg-h"><span class="rsg-n">'+(N?('#'+N):'—')+'</span>'+
     '<b class="rsg-cli">'+esc(String(p.cliente||'').trim()||'(sin cliente)')+'</b><span class="rsg-tu">'+(t==='PM'?'🌆 tarde':t==='AM'?'🌅 mañana':'sin turno')+'</span>'+
@@ -48185,6 +48208,7 @@ function misHacerDatos(v, mine){
   try{ add(crdHacerItem(v)); }catch(e){}   // ⚖️ (12/12) Administración decidió una revisión que pidió o que era de su venta
   try{ add(crxHacer(v)); }catch(e){}   // 🔀 (20/11) otra vendedora le vendió a un cliente que atendía: puede pedir revisión
   try{ add(fcvHacerItem(v, mine)); }catch(e){}
+  try{ add(crsHacerItem(v)); }catch(e){}   // 🛑 (22/12) pagos sin comprobantes que los cubran
   try{ add(cpvHacerItem(mine, v)); }catch(e){}   // 💵 (14/12) el comprobante no coincide con su venta
   try{ add(tr4HacerItem(v)); }catch(e){}   // 📥 (07/12; 10/12 para todos los vendedores) lo que falta cargar al TR4   // 📅 (27/11) otra persona le cambió el día o el turno de una entrega suya
   /* 📣 (26/10) lo que Contabilidad le pidió revisar de sus pagos (`ctaAvAbiertos`), primero */
@@ -49819,8 +49843,8 @@ function misCardHtmlBase(p, n, todos, verNota){
      SIN MONTO ANOTADO y las ATC/RPT decían «Sin saldo», que se lee como «no hay nada que cobrar». */
   var cobro = cob.length
     ? ((falta>0.005 ? ('<b style="color:var(--red);font-size:1.05rem">'+fmtBs(falta)+'</b> <span style="color:var(--muted);font-size:.8rem">falta · </span>')
-                   : '<span class="badge b-green">PAGADO</span> ')+cobrosResumen(p)+excesoBadge(p))
-    : (p.pagado ? ('<span class="badge b-green">PAGADO'+(_res?(' · '+_res):'')+'</span>')
+                   : (crsBadge(p, '<span class="badge b-green">PAGADO</span>')+' '))+cobrosResumen(p)+excesoBadge(p))
+    : (p.pagado ? crsBadge(p, '<span class="badge b-green">PAGADO'+(_res?(' · '+_res):'')+'</span>')
       : noSeCobra(p) ? '<span class="badge b-gray">No se cobra</span>'
       : (falta>0.005 ? ('<b style="color:var(--red);font-size:1.05rem">'+fmtBs(falta)+'</b> <span style="color:var(--muted);font-size:.8rem">por cobrar</span>')
                     : sinMontoAnotado(p) ? badgeSinMonto() : '<span class="badge b-gray">Sin saldo</span>'));
@@ -50165,7 +50189,7 @@ function showMisModal(id){
     if(enProduccion(x)) t=t+' <span style="color:#a67c00;font-weight:700">🏭 en producción'+esc(prodLugarTxt(x))+'</span>';
     return prodChkIcon(x)+prodIcoHtml(x)+t;   // 🛏️ (idea 211) el dibujito de qué es
   }).join('<br>');
-  var cobro=p.pagado?('<span class="badge b-green">PAGADO'+(p.metodoPago?(' · '+cobrosResumen(p)):'')+'</span>'+excesoBadge(p))
+  var cobro=p.pagado?(crsBadge(p, '<span class="badge b-green">PAGADO'+(p.metodoPago?(' · '+cobrosResumen(p)):'')+'</span>')+excesoBadge(p))
            :noSeCobra(p)?'<span class="badge b-gray">No se cobra</span>'      // (25/09) ATC/RPT
            :(sinMontoAnotado(p)?badgeSinMonto():('<span class="badge b-red">DEBE · '+fmtBs(p.saldo)+'</span>'));
   var entrega=(p.entregado?'<span class="badge b-green">🚚 Entregado</span>':'<span class="badge b-red">⏳ No entregado</span>')+' '+atrasoBadge(p);
@@ -66141,7 +66165,7 @@ function showPedidoModal(id){
   MODAL_KIND='admin';
   var rpt=esRPT(p.oc), atc=esATC(p.oc);
   function row(k,v){ return (v!=null&&v!=='')?('<div class="dl-row"><div class="dl-k">'+k+'</div><div class="dl-v">'+v+'</div></div>'):''; }
-  var cobro=p.pagado?('<span class="badge b-green">PAGADO'+(p.metodoPago?(' · '+cobrosResumen(p)):'')+'</span>'+excesoBadge(p))
+  var cobro=p.pagado?(crsBadge(p, '<span class="badge b-green">PAGADO'+(p.metodoPago?(' · '+cobrosResumen(p)):'')+'</span>')+excesoBadge(p))
            :noSeCobra(p)?'<span class="badge b-gray">No se cobra</span>'      // (25/09) ATC/RPT: no es «sin monto»
            :(sinMontoAnotado(p)?badgeSinMonto():('<span class="badge b-red">DEBE · '+fmtBs(p.saldo)+'</span>'+((Number(p.acuenta)>0)?(' &nbsp;<span class="badge b-gray">A cuenta '+fmtBs(p.acuenta)+(anticipoDe(p)&&cobroMetodoTxt(anticipoDe(p))?(' · '+esc(cobroMetodoTxt(anticipoDe(p)))):'')+'</span>'):'')));
   /* 🎧 Ni una ATC ni una RPT se cobran (§4fy): no son ventas y Contabilidad no las muestra. */
@@ -79156,6 +79180,17 @@ function iacBanco(t){
   return s.replace(/\bBANCO\b|\bS\.?\s?A\.?$/g,' ').replace(/[^A-Z0-9 ]+/g,' ').trim().split(/\s+/)[0]||'';
 }
 function iacDias(a, b){ var x=Date.parse(a+'T12:00:00Z'), y=Date.parse(b+'T12:00:00Z'); return (isNaN(x)||isNaN(y)) ? 0 : Math.round(Math.abs(x-y)/864e5); }
+/* 📅 (22/12, dueño con el pago de Laura Hidalgo: «el comprobante es del 3 de diciembre, la nota también y la venta se cargó el 03, no entiendo
+   dónde está el error») En Bolivia la fecha va DÍA/MES. Claude leyó «03/12/2026» como 12 de marzo y el panel marcó «Otra fecha». Si dando vuelta
+   el día y el mes da el día que se esperaba, o si lo leído es imposible (futuro, o más de 60 días antes) y dado vuelta queda a 10 días o menos, vale
+   la fecha dada vuelta. Un 01/12 contra una venta del 08/12 sigue siendo otra fecha. */
+function iacFechaBien(f, esp){
+  f=String(f||''); esp=String(esp||'');
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(f); if(!m || !/^\d{4}-\d{2}-\d{2}$/.test(esp) || f===esp || Number(m[3])>12) return f;
+  var g=m[1]+'-'+m[3]+'-'+m[2];
+  if(g===esp) return g;
+  return ((f>diaNegocio() || (f<esp && iacDias(f, esp)>60)) && g<=diaNegocio() && iacDias(g, esp)<=10) ? g : f;
+}
 function iacRefLimpia(r){ r=String(r||'').replace(/[^0-9A-Za-z]/g,''); return r.length>=6 ? r.toUpperCase() : ''; }
 function iacBuena(o){ return !!o && !o.err && o.cp!==false && o.le!==false && Number(o.m)>0; }
 /* N° de comprobante → los pagos del mes que lo tienen (para «repetido»). */
@@ -79220,7 +79255,7 @@ function iacComparar(x, refs){
   /* 📅 (26/10, el dueño: «el primer pago se debe cargar con la fecha en que se creó la venta, y puede haber más pagos registrados, que
      deben coincidir con la fecha de registro; si no, informarlo») La fecha de la foto tiene que ser la del PRIMER pago = el día en que se
      cargó la venta (`x.ant` → `x.fCarga`), o la de cada pago registrado después (`x.f`). Si no coincide, se dice y nada más. */
-  var fs=buenas.map(function(l){ return l.o.f; }).filter(Boolean), fEsp=x.ant ? (x.fCarga||x.f) : x.f;
+  var fEsp=x.ant ? (x.fCarga||x.f) : x.f, fs=buenas.map(function(l){ return iacFechaBien(l.o.f, fEsp); }).filter(Boolean);   // 📅 (22/12) «03/12» leído como 12 de marzo
   if(fs.length && fEsp && fs.indexOf(fEsp)<0){
     var f0=fs.slice().sort(function(a,b){ return iacDias(a, fEsp)-iacDias(b, fEsp); })[0];
     var queTxt=x.ant ? 'la venta se cargó el ' : 'el pago se registró el ';
@@ -79234,7 +79269,7 @@ function iacComparar(x, refs){
     if(otros.length){ vistos[r]=1; mot.push({ k:'rep', chip:'🚨 Comprobante repetido', t:'El mismo comprobante (N° <b>'+esc(l.o.ref)+'</b>) está también en el pago de <b>'+esc(iacCliCorto(otros[0].x.p))+'</b> ('+fmtBs(otros[0].x.monto)+'). Puede ser la misma transferencia anotada dos veces.',
       c:'el mismo comprobante (N° '+l.o.ref+') está también en el pago de '+iacCliCorto(otros[0].x.p)+' ('+fmtBs(otros[0].x.monto)+')', otro:otros[0].x, ref:l.o.ref }); }
   });
-  var desc='La foto dice <b>'+(bs.length ? fmtBs(dice) : ('US$ '+esc(String(b0.m))))+'</b>'+(b0.bd?(' · '+esc(b0.bd)):'')+(b0.f?(' · '+esc(fmtFechaCorta(b0.f))):'')+(b0.ref?(' · N° '+esc(b0.ref)):'');
+  var desc='La foto dice <b>'+(bs.length ? fmtBs(dice) : ('US$ '+esc(String(b0.m))))+'</b>'+(b0.bd?(' · '+esc(b0.bd)):'')+(b0.f?(' · '+esc(fmtFechaCorta(iacFechaBien(b0.f, fEsp)))):'')+(b0.ref?(' · N° '+esc(b0.ref)):'');
   if(!mot.length) return { est:'ok', chip:'✅ Coincide', txt:desc+'. Igual a lo anotado.' };
   if(mot.some(function(m){ return m.k==='rep'; })) mot.sort(function(a,b){ return (b.k==='rep')-(a.k==='rep'); });
   return { est:'mal', chip:mot[0].chip, mot:mot, txt:mot.map(function(m){ return m.t; }).join(' ') };
@@ -80671,7 +80706,8 @@ function cpvTxt(e){
   return 'El comprobante dice '+iasBs(e.dice)+' y el pago está anotado '+iasBs(e.anot)+': falta anotar '+iasBs(e.dif)+'. Corregí el pago a '+iasBs(e.dice)+'.';
 }
 function cpvQuien(r){ return r ? ((r.q?(' · '+r.q):'')+(r.t?(' · '+fmtFechaCorta(isoDeTsBolivia(r.t))+' '+hhmmDeTs(r.t)):'')) : ''; }
-function cpvFichaHtml(p){
+function cpvFichaHtml(p){ var a=''; try{ a=crsFichaHtml(p); }catch(e){} return a+cpvFichaMasHtml(p); }   // 🛑 (22/12) lo que falta respaldar, primero
+function cpvFichaMasHtml(p){
   var P=cpvPendiente(p); if(!P) return '';
   if(P.k==='otro') return '<div class="cpv cpv-gris">💵 '+esc(cpvTxt(P.e))+' <b>Explicado:</b> '+esc(P.r.x||'')+esc(cpvQuien(P.r))+'</div>';
   if(P.k==='dev') return '<div class="cpv cpv-am">↩️ <b>Hay que devolverle '+esc(iasBs(P.e.favor))+' al cliente.</b> '+esc(cpvTxt(P.e))+' <small>Lo dijo'+esc(cpvQuien(P.r))+'. Cuando se devuelva: Contabilidad → «↩️ Se devolvió la diferencia».</small></div>';
@@ -80720,6 +80756,167 @@ function cpvLeer(p){
 function cpvRepintar(){
   [].slice.call(document.querySelectorAll('.cpv-box')).forEach(function(b){ var p=findById(b.getAttribute('data-id')); var h=''; try{ h=p ? cpvFichaHtml(p) : ''; }catch(e){} if(b._h!==h){ b.innerHTML=h; b._h=h; } });
 }
+/* ============================================================================
+   🛑 (22/12, dueño con la venta 12-197 de Bs 7.336 y comprobantes por 3.336: «Esto es gravísimo… permite poner pagado si los comprobantes no
+   coinciden y no hay alerta de error para Contabilidad o para mí») PAGADO SIN RESPALDO. El control del 14/12 (`cpv*`) avisaba cuando el
+   comprobante decía DE MÁS; cuando decía DE MENOS solo se veía abriendo «🤖 Revisar las fotos con IA».
+   · `crsMapa` junta los pagos con foto (sin el efectivo; con los recargos) que comparten comprobante o venta, y compara lo anotado de todo el
+     grupo con lo que dicen los comprobantes DISTINTOS (un mismo N° y monto cuenta una vez). Así una transferencia que paga dos ventas está
+     bien si alcanza para las dos, y la misma foto usada en dos ventas salta.
+   · Si falta plata: `menos` (no alcanza), `rep` (el mismo comprobante está en otra venta y no alcanza), `efe` (la nota dice que el resto fue en
+     efectivo: anotarlo aparte), `sin` (ninguna foto es un comprobante) o `nl` (una foto no se pudo leer: no se afirma nada). Con una foto sin
+     leer no se dice nada y se lee sola (`crsLeerFaltan`).
+   · Mientras tanto la venta NO dice «PAGADO» (`crsBadge`, `ctaK3Html`) y sale en rojo en «Para hacer» de la vendedora, de Contabilidad y de
+     Administración, en Bloki y en «Entregas de mañana en riesgo». Se va sola al corregir el pago o subir lo que falta, o cuando alguien CON LA
+     CONTRASEÑA lo confirma («✅ Lo vi en el banco», `crs` en los productos). 🚫 Nunca cambia `pagado`, el saldo ni lo que ve el chofer.
+   Desde el 01/12 (dueño: «octubre ya está cerrado, enfoquemos diciembre»). En Playwright, solo con `CRS_PRUEBA`. */
+var CRS_DESDE='2026-12-01', CRS_MEMO=null;
+function crsActivo(){ return !navigator.webdriver || !!window.CRS_PRUEBA; }
+function crsClave(f, o){
+  var r=String(o.ref||'').replace(/[^0-9A-Za-z]/g,'').replace(/^0+/,'').toUpperCase();
+  if(r.length>=5) return 'r:'+r+'|'+r2(o.m);
+  return (o.h && o.f) ? ('t:'+o.f+'|'+o.h+'|'+r2(o.m)+'|'+sinTildes(String(o.or||'')).toUpperCase()) : ('f:'+f);
+}
+function crsPagosDe(p){
+  if(!p || String(p.metodoPago||'').indexOf('%')<0 || esBorrador(p)) return [];
+  return compsPagosDe(p).filter(function(x){ return x.comps.length && !ctaAvVoucherTarjeta(x); });
+}
+/* {id de la venta: {k, falta, dice, monto, otras, efe, sig}} de los pagos que se le pasan. */
+function crsCalc(P){
+  var pad=P.map(function(_, i){ return i; }), ult={};
+  var raiz=function(i){ while(pad[i]!==i){ pad[i]=pad[pad[i]]; i=pad[i]; } return i; };
+  var une=function(k, i){ if(ult[k]==null) ult[k]=i; else pad[raiz(i)]=raiz(ult[k]); };
+  P.forEach(function(x, i){
+    if(x.f>=CRS_DESDE) une('v:'+x.p.id, i);
+    x.comps.forEach(function(f){ var o=IAC.res[f]; if(iacBuena(o) && o.mo!=='USD'){ une(crsClave(f, o), i); une('f:'+f, i); } });
+  });
+  var G={}, out={};
+  P.forEach(function(x, i){ var g=raiz(i); (G[g]=G[g]||[]).push(x); });
+  Object.keys(G).forEach(function(g){
+    var L=G[g], monto=0, dice=0, vis={}, pe=false, nl=false, cmp=0, ef=0, ventas={}, nuevo=false;
+    L.forEach(function(x){
+      monto=r2(monto+x.monto); ventas[String(x.p.id)]=x.p; if(x.f>=CRS_DESDE) nuevo=true;
+      x.comps.forEach(function(f){
+        var o=IAC.res[f]; if(!o){ pe=true; return; }
+        if(iacBuena(o) && o.mo!=='USD'){ var k=crsClave(f, o); if(!vis[k] && !vis['f:'+f]) dice=r2(dice+Number(o.m)); vis[k]=vis['f:'+f]=1; cmp++; }
+        else if(o.err || o.mo==='USD' || (o.cp!==false && !o.nv)) nl=true;
+        if(!o.err && o.nv && !vis['n:'+f]){ vis['n:'+f]=1; ef=r2(ef+(Number(o.ne)||0)); }
+      });
+    });
+    var falta=r2(monto-dice); if(!nuevo || !(falta>0.005)) return;
+    var ids=Object.keys(ventas), k=pe ? 'pe' : (nl ? 'nl' : (!cmp ? 'sin' : ((ef>0.005 && Math.abs(ef-falta)<0.005) ? 'efe' : (ids.length>1 ? 'rep' : 'menos'))));
+    ids.forEach(function(id){ out[id]={ k:k, falta:falta, dice:dice, monto:monto, otras:ids.filter(function(j){ return j!==id; }).map(function(j){ return ventas[j]; }), sig:[k, monto, dice].join('|') }; });
+  });
+  return out;
+}
+function crsTodos(sinId){
+  var desde=isoDeTsBolivia(Date.now()-IAS_REFS_DIAS*86400000), out=[];
+  (STATE||[]).forEach(function(p){ if(sinId!=null && String(p && p.id)===sinId) return; crsPagosDe(p).forEach(function(x){ if(String(x.f)>=desde) out.push(x); }); });
+  return out;
+}
+/* Una cuenta por dibujo: se olvida apenas termina lo que se está ejecutando (nunca queda vieja). */
+function crsMapa(){
+  if(!CRS_MEMO){ CRS_MEMO=crsCalc(crsTodos()); setTimeout(function(){ CRS_MEMO=null; }, 0); }
+  return CRS_MEMO;
+}
+function crsRespDe(p){ var r=null; ((p && p.productos)||[]).some(function(x){ if(x && x.crs && x.crs.sig){ r=x.crs; return true; } return false; }); return r; }
+/* → null o el estado, con `ok` = quién lo confirmó. `form` = lo que se está por guardar, y solo si subió una foto en esta pantalla. */
+function crsDe(p, form){
+  if(!p || !crsActivo() || esFilaSistema(p) || esATC(p.oc) || esRPT(p.oc)) return null;
+  var e;
+  if(form){
+    var L=crsPagosDe(p); if(!L.some(function(x){ return x.comps.some(function(f){ return IAS.mias[f]; }); })) return null;
+    e=crsCalc(crsTodos(String(p.id)).concat(L))[String(p.id)];
+  } else e=crsMapa()[String(p.id)];
+  if(!e || e.k==='pe') return null;
+  var r=crsRespDe(p); return Object.assign({}, e, { ok:(r && r.sig===e.sig) ? r : null });
+}
+function crsPend(p){ var e=null; try{ e=crsDe(p); }catch(x){} return (e && !e.ok) ? e : null; }
+function crsCorto(e){
+  if(e.k==='nl') return 'una foto no se pudo leer';
+  if(e.k==='sin') return 'sin comprobante de '+iasBs(e.falta);
+  if(e.k==='efe') return iasBs(e.falta)+' fueron en efectivo';
+  return 'faltan '+iasBs(e.falta);
+}
+function crsTxt(e){
+  var ot=(e.otras||[]).map(function(p){ return ocEtiq(p.oc)+' de '+iacCliCorto(p); }).join(' y ');
+  if(e.k==='nl') return 'Está anotado '+iasBs(e.monto)+' y una de las fotos no se pudo leer (borrosa, cortada o en dólares): hay que mirarla a mano o subir otra.';
+  if(e.k==='sin') return 'Está anotado '+iasBs(e.monto)+' y ninguna de las fotos es el comprobante del pago. Falta subirlo.';
+  if(e.k==='efe') return 'Los comprobantes suman '+iasBs(e.dice)+' de '+iasBs(e.monto)+', y la nota de venta dice que los otros '+iasBs(e.falta)+' fueron en efectivo: hay que anotarlos aparte, como pago en efectivo.';
+  if(e.k==='rep') return 'El mismo comprobante está también en la '+ot+'. Entre las dos hay '+iasBs(e.monto)+' anotados y los comprobantes suman '+iasBs(e.dice)+': faltan '+iasBs(e.falta)+'.';
+  return 'Está anotado '+iasBs(e.monto)+' y los comprobantes suman '+iasBs(e.dice)+': faltan '+iasBs(e.falta)+'. Falta subir un comprobante, o esa parte fue en efectivo o todavía no se cobró.';
+}
+function crsBadge(p, html){ var e=crsPend(p); return e ? ('<span class="badge b-red" title="'+esc(crsTxt(e))+'">🛑 PAGO SIN RESPALDO · '+esc(crsCorto(e))+'</span>') : html; }
+function crsFichaHtml(p){
+  var e=crsDe(p); if(!e) return '';
+  if(e.ok) return '<div class="cpv cpv-gris">✅ <b>Confirmado en el banco</b>'+(e.ok.x?(': '+esc(e.ok.x)):'')+esc(cpvQuien(e.ok))+'. <small>'+esc(crsTxt(e))+'</small></div>';
+  var id=esc(String(p.id).replace(/'/g,''));
+  return '<div class="cpv cpv-mal crs">🛑 <b>Este pago no está respaldado.</b> '+esc(crsTxt(e))+
+    '<div class="cpv-bs">'+(UNLOCKED ? ('<button type="button" class="btn btn-sm" onclick="event.stopPropagation();crsConfirmar(\''+id+'\')">✅ Lo vi en el banco: está completo</button>') : '')+'</div>'+
+    '<small>Se arregla en Contabilidad: 📎 agregá el comprobante que falta, o ✏️ corregí el monto del pago.'+(UNLOCKED?'':' Si la plata entró, que Contabilidad lo confirme.')+'</small></div>';
+}
+function crsConfirmar(id){
+  if(!UNLOCKED){ toast('Hace falta la contraseña para confirmar un pago.','err'); return; }
+  var p=findById(id), e=crsPend(p); if(!e){ toast('Este pago ya está respaldado.'); cpvRepintar(); return; }
+  var n0=PREG_ABIERTAS;
+  var t=preguntaTextoYa('✅ ¿Dónde viste los '+iasBs(e.falta)+'?', '', { icono:'✅', titulo:'¿Dónde viste los '+iasBs(e.falta)+' que faltan?', sub:crsTxt(e), campoAyuda:'p. ej. extracto del Económico del 16/12, 13:41', no:'Cancelar', si:'✅ Confirmar el pago' }, function(){ crsConfirmar(id); });
+  if(t==null && PREG_ABIERTAS>n0) return;   // ❓ esperando
+  t=String(t||'').replace(/\s+/g,' ').trim().slice(0, 120);
+  if(!t){ if(t==='') toast('✏️ Escribí dónde lo viste (banco y fecha).','err',6000); return; }
+  var c={ sig:e.sig, x:t, t:Date.now(), q:quienEdita()||'Administración' };
+  p.productos=(p.productos||[]).map(function(y){ return Object.assign({}, y, { crs:c }); });
+  try{ pagDonde('✅ pago confirmado en el banco'); }catch(x){}
+  persistPedido(p); CRS_MEMO=null;
+  toast('✅ Pago confirmado. Queda anotado quién lo confirmó.','ok',6000);
+  cpvRepintar(); try{ renderContaSiActiva(); }catch(x){} try{ renderMis(); }catch(x){}
+}
+/* Las ventas con un pago sin respaldo: primero lo que todavía no se entregó (se puede frenar o cobrar), por día de entrega; después por plata. */
+function crsLista(vend){
+  if(!crsActivo()) return [];
+  try{ iasRefsCargar(); }catch(e){}
+  try{ crsLeerFaltan(); }catch(e){}
+  var hoy=diaNegocio(), M=crsMapa(), out=[];
+  (STATE||[]).forEach(function(p){ if(!p || !M[String(p.id)] || (vend && !mismoVendedor(p.vendedor, vend))) return; var e=crsPend(p); if(e) out.push({ p:p, e:e, sale:!p.entregado && String(p.fecha||'')>=hoy }); });
+  out.sort(function(a, b){ return (b.sale-a.sale) || (a.sale ? String(a.p.fecha).localeCompare(String(b.p.fecha)) : (b.e.falta-a.e.falta)); });
+  return out;
+}
+/* Cada comprobante repetido cuenta una vez, aunque esté en dos ventas. */
+function crsSuma(L){ var v={}, s=0; L.forEach(function(x){ var k=[String(x.p.id)].concat(x.e.otras.map(function(p){ return String(p.id); })).sort().join('|'); if(!v[k]){ v[k]=1; s=r2(s+x.e.falta); } }); return s; }
+function crsHacerItem(vend){
+  var L=crsLista(vend); if(!L.length) return null;
+  var S=L.filter(function(x){ return x.sale; }), vq=esc(String(vend||'').replace(/'/g,''));
+  return { k:'crs', sev:'r', ic:'🛑', n:L.length, t:'Figura'+(L.length===1?'':'n')+' pagada'+(L.length===1?'':'s')+' sin respaldo · '+iasBs(crsSuma(L)),
+    s:misNom2(L.map(function(x){ return x.p; }))+' · los comprobantes no cubren lo anotado'+(S.length?(' · '+S.length+' todavía no se entreg'+(S.length===1?'ó':'aron')):''),
+    b:'Ver', p:1, fn:"crsAbrir('"+vq+"')", tag:'pagos sin respaldo' };
+}
+function crsAbrir(vend){
+  var L=crsLista(vend);
+  if(!L.length){ toast('✅ Todos los pagos con foto están respaldados.'); return; }
+  openModal('<div class="modal-h"><h3>🛑 Pagos sin respaldo</h3><button class="modal-x" onclick="closeModal()">✕</button></div><div class="modal-b">'+
+    '<div class="crs-sub">Lo anotado como pagado es más que lo que dicen los comprobantes. Hasta que se arregle, la venta no dice «Pagado».</div>'+
+    L.map(function(x){ var p=x.p, id=esc(String(p.id).replace(/'/g,''));
+      return '<div class="crs-it"><div class="crs-h"><b>'+esc(p.cliente||'—')+'</b><span>'+esc([ocEtiq(p.oc), p.nota?('nota '+p.nota):'', p.vendedor||''].filter(Boolean).join(' · '))+'</span>'+
+        '<em class="'+(x.sale?'crs-sale':'')+'">'+(x.sale ? ('🚚 Se entrega el '+esc(fmtFechaCorta(p.fecha))+': todavía estás a tiempo') : (p.fecha?('Entrega '+esc(fmtFechaCorta(p.fecha))):'Venta de tienda'))+'</em></div>'+
+        crsFichaHtml(p)+'<button type="button" class="btn btn-sm" onclick="closeModal();'+(UNLOCKED||quienRol()==='conta' ? 'showContaModal' : 'showMisModal')+'(\''+id+'\')">Ver la venta y las fotos</button></div>'; }).join('')+
+  '</div>');
+}
+/* Bloki: a la vendedora lo suyo (en Mis pedidos); a Contabilidad y Administración, todo y en cualquier pestaña. */
+function crsAviso(vis, v){
+  if(!crsActivo()) return null;
+  var todo=UNLOCKED || quienRol()==='conta' || quienRol()==='admin', q=todo ? '' : ((vis==='mis' && v) ? v : null); if(q===null) return null;
+  var L=crsLista(q); if(!L.length) return null;
+  return { k:'crs|'+L.map(function(x){ return x.p.id+':'+x.e.sig; }).join(','), sev:'ro', ico:'🛑',
+    t:(L.length===1?'Una venta figura pagada':(L.length+' ventas figuran pagadas'))+' sin respaldo: '+iasBs(crsSuma(L)),
+    x:(L.length===1 ? (iacCliCorto(L[0].p)+': '+crsCorto(L[0].e)+'. ') : '')+'Los comprobantes no cubren lo anotado.', b:['Ver', "crsAbrir('"+esc(String(q).replace(/'/g,''))+"')"] };
+}
+/* Las fotos de los pagos desde CRS_DESDE que nadie leyó (se guardó antes de que terminara, o se cerró la página): se leen solas en un aparato de
+   Contabilidad o Administración. Cada foto se pide una vez por página abierta y el servidor la lee UNA sola vez. */
+function crsLeerFaltan(){
+  if(!(UNLOCKED || quienRol()==='conta') || !IAS.refsT || IAS.refsCorre || (navigator.webdriver && !window.CRS_LEER_PRUEBA)) return;
+  var fs=[]; crsTodos().forEach(function(x){ if(x.f>=CRS_DESDE) x.comps.forEach(function(f){ if(!IAC.res[f] && fs.indexOf(f)<0) fs.push(f); }); });
+  if(fs.length) ctaAvLeerPagando(fs).then(function(n){ if(n){ cpvRepintar(); try{ renderContaSiActiva(); }catch(e){} } });
+}
+/* fin 🛑 (22/12) */
 /* «Para hacer»: las ventas con el comprobante sin resolver ('sin') o con la devolución pendiente ('dev'). */
 function cpvLista(list){
   try{ iasRefsCargar(); }catch(e){}   // la lectura ya hecha de los pagos de los últimos 45 días (no gasta; cada 30 min)
@@ -83341,6 +83538,7 @@ function asisAvisos(){
   var A=[], hoy=todayStr(), vis=asisVista(), v=asisVendedor();
   ASIS.alGuardar=ASIS.alGuardar.filter(function(a){ return Date.now()-a.tm < 10*60000; });
   ASIS.alGuardar.forEach(function(a){ A.push(a); });   // (12/10) tras guardar la pantalla pasa a Mis pedidos: se ven en todas
+  try{ var _crA=crsAviso(vis, v); if(_crA) A.push(_crA); }catch(e){}   // 🛑 (22/12)
   if(vis==='mis' && v){
     try{   // 📣 (26/10) Contabilidad le pidió revisar pagos
       var avT=ctaAvCuentan(v), avC=avT.filter(function(a){ return !ctaAvSoloFecha(a); }), avF=avT.filter(ctaAvSoloFecha);   // 📅 (§78) la fecha sola no es plata
