@@ -103,14 +103,41 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve('pedidos.html');
   chk('4c. leído 12 de febrero con la venta del 03/12: dice 02/12, no febrero', r.cerca.k[0] === 'dia:2026-12-02', r.cerca);
   chk('4d. las fechas normales no se tocan', r.normal.k[0] === 'dia:2026-12-14' && r.igual.est === 'ok', [r.normal, r.igual]);
 
-  console.log('\n── 5. Al guardar el formulario ──');
-  r = await page.evaluate(() => {
-    IAS.mias = {}; PON([]); const p = S('40', 7336, ['A1', 'A2', 'A3']); const o = { sinSubir: crsDe(p, true) };
-    IAS.mias.A1 = 1; const e = crsDe(p, true); o.k = e && e.k; o.f = e && e.falta;
-    PON([S('41', 3000, ['A1'])]); const e2 = crsDe(S('42', 3000, ['A1']), true); o.rep = e2 && e2.k + e2.falta;
-    o.gate = /crsDe\(rec, true\)/.test(String(submitPedido)) || /crsDe\(rec, true\)/.test(document.documentElement.innerHTML); return o;
+  console.log('\n── 5. No deja marcar pagado ──');
+  r = await page.evaluate(async () => {
+    const o = {}, avisos = []; window.alert = t => avisos.push(t); window.prompt = () => null; UNLOCKED = false; IAS.mias = {}; const zz = ms => new Promise(r => setTimeout(r, ms));
+    PON([]); const fr = (p, antes) => crsFreno(p, crsPagosDe(p), antes || 0, () => {});
+    o.corto = fr(S('40', 7336, ['A1', 'A2', 'A3'])); o.av = avisos[0]; o.justo = fr(S('40', 3336, ['A1', 'A2', 'A3'])); o.igual = fr(S('40', 7336, ['A1', 'A2', 'A3']), 4000);
+    o.efe = fr(S('43', 990, ['E1', 'NE'])); o.nl = fr(S('44', 500, ['BO'])); IAC.res.ER = { err: 'drive' }; o.tec = fr(S('45', 500, ['ER']));
+    PON([S('41', 3000, ['A1'])]); o.rep = fr(S('42', 3000, ['A1'])); PON([]);
+    UNLOCKED = true; o.clave0 = fr(S('40', 7336, ['A1', 'A2', 'A3'])); window.prompt = () => 'extracto 16/12'; const c = fr(S('40', 7336, ['A1', 'A2', 'A3'])); o.clave = c && c.x + '|' + c.sig;
+    const ya = S('40', 7336, ['A1', 'A2', 'A3']); ya.productos[0].crs = c; UNLOCKED = false; o.ya = fr(ya); return o;
   });
-  chk('5a. mira solo si se subió una foto en esta pantalla; dice lo que falta y si ya está en otra venta', r.sinSubir === null && r.k === 'menos' && r.f === 4000 && r.rep === 'rep3000' && r.gate, r);
+  chk('5a. comprobantes por 3.336 de 7.336: no guarda y dice qué hacer (otro comprobante, efectivo o saldo)', r.corto === false && /No se puede marcar como pagado/.test(r.av) && /faltan Bs 4\.000/.test(r.av) && /como saldo/.test(r.av), r.av);
+  chk('5b. si alcanza justo, guarda; si ya le faltaba lo mismo (no se tocó la plata), no traba', r.justo === true && r.igual === true, r);
+  chk('5c. tampoco deja: el efectivo sin anotar, la foto ilegible ni el comprobante de otra venta; una falla técnica no traba', r.efe === false && r.nl === false && r.rep === false && r.tec === true, r);
+  chk('5d. con la contraseña hay que decir dónde se vio; confirmado, no vuelve a preguntar', r.clave0 === false && r.clave === 'extracto 16/12|menos|7336|3336' && r.ya === true, r);
+  r = await page.evaluate(async () => {
+    const o = {}, zz = ms => new Promise(r => setTimeout(r, ms)); window.IAC_SUBIR_PRUEBA = 1; SERVER_VER = '2026-12-21-b'; UNLOCKED = false; const av = []; window.alert = t => av.push(t);
+    let n = 0; window.apiPost = b => { if (b.leer) return Promise.resolve({ ok: true, res: {} }); n++; return new Promise(r => setTimeout(() => r({ ok: true, res: { NUE: C(1595, '901000') } }), 400)); };
+    PON([]); let v = []; const p = S('50', 4785, ['NUE']); const corre = () => { v.push(crsFreno(p, crsPagosDe(p), 0, corre)); }; corre(); await zz(2200); o.v = v; o.av = av.length; o.n = n;
+    window.apiPost = b => Promise.reject(new Error('red')); v = []; const q = S('51', 100, ['CAE']); const corre2 = () => { v.push(crsFreno(q, crsPagosDe(q), 0, corre2)); }; corre2(); await zz(2200); o.red = v;
+    PON([q]); IAS.refsOk = 1; o.pe = crsBadge(q, 'PAGADO'); return o;
+  });
+  chk('5e. guardar con la foto recién subida: espera la lectura y recién ahí decide (no guarda)', r.v[0] === null && r.v[1] === false && r.v.length === 2 && r.av === 1 && r.n === 1, r);
+  chk('5f. si no se puede leer (sin internet), se guarda «por verificar», no «Pagado»', r.red[0] === null && r.red[1] === true && /POR VERIFICAR/.test(r.pe), [r.red, r.pe]);
+  /* Contabilidad: registrar y corregir */
+  r = await page.evaluate(async () => {
+    const o = {}, zz = ms => new Promise(r => setTimeout(r, ms)); UNLOCKED = false; const av = []; window.alert = t => av.push(t); window.persistPedido = () => Promise.resolve({ ok: true }); window.confirm = () => true;
+    PON([S('60', 4785, [], { pagado: false, saldo: 4785, metodoPago: '' })]); const reg = async (m, f) => { showContaModal('60'); CTA_TIPO = 'pago'; CTA_PAGO.metodo = 'QR'; CTA_PAGO.banco = 'Económico'; CTA_PAGO.comps = [f]; document.getElementById('cta-pago-monto').value = m; document.getElementById('cta-pago-nota').value = '77'; document.getElementById('cta-pago-fecha').value = '2026-12-16'; ctaRegistrarPago('60'); await zz(60); const p = findById('60'); return [p.pagado, p.saldo, av.length]; };
+    o.mal = await reg('4785', 'B1'); o.bien = await reg('1595', 'B1');
+    const p = findById('60'); showContaModal('60'); ctaEditarPago('60', 0); await zz(60); document.getElementById('cta-ed-monto').value = '4785'; ctaGuardarPago('60', 0); await zz(60); o.corr = [findById('60').saldo, av.length];
+    UNLOCKED = true; PON([S('61', 500, [], { pagado: false, saldo: 500, metodoPago: '' })]); markPaid('61', 'QR', 'Económico'); o.mk = [findById('61').pagado, MODAL_KIND]; return o;
+  });
+  chk('5g. Contabilidad: registrar 4.785 con un comprobante de 1.595 no se anota; con 1.595 sí y quedan 3.190 por cobrar', r.mal[0] === false && r.mal[1] === 4785 && r.mal[2] === 1 && r.bien[1] === 3190 && r.bien[0] === false, r);
+  chk('5h. corregir ese pago a 4.785 tampoco se guarda', r.corr[0] === 3190 && r.corr[1] === 2, r.corr);
+  chk('5i. «Pagado con QR» de un toque en Administración, sin comprobante: no lo marca', r.mk[0] === false, r.mk);
+  chk('5j. el formulario pasa por el freno', await page.evaluate(() => /crsFreno\(rec, crsPagosDe\(rec\)/.test(submitPedido.toString())), null);
   chk('6. sin errores de la página', err.length === 0, err);
   await browser.close(); console.log(`\n${PASS} bien · ${FAIL} mal`); process.exit(FAIL ? 1 : 0);
 })();
