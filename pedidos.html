@@ -38158,7 +38158,8 @@ function admTurnoPuede(p){
 function admTurnoCambiar(id){
   var p=findById(id); if(!p) return;
   var a=normTurno(p.turno)==='PM'?'AM':'PM';
-  if(!preguntaYa('¿Pasar el pedido de '+(p.cliente||'')+' al turno de la '+(a==='PM'?'TARDE':'MAÑANA')+' ('+fmtFecha(p.fecha)+')?',
+  var _lim=limTurno(p.fecha, a), _lleno=_lim>0 && cuposUsadosTurno(p.fecha, a)>=_lim;   // (22/12) lleno: UNA sola pregunta, la de `cambiarTurno` («Forzar y pasarlo»)
+  if(!_lleno && !preguntaYa('¿Pasar el pedido de '+(p.cliente||'')+' al turno de la '+(a==='PM'?'TARDE':'MAÑANA')+' ('+fmtFecha(p.fecha)+')?',
     { icono:(a==='PM'?'🌆':'🌅'), titulo:'¿Pasarlo al turno de la '+(a==='PM'?'tarde':'mañana')+'?', sub:(p.cliente||'')+' · '+fmtFecha(p.fecha),
       no:'No, dejarlo', si:(a==='PM'?'🌆 Pasar a la tarde':'🌅 Pasar a la mañana') }, function(){ admTurnoCambiar(id); })) return;   // ❓ (16/11) la ventana del panel
   var abierta=document.getElementById('modal').classList.contains('on');

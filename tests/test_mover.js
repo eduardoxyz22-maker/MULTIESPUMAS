@@ -24,7 +24,7 @@ const chk=(l,c,e)=>{ c?PASS++:FAIL++; console.log((c?'✓':'✗'), l, e!=null?('
      F3 (día abierto con el turno AM LLENO). Devuelve las fechas. */
   const prep = (conClave) => page.evaluate(async (conClave) => {
     var el=document.getElementById('conn-form'); if(el) el.style.display='none';
-    CONNECTED=true; UNLOCKED=!!conClave; VENTA_TIENDA=false;
+    CONNECTED=true; UNLOCKED=!!conClave; ADMIN_KEY_LOCAL=conClave?'CLAVE-DE-PRUEBA':'';   /* (22/12) el servidor ya pide la clave para forzar */ VENTA_TIENDA=false;
     window._pl=[]; window._toasts=[];
     if(!window._toastOrig) window._toastOrig=window.toast;
     window.toast=function(m,k){ window._toasts.push(k+': '+m); return window._toastOrig.apply(null,arguments); };

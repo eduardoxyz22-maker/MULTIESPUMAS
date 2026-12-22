@@ -284,7 +284,8 @@ const BASE = `
       STATE.push(_P({id:'otro', fecha:'2026-09-24', turno:'AM', cliente:'OTRO DIA'}));
       saveMirror();
       var out={};
-      window._toasts=[]; cambiarTurno('tarde','AM'); out.turno=window._toasts.slice();
+      /* (22/12) lleno ya no es un «no» suelto: pregunta si se fuerza, con la misma cuenta; acá se contesta que no */
+      var _cf=window.confirm, _q=[]; window.confirm=function(m){ _q.push(String(m)); return false; }; cambiarTurno('tarde','AM'); window.confirm=_cf; out.turno=_q;
       out.repro=reproAvisos(findById('otro'), vie, 'AM');
       // el formulario: un pedido NUEVO para el viernes a la mañana
       showView('form'); resetForm();

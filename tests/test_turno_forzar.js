@@ -23,16 +23,16 @@ const PEDIDOS=process.env.PEDIDOS||path.resolve(__dirname,'..','pedidos.html');
   const tocar=async re=>{ await p.waitForTimeout(650); const ok=await p.evaluate(r=>{ const o=[...document.querySelectorAll('.preg-ov')].filter(e=>e.offsetHeight).pop(); const bt=o&&[...o.querySelectorAll('button')].find(b=>new RegExp(r).test(b.textContent)); if(bt) bt.click(); return !!bt; },re); await p.waitForTimeout(350); return ok; };
   const est=()=>p.evaluate(()=>({t:(findById('x1')||{}).turno, sv:SRV.filter(x=>x.action==='save'&&x.pedido.id==='x1').map(x=>[x.pedido.turno,!!x.forzar,x.adminKey||'']), to:_to.slice(-3), modal:document.getElementById('modal').classList.contains('on')}));
 
-  await armar('BUENA',16); await p.evaluate(()=>admTurnoCambiar('x1')); await tocar('Pasar a la tarde'); let q=await preg();
-  chk('1. turno lleno: ofrece forzar, con la cuenta', /ya está llena/.test(q) && /16\/13/.test(q) && /quedarían 17/.test(q), q);
+  await armar('BUENA',16); await p.evaluate(()=>admTurnoCambiar('x1')); await p.waitForTimeout(200); let q=await preg();
+  chk('1. turno lleno: UNA sola pregunta, ofrece forzar, con la cuenta', /ya está llena/.test(q) && /16\/13/.test(q) && /quedarían 17/.test(q), q);
   await tocar('Forzar'); let e=await est();
   chk('2. con la clave guardada pasa y el servidor la recibe', e.t==='PM' && e.sv.length===1 && e.sv[0][1] && e.sv[0][2]==='BUENA', e);
   chk('3. dice «forzado», y desde la ficha chica no queda otra ventana abierta', e.to.some(t=>/forzado: quedan 17 de 13/.test(t)) && !e.modal, e);
 
-  await armar('BUENA',16); await p.evaluate(()=>admTurnoCambiar('x1')); await tocar('Pasar a la tarde'); await tocar('No, dejarlo'); e=await est();
+  await armar('BUENA',16); await p.evaluate(()=>admTurnoCambiar('x1')); await tocar('No, dejarlo'); e=await est();
   chk('4. «No, dejarlo» no toca nada', e.t==='AM' && !e.sv.length, e);
 
-  await armar('',16); await p.evaluate(()=>admTurnoCambiar('x1')); await tocar('Pasar a la tarde'); await tocar('Forzar'); q=await preg();
+  await armar('',16); await p.evaluate(()=>admTurnoCambiar('x1')); await tocar('Forzar'); q=await preg();
   chk('5. sin la clave guardada, la pide', /Clave para forzar/.test(q), q); e=await est(); chk('6. y mientras tanto no se movió', e.t==='AM' && !e.sv.length, e);
   await p.evaluate(()=>{ const o=[...document.querySelectorAll('.preg-ov')].filter(x=>x.offsetHeight).pop(), i=o.querySelector('input'); i.value='BUENA'; i.dispatchEvent(new Event('input',{bubbles:true})); }); await tocar('Guardar la clave'); e=await est();
   chk('7. al ponerla sigue solo y pasa', e.t==='PM' && e.sv.length===1 && e.sv[0][2]==='BUENA' && !e.modal, e);

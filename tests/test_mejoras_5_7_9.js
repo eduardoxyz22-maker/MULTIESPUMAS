@@ -214,8 +214,8 @@ function PREPARAR(){
   chk('…y deshacer no ofrece otro «Deshacer» (dice los cupos como siempre)', !r.DESH && /Pasa al turno AM/.test(r.toast), r);
   r = await page.evaluate(() => { var lim=limTurno('2026-10-28','PM'), extra=[];
     for(var i=0;i<lim;i++) extra.push(P('LLENO '+i,{ id:'x'+i, turno:'PM' })); STATE=STATE.concat(extra);
-    admTurnoCambiar('p3'); return { t:findById('p3').turno, DESH:!!DESH }; });
-  chk('si la tarde está llena no cambia nada y no ofrece «Deshacer»', r.t==='AM' && !r.DESH, r);
+    var _cf=window.confirm; window.confirm=function(){ return false; }; admTurnoCambiar('p3'); window.confirm=_cf; return { t:findById('p3').turno, DESH:!!DESH }; });
+  chk('si la tarde está llena y no se fuerza, no cambia nada y no ofrece «Deshacer»', r.t==='AM' && !r.DESH, r);
   await page._ctx.close();
 
   // borrar
