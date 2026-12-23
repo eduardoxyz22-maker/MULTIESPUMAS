@@ -44,6 +44,12 @@ const PED = path.resolve(process.env.PEDIDOS || path.join(__dirname, '..', 'pedi
   chk('6. K06 · falta en el banco Y en el efectivo → la suma (500), y dice los dos', r.f[0] === 500 && r.f[1] === false && /BANCO:.*EFECTIVO:/.test(r.f[2]) && r.f[3] === false, r.f);
   chk('7. si solo falta en el banco, solo eso (10)', r.g === 10, r.g);
 
+  r = await ev(async () => { const o = {}; let a = v('A', 500, 'q'); a.metodoPago += ' + Efectivo 500 @' + _dia + ' #401 %e'; a.productos[0].precio = 1000; pon([a], { q: qr(300) }); _to.length = 0;
+    o.a = crsFreno(a, crsPagosDe(a, true), 0, () => {}); cerrar(); await new Promise(z => setTimeout(z, 700)); o.b = crsFreno(a, crsPagosDe(a, true), 0, () => {}); cerrar();
+    pon([a], { q: qr(500) }); o.c = crsFreno(a, crsPagosDe(a, true), 0, () => {}); return o; });
+  chk('7b. la nota del efectivo no se puede leer y en el banco faltan 200 → frena igual', r.a !== true && r.b === false, r);
+  chk('7c. con el banco completo y la nota sin leer → se guarda «por verificar», como siempre', r.c === true || r.c === null, r.c);
+
   console.log('\n── K03, K09 y K10 · una transferencia entre varias ventas ──');
   r = await ev(() => { const o = {}; let a = v('A', 4000), b = v('B', 1500), c = v('C', 500), R = { A: qr(6000), B: qr(6000), C: qr(6000) };
     pon([a], R); a.productos[0].cpv = { r: 'otra', x: 'B y C', sig: cpvEstado(a).sig, t: 1, q: 'X' }; o.una = ver(); pon([a, b], R); o.dos = ver(); pon([a, b, c], R); o.tres = ver();
@@ -51,7 +57,7 @@ const PED = path.resolve(process.env.PEDIDOS || path.join(__dirname, '..', 'pedi
     a = v('A', 4000); b = v('B', 1500); pon([a, b], R); a.productos[0].cpv = { r: 'otra', x: 'B', sig: '6000|4000|2000', t: 1, q: 'X' }; o.antes = ver();
     UNLOCKED = true; const z = cpvOtraCuenta(a); a.productos[0].cpv = { r: 'otro', x: 'visto', sig: z.sig, t: 2, q: 'X' }; o.cerrada = ver(); b.metodoPago = b.metodoPago.replace('1500', '500'); o.cambiada = ver();
     a = v('A', 3000); b = v('B', 2000); c = v('C', 2000); b.metodoPago += ' %D'; R = { A: qr(4000), B: qr(4000), D: qr(3000, '910000'), C: qr(3000, '910000') }; pon([a, b, c], R); a.productos[0].cpv = { r: 'otra', x: 'B', sig: '4000|3000|1000', t: 1, q: 'X' }; o.k10 = ver();
-    a = v('A', 4000); b = v('B', 2000); pon([a, b], { A: qr(6000), B: qr(6000) }); o.justo = ver(); a = v('A', 4000); b = v('B', 2000); pon([a, b], { A: qr(4000, '1'), B: qr(2000, '2') }); o.aparte = ver(); return o; });
+    a = v('A', 4000); b = v('B', 2000); pon([a, b], { A: qr(6000), B: qr(6000) }); o.justo = ver(); a = v('A', 4000); b = v('B', 2000); a.metodoPago += ' + ^QR Económico 50 @' + _dia + ' #401'; pon([a, b], { A: qr(6050), B: qr(6050) }); o.flete = ver(); a = v('A', 4000); b = v('B', 2000); pon([a, b], { A: qr(4000, '1'), B: qr(2000, '2') }); o.aparte = ver(); return o; });
   chk('8. con la marca «otra venta»: 2.000 → 500 → 0', r.una.resto[0] === 2000 && r.una.cpv[0] === 'otra' && r.dos.resto[0] === 500 && r.dos.cpv.join() === 'otra,-' && r.tres.cpv.join() === '-,-,-', [r.una, r.dos, r.tres]);
   chk('9. K03 · se borra la que lo explicaba → sigue en rojo, en UNA sola, con los 4.000', r.sinA.cpv.join() === 'otra,-' && r.sinA.resto[0] === 4000 && r.hacer === 1 && /sin asignar/.test(r.txt) && /4\.000/.test(r.txt) && !/undefined|null/.test(r.txt), [r.sinA, r.txt]);
   chk('10. queda una sola → el aviso de siempre', r.soloC.cpv[0] === 'sin', r.soloC);
@@ -59,6 +65,8 @@ const PED = path.resolve(process.env.PEDIDOS || path.join(__dirname, '..', 'pedi
   chk('12. …y si después cambia un pago, vuelve al rojo', r.cambiada.cpv[0] === 'otra' && r.cambiada.resto[0] === 1500, r.cambiada);
   chk('13. K10 · dos transferencias entre tres ventas que cierran → nada en rojo', r.k10.cpv.join() === '-,-,-' && r.k10.resto.every(x => x === 0), r.k10);
   chk('14. dos ventas que suman justo, o con comprobantes distintos → nada', r.justo.cpv.join() === '-,-' && r.aparte.cpv.join() === '-,-', [r.justo, r.aparte]);
+
+  chk('14b. el recargo por entrega que fue en la misma transferencia no cuenta como sobrante', r.flete.cpv.join() === '-,-', r.flete);
 
   console.log('\n── K07 · el pago fechado en noviembre ──');
   r = await ev(() => { let a = v('A', 500, 'q'); a.metodoPago = a.metodoPago.replace(_dia, '2026-11-01'); pon([a], { q: qr(300) }); const x = ver().crs[0]; a = v('A', 500, 'q'); a.ts = Date.parse('2026-10-20T10:00:00-04:00'); a.metodoPago = a.metodoPago.replace(_dia, '2026-10-20'); pon([a], { q: qr(300) }); return [x, ver().crs[0]]; });

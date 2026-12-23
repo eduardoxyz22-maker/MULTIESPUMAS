@@ -1302,7 +1302,7 @@ Informe en la carpeta de Drive «Claudio → Jarvis · REVISIÓN TOTAL · 23/12/
 - **Forzar un turno**: el permiso viaja con lo que espera en la cola (K20) y un guardado forzado espera su turno (`SAVE_OPTS_ESP`, K21). `cambiarTurno` de un entregado pregunta y le saca el ✅ (K22).
 - **Bot**: 0 o un número que no se entiende no anota nada (`t:'cero'`), «todos» con un monto pregunta, un cobro que entra en el medio avisa, «DESHACER» citando un comprobante borra ESE (`h.w`); al
   cliente se le escribe con su fila de ahora (`waFilaAhora_`, K34) y sin recordatorio pegado a la confirmación (K33).
-- `tests/test_jarvis_2312_plata.js` (27), `test_jarvis_2312_bot.js` (14), `test_turno_forzar` 12-16.
+- `tests/test_jarvis_2312_plata.js` (30), `test_jarvis_2312_bot.js` (14), `test_turno_forzar` 12-16.
 
 ## 📞 «¿Quién lo atiende?» (20/11; dueño, con la Comunicación Interna 032-2026: *«un buscador donde coloquen un número de teléfono y salga si otro asesor lo está atendiendo»*; servidor `2026-11-20-a` IMPLEMENTADO 20/11 por el dueño, enlace fijo `aafde03…`, 13.650 líneas; volver atrás: ✏️ a la versión anotada Y pegar la 17-d de `0078708…`; página PUBLICADA 20/11, versión 2026-11-20-a)
 Pestaña `#tab-qa` / `#view-qa`: la vendedora escribe un celular (o nombre y apellido) y el servidor (`quienAtiende_`, SIN candado, solo LEE Kommo de

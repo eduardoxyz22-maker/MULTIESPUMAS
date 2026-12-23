@@ -65527,7 +65527,7 @@ function cambiarTurno(id, turno, sinDeshacer, otraVez){
   var _pr=persistPedido(p, _forzar?{forzar:true}:undefined);
   reabrirFicha(id);
   toast('Pasa al turno '+turno+' ✓ — '+(_lleno ? ('forzado: van '+(usados+1)+' de '+lim) : ('quedan '+(lim-usados-1)+' cupos')),'ok');
-  if(!sinDeshacer) deshTurnoOfrecer(id, _antes, turno, lim-usados-1, _pr);   // (§4nl, A01) con el guardado, por si vuelve con un «no»
+  if(!sinDeshacer && !_sinEnt) deshTurnoOfrecer(id, _antes, turno, lim-usados-1, _pr);   // (§4nl, A01) con el guardado, por si vuelve con un «no»
 }
 /* Editar desde la lista de carga: hay que cerrar TAMBIÉN la lista, si no el formulario
    queda tapado por la pantalla de carga, que va por encima de todo. */
@@ -81014,7 +81014,10 @@ function cpvGrupos(L){
     q.n++; q.anot=r2(q.anot+x.monto); q.ps[String(x.p.id)]=x.p; if(crsNuevo(x)) q.nuevo=true;
     V[i].forEach(function(v){ if(!q.vis[v.k] && !q.vis['f:'+v.f]) q.dice=r2(q.dice+v.m); q.vis[v.k]=q.vis['f:'+v.f]=1; });
   });
-  return Object.keys(G).map(function(g){ var q=G[g]; q.resto=r2(q.dice-q.anot); q.sig='g:'+[q.dice, q.anot, Object.keys(q.ps).sort().join(',')].join('|'); return q; });
+  return Object.keys(G).map(function(g){ var q=G[g]; q.resto=r2(q.dice-q.anot);
+    /* 🚚 el recargo por entrega cobrado por banco y SIN foto propia fue en la misma transferencia (la regla de `cpvEstado`) */
+    if(q.resto>=CPV_TOL) Object.keys(q.ps).forEach(function(id){ compsPagosDe(q.ps[id]).forEach(function(e){ if(e.envio && !e.comps.length && q.resto>=e.monto-0.005) q.resto=r2(q.resto-e.monto); }); });
+    q.sig='g:'+[q.dice, q.anot, Object.keys(q.ps).sort().join(',')].join('|'); return q; });
 }
 var CPV_GR=null;   // una cuenta por dibujo: vale mientras valga la de `crsMapa`
 function cpvGruposTodos(){
@@ -81293,8 +81296,11 @@ function crsFreno(p, P, antes, otraVez){
     var fs=[]; P.forEach(function(x){ x.comps.forEach(function(f){ if(!IAC.res[f] && fs.indexOf(f)<0) fs.push(f); }); });
     var k=fs.slice().sort().join('|');
     fs.forEach(iasPedir);
-    if(!fs.length || !fs.some(function(f){ return IAS.lee[f]; }) || (CRS_ESP && CRS_ESP.fin===k)){
+    var _noLee=!fs.length || !fs.some(function(f){ return IAS.lee[f]; }) || (CRS_ESP && CRS_ESP.fin===k);
+    /* (23/12) la nota del efectivo no se pudo leer, pero lo del BANCO ya se sabe corto: sigue de largo y frena por eso */
+    if(_noLee && !(e.k!=='pe' && e.falta>(Number(antes)||0)+0.005)){
       toast('⏳ No se pudo leer el comprobante ahora. Se guarda, pero queda «por verificar» para Contabilidad.','err',9000); return true; }
+    if(!_noLee){
     if(CRS_ESP && !CRS_ESP.fin){ toast('🔎 Sigo leyendo el comprobante… se guarda en cuanto termine.','',3000); return null; }
     var E=CRS_ESP={ memo:PREG_MEMO ? Object.assign({}, PREG_MEMO) : {}, fin:'' }, n=0;
     toast('🔎 Leyendo el comprobante antes de guardar… (unos segundos)','',5000);
@@ -81304,6 +81310,7 @@ function crsFreno(p, P, antes, otraVez){
       E.fin=k; var a=PREG_MEMO; PREG_MEMO=E.memo; try{ otraVez(); }catch(x){ console.error(x); } finally{ PREG_MEMO=a; if(CRS_ESP===E) CRS_ESP=null; }
     };
     setTimeout(mira, 250); return null;
+    }
   }
   if(!(e.falta>(Number(antes)||0)+0.005)) return true;
   if(e.k==='nl' && e.tec && !e.ef) return true;
