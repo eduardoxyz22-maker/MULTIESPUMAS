@@ -92,7 +92,7 @@ const TPL = process.env.TPL || path.join(RAIZ, 'panel_template.html');
     /Incluye 10 ventas cargadas en el panel de pedidos sin ficha en Kommo: 6 ya entregadas o con factura\/remisión \(Bs 4,590, cuentan como cierres\) y 4 por entregar \(Bs 3,750, solo en el pipeline\)/.test(res5),
     (res5.match(/[^\n]*sin ficha en Kommo[^\n]*/) || [''])[0]);
   chk('5b. el pulso del mes lo dice en «Cerrado en el mes» y en «Pipeline total»', /8 compradores · 🛒 6 sin ficha en Kommo/.test(res5) && /todas las etapas · 🛒 4 por entregar/.test(res5), '');
-  chk('5c. en «Rendimiento de origen» las de Kommo y las del panel suman los cierres del mes («🛒 Sin ficha en Kommo» 75 %)', /🛒 Sin ficha en Kommo\s*75%/.test(res5), (res5.match(/🛒 Sin ficha en Kommo[^\n]*\n?[^\n]*/) || [''])[0]);
+  chk('5c. en «Rendimiento de origen» las de Kommo y las del panel suman los cierres del mes («🧾 Sin cerrar en Kommo» 75 %)', /🧾 Sin cerrar en Kommo\s*75%/.test(res5), (res5.match(/🧾 Sin cerrar en Kommo[^\n]*\n?[^\n]*/) || [''])[0]);
   const eq5 = await abrir('equipo');
   chk('5d. debajo de los cierres y del pipeline de Ana, en la tabla del resumen y en su tarjeta del equipo: «🛒 +3 sin ficha» y «🛒 3 por entregar»',
     /🛒 \+6 sin ficha/.test(res5) && /🛒 4 por entregar/.test(res5) && /🛒 \+6 sin ficha/.test(eq5) && /🛒 4 por entregar/.test(eq5),

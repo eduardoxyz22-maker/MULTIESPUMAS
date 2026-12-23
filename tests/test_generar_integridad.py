@@ -28,6 +28,7 @@ import io, json, os, re, sys, tempfile, contextlib, urllib.parse, urllib.error, 
 
 os.environ["TZ"] = "UTC"; time.tzset()   # como el runner de GitHub Actions: lo que dependa del reloj de la máquina se ve acá
 
+os.environ["VENTAS_PANEL"] = "0"   # (23/12) estas pruebas miran lo de Kommo (lo que queda si el panel no contesta); lo del panel, test_ventas_panel.js
 os.environ["KOMMO_TOKEN"] = "tok_de_mentira_1234567890"
 os.environ["KOMMO_SUBDOMAIN"] = "eanez"
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

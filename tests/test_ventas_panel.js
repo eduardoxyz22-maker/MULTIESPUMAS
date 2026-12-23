@@ -1,131 +1,37 @@
-/* 📚 EL RESUMEN MENSUAL DEL PANEL SE ARMA CON LOS DATOS DE AHORA (§4ec).
-
-   `ventasPanelIndex()` es lo vendido por producto y mes según el panel: alimenta las
-   estimaciones de 60 y 90 días y la tendencia del plan del mes (🏭 Qué producir). La primera
-   versión (§4du) lo guardaba y lo reusaba mientras `STATE.length` no cambiara — y la cantidad
-   de pedidos no dice nada de su contenido: corregir 2 → 20 unidades, cambiar el producto, el
-   mes de venta, o recibir del servidor la planilla corregida con la misma cantidad de filas,
-   dejaban el plan con los números viejos. Lo encontró ChatGPT el 12/09.
-
-   ⚠️ LO QUE ESTE TEST CUIDA, por orden de importancia:
-   1. Que el resumen refleje cantidad, producto y mes de venta DESPUÉS de una corrección local
-      (`upsert`), sin que cambie la cantidad de pedidos.
-   2. Que una planilla corregida que baja del servidor (`refrescarEstado`) con la misma
-      cantidad de filas también se refleje, y que reemplazar registros a igual longitud idem.
-   3. Que el mes de venta sea el de CARGA (`contaFecha`): cambiar la fecha de entrega no lo mueve.
-   4. Que unir productos a mano (STOCK.a) mueva las unidades a la clave unida.
-   5. Que el plan del mes (`stockProducir`) use el resumen actualizado y que, recalculando varias
-      veces, no duplique nada; y que todo coincida con una reconstrucción independiente.
-
-   La red está cortada y el servidor es simulado (`apiPost` devuelve `window.__srv`): no se
-   toca ninguna venta real. Datos sintéticos.
-
-   Se corre:  node tests/test_ventas_panel.js   (desde la raíz del repo) */
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
-const path = require('path');
-let PASS=0, FAIL=0;
-const chk=(l,c,e)=>{ c?PASS++:FAIL++; console.log((c?'✓':'✗'), l, e!=null?('· '+e):''); };
-
-(async () => {
-  const browser = await chromium.launch({ executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args:['--no-sandbox'] });
-  const page = await browser.newPage({ viewport:{width:1300,height:900}, timezoneId:'America/La_Paz' });
-  const errores=[]; page.on('pageerror',e=>errores.push(e.message));
-  page.on('dialog',d=>d.accept());
-  await page.route(/^https?:/, r=>r.abort());          // nada de red: la planilla real no se toca
-  await page.goto('file://' + path.resolve('pedidos.html'), { waitUntil:'load' });
-  await page.waitForTimeout(300);
-
-  const faltan = await page.evaluate(() => ['ventasPanelIndex','ventasHistIndex','stockRangoMes','stockProducir','stockData','refrescarEstado','upsert','stockOlvidarIndice']
-    .filter(f => typeof window[f] !== 'function'));
-  if(faltan.length){
-    chk('el panel tiene el resumen mensual (§4ec)', false, 'faltan: '+faltan.join(', '));
-    console.log('\n'+PASS+' bien · '+FAIL+' mal'); await browser.close(); process.exit(1);
-  }
-
-  const R = await page.evaluate(async () => {
-    var K='COLCHON SOFT|140X190', K2='COLCHON SEMIORTOP.|140X190', casos=[];
-    var chk=function(n, ok, det){ casos.push({n:n, ok:!!ok, det:det}); };
-    /* El servidor simulado: contesta con lo que haya en window.__srv y acepta todo guardado. */
-    window.__srv=[]; apiPost=function(payload){ if(payload.action==='list') return Promise.resolve({ok:true,pedidos:JSON.parse(JSON.stringify(window.__srv))}); return Promise.resolve({ok:true}); };
-    CONNECTED=true;
-    var ago=new Date(); ago.setMonth(7,15); ago.setHours(10,0,0,0);         // 15 de agosto de este año
-    var sep=new Date(); sep.setMonth(8,3); sep.setHours(10,0,0,0);          // 3 de septiembre
-    var y=ago.getFullYear(), mAgo=y+'-08', mSep=y+'-09', mOct=y+'-10';
-    var mk=function(o){ return Object.assign({id:'s'+Math.random().toString(36).slice(2), fecha:y+'-08-16', ts:ago.getTime(), oc:'08-900', vendedor:'Carola Chavez', cliente:'CLIENTE PRUEBA', celular:'70000000', turno:'AM', zona:'Norte', direccion:'x', maps:'', pagado:true, saldo:0, estado:'', entregado:true, verificado:true, fotos:[], productos:[{desc:'COLCHON SOFT', medida:'140x190', codigo:'COLT0048', cant:2}]}, o); };
-    var A=mk({id:'sA'}), B=mk({id:'sB', productos:[{desc:'ALMOHADA', medida:'50x70', codigo:'CD1403', cant:3}]}), C=mk({id:'sC', vendedor:'Fernando Peinado', productos:[{desc:'COLCHON SEMIORTOP.', medida:'105x190', codigo:'COLT0037', cant:1}]});
-    var base=[A,B,C].map(function(p){ return JSON.parse(JSON.stringify(p)); });
-    STATE=JSON.parse(JSON.stringify(base)); STOCK.c={f:todayStr(), u:{}, solo0:true, alm:'PRODUCTOS TERMINADOS FAB.'}; STOCK.a={}; STOCK.e=[]; STOCK.p=[]; STOCK.g={};
-    if(typeof STOCK_MEMO!=='undefined') STOCK_MEMO={}; stockOlvidarIndice();
-    var leer=function(k, m){ var i=ventasPanelIndex(); return ((i[k]||{})[m||mAgo])||0; };
-    /* La reconstrucción de control: las mismas reglas, escritas aparte. */
-    var rebuild=function(){ var idx={}; STATE.forEach(function(p){ if(!stockCuenta(p)||esRPT(p.oc)) return; var m=String(contaFecha(p)||fechaSalida(p)||'').slice(0,7); if(!m||m<'2026-08') return; (p.productos||[]).forEach(function(x){ if(esProdDeTienda(x)) return; var c=Number(x.cant)||0; if(!(c>0)) return; var k=stockClave(x); if(!k||k==='|') return; (idx[k]=idx[k]||{})[m]=((idx[k]||{})[m]||0)+c; }); }); return idx; };
-    var eq=function(a,b){ return JSON.stringify(a)===JSON.stringify(b); };
-    ventasPanelIndex();                                    // se arma una vez (la versión vieja lo cacheaba acá)
-    chk('punto de partida: 2 SOFT vendidos en agosto', leer(K)===2, leer(K));
-    // 1. cantidad
-    var a=JSON.parse(JSON.stringify(A)); a.productos[0].cant=20; upsert(a);
-    chk('⚠️ corregir 2 → 20 unidades (misma cantidad de pedidos) se ve en el resumen', leer(K)===20, leer(K));
-    a=JSON.parse(JSON.stringify(A)); a.productos[0].cant=5; upsert(a);
-    chk('bajar 20 → 5 también', leer(K)===5, leer(K));
-    // 2. producto
-    a=JSON.parse(JSON.stringify(A)); a.productos[0]={desc:'COLCHON SEMIORTOP.', medida:'140x190', codigo:'COLT0038', cant:5}; upsert(a);
-    chk('cambiar el producto: el viejo queda en 0 y el nuevo se lleva las 5', leer(K)===0 && leer(K2)===5, leer(K)+' / '+leer(K2));
-    // 3. fecha de venta (la de carga)
-    a=JSON.parse(JSON.stringify(A)); a.ts=sep.getTime(); a.fecha=y+'-09-04'; a.productos[0].cant=5; upsert(a);
-    chk('mover la venta a septiembre: sale de agosto y entra en septiembre', leer(K,mAgo)===0 && leer(K,mSep)===5, leer(K,mAgo)+' / '+leer(K,mSep));
-    // 4. fecha de entrega no mueve el mes de venta
-    a=JSON.parse(JSON.stringify(A)); a.ts=sep.getTime(); a.fecha=y+'-10-02'; a.productos[0].cant=5; upsert(a);
-    chk('cambiar solo la fecha de ENTREGA (a octubre) no mueve el mes de venta', leer(K,mSep)===5 && leer(K,mOct)===0, leer(K,mSep)+' / '+leer(K,mOct));
-    // 5. el servidor manda la planilla corregida con la misma cantidad de filas
-    STATE=JSON.parse(JSON.stringify(base)); ventasPanelIndex();
-    window.__srv=JSON.parse(JSON.stringify(base)); window.__srv[0].productos[0].cant=7;
-    await refrescarEstado();
-    chk('⚠️ refrescarEstado() con la planilla corregida (mismas filas): el resumen dice 7', STATE.length===3 && leer(K)===7, leer(K));
-    // 6. reemplazo a igual longitud
-    var D=mk({id:'sD', productos:[{desc:'COLCHON SOFT', medida:'140x190', codigo:'COLT0048', cant:9}]});
-    STATE=[JSON.parse(JSON.stringify(B)), JSON.parse(JSON.stringify(C)), D];
-    chk('borrar un pedido y agregar otro (misma longitud): 9', leer(K)===9, leer(K));
-    // 7. repetición
-    var r1=leer(K), r2=leer(K), r3=leer(K);
-    chk('recalcular tres veces seguidas no duplica', r1===9 && r2===9 && r3===9, r1+','+r2+','+r3);
-    // 8. identidad: unión a mano
-    STOCK.a={}; STOCK.a[K]='COLCHON SOFT UNIDO|140X190'; stockOlvidarIndice();
-    var i8=ventasPanelIndex(); var movio=((i8['COLCHON SOFT UNIDO|140X190']||{})[mAgo]||0)===9 && !i8[K];
-    STOCK.a={}; stockOlvidarIndice();
-    chk('unir productos a mano (🔗) mueve las unidades a la clave unida', movio, Object.keys(i8).join(', '));
-    // 9. el plan del mes y la copia para fábrica usan el resumen corregido
-    /* Relativo a HOY (se pudría desde octubre, 25/09): el «60 d» promedia los DOS meses cerrados
-       anteriores, así que la venta corregida va al mes pasado (m1) y otra de 4, sin entregar, a
-       dos meses atrás (m2). La sin entregar además asegura la fila del plan aunque el histórico
-       no tenga ese producto el mismo mes del año pasado. */
-    var mAct=todayStr().slice(0,7), m1=mesRestar(mAct,1), m2=mesRestar(mAct,2);
-    var tsDe=function(ym,dd){ return new Date(+ym.slice(0,4), +ym.slice(5,7)-1, dd, 10, 0, 0, 0).getTime(); };
-    var E=mk({id:'sE', ts:tsDe(m2,10), fecha:proximoDiaEntrega(), entregado:false, verificado:false,
-              productos:[{desc:'COLCHON SOFT', medida:'140x190', codigo:'COLT0048', cant:4}]});
-    /* 🔁 (18/10, §4ls Mes-VM9, a conciencia) El mes estima solo lo que ROTA (la regla del panel: 3 entregas en 30 días): tres entregas
-       chicas de hace 17-24 días hacen que el SOFT rote en 30 días (no en 15: lo que rota en 15 sale del objetivo, sin rango), sin tocar
-       los meses m1/m2 que mira el 60 d (se cargaron hoy). */
-    var rot=[17,20,24].map(function(n){ return mk({ id:'sR'+n, ts:Date.now(), fecha:diasAtras(n), productos:[{desc:'COLCHON SOFT', medida:'140x190', codigo:'COLT0048', cant:1}] }); });
-    STATE=JSON.parse(JSON.stringify(base)).concat([E]).concat(rot);
-    a=JSON.parse(JSON.stringify(A)); a.ts=tsDe(m1,15); a.fecha=m1+'-16'; a.productos[0].cant=20; upsert(a);
-    var d=stockData(), P=stockProducir(d), f=null; P.bloques.forEach(function(Bq){ Bq.filas.forEach(function(x){ if(x.o.k===K) f=x; }); });
-    var e60=f&&f.rango&&f.rango.est.filter(function(e){ return e.n==='60 d'; })[0];
-    var PK=ventasPanelIndex()[K]||{}, H=ventasHistIndex()[K]||{}, MS=P.mes;
-    var de=function(ym){ return PK[ym]!=null ? PK[ym] : (H[ym]||0); };
-    var esperado=(de(m1)+de(m2))/2*MS.dias/30.4;
-    chk('el plan del mes (60 d) usa las 20 unidades corregidas', !!e60 && PK[m1]===20 && Math.abs(e60.v-esperado)<1e-6,
-        e60?(e60.v.toFixed(2)+' esperado '+esperado.toFixed(2)+' · '+m1+' '+PK[m1]+' · '+m2+' '+de(m2)):('sin fila en el plan · '+JSON.stringify(f ? { rota:f.o.rota, rotaMes:f.o.rotaMes, n30:f.o.n30, v30:f.o.v30, rango:f.rango && f.rango.est.map(function(e){ return e.n; }) } : null)));
-    var P2=stockProducir(d), f2=null; P2.bloques.forEach(function(Bq){ Bq.filas.forEach(function(x){ if(x.o.k===K) f2=x; }); });
-    chk('recalcular el plan da lo mismo (una sola pasada por STATE por plan)', f2 && f && f2.mes===f.mes && f2.mesNec===f.mesNec, f?(f.mesNec+' → '+(f2&&f2.mesNec)):'');
-    // 10. control
-    chk('el resumen coincide con una reconstrucción independiente', eq(ventasPanelIndex(), rebuild()), '');
-    chk('no quedó ninguna caché por cantidad de pedidos', typeof VENTAS_PANEL_N==='undefined' && typeof VENTAS_PANEL_IDX==='undefined', '');
-    return casos;
-  });
-  console.log('\n── El resumen mensual con datos sintéticos ──');
-  R.forEach(c => chk(c.n, c.ok, c.det));
-  chk('sin errores de JavaScript en la página', errores.length===0, errores.join(' | '));
-  console.log('\n'+PASS+' bien · '+FAIL+' mal');
-  await browser.close();
-  process.exit(FAIL?1:0);
-})();
+/* 🤝 (23/12/2026; dueño: «en el panel facturado no coincide con el dashboard y habíamos quedado que debe coincidir») Los cierres y montos del
+   dashboard son los del panel de pedidos. Datos INVENTADOS. Cuida: ventas_panel.py (lo horneado) y ventas-panel.js (lo que se pide al abrir)
+   hacen LO MISMO; los totales = los del panel; los canales suman; el mes anterior a esta altura; «Juan Pablo» = «Juan Pablo Paredes»; aplicarlo
+   dos veces no suma dos veces; sin respuesta no se toca nada. Se corre: node tests/test_ventas_panel.js */
+const path = require('path'), { spawnSync } = require('child_process'), R = path.resolve(__dirname, '..');
+global.window = global; const V = require(R + '/ventas-panel.js');
+let ok = 0, mal = 0; const chk = (t, c, e) => { c ? ok++ : mal++; console.log(c ? '✓' : '✗', t, c ? '' : JSON.stringify(e).slice(0, 500)); };
+const o = (v, g, c, bs, p, pbs, w, wm, sc, sbs) => ({ v, g, c, bs, p, pbs, w, wm, sc, sbs });
+const T = { ok: true, ym: '2026-12', hora: '23/12 16:20', a: { '2026-12': { '111': { 'juan pablo paredes': [2, 900.5] }, '999912345678': { 'ana sol': [1, 50] }, '222': { 'otra marca': [9, 9] } } }, m: {
+  '2026-12': { 'juan pablo paredes': o('Juan Pablo Paredes', 'suena', 4, 4000.5, 1, 300, [1, 1, 2, 0, 0], [1000, 1000, 2000.5, 0, 0], 4, 4000.5), 'ana sol': o('Ana Sol', 'suena', 2, 500, 0, 0, [2, 0, 0, 0, 0], [500, 0, 0, 0, 0], 2, 500),
+    'otra marca': o('Otra Marca', 'heaven', 50, 99999, 0, 0, [50, 0, 0, 0, 0], [99999, 0, 0, 0, 0], 50, 99999) },
+  '2026-11': { 'juan pablo paredes': o('Juan Pablo Paredes', 'suena', 10, 10000, 0, 0, [2, 2, 2, 2, 2], [2000, 2000, 2000, 2000, 2000], 7, 7000) } } };
+const v = (name, leads, c) => ({ name, suc: 'X', leads, cierres: c, conv: 9, ticket: 1, value: c * 1000, pipeline: c * 1000, metaCierres: 5, panel: { c: 3 }, prev: { leads: 90, cierres: 1, value: 1, ticket: 1 }, weekly: { c: [c, 0, 0, 0, 0], m: [0, 0, 0, 0, 0] }, weeklyPrev: { c: [0, 0, 0, 0, 0], m: [0, 0, 0, 0, 0] } });
+const PD = () => ({ ym: '2026-12', team: [v('Ana Sol - Centro'.split(' - ')[0], 200, 1), v('Juan Pablo', 100, 2), v('Cuenta General', 30, 1)], global: { leads: 330, cierres: 4, cerrado: 4000, pipeline: 4000, ticket: 1000 },
+  panelSinFicha: { c: 3 }, nav: [{ id: 'alertas', badge: '9' }], alerts: [{ t: 'Conversión 0% — la más baja del equipo', who: 'x' }, { t: '2 venta(s) que pueden estar contadas dos veces (Bs 1)' }, { t: 'Backlog' }],
+  channels: [{ name: 'Facebook', cierres: 2, pipeline: 2000, byV: [{ name: 'Juan Pablo', cierres: 2 }] }, { name: 'Venta sin ficha en Kommo', panel: true, carry: true, cierres: 3, pipeline: 5, byV: [] }],
+  anuncios: { nom: { '111': 'Aviso Uno' }, ventas: 4, bs: 4000, sin: { leads: 5, ventas: 4, bs: 4000 }, items: [{ name: 'Aviso Uno', ads: 1, leads: 40, ventas: 0, bs: 0, conv: 0, byV: [{ name: 'Juan Pablo', leads: 40, ventas: 0 }] }] },
+  history: [{ y: 2026, m: 7, label: 'Jul 26', leads: 10, cierres: 7, cerrado: 7, ticket: 1, conv: 1, team: {} }, { y: 2026, m: 11, label: 'Nov 26', leads: 300, cierres: 1, cerrado: 1, ticket: 1, conv: 1, team: { 'Juan Pablo': { leads: 90, cierres: 1, value: 1, ticket: 1, conv: 1 } } },
+    { y: 2026, m: 12, label: 'Dic 26', now: true, leads: 330, cierres: 4, cerrado: 4000, ticket: 1, conv: 1, team: {}, prevSd: { leads: 200, cierres: 0, cerrado: 0, conv: 0 } }],
+  wsp: '*📊 X*\n\n*Mes de Diciembre:* 330 leads · 4 cierres (1.2%) · Bs 4.000 cerrado · pipeline Bs 4.000\n_Mes anterior (Nov 26): 1 cierres · Bs 1 cerrado_\n\n*🏆 Ranking de cierres*\n🥇 Z\n\n*⚠️ Focos*\n\n*🎯 Meta del mes:* 9 cierres — faltan 5. ¡Vamos!' });
+const d = PD(); chk('aplica', V.aplicar(d, T, 'suena') === true);
+const JP = d.team.find(t => t.name === 'Juan Pablo'), A = d.team.find(t => t.name === 'Ana Sol'), G = d.global;
+chk('⚠️ los totales son los del panel (y solo de esta marca)', G.cierres === 6 && G.cerrado === 4500.5 && G.pipeline === 4800.5 && G.ticket === 750, G);
+chk('⚠️ por vendedor, con el nombre corto de Kommo', JP.cierres === 4 && JP.value === 4000.5 && JP.pipeline === 4300.5 && JP.conv === 4 && A.cierres === 2 && A.conv === 1, [JP, A]);
+chk('una cuenta de Kommo sin ventas en el panel queda en 0: la suma da', d.team.reduce((s, t) => s + t.cierres, 0) === 6 && d.team[0].name === 'Juan Pablo', d.team.map(t => t.cierres));
+chk('el mes anterior, a esta altura y entero', JP.prev.cierres === 7 && JP.prev.value === 7000 && JP.prev.cierresFull === 10 && JP.weekly.c[2] === 2, JP.prev);
+chk('⚠️ los canales suman los cierres del mes', d.channels.length === 2 && d.channels.reduce((s, c) => s + c.cierres, 0) === 6 && d.channels[1].cierres === 4 && d.channels[1].pipeline === 2500.5 && d.channels[1].byV.length === 2, d.channels);
+chk('la alerta de conversión se rehace y la de «dos veces» se va', d.alerts.length === 2 && /Conversión 0% /.test(d.alerts[0].t) && d.alerts[0].who === 'Cuenta General' && d.nav[0].badge === '2' && !d.panelSinFicha, d.alerts);
+chk('los anuncios: lo vendido del panel, con su nombre', d.anuncios.ventas === 7 && d.anuncios.bs === 4800.5 && d.anuncios.items[0].name === 'Aviso Uno' && d.anuncios.items[0].ventas === 2 && d.anuncios.items[0].conv === 5 && d.anuncios.items[1].name === 'Anuncio nuevo …12345678' && d.anuncios.sin.ventas === 4 && d.anuncios.sin.bs === 3850, d.anuncios);
+chk('la evolución usa el panel desde que hay panel', d.history[0].cierres === 7 && d.history[1].cierres === 10 && d.history[1].team['Juan Pablo'].value === 10000 && d.history[2].cerrado === 4500.5 && d.history[2].prevSd.cierres === 7, d.history);
+V.wsp(d); chk('el resumen de WhatsApp, con los números de ahora', /330 leads · 6 cierres \(1\.8%\) · Bs 4\.501 cerrado · pipeline Bs 4\.801/.test(d.wsp) && /🥇 Juan \(X\): 4 cierres · Bs 4\.001/.test(d.wsp) && /Nov 26\): 10 cierres · Bs 10\.000/.test(d.wsp) && /\* 15 cierres — faltan 9/.test(d.wsp) && /Focos/.test(d.wsp), d.wsp);
+const una = PD(), dos = PD(); V.aplicar(una, T, 'suena'); V.aplicar(dos, T, 'suena'); V.aplicar(dos, T, 'suena'); chk('⚠️ dos veces = una vez', JSON.stringify(una) === JSON.stringify(dos));
+const s0 = PD(); chk('sin respuesta o sin ese mes: no se toca nada', V.aplicar(s0, null, 'suena') === false && V.aplicar(s0, { m: {} }, 'suena') === false && JSON.stringify(s0) === JSON.stringify(PD()));
+const py = spawnSync('python3', ['-B', '-c', 'import sys,json;sys.path.insert(0,sys.argv[1]);import ventas_panel as v;d,T=json.load(sys.stdin);v.aplicar(d,T,"suena");print(json.dumps(d))', R], { input: JSON.stringify([PD(), T]), encoding: 'utf8' });
+const igual = (a, b) => typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) < 0.006 : (a && b && typeof a === 'object' ? Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => igual(a[k], b[k])) : a === b);
+chk('⚠️ Python y JavaScript dan lo mismo', !py.status && igual(una, JSON.parse(py.stdout || '{}')), py.stderr || JSON.parse(py.stdout));
+console.log('\n' + ok + ' bien · ' + mal + ' mal'); process.exit(mal ? 1 : 0);

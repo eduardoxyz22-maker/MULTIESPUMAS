@@ -48,6 +48,13 @@ Meses cerrados: botón **Historial** → `panel_YYYY_MM.html`.
     equivoca (en la bandeja, 25 de 144). Se arregla uniéndolas en el panel («Sí, es la misma»). Con la planilla real: Maria 3, Bs 25.200.
     `test_generar_integridad` §26 (`--solo-datos-335-dobles`), `test_panel_meta` §6.
 
+  - 🤝 **LOS CIERRES Y MONTOS DE LOS DOS DASHBOARDS SALEN DEL PANEL** (23/12, dueño: *«en el panel facturado no coincide con el dashboard y habíamos quedado que
+    debe coincidir»*; servidor `2026-12-23-g`, SIN PUBLICAR): UNA cuenta, `tabVentas_` del `.gs` (acción `ventasTablero`, sin clave: solo totales por vendedor y mes) =
+    `pryEntDatos` de Proyección (`tests/test_tablero_ventas.js` compara página y servidor). `ventas_panel.py` la hornea y **`ventas-panel.js`** la vuelve a pedir AL ABRIR el
+    dashboard (los dos archivos, iguales en este repo y en MULTIESPUMAS-VISCARRA; `test_ventas_panel.js` compara Python y JavaScript). Reemplaza la suma de la 335: esa cuenta
+    queda solo de respaldo si el servidor no contesta. Cerrado = entregado o facturado; pipeline = vendido. De Kommo quedan leads, etapas y respuestas; lo que Kommo no
+    tiene cerrado va en el renglón «🧾 Ventas del panel sin cerrar en Kommo». La evolución usa el panel desde agosto. ⚠️ Si cambia `pryVentas`/`pryEntCerrada`, cambia `tabVentas_`.
+
 - **`panel_template.html`** — Template React (JSX precompilado a `React.createElement`; validar con `node --check` sobre los bloques `<script>` antes de commitear). Tema claro, header teal `#00B5AD`.
 
 - **`.github/workflows/panel.yml`** — Workflow principal: crons 14:00 y 21:00 UTC (10:00/17:00 Bolivia), push a `generar.py`/`panel_template.html`, y botón manual con inputs opcionales `month`/`year` para regenerar meses cerrados. El bot `heaven-bot` commitea el HTML regenerado.

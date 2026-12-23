@@ -1784,6 +1784,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 })();
 
 </script>
+<script src="ventas-panel.js?v=1"></script>
 <script>
 /* === DATOS DEL MES (window.PANEL_DATA) — generar.py reemplaza este bloque === */
 __PANEL_DATA__
@@ -4451,7 +4452,7 @@ function ViewResumen() {
     ico: "conversion",
     color: c.panel ? "#D98300" : c.carry ? "#7A5AF0" : c.cls === "green" ? "#159A57" : c.cls === "red" ? "#DC4046" : "#2E6FE0",
     totalTxt: c.panel ? c.cierres + " cierres" + (c.pend ? " · " + c.pend + " por entregar" : "") : c.carry ? c.cierres + " cierres" : fmtInt(c.leads) + " leads · " + c.cierres + " cierres",
-    desc: c.panel ? "Ventas cargadas en el panel de pedidos que no tienen ficha en Kommo (ventas de tienda y las que nadie uni\xF3). Las ya entregadas o con factura o nota de remisi\xF3n cuentan como cierres (con factura o remisi\xF3n, en el mes en que se anot\xF3, aunque se entregue despu\xE9s); las que faltan entregar suman solo al pipeline. La barra es el n\xFAmero de cierres por vendedora." : c.carry ? "Cierres de este mes cuyo lead entr\xF3 en meses anteriores. La barra es el n\xFAmero de cierres por vendedora." : "Vendedoras responsables de los leads del canal “" + c.name + "”. La barra es el volumen de leads; a la derecha, leads y cierres (✓).",
+    desc: c.panel ? "Ventas del panel de pedidos ya entregadas o facturadas que en Kommo no figuran como compradas (casi todas de tienda). Con ellas, los canales suman los cierres del mes. La barra es el n\xFAmero de cierres por vendedora." : c.carry ? "Cierres de este mes cuyo lead entr\xF3 en meses anteriores. La barra es el n\xFAmero de cierres por vendedora." : "Vendedoras responsables de los leads del canal “" + c.name + "”. La barra es el volumen de leads; a la derecha, leads y cierres (✓).",
     rows: (c.byV || []).map(b => {
       const tv = D.team.find(t => t.name === b.name);
       return {
@@ -4525,11 +4526,11 @@ function ViewResumen() {
   };
   const loadRows = [{ lbl: "✍ Manual (este mes)", n: D.origin.manualClosed || 0, color: "var(--green)" }, { lbl: "⚙ Bot (este mes)", n: D.origin.autoClosed || 0, color: "#646E7B" }];
   if (mesesAnt) loadRows.push({ lbl: "↩ De meses anteriores", n: mesesAnt, color: "#7A5AF0", carry: true });
-  if (panelRow && panelRow.cierres) loadRows.push({ lbl: "🛒 Sin ficha en Kommo", n: panelRow.cierres, color: "#D98300", carry: true, detail: chDetail(panelRow) });
+  if (panelRow && panelRow.cierres) loadRows.push({ lbl: "🧾 Sin cerrar en Kommo", n: panelRow.cierres, color: "#D98300", carry: true, detail: chDetail(panelRow) });
   const chRows = realCh.map(c => ({ lbl: c.ic + " " + c.name, n: c.cierres || 0, color: "var(--brand)" }));
   if (sinCanal) chRows.push({ lbl: "⚪ Sin canal marcado", n: sinCanal, color: "#9AA3AF", detail: sinCanalDetail });
   if (mesesAnt) chRows.push({ lbl: "↩ De meses anteriores", n: mesesAnt, color: "#7A5AF0", carry: true });
-  if (panelRow && panelRow.cierres) chRows.push({ lbl: "🛒 Sin ficha en Kommo", n: panelRow.cierres, color: "#D98300", carry: true, detail: chDetail(panelRow) });
+  if (panelRow && panelRow.cierres) chRows.push({ lbl: "🧾 Sin cerrar en Kommo", n: panelRow.cierres, color: "#D98300", carry: true, detail: chDetail(panelRow) });
   chRows.sort((a, b) => b.n - a.n);
   const originShareRow = (r, i) => {
     const pct = G.cierres ? Math.round(r.n / G.cierres * 100) : 0;
@@ -4572,7 +4573,7 @@ function ViewResumen() {
     className: "num"
   }, fmtMoney(G.pipeline)), " pipeline")), /*#__PURE__*/React.createElement("p", {
     className: "rhero-sub"
-  }, "Actualizado ", D.updated, " \xB7 datos en vivo desde Kommo. El an\xE1lisis del mes vive en la pesta\xF1a de inteligencia."), PSF && /*#__PURE__*/React.createElement("p", {
+  }, D.ventasHora ? "Ventas y montos: del panel de pedidos, los mismos \xB7 Leads de Kommo: " + D.updated + ". El an" : "Actualizado " + D.updated + " \xB7 datos en vivo desde Kommo. El an", "\xE1lisis del mes vive en la pesta\xF1a de inteligencia."), PSF && /*#__PURE__*/React.createElement("p", {
     className: "rhero-sub pz-nota",
     style: { marginTop: 4 }
   }, pzTxt(PSF)), PSF && PSF.dobles ? /*#__PURE__*/React.createElement("p", {
@@ -9886,7 +9887,13 @@ REGLAS ANTI-REPETICIÓN: NO menciones los totales globales (leads, conversión g
 })();
 
 /* ===== render ===== */
-ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(window.Panel));
+const __raiz = ReactDOM.createRoot(document.getElementById("root"));
+__raiz.render(React.createElement(window.Panel));
+/* 🤝 (23/12, dueño: «debe coincidir») al abrir, las ventas de AHORA del panel de pedidos (ventas-panel.js). Redibuja solo si cambió algo. */
+(() => {
+  const firma = () => JSON.stringify([D.global, D.team.map(t => [t.name, t.cierres, t.value, t.pipeline]), D.anuncios && D.anuncios.ventas]), antes = firma();
+  if (window.ventasPanel) window.ventasPanel.vivo("heaven", () => { if (firma() !== antes) __raiz.render(React.createElement(window.Panel, { key: "vivo" })); });
+})();
 </script>
 <script>
 /* ❄️ (27/11, dueño: «¡Que haya nieve en todo!») La nieve que cae por encima de todo en diciembre (tema de Navidad). Solo dibujo. En las
