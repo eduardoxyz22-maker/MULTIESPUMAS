@@ -4278,7 +4278,7 @@ function hcArmar(){
 }
 function hcPintar(hoy){
   var el=HC.el; if(!el) return;
-  var D=hcDatos(hoy), puede=!!(D && D.k==='bf' && UNLOCKED), mm=document.getElementById('hdr-meta-mini');
+  var D=hcDatos(hoy), regalo=hcRegalo(D), puede=!!(D && D.k==='bf' && UNLOCKED) || regalo, mm=document.getElementById('hdr-meta-mini');
   var f=D ? JSON.stringify([D, puede, !!(mm && !mm.hidden), document.documentElement.classList.contains('hdr-bajo')]) : '';
   if(f===HC.firma) return;   // nada cambió: ni se vuelve a medir
   HC.firma=f;
@@ -4286,7 +4286,7 @@ function hcPintar(hoy){
     if(!D){ el.className='hdr-cuenta no-print'; el.innerHTML=''; el.removeAttribute('title'); el.removeAttribute('role'); el.removeAttribute('tabindex'); try{ hdrMedir(); }catch(e){} return; }
     el.className='hdr-cuenta no-print on'+(D.clase?(' '+D.clase):'')+(puede?' toca':'');
     el.innerHTML='<span class="hc-ic" aria-hidden="true">'+D.ic+'</span><span class="hc-t"><small>'+esc(D.small)+'</small><b>'+D.b+'</b></span><span class="hc-f">'+esc(D.f)+'</span>';
-    el.title=D.tit+(puede?' · tocá para ver Black Friday en números':'');
+    el.title=D.tit+(regalo?' · tocá para volver a ver el regalo':(puede?' · tocá para ver Black Friday en números':''));
     if(puede){ el.setAttribute('role','button'); el.setAttribute('tabindex','0'); } else { el.removeAttribute('role'); el.removeAttribute('tabindex'); }
     el.setAttribute('aria-label', D.tit);
   }
@@ -4307,8 +4307,11 @@ function hcAcomodar(){
   }
   try{ hdrMedir(true); }catch(e){}
 }
+/* 🎁 (23/12, dueño por Jarvis) El 24 y el 25, tocar el cartel rojo vuelve a mostrar el regalo de Nochebuena (el 25 no sale solo). */
+function hcRegalo(D){ return !!(D && D.k==='nav' && typeof window.nbSaludo==='function' && (D.b==='¡Feliz Navidad!' || (window.nochebuenaHoy && window.nochebuenaHoy()))); }
 function hcTocar(){
-  var D=hcDatos(); if(!D || D.k!=='bf' || !UNLOCKED) return;
+  var D=hcDatos(); if(hcRegalo(D)){ window.nbSaludo(true); return; }
+  if(!D || D.k!=='bf' || !UNLOCKED) return;
   try{
     showView('conta'); segSet('cta-tab','proy'); setContaTab('proy');
     var ir=function(){ if(document.querySelector('.pix-s[data-k="bf"]') && typeof pixIr==='function'){ pixIr('bf'); return; }   // la sección del índice de Proyección (se arma al vuelo)
@@ -32286,6 +32289,9 @@ var FORM_NUEVO_BASE='';
 function formNuevoHuella(){
   var campos=Array.prototype.map.call(document.querySelectorAll('#view-form input, #view-form textarea, #view-form select'), function(e){
     if(e.type==='file' || e.id==='f-vendedor') return null;
+    /* 🐞 (23/12) «quién pide la reposición» lo pone el panel con el nombre de la vendedora: al elegir quién usa el panel, el formulario VACÍO parecía «un pedido a
+       medio cargar» y no salía la versión nueva sola (`verOcupado`), ni el regalo del 24, y abrir otra venta preguntaba si se perdía el pedido. */
+    if(e.id==='f-rpt-quien' && normNombre(e.value)===normNombre((document.getElementById('f-vendedor')||{}).value)) return null;
     return [e.id||e.tagName, e.type==='checkbox'?e.checked:e.value];
   });
   return JSON.stringify([campos, VENTA_TIENDA, docTipoSel(), segVal('f-pagado'), segVal('f-turno'), FORM_COMPS, FORM_COMPS2, FORM_ATC_FOTOS, FORM_NOTA_FOTOS]);
@@ -75638,7 +75644,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-23-c';
+var PANEL_V='2026-12-23-d';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -90734,8 +90740,21 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
       return true;
     }catch(e){ return false; }
   };
-  function nombre(){ var v=''; try{ v=(typeof getVendedorMem==='function' && getVendedorMem()) || ''; }catch(e){}
-    v=String(v||'').trim().split(/\s+/)[0]||''; return /^(ROHO|LOG[IÍ]STICA|ADMINISTRACI[OÓ]N|CONTABILIDAD)$/i.test(v) ? '' : v; }
+  /* 👤 (23/12, dueño por Jarvis: «cada persona debe ver su propio nombre… si comparten computadora, cada usuario recibe su propia sorpresa») QUIÉN usa el panel
+     ahora = lo que eligió en «¿Quién está usando el panel?» en ESTA pestaña (`quienSesion`), nunca el vendedor que se está mirando: Administración cambia de
+     vendedora para ver sus pedidos y no es ella. Sin esa elección, el último nombre o rol del aparato. Logística, con el nombre que escribió (Ernesto, Alba). */
+  function persona(){
+    var v='', rol='', nom='';
+    try{ v=quienSesion(); }catch(e){}
+    if(v==='ok') v='';
+    if(/^(admin|logistica|conta)$/.test(v)){ rol=v; v=''; }
+    if(!v && !rol){ try{ v=getVendedorMem()||''; }catch(e){} if(!v){ try{ rol=quienRol()||''; }catch(e){} } }
+    if(rol==='logistica'){ try{ nom=quienLogNombre()||''; }catch(e){} }
+    v=String(v||'').trim(); if(/^(ROHO|LOG[IÍ]STICA|ADMINISTRACI[OÓ]N|CONTABILIDAD|FABRICA|FÁBRICA)$/i.test(v)){ rol=rol||v.toLowerCase(); v=''; }
+    nom=String(v||nom||'').trim();
+    return { k:(v ? 'v:'+v : rol+':'+nom).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''), n:nom.split(/\s+/)[0]||'' };
+  }
+  function nombre(){ return persona().n; }
   function blokiNavidad(){
     var cl=document.documentElement.classList, quita=[];
     try{ if(!cl.contains('tema-navidad')){ Array.prototype.slice.call(cl).forEach(function(c){ if(/^tema-/.test(c)){ quita.push(c); cl.remove(c); } }); cl.add('tema-navidad'); }
@@ -90745,13 +90764,16 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   }
   /* 🎁 EL REGALO DE NOCHEBUENA (22/12, diseño de Jarvis, Drive carpeta 18): Bloki en 3D abre el regalo, con música, fuegos y la dedicatoria de
      Eduardo. Vive en `nochebuena.js` (5,4 MB: se baja SOLO el 24, sin nada de afuera); al cambiarlo, subir NB_MOD_V. Si no baja o no se puede
-     preparar, sale el saludo de siempre (`nbSaludoViejo`). Una vez por día y aparato.
+     preparar, sale el saludo de siempre (`nbSaludoViejo`). Una vez por PERSONA ese día (23/12): `me_nb_saludo` = {d, p:[personas]}. Tocar el cartel rojo del
+     encabezado (`hcTocar`) lo repite.
      (23/12, auditoría de Fable) Se anota recién cuando ALGUIEN lo abre o lo cierra (abierto solo a medianoche no lo da por visto, y una recarga
      tampoco); espera a que se deje de cargar un pedido y a que no haya otra ventana; el 25 se apagan los adornos sin recargar. */
-  var NB_MOD_V='20261222a', NB_ESPERA_MS=25000, modulo=null, abriendo=false;
+  var NB_MOD_V='20261222a', NB_ESPERA_MS=25000, modulo=null, abriendo=false, deQuien=null;
   function hoyIso(){ return new Date(Date.now()-4*3600000).toISOString().slice(0,10); }
-  function anotar(){ try{ localStorage.setItem('me_nb_saludo', hoyIso()); }catch(e){} }
-  function yaSalio(){ var d=''; try{ d=localStorage.getItem('me_nb_saludo')||''; }catch(e){} return d===hoyIso() && !forzado; }
+  var vistosAca={};   // por si el aparato no deja guardar, y para `?nochebuena=1`
+  function vistos(){ var o=null; try{ o=JSON.parse(localStorage.getItem('me_nb_saludo')||'null'); }catch(e){} return (o && o.d===hoyIso() && Array.isArray(o.p)) ? o : { d:hoyIso(), p:[] }; }
+  function anotar(k){ vistosAca[hoyIso()+'|'+k]=1; var o=vistos(); if(o.p.indexOf(k)<0) o.p.push(k); try{ localStorage.setItem('me_nb_saludo', JSON.stringify(o)); }catch(e){} }
+  function yaSalio(k){ return !!vistosAca[hoyIso()+'|'+k] || (!forzado && vistos().p.indexOf(k)>=0); }
   function cargarModulo(){
     if(modulo) return modulo;
     modulo=new Promise(function(si, no){
@@ -90766,26 +90788,28 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     return modulo;
   }
   window.nbSaludo=function(forzar){
-    if((!forzar && yaSalio()) || abriendo || document.getElementById('nb-ov')) return Promise.resolve(false);
+    var P=persona();
+    if((!forzar && yaSalio(P.k)) || abriendo || document.getElementById('nb-ov')) return Promise.resolve(false);
     abriendo=true;
     var asis=null, vis='';
     var yendose=false, visto=false, irse=function(){ yendose=true; };
     window.addEventListener('pagehide', irse, true);
-    var soltar=function(){ if(asis){ asis.style.visibility=vis; asis=null; } window.removeEventListener('pagehide', irse, true); if(visto && !yendose) anotar(); };
+    var soltar=function(){ if(asis){ asis.style.visibility=vis; asis=null; } window.removeEventListener('pagehide', irse, true); if(visto && !yendose) anotar(P.k); };
     return cargarModulo().then(function(M){
       asis=document.getElementById('asis'); if(asis){ vis=asis.style.visibility; asis.style.visibility='hidden'; }
-      var c=M.abrir({ nombre:nombre(), gracias:'Gracias por ser un equipo. Que esta noche les sobren abrazos.', alCerrar:soltar })   /* «ser un equipo»: corrección del dueño, 22/12 */;
+      P=persona();   // el archivo tarda en bajar: si mientras tanto entró otra persona, va con su nombre
+      var c=M.abrir({ nombre:P.n, gracias:'Gracias por ser un equipo. Que esta noche les sobren abrazos.', alCerrar:soltar })   /* «ser un equipo»: corrección del dueño, 22/12 */;
       if(!c) throw new Error('sin_tarjeta');
       /* en pantallas grandes el panel va agrandado (`--vz`): la tarjeta mide en vh/vw y se salía. Se le saca ese agrandado a ella sola. */
       try{ var h=document.getElementById('nb-ov'), dl=h && h.shadowRoot && h.shadowRoot.querySelector('dialog'), z=zoomPag(); if(dl && z>1) dl.style.zoom=1/z; }catch(e){}
       return c.listo;
     }).then(function(){ abriendo=false; if(!document.getElementById('nb-ov')) return false;
       visto=true;                                     // ya está a la vista: abrirlo o cerrarlo lo da por visto
-      try{ document.getElementById('nb-ov').shadowRoot.querySelector('#regalo').addEventListener('click', anotar); }catch(e){}
-      return true; }, function(){ abriendo=false; visto=false; soltar(); nbSaludoViejo(forzar); return false; });
+      try{ document.getElementById('nb-ov').shadowRoot.querySelector('#regalo').addEventListener('click', function(){ anotar(P.k); }); }catch(e){}
+      deQuien=P.k; return true; }, function(){ abriendo=false; visto=false; soltar(); nbSaludoViejo(forzar); return false; });
   };
   function nbSaludoViejo(forzar){
-    if(!forzar){ var d=''; try{ d=localStorage.getItem('me_nb_saludo')||''; }catch(e){} if(d===new Date(Date.now()-4*3600000).toISOString().slice(0,10) && !forzado) return; }
+    var P=persona(); if(!forzar && yaSalio(P.k)) return;
     if(document.getElementById('nb-ov')) return;
     var n=nombre(), ov=document.createElement('div'); ov.id='nb-ov'; ov.className='no-print'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-labelledby','nb-tit');
     ov.innerHTML='<div class="nb-card"><span class="nb-camp i">🔔</span><span class="nb-camp d">🔔</span>'+
@@ -90794,7 +90818,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
       '<p>Gracias por estar hoy con nosotros. Que esta noche la pases lindo con tu familia. 🎄✨<br><b>— Bloki y todo Multiespumas</b></p>'+
       '<button type="button" id="nb-ok">¡Gracias, Bloki! 🎁</button></div>';
     document.body.appendChild(ov);
-    try{ localStorage.setItem('me_nb_saludo', new Date(Date.now()-4*3600000).toISOString().slice(0,10)); }catch(e){}
+    anotar(P.k); deQuien=P.k;
     var sono=window.nbCampanitas();
     var cerrar=function(){ var o=document.getElementById('nb-ov'); if(o) o.remove(); document.removeEventListener('keydown', esc, true); };
     var esc=function(e){ if(e.key==='Escape') cerrar(); };
@@ -90808,17 +90832,20 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     document.documentElement.classList.add('nochebuena');
     nieveHdr();
     if(navigator.webdriver && !window.NB_PRUEBA) return;
-    if(yaSalio()) return;
     /* Se baja ya (5,4 MB) y se muestra recién con el archivo listo, sin nadie escribiendo, sin un pedido a medio cargar y sin otra ventana arriba. */
     var listo=false, asentar=function(){ listo=true; }, bajar=function(){ cargarModulo().then(asentar, asentar); };   // después de que cargó el panel: no lo demora
     if(document.readyState==='complete') bajar(); else window.addEventListener('load', bajar);
     var tecla=0; document.addEventListener('keydown', function(){ tecla=Date.now(); }, true);
     var reloj=setInterval(function(){
-      if(!window.nochebuenaHoy() || yaSalio()){ clearInterval(reloj); return; }
+      if(!window.nochebuenaHoy()){ clearInterval(reloj); return; }   // el 25 deja de salir solo
+      var k=persona().k, ab=document.getElementById('nb-ov');
+      if(ab){ if(deQuien!=null && deQuien!==k){ var x=ab.shadowRoot ? ab.shadowRoot.querySelector('#cerrar') : ab.querySelector('#nb-ok'); if(x) x.click(); } return; }   // entró otra persona: nunca con el nombre de la de antes
+      if(yaSalio(k)) return;   // sigue mirando: en la misma computadora puede entrar otra persona
+      try{ if(quienActivo() && !quienSesion()) return; }catch(e){}   // todavía no dijo quién es
       if(!listo || document.querySelector('#quien:not([hidden]), #anu-grito:not([hidden]), .login-ov:not([hidden])')) return;
       var oc=''; try{ oc=verOcupado(); }catch(e){}
       if(/^(pedido|corrigiendo|enviando|guardando|pago|ventana)$/.test(oc) || (oc==='escribiendo' && Date.now()-tecla<15000)) return;
-      clearInterval(reloj); window.nbSaludo();
+      window.nbSaludo();
     }, 1500);
   }
   function empezar(){ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar(); }

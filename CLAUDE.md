@@ -4075,6 +4075,11 @@ SOLO el 24/12 (Bolivia), una vez por aparato: Bloki en 3D abre el regalo, con m�
 `nochebuena.js` (5,4 MB, tal cual lo mandó Jarvis; se baja solo el 24; cambiarlo = subir `NB_MOD_V`), abierto por `nbSaludo`; si no baja o falla, el
 saludo de antes (`nbSaludoViejo`). Espera al ingreso y a los anuncios; un panel abierto desde el 23 lo muestra al llegar el 24. Para verlo antes:
 `pedidos.html?nochebuena=1`. `tests/test_regalo_nochebuena.js` (14 + 7, `PARTE=1|2`).
+- 👤 **Una vez por PERSONA** (23/12, dueño por Jarvis, carpeta 18 «00_MENSAJE_DE_EDUARDO…»; página 2026-12-23-d, SIN PUBLICAR): `persona()` = lo elegido en «¿Quién está usando el panel?» en esa pestaña
+  (`quienSesion`), nunca la vendedora que se mira; logística con su nombre (`quienLogNombre`); `me_nb_saludo` = `{d, p:[personas]}`. Si entra otra con el regalo abierto, se cierra y sale el suyo. El 24 y el
+  25, tocar el cartel rojo (`hcRegalo`) lo repite; el 25 no sale solo. `tests/test_regalo_nochebuena.js` `PARTE=3`.
+- 🐞 **Elegir el nombre no es un pedido a medio cargar** (23/12): `f-rpt-quien` se llenaba solo y `formNuevoHuella` cambiaba → `verOcupado()`='pedido' para las 15 vendedoras: no salía la versión nueva sola, ni el
+  regalo, y abrir otra venta preguntaba de más. ⚠️ Un campo del formulario que el PANEL llena solo no va en `formNuevoHuella`. `tests/test_form_vacio_quien.js` (6).
 - 🛡️ **El botón «A tarde / A mañana» también fuerza** (22/12, dueño: *«Ernesto quiere mover turnos y no le permite forzar… debería poder»*; página 2026-12-22-k):
   con el turno lleno, `cambiarTurno` pregunta y, con la 🛡️ clave para forzar (ADMIN_KEY, no la del candado), pasa con `forzar` como 📅 Reprogramar. Domingo,
   feriado y sábado a la tarde siguen sin turno. `tests/test_turno_forzar.js` (10).
