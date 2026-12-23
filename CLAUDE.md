@@ -1289,6 +1289,9 @@ Playwright salvo su bandera.
   gritando ni con la pestaña escondida. Solo avisa. 🔊 Suena `bloki-golpe.mp3` (el «golpe 3» que eligió el dueño, hecho con ElevenLabs, 1,6 s;
   cambiarlo = subir el `?v=` de `BLOKI_GOLPE_MP3`; si no carga, el golpe sintético). Playwright solo con `BLOKI_GOLPE_PRUEBA`. `tests/test_bloki_golpe.js` (15).
 
+⚖️ **Criterio del dueño para «Ventas en pugna»** (23/12, caso 12-311, Mirian contra Maria): *«Mirian no tiene seguimiento en 7 días posterior a la charla, eso también se considera»*. La que reclama y no le
+volvió a escribir al cliente en los 7 días siguientes a su última charla pierde fuerza. Kommo da la fecha del último mensaje de una persona (`ultVend`); una llamada o un WhatsApp personal, no. Falta sumarlo a `CRV_IA_SISTEMA`.
+
 ## 📞 «¿Quién lo atiende?» (20/11; dueño, con la Comunicación Interna 032-2026: *«un buscador donde coloquen un número de teléfono y salga si otro asesor lo está atendiendo»*; servidor `2026-11-20-a` IMPLEMENTADO 20/11 por el dueño, enlace fijo `aafde03…`, 13.650 líneas; volver atrás: ✏️ a la versión anotada Y pegar la 17-d de `0078708…`; página PUBLICADA 20/11, versión 2026-11-20-a)
 Pestaña `#tab-qa` / `#view-qa`: la vendedora escribe un celular (o nombre y apellido) y el servidor (`quienAtiende_`, SIN candado, solo LEE Kommo de
 📄 **El instructivo completo en «📜 La regla»** (12/12, dueño: *«que ahí tengan para ver el instructivo completo»*; eligió «PDF en mi Drive»): botón `.qa-instr` al PDF firmado de la Comunicación Interna 032-2026 + Instructivo 001/2026 en el DRIVE del dueño (id `1qrk1PCFMSA4hx3LU1Z7TJI32oUL7iHPQ`, visible con el enlace). 🚫 El PDF NO va al repo (es público y lleva firmas). Página 2026-12-12-d.
