@@ -49,7 +49,7 @@ Meses cerrados: botón **Historial** → `panel_YYYY_MM.html`.
     `test_generar_integridad` §26 (`--solo-datos-335-dobles`), `test_panel_meta` §6.
 
   - 🤝 **LOS CIERRES Y MONTOS DE LOS DOS DASHBOARDS SALEN DEL PANEL** (23/12, dueño: *«en el panel facturado no coincide con el dashboard y habíamos quedado que
-    debe coincidir»*; servidor `2026-12-23-g`, SIN PUBLICAR): UNA cuenta, `tabVentas_` del `.gs` (acción `ventasTablero`, sin clave: solo totales por vendedor y mes) =
+    debe coincidir»*; servidor `2026-12-23-g`, PUBLICADO 23/12): UNA cuenta, `tabVentas_` del `.gs` (acción `ventasTablero`, sin clave: solo totales por vendedor y mes) =
     `pryEntDatos` de Proyección (`tests/test_tablero_ventas.js` compara página y servidor). `ventas_panel.py` la hornea y **`ventas-panel.js`** la vuelve a pedir AL ABRIR el
     dashboard (los dos archivos, iguales en este repo y en MULTIESPUMAS-VISCARRA; `test_ventas_panel.js` compara Python y JavaScript). Reemplaza la suma de la 335: esa cuenta
     queda solo de respaldo si el servidor no contesta. Cerrado = entregado o facturado; pipeline = vendido. De Kommo quedan leads, etapas y respuestas; lo que Kommo no
@@ -3906,7 +3906,7 @@ Salieron de mirar SOLO octubre (`scratchpad/reales`, el dueño rechazó 34-73 po
   de `b6ca309…`). Sin ese token la de Sueña no hace nada. ▶️ `probarKommoEscribeSuena` desde el editor. ⚠️ Un camino NUEVO que hable con Kommo
   para una venta de Sueña pone `KC_CTA='suena'` y lo devuelve en `finally`. `test_kommo_cierre` §10.
 - **🏪 91 también para la VENTA DE TIENDA, y el repaso** (23/12, dueño: *«lógico que las ventas deben cerrar a su cliente en Kommo y buscarse o crearse en
-  Kommo»*; servidor `2026-12-23-f` + página 2026-12-23-i, SIN PUBLICAR): la de tienda se busca por el celular y se cierra (con varios leads de ella, el último tocado) o se
+  Kommo»*; va en el servidor `2026-12-23-g` + página 2026-12-23-i, PUBLICADOS 23/12): la de tienda se busca por el celular y se cierra (con varios leads de ella, el último tocado) o se
   crea, sin preguntar. `kcRepaso_` (desde `kommoRepaso`) hace lo mismo con cualquier venta que a los 45 min nadie unió, cargada desde `KC_REP_DESDE` (23/12); traer las de antes =
   cambiar esa fecha, solo si el dueño lo pide. Sin celular no se puede. ⚠️ Un lead ya en «Compradores» sirve solo si su «Fecha contrato» es de esta compra (`kcMismaCompra_`, 10 días):
   antes pisaba la compra vieja del mismo cliente. El lead de OTRA vendedora nunca se toca: se crea el suyo. `KOMMO_CIERRE_REPASO=0` apaga el repaso.
