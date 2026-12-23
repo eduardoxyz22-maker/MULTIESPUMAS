@@ -4089,7 +4089,7 @@ saludo de antes (`nbSaludoViejo`). Espera al ingreso y a los anuncios; un panel 
 - 🔁 Lo forzado se anota en `SAVE_EN_VUELO`; «Deshacer» un turno espera la respuesta; una copia nueva de algo forzado en la cola sigue forzada (`prepararDurable`).
 - 👤 `.gs`: `waEfeNorm_` con `WA_VEND_ALIAS` (Patricia = Carola Patricia Landívar).
 - 🎁 El regalo espera a que no haya un pedido a medio cargar ni otra ventana, frena la recarga sola y se da por visto recién al abrirlo o cerrarlo.
-- 🔗 **Una transferencia que paga DOS ventas** (23/12, dueño: «si hazlo asi, que quede en rojo para contabilidad»; EN MI COPIA, página 2026-12-23-b, sin publicar): con el comprobante
+- 🔗 **Una transferencia que paga DOS ventas** (23/12, dueño: «si hazlo asi, que quede en rojo para contabilidad»; PUBLICADO 23/12, página 2026-12-23-b): con el comprobante
   mayor que lo anotado (y lo anotado ≤ el total de ESA venta) la vendedora guarda sin contraseña con «🔗 son de OTRA venta» escribiendo cuál (`cpv.r='otra'`, `cpvOtraPreguntar`). Queda en
   rojo (`cpvPendiente` → 'otra', Contabilidad y ella) hasta que lo anotado en TODAS las ventas que comparten el comprobante lo sume (`cpvOtraCuenta`), o hasta que alguien con la contraseña lo
-  cierre. Anotar en una venta más que su total sigue frenado. `cpvOtrasVentas` reconoce también la foto subida de nuevo sin N° (`k:` + `crsClave`). `tests/test_transferencia_dos_ventas.js`.
+  cierre. Anotar en una venta más que su total sigue frenado. `cpvOtrasVentas` reconoce también la foto subida de nuevo sin N° (`k:` + `crsClave`). 🔒 «Está bien así» de la ficha (`cpvResponder` 'otro') también pide la contraseña. `tests/test_transferencia_dos_ventas.js`.

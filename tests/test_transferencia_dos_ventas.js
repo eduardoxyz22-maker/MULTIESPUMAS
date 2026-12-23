@@ -103,6 +103,11 @@ const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'),
   await vaciar();
   r = await caso({ precio: 4000, pagado: 1, monto: 4000, metodo: 'QR', fotos: ['u1'], lee: "{u1:QRR(6000,'900070')}", clave: 1, resp: [{ op: 'otra' }, { txt: 'la de su hijo' }] });
   chk('14. con la contraseña también está la opción, y queda igual de pendiente', r.guardo && r.g.cpv.r === 'otra' && (await rojo(1)).n === 1, r);
+  await vaciar();
+  const reg = await page.evaluate(() => { _LEE.w1 = IAC.res.w1 = QRR(6000, '900090'); const p = { id: 'reg1', oc: '12-900', cliente: 'EJEMPLO REG', vendedor: 'Juan Pablo Paredes', fecha: '2026-12-17', ts: Date.now(), pagado: true, saldo: 0, metodoPago: 'QR Económico 4000 @2026-12-15 #77 %w1', productos: [{ desc: 'CONFORT PLUS', medida: '180x190', cant: 1, precio: 4000 }] };
+    _pl = [p]; const ve = c => { STATE = JSON.parse(JSON.stringify(_pl)); UNLOCKED = c; CRS_MEMO = null; const d = document.createElement('div'); d.innerHTML = cpvFichaHtml(STATE[0]); return { b: [...d.querySelectorAll('button')].map(b => b.textContent), t: d.innerText }; };
+    const no = ve(false); cpvResponder('reg1', 'otro'); const abre = !!document.querySelector('.preg-ov'); const si = ve(true); return { no, abre, si, k: (cpvPendiente(STATE[0]) || {}).k }; });
+  chk('14b. registrado por Contabilidad: «Está bien así» solo con la contraseña; sin ella, «es de otra venta»', reg.k === 'sin' && !reg.no.b.some(b => /Está bien así/.test(b)) && reg.no.b.some(b => /otra venta/.test(b)) && /con la contraseña/.test(reg.no.t) && !reg.abre && reg.si.b.some(b => /Está bien así/.test(b)), reg);
   chk('15. sin errores de la página', err.length === 0, err);
   await browser.close(); console.log(`\n${PASS} bien · ${FAIL} mal`); process.exit(FAIL ? 1 : 0);
 })();

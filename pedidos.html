@@ -80962,15 +80962,15 @@ function cpvFichaMasHtml(p){
   return '<div class="cpv cpv-mal">⚠️ <b>El comprobante no coincide.</b> '+esc(cpvTxt(P.e))+
     '<div class="cpv-bs">'+(P.e.favor>=CPV_TOL ? ('<button type="button" class="btn btn-sm" onclick="event.stopPropagation();cpvResponder(\''+id+'\',\'dev\')">↩️ Está bien: hay que devolverle '+esc(iasBs(P.e.favor))+'</button>') : '')+
     ((P.e.mas && !(crsFavor(p)>0.005)) ? ('<button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation();cpvResponder(\''+id+'\',\'otra\')">🔗 El resto es de otra venta (escribir cuál)</button>') : '')+
-    '<button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation();cpvResponder(\''+id+'\',\'otro\')">📝 Está bien así (escribir por qué)</button></div>'+
-    '<small>Si es un error: corregí el pago (Contabilidad → ✏️ Corregir este pago) o cargá el producto que falta.</small></div>';
+    (UNLOCKED ? ('<button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation();cpvResponder(\''+id+'\',\'otro\')">📝 Está bien así (escribir por qué)</button>') : '')+'</div>'+   // 🔒 (23/12, dueño) sacarlo del rojo, solo con la contraseña
+    '<small>Si es un error: corregí el pago (Contabilidad → ✏️ Corregir este pago) o cargá el producto que falta.'+(UNLOCKED ? '' : ' ¿Está bien así? Lo cierra Contabilidad, con la contraseña.')+'</small></div>';
 }
 /* (revisión de Fable) Contestar desde la ficha o la lista: lo que se registró por Contabilidad, lo guardado antes de que llegara la
    lectura o lo de antes de este cambio no pasa por la pregunta de «Guardar». Queda en `cpv` de los productos y se guarda (`persistPedido`). */
 function cpvResponder(id, r, _otra){
   var p=findById(id); if(!p) return;
   var P=cpvPendiente(p); if(!P || (P.k!=='sin' && P.k!=='otra')){ toast('Ya no hay nada que contestar en esta venta.'); cpvRepintar(); return; }
-  if(P.k==='otra' && (r!=='otro' || !UNLOCKED)){ toast('🔗 Lo cierra Contabilidad, con la contraseña.','err',6000); return; }
+  if((r==='otro' && !UNLOCKED) || (P.k==='otra' && r!=='otro')){ toast('🔗 Lo cierra Contabilidad, con la contraseña.','err',6000); return; }
   var x='';
   if(r==='otra'){
     x=cpvOtraPreguntar(P.e, function(){ cpvResponder(id, r, true); });
