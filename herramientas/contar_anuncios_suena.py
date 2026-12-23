@@ -7,13 +7,15 @@ Cuenta, en el Kommo de Sueña, los leads desde el 01/11 con «Meta Ads ID del an
 ⚠️ A Kommo solo GET; al panel solo la acción `list`. No escribe nada en ningún lado."""
 import collections, datetime, json, os, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 
-SUB = 'gerenciamultiespumasviscarra'
-TOKEN = (os.environ.get('KOMMO_TOKEN_SUENA') or '').strip()
+HEAVEN = os.environ.get('CUENTA') == 'heaven'      # (23/12, dueño: «en panel debe estar dividido anuncio en sueña y heaven»)
+SUB = ((os.environ.get('KOMMO_SUBDOMAIN') or '').strip() or 'eanez') if HEAVEN else 'gerenciamultiespumasviscarra'
+TOKEN = (os.environ.get('KOMMO_TOKEN' if HEAVEN else 'KOMMO_TOKEN_SUENA') or '').strip()
 PANEL = (os.environ.get('PANEL_URL') or '').strip()
 CLAVES = {'key': (os.environ.get('PANEL_KEY') or '').strip(), 'adminKey': (os.environ.get('ADMIN_KEY') or '').strip()}
 CAMPO_AD = 815515          # «Meta Ads ID del anuncio» (el del flujo «Anuncio Origen»)
 BOL = datetime.timezone(datetime.timedelta(hours=-4))
-EQUIPO = ('mauricio merida', 'fernando peinado', 'juan pablo paredes')
+EQUIPO = ('isabel robledo', 'maria flores', 'andrea orias', 'fabian godoy', 'mirian salazar', 'jonathan monje', 'carola chavez', 'valeria barboza',
+          'midori saavedra', 'patricia landivar') if HEAVEN else ('mauricio merida', 'fernando peinado', 'juan pablo paredes')
 _ULT = [0.0]
 
 
@@ -64,7 +66,7 @@ def lista_panel():
 
 def ad_de(lead):
     for c in (lead.get('custom_fields_values') or []):
-        if c.get('field_id') == CAMPO_AD:
+        if c.get('field_code') == 'META_AD_ID' or (not HEAVEN and c.get('field_id') == CAMPO_AD):
             for v in (c.get('values') or []):
                 t = str(v.get('value') or '').strip()
                 if t: return t
@@ -135,7 +137,7 @@ def porque(V):
 
 def main():
     if not TOKEN or not PANEL: print('❌ Falta KOMMO_TOKEN_SUENA o PANEL_URL'); return 1
-    print('== CAMPOS DE KOMMO SUEÑA QUE HABLAN DE ANUNCIOS ==')
+    print('== CAMPOS DE KOMMO QUE HABLAN DE ANUNCIOS ==')
     for ent in ('leads', 'contacts'):
         F, ok = paginas('/%s/custom_fields' % ent, 'custom_fields')
         for f in F:
@@ -151,7 +153,7 @@ def main():
         P, o = paginas('/leads', 'leads', **{'filter[created_at][from]': d, 'filter[created_at][to]': h})
         L += P; ok = ok and o; d = h + 1
     L = list({l['id']: l for l in L}.values())
-    print('\n== LEADS DE SUEÑA CREADOS DESDE EL 01/11 ==', len(L), '' if ok else '⚠️ INCOMPLETO')
+    print('\n== LEADS DE', 'HEAVEN' if HEAVEN else 'SUEÑA', 'CREADOS DESDE EL 01/11 ==', len(L), '' if ok else '⚠️ INCOMPLETO')
     sem = collections.OrderedDict()
     for l in sorted(L, key=lambda x: x['created_at']):
         f = datetime.datetime.fromtimestamp(l['created_at'], BOL).date(); k = (f - datetime.timedelta(days=f.weekday())).strftime('%d/%m')
@@ -202,7 +204,7 @@ def main():
         g = 'con anuncio' if ad else 'NO SE PUDO MIRAR' if mal else 'está en Kommo, sin anuncio' if enc else 'no está en Kommo'
         R[g] += 1
         if ad: ads[ad] += 1; como[via] += 1
-    print('\n== VENTAS DE SUEÑA CARGADAS EN DICIEMBRE ==', len(V))
+    print('\n== VENTAS CARGADAS EN DICIEMBRE ==', len(V))
     print('  unidas a su lead en el panel:', sum(1 for v in V if v['lead']))
     for k, n in R.most_common(): print('  %s: %d (%d %%)' % (k, n, round(100 * n / max(1, len(V)))))
     print('  de las que tienen anuncio: por su lead', como['unida'], '· por el celular', como['celular'])
