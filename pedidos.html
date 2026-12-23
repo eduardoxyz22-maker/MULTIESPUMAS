@@ -1244,7 +1244,11 @@ button.fl-chip{cursor:pointer;font-family:inherit}
 .anv-f[open] .anv-n::before{content:"▾"}
 .anv-n small{font-weight:500;color:var(--muted);font-size:.72rem;margin-left:6px}
 .anv-bar{display:block;height:5px;border-radius:3px;background:#eef2f6;margin-top:5px;overflow:hidden}
-.anv-bar i{display:block;height:100%;background:#1d6fb8;border-radius:3px}
+.anv-bar i{display:block;height:100%;background:var(--anv-c,#1d6fb8);border-radius:3px}
+.anv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:22px 34px}
+.anv-m{min-width:0}
+.anv-m h4{margin:0 0 10px;padding-bottom:7px;border-bottom:3px solid var(--anv-c);font-size:1.05rem;font-weight:800;color:var(--text)}
+.anv-sub{margin:16px 0 4px;font-size:.76rem;font-weight:700;color:var(--muted)}
 .anv-c{text-align:right;font-variant-numeric:tabular-nums;font-size:.86rem;font-weight:800;color:var(--text)}
 .anv-c span{font-weight:500;color:var(--muted);font-size:.72rem}
 .anv-gris .anv-n,.anv-gris .anv-c{color:var(--muted);font-weight:600}
@@ -12114,7 +12118,7 @@ function dayNumMap(){ var byF={},map={},i,f; for(i=0;i<STATE.length;i++){ var p=
 /* Version del Apps Script que hay PUBLICADA (no la guardada). El servidor la manda en cada
    respuesta; sirve para saber si el "Implementar → Nueva versión" realmente se hizo. */
 var SERVER_VER='';
-var SCRIPT_VERSION_ESPERADA='2026-12-23-d';   // (23/12, 12-23-c) 🛡️ el efectivo por WhatsApp y el celular corregido · (23/12, 12-23-b) 📅 los 7 días de seguimiento en «Ventas en pugna» · (23/12) 👤 el efectivo de Patricia con su nombre largo, junto · (22/12, 12-22-c) 🏬 Ventura Mall abre los domingos · (22/12, 12-22-b) 🏬 Carola y Fabián en Ventura Mall desde el 21/12 en el cierre del día y el del mes (lo demás anda igual con la 22-a) · (22/12) 🏦 el aviso por WhatsApp del efectivo depositado en el banco · antes «2026-12-21-b»: (21/12, b) 📷 el servidor también exige la foto de la nota de venta (falta_nota_foto) · (21/12) 👥 «Carola Patricia Landívar» = Patricia Landivar en la marca del bot · antes «2026-12-19-a»: (19/12) 🧷 el efectivo con el tilde que perdió su cobro y el bot «Ya lo recibí» en dos tiempos (Jarvis D17/D21) · (18/12) 📒 la foto diaria de las proyecciones en la hoja «Proyección diaria» · antes «2026-12-18-b»: (18/12, dueño) 🌙 el bono Titanio lo decide la foto del lunes a las 21:00 · antes «2026-12-17-e»: (17/12, Jarvis D31) 🏬 el cierre de las 21:15 pone a las vendedoras nuevas en su tienda · antes «2026-12-16-b»: (16/12) 👥 Midori Saavedra y Patricia Landivar en las vendedoras de Heaven del bot · antes «2026-12-16-a»: (16/12) 💰 la venta grande va por marca: Heaven más de 10.000, Sueña más de 5.000 · (15/12) 📌 el efectivo de noviembre sin retiro va aparte en el aviso del bot · antes «2026-12-14-a»: (14/12) 📷 hasta 10 fotos: una página sin F5 no pisa las de más ·   // (13/12) 🛡️ montos y fechas que no se pierden, la serie RPT y la referencia de ROHO · (12/12) ⚖️🤖 la pre-decisión de Claude de una revisión de venta (crvPredecir) · (10/12) Bloki para todos; antes «2026-11-23-h»:   // (23/11, 11-23-h) ✍️ «¿Quién lo atiende?» y el cruce: quien CREÓ el lead y anota en él (cualquier nota) lo atiende 15 días desde la nota; es la 21-a + eso, SIN la Papelera ni la prueba del respaldo (22-a, descartadas) · (21/11, 11-21-a) 📝 la nota de Kommo de visita o compra cuenta en «¿Quién lo atiende?» y en el cruce de ventas · (20/11, 11-20-d) 📅 un pedido NUEVO forzado (Importar ROHO para el día elegido, aunque esté lleno o cerrado) entra · (20/11, 11-20-c, IMPLEMENTADO por el dueño) 🔀 el cruce de ventas («tu cliente acaba de comprar» a la asesora que lo atendía, list.cx para «Pedir revisión») · (20/11, 11-20-b) 📄 el PDF del pedido del cliente (pdfPedido), 🔧 la ATC contra costo en el efectivo del WhatsApp y 📥 las ventas de Sueña desde su Kommo a la bandeja (20/11, 11-20-a) 📞 «¿Quién lo atiende?» (quienAtiende) · antes: (16/11, 11-16-a) 💬 el chat del equipo, 🤖 Claude lee las observaciones, las fotos de las ATC y la nota contra los precios, 🧠 el porqué de la semana, la mano del equipo, las ATC, los productos y el stock de la semana, 🏆 el bono Titanio con la foto del lunes · antes: (15/11, 11-15-a) 💳 el voucher de la tarjeta trae el lote, la autorización y el banco del POS (mejora 331: la página los muestra y compara solo con esta versión); el cierre del día con la meta y las tiendas, por qué se movió la proyección, el cierre del mes, Black Friday y las preguntas del dueño (332, 336, 339, 340, 341)
+var SCRIPT_VERSION_ESPERADA='2026-12-23-e';   // (23/12, 12-23-c) 🛡️ el efectivo por WhatsApp y el celular corregido · (23/12, 12-23-b) 📅 los 7 días de seguimiento en «Ventas en pugna» · (23/12) 👤 el efectivo de Patricia con su nombre largo, junto · (22/12, 12-22-c) 🏬 Ventura Mall abre los domingos · (22/12, 12-22-b) 🏬 Carola y Fabián en Ventura Mall desde el 21/12 en el cierre del día y el del mes (lo demás anda igual con la 22-a) · (22/12) 🏦 el aviso por WhatsApp del efectivo depositado en el banco · antes «2026-12-21-b»: (21/12, b) 📷 el servidor también exige la foto de la nota de venta (falta_nota_foto) · (21/12) 👥 «Carola Patricia Landívar» = Patricia Landivar en la marca del bot · antes «2026-12-19-a»: (19/12) 🧷 el efectivo con el tilde que perdió su cobro y el bot «Ya lo recibí» en dos tiempos (Jarvis D17/D21) · (18/12) 📒 la foto diaria de las proyecciones en la hoja «Proyección diaria» · antes «2026-12-18-b»: (18/12, dueño) 🌙 el bono Titanio lo decide la foto del lunes a las 21:00 · antes «2026-12-17-e»: (17/12, Jarvis D31) 🏬 el cierre de las 21:15 pone a las vendedoras nuevas en su tienda · antes «2026-12-16-b»: (16/12) 👥 Midori Saavedra y Patricia Landivar en las vendedoras de Heaven del bot · antes «2026-12-16-a»: (16/12) 💰 la venta grande va por marca: Heaven más de 10.000, Sueña más de 5.000 · (15/12) 📌 el efectivo de noviembre sin retiro va aparte en el aviso del bot · antes «2026-12-14-a»: (14/12) 📷 hasta 10 fotos: una página sin F5 no pisa las de más ·   // (13/12) 🛡️ montos y fechas que no se pierden, la serie RPT y la referencia de ROHO · (12/12) ⚖️🤖 la pre-decisión de Claude de una revisión de venta (crvPredecir) · (10/12) Bloki para todos; antes «2026-11-23-h»:   // (23/11, 11-23-h) ✍️ «¿Quién lo atiende?» y el cruce: quien CREÓ el lead y anota en él (cualquier nota) lo atiende 15 días desde la nota; es la 21-a + eso, SIN la Papelera ni la prueba del respaldo (22-a, descartadas) · (21/11, 11-21-a) 📝 la nota de Kommo de visita o compra cuenta en «¿Quién lo atiende?» y en el cruce de ventas · (20/11, 11-20-d) 📅 un pedido NUEVO forzado (Importar ROHO para el día elegido, aunque esté lleno o cerrado) entra · (20/11, 11-20-c, IMPLEMENTADO por el dueño) 🔀 el cruce de ventas («tu cliente acaba de comprar» a la asesora que lo atendía, list.cx para «Pedir revisión») · (20/11, 11-20-b) 📄 el PDF del pedido del cliente (pdfPedido), 🔧 la ATC contra costo en el efectivo del WhatsApp y 📥 las ventas de Sueña desde su Kommo a la bandeja (20/11, 11-20-a) 📞 «¿Quién lo atiende?» (quienAtiende) · antes: (16/11, 11-16-a) 💬 el chat del equipo, 🤖 Claude lee las observaciones, las fotos de las ATC y la nota contra los precios, 🧠 el porqué de la semana, la mano del equipo, las ATC, los productos y el stock de la semana, 🏆 el bono Titanio con la foto del lunes · antes: (15/11, 11-15-a) 💳 el voucher de la tarjeta trae el lote, la autorización y el banco del POS (mejora 331: la página los muestra y compara solo con esta versión); el cierre del día con la meta y las tiendas, por qué se movió la proyección, el cierre del mes, Black Friday y las preguntas del dueño (332, 336, 339, 340, 341)
 // antes:   // (14/11, 11-14-b) 🏬 la tienda del mall: los toques del mostrador y la rueda (mallToque/mallLeer), cupos de más (__cupos_extra__), apartar el lugar mientras se cobra (apartarCupo), la caja de Ventura (__caja_tienda__ con sello), la venta grande al dueño, las cotizaciones (cotGuardar/cotMarcar/cotLeer) y el bot de las 48 h (apagado: COT_BOT)
 // antes:   // (14/11, 11-14-a) 🧾 «Leer la nota» (mejora 216) y 📅 el cliente elige el día nuevo por el bot (mejora 217): los dos botones aparecen solo con esta versión · (13/11, 11-13-b) 🛰️📚 «🚚 Entregas por camión» pide `gpsHist` (cómo le fue a cada camión según el GPS: la hoja «Historial GPS») solo con esta versión · 🏭⏳ lo vencido de los mayoristas, los lunes a las 08:00 a Contabilidad (solo el servidor) · (13/11, 11-13-a) 🪶 las almohadas no cuentan como productos en el cierre del día · (11/11, 11-11-a) 🛏️💚 el cierre del día con la proyección de Heaven y de Sueña (solo el servidor)   // (09/11, 11-09-a) 👥 lo que escribe un número del equipo no es un cliente (solo el servidor)   // (07/11, 11-07-f) 📍📉💬 la ubicación 2 días antes, «cómo va cada vendedor» los lunes y el dueño le pregunta al bot (solo el servidor)
 // antes: '2026-11-07-d' (07/11) 🎙️ al que le manda un audio al bot, le recuerda que es un asistente automático; el cierre con productos y el botón
@@ -20251,14 +20255,15 @@ function pryLineasPoner(R){
 }
 /* ============================================================================
    📣 (23/12; dueño: «para que el panel refleje de dónde vienen las compras o qué anuncio» · «solo de Sueña» · «en la etapa compradores dice
-   de qué anuncio llegó, el panel debe mostrar eso») DE QUÉ ANUNCIO VINO CADA VENTA DE SUEÑA. SOLO MIRA.
+   de qué anuncio llegó, el panel debe mostrar eso») DE QUÉ ANUNCIO VINO CADA VENTA, SUEÑA Y HEAVEN POR SEPARADO (dueño, 23/12: «en panel
+   debe estar dividido anuncio en sueña y heaven»). SOLO MIRA.
    · El servidor (≥ `ANV_SERVIDOR`, `anvRepaso_`) copia de Kommo el NÚMERO del anuncio de cada venta; acá se le pone el nombre de Meta
      (`ANV_NOMBRES`) y no el que escribe el flujo «Anuncio Origen» (el 23/12 tenía dos cambiados). Un anuncio nuevo que no está en la lista
      usa el nombre del flujo y, si tampoco, «Anuncio nuevo …1234». ⚠️ Anuncios nuevos: agregarlos a `ANV_NOMBRES` (salen de Meta Ads).
-   · El cuadro (Proyección, con la contraseña): las MISMAS ventas de Sueña de «Por vendedor» (`pryVentas`, equipo, el mes que cuentan): las
-     filas suman lo vendido de Sueña. Dos anuncios con el mismo nombre (el mismo aviso en dos conjuntos) van juntos.
+   · El cuadro (Proyección, con la contraseña): las MISMAS ventas de cada marca de «Por vendedor» (`pryVentas`, equipo, el mes que cuentan): las
+     filas suman lo vendido de la marca. La que no tiene anuncio dice por qué (`ANV_PORQUE`, `anvMirar_` del .gs). Dos anuncios con el mismo nombre (el mismo aviso en dos conjuntos) van juntos.
    · En Playwright solo con `ANV_PRUEBA`. `tests/test_anuncios_suena.js`. */
-var ANV_SERVIDOR='2026-12-23-d', ANV={ d:null, t:0, p:null, R:null }, ANV_CADA_MS=10*60000;
+var ANV_SERVIDOR='2026-12-23-e', ANV={ d:null, t:0, p:null, R:null }, ANV_CADA_MS=10*60000;
 var ANV_NOMBRES={
   '120243930013970262':'AdReel: Top 3 Colchones Sueña', '120243384870690262':'AdReel: Tamaño colchones Sueña', '120241402659340262':'AdReel: Solo tengo 10bs',
   '120251285711070262':'AdPost: El descanso que soñabas', '120251285357510262':'AdReel: Combos de ensueño', '120251285357530262':'AdPost: Soñar no cuesta tanto',
@@ -20274,11 +20279,56 @@ var ANV_NOMBRES={
   '120251645589490262':'AdReel: En Santa Cruz no pues', '120251727906960262':'AdReel: En Santa Cruz no pues', '120251826435750262':'AdReel: En Santa Cruz no pues',
   '120251646097160262':'AdPost: Dormí fresco esta navidad', '120251727917090262':'AdPost: Dormí fresco esta navidad', '120251826435740262':'AdPost: Dormí fresco esta navidad',
   '120251727495210262':'AdSec: Papá Noel llegó a Santa Cruz', '120251826435730262':'AdSec: Papá Noel llegó a Santa Cruz',
-  '120251725299600262':'AdReel: ¿Qué querés de regalo esta Navidad?', '120251826435720262':'AdReel: ¿Qué querés de regalo esta Navidad?' };
+  '120251725299600262':'AdReel: ¿Qué querés de regalo esta Navidad?', '120251826435720262':'AdReel: ¿Qué querés de regalo esta Navidad?',
+  /* Heaven (cuenta de Meta 4086398341690339): sin «darkpost», «CTA» ni «Copia» — son el mismo aviso puesto en varios conjuntos */
+  '120250708563070617':'4DIC | NAVIDAD. ALMOHADAS', '120250895421940617':'17D | VENTURA SUR', '120250747503020617':'Saltando',
+  '120250709823160617':'Barato pero incómodo', '120250677614010617':'40% especial', '120250694210570617':'3DIC | NAVIDAD. - ESPECIAL ORTOPEDICO',
+  '120250895503700617':'17D | INVIERTE EN TU DESCANSO', '120250677563470617':'35% TROPICAL', '120250747262010617':'El vendedor más pequeño',
+  '120250895924940617':'el vendedor más pequeño - FEED', '120250709882870617':'¿El calor no te deja dormir?', '120250257922510617':'Tropical 40%',
+  '120250709823180617':'14/08 video lo barato sale caro', '120250246658480617':'Barato pero incómodo', '120250841111830617':'14D | EL VENDEDOR MÁS PEQUEÑO',
+  '120250651821900617':'NAVIDAD. 30 NOV', '120250841395200617':'14D | PLAN MAESTRO', '120250965124910617':'Combo almohadas',
+  '120250694071660617':'3DIC | NAVIDAD. - TITANIO ICE', '120250257907620617':'Ortopédico 40%', '120250840936600617':'14D | DESCANSO DE TUS SUEÑOS',
+  '120250745407790617':'Descanso de tu sueño', '120250663886540617':'NAVIDAD. 30 NOV', '120250841195180617':'14D | SALTANDO',
+  '120250747421720617':'Escuchamos pero no juzgamos', '120250683805950617':'2DIC | NAVIDAD - ORTOPÉDICO', '120250246631550617':'Recuperado 12/10',
+  '120250747551210617':'Plan maestro', '120250246619310617':'Aniversario de octubre recuperado', '120250841346880617':'14D | ESCUCHAMOS PERO NO JUZGAMOS',
+  '120250683915230617':'2DIC | NAVIDAD - ORO ANATÓMICO VISCOELÁSTICO', '120250895942320617':'Descansar bien - FEED', '120250608844700617':'35% titanio ICE',
+  '120250338200210617':'Sucursal BANZER video', '120250694268580617':'3DIC | NAVIDAD. - ORO VISCOLASTICO', '120250708304260617':'4DIC | NAVIDAD.',
+  '120250694031360617':'3DIC | NAVIDAD.', '120250895951060617':'No juzgamos - FEED - pareja', '120250683608590617':'2DIC | NAVIDAD - TITANIO ICE',
+  '120250246658510617':'¿El calor no te deja dormir?', '120249798362040617':'RECARGA 45% mes aniversario', '120249892496600617':'¿El calor no te deja dormir?',
+  '120249778186500617':'Barato pero incómodo', '120250540851630617':'Darkpost video 3', '120250246658530617':'14/08 video lo barato sale caro',
+  '120250375565800617':'12-NOV | DEJA DE POSTERGAR', '120250328806070617':'Video sucursal Banzer', '120249778568310617':'Estático especial ortopédico 50%',
+  '120250487931810617':'Darkpost video 3', '120250338174250617':'Avenida Bánzer', '120250540851640617':'Darkpost video 4',
+  '120250242724700617':'Días Heaven', '120250541006370617':'¿El calor no te deja dormir?', '120249778568290617':'Estático Titanio Látex',
+  '120250026913590617':'Dormir en pareja', '120250540851570617':'Tropical 40%', '120250375284220617':'12-NOV | NO TE RESIGNES A DORMIR MAL',
+  '120250442301460617':'17-NOV | NUEVA SUCURSAL', '120249983832810617':'Post 5/10 aniversario familia', '120250487818890617':'Tropical 40%',
+  '120250246658490617':'Dormir en pareja', '120250442583500617':'Descuentos caídos del cielo - video pareja', '120250540851620617':'Avenida Bánzer',
+  '120250540851560617':'Descuentos caídos del cielo - video pareja', '120249964158730617':'Darkpost Titanio Ice', '120250281563000617':'Nueva sucursal BANZER',
+  '120249983832800617':'Mes aniversario post 1', '120249983915530617':'Pareja Calor', '120250425873840617':'¿El calor no te deja dormir?',
+  '120250491391490617':'Tropical 40%', '120250540851590617':'Tropical 40%', '120249841757870617':'RECARGA 45% Familia',
+  '120250523464100617':'Tropical 40%', '120250541186140617':'Tropical 40%', '120250541006400617':'Darkpost video 3',
+  '120250523464110617':'Tropical 40%', '120249778186520617':'14/08 video lo barato sale caro', '120250094215420617':'Celebración pareja 23/10',
+  '120250488005620617':'Darkpost video 4', '120250541186150617':'Tropical 40%', '120249983832830617':'Familia aniversario',
+  '120250541186170617':'Tropical 40%', '120250523440100617':'Descuentos caídos del cielo - video pareja', '120250157553130617':'Pareja 18 años de aniversario 35%',
+  '120250425873820617':'Sucursal BANZER video', '120250608820110617':'Interrupciones que no pueden evitarse', '120250523440110617':'Darkpost video 3',
+  '120250523440120617':'Darkpost video 4', '120250541006390617':'Darkpost video 4', '120250257870050617':'TITANIO ICE',
+  '120249983832820617':'9/10 video pareja el calor', '120250541006420617':'Descuentos caídos del cielo - video pareja', '120250541006330617':'Barato pero incómodo',
+  '120250541006350617':'Dormir en pareja', '120250441947310617':'17 - Nov Nueva Sucursal Wpp', '120250541006410617':'Sucursal BANZER video',
+  '120250541006380617':'14/08 video lo barato sale caro', '120250246658500617':'Celebración pareja 23/10', '120250541006360617':'Celebración pareja 23/10',
+  '120249964100290617':'Mes aniversario 12 de octubre', '120250027517980617':'Dormir en pareja awereness' };
+/* Por qué una venta no tiene anuncio: [renglón del cuadro, ficha, orden]. */
+var ANV_MARCAS={ suena:'Sueña', heaven:'Heaven' };
+var ANV_PORQUE={
+  solo:['Escribió por su cuenta, sin tocar un anuncio', 'Escribió por su cuenta: no entró por un anuncio', 1],
+  mano:['Vino a la tienda o llamó (lo cargaron a mano en Kommo)', 'No entró por un anuncio: lo cargaron a mano en Kommo (vino a la tienda o llamó)', 2],
+  viejo:['Cliente de antes del 02/11 (Kommo no guardaba el anuncio)', 'Es un cliente de antes del 02/11: Kommo todavía no guardaba el anuncio', 3],
+  no:['No está en Kommo con ese celular', 'No está en Kommo con ese celular: no se sabe si vino de un anuncio', 4],
+  sin:['Está en Kommo, sin anuncio', 'Está en Kommo, pero sin anuncio guardado', 5],
+  antes:['Venta cargada antes del 01/11', '', 6],
+  falta:['Todavía sin mirar (se revisan de a tandas, solas)', '', 7] };
 function anvVa(){ try{ return vdVa('ANV_PRUEBA') && servidorTiene(ANV_SERVIDOR); }catch(e){ return false; } }
 function anvNombre(ad, kom){ ad=String(ad||''); if(Object.prototype.hasOwnProperty.call(ANV_NOMBRES, ad)) return ANV_NOMBRES[ad];
   kom=String(kom||'').trim(); return kom && normNombre(kom)!==normNombre('Otro anuncio') ? kom : 'Anuncio nuevo …'+ad.slice(-8); }
-function anvEs(p){ return !!p && !esFilaSistema(p) && !esBorrador(p) && !esATC(p.oc) && !esRPT(p.oc) && marcaDe(p.vendedor)==='suena'; }
+function anvEs(p){ return !!p && !esFilaSistema(p) && !esBorrador(p) && !esATC(p.oc) && !esRPT(p.oc) && !!ANV_MARCAS[marcaDe(p.vendedor)]; }
 /** Pide la hoja (una vez cada 10 minutos, y solo si alguien la mira) y repinta lo que esté a la vista. */
 function anvTraer(){
   if(!anvVa() || ANV.p || (ANV.d && Date.now()-ANV.t<ANV_CADA_MS)) return;
@@ -20291,45 +20341,51 @@ function anvTraer(){
 function anvFichaTxt(id){
   var D=ANV.d; if(!D) return '';
   var x=D.v[id]; if(x) return '📣 Vino del anuncio <b>'+esc(anvNombre(x[0], x[2]))+'</b> <small>'+(x[1]==='cel' ? '(por el celular del cliente en Kommo)' : '(por su lead de Kommo)')+'</small>';
-  return D.s[id]==='sin' ? '📣 Está en Kommo, pero sin anuncio guardado' : (D.s[id]==='no' ? '📣 No está en el Kommo de Sueña: no se sabe si vino de un anuncio' : '');
+  var q=ANV_PORQUE[D.s[id]]; return q ? '📣 '+q[1] : '';
 }
 function anvFichaHtml(p){
   if(!anvVa() || !anvEs(p)) return '';
   anvTraer(); return '<div class="anv-fi" data-anv="'+esc(String(p.id))+'">'+anvFichaTxt(p.id)+'</div>';
 }
-/** {filas:[{k, n, ads, ids, bs, gris}], con:{n,bs}, tot:{n,bs}} de las ventas de Sueña del mes. */
-function anvDatos(ym, V){
+/** {filas:[{k, n, ads, ids, bs, gris}], con:{n,bs}, tot:{n,bs}} de las ventas de la marca `g` en el mes. */
+function anvDatos(ym, g, V){
   var D=ANV.d, F={}, con={ n:0, bs:0 }, tot={ n:0, bs:0 }, ts={};
   (STATE||[]).forEach(function(p){ if(p && p.id) ts[p.id]=Number(p.ts)||0; });
   (V||pryVentas()).forEach(function(x){
-    if(x.ym!==ym || x.amb!=='tienda' || x.g!=='suena') return;
+    if(x.ym!==ym || x.amb!=='tienda' || x.g!==g) return;
     var v=D.v[x.id], n, k, gris=0;
     if(v){ n=anvNombre(v[0], v[2]); k='a|'+n; con.n++; con.bs=r2(con.bs+x.bs); }
-    else { gris=1; k=D.s[x.id]==='sin' ? 'sin' : (D.s[x.id]==='no' ? 'no' : (ts[x.id] && ts[x.id]<(Number(D.desde)||0) ? 'antes' : 'falta'));
-      n={ sin:'Está en Kommo, sin anuncio', no:'No está en Kommo', antes:'Cargadas antes del 01/11 (Kommo no lo guardaba)', falta:'Todavía sin mirar en Kommo' }[k]; }
+    else { k=ANV_PORQUE[D.s[x.id]] ? D.s[x.id] : (ts[x.id] && ts[x.id]<(Number(D.desde)||0) ? 'antes' : 'falta'); n=ANV_PORQUE[k][0]; gris=ANV_PORQUE[k][2]; }
     var o=F[k]||(F[k]={ k:k, n:n, ads:{}, ids:[], bs:0, gris:gris });
     if(v) o.ads[v[0]]=1; o.ids.push(x.id); o.bs=r2(o.bs+x.bs); tot.n++; tot.bs=r2(tot.bs+x.bs);
   });
-  var L=Object.keys(F).map(function(k){ return F[k]; }).sort(function(a, b){ return (a.gris-b.gris) || (b.ids.length-a.ids.length) || (b.bs-a.bs); });
+  var L=Object.keys(F).map(function(k){ return F[k]; }).sort(function(a, b){ return (a.gris && b.gris ? a.gris-b.gris : (a.gris?1:0)-(b.gris?1:0)) || (b.ids.length-a.ids.length) || (b.bs-a.bs); });
   return { filas:L, con:con, tot:tot };
 }
 function anvPintar(R){
   var box=document.getElementById('pry-anuncios'); if(!box) return;
   if(!anvVa()){ box.innerHTML=''; return; }
   ANV.R=R; anvTraer();
-  var cab='<div class="cua-box" id="anv-box"><div class="cua-t">De qué anuncio vienen las ventas de Sueña — '+esc(mesNombre(R.ym))+'</div>';
+  var mes=mesNombre(R.ym), cab='<div class="cua-box" id="anv-box"><div class="cua-t">De qué anuncio vienen las ventas — '+esc(mes)+'</div>';
   if(!ANV.d){ box.innerHTML=cab+'<div class="empty" style="padding:12px 0">'+(ANV.err ? 'No se pudo leer. Se vuelve a intentar al abrir Proyección en unos minutos.' : 'Leyendo…')+'</div></div>'; return; }
-  var D=anvDatos(R.ym), idx={}, ab={}; (STATE||[]).forEach(function(p){ if(p && p.id) idx[p.id]=p; });
+  var idx={}, ab={}, V=pryVentas(); (STATE||[]).forEach(function(p){ if(p && p.id) idx[p.id]=p; });
   box.querySelectorAll('.anv-f[open]').forEach(function(e){ ab[e.getAttribute('data-k')]=1; });
-  if(!D.tot.n){ box.innerHTML=cab+'<div class="empty" style="padding:12px 0">Sueña no tiene ventas en '+esc(mesNombre(R.ym))+'.</div></div>'; return; }
-  var max=Math.max.apply(null, D.filas.map(function(f){ return f.ids.length; }));
-  box.innerHTML=cab+'<div class="anv-top"><div><b>'+D.con.n+' de '+D.tot.n+'</b><span>ventas con su anuncio ('+Math.round(100*D.con.n/D.tot.n)+' %)</span></div>'+
-      '<div><b>'+fmtBs0(D.con.bs)+'</b><span>vendidos desde anuncios</span></div><div><b>'+fmtBs0(D.tot.bs)+'</b><span>vendido de Sueña en el mes</span></div></div>'+
-    D.filas.map(function(f){ var na=Object.keys(f.ads).length;
-      return '<details class="anv-f'+(f.gris?' anv-gris':'')+'" data-k="'+esc(f.k)+'"'+(ab[f.k]?' open':'')+'><summary><span class="anv-n">'+esc(f.n)+(na>1 ? '<small>'+na+' anuncios con este nombre</small>' : '')+
+  var marca=function(g){
+    var D=anvDatos(R.ym, g, V), m=MARCAS.filter(function(x){ return x.k===g; })[0]||{}, col=m.col||'#1d6fb8';
+    var t='<section class="anv-m" data-m="'+g+'" style="--anv-c:'+col+'"><h4>'+esc((m.ico||'')+' '+ANV_MARCAS[g])+'</h4>';
+    if(!D.tot.n) return t+'<div class="empty" style="padding:12px 0">Sin ventas en '+esc(mes)+'.</div></section>';
+    var max=Math.max.apply(null, D.filas.map(function(f){ return f.ids.length; }));
+    var fila=function(f){ var na=Object.keys(f.ads).length, k=g+'|'+f.k;
+      return '<details class="anv-f'+(f.gris?' anv-gris':'')+'" data-k="'+esc(k)+'"'+(ab[k]?' open':'')+'><summary><span class="anv-n">'+esc(f.n)+(na>1 ? '<small>'+na+' anuncios con este nombre</small>' : '')+
           '<span class="anv-bar" aria-hidden="true"><i style="width:'+Math.max(2, Math.round(100*f.ids.length/max))+'%"></i></span></span>'+
           '<span class="anv-c">'+f.ids.length+' <span>'+(f.ids.length===1?'venta':'ventas')+'</span></span><span class="anv-c">'+fmtBs0(f.bs)+'</span></summary>'+
-        f.ids.map(function(id){ var p=idx[id]||{}; return '<div class="anv-v"><span>'+esc(p.oc||'')+' · '+esc(p.cliente||'')+' · '+esc(nombreCanonico(p.vendedor)||'')+'</span><b>'+fmtBs0(ventaTotal(p))+'</b></div>'; }).join('')+'</details>'; }).join('')+
+        f.ids.map(function(id){ var p=idx[id]||{}; return '<div class="anv-v"><span>'+esc(p.oc||'')+' · '+esc(p.cliente||'')+' · '+esc(nombreCanonico(p.vendedor)||'')+'</span><b>'+fmtBs0(ventaTotal(p))+'</b></div>'; }).join('')+'</details>'; };
+    var A=D.filas.filter(function(f){ return !f.gris; }), S=D.filas.filter(function(f){ return f.gris; });
+    return t+'<div class="anv-top"><div><b>'+D.con.n+' de '+D.tot.n+'</b><span>ventas con su anuncio ('+Math.round(100*D.con.n/D.tot.n)+' %)</span></div>'+
+        '<div><b>'+fmtBs0(D.con.bs)+'</b><span>vendidos desde anuncios</span></div><div><b>'+fmtBs0(D.tot.bs)+'</b><span>vendido en el mes</span></div></div>'+
+      A.map(fila).join('')+(S.length ? '<div class="anv-sub">Las que no tienen anuncio, y por qué</div>'+S.map(fila).join('') : '')+'</section>';
+  };
+  box.innerHTML=cab+'<div class="anv-grid">'+marca('suena')+marca('heaven')+'</div>'+
     '<p class="plin-pie">Son las mismas ventas de «Por vendedor». El anuncio es el que Kommo guardó cuando el cliente escribió: primero en el lead de la venta y, si no, en el de su celular. '+
       'Si vio el anuncio y fue a la tienda sin escribir, no se puede saber.</p></div>';
 }
@@ -41138,7 +41194,7 @@ var PIX_SECS=[
   { k:'carrera', ix:'',                 t:'🏁 La carrera del mes',          ids:['pry-carrera'] },
   { k:'calor',   ix:'🟩 Calendario',    t:'🟩 Calendario de calor',         ids:['pry-calor'] },
   { k:'pub',     ix:'',                 t:'📣 Lo que vende cada Bs de publicidad', ids:['pry-pub'] },
-  { k:'anuncios', ix:'📣 Anuncios',     t:'📣 De qué anuncio vienen las ventas de Sueña', ids:['pry-anuncios'] },
+  { k:'anuncios', ix:'📣 Anuncios',     t:'📣 De qué anuncio vienen las ventas', ids:['pry-anuncios'] },
   { k:'lineas',  ix:'🛏️ Líneas',        t:'🛏️ Lo vendido por línea',        ids:['pry-lineas'] },
   { k:'prueba',  ix:'', grupo:1, cerr:1, t:'🧪 ¿Qué tan bien proyecta?',     ids:['pry-prueba'] },
   { k:'hist',    ix:'', grupo:1, cerr:1, t:'📒 Lo que dijo la proyección cada día', ids:['pry-hist'] },
@@ -41329,7 +41385,7 @@ var PFC_SECS=[
   { k:'carrera', ix:'🏁 Carrera',       t:'🏁 La carrera del mes',          ids:['pry-carrera'] },
   { k:'calor',   ix:'🟩 Calendario',    t:'🟩 Calendario de calor',         ids:['pry-calor'] },
   { k:'pub',     ix:'📣 Publicidad',    t:'📣 Lo que vende cada Bs de publicidad', ids:['pry-pub'] },
-  { k:'anuncios', ix:'📣 Anuncios',     t:'📣 De qué anuncio vienen las ventas de Sueña', ids:['pry-anuncios'] },
+  { k:'anuncios', ix:'📣 Anuncios',     t:'📣 De qué anuncio vienen las ventas', ids:['pry-anuncios'] },
   { k:'lineas',  ix:'🛏️ Líneas',        t:'🛏️ Lo vendido por línea',        ids:['pry-lineas'] },
   { k:'prueba',  ix:'', grupo:1, cerr:1, t:'🧪 ¿Qué tan bien proyecta?',     ids:['pry-prueba'] },
   { k:'hist',    ix:'', grupo:1, cerr:1, t:'📒 Lo que dijo la proyección cada día', ids:['pry-hist'] },
@@ -75802,7 +75858,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-23-g';
+var PANEL_V='2026-12-23-h';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
