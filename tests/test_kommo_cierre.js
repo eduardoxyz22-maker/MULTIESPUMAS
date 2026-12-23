@@ -240,12 +240,55 @@ console.log('\n── 5. Qué lead se puede usar ──');
   chk('c. la vendedora no está entre los usuarios de Kommo: nada (lo dice) y ninguna escritura', r3.hecho === 'nada' && /usuarios de Kommo/.test(r3.motivo) && escrituras(c).length === 0, r3);
 }
 
+/* 🏪 (23/12; dueño: «lógico que las ventas deben cerrar a su cliente en Kommo y buscarse o crearse en Kommo») */
+console.log('\n── 5b. La venta de tienda y el repaso: se busca, se cierra o se crea, sin preguntar ──');
+{
+  const T = (o) => fila(Object.assign({ dir:'SALIÓ DE TIENDA · Central', zona:'Tienda' }, o)), dia = (n) => Math.round(TS / 1000) - n * 86400;
+  const fc = (n) => [{ field_id:FC, values:[{ value:dia(n) }] }];
+  let K = kommoBase(); contacto(K, 5001, 'C', '70011122', [4001]); lead(K, 4001, {});
+  let a = cargar([T({ id:'t1' })], ON(), K), r = a.cerrar({ id:'t1', total:3500 });
+  chk('⚠️ a. tienda con un lead abierto de ella: lo cierra', r.hecho === 'cerrado' && r.lead === '4001' && K.leads[4001].status_id === ETAPA && K.leads[4001].price === 3500 && a.klead('t1') === '4001', r);
+  K = kommoBase(); contacto(K, 5001, 'C', '70011122', [4001, 4002]); lead(K, 4001, { updated_at:10 }); lead(K, 4002, { updated_at:20 });
+  a = cargar([T({ id:'t1' })], ON(), K); r = a.cerrar({ id:'t1', total:3500 });
+  chk('b. con dos, el último que se tocó, sin preguntar', r.hecho === 'cerrado' && r.lead === '4002' && K.leads[4001].status_id === 103, r);
+  K = kommoBase(); a = cargar([T({ id:'t1' })], ON(), K); r = a.cerrar({ id:'t1', total:3500 });
+  const cx = escrituras(a).find(x => x.p === '/leads/complex');
+  chk('⚠️ c. sin lead: lo crea a nombre de ella, con canal «Visita tienda»', r.hecho === 'creado' && cx && cx.cuerpo[0].responsible_user_id === UID_CAROLA && cx.cuerpo[0].status_id === ETAPA && JSON.stringify(cx.cuerpo[0]).indexOf(String(VISITA)) > 0 && !('_auto' in r), r);
+  r = a.cerrar({ id:'t1', total:3500 }); chk('d. otra vez: `ya` (no crea otro)', r.hecho === 'ya' && escrituras(a).filter(x => x.p === '/leads/complex').length === 1, r);
+  K = kommoBase(); contacto(K, 5001, 'C', '70011122', [4001]); lead(K, 4001, { status_id:ETAPA, price:900, custom_fields_values:fc(40) });
+  a = cargar([T({ id:'t1' })], ON(), K); r = a.cerrar({ id:'t1', total:3500 });
+  chk('⚠️ e. el lead de una compra VIEJA del mismo cliente no se pisa: se crea uno nuevo con el mismo contacto', r.hecho === 'creado' && r.lead === '70002' && K.leads[4001].price === 900, [r, K.leads[4001].price]);
+  K = kommoBase(); contacto(K, 5001, 'C', '70011122', [4001, 4002]); lead(K, 4001, { status_id:ETAPA, updated_at:5, custom_fields_values:fc(1) }); lead(K, 4002, { updated_at:99 });
+  a = cargar([T({ id:'t1' })], ON(), K); r = a.cerrar({ id:'t1', total:3500 });
+  chk('f. el que ya está en «Compradores» por ESTA compra va primero', r.lead === '4001' && K.leads[4002].status_id === 103, r);
+  K = kommoBase(); contacto(K, 5001, 'C', '70011122', [4001]); lead(K, 4001, { status_id:142, price:77, custom_fields_values:fc(1) });
+  a = cargar([T({ id:'t1' })], ON(), K); r = a.cerrar({ id:'t1', total:3500 });
+  chk('g. ya en «Logrado con éxito» por esta compra: se une y no se toca', r.hecho === 'cerrado' && a.klead('t1') === '4001' && K.leads[4001].price === 77 && escrituras(a).length === 0, r);
+  K = kommoBase(); contacto(K, 5001, 'C', '70011122', [4001]); lead(K, 4001, { responsible_user_id:UID_MARIA });
+  a = cargar([T({ id:'t1' })], ON(), K); r = a.cerrar({ id:'t1', total:3500 });
+  chk('⚠️ h. el lead es de OTRA vendedora: no se toca ni cambia de dueña; se crea el suyo', r.hecho === 'creado' && K.leads[4001].status_id === 103 && K.leads[4001].responsible_user_id === UID_MARIA && K.leads[r.lead].responsible_user_id === UID_CAROLA, r);
+  /* el repaso */
+  const min = (n) => Date.now() - n * 60000, F = (o) => fila(Object.assign({ ts:min(120) }, o));
+  const p = (x) => { const y = x.slice(); y[12] = 3500; return y; };
+  K = kommoBase(); contacto(K, 5001, 'C', '70011122', [4001]); lead(K, 4001, {});
+  const FI = [p(F({ id:'r1' })), p(F({ id:'r2', cel:'70099900' })), p(F({ id:'nueva', cel:'70099901', ts:min(5) })), p(F({ id:'sincel', cel:'' })), p(F({ id:'edu', cel:'70099902', vend:'Eduardo Añez' })),
+    p(F({ id:'atc', cel:'70099903', oc:'ATC 12-001' })), p(F({ id:'vieja', cel:'70099904', ts:TS })), p(F({ id:'nadie', cel:'70099905', vend:'Mirian Salazar' })), p(F({ id:'unida', cel:'70099906', prods:[{ desc:'X', cant:1, precio:1, klead:'9' }] }))];
+  a = cargar(FI, ON(), K); a.ctx.KC_REP_DESDE = min(60 * 24); let q = a.ctx.kcRepaso_();
+  chk('⚠️ i. el repaso resuelve la que nadie contestó (cierra una, crea otra)', q.cerradas === 1 && q.creadas === 1 && a.klead('r1') === '4001' && a.klead('r2') === '70001', q);
+  chk('⚠️ j. no toca la recién cargada, sin celular, Eduardo, ATC, vieja ni la ya unida', ['nueva', 'sincel', 'edu', 'atc', 'vieja'].every(i => a.klead(i) === '') && a.klead('unida') === '9' && q.no === 1 && /usuarios de Kommo/.test(q.motivo), q);
+  chk('k. la de entrega creada sola no dice «Visita tienda»', JSON.stringify(escrituras(a).find(x => x.p === '/leads/complex').cuerpo).indexOf(String(VISITA)) < 0);
+  const n = a.llamadas.length; q = a.ctx.kcRepaso_(); chk('l. el siguiente no hace nada', q.quieto === 1 && a.llamadas.length === n, q);
+  delete a.cache._m.kc_rep_quieto; q = a.ctx.kcRepaso_(); chk('m. y tampoco insiste con la que Kommo no pudo', a.llamadas.length === n && q.creadas === 0, q);
+  chk('n. todo lo que habla con Kommo, sin el candado', a.llamadas.every(x => !x.conCandado));
+  const P0 = ON(); delete P0.KOMMO_CIERRE; a = cargar(FI, P0, K); chk('o. con el cierre apagado, el repaso tampoco corre', a.ctx.kcRepaso_().apagado === 'KOMMO_CIERRE' && !a.llamadas.length);
+  chk('p. la foto real no entra: solo desde el 23/12', new Date(cargar([], ON(), K).ctx.KC_REP_DESDE).toISOString() === '2026-12-23T04:00:00.000Z');
+}
+
 console.log('\n── 6. Lo que no cierra un lead ──');
 {
   const K = kommoBase(); contacto(K, 5001, 'C', '70011122', [4001]); lead(K, 4001, {});
   const casos = [
     ['ATC', fila({ id:'a1', oc:'ATC 11-001' }), 'ATC o RPT'], ['RPT', fila({ id:'a2', oc:'RPT 11-001' }), 'ATC o RPT'],
-    ['venta de tienda', fila({ id:'a3', dir:'SALIÓ DE TIENDA · Central', zona:'Tienda' }), 'venta de tienda'],
     ['Eduardo', fila({ id:'a4', vend:'Eduardo Añez' }), 'venta de Eduardo'], ['ROHO', fila({ id:'a5', vend:'ROHO' }), 'pedido de ROHO'],
     ['interno (ALBA)', fila({ id:'a6', vend:'ALBA' }), 'pedido interno'], ['borrador sin completar', fila({ id:'a7', estado:'Borrador Kommo' }), 'borrador de Kommo'],
     ['fila del sistema', fila({ id:'__stock__' }), 'fila del sistema'] ];

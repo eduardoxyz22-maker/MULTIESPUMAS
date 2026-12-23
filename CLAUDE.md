@@ -3898,6 +3898,13 @@ Salieron de mirar SOLO octubre (`scratchpad/reales`, el dueño rechazó 34-73 po
   `KOMMO_TOKEN_SUENA` de una integración privada nueva; enlace fijo `0078708…`, 13.295 líneas; volver atrás: ✏️ a la versión anotada Y pegar la 17-b
   de `b6ca309…`). Sin ese token la de Sueña no hace nada. ▶️ `probarKommoEscribeSuena` desde el editor. ⚠️ Un camino NUEVO que hable con Kommo
   para una venta de Sueña pone `KC_CTA='suena'` y lo devuelve en `finally`. `test_kommo_cierre` §10.
+- **🏪 91 también para la VENTA DE TIENDA, y el repaso** (23/12, dueño: *«lógico que las ventas deben cerrar a su cliente en Kommo y buscarse o crearse en
+  Kommo»*; servidor `2026-12-23-f` + página 2026-12-23-i, SIN PUBLICAR): la de tienda se busca por el celular y se cierra (con varios leads de ella, el último tocado) o se
+  crea, sin preguntar. `kcRepaso_` (desde `kommoRepaso`) hace lo mismo con cualquier venta que a los 45 min nadie unió, cargada desde `KC_REP_DESDE` (23/12); traer las de antes =
+  cambiar esa fecha, solo si el dueño lo pide. Sin celular no se puede. ⚠️ Un lead ya en «Compradores» sirve solo si su «Fecha contrato» es de esta compra (`kcMismaCompra_`, 10 días):
+  antes pisaba la compra vieja del mismo cliente. El lead de OTRA vendedora nunca se toca: se crea el suyo. `KOMMO_CIERRE_REPASO=0` apaga el repaso.
+  🔎 Fernando y Mauricio (23/12): de 35 ventas de Fernando unidas, 34 están a su nombre (1 lead borrado) y ninguna cerrada como Mauricio; el dashboard da 35 a 14 porque 37 de las 56 de
+  Fernando son de tienda (no cerraban) y Mauricio pasa las suyas a mano (22 en diciembre). `herramientas/responsables_suena.py` (solo lectura).
 - **91 en Sueña, la BANDEJA** (`.gs` 2026-11-20-b, 20/11; dueño: *«¿por qué a los de Sueña no les caza sus ventas en Kommo como a los de Heaven?»*): el
   repaso de cada 5 min (`kommoRepaso`) miraba SOLO el Kommo de Heaven. Ahora además `kommoRepasoSuena_` (con `KOMMO_TOKEN_SUENA`; `KOMMO_SUENA_BANDEJA=0` lo
   apaga) trae los leads de Sueña en «COMPRO» (etapa y embudo de `kcMeta_`) y arma el borrador con KC_CTA='suena': `kGet_` va a ese Kommo con su token,
