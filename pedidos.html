@@ -4481,6 +4481,7 @@ function glSigue(){
            selector que lo hace aparecer. -->
       <div id="wrap-atc-motivo" style="display:none;background:var(--teal-lt);border:1px solid var(--teal-border);border-radius:10px;padding:12px 13px 4px;margin-bottom:14px">
         <div style="font-size:.8rem;color:#065f5b;margin-bottom:9px">🎧 <b>Atención al cliente</b> — contá por qué se genera, para poder seguirla después en la pestaña <b>ATC</b>. Todo lo marcado con <span class="req">*</span> es obligatorio.</div>
+        <div id="atc-bloq" class="atc-falta" hidden></div>
         <div id="atc-falta" class="atc-falta" hidden></div>
         <!-- 🛡️🔧 (15/10, §4lj) El dueño: «marcar qué tipo de ATC: si de reparación por garantía o reparación contra costo (STC), para no
              mezclar la data… las recogidas y fechas se mantienen como lo tenemos programado, solo es para marcar y filtrar». -->
@@ -28894,8 +28895,8 @@ function submitPedido(){
       }
       var _txD=atcDiaMalTxt(_fAtcD, atcReglaNueva(EDIT_ID ? findById(EDIT_ID) : null));
       var _rDia=preguntaYa('🎧 '+_txD+'\n\nVos tenés la clave de Administración.\n\nAceptar: agendarla igual ese día.\nCancelar: cambiar el día.',
-        { icono:'🎧', aviso:true, titulo:'Las ATC van lunes o martes', lineas:[_txD+' Un vendedor no puede agendarla ese día; vos tenés la clave de Administración.'],
-          no:'📅 Cambiar el día', si:'💾 Agendarla igual' }, _otraVez);
+        { icono:'🎧', aviso:true, titulo:atcFrenoTit(), lineas:[_txD+(atcProgBloq() ? ' Un vendedor no puede; ' : ' Un vendedor no puede agendarla ese día; ')+'vos tenés la clave de Administración.'],
+          no:atcProgBloq() ? 'No programarla' : '📅 Cambiar el día', si:'💾 Agendarla igual' }, _otraVez);
       if(_rDia===null) return;
       if(!_rDia){ markErr('f-fecha'); try{ document.getElementById('f-fecha').focus(); }catch(e){} return; }
     }
@@ -30682,7 +30683,7 @@ function avisaFormPintar(){
   if(c && !puede) c.checked=false;
   var on=avisaFormOn(), view=document.getElementById('view-form');
   if(view) view.classList.toggle('avisa-cuando', on);
-  var lt=document.getElementById('f-fecha-lbt'); if(lt) lt.textContent = on ? 'Volver a llamar el…' : (docTipoSel()==='ATC' ? ((EDIT_ID && (function(){ try{ return atcViajeDevolucion(findById(EDIT_ID)); }catch(e){ return false; } })()) ? '🔁 Día de la devolución' : ('🎧 Día del recojo (lunes o martes'+((function(){ try{ return atcReglaNueva(EDIT_ID ? findById(EDIT_ID) : null); }catch(e){ return false; } })() ? (' desde el '+fmtFechaCorta(ATC_DIAS_DESDE)+'/'+ATC_DIAS_DESDE.slice(0,4)) : '')+')')) : 'Fecha de entrega');   // (Fable A3) · 📅 (14/12) la ATC nueva, desde enero 2027
+  var lt=document.getElementById('f-fecha-lbt'); if(lt) lt.textContent = on ? 'Volver a llamar el…' : (docTipoSel()==='ATC' ? ((EDIT_ID && (function(){ try{ return atcViajeDevolucion(findById(EDIT_ID)); }catch(e){ return false; } })()) ? '🔁 Día de la devolución' : ('🎧 Día del recojo ('+(atcProgBloq() ? '🔒 bloqueado' : 'lunes o martes')+((!atcProgBloq() && (function(){ try{ return atcReglaNueva(EDIT_ID ? findById(EDIT_ID) : null); }catch(e){ return false; } })()) ? (' desde el '+fmtFechaCorta(ATC_DIAS_DESDE)+'/'+ATC_DIAS_DESDE.slice(0,4)) : '')+')')) : 'Fecha de entrega');   // (Fable A3) · 📅 (14/12) la ATC nueva, desde enero 2027
   var inf=document.getElementById('f-avisa-info'); if(inf) inf.hidden=!on;
   var ff=document.getElementById('f-fecha');
   if(ff && on){ ff.min=tomorrowStr(); ff.max=stockSumarDias(todayStr(), AVISA_MAX_DIAS); }
@@ -30930,6 +30931,7 @@ function pintarDocTipo(limpiar){
     updateMetodoVisibility();
   }
   pintarMotivoAtc(limpiar);
+  try{ var _abq=document.getElementById('atc-bloq'); if(_abq){ _abq.hidden=!(tipo==='ATC' && atcProgBloq()); if(!_abq.hidden) _abq.textContent='🔒 '+atcDiaMalTxt('', true); } }catch(e){}   // 🔒 (23/12) se dice antes de que lo llene
   pintarRpt(limpiar);
   /* 📦 (propuesta 76) Una ATC o una RPT no llevan «El cliente avisa cuándo»: si estaba tildada, se saca y la fecha (que era la de volver
      a llamar) queda vacía para poner la de entrega. */
@@ -46549,6 +46551,7 @@ function abrirProgramarDevAtc(id, opt){
   opt=opt||{}; PDEV_DESDE={ id:String(id), desde:opt.desde||'' };
   var p=findById(id); if(!p){ toast('No encontré esa ATC','err'); return; }
   if(!atcFueRecogida(p)){ toast('Primero hay que recogerlo: la devolución se programa después del recojo','err'); return; }
+  if(atcProgBloq() && !UNLOCKED){ toast((opt.trasRecoger ? '✓ Quedó recogido. ' : '')+'🔒 '+atcDiaMalTxt('', true),'err',9000); return; }
   var a=atcDe(p)||{}, hoy=todayStr(), f0=a.pdev||proximoDiaEntrega(), t0=normTurno(a.pturno||'AM');
   var cuposTxt=function(f){
     var am=cuposUsadosTurno(f,'AM'), pm=cuposUsadosTurno(f,'PM');
@@ -66281,7 +66284,15 @@ function atcDiaPermitido(f){ return ATC_DIAS_RECOJO.indexOf(dowDe(f))>=0; }
 var ATC_DIAS_DESDE='2027-01-04';
 function atcReglaNueva(p){ if(!p || !esATC(p.oc)) return true; var a=atcDe(p); return !!(a && a.dr); }
 function atcDiaOk(f, nueva){ return atcDiaPermitido(f) && (!nueva || String(f)>=ATC_DIAS_DESDE); }
+/* 🔒 (23/12, dueño: «bloquea las ATC CONTRA COSTO hasta nuevo aviso, igual que las de garantía», «EL PROGRAMAR ATC BLOQUEALO») PROGRAMAR ATC, BLOQUEADO: sin la
+   contraseña nadie pone ni cambia el DÍA de una ATC (garantía o contra costo, nueva o ya cargada, recojo o devolución); con ella, pregunta. Las que ya tenían
+   día lo conservan, y cambiar solo el turno no se mira. Para volver a la regla de antes (lunes o martes desde `ATC_DIAS_DESDE`): `ATC_PROG_BLOQ=false`, SOLO
+   si el dueño lo pide. En Playwright, con `ATC_BLOQ_PRUEBA`. */
+var ATC_PROG_BLOQ=true;
+function atcProgBloq(){ return ATC_PROG_BLOQ && !(typeof navigator!=='undefined' && navigator.webdriver && !window.ATC_BLOQ_PRUEBA); }
+function atcFrenoTit(){ return atcProgBloq() ? 'Programar ATC está bloqueado' : 'Las ATC van lunes o martes'; }
 function atcDiaMal(f, prev){
+  if(atcProgBloq()) return !!f && !(prev && esATC(prev.oc) && prev.fecha===f);
   if(typeof navigator!=='undefined' && navigator.webdriver && !window.ATC_DIA_PRUEBA) return false;
   if(!f) return false;
   var nueva=atcReglaNueva(prev);
@@ -66292,6 +66303,7 @@ function atcDiaMal(f, prev){
 }
 /* El texto del freno: con el piso de enero si es una ATC nueva. */
 function atcDiaMalTxt(f, nueva){
+  if(atcProgBloq()) return 'Programar ATC está bloqueado hasta nuevo aviso (garantía y contra costo).'+(UNLOCKED ? '' : ' Solo Administración puede, con la contraseña.');
   var dia=fmtFecha(f)+' es '+diaSemana(f);
   if(nueva && String(f)<ATC_DIAS_DESDE) return 'Las ATC se agendan solo los LUNES o MARTES desde el '+fmtFecha(ATC_DIAS_DESDE)+' (el '+dia+'). Elegí un lunes o un martes desde esa fecha.';
   return 'Las ATC se agendan solo los LUNES o MARTES. El '+dia+': elegí un lunes o un martes.';
@@ -66299,12 +66311,15 @@ function atcDiaMalTxt(f, nueva){
 /* Para mover una ATC NUEVA (programar o cambiar la devolución, 📅 Reprogramar, «No salió · reprogramar»): sin la contraseña no deja; con
    ella pregunta. Devuelve true si hay que frenar (o esperar la respuesta). Las ya cargadas no se miran acá. */
 function atcFechaFrena(p, f, otra){
-  if(typeof navigator!=='undefined' && navigator.webdriver && !window.ATC_DIA_PRUEBA) return false;
-  if(!p || !esATC(p.oc) || !atcReglaNueva(p) || !f || atcDiaOk(f, true)) return false;
+  if(!p || !esATC(p.oc) || !f) return false;
+  if(!atcProgBloq()){
+    if(typeof navigator!=='undefined' && navigator.webdriver && !window.ATC_DIA_PRUEBA) return false;
+    if(!atcReglaNueva(p) || atcDiaOk(f, true)) return false;
+  }
   if(!UNLOCKED){ toast('🎧 '+atcDiaMalTxt(f, true),'err',9000); return true; }
   var r=preguntaYa('🎧 '+atcDiaMalTxt(f, true)+'\n\nVos tenés la clave de Administración.\n\nAceptar: agendarla igual ese día.\nCancelar: cambiar el día.',
-    { icono:'🎧', aviso:true, titulo:'Las ATC van lunes o martes', lineas:[atcDiaMalTxt(f, true)+' Un vendedor no puede; vos tenés la clave de Administración.'],
-      no:'📅 Cambiar el día', si:'💾 Agendarla igual' }, otra);
+    { icono:'🎧', aviso:true, titulo:atcFrenoTit(), lineas:[atcDiaMalTxt(f, true)+' Un vendedor no puede; vos tenés la clave de Administración.'],
+      no:atcProgBloq() ? 'No programarla' : '📅 Cambiar el día', si:'💾 Agendarla igual' }, otra);
   return r!==true;
 }
 function atcFabDesdeFicha(id){ marcarRecogidoFab(id); try{ renderAdmin(); }catch(e){} try{ reabrirFicha(id); }catch(e){} }
@@ -75623,7 +75638,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-23-b';
+var PANEL_V='2026-12-23-c';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
