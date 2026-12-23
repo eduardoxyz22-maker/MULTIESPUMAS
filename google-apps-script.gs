@@ -13016,7 +13016,7 @@ function kcPendientes_(vals, ahora) {
     if (!id || id.indexOf('__') === 0 || id.indexOf(BORRADOR_PREF) === 0 || ts < KC_REP_DESDE || ahora - ts < KC_REP_ESPERA * 60000) continue;
     if (H[id] && H[id].ok) continue;
     var rec = rowToRec_(vals[i]);
-    if (kcKleadDe_(rec) || kcNoEs_(rec) || !kcCel8_(rec.celular)) continue;
+    if (kcKleadDe_(rec) || kcNoEs_(rec) || kcCel8_(rec.celular).length < 8) continue;   // con 7 números no se crea un contacto con el celular mal
     var total = Math.round(Number(waVentaTotal_(rec)) || 0);
     if (total > 0) L.push({ id:id, ts:ts, total:total });
   }
@@ -13081,7 +13081,7 @@ function kcCierreCuerpo_(sh, rec, id, total, body, out) {
     return kcCerrar_(m, rec, id, lead, total, out, false);
   }
   if (!uid) { out.hecho = 'nada'; out.motivo = 'no encontré a «' + String(rec.vendedor || '') + '» entre los usuarios de Kommo'; return out; }
-  if (!cel8) return kcDudas_(m, uid, ocupado, out, 'sin_celular', [], false);
+  if (cel8.length < 8) return kcDudas_(m, uid, ocupado, out, 'sin_celular', [], false);
   var auto = !!body.auto || kcDeTienda_(rec), b = kcBuscar_(m, uid, cel8, ocupado, rec);
   if (b.error) { out.hecho = 'error'; out.motivo = b.error; return out; }
   if (b.leads.length === 1) return kcCerrar_(m, rec, id, String(b.leads[0].id), total, out, false);

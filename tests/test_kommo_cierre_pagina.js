@@ -151,7 +151,7 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve('pedidos.html');
   console.log('\n── 5. Lo llama submitPedido ──');
   const r6 = await ev(() => { var s = submitPedido.toString(); return { after:/function after\(wasEdit\)[\s\S]*kcTrasGuardar\(rec, prev\)/.test(s), prev:/var prev = isEdit \? findById\(EDIT_ID\) : null/.test(s) }; });
   chk('⚠️ a. `after` (la venta YA guardada) llama a kcTrasGuardar con el pedido de antes de editar', r6.after && r6.prev, r6);
-  const r7 = await p.evaluate(() => { const t = STATE.find(x => esVentaTienda(x) && !esATC(x.oc) && !esRPT(x.oc)), a = SERVER_VER, o = {};
+  const r7 = await ev(() => { const t = STATE.find(x => esVentaTienda(x) && !esATC(x.oc) && !esRPT(x.oc)), a = SERVER_VER, o = {};
     SERVER_VER = '2026-12-23-e'; o.antes = kcEsVenta(t); SERVER_VER = '2026-12-23-f'; o.ahora = kcEsVenta(t); o.txt = kcDudasHtml(t.id, { motivo:'ninguno', leads:[] }); SERVER_VER = a; return o; });
   chk('⚠️ c. la venta de tienda también se pide, solo con el servidor 2026-12-23-f, y la caja dice que en una hora se une sola', r7.antes === false && r7.ahora === true && /en una hora se une o se crea sola/.test(r7.txt), r7);
   chk('b. sin errores de la página', errores.length === 0, errores.join(' | '));

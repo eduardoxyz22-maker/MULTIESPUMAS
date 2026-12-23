@@ -3903,8 +3903,10 @@ Salieron de mirar SOLO octubre (`scratchpad/reales`, el dueño rechazó 34-73 po
   crea, sin preguntar. `kcRepaso_` (desde `kommoRepaso`) hace lo mismo con cualquier venta que a los 45 min nadie unió, cargada desde `KC_REP_DESDE` (23/12); traer las de antes =
   cambiar esa fecha, solo si el dueño lo pide. Sin celular no se puede. ⚠️ Un lead ya en «Compradores» sirve solo si su «Fecha contrato» es de esta compra (`kcMismaCompra_`, 10 días):
   antes pisaba la compra vieja del mismo cliente. El lead de OTRA vendedora nunca se toca: se crea el suyo. `KOMMO_CIERRE_REPASO=0` apaga el repaso.
-  🔎 Fernando y Mauricio (23/12): de 35 ventas de Fernando unidas, 34 están a su nombre (1 lead borrado) y ninguna cerrada como Mauricio; el dashboard da 35 a 14 porque 37 de las 56 de
-  Fernando son de tienda (no cerraban) y Mauricio pasa las suyas a mano (22 en diciembre). `herramientas/responsables_suena.py` (solo lectura).
+  🔎 Fernando y Mauricio (23/12): de 35 ventas de Fernando unidas, 34 están a su nombre (1 lead borrado) y ninguna cerrada como Mauricio; el dashboard da 35 a 14 porque 40 de sus 52 no están unidas, 37 de
+  tienda (no cerraban) y Mauricio pasa las suyas a mano (22 en diciembre). `herramientas/responsables_suena.py` (solo lectura).
+  💸 Los «más de Bs 100 mil» de Mauricio (23/12): UN lead de julio (el de la 12-148, Bs 1.595) donde se fueron cargando los productos de otras ventas desde agosto; Kommo suma
+  los productos solo y lo dejó en Bs 73.510, y el 10/12 el panel le puso la fecha de contrato de diciembre (lo que evita `kcMismaCompra_`).
 - **91 en Sueña, la BANDEJA** (`.gs` 2026-11-20-b, 20/11; dueño: *«¿por qué a los de Sueña no les caza sus ventas en Kommo como a los de Heaven?»*): el
   repaso de cada 5 min (`kommoRepaso`) miraba SOLO el Kommo de Heaven. Ahora además `kommoRepasoSuena_` (con `KOMMO_TOKEN_SUENA`; `KOMMO_SUENA_BANDEJA=0` lo
   apaga) trae los leads de Sueña en «COMPRO» (etapa y embudo de `kcMeta_`) y arma el borrador con KC_CTA='suena': `kGet_` va a ese Kommo con su token,

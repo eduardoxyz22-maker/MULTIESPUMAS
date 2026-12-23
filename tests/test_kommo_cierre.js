@@ -271,11 +271,11 @@ console.log('\n── 5b. La venta de tienda y el repaso: se busca, se cierra o 
   const min = (n) => Date.now() - n * 60000, F = (o) => fila(Object.assign({ ts:min(120) }, o));
   const p = (x) => { const y = x.slice(); y[12] = 3500; return y; };
   K = kommoBase(); contacto(K, 5001, 'C', '70011122', [4001]); lead(K, 4001, {});
-  const FI = [p(F({ id:'r1' })), p(F({ id:'r2', cel:'70099900' })), p(F({ id:'nueva', cel:'70099901', ts:min(5) })), p(F({ id:'sincel', cel:'' })), p(F({ id:'edu', cel:'70099902', vend:'Eduardo Añez' })),
+  const FI = [p(F({ id:'r1' })), p(F({ id:'r2', cel:'70099900' })), p(F({ id:'nueva', cel:'70099901', ts:min(5) })), p(F({ id:'sincel', cel:'' })), p(F({ id:'cel7', cel:'7001112' })), p(F({ id:'edu', cel:'70099902', vend:'Eduardo Añez' })),
     p(F({ id:'atc', cel:'70099903', oc:'ATC 12-001' })), p(F({ id:'vieja', cel:'70099904', ts:TS })), p(F({ id:'nadie', cel:'70099905', vend:'Mirian Salazar' })), p(F({ id:'unida', cel:'70099906', prods:[{ desc:'X', cant:1, precio:1, klead:'9' }] }))];
   a = cargar(FI, ON(), K); a.ctx.KC_REP_DESDE = min(60 * 24); let q = a.ctx.kcRepaso_();
   chk('⚠️ i. el repaso resuelve la que nadie contestó (cierra una, crea otra)', q.cerradas === 1 && q.creadas === 1 && a.klead('r1') === '4001' && a.klead('r2') === '70001', q);
-  chk('⚠️ j. no toca la recién cargada, sin celular, Eduardo, ATC, vieja ni la ya unida', ['nueva', 'sincel', 'edu', 'atc', 'vieja'].every(i => a.klead(i) === '') && a.klead('unida') === '9' && q.no === 1 && /usuarios de Kommo/.test(q.motivo), q);
+  chk('⚠️ j. no toca la recién cargada, sin celular, Eduardo, ATC, vieja ni la ya unida', ['nueva', 'sincel', 'cel7', 'edu', 'atc', 'vieja'].every(i => a.klead(i) === '') && a.klead('unida') === '9' && q.no === 1 && /usuarios de Kommo/.test(q.motivo), q);
   chk('k. la de entrega creada sola no dice «Visita tienda»', JSON.stringify(escrituras(a).find(x => x.p === '/leads/complex').cuerpo).indexOf(String(VISITA)) < 0);
   const n = a.llamadas.length; q = a.ctx.kcRepaso_(); chk('l. el siguiente no hace nada', q.quieto === 1 && a.llamadas.length === n, q);
   delete a.cache._m.kc_rep_quieto; q = a.ctx.kcRepaso_(); chk('m. y tampoco insiste con la que Kommo no pudo', a.llamadas.length === n && q.creadas === 0, q);
