@@ -4079,7 +4079,10 @@ saludo de antes (`nbSaludoViejo`). Espera al ingreso y a los anuncios; un panel 
   con el turno lleno, `cambiarTurno` pregunta y, con la 🛡️ clave para forzar (ADMIN_KEY, no la del candado), pasa con `forzar` como 📅 Reprogramar. Domingo,
   feriado y sábado a la tarde siguen sin turno. `tests/test_turno_forzar.js` (10).
 
-## 🔎 La auditoría de Fable del 22/12 (23/12; EN MI COPIA, página y servidor 2026-12-23-a, sin publicar)
+## 🔎 La auditoría de Fable del 22/12 (23/12; PUBLICADO 23/12 con OK del dueño, página y servidor 2026-12-23-a)
+- 👇 **«Ya lo recibí» en los resúmenes del efectivo** (23/12): Meta manda el botón de una plantilla con `context.id` = el mensaje que lo traía. La regla «un texto que CITA una
+  pregunta vieja no anota» (19-a) lo tomaba por viejo: `waErResponder_` no la aplica a `inicio`. ⚠️ En las pruebas del webhook un botón de plantilla va SIEMPRE con `context`; no agregar
+  líneas arriba de la 169 de `test_wa_er.js` (`test_caja_1219` copia ese pedazo).
 - 🛑 `crsFreno`: los pagos de la venta que se guarda cuentan tengan la fecha que tengan (`crsPagosDe(p, true)` → `ya`; `crsNuevo`): antes una fecha de noviembre
   salteaba el control. `crsFaltaDe` usa las mismas reglas que el freno. El rojo no vence a los 45 días (`crsTodos` desde CRS_DESDE).
 - 🚚 `cpvEstado` descuenta el recargo por entrega que va en la MISMA transferencia (`fle`). El voucher de tarjeta, igual en Contabilidad que en el formulario.
