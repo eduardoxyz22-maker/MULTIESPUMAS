@@ -1,0 +1,28 @@
+name: Contar anuncios de Sueña (solo lectura)
+
+# (23/12, dueño: «solo de sueña») Cuántos leads y ventas de Sueña saben de qué anuncio vinieron. A Kommo solo GET, al panel solo `list`.
+# ⚠️ El registro es PÚBLICO: solo cantidades y números de anuncio. No commitea nada.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/pedidos-fecha-entrega-bgt0em']
+    paths:
+      - 'herramientas/contar_anuncios_suena.py'
+      - '.github/workflows/contar-anuncios-suena.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  contar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Contar
+        env:
+          KOMMO_TOKEN_SUENA: ${{ secrets.KOMMO_TOKEN_SUENA }}
+          PANEL_URL: ${{ secrets.PANEL_URL }}
+          PANEL_KEY: ${{ secrets.PANEL_KEY }}
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
+        run: python3 herramientas/contar_anuncios_suena.py
