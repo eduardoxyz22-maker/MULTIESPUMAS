@@ -267,6 +267,9 @@ console.log('\n── 5b. La venta de tienda y el repaso: se busca, se cierra o 
   K = kommoBase(); contacto(K, 5001, 'C', '70011122', [4001]); lead(K, 4001, { responsible_user_id:UID_MARIA });
   a = cargar([T({ id:'t1' })], ON(), K); r = a.cerrar({ id:'t1', total:3500 });
   chk('⚠️ h. el lead es de OTRA vendedora: no se toca ni cambia de dueña; se crea el suyo', r.hecho === 'creado' && K.leads[4001].status_id === 103 && K.leads[4001].responsible_user_id === UID_MARIA && K.leads[r.lead].responsible_user_id === UID_CAROLA, r);
+  K = kommoBase(); contacto(K, 5001, 'C', '70011122', [4001]); lead(K, 4001, { status_id:ETAPA, price:1595, custom_fields_values:fc(1) });
+  a = cargar([fila({ id:'kommo-4001', oc:'', estado:'Borrador Kommo', prods:[] }), T({ id:'t0', prods:[{ desc:'X', cant:1, precio:1595, klead:'4001' }] }), T({ id:'t1' })], ON(), K); r = a.cerrar({ id:'t1', total:3500 });
+  chk('⚠️ h2. el lead que ya es de otra venta no se comparte, aunque siga su borrador en la bandeja (12-148 / 12-164)', r.hecho === 'creado' && r.lead !== '4001' && K.leads[4001].price === 1595 && a.klead('t0') === '4001', r);
   /* el repaso */
   const min = (n) => Date.now() - n * 60000, F = (o) => fila(Object.assign({ ts:min(120) }, o));
   const p = (x) => { const y = x.slice(); y[12] = 3500; return y; };
