@@ -13,7 +13,7 @@ const PEDIDOS=process.env.PEDIDOS||path.resolve(__dirname,'..','pedidos.html');
     const mk=(id,t)=>({id,fecha:'2026-12-23',turno:t,oc:'12-'+id,cliente:'Cliente '+id,vendedor:'Isabel Robledo',productos:[{cantidad:1,desc:'COLCHON SOFT',medida:'140x190'}],celular:'70000000',zona:'Norte',ts:Date.now()-9e6,rev:1,nroDia:1});
     STATE=[mk('x1','AM')]; for(let i=0;i<llenos;i++) STATE.push(mk('p'+i,'PM'));
     window.SRV=[]; window.MALA=false; window._to=[]; toast=function(m){ window._to.push(String(m)); };
-    apiList=function(){ const L=JSON.parse(JSON.stringify(STATE)); return Promise.resolve(L); };
+    apiList=function(){ const L=JSON.parse(JSON.stringify(STATE)); return Promise.resolve({ok:true,pedidos:L}); };
     apiPost=function(x){ SRV.push(JSON.parse(JSON.stringify(x))); if(x.action!=='save') return Promise.resolve({ok:true,pedidos:[]});
       if(x.forzar && x.adminKey!=='BUENA') return Promise.resolve({ok:false,error:'admin',motivo:'clave_mal'});
       if(!x.forzar && llenos>=13) return Promise.resolve({ok:false,error:'cupos_llenos',turno:'PM',fecha:'2026-12-23'});
@@ -27,7 +27,7 @@ const PEDIDOS=process.env.PEDIDOS||path.resolve(__dirname,'..','pedidos.html');
   chk('1. turno lleno: UNA sola pregunta, ofrece forzar, con la cuenta', /ya está llena/.test(q) && /16\/13/.test(q) && /quedarían 17/.test(q), q);
   await tocar('Forzar'); let e=await est();
   chk('2. con la clave guardada pasa y el servidor la recibe', e.t==='PM' && e.sv.length===1 && e.sv[0][1] && e.sv[0][2]==='BUENA', e);
-  chk('3. dice «forzado», y desde la ficha chica no queda otra ventana abierta', e.to.some(t=>/forzado: quedan 17 de 13/.test(t)) && !e.modal, e);
+  chk('3. dice «forzado», y desde la ficha chica no queda otra ventana abierta', e.to.some(t=>/forzado: van 17 de 13/.test(t)) && !e.modal, e);
 
   await armar('BUENA',16); await p.evaluate(()=>admTurnoCambiar('x1')); await tocar('No, dejarlo'); e=await est();
   chk('4. «No, dejarlo» no toca nada', e.t==='AM' && !e.sv.length, e);
@@ -39,6 +39,20 @@ const PEDIDOS=process.env.PEDIDOS||path.resolve(__dirname,'..','pedidos.html');
 
   await armar('MALA',16); await p.evaluate(()=>{ showPedidoModal('x1'); cambiarTurno('x1','PM'); }); await tocar('Forzar'); 
   chk('8. con una clave equivocada el servidor no lo acepta y la olvida', await p.evaluate(()=>ADMIN_KEY_LOCAL==='' && _to.some(t=>/no es la del servidor/.test(t))), await p.evaluate(()=>_to.slice(-3)));
+
+  /* (23/12, auditoría de Fable) «Deshacer» tocado antes de que vuelva el guardado, y lo forzado que quedó en la cola */
+  const conSello=()=>p.evaluate(()=>{ window.H=JSON.parse(JSON.stringify(STATE)); window.RED=true; window._rv=100; apiList=function(){ return RED?Promise.resolve({ok:true,pedidos:JSON.parse(JSON.stringify(H))}):Promise.reject(new Error('Failed to fetch')); };
+    apiPost=function(x){ SRV.push(JSON.parse(JSON.stringify(x))); if(!RED) return Promise.reject(new TypeError('Failed to fetch')); if(x.action!=='save') return Promise.resolve({ok:true,pedidos:JSON.parse(JSON.stringify(H))});
+      return new Promise(z=>setTimeout(()=>{ var i=H.findIndex(q=>q.id===x.pedido.id), v=H[i]; if(Number(v.rev)!==Number(x.pedido.rev)) return z({ok:false,error:'conflicto',actual:JSON.parse(JSON.stringify(v))});
+        if(v.turno!==x.pedido.turno && !x.forzar && H.filter(q=>q.turno===x.pedido.turno&&q.fecha===x.pedido.fecha&&q.id!==v.id).length>=(x.pedido.turno==='PM'?13:12)) return z({ok:false,error:'cupos_llenos',turno:x.pedido.turno,fecha:x.pedido.fecha});
+        H[i]=Object.assign({},x.pedido,{rev:++_rv}); z({ok:true,pedido:JSON.parse(JSON.stringify(H[i]))}); },1200)); }; });
+  const hoja=()=>p.evaluate(()=>{ const v=H.find(q=>q.id==='x1'), l=findById('x1'); return {h:v.turno,l:l.turno,ch:v.vehiculo||'',lc:l.vehiculo||'',cola:getPending().length,to:_to.slice(-5)}; });
+  await armar('BUENA',16); await conSello(); await p.evaluate(()=>admTurnoCambiar('x1')); await tocar('Forzar'); await p.evaluate(()=>deshDeshacer()); await p.waitForTimeout(3600); e=await hoja();
+  chk('10. «Deshacer» enseguida de forzar: espera y deshace de verdad', e.h==='AM' && e.l==='AM' && !e.to.some(t=>/otra persona/.test(t)), e);
+  await armar('BUENA',16); await conSello(); await p.evaluate(()=>{ RED=false; admTurnoCambiar('x1'); }); await tocar('Forzar'); await p.waitForTimeout(3500);
+  await p.evaluate(()=>{ var q=findById('x1'); q.vehiculo='Carry'; persistPedido(q); }); await p.waitForTimeout(3500); const off=await hoja();
+  await p.evaluate(()=>{ RED=true; return flushPending(); }); await p.waitForTimeout(3000); e=await hoja();
+  chk('11. forzado sin señal y después el camión: al volver la red entran los dos', off.h==='AM' && off.cola===1 && e.h==='PM' && e.ch==='Carry' && !e.cola, [off,e]);
 
   await armar('BUENA',5); await p.evaluate(()=>admTurnoCambiar('x1')); await tocar('Pasar a la tarde'); e=await est();
   chk('9. con lugar, como siempre: sin preguntar de más ni forzar', e.t==='PM' && e.sv.length===1 && !e.sv[0][1] && e.to.some(t=>/quedan 7 cupos/.test(t)), e);

@@ -11543,7 +11543,11 @@ function prepararDurable(rec){
      un guardado que esperaba turno detrás de uno rechazado en firme (NO_ENCOLAR, 10 s) no entraba a la cola y el aviso
      decía «liberá espacio del navegador», que no era el motivo. */
   delete NO_ENCOLAR[rec.id];
+  /* (23/12, auditoría de Fable T2) Si lo que esperaba en la cola iba FORZADO (turno lleno, día cerrado) y esta copia sigue en el mismo día y turno,
+     también va forzada: sin eso, asignarle el camión a un pedido forzado sin señal lo mandaba común, el servidor lo rechazaba y se perdían los dos. */
+  var _v=getPending().filter(function(p){ return p && String(p.id)===String(rec.id); })[0], _fz=!!(_v && forzarColaEs(_v) && String(_v.fecha||'')===String(rec.fecha||'') && normTurno(_v.turno)===normTurno(rec.turno));
   var q=queuePending(rec), txt=q && JSON.stringify(q);
+  if(_fz && txt) forzarColaAnotar(rec.id, txt);
   if(txt && getPending().some(function(p){ return JSON.stringify(p)===txt; })) return q;
   return null;
 }
@@ -12075,7 +12079,7 @@ function dayNumMap(){ var byF={},map={},i,f; for(i=0;i<STATE.length;i++){ var p=
 /* Version del Apps Script que hay PUBLICADA (no la guardada). El servidor la manda en cada
    respuesta; sirve para saber si el "Implementar → Nueva versión" realmente se hizo. */
 var SERVER_VER='';
-var SCRIPT_VERSION_ESPERADA='2026-12-22-c';   // (22/12, 12-22-c) 🏬 Ventura Mall abre los domingos · (22/12, 12-22-b) 🏬 Carola y Fabián en Ventura Mall desde el 21/12 en el cierre del día y el del mes (lo demás anda igual con la 22-a) · (22/12) 🏦 el aviso por WhatsApp del efectivo depositado en el banco · antes «2026-12-21-b»: (21/12, b) 📷 el servidor también exige la foto de la nota de venta (falta_nota_foto) · (21/12) 👥 «Carola Patricia Landívar» = Patricia Landivar en la marca del bot · antes «2026-12-19-a»: (19/12) 🧷 el efectivo con el tilde que perdió su cobro y el bot «Ya lo recibí» en dos tiempos (Jarvis D17/D21) · (18/12) 📒 la foto diaria de las proyecciones en la hoja «Proyección diaria» · antes «2026-12-18-b»: (18/12, dueño) 🌙 el bono Titanio lo decide la foto del lunes a las 21:00 · antes «2026-12-17-e»: (17/12, Jarvis D31) 🏬 el cierre de las 21:15 pone a las vendedoras nuevas en su tienda · antes «2026-12-16-b»: (16/12) 👥 Midori Saavedra y Patricia Landivar en las vendedoras de Heaven del bot · antes «2026-12-16-a»: (16/12) 💰 la venta grande va por marca: Heaven más de 10.000, Sueña más de 5.000 · (15/12) 📌 el efectivo de noviembre sin retiro va aparte en el aviso del bot · antes «2026-12-14-a»: (14/12) 📷 hasta 10 fotos: una página sin F5 no pisa las de más ·   // (13/12) 🛡️ montos y fechas que no se pierden, la serie RPT y la referencia de ROHO · (12/12) ⚖️🤖 la pre-decisión de Claude de una revisión de venta (crvPredecir) · (10/12) Bloki para todos; antes «2026-11-23-h»:   // (23/11, 11-23-h) ✍️ «¿Quién lo atiende?» y el cruce: quien CREÓ el lead y anota en él (cualquier nota) lo atiende 15 días desde la nota; es la 21-a + eso, SIN la Papelera ni la prueba del respaldo (22-a, descartadas) · (21/11, 11-21-a) 📝 la nota de Kommo de visita o compra cuenta en «¿Quién lo atiende?» y en el cruce de ventas · (20/11, 11-20-d) 📅 un pedido NUEVO forzado (Importar ROHO para el día elegido, aunque esté lleno o cerrado) entra · (20/11, 11-20-c, IMPLEMENTADO por el dueño) 🔀 el cruce de ventas («tu cliente acaba de comprar» a la asesora que lo atendía, list.cx para «Pedir revisión») · (20/11, 11-20-b) 📄 el PDF del pedido del cliente (pdfPedido), 🔧 la ATC contra costo en el efectivo del WhatsApp y 📥 las ventas de Sueña desde su Kommo a la bandeja (20/11, 11-20-a) 📞 «¿Quién lo atiende?» (quienAtiende) · antes: (16/11, 11-16-a) 💬 el chat del equipo, 🤖 Claude lee las observaciones, las fotos de las ATC y la nota contra los precios, 🧠 el porqué de la semana, la mano del equipo, las ATC, los productos y el stock de la semana, 🏆 el bono Titanio con la foto del lunes · antes: (15/11, 11-15-a) 💳 el voucher de la tarjeta trae el lote, la autorización y el banco del POS (mejora 331: la página los muestra y compara solo con esta versión); el cierre del día con la meta y las tiendas, por qué se movió la proyección, el cierre del mes, Black Friday y las preguntas del dueño (332, 336, 339, 340, 341)
+var SCRIPT_VERSION_ESPERADA='2026-12-23-a';   // (23/12) 👤 el efectivo de Patricia con su nombre largo, junto · (22/12, 12-22-c) 🏬 Ventura Mall abre los domingos · (22/12, 12-22-b) 🏬 Carola y Fabián en Ventura Mall desde el 21/12 en el cierre del día y el del mes (lo demás anda igual con la 22-a) · (22/12) 🏦 el aviso por WhatsApp del efectivo depositado en el banco · antes «2026-12-21-b»: (21/12, b) 📷 el servidor también exige la foto de la nota de venta (falta_nota_foto) · (21/12) 👥 «Carola Patricia Landívar» = Patricia Landivar en la marca del bot · antes «2026-12-19-a»: (19/12) 🧷 el efectivo con el tilde que perdió su cobro y el bot «Ya lo recibí» en dos tiempos (Jarvis D17/D21) · (18/12) 📒 la foto diaria de las proyecciones en la hoja «Proyección diaria» · antes «2026-12-18-b»: (18/12, dueño) 🌙 el bono Titanio lo decide la foto del lunes a las 21:00 · antes «2026-12-17-e»: (17/12, Jarvis D31) 🏬 el cierre de las 21:15 pone a las vendedoras nuevas en su tienda · antes «2026-12-16-b»: (16/12) 👥 Midori Saavedra y Patricia Landivar en las vendedoras de Heaven del bot · antes «2026-12-16-a»: (16/12) 💰 la venta grande va por marca: Heaven más de 10.000, Sueña más de 5.000 · (15/12) 📌 el efectivo de noviembre sin retiro va aparte en el aviso del bot · antes «2026-12-14-a»: (14/12) 📷 hasta 10 fotos: una página sin F5 no pisa las de más ·   // (13/12) 🛡️ montos y fechas que no se pierden, la serie RPT y la referencia de ROHO · (12/12) ⚖️🤖 la pre-decisión de Claude de una revisión de venta (crvPredecir) · (10/12) Bloki para todos; antes «2026-11-23-h»:   // (23/11, 11-23-h) ✍️ «¿Quién lo atiende?» y el cruce: quien CREÓ el lead y anota en él (cualquier nota) lo atiende 15 días desde la nota; es la 21-a + eso, SIN la Papelera ni la prueba del respaldo (22-a, descartadas) · (21/11, 11-21-a) 📝 la nota de Kommo de visita o compra cuenta en «¿Quién lo atiende?» y en el cruce de ventas · (20/11, 11-20-d) 📅 un pedido NUEVO forzado (Importar ROHO para el día elegido, aunque esté lleno o cerrado) entra · (20/11, 11-20-c, IMPLEMENTADO por el dueño) 🔀 el cruce de ventas («tu cliente acaba de comprar» a la asesora que lo atendía, list.cx para «Pedir revisión») · (20/11, 11-20-b) 📄 el PDF del pedido del cliente (pdfPedido), 🔧 la ATC contra costo en el efectivo del WhatsApp y 📥 las ventas de Sueña desde su Kommo a la bandeja (20/11, 11-20-a) 📞 «¿Quién lo atiende?» (quienAtiende) · antes: (16/11, 11-16-a) 💬 el chat del equipo, 🤖 Claude lee las observaciones, las fotos de las ATC y la nota contra los precios, 🧠 el porqué de la semana, la mano del equipo, las ATC, los productos y el stock de la semana, 🏆 el bono Titanio con la foto del lunes · antes: (15/11, 11-15-a) 💳 el voucher de la tarjeta trae el lote, la autorización y el banco del POS (mejora 331: la página los muestra y compara solo con esta versión); el cierre del día con la meta y las tiendas, por qué se movió la proyección, el cierre del mes, Black Friday y las preguntas del dueño (332, 336, 339, 340, 341)
 // antes:   // (14/11, 11-14-b) 🏬 la tienda del mall: los toques del mostrador y la rueda (mallToque/mallLeer), cupos de más (__cupos_extra__), apartar el lugar mientras se cobra (apartarCupo), la caja de Ventura (__caja_tienda__ con sello), la venta grande al dueño, las cotizaciones (cotGuardar/cotMarcar/cotLeer) y el bot de las 48 h (apagado: COT_BOT)
 // antes:   // (14/11, 11-14-a) 🧾 «Leer la nota» (mejora 216) y 📅 el cliente elige el día nuevo por el bot (mejora 217): los dos botones aparecen solo con esta versión · (13/11, 11-13-b) 🛰️📚 «🚚 Entregas por camión» pide `gpsHist` (cómo le fue a cada camión según el GPS: la hoja «Historial GPS») solo con esta versión · 🏭⏳ lo vencido de los mayoristas, los lunes a las 08:00 a Contabilidad (solo el servidor) · (13/11, 11-13-a) 🪶 las almohadas no cuentan como productos en el cierre del día · (11/11, 11-11-a) 🛏️💚 el cierre del día con la proyección de Heaven y de Sueña (solo el servidor)   // (09/11, 11-09-a) 👥 lo que escribe un número del equipo no es un cliente (solo el servidor)   // (07/11, 11-07-f) 📍📉💬 la ubicación 2 días antes, «cómo va cada vendedor» los lunes y el dueño le pregunta al bot (solo el servidor)
 // antes: '2026-11-07-d' (07/11) 🎙️ al que le manda un audio al bot, le recuerda que es un asistente automático; el cierre con productos y el botón
@@ -12468,7 +12472,9 @@ function apiSave(rec, opts){
   try{ prhHistAnotar(rec); }catch(e){}       // 💵 (mejora 462) …y con el precio
   try{ pagHistAnotar(rec); }catch(e){}       // 🔁💵 (mejoras 380 y 386) …y lo mismo con lo que ve Contabilidad
   if(id) SAVE_ULTIMO[id]={rec:rec, t:Date.now()};      // lo último que tocó la persona (§4eo)
-  if(!id || (opts&&opts.forzar)) return pgSeguir(id, apiSaveAhora(rec, opts));   // 🎨 (16/11, mejora 433) la ficha dice «Guardando…»
+  /* (23/12, auditoría de Fable T1) Lo forzado también se anota «en vuelo» si no hay otro viajando: el cambio siguiente del mismo pedido («Deshacer», el
+     camión) espera su turno y sale con el sello nuevo. Antes salía en paralelo con el sello viejo y volvía «lo modificó otra persona». */
+  if(!id || (opts&&opts.forzar&&SAVE_EN_VUELO[id])) return pgSeguir(id, apiSaveAhora(rec, opts));   // 🎨 (16/11, mejora 433) la ficha dice «Guardando…»
   if(!SAVE_EN_VUELO[id]){
     var p=apiSaveAhora(rec, opts);
     SAVE_EN_VUELO[id]=p;
@@ -12485,7 +12491,8 @@ function apiSave(rec, opts){
     delete SAVE_EN_ESPERA[id];
     var actual=(SAVE_ULTIMO[id]&&SAVE_ULTIMO[id].rec)||findById(id)||rec;   // lo último que TOCÓ la persona, no la copia que dejó un list tardío (§4eo)
     if(SAVE_REV[id] && (!(Number(actual.rev)>0) || Number(actual.rev)<SAVE_REV[id])) actual.rev=SAVE_REV[id];   // con el último sello conocido
-    return apiSave(actual, opts);
+    var _o=opts; if(!(_o && _o.forzar) && forzarColaEs(actual)) _o=Object.assign({}, _o||{}, { forzar:true });   // (23/12, T2) lo forzado de antes no llegó: esta copia lo lleva
+    return apiSave(actual, _o);
   };
   var q=SAVE_EN_VUELO[id].then(run, run);
   SAVE_EN_ESPERA[id]=q;
@@ -25578,7 +25585,7 @@ function ctaGuardarPago(id, i, igual){
     if(_cxG && !preguntaYa(_cxG, ctaChoferCruceO(_cxG, recibio), function(){ ctaGuardarPago(id, i, igual); })) return; }   // ❓ (16/11) en la ventana del panel
   /* 🛑 (22/12) corregirlo a MÁS de lo que cubren sus comprobantes (o pasarlo de efectivo a QR sin el comprobante) no se guarda */
   if(crsActivo() && !esATC(p.oc)){
-    var _crL=crsPagosDe(p).filter(function(x){ return x.ix!==i; }), _crCo=compsArr(c.comps!=null?c.comps:c.comp);
+    var _crL=crsPagosDe(p, true).filter(function(x){ return x.ix!==i; }), _crCo=compsArr(c.comps!=null?c.comps:c.comp);
     if(_crCo.length && !(esEnvio(c) && CTA_EDIT_M==='Efectivo')) _crL.push({ efe:CTA_EDIT_M==='Efectivo', p:p, f:f, fCarga:contaFecha(p), ant:false, metB:CTA_EDIT_M, ban:banco, monto:monto, comps:_crCo, envio:esEnvio(c), ix:i });
     var _crG=crsFreno(p, _crL, crsFaltaDe(p), function(){ ctaGuardarPago(id, i, igual); });
     if(_crG===null || _crG===false) return;
@@ -27021,7 +27028,7 @@ function ctaRegistrarPago(id){
   /* 🛑 (22/12) los comprobantes tienen que cubrir lo que se registra (también el flete): si no, no se anota */
   var _crN=[linea, linea2].filter(function(l){ return l && l.comps.length && !(_env && l.metodo==='Efectivo'); }).map(function(l){
     return { efe:l.metodo==='Efectivo', p:p, f:fecha, fCarga:contaFecha(p), ant:false, metB:l.metodo, ban:l.banco, monto:l.monto, comps:l.comps, envio:_env }; });
-  var _crC=_crN.length ? crsFreno(p, crsPagosDe(p).concat(_crN), crsFaltaDe(p), _otraP) : true;
+  var _crC=_crN.length ? crsFreno(p, crsPagosDe(p, true).concat(_crN), crsFaltaDe(p), _otraP) : true;
   if(_crC===null || _crC===false) return;
   if(_crC!==true) p.productos=(p.productos||[]).map(function(y){ return Object.assign({}, y, { crs:_crC }); });
   /* 🛑 (22/12, dueño: «si queda un saldo a favor tampoco debería permitirlo») más de lo que falta cobrar: solo con la contraseña */
@@ -29972,7 +29979,7 @@ function submitPedido(){
   /* 🛑 (22/12, dueño: «no debería dejar marcar pagado 100% si no coinciden los comprobantes») Si los comprobantes no cubren lo que se pone como
      pagado, NO se guarda (`crsFreno`): se sube lo que falta, se anota el efectivo o se deja la diferencia como saldo. Con la contraseña se
      puede confirmar «lo vi en el banco». Un pedido viejo cuya plata no se tocó no se frena. */
-  var _crF=crsFreno(rec, crsPagosDe(rec), (isEdit && prev) ? crsFaltaDe(prev) : 0, _otraVez);
+  var _crF=crsFreno(rec, crsPagosDe(rec, true), (isEdit && prev) ? crsFaltaDe(prev) : 0, _otraVez);
   if(_crF===null) return;   // ❓ leyendo la foto o esperando la respuesta
   if(_crF===false){ try{ var _crW=document.getElementById('wrap-metodo'); if(_crW) _crW.scrollIntoView({block:'center'}); }catch(e){} return; }
   if(_crF!==true) (rec.productos||[]).forEach(function(x){ if(x) x.crs=_crF; });
@@ -33364,10 +33371,18 @@ function deshTurnoOfrecer(id, antes, turno, quedan, pr){
   deshOfrecer((turno==='PM' ? '🌆 ' : '🌅 ')+(p.cliente||'El pedido')+' pasó a la '+(turno==='PM' ? 'tarde' : 'mañana')+(quedan<0 ? ' · forzado' : (' · quedan '+quedan+' cupo'+(quedan===1?'':'s'))), function(){
     var abierta=document.getElementById('modal').classList.contains('on');
     fhDonde('↩️ Deshacer');                         // 📅 (mejora 212)
-    cambiarTurno(id, antes, true);
-    if(!abierta) closeModal();                                    // `cambiarTurno` reabre la ficha: desde la ficha chica no hace falta
-    try{ renderAdmin(); }catch(e){}
+    var volver=function(){
+      cambiarTurno(id, antes, true);
+      if(!abierta) closeModal();                                    // `cambiarTurno` reabre la ficha: desde la ficha chica no hace falta
+      try{ renderAdmin(); }catch(e){}
+    };
+    if(!viaja){ volver(); return; }
+    /* (23/12, T1) el cambio todavía viaja: se espera su respuesta. Si el servidor no lo aceptó, no hay nada que deshacer (la planilla quedó como estaba). */
+    toast('↩️ Deshaciendo…','ok');
+    var sigue=function(res){ if(res && res.ok===false && RECHAZOS_FIRMES[res.error]) return; if(res && res.error==='conflicto') return; fhDonde('↩️ Deshacer'); volver(); };
+    pr.then(sigue, function(){ sigue(null); });
   });
+  var viaja=!!(pr && pr.then); if(viaja){ var _llego=function(){ viaja=false; }; pr.then(_llego, _llego); }
   deshSiRechaza(pr);                                              // (§4nl, A01) el turno rechazado tampoco se «deshace» encima del de otro
 }
 function deshRepintar(){
@@ -65426,7 +65441,7 @@ function cambiarTurno(id, turno, sinDeshacer, otraVez){
      pregunta y, con la 🛡️ clave para forzar, pasa igual — como en 📅 Reprogramar. La cuenta es `usados/lim`, no el límite dos veces (§4fh). */
   var _lleno=usados>=lim, _tq='El turno '+turno+' del '+fmtFecha(p.fecha)+' está lleno ('+usados+'/'+lim+')';
   if(_lleno && !sinDeshacer && !preguntaYa('⚠️ '+_tq+'.\n\n¿Pasarlo igual?', { icono:'⚠️', aviso:true, titulo:'La '+(turno==='PM'?'tarde':'mañana')+' ya está llena: ¿pasarlo igual?',
-      sub:(p.cliente||'')+' · '+fmtFecha(p.fecha), lineas:[_tq+'. Con este quedarían '+(usados+1)+'.', 'Hace falta la 🛡️ clave para forzar (si este aparato ya la tiene guardada, no la vuelve a pedir).'],
+      sub:(p.cliente||'')+' · '+fmtFecha(p.fecha), lineas:[_tq+'. Con este quedarían '+(usados+1)+'.'].concat((CONNECTED && SERVER_AUTH==='clave' && !ADMIN_KEY_LOCAL) ? ['Hace falta la 🛡️ clave para forzar: se pone una sola vez en este aparato.'] : []),
       no:'No, dejarlo', si:'🛡️ Forzar y pasarlo' }, _otra)) return;
   /* 🔒 El pedido que YA está en un día cerrado se sigue corrigiendo EN ese día (§4be) — pero
      el portero del servidor mira «día cerrado» también cuando solo cambia el turno, y el
@@ -65440,7 +65455,7 @@ function cambiarTurno(id, turno, sinDeshacer, otraVez){
   if(!sinDeshacer) fhDonde('botón de turno ('+(turno==='PM'?'🌆 a la tarde':'🌅 a la mañana')+')');   // 📅 (mejora 212) «Deshacer» dice el suyo
   var _pr=persistPedido(p, _forzar?{forzar:true}:undefined);
   reabrirFicha(id);
-  toast('Pasa al turno '+turno+' ✓ — '+(_lleno ? ('forzado: quedan '+(usados+1)+' de '+lim) : ('quedan '+(lim-usados-1)+' cupos')),'ok');
+  toast('Pasa al turno '+turno+' ✓ — '+(_lleno ? ('forzado: van '+(usados+1)+' de '+lim) : ('quedan '+(lim-usados-1)+' cupos')),'ok');
   if(!sinDeshacer) deshTurnoOfrecer(id, _antes, turno, lim-usados-1, _pr);   // (§4nl, A01) con el guardado, por si vuelve con un «no»
 }
 /* Editar desde la lista de carga: hay que cerrar TAMBIÉN la lista, si no el formulario
@@ -75589,7 +75604,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-22-k';
+var PANEL_V='2026-12-23-a';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -75685,6 +75700,7 @@ function verOcupado(){
     if(CTA_PAGO && compsArr(CTA_PAGO.comps).length) return 'pago';
     if(Object.keys(CTA_PAGO_POR_ID||{}).some(function(k){ return compsArr((CTA_PAGO_POR_ID[k]||{}).comps).length; })) return 'pago';
     var m=document.getElementById('modal'); if(m && m.classList.contains('on')) return 'ventana';
+    var nb=document.getElementById('nb-ov'); if(nb && nb.shadowRoot) return 'ventana';   // 🎁 (23/12, M1) el regalo de Nochebuena vive en un shadow root: no se lo ve por tamaño
     if(verVentanaAbierta()) return 'ventana';
     var ch=document.querySelector('#cht-panel textarea'); if(ch && String(ch.value||'').trim()) return 'escribiendo';   // 💬 (22/12) un mensaje del chat sin mandar
     var a=document.activeElement;
@@ -80827,7 +80843,10 @@ function cpvActivo(){ return !navigator.webdriver || !!window.CPV_PRUEBA; }
 function cpvEstado(p, soloMias){
   if(!p || !cpvActivo()) return null;
   try{ if(esFilaSistema(p) || esBorrador(p) || esATC(p.oc) || esRPT(p.oc)) return null; }catch(e){ return null; }
-  var L=compsPagosDe(p).filter(function(x){ return !x.envio; }); if(!L.length) return null;
+  var _T=compsPagosDe(p), L=_T.filter(function(x){ return !x.envio; }); if(!L.length) return null;
+  /* 🚚 (23/12, auditoría de Fable A2) El colchón y el recargo por entrega en UNA transferencia: el comprobante es por los dos. Lo del flete (con la misma
+     foto, o cobrado por banco y sin foto propia) se descuenta una vez; sin eso decía «Bs 50 a favor del cliente» y la vendedora no podía guardar. */
+  var _E=_T.filter(function(x){ return x.envio; }), fle=0;
   var vistos={}, dice=0, anot=0, n=0, mias=false, otras=cpvOtrasVentas(p);
   for(var i=0;i<L.length;i++){
     var x=L[i];
@@ -80838,12 +80857,15 @@ function cpvEstado(p, soloMias){
     var bs=x.comps.filter(function(f){ var o=IAC.res[f]; return iacBuena(o) && o.mo!=='USD'; }); if(!bs.length) continue;
     var suma=0, justo=false;
     bs.forEach(function(f){ var o=IAC.res[f], r=iacRefLimpia(o.ref)||('f:'+f); if(Math.abs(Number(o.m)-x.monto)<0.005) justo=true; if(vistos[r]) return; vistos[r]=1; suma=r2(suma+Number(o.m)); });
+    if(!justo && suma>x.monto) _E=_E.filter(function(e){
+      if((e.comps.length && !e.comps.some(function(f){ return x.comps.indexOf(f)>=0; })) || !(suma-e.monto>=x.monto-0.005)) return true;
+      suma=r2(suma-e.monto); fle=r2(fle+e.monto); return false; });
     dice=r2(dice+(justo ? x.monto : suma)); anot=r2(anot+x.monto); n++;
   }
   if(!n || (soloMias && !mias)) return null;
   var dif=r2(dice-anot), cob=contaCobrado(p), tot=prodTotal(p);
   var fav=(typeof preciosCompletos==='function' && preciosCompletos(p)) ? r2(cob+dif-tot) : 0;
-  return { dice:dice, anot:anot, dif:dif, mas:dif>=CPV_TOL, favor:(fav>=CPV_TOL ? fav : 0), total:tot, cobrado:cob, sig:[dice, anot, (fav>=CPV_TOL ? fav : 0)].join('|') };   // (revisión de Fable) la respuesta vale mientras el comprobante, lo anotado y lo a favor sean los mismos
+  return { fle:fle, dice:dice, anot:anot, dif:dif, mas:dif>=CPV_TOL, favor:(fav>=CPV_TOL ? fav : 0), total:tot, cobrado:cob, sig:[dice, anot, (fav>=CPV_TOL ? fav : 0)].join('|') };   // (revisión de Fable) la respuesta vale mientras el comprobante, lo anotado y lo a favor sean los mismos
 }
 /* Las fotos y N° de comprobante de los pagos de las OTRAS ventas de los últimos 45 días (`iasPagosRecientes`, una cuenta por lectura). */
 var CPV_OTRAS={ k:'', m:null };
@@ -80872,7 +80894,8 @@ function cpvPendiente(p){
   if(r && r.r==='dev') return e.favor>=CPV_TOL ? { e:e, r:r, k:'dev' } : null;
   return { e:e, r:null, k:'sin' };
 }
-function cpvTxt(e){
+function cpvTxt(e){ return cpvTxtBase(e)+(e && e.fle>0.005 ? (' (Ya sin contar '+iasBs(e.fle)+' del recargo por entrega.)') : ''); }
+function cpvTxtBase(e){
   if(e.favor>=CPV_TOL && e.mas) return 'El comprobante dice '+iasBs(e.dice)+', el pago está anotado '+iasBs(e.anot)+' y la venta suma '+iasBs(e.total)+': hay '+iasBs(e.favor)+' a favor del cliente (o falta cargar un producto).';
   if(e.favor>=CPV_TOL) return 'Según los comprobantes el cliente pagó '+iasBs(e.cobrado+e.dif)+' y la venta suma '+iasBs(e.total)+': hay '+iasBs(e.favor)+' a favor del cliente (o falta cargar un producto).';
   return 'El comprobante dice '+iasBs(e.dice)+' y el pago está anotado '+iasBs(e.anot)+': falta anotar '+iasBs(e.dif)+'. Corregí el pago a '+iasBs(e.dice)+'.';
@@ -80949,15 +80972,21 @@ function crsClave(f, o){
   if(r.length>=5) return 'r:'+r+'|'+r2(o.m);
   return (o.h && o.f) ? ('t:'+o.f+'|'+o.h+'|'+r2(o.m)+'|'+sinTildes(String(o.or||'')).toUpperCase()) : ('f:'+f);
 }
-function crsPagosDe(p){
+/* (23/12, auditoría de Fable A1) `todo` = para el FRENO: los pagos de ESA venta cuentan tengan la fecha que tengan (`ya`). Con una fecha tipeada antes del
+   01/12 el control no corría: Bs 4.785 con un comprobante de 1.595 quedaba PAGADO, y corregirle la fecha a noviembre sacaba el rojo. */
+function crsPagosDe(p, todo){
   if(!p || String(p.metodoPago||'').indexOf('%')<0 || esBorrador(p)) return [];
-  return compsPagosDe(p).filter(function(x){ return x.comps.length && !ctaAvVoucherTarjeta(x); }).concat(crsEfectivosDe(p));
+  var L=compsPagosDe(p).filter(function(x){ return x.comps.length && !ctaAvVoucherTarjeta(x); }).concat(crsEfectivosDe(p, todo));
+  if(todo) L.forEach(function(x){ x.ya=1; });
+  return L;
 }
+/* ¿Este pago entra en el control? Por su fecha o por la de la venta (una venta de diciembre con un pago fechado en noviembre también). */
+function crsNuevo(x){ return !!(x.ya || x.f>=CRS_DESDE || (x.p && String(contaFecha(x.p)||'')>=CRS_DESDE)); }
 /* 💵 (22/12, dueño: «corroborar el pago tanto por QR, efectivo o mixto») El efectivo va contra la foto de la nota de venta o el recibo. */
-function crsEfectivosDe(p){
+function crsEfectivosDe(p, todo){
   if(fueraDeCaja(p)) return [];
   return contaPagos(p).map(function(c, i){ return { p:p, f:c.fecha||contaFecha(p), efe:true, monto:Number(c.monto)||0, comps:compsArr(c.comps!=null?c.comps:c.comp), ix:i, met:c.metodo, env:esEnvio(c) }; })
-    .filter(function(x){ return x.met==='Efectivo' && x.monto>0 && x.comps.length && !x.env && x.f>=CRS_DESDE; });
+    .filter(function(x){ return x.met==='Efectivo' && x.monto>0 && x.comps.length && !x.env && (todo || crsNuevo(x)); });
 }
 /* {id de la venta: {k, falta, dice, monto, otras, efe, sig}} de los pagos que se le pasan. */
 function crsCalc(P){
@@ -80966,7 +80995,7 @@ function crsCalc(P){
   var raiz=function(i){ while(pad[i]!==i){ pad[i]=pad[pad[i]]; i=pad[i]; } return i; };
   var une=function(k, i){ if(ult[k]==null) ult[k]=i; else pad[raiz(i)]=raiz(ult[k]); };
   P.forEach(function(x, i){
-    if(x.f>=CRS_DESDE) une('v:'+x.p.id, i);
+    if(crsNuevo(x)) une('v:'+x.p.id, i);
     x.comps.forEach(function(f){ var o=IAC.res[f]; if(iacBuena(o) && o.mo!=='USD'){ une(crsClave(f, o), i); une('f:'+f, i); } });
   });
   var G={}, out={};
@@ -80974,7 +81003,7 @@ function crsCalc(P){
   Object.keys(G).forEach(function(g){
     var L=G[g], monto=0, dice=0, vis={}, pe=false, nl=false, tec=false, cmp=0, ef=0, ventas={}, nuevo=false;
     L.forEach(function(x){
-      monto=r2(monto+x.monto); ventas[String(x.p.id)]=x.p; if(x.f>=CRS_DESDE) nuevo=true;
+      monto=r2(monto+x.monto); ventas[String(x.p.id)]=x.p; if(crsNuevo(x)) nuevo=true;
       x.comps.forEach(function(f){
         var o=IAC.res[f]; if(!o){ pe=true; return; }
         if(iacBuena(o) && o.mo!=='USD'){ var k=crsClave(f, o); if(!vis[k] && !vis['f:'+f]) dice=r2(dice+Number(o.m)); vis[k]=vis['f:'+f]=1; cmp++; }
@@ -81004,7 +81033,9 @@ function crsCalc(P){
   return out;
 }
 function crsTodos(sinId){
-  var desde=isoDeTsBolivia(Date.now()-IAS_REFS_DIAS*86400000), out=[];
+  /* (23/12, M3) desde CRS_DESDE (o 45 días, lo que sea más atrás; 200 días como mucho): con 45 días justos lo que seguía sin respaldo se iba solo del rojo */
+  var desde=isoDeTsBolivia(Date.now()-IAS_REFS_DIAS*86400000), tope=isoDeTsBolivia(Date.now()-200*86400000), out=[];
+  if(CRS_DESDE<desde) desde=CRS_DESDE>tope ? CRS_DESDE : tope;
   (STATE||[]).forEach(function(p){ if(sinId!=null && String(p && p.id)===sinId) return; crsPagosDe(p).forEach(function(x){ if(String(x.f)>=desde) out.push(x); }); });
   return out;
 }
@@ -81050,7 +81081,7 @@ function crsFichaHtml(p){
 }
 /* Con las lecturas ya traídas, sus comprobantes todavía no se leyeron todos y lo leído no alcanza: no se dice «Pagado» (ni que falta). */
 function crsPorLeer(p){ if(!p || !crsActivo() || !IAS.refsOk) return false; var e=crsMapa()[String(p.id)]; return !!(e && e.k==='pe'); }
-function crsFaltaDe(p){ if(!p || !crsActivo()) return 0; var e=crsMapa()[String(p.id)]; return e ? e.falta : 0; }
+function crsFaltaDe(p){ if(!p || !crsActivo()) return 0; var e=crsCalc(crsTodos(String(p.id)).concat(crsPagosDe(p, true)))[String(p.id)]; return e ? e.falta : 0; }   // (23/12) con las mismas reglas que el freno
 /* Lo que el cliente pagó de más sobre lo que suman los productos (todos con precio); 0 si no hay o no corresponde. */
 function crsFavor(p){
   if(!p || noSeCobra(p) || fueraDeConta(p) || contaExcluido(p.vendedor) || !preciosCompletos(p)) return 0;
@@ -81065,6 +81096,9 @@ function crsFavorAviso(txt){
 var CRS_ESP=null, CRS_ESPERA_MS=30000;
 function crsFreno(p, P, antes, otraVez){
   if(!crsActivo() || !P.length || esATC(p.oc) || esRPT(p.oc)) return true;
+  P=P.filter(function(x){ return x.efe || !ctaAvVoucherTarjeta(x); });   // (23/12, M2) el voucher del POS pegado en la nota, igual en Contabilidad que en el formulario
+  if(!P.length) return true;
+  P.forEach(function(x){ x.ya=1; });
   var e=crsCalc(crsTodos(String(p.id)).concat(P))[String(p.id)];
   if(!e || !(e.falta>(Number(antes)||0)+0.005)) return true;
   var r=crsRespDe(p); if(r && r.sig===e.sig) return true;
@@ -81168,7 +81202,7 @@ function crsAviso(vis, v){
    Contabilidad o Administración. Cada foto se pide una vez por página abierta y el servidor la lee UNA sola vez. */
 function crsLeerFaltan(){
   if(!(UNLOCKED || quienRol()==='conta') || !IAS.refsT || IAS.refsCorre || (navigator.webdriver && !window.CRS_LEER_PRUEBA)) return;
-  var fs=[]; crsTodos().forEach(function(x){ if(x.f>=CRS_DESDE) x.comps.forEach(function(f){ if(!IAC.res[f] && fs.indexOf(f)<0) fs.push(f); }); });
+  var fs=[]; crsTodos().forEach(function(x){ if(crsNuevo(x)) x.comps.forEach(function(f){ if(!IAC.res[f] && fs.indexOf(f)<0) fs.push(f); }); });
   if(fs.length) ctaAvLeerPagando(fs).then(function(n){ if(n){ cpvRepintar(); try{ renderContaSiActiva(); }catch(e){} } });
 }
 /* fin 🛑 (22/12) */
@@ -90637,7 +90671,9 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   }
   /* 🎁 EL REGALO DE NOCHEBUENA (22/12, diseño de Jarvis, Drive carpeta 18): Bloki en 3D abre el regalo, con música, fuegos y la dedicatoria de
      Eduardo. Vive en `nochebuena.js` (5,4 MB: se baja SOLO el 24, sin nada de afuera); al cambiarlo, subir NB_MOD_V. Si no baja o no se puede
-     preparar, sale el saludo de siempre (`nbSaludoViejo`). Una vez por día y aparato: se anota recién cuando la tarjeta está a la vista. */
+     preparar, sale el saludo de siempre (`nbSaludoViejo`). Una vez por día y aparato.
+     (23/12, auditoría de Fable) Se anota recién cuando ALGUIEN lo abre o lo cierra (abierto solo a medianoche no lo da por visto, y una recarga
+     tampoco); espera a que se deje de cargar un pedido y a que no haya otra ventana; el 25 se apagan los adornos sin recargar. */
   var NB_MOD_V='20261222a', NB_ESPERA_MS=25000, modulo=null, abriendo=false;
   function hoyIso(){ return new Date(Date.now()-4*3600000).toISOString().slice(0,10); }
   function anotar(){ try{ localStorage.setItem('me_nb_saludo', hoyIso()); }catch(e){} }
@@ -90659,7 +90695,9 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     if((!forzar && yaSalio()) || abriendo || document.getElementById('nb-ov')) return Promise.resolve(false);
     abriendo=true;
     var asis=null, vis='';
-    var soltar=function(){ if(asis){ asis.style.visibility=vis; asis=null; } };
+    var yendose=false, visto=false, irse=function(){ yendose=true; };
+    window.addEventListener('pagehide', irse, true);
+    var soltar=function(){ if(asis){ asis.style.visibility=vis; asis=null; } window.removeEventListener('pagehide', irse, true); if(visto && !yendose) anotar(); };
     return cargarModulo().then(function(M){
       asis=document.getElementById('asis'); if(asis){ vis=asis.style.visibility; asis.style.visibility='hidden'; }
       var c=M.abrir({ nombre:nombre(), gracias:'Gracias por ser un equipo. Que esta noche les sobren abrazos.', alCerrar:soltar })   /* «ser un equipo»: corrección del dueño, 22/12 */;
@@ -90667,7 +90705,10 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
       /* en pantallas grandes el panel va agrandado (`--vz`): la tarjeta mide en vh/vw y se salía. Se le saca ese agrandado a ella sola. */
       try{ var h=document.getElementById('nb-ov'), dl=h && h.shadowRoot && h.shadowRoot.querySelector('dialog'), z=zoomPag(); if(dl && z>1) dl.style.zoom=1/z; }catch(e){}
       return c.listo;
-    }).then(function(){ abriendo=false; anotar(); return true; }, function(){ abriendo=false; soltar(); nbSaludoViejo(forzar); return false; });
+    }).then(function(){ abriendo=false; if(!document.getElementById('nb-ov')) return false;
+      visto=true;                                     // ya está a la vista: abrirlo o cerrarlo lo da por visto
+      try{ document.getElementById('nb-ov').shadowRoot.querySelector('#regalo').addEventListener('click', anotar); }catch(e){}
+      return true; }, function(){ abriendo=false; visto=false; soltar(); nbSaludoViejo(forzar); return false; });
   };
   function nbSaludoViejo(forzar){
     if(!forzar){ var d=''; try{ d=localStorage.getItem('me_nb_saludo')||''; }catch(e){} if(d===new Date(Date.now()-4*3600000).toISOString().slice(0,10) && !forzado) return; }
@@ -90693,18 +90734,24 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     document.documentElement.classList.add('nochebuena');
     nieveHdr();
     if(navigator.webdriver && !window.NB_PRUEBA) return;
-    if(!yaSalio()) cargarModulo().catch(function(){});   // que ya esté lista cuando termine de entrar
-    var intentos=0, t=setInterval(function(){
-      intentos++;
-      var tapa=document.querySelector('#quien:not([hidden]), #anu-grito:not([hidden]), .login-ov:not([hidden])');
-      if(tapa && intentos<120) return;
-      clearInterval(t); window.nbSaludo();
+    if(yaSalio()) return;
+    /* Se baja ya (5,4 MB) y se muestra recién con el archivo listo, sin nadie escribiendo, sin un pedido a medio cargar y sin otra ventana arriba. */
+    var listo=false, asentar=function(){ listo=true; }, bajar=function(){ cargarModulo().then(asentar, asentar); };   // después de que cargó el panel: no lo demora
+    if(document.readyState==='complete') bajar(); else window.addEventListener('load', bajar);
+    var tecla=0; document.addEventListener('keydown', function(){ tecla=Date.now(); }, true);
+    var reloj=setInterval(function(){
+      if(!window.nochebuenaHoy() || yaSalio()){ clearInterval(reloj); return; }
+      if(!listo || document.querySelector('#quien:not([hidden]), #anu-grito:not([hidden]), .login-ov:not([hidden])')) return;
+      var oc=''; try{ oc=verOcupado(); }catch(e){}
+      if(/^(pedido|corrigiendo|enviando|guardando|pago|ventana)$/.test(oc) || (oc==='escribiendo' && Date.now()-tecla<15000)) return;
+      clearInterval(reloj); window.nbSaludo();
     }, 1500);
   }
   function empezar(){ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar(); }
-  if(window.nochebuenaHoy()){ document.documentElement.classList.add('nochebuena'); empezar(); return; }
+  function apagar(){ if(forzado) return; var t=setInterval(function(){ if(!window.nochebuenaHoy()){ clearInterval(t); document.documentElement.classList.remove('nochebuena'); var n=document.querySelector('.nb-nieve-hdr'); if(n) n.remove(); } }, 60000); }   // el 25, sin recargar
+  if(window.nochebuenaHoy()){ document.documentElement.classList.add('nochebuena'); empezar(); apagar(); return; }
   /* el panel quedó abierto desde el 23 (la app de escritorio): al llegar el 24 se prende solo, sin recargar */
-  if(hoyBo()==='12-23') var vig=setInterval(function(){ if(window.nochebuenaHoy()){ clearInterval(vig); empezar(); } }, 60000);
+  if(/^12-(1\d|2[0-3])$/.test(hoyBo())) var vig=setInterval(function(){ if(window.nochebuenaHoy()){ clearInterval(vig); empezar(); apagar(); } }, 60000);
 })();
 /* 🎄🚚 LA RUTA DE NAVIDAD EN 3D DE JARVIS (21/12; dueño: «jarvis te pasó el nuevo modelo de navidad para el fondo de arriba»; Drive, carpeta
    «10 · Navidad 3D · Recorrido con parada · Para Claudio»). Archivos aparte en `navidad3d/` (navidad.css, navidad.js y 4 WebP, 2,3 MB): se

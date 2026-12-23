@@ -129,6 +129,13 @@ seccion('2. Lo que no avisa, y lo que cambia', () => {
   S = nuevo({ WA_EFECTIVO: '' }); S.post({ action: 'save', pedido: RET() });
   chk('2f. sin WA_EFECTIVO, solo al dueño', sale(S).map(x => x.to).join() === '59170000099');
 });
+seccion('2b. Patricia con su nombre largo (23/12, auditoría de Fable)', () => {
+  poner('2026-12-22 11:00'); const S = servidor(Object.assign({}, ON)); const n = 'Carola Patricia Landívar';
+  S.cargar([Object.assign(V('1', 5810), { vendedor: n }), Object.assign(V('2', 1200), { vendedor: 'Patricia Landivar' })]);
+  S.post({ action: 'save', pedido: RET({ vendedor: 'Patricia Landivar' }) }); const L = sale(S);
+  chk('2g. sus ventas con el nombre largo y su depósito con el corto son de la misma persona: le quedan 1.200', L.length === 2 && /1\.200/.test(L[0].p[4]), L[0]);
+  chk('2h. Carola Chavez sigue siendo otra persona', S.ctx.waEfeNorm_('Carola Chávez') === 'carola chavez' && S.ctx.waEfeNorm_('Carola Patricia Landívar') === 'patricia landivar' && S.ctx.waEfeNorm_('Peñasco') === 'penasco');
+});
 seccion('3. La plantilla', () => {
   poner('2026-12-22 11:00'); const S = nuevo(); const T = S.ctx.WA_PLANTILLAS.find(x => x.n === 'deposito_banco');
   chk('3a. cinco datos y su ejemplo', T && /\{\{5\}\}/.test(T.t) && !/\{\{6\}\}/.test(T.t) && T.e.length === 5);

@@ -4078,3 +4078,12 @@ saludo de antes (`nbSaludoViejo`). Espera al ingreso y a los anuncios; un panel 
 - 🛡️ **El botón «A tarde / A mañana» también fuerza** (22/12, dueño: *«Ernesto quiere mover turnos y no le permite forzar… debería poder»*; página 2026-12-22-k):
   con el turno lleno, `cambiarTurno` pregunta y, con la 🛡️ clave para forzar (ADMIN_KEY, no la del candado), pasa con `forzar` como 📅 Reprogramar. Domingo,
   feriado y sábado a la tarde siguen sin turno. `tests/test_turno_forzar.js` (10).
+
+## 🔎 La auditoría de Fable del 22/12 (23/12; EN MI COPIA, página y servidor 2026-12-23-a, sin publicar)
+- 🛑 `crsFreno`: los pagos de la venta que se guarda cuentan tengan la fecha que tengan (`crsPagosDe(p, true)` → `ya`; `crsNuevo`): antes una fecha de noviembre
+  salteaba el control. `crsFaltaDe` usa las mismas reglas que el freno. El rojo no vence a los 45 días (`crsTodos` desde CRS_DESDE).
+- 🚚 `cpvEstado` descuenta el recargo por entrega que va en la MISMA transferencia (`fle`). El voucher de tarjeta, igual en Contabilidad que en el formulario.
+- 🔁 Lo forzado se anota en `SAVE_EN_VUELO`; «Deshacer» un turno espera la respuesta; una copia nueva de algo forzado en la cola sigue forzada (`prepararDurable`).
+- 👤 `.gs`: `waEfeNorm_` con `WA_VEND_ALIAS` (Patricia = Carola Patricia Landívar).
+- 🎁 El regalo espera a que no haya un pedido a medio cargar ni otra ventana, frena la recarga sola y se da por visto recién al abrirlo o cerrarlo.
+- Pendiente del dueño: una transferencia por DOS ventas frena la primera por «saldo a favor» (hoy, solo con la contraseña).

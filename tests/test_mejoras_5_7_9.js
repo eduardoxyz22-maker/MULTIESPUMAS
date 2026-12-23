@@ -206,9 +206,9 @@ function PREPARAR(){
 
   // el turno
   console.log('');
-  r = await page.evaluate(() => { dialogosN=0; var a=findById('p1').turno; admTurnoCambiar('p1'); var o={ a:a, t:findById('p1').turno, txt:document.getElementById('desh-txt').textContent,
+  r = await page.evaluate(async () => { dialogosN=0; var a=findById('p1').turno; admTurnoCambiar('p1'); var o={ a:a, t:findById('p1').turno, txt:document.getElementById('desh-txt').textContent,
     ver:document.getElementById('desh').classList.contains('ver'), modal:document.getElementById('modal').classList.contains('on') };
-    deshDeshacer(); o.t2=findById('p1').turno; o.modal2=document.getElementById('modal').classList.contains('on'); o.DESH=!!DESH; o.toast=document.getElementById('toast').textContent; return o; });
+    deshDeshacer(); await new Promise(z=>setTimeout(z,60)); /* (23/12) espera la respuesta del guardado que viaja */ o.t2=findById('p1').turno; o.modal2=document.getElementById('modal').classList.contains('on'); o.DESH=!!DESH; o.toast=document.getElementById('toast').textContent; return o; });
   chk('«A tarde» en la ficha chica: pasa a la tarde y sale «Deshacer» con los cupos que quedan', r.a==='AM' && r.t==='PM' && r.ver && /ROSA QUISPE pasó a la tarde · quedan \d+ cupos?/.test(r.txt), r);
   chk('…«Deshacer» la vuelve a la mañana (por `cambiarTurno`, que mira cupos y día cerrado), sin abrir la ficha', r.t2==='AM' && !r.modal2, r);
   chk('…y deshacer no ofrece otro «Deshacer» (dice los cupos como siempre)', !r.DESH && /Pasa al turno AM/.test(r.toast), r);

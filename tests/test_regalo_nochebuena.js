@@ -7,13 +7,17 @@ const path=require('path'), CAP=process.env.CAP; let PASS=0, FAIL=0; const chk=(
 const PEDIDOS=process.env.PEDIDOS||path.resolve(__dirname,'..','pedidos.html');
 const D=t=>new Date(t+'-04:00');
 (async()=>{
+  /* Por http y no file://: con archivos locales Chromium a veces abre la página siguiente con el almacenamiento vacío, y acá se mide justamente lo guardado. */
+  const fs=require('fs'), DIR=path.dirname(PEDIDOS), srv=require('http').createServer((q,z)=>{ const f=path.join(DIR,decodeURIComponent(q.url.split('?')[0])); fs.readFile(f,(e,d)=>{ if(e){ z.writeHead(404); return z.end(); }
+    z.writeHead(200,{'Content-Type':/\.js$/.test(f)?'text/javascript':/\.html$/.test(f)?'text/html; charset=utf-8':'application/octet-stream'}); z.end(d); }); });
+  await new Promise(z=>srv.listen(0,'127.0.0.1',z)); const URL0='http://127.0.0.1:'+srv.address().port+'/'+path.basename(PEDIDOS);
   const b=await chromium.launch(), er=[];
   async function abrir(cuando, o){ o=o||{};
     const cx=o.cx||await b.newContext(Object.assign({viewport:{width:1400,height:900},timezoneId:'America/La_Paz'},o.ctx||{}));
-    if(!o.cx){ await cx.route(/^https?:\/\//,r=>r.abort()); cx._pide=0; await cx.route(/nochebuena\.js/,r=>{ cx._pide++; return o.falla?r.abort():r.continue(); });
+    if(!o.cx){ await cx.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort()); cx._pide=0; await cx.route(/nochebuena\.js/,r=>{ cx._pide++; return o.falla?r.abort():(o.lento?new Promise(z=>setTimeout(z,o.lento)).then(()=>r.continue()):r.continue()); });
       await cx.addInitScript(({x,t0})=>{ window.NB_PRUEBA=true; if(t0){ window._t=t0; Date.now=()=>window._t; } const si=window.setInterval; window.setInterval=(f,ms,...a)=>si(f, ms===60000?250:(ms===1500?200:ms), ...a);
         if(x) try{ localStorage.setItem('me_mis_vendedor',x); }catch(e){} }, {x:o.nombre||'', t0:o.propio?+D(cuando):0}); }
-    const p=await cx.newPage(); p.on('pageerror',e=>er.push(e.message)); p._cx=cx; if(!o.propio) await p.clock.setFixedTime(D(cuando)); await p.goto('file://'+PEDIDOS+(o.q||'')); return p; }
+    const p=await cx.newPage(); p.on('pageerror',e=>er.push(e.message)); p._cx=cx; if(!o.propio) await p.clock.setFixedTime(D(cuando)); await p.goto(URL0+(o.q||''),{waitUntil:o.lento?'domcontentloaded':'load'}); return p; }
   const lista=p=>p.waitForFunction(()=>{ const h=document.getElementById('nb-ov'), d=h&&h.shadowRoot&&h.shadowRoot.querySelector('dialog'); return d&&d.style.visibility==='visible'; },null,{timeout:20000}).then(()=>1,()=>0);
   const hay=p=>p.evaluate(()=>!!document.getElementById('nb-ov'));
   const en=(p,f,a)=>p.evaluate(({f,a})=>{ const r=document.getElementById('nb-ov').shadowRoot; return (new Function('r','a','return ('+f+')(r,a)'))(r,a); },{f:f.toString(),a});
@@ -27,10 +31,10 @@ const D=t=>new Date(t+'-04:00');
   const t=await en(p,r=>[r.querySelector('#titulo').textContent, r.querySelector('.firma').textContent, r.querySelector('.texto').textContent, r.querySelector('.gracias').textContent]);
   const quien=await p.evaluate(()=>String(getVendedorMem()||'').split(' ')[0]);
   chk('3. con el nombre de quien usa el panel y la firma de Eduardo', t[0]===(quien?('Para vos, '+quien):'Para vos') && /Con cariño, Eduardo/.test(t[1]) && /primera llamada a la última entrega/.test(t[2]) && /Gracias por ser un equipo\./.test(t[3]), [t[0],t[1],quien]);
-  chk('4. queda anotado y Bloki de la esquina espera', await p.evaluate(()=>localStorage.getItem('me_nb_saludo')==='2026-12-24' && (!document.getElementById('asis') || document.getElementById('asis').style.visibility==='hidden')));
+  chk('4. a la vista sin tocar: NO se da por visto, frena la recarga sola y Bloki de la esquina espera', await p.evaluate(()=>!localStorage.getItem('me_nb_saludo') && verOcupado()==='ventana' && (!document.getElementById('asis') || document.getElementById('asis').style.visibility==='hidden')));
   if(CAP){ await p.waitForTimeout(3500); await p.screenshot({path:CAP+'/pc1.png'}); }
   await p.evaluate(()=>document.getElementById('nb-ov').shadowRoot.querySelector('#regalo').click()); await p.waitForTimeout(8200);
-  chk('5. se abre el regalo y aparece la dedicatoria', await en(p,r=>!r.querySelector('.mensaje').hidden && r.querySelector('.intro').hidden));
+  chk('5. se abre el regalo, aparece la dedicatoria y queda anotado', await p.evaluate(()=>localStorage.getItem('me_nb_saludo')==='2026-12-24') && await en(p,r=>!r.querySelector('.mensaje').hidden && r.querySelector('.intro').hidden));
   if(CAP) await p.screenshot({path:CAP+'/pc2.png'});
   await p.evaluate(()=>{ document.getElementById('f-cliente').value='EN CURSO'; }); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
   chk('6. Escape la cierra, Bloki vuelve y el pedido sigue escrito', !(await hay(p)) && await p.evaluate(()=>document.getElementById('f-cliente').value==='EN CURSO' && (!document.getElementById('asis') || document.getElementById('asis').style.visibility!=='hidden')));
@@ -44,6 +48,16 @@ const D=t=>new Date(t+'-04:00');
   p=await abrir('2026-12-24T08:30:00',{falla:true}); await p.waitForFunction(()=>document.querySelector('#nb-ov .nb-card'),null,{timeout:8000}).catch(()=>{});
   chk('10. si el archivo no baja, el saludo de Bloki de siempre', await p.evaluate(()=>{ const o=document.querySelector('#nb-ov .nb-card'); return !!o && /Feliz Nochebuena/.test(o.textContent) && localStorage.getItem('me_nb_saludo')==='2026-12-24'; }));
   await p.evaluate(()=>document.getElementById('nb-ok').click()); chk('11. y se cierra', !(await hay(p))); await p._cx.close();
+
+  p=await abrir('2026-12-24T08:30:00'); await lista(p); await p.reload(); chk('15. una recarga sin haberlo abierto no lo pierde: vuelve a salir', await lista(p)); 
+  await p.evaluate(()=>document.getElementById('nb-ov').shadowRoot.querySelector('#cerrar').click()); chk('16. cerrarlo con la ✕ lo da por visto', await p.evaluate(()=>localStorage.getItem('me_nb_saludo')==='2026-12-24')); await p._cx.close();
+
+  p=await abrir('2026-12-24T08:30:00',{lento:2500}); await p.waitForTimeout(700); await p.click('#f-cliente'); await p.keyboard.type('JUAN PEREZ',{delay:20}); await p.waitForTimeout(3500);
+  chk('17. con un pedido a medio cargar espera (no se come las letras)', !(await hay(p)) && await p.evaluate(()=>document.getElementById('f-cliente').value==='JUAN PEREZ' && !localStorage.getItem('me_nb_saludo')));
+  await p.evaluate(()=>{ resetForm(); document.activeElement.blur(); }); chk('18. al terminar el pedido, sale', await lista(p)); await p._cx.close();
+
+  p=await abrir('2026-12-24T23:59:00',{propio:1}); await lista(p); await p.keyboard.press('Escape'); await p.evaluate(t=>{ window._t=t; }, +D('2026-12-25T00:01:00')); await p.waitForTimeout(800);
+  chk('19. el 25 se apagan los adornos sin recargar', await p.evaluate(()=>!document.documentElement.classList.contains('nochebuena') && !document.querySelector('.nb-nieve-hdr'))); await p._cx.close();
 
   p=await abrir('2026-12-24T08:30:00',{q:''}); await p.evaluate(()=>{ const q=document.createElement('div'); q.className='login-ov'; q.id='_tapa'; document.body.appendChild(q); }); await p.waitForTimeout(1500);
   const conTapa=await hay(p); await p.evaluate(()=>document.getElementById('_tapa').remove()); chk('12. espera a que termine el ingreso', !conTapa && await lista(p), conTapa); await p._cx.close();

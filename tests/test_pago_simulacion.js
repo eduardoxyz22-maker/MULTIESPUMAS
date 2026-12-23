@@ -30,13 +30,14 @@ const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'),
       try { closeModal(); } catch (e) {} STATE = JSON.parse(JSON.stringify(_pl)); IAS.mias = {}; IAS.err = {}; CRS_ESP = null; UNLOCKED = !!o.clave; Object.assign(_LEE, eval('(' + o.lee + ')'));
       showView('form'); resetForm(); document.getElementById('f-fecha').value = '2026-12-17'; segSet('f-turno', 'AM');
       document.getElementById('f-vendedor').value = 'Juan Pablo Paredes'; applyVendedorLite();
-      document.getElementById('f-cliente').value = 'CLIENTE DE EJEMPLO ' + n; document.getElementById('f-celular').value = '7000000' + (n % 10); document.getElementById('f-zona').value = 'Norte'; document.getElementById('f-direccion').value = 'CALLE FALSA ' + n;
+      document.getElementById('f-cliente').value = 'CLIENTE DE EJEMPLO ' + n; document.getElementById('f-celular').value = '700000' + (10 + n); document.getElementById('f-zona').value = 'Norte'; document.getElementById('f-direccion').value = 'CALLE FALSA ' + n;
       document.getElementById('f-nota').value = String(5000 + n); document.getElementById('f-productos').innerHTML = ''; addProdRow('CONFORT PLUS', '180x190', '', 1, ''); document.querySelector('#f-productos .prod-precio').value = String(o.precio); refreshDelButtons();
       const v = (id, x) => { document.getElementById(id).value = String(x); };
       if (o.pagado) { segSet('f-pagado', 'SI'); v('f-cobrado', o.monto + (o.monto2 || 0)); } else { segSet('f-pagado', 'NO'); v('f-acuenta', o.monto + (o.monto2 || 0)); v('f-saldo', o.saldo || 0); }
       updateMetodoVisibility(); segSet('f-metodo', o.metodo); if (o.metodo === 'QR') { updateBancoVisibility(); const b = [...document.querySelectorAll('#f-banco button')].filter(b => /Econ/i.test(b.dataset.val))[0]; segSet('f-banco', b.dataset.val); }
       FORM_COMPS = o.fotos.slice(); if (o.monto2) { MIXTO = true; pintarMixto(); segSet('f-metodo2', 'Efectivo'); v('f-monto2', o.monto2); FORM_COMPS2 = o.fotos2.slice(); pintarMixto(); v('f-monto2', o.monto2); }
       o.fotos.concat(o.fotos2 || []).forEach(f => { IAS.mias[f] = 1; });
+      if (o.flete) { v('f-envio', o.flete); pintarEnvioCobrado(); segSet('f-envio-cob', 'SI'); }
       updateMetodoVisibility(); recibioFormElegir('');
       window._n0 = _pl.length; submitPedido();
     }, { o, n });
@@ -79,6 +80,13 @@ const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'),
   chk('11. Anotó 1.800 pero el comprobante es de 2.000 → NO guarda', !r.guardo && /no coincide/.test(r.txt), r);
   r = await caso({ precio: 1800, pagado: 1, monto: 2000, metodo: 'Efectivo', fotos: ['f3'], lee: '{f3:NV(2000,2000)}' });
   chk('12. Lo mismo en efectivo → NO guarda', !r.guardo && /a favor/.test(r.txt), r);
+  console.log('\n── El colchón y el recargo por entrega en una sola transferencia (23/12, auditoría de Fable) ──');
+  r = await caso({ precio: 2000, pagado: 1, monto: 2000, flete: 50, metodo: 'QR', fotos: ['g1'], lee: "{g1:QRR(2050,'800031')}" });
+  chk('12b. 2.000 + 50 de recargo, comprobante de 2.050 → guarda y dice PAGADO', r.guardo && r.g.pagado && /^PAGADO/.test(r.g.badge.trim()), r);
+  r = await caso({ precio: 2000, pagado: 1, monto: 2000, flete: 50, metodo: 'QR', fotos: ['g2'], lee: "{g2:QRR(2300,'800032')}" });
+  chk('12c. con el mismo recargo y un comprobante de 2.300 sigue sin guardar', !r.guardo && /250/.test(r.txt), r);
+  r = await caso({ precio: 2000, pagado: 1, monto: 2000, flete: 50, metodo: 'QR', fotos: ['g3'], lee: "{g3:QRR(2000,'800033')}" });
+  chk('12d. y con uno de 2.000 falta respaldar los 50', !r.guardo && /50/.test(r.txt), r);
   console.log('\n── Foto que no sirve o no se pudo leer ──');
   r = await caso({ precio: 500, pagado: 1, monto: 500, metodo: 'QR', fotos: ['b1'], lee: "{b1:{cp:true,le:false,m:0,ti:'qr'}}" });
   chk('13. Comprobante borroso → NO guarda, pide otra foto', !r.guardo && /no se pudo leer/i.test(r.txt), r);
