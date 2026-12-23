@@ -160,6 +160,9 @@ def repaso_resumen(rep):
         return _sin_ids(rep, 160)
     partes = [str(d.get("ts") or "?")]
     partes += [f"{k} {d[k]}" for k in ("cola", "vistos", "creados", "saltados") if k in d]
+    ci = d.get("cierre")            # 🏪 (23/12) las ventas del panel que se unieron a Kommo: solo cantidades y motivos
+    if isinstance(ci, dict):
+        partes.append("cierre en Kommo: " + _sin_ids(json.dumps(ci, ensure_ascii=False), 400))
     if d.get("error"):
         partes.append("error: " + _sin_ids(d.get("error")))
     return " · ".join(partes)

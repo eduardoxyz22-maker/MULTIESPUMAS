@@ -275,13 +275,13 @@ console.log('\n── 5b. La venta de tienda y el repaso: se busca, se cierra o 
     p(F({ id:'atc', cel:'70099903', oc:'ATC 12-001' })), p(F({ id:'vieja', cel:'70099904', ts:TS })), p(F({ id:'nadie', cel:'70099905', vend:'Mirian Salazar' })), p(F({ id:'unida', cel:'70099906', prods:[{ desc:'X', cant:1, precio:1, klead:'9' }] }))];
   a = cargar(FI, ON(), K); a.ctx.KC_REP_DESDE = min(60 * 24); let q = a.ctx.kcRepaso_();
   chk('⚠️ i. el repaso resuelve la que nadie contestó (cierra una, crea otra)', q.cerradas === 1 && q.creadas === 1 && a.klead('r1') === '4001' && a.klead('r2') === '70001', q);
-  chk('⚠️ j. no toca la recién cargada, sin celular, Eduardo, ATC, vieja ni la ya unida', ['nueva', 'sincel', 'cel7', 'edu', 'atc', 'vieja'].every(i => a.klead(i) === '') && a.klead('unida') === '9' && q.no === 1 && /usuarios de Kommo/.test(q.motivo), q);
+  chk('⚠️ j. no toca la recién cargada, sin celular, Eduardo, ATC, vieja ni la ya unida', ['nueva', 'sincel', 'cel7', 'edu', 'atc', 'vieja'].every(i => a.klead(i) === '') && a.klead('unida') === '9' && q.no === 1 && /usuarios de Kommo/.test(Object.keys(q.motivos).join()), q);
   chk('k. la de entrega creada sola no dice «Visita tienda»', JSON.stringify(escrituras(a).find(x => x.p === '/leads/complex').cuerpo).indexOf(String(VISITA)) < 0);
   const n = a.llamadas.length; q = a.ctx.kcRepaso_(); chk('l. el siguiente no hace nada', q.quieto === 1 && a.llamadas.length === n, q);
   delete a.cache._m.kc_rep_quieto; q = a.ctx.kcRepaso_(); chk('m. y tampoco insiste con la que Kommo no pudo', a.llamadas.length === n && q.creadas === 0, q);
   chk('n. todo lo que habla con Kommo, sin el candado', a.llamadas.every(x => !x.conCandado));
   const P0 = ON(); delete P0.KOMMO_CIERRE; a = cargar(FI, P0, K); chk('o. con el cierre apagado, el repaso tampoco corre', a.ctx.kcRepaso_().apagado === 'KOMMO_CIERRE' && !a.llamadas.length);
-  chk('p. la foto real no entra: solo desde el 23/12', new Date(cargar([], ON(), K).ctx.KC_REP_DESDE).toISOString() === '2026-12-23T04:00:00.000Z');
+  chk('p. desde el 1/12, y solo el equipo de las dos marcas', new Date(cargar([], ON(), K).ctx.KC_REP_DESDE).toISOString() === '2026-12-01T04:00:00.000Z' && (() => { const b = cargar([p(F({ id:'alb', vend:'ALBERTO' }))], ON(), kommoBase()); return b.ctx.kcRepaso_().creadas === 0 && !b.llamadas.length; })());
 }
 
 console.log('\n── 6. Lo que no cierra un lead ──');
