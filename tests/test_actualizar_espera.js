@@ -39,6 +39,7 @@ const PAG = 'https://prueba.example.github.io/MULTIESPUMAS/';
     const ctx = await browser.newContext({ viewport: { width: 1500, height: 1000 } });
     const est = { t0: null, cargas: 0, miradas: 0 };
     await ctx.route(/^https?:\/\//, async r => {
+      if (/ventas-panel\.js/.test(r.request().url())) return r.fulfill({ status:200, contentType:"text/javascript", body:"" });   // (23/12) las ventas del panel: test_ventas_panel.js
       const rq = r.request();
       if (rq.url().startsWith(PAG)) {
         const mira = /\?_=/.test(rq.url());
