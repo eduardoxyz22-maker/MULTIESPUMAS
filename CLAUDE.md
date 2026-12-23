@@ -4079,7 +4079,7 @@ saludo de antes (`nbSaludoViejo`). Espera al ingreso y a los anuncios; un panel 
   con el turno lleno, `cambiarTurno` pregunta y, con la 🛡️ clave para forzar (ADMIN_KEY, no la del candado), pasa con `forzar` como 📅 Reprogramar. Domingo,
   feriado y sábado a la tarde siguen sin turno. `tests/test_turno_forzar.js` (10).
 
-## 🔒 Programar ATC, bloqueado (23/12; dueño: *«bloquea las ATC CONTRA COSTO hasta nuevo aviso, igual que las ATC por garantía»*, *«EL PROGRAMAR ATC BLOQUEALO»*; página 2026-12-23-c, SIN PUBLICAR)
+## 🔒 Programar ATC, bloqueado (23/12; dueño: *«bloquea las ATC CONTRA COSTO hasta nuevo aviso, igual que las ATC por garantía»*, *«EL PROGRAMAR ATC BLOQUEALO»*; PUBLICADO 23/12, página 2026-12-23-c)
 `ATC_PROG_BLOQ=true` (`atcProgBloq`): sin la contraseña nadie pone ni cambia el DÍA de una ATC, garantía o contra costo, nueva o ya cargada, recojo o devolución (`atcDiaMal`,
 `atcFechaFrena`, `abrirProgramarDevAtc`); con ella, pregunta. Como el formulario pide el día, un vendedor tampoco puede cargar una ATC nueva. Lo ya agendado sigue en su día y cambiar solo el
 turno no frena. Destrabarlo = `false` (vuelve lunes o martes desde `ATC_DIAS_DESDE`), SOLO si el dueño lo pide. Playwright: `ATC_BLOQ_PRUEBA`. `tests/test_atc_bloqueo.js` (15).
