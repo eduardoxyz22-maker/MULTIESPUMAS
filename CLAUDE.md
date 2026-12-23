@@ -1292,7 +1292,7 @@ Playwright salvo su bandera.
 ⚖️ **Criterio del dueño para «Ventas en pugna»** (23/12, caso 12-311, Mirian contra Maria): *«Mirian no tiene seguimiento en 7 días posterior a la charla, eso también se considera»*. La que reclama y no le
 volvió a escribir al cliente en los 7 días siguientes a su última charla pierde fuerza. Kommo da la fecha del último mensaje de una persona (`ultVend`); una llamada o un WhatsApp personal, no. PUBLICADO 23/12 (servidor **2026-12-23-b**, página 2026-12-23-e): `qaSeguimiento_` (solo con `hist`) → `crvIaSeg_` (`k`: no / si / vigente / nada / '') → el texto para Claude + `CRV_IA_SISTEMA` + `ia.seg` → la caja «📅 Seguimiento al cliente» (`crvSegHtml`). Se cuenta hasta la hora de la venta, con los mensajes de TODOS los leads del cliente; Kommo incompleto = no afirma nada; no decide solo. `tests/test_crv_seguimiento.js` (26).
 
-## 📣 De qué anuncio de Meta vino cada venta de Sueña (23/12; dueño: *«para que el panel refleje de dónde vienen las compras o qué anuncio»* · *«solo de sueña»* · *«en la etapa compradores dice de qué anuncio llegó, el panel debe mostrar eso»*; servidor `2026-12-23-d` + página 2026-12-23-g, SIN PUBLICAR)
+## 📣 De qué anuncio de Meta vino cada venta de Sueña (23/12; dueño: *«para que el panel refleje de dónde vienen las compras o qué anuncio»* · *«solo de sueña»* · *«en la etapa compradores dice de qué anuncio llegó, el panel debe mostrar eso»*; servidor `2026-12-23-d` + página 2026-12-23-g, PUBLICADO 23/12 (dueño: «si publica… tb los arreglos pendientes»))
 - Kommo guarda SOLO el número del anuncio en el lead (`META_AD_ID`) desde la semana del 02/11 (hoy ~90 % de los leads de Sueña). `anvRepaso_` (en `kommoRepaso`,
   de a 20 ventas; quieto 25 min sin pendientes) lo copia a la hoja **«Anuncios»**: primero el lead de la venta, si no el del mismo CELULAR (el último con
   anuncio antes de la venta). Solo GET, sin candado, no toca «Pedidos». `KOMMO_ANUNCIOS=0` lo apaga. Acción `anuncios` (solo lee la hoja).
@@ -1302,7 +1302,7 @@ volvió a escribir al cliente en los 7 días siguientes a su última charla pier
   «📣 Vino del anuncio …» en las fichas (`anvFichaHtml`). Medido el 23/12: 76 de 171 ventas de diciembre (36 por su lead, 40 por el celular). Playwright: `ANV_PRUEBA`.
   `tests/test_anuncios_suena.js` (22, `.gs` y página reales). El conteo: `herramientas/contar_anuncios_suena.py` (en la rama, workflow a mano).
 
-## 🛡️ La revisión total de Jarvis, primera parte: la plata, el bot y el turno (23/12; dueño: «Ok dale»; página 2026-12-23-f y servidor 2026-12-23-c, SIN PUBLICAR)
+## 🛡️ La revisión total de Jarvis, primera parte: la plata, el bot y el turno (23/12; dueño: «Ok dale»; página 2026-12-23-f y servidor 2026-12-23-c, PUBLICADO 23/12 (dueño: «si publica… tb los arreglos pendientes»))
 Informe en la carpeta de Drive «Claudio → Jarvis · REVISIÓN TOTAL · 23/12/2026» (64 puntos K; faltan el bono Titanio —K51 a K56— y lo demás). Lo que hay que respetar:
 - **Efectivo** (`crsCalc`): una foto de QR, transferencia o tarjeta (`crsEsBanco`) NO respalda efectivo; el faltante del banco y el del efectivo se SUMAN (`e.ef`, `e.banco`) y se dicen los dos (K01, K06).
 - **Comprobantes compartidos** = `cpvGrupos` (cada transferencia con todos sus pagos; `cpvGruposTodos` vale mientras valga `crsMapa`). Si a un grupo de 2+ ventas le sobra plata y nadie lo explica
