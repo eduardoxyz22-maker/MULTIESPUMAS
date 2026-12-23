@@ -46,9 +46,13 @@ const PED = path.resolve(process.env.PEDIDOS || path.join(__dirname, '..', 'pedi
 
   r = await ev(async () => { const o = {}; let a = v('A', 500, 'q'); a.metodoPago += ' + Efectivo 500 @' + _dia + ' #401 %e'; a.productos[0].precio = 1000; pon([a], { q: qr(300) }); _to.length = 0;
     o.a = crsFreno(a, crsPagosDe(a, true), 0, () => {}); cerrar(); await new Promise(z => setTimeout(z, 700)); o.b = crsFreno(a, crsPagosDe(a, true), 0, () => {}); cerrar();
-    pon([a], { q: qr(500) }); o.c = crsFreno(a, crsPagosDe(a, true), 0, () => {}); return o; });
+    pon([a], { q: qr(500) }); o.c = crsFreno(a, crsPagosDe(a, true), 0, () => {}); const F = () => { const z = crsFreno(a, crsPagosDe(a, true), 0, () => {}); cerrar(); return z; };
+    pon([a], { q: { err: 'ia' }, e: { err: 'ia' } }); o.d = F(); pon([a], { q: { err: 'ia' } }); o.e = F(); pon([a], { q: { err: 'ia' }, e: qr(500, '77') }); o.f = F(); pon([a], { q: qr(300), e: { err: 'ia' } }); o.g = F(); return o; });
   chk('7b. la nota del efectivo no se puede leer y en el banco faltan 200 → frena igual', r.a !== true && r.b === false, r);
   chk('7c. con el banco completo y la nota sin leer → se guarda «por verificar», como siempre', r.c === true || r.c === null, r.c);
+
+  chk('7d. Claude caído: una venta mixta se puede guardar (las dos fotos con error, o una sin leer)', r.d === true && r.e === true, [r.d, r.e]);
+  chk('7e. …pero lo que SÍ se sabe mal sigue frenando (efectivo con un QR; banco corto)', r.f === false && r.g === false, [r.f, r.g]);
 
   console.log('\n── K03, K09 y K10 · una transferencia entre varias ventas ──');
   r = await ev(() => { const o = {}; let a = v('A', 4000), b = v('B', 1500), c = v('C', 500), R = { A: qr(6000), B: qr(6000), C: qr(6000) };

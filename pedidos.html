@@ -25610,7 +25610,7 @@ function ctaGuardarPago(id, i, igual){
     if(_crG===null || _crG===false) return;
     /* 🛑 (23/12, K05) …ni a más de lo que suma la venta */
     if(!esEnvio(c) && monto>(Number(c.monto)||0)+0.005){
-      var _qF=JSON.parse(JSON.stringify(p)); _qF.metodoPago=conMarcaReg(textoCobros([{ metodo:'Efectivo', monto:r2(contaCobrado(p)-(Number(c.monto)||0)+monto), fecha:f, nota:nota, comps:[] }]), false); _qF.acuenta=0; _qF.pagado=false;
+      var _qF=JSON.parse(JSON.stringify(p)); _qF.metodoPago=conMarcaReg(textoCobros([{ metodo:'Efectivo', monto:r2(contaCobrado(p)+devueltoDe(p)-(Number(c.monto)||0)+monto), fecha:f, nota:nota, comps:[] }]), false); _qF.acuenta=0; _qF.pagado=false;
       if(!crsFavorFreno(p, _qF, function(){ ctaGuardarPago(id, i, igual); })) return;
     }
     if(_crG!==true) p.productos=(p.productos||[]).map(function(y){ return Object.assign({}, y, { crs:_crG }); });
@@ -81313,7 +81313,7 @@ function crsFreno(p, P, antes, otraVez){
     }
   }
   if(!(e.falta>(Number(antes)||0)+0.005)) return true;
-  if(e.k==='nl' && e.tec && !e.ef) return true;
+  if(e.k==='nl' && e.tec && (!e.ef || e.ef.tec || e.ef.k==='pe')) return true;   // Claude caído: se guarda «por verificar» también la mixta (auditoría de Fable, 23/12)
   var que=(e.k==='efn' || e.k==='efs') ? [e.k==='efn' ? ('Corregí el efectivo a lo que dice la nota ('+iasBs(e.dice)+'), o subí también el recibo del resto.') : 'Subí la foto de la nota de venta o del recibo.', 'Si todavía no pagó todo: dejá lo que falta como saldo, así se le cobra.'] : e.k==='efe' ? ['Anotá los '+iasBs(e.falta)+' como otro pago, en efectivo.'] :
     e.k==='nl' ? ['Subí una foto más clara, donde se vean el monto y la fecha.', 'Mientras tanto podés dejarlo como saldo y registrar el pago después.'] :
     ['Si pagó con otra transferencia: subí también ese comprobante.', 'Si una parte fue en efectivo: anotala como efectivo.', 'Si todavía no pagó todo: dejá los '+iasBs(e.falta)+' como saldo, así se le cobran.'];
