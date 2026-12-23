@@ -77,6 +77,62 @@ def mejor_ad(leads, ts):
     return max(c)[1] if c else ''
 
 
+def campo(l, nombre):
+    for c in (l.get('custom_fields_values') or []):
+        if norm(c.get('field_name')) == nombre: return str(((c.get('values') or [{}])[0] or {}).get('value') or '')
+    return ''
+
+
+def leads_de(q, tel=''):
+    """Los leads de los contactos con ese celular (o, sin tel, con ese nombre entero). None = Kommo no contestó."""
+    r = kommo('/contacts', query=q, **{'with': 'leads'})
+    if r is None: return None
+    ids = []
+    for c in ((r.get('_embedded') or {}).get('contacts') or []):
+        tels = [''.join(x for x in str(w.get('value') or '') if x.isdigit())[-8:] for f in (c.get('custom_fields_values') or []) if f.get('field_code') == 'PHONE' for w in (f.get('values') or [])]
+        if (tel and tel in tels) or (not tel and norm(c.get('name')) == q): ids += [str(x['id']) for x in ((c.get('_embedded') or {}).get('leads') or [])]
+    out = []
+    for i in list(dict.fromkeys(ids))[:15]:
+        l = kommo('/leads/' + i)
+        if l is None: return None
+        if l: out.append(l)
+    return out
+
+
+def porque(V):
+    """¿Por qué una venta no tiene anuncio? Solo cantidades."""
+    est = {}
+    for p in ((kommo('/leads/pipelines') or {}).get('_embedded') or {}).get('pipelines', []):
+        for x in (p.get('_embedded') or {}).get('statuses', []): est[x['id']] = x.get('name')
+    us = {u['id']: norm(u.get('name')) for u in paginas('/users', 'users')[0]}
+    W = collections.defaultdict(collections.Counter); C = collections.Counter(); E = collections.Counter(); N = collections.Counter()
+    nov = int(datetime.datetime(2026, 11, 2, tzinfo=BOL).timestamp())
+    for v in V:
+        L = leads_de(v['cel'], v['cel']) if len(v['cel']) == 8 else []
+        if L is None: W[v['v']]['no se pudo mirar'] += 1; continue
+        if v['lead'] and not any(str(l['id']) == v['lead'] for l in L):
+            l = kommo('/leads/' + v['lead'])
+            if l: L.append(l)
+        t = 'tienda' if v['tienda'] else 'entrega'
+        if not v['lead']:
+            E[('sin unir, con lead por celular: ' + (est.get(max(L, key=lambda l: l.get('updated_at') or 0).get('status_id')) or '?')) if L else 'sin unir y sin lead'] += 1
+        if any(ad_de(l) for l in L if (l.get('created_at') or 0) <= v['ts'] + 86400): W[v['v']]['con anuncio'] += 1; continue
+        if not L:
+            r = leads_de(v['nom']) if len(v['nom'].split()) >= 2 else []
+            W[v['v']]['NO está en Kommo (%s)' % t] += 1
+            N['no está por celular, pero SÍ por el nombre completo (otro celular)' if r else 'no está ni por celular ni por nombre'] += 1
+            continue
+        l = min(L, key=lambda x: x.get('created_at') or 0)
+        cre = l.get('created_by') or 0
+        k = 'lead de antes del 02/11' if (l.get('created_at') or 0) < nov else 'lo creó el panel al cargar la venta' if 'panel' in us.get(cre, '') or abs((l.get('created_at') or 0) - v['ts']) < 900 and cre else 'lo creó a mano una persona' if cre else 'escribió solo, sin anuncio'
+        W[v['v']]['en Kommo, sin anuncio (%s)' % t] += 1; C[k + ' · canal ' + (campo(l, 'canal') or 'vacío')] += 1
+    print('\n== POR QUÉ, POR VENDEDOR ==')
+    for v in W: print('  ', v, dict(W[v].most_common()))
+    print('  EN KOMMO SIN ANUNCIO:'); [print('     ', n, k) for k, n in C.most_common()]
+    print('  LOS QUE NO ESTÁN:'); [print('     ', n, k) for k, n in N.most_common()]
+    print('  VENTAS SIN UNIR A SU LEAD (etapa de ese lead):'); [print('     ', n, k) for k, n in E.most_common()]
+
+
 def main():
     if not TOKEN or not PANEL: print('❌ Falta KOMMO_TOKEN_SUENA o PANEL_URL'); return 1
     print('== CAMPOS DE KOMMO SUEÑA QUE HABLAN DE ANUNCIOS ==')
@@ -118,7 +174,7 @@ def main():
         try: pr = json.loads(pr) if isinstance(pr, str) else (pr or [])
         except ValueError: pr = []
         k = i[6:].split('-')[0] if i.startswith('kommo-') else next((str(x['klead']) for x in pr if isinstance(x, dict) and x.get('klead')), '')
-        V.append({'ts': ts, 'lead': k if k.isdigit() else '', 'cel': ''.join(c for c in str(p.get('celular') or '') if c.isdigit())[-8:], 'tienda': bool(p.get('ventaTienda') or p.get('tienda'))})
+        V.append({'v': norm(p.get('vendedor')).split(' ')[0], 'nom': norm(p.get('cliente')), 'ts': ts, 'lead': k if k.isdigit() else '', 'cel': ''.join(c for c in str(p.get('celular') or '') if c.isdigit())[-8:], 'tienda': not p.get('fecha')})
     ids = {str(l['id']): l for l in L}
     R = collections.Counter(); ads = collections.Counter(); como = collections.Counter()
     for v in V:
@@ -150,6 +206,7 @@ def main():
     print('  unidas a su lead en el panel:', sum(1 for v in V if v['lead']))
     for k, n in R.most_common(): print('  %s: %d (%d %%)' % (k, n, round(100 * n / max(1, len(V)))))
     print('  de las que tienen anuncio: por su lead', como['unida'], '· por el celular', como['celular'])
+    porque(V)
     print('\n== VENTAS POR ANUNCIO =='); [print('  ', k, n) for k, n in ads.most_common()]
     return 0
 
