@@ -56,6 +56,44 @@ def main():
                 print('     ', f(e['created_at']), 'etapa', g(a), '→', g(b), '· lo hizo', quien(e.get('created_by')))
         nt = [x for x in emb(K.kommo('/leads/' + l + '/notes', limit=100), 'notes') if 'panel de pedidos' in str((x.get('params') or {}).get('text'))]
         for x in nt: print('     ', f(x['created_at']), 'nota del panel · figura como', quien(x.get('created_by')))
+    # Las que NO están unidas: ¿a nombre de quién está el lead de ese celular? (diciembre)
+    dic0 = datetime.datetime(2026, 12, 1, tzinfo=K.BOL).timestamp(); N = collections.Counter(); det = []
+    for p in P:
+        v = K.norm(p.get('vendedor')); i = str(p['id'])
+        if v not in K.EQUIPO or (p.get('ts') or 0) / 1000 < dic0 or str(p.get('estado')) == 'Borrador Kommo' or i.startswith('kommo-') or str(p.get('oc') or '')[:3] in ('ATC', 'RPT'): continue
+        if any(isinstance(x, dict) and x.get('klead') for x in p.get('productos') or []): continue
+        tienda = K.norm(p.get('zona')) == 'tienda' or K.norm(p.get('direccion')).startswith('salio de tienda')
+        c8 = ''.join(c for c in str(p.get('celular') or '') if c.isdigit())[-8:]
+        if len(c8) < 8: N[(v, 'tienda' if tienda else 'entrega', 'sin celular')] += 1; continue
+        ls = []
+        for c in emb(K.kommo('/contacts', query=c8, **{'with': 'leads', 'limit': 50}), 'contacts'):
+            tel = [str(z.get('value') or '') for q in c.get('custom_fields_values') or [] if q.get('field_code') == 'PHONE' for z in q.get('values') or []]
+            if any(''.join(d for d in t if d.isdigit())[-8:] == c8 for t in tel): ls += [str(l['id']) for l in emb(c, 'leads')]
+        if not ls: N[(v, 'tienda' if tienda else 'entrega', 'no está en Kommo')] += 1; continue
+        for l in emb(K.kommo('/leads?' + '&'.join('filter[id][]=' + x for x in sorted(set(ls))[-40:]) + '&limit=250'), 'leads'):
+            N[(v, 'tienda' if tienda else 'entrega', 'lead de ' + quien(l.get('responsible_user_id')) + ' en ' + str(et.get(l.get('status_id'))))] += 1
+            n = K.norm(quien(l.get('responsible_user_id')))
+            if v.split()[0] not in n and not (v.startswith('juan') and 'multiespumas' in n): det.append((p['ts'] / 1000, v, str(l['id']), l))
+    print('\nVENTAS DE DICIEMBRE SIN UNIR · el lead de ese celular:')
+    for k, n in sorted(N.items()): print('  ', n, *k, sep=' · ')
+    print('\n…Y DE ESAS, EL LEAD ES DE OTRO VENDEDOR:')
+    for ts, v, l, o in sorted(det, key=lambda x: x[0]):
+        ev = emb(K.kommo('/events?limit=100&filter[entity]=lead&filter[entity_id][]=' + l + '&filter[type]=entity_responsible_changed,lead_status_changed'), 'events')
+        g = lambda z: et.get((((z or [{}])[0]) or {}).get('lead_status', {}).get('id'), '?')
+        h = lambda z: quien((((z or [{}])[0]) or {}).get('responsible_user', {}).get('id'))
+        print('-', f(ts), '|', v, '| lead de', quien(o.get('responsible_user_id')), '| etapa', et.get(o.get('status_id')), '| creado', f(o['created_at']), 'por', quien(o.get('created_by')), '|',
+              ' ; '.join(f(e['created_at']) + ' ' + (g(e.get('value_before')) + '→' + g(e.get('value_after')) if e['type'] == 'lead_status_changed' else h(e.get('value_before')) + '→' + h(e.get('value_after'))) + ' por ' + quien(e.get('created_by')) for e in sorted(ev, key=lambda e: e['created_at'])[-3:]))
+    # Lo que está en COMPRO con «Fecha contrato» o tocado en diciembre, por responsable y por quién lo pasó
+    ev, ok = K.paginas('/events', 'events', 60, **{'filter[entity]': 'lead', 'filter[type]': 'lead_status_changed', 'filter[created_at][from]': int(dic0)})
+    G = collections.Counter(); mov = [(str(e['entity_id']), e.get('created_by')) for e in ev if et.get((((e.get('value_after') or [{}])[0]) or {}).get('lead_status', {}).get('id')) == 'COMPRO']
+    li = sorted({m[0] for m in mov}); R = {}
+    for n in range(0, len(li), 40):
+        for l in emb(K.kommo('/leads?' + '&'.join('filter[id][]=' + x for x in li[n:n + 40]) + '&limit=250'), 'leads'): R[str(l['id'])] = l
+    panel = {}
+    for v, ts, l, via in V: panel[l] = v
+    for l, q in dict(mov).items(): G[('responsable ' + quien((R.get(l) or {}).get('responsible_user_id')), 'pasado por ' + quien(q), 'venta del panel de ' + panel.get(l, '— (sin unir)'))] += 1
+    print('\nPASADOS A COMPRO EN DICIEMBRE', '' if ok else '— INCOMPLETO')
+    for k, n in G.most_common(): print('  ', n, *k, sep=' · ')
     # Al revés: leads ganados a nombre de Mauricio en diciembre y quién los llevó ahí
     dic = int(datetime.datetime(2026, 12, 1, tzinfo=K.BOL).timestamp())
     ev, ok = K.paginas('/events', 'events', 40, **{'filter[entity]': 'lead', 'filter[type]': 'entity_responsible_changed', 'filter[created_at][from]': dic})
