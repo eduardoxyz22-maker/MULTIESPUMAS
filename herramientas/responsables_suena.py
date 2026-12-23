@@ -64,6 +64,17 @@ def montos():
     print('contrato con fecha futura:', sum(1 for _, v in D if v > hoy), '· una venta del panel en dos leads:', sum(1 for n in usado.values() if n > 1))
     print('EN KOMMO CON OTRO MONTO QUE EN EL PANEL (contrato, responsable, veces, cómo, vendedor del panel, cargada):')
     for r in sorted(raras): print('  ', f(r[0])[:5], r[1], '×%.2f' % r[2], *r[3:], sep=' · ')
+    for l, v in D:      # la que infla: ¿quién escribió ese monto?
+        p = kl.get(str(l['id']))
+        if not p or not total(p) or float(l.get('price') or 0) < 5 * total(p): continue
+        print('LA INFLADA · contrato', f(v)[:5], '· creada', f(l['created_at']), 'por', U.get(l.get('created_by'), 'automático'))
+        for e in sorted(emb(K.kommo('/events?limit=100&filter[entity]=lead&filter[entity_id][]=' + str(l['id'])), 'events'), key=lambda e: e['created_at']):
+            t = e['type']; q = U.get(e.get('created_by'), 'automático (bot o panel)')
+            if t == 'sale_field_changed':
+                g = lambda z: (((z or [{}])[0]) or {}).get('sale_field_value', {}).get('sale')
+                print('    ', f(e['created_at']), 'PRECIO', g(e.get('value_before')), '→', g(e.get('value_after')), '· lo hizo', q)
+            elif 'chat' not in t and 'message' not in t: print('    ', f(e['created_at']), t, '· lo hizo', q)
+        print('     campos con número grande:', [c['field_name'] for c in l.get('custom_fields_values') or [] for z in c['values'] if str(z.get('value')).replace('.', '').isdigit() and 5 * total(p) < float(z['value']) < 1e6])
     print('SIN VENTA EN EL PANEL (contrato, responsable, lead creado, por):')
     for v, q, b, l in sorted(sin, key=lambda x: x[0]): print('  ', f(v)[:5], q, f(l['created_at']), 'por', U.get(l.get('created_by'), 'automático'), sep=' · ')
     pd = collections.defaultdict(lambda: [0, 0])
