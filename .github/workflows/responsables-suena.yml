@@ -1,0 +1,25 @@
+name: Responsables de las ventas de Sueña en Kommo (solo lectura)
+
+# (23/12, dueño) ¿Las ventas de Fernando quedaron a nombre de Mauricio? A Kommo solo GET, al panel solo `list`.
+# ⚠️ El registro es PÚBLICO: solo nombres del equipo, fechas y cantidades. No commitea nada.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/pedidos-fecha-entrega-bgt0em']
+    paths: ['herramientas/responsables_suena.py', '.github/workflows/responsables-suena.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  mirar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          KOMMO_TOKEN_SUENA: ${{ secrets.KOMMO_TOKEN_SUENA }}
+          PANEL_URL: ${{ secrets.PANEL_URL }}
+          PANEL_KEY: ${{ secrets.PANEL_KEY }}
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
+        run: python3 herramientas/responsables_suena.py
