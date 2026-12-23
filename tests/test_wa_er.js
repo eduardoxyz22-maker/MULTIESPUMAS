@@ -151,7 +151,7 @@ const hook = (S, from, msg, id) => S.ctx.doPost({ parameter: { wa: 'clave-hook' 
   value: { messaging_product: 'whatsapp', metadata: { phone_number_id: '1234567890' }, contacts: [{ wa_id: from, profile: { name: 'Quien' } }],
            messages: [Object.assign({ id: id || ('wamid.in' + (++nW)), from, timestamp: String(Math.floor(RELOJ.ms / 1000)) }, msg)] } }] }] }) } });
 const txt = (body) => ({ type: 'text', text: { body } });
-const boton = () => ({ type: 'button', button: { payload: 'er|2026-11-06', text: 'Ya lo recibí' } });
+const boton = () => ({ type: 'button', context: { from: '59170000000', id: 'wamid.RESUMEN' }, button: { payload: 'er|2026-11-06', text: 'Ya lo recibí' } });   /* ⚠️ Meta SIEMPRE manda el botón de una plantilla con context.id = el mensaje que lo traía: sin eso la prueba no vio la falla del 22 y 23/12. */
 const toca = (id, title) => ({ type: 'interactive', interactive: { type: 'button_reply', button_reply: { id, title: title || id } } });
 const fila = (id, title) => ({ type: 'interactive', interactive: { type: 'list_reply', list_reply: { id, title: title || id } } });
 /* Toca un botón (o una fila de la lista) del ÚLTIMO mensaje con botones que le mandó el bot a ese número: `cual` = su lugar (0, 1…) o
