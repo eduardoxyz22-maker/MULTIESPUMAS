@@ -1092,6 +1092,10 @@ habla con el servidor nuevo, solo con `servidorTiene('2026-11-16-a')`.
   del mes; la foto la saca la página los lunes desde las 08:00 en `__al_dia_sem__` (nunca pisa una ya guardada); rige desde el 23/11/2026; un lunes sin foto no castiga.
   ⚠️ La regla está DOS veces: `alDiaBonoCumple`/`ccmBonoRegla` (página) y `waAlDiaBonoCumple_`/`waCcmBonoRegla_` (`.gs`, en `waCcmCuenta_`): `tests/test_bono_al_dia_gs.js`
   compara las dos. `AL_DIA_BONO_PRUEBA`.
+- **🏆 El bono Titanio, tres arreglos** (23/12, dueño: *«se paga solo si pasan su mínimo, con el panel al día, y es el 1 % de solo colchones titanio (latex y ice)»* y *«sí las dos
+  cosas, desde la entrega»*; servidor `2026-12-23-i` + página 2026-12-23-j, PUBLICADOS 23/12): (1) la factura se pone en rojo a los 4 días de la ENTREGA (`alDiaFacDesde`), no de la carga;
+  (2) `CCM_TITANIO` (= `WA_CCM_TITANIO` del .gs, iguales) reconoce el Titanio mal escrito («TITNIO»); (3) la foto del lunes se arma con la planilla recién leída y se guarda con
+  sello (`__al_dia_sem__` en `SISTEMA_JUNTA_OPCIONAL`; Jarvis J01 y J03). Las fotos de diciembre que solo estaban en rojo por eso se corrigieron con `perdon` + `antes`. `test_al_dia` §8.
 - **📶 Las comisiones con los escalones en Bs de CADA vendedora** (§4qf, 17/11; dueño: *«calculas por % de presupuesto y mínimo. Nosotros se los
   asignamos cada mes»*): `vd[v] = [mínima, presupuesto, [[Bs, %]…]]` en `__metas__`; con escalones vale el más alto alcanzado (debajo del primero, 0) y
   NO la escala de la marca (`ccmEmVend`, `ccmTramoMonto`; Sueña sin escalones sigue con `esc`). Noviembre = las tablas del dueño (`CCM_TRAMOS_DUENO`,

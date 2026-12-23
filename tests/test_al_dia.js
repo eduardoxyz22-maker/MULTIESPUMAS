@@ -130,6 +130,25 @@ const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'),
   chk('7b · un aviso de un pago de octubre: Mirian sigue 100 %, 📣 verde, «Para hacer» lo pone gris aparte y la lista lo muestra «De antes de noviembre»',
     r.pct === 100 && r.av === 'v:0' && r.it === 'i:1' && !r.rojo && r.lista, r);
 
+  /* 🏆 (23/12, dueño: «sí las dos cosas, desde la entrega») */
+  r = await ev(async () => {
+    var hoy = diaNegocio(), T = function (d) { return Date.parse(stockSumarDias(hoy, -d) + 'T10:00:00-04:00'); }, F = function (d) { return stockSumarDias(hoy, -d); }, G = STATE, A = apiList, S = apiSave, o = {};
+    var V = function (id, carga, ent, x) { return Object.assign({ id: id, oc: '11-9', vendedor: 'Fabián Godoy', cliente: 'X', celular: '', fecha: ent, turno: 'AM', zona: 'N', direccion: 'C', maps: 'https://www.google.com/maps?q=-17.7,-63.1', saldo: 0, acuenta: 0, pagado: true, metodoPago: '', estado: '', entregado: true, ts: T(carga), productos: [{ desc: 'COLCHON', cant: 1, precio: 5 }] }, x); };
+    var sev = function (L) { STATE = L; AL_DIA_CACHE = { k: '', M: {} }; return alDiaCalcular('Fabián Godoy').D.filter(function (d) { return d.k === 'fac'; })[0].sev; };
+    o.recien = sev([V('q1', 9, F(1))]); o.cuatro = sev([V('q1', 9, F(4))]); o.cinco = sev([V('q1', 9, F(5))]); o.tienda = sev([V('q1', 6, '', { zona: 'TIENDA', direccion: 'SALIÓ DE TIENDA · Central' })]);
+    o.tarde = sev([V('q1', 1, F(9))]); o.eF = sev([V('q1', 9, F(6), { productos: [{ desc: 'COLCHON', cant: 1, precio: 5, eF: F(1), eT: 1 }] })]);
+    o.ti = ['COLCHON TITNIO ICE MEDIDA ESPECIAL', 'TITANIO LATEX', 'COLCHON TITANIUM ICE', 'TITTANIO ICE', 'SOMIER TITNIO ICE', 'COLCHON ORO', 'PILOW TOP CON TELA ICE'].map(function (d) { return ccmEsTitanio({ desc: d }) ? 1 : 0; }).join('');
+    /* la foto: con la planilla recién leída (la factura anotada en otra compu cuenta) y con el sello */
+    window.AL_DIA_BONO_PRUEBA = 1; STATE = [V('q9', 9, F(6))]; AL_DIA_CACHE = { k: '', M: {} }; var opt = null, fila = null;
+    apiList = function () { return Promise.resolve({ ok: true, pedidos: [V('q9', 9, F(6), { rev: 5, productos: [{ desc: 'COLCHON', cant: 1, precio: 5, fdoc: 'F', fdocn: '7' }] })] }); };
+    apiSave = function (p, x) { fila = p; opt = x; return Promise.resolve({ ok: true, pedido: p }); };
+    AL_DIA_SEM_ENV = 0; await alDiaSemGuardar('2026-11-16', hoy, false); o.foto = fila ? JSON.parse(fila.observaciones).s['2026-11-16'].por['Fabián Godoy'] : null; o.juntar = opt && opt.juntar;
+    STATE = G; apiList = A; apiSave = S; window.AL_DIA_BONO_PRUEBA = 0; AL_DIA_CACHE = { k: '', M: {} }; return o; });
+  chk('8a · ⚠️ la factura cuenta desde la ENTREGA: cargada hace 9 días y entregada ayer o hace 4 = ámbar; hace 5 = rojo', r.recien === 'a' && r.cuatro === 'a' && r.cinco === 'r', r);
+  chk('8b · la de tienda, desde la venta; la cargada después de entregada, desde que se cargó; con el día que anotó el cierre, ese', r.tienda === 'r' && r.tarde === 'a' && r.eF === 'a', r);
+  chk('8c · el Titanio mal escrito también suma al bono, el somier no', r.ti === '1111000', r.ti);
+  chk('8d · ⚠️ la foto sale de lo recién leído y va con su sello', r.foto && r.foto.r === 0 && r.juntar === true, r);
+
   chk('7 · sin errores de la página', errores.length === 0, errores);
   await browser.close();
   console.log('\n' + PASS + ' bien · ' + FAIL + ' mal');
