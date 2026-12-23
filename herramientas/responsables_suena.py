@@ -11,6 +11,67 @@ f = lambda s: datetime.datetime.fromtimestamp(s, K.BOL).strftime('%d/%m %H:%M')
 emb = lambda o, k: ((o or {}).get('_embedded') or {}).get(k) or []
 
 
+def tel8(t): return ''.join(c for c in str(t or '') if c.isdigit())[-8:]
+
+
+def total(p):
+    """`ventaTotal` a groso modo: la suma de los renglones (precio × cantidad), y si no hay precios, el saldo."""
+    t = sum(float(x.get('precio') or 0) * float(x.get('cant') or 1) for x in p.get('productos') or [] if isinstance(x, dict))
+    return t or float(p.get('saldo') or 0)
+
+
+def montos():
+    """(dueño, 23/12: «el crm dice 84 y el dashboard pone a mauricio con más de 100k») Lo que el dashboard suma —COMPRO con «Fecha contrato» del
+    mes— partido por cuándo se creó el lead y comparado con la venta del panel. Solo totales por vendedor (los mismos del dashboard) y veces."""
+    U = {u['id']: u.get('name') or '?' for u in emb(K.kommo('/users', limit=250), 'users')}
+    compro = [str(s['id']) for p in emb(K.kommo('/leads/pipelines'), 'pipelines') for s in emb(p, 'statuses') if s['name'].strip().upper() == 'COMPRO']
+    fc = next(c['id'] for c in emb(K.kommo('/leads/custom_fields', limit=250), 'custom_fields') if 'contrato' in K.norm(c['name']) and c['type'].startswith('date'))
+    ini = int(datetime.datetime(2026, 12, 1, tzinfo=K.BOL).timestamp()); hoy = datetime.datetime.now(K.BOL).timestamp()
+    P = [p for p in K.lista_panel() if K.norm(p.get('vendedor')) in K.EQUIPO and str(p.get('oc') or '')[:3] not in ('ATC', 'RPT')]
+    kl = {}; cel = collections.defaultdict(list)
+    for p in P:
+        i = str(p['id']); l = i[6:] if i.startswith('kommo-') else next((str(x['klead']) for x in p.get('productos') or [] if isinstance(x, dict) and x.get('klead')), '')
+        if l: kl[l] = p
+        if len(tel8(p.get('celular'))) == 8: cel[tel8(p['celular'])].append(p)
+    L = []
+    for st in compro:
+        a, ok = K.paginas('/leads', 'leads', 30, **{'filter[statuses][0][pipeline_id]': 10989127, 'filter[statuses][0][status_id]': st, 'with': 'contacts'})
+        L += a
+    D = []
+    for l in L:
+        v = next((z['value'] for c in l.get('custom_fields_values') or [] if c['field_id'] == fc for z in c['values']), 0)
+        if int(v or 0) >= ini: D.append((l, int(v)))
+    cid = sorted({str(c['id']) for l, _ in D for c in emb(l, 'contacts')}); tel = {}
+    for n in range(0, len(cid), 40):
+        for c in emb(K.kommo('/contacts?' + '&'.join('filter[id][]=' + x for x in cid[n:n + 40]) + '&limit=250'), 'contacts'):
+            tel[c['id']] = [tel8(z.get('value')) for q in c.get('custom_fields_values') or [] if q.get('field_code') == 'PHONE' for z in q.get('values') or []]
+    T = collections.defaultdict(lambda: [0, 0]); raras = []; sin = []; usado = collections.Counter()
+    for l, v in D:
+        q = U.get(l.get('responsible_user_id'), '?'); b = float(l.get('price') or 0)
+        T[(q, 'TOTAL dashboard')][0] += 1; T[(q, 'TOTAL dashboard')][1] += b
+        k = 'lead creado en diciembre' if l['created_at'] >= ini else 'lead creado ANTES'; T[(q, k)][0] += 1; T[(q, k)][1] += b
+        p = kl.get(str(l['id'])); via = 'unida'
+        if not p:
+            c = [x for y in emb(l, 'contacts') for t in tel.get(y['id'], []) for x in cel.get(t, [])]
+            c = [x for x in c if abs((x.get('ts') or 0) / 1000 - v) < 12 * 86400]
+            p = min(c, key=lambda x: abs(total(x) - b)) if c else None; via = 'por celular'
+        if not p: T[(q, 'SIN venta en el panel')][0] += 1; T[(q, 'SIN venta en el panel')][1] += b; sin.append((v, q, b, l)); continue
+        usado[p['id']] += 1; w = total(p); T[(q, 'con venta en el panel, en Kommo')][0] += 1; T[(q, 'con venta en el panel, en Kommo')][1] += b
+        T[(q, '…y según el panel')][0] += 1; T[(q, '…y según el panel')][1] += w
+        if w and abs(b - w) > 1: raras.append((v, q, b / w, via, K.norm(p.get('vendedor')), f((p.get('ts') or 0) / 1000)))
+    print('\n== LO QUE SUMA EL DASHBOARD (COMPRO con «Fecha contrato» de diciembre) ==')
+    for k, (n, b) in sorted(T.items()): print('  ', k[0], '·', k[1], '·', n, 'ventas · Bs', format(round(b), ',d'))
+    print('contrato con fecha futura:', sum(1 for _, v in D if v > hoy), '· una venta del panel en dos leads:', sum(1 for n in usado.values() if n > 1))
+    print('EN KOMMO CON OTRO MONTO QUE EN EL PANEL (contrato, responsable, veces, cómo, vendedor del panel, cargada):')
+    for r in sorted(raras): print('  ', f(r[0])[:5], r[1], '×%.2f' % r[2], *r[3:], sep=' · ')
+    print('SIN VENTA EN EL PANEL (contrato, responsable, lead creado, por):')
+    for v, q, b, l in sorted(sin, key=lambda x: x[0]): print('  ', f(v)[:5], q, f(l['created_at']), 'por', U.get(l.get('created_by'), 'automático'), sep=' · ')
+    pd = collections.defaultdict(lambda: [0, 0])
+    for p in P:
+        if (p.get('ts') or 0) / 1000 >= ini and str(p.get('estado')) != 'Borrador Kommo': x = pd[K.norm(p['vendedor'])]; x[0] += 1; x[1] += total(p)
+    print('CARGADO EN EL PANEL EN DICIEMBRE:', {k: (n, round(b)) for k, (n, b) in pd.items()})
+
+
 def main():
     U = {u['id']: u.get('name') or '?' for u in emb(K.kommo('/users', limit=250), 'users')}
     print('USUARIOS:', ' | '.join(sorted(U.values())))
@@ -105,4 +166,5 @@ def main():
     for (a, q), n in C.most_common(30): print('  ', n, a, '· lo hizo', q)
 
 
-main()
+montos()
+if os.environ.get('TODO') == '1': main()
