@@ -54,6 +54,16 @@ const PEDIDOS=process.env.PEDIDOS||path.resolve(__dirname,'..','pedidos.html');
   await p.evaluate(()=>{ RED=true; return flushPending(); }); await p.waitForTimeout(3000); e=await hoja();
   chk('11. forzado sin señal y después el camión: al volver la red entran los dos', off.h==='AM' && off.cola===1 && e.h==='PM' && e.ch==='Carry' && !e.cola, [off,e]);
 
+  /* (23/12, revisión total de Jarvis) K20, K21 y K22 */
+  await armar('BUENA',16); await conSello(); await p.evaluate(()=>{ const f=apiPost; let n=0; apiPost=x=>{ if(x.action==='save' && !n++){ SRV.push(JSON.parse(JSON.stringify(x))); return Promise.resolve({ok:false,error:'busy'}); } return f(x); }; admTurnoCambiar('x1'); });
+  await tocar('Forzar'); await p.waitForTimeout(600); await p.evaluate(()=>setVehiculo('x1','Carry')); await p.waitForTimeout(2200); e=await hoja();
+  chk('12. K20 · forzado con el servidor ocupado y enseguida el camión: entran los dos', e.h==='PM' && e.ch==='Carry' && !e.cola && !e.to.some(t=>/lleno|otra persona/.test(t)), e);
+  await armar('BUENA',16); await conSello(); await p.evaluate(()=>setVehiculo('x1','Carry')); await p.waitForTimeout(100); await p.evaluate(()=>{ closeModal(); admTurnoCambiar('x1'); }); await tocar('Forzar'); await p.waitForTimeout(3600); e=await hoja();
+  chk('13. K21 · forzar mientras todavía se guarda el camión: entran los dos y no culpa a «otra persona»', e.h==='PM' && e.l==='PM' && e.ch==='Carry' && !e.cola && !e.to.some(t=>/otra persona/.test(t)), e);
+  await armar('BUENA',5); await p.evaluate(()=>{ findById('x1').fecha=todayStr(); STATE.forEach(q=>q.fecha=todayStr()); const q=findById('x1'); q.entregado=true; q.productos[0].eF=todayStr(); cambiarTurno('x1','PM'); }); q=await preg();
+  chk('14. K22 · uno ENTREGADO que se pasa a la tarde: pregunta', /figura entregado/i.test(q), q); await tocar('No, dejarlo'); e=await p.evaluate(()=>[findById('x1').turno,findById('x1').entregado]); chk('15. «No» no toca nada', e[0]==='AM' && e[1]===true, e);
+  await p.evaluate(()=>{ PREG_MEMO=null; cambiarTurno('x1','PM'); }); await tocar('No se entregó'); await p.waitForTimeout(200); e=await p.evaluate(()=>[findById('x1').turno,findById('x1').entregado,findById('x1').productos[0].eF||'']); chk('16. al aceptar pasa y pierde el ✅', e[0]==='PM' && e[1]===false && !e[2], e);
+
   await armar('BUENA',5); await p.evaluate(()=>admTurnoCambiar('x1')); await tocar('Pasar a la tarde'); e=await est();
   chk('9. con lugar, como siempre: sin preguntar de más ni forzar', e.t==='PM' && e.sv.length===1 && !e.sv[0][1] && e.to.some(t=>/quedan 7 cupos/.test(t)), e);
   chk('sin errores', !er.length, er);
