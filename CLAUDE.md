@@ -1299,7 +1299,7 @@ volvió a escribir al cliente en los 7 días siguientes a su última charla pier
 - ⚠️ **Manda el NÚMERO, no el texto «Anuncio Origen»** del flujo de Kommo (el 23/12 tenía cambiados los pasos 24 y 26). El nombre sale de `ANV_NOMBRES` (página,
   sacado de Meta Ads, cuenta 3475940726049285): un anuncio nuevo se agrega ahí; mientras, usa el del flujo o «Anuncio nuevo …».
 - 🛏️💚 **Dividido en Sueña y Heaven, y por qué una venta no tiene anuncio** (23/12, dueño: *«debe estar dividido anuncio en "sueña" y "heaven"»*, *«me explicas por qué no
-  explica lo demás»*; servidor `2026-12-23-e` + página 2026-12-23-h, SIN PUBLICAR): cada marca en SU Kommo (`anvCta_`; si una cuenta cae, la otra sigue). Motivos:
+  explica lo demás»*; servidor `2026-12-23-e` + página 2026-12-23-h, PUBLICADOS 23/12): cada marca en SU Kommo (`anvCta_`; si una cuenta cae, la otra sigue). Motivos:
   `solo` (escribió sin tocar un anuncio), `mano` (lead cargado a mano: vino a la tienda), `viejo` (lead de antes del 02/11), `no` (no está en Kommo con ese celular).
   Medido en Sueña (diciembre, 171): 77 con anuncio, 51 en Kommo sin anuncio (18 solo, 19 a mano, 14 viejo) y 44 que no están (34 de tienda).
 - Página: caja `#pry-anuncios` en Proyección (`anvDatos`: las mismas ventas de Sueña de `pryVentas`, suman lo de «Por vendedor»; mismo nombre, juntos) y
