@@ -2522,6 +2522,15 @@ Los lunes de antes siguen con la de las 08:00 (el 14/12 de Isabel NO cambia: dec
   rojo. ⚠️ Una vendedora nueva va en las DOS tablas. Pendiente (D32): «Carola Patricia Landívar» no entra en Heaven por la marca (en el
   panel se elige como «Patricia Landivar», que sí).
 
+## 🧾🛑 El recibo del retiro tiene que coincidir (24/12; dueño: *«¿por qué permitís guardar un retiro si el comprobante no coincide y tampoco lo marcado?»*; EN LA RAMA, página 2026-12-24-c y servidor 2026-12-24-c)
+- Claude lee el RECIBO OFICIAL: `iaComprobantes` con `que:'recibo'` (`IAR_*`, `iarNormal_`; caché `recibo:<foto>` en la misma hoja; lo que no se pudo leer NO se anota).
+  Página: `RIA`, `riaMirar(r)` = N° impreso (sin ceros) o las notas del concepto, y el monto de la casilla o de las letras; $us con T/C; dos recibos que suman.
+- `retFreno` (en `guardarRetiroForm` y `guardarRetiroAmbos`): sin foto, foto de otro recibo u otro monto, recibo ya usado o más plata que las ventas sin recoger → NO se
+  guarda; con la contraseña pregunta y queda `rok` {s: `retFirma`, q, t} en los productos del retiro (vale para ESE monto, recibo y foto). Sin poder leer (o en
+  dólares sin T/C) se guarda «por verificar». Un chofer sin foto no se frena; los 🤖 del bot no se miran. Corregir solo la observación no vuelve a pedir nada.
+- `retirosMal()` (desde `RIA_DESDE`=2026-12-01): lo ya cargado en rojo en Retiros, el Cuadre (`retmal`) y «Para hacer» de Contabilidad, también una venta tildada que
+  después borraron. Las fotos las lee solo un aparato con la contraseña o de Contabilidad, una vez. Playwright: `RET_IA_PRUEBA`. `tests/test_retiro_recibo.js`, `test_retiro_recibo_gs.js`.
+
 ## 🧷 La revisión de Jarvis del 23/12, partes A, B y C (24/12; dueño: «sigue con los pendientes de la lista de jarvis»; revisado por Fable, sus 7 hallazgos arreglados; EN LA RAMA, servidor `2026-12-24-b`, página 2026-12-24-c)
 - **Mayoristas** (K81-K83): el pago es de ESE cliente: el comprobante que termina de subir después de cambiar de cliente queda en `CBZ.guard[cliente]`;
   una tildada que cambió de cliente (`cbzMayCliente`≠`CBZ.cli`) corta todo; lo que la planilla RECHAZÓ vuelve tildado con su N° y su foto (no está en la cola).
