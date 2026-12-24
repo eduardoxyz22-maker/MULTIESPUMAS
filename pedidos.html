@@ -75863,7 +75863,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-23-j';
+var PANEL_V='2026-12-24-a';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -91073,15 +91073,20 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   }
   /* 🎁 EL REGALO DE NOCHEBUENA (22/12, diseño de Jarvis, Drive carpeta 18): Bloki en 3D abre el regalo, con música, fuegos y la dedicatoria de
      Eduardo. Vive en `nochebuena.js` (5,4 MB: se baja SOLO el 24, sin nada de afuera); al cambiarlo, subir NB_MOD_V. Si no baja o no se puede
-     preparar, sale el saludo de siempre (`nbSaludoViejo`). Una vez por PERSONA ese día (23/12): `me_nb_saludo` = {d, p:[personas]}. Tocar el cartel rojo del
+     preparar, sale el saludo de siempre (`nbSaludoViejo`). Una vez por PERSONA ese día (23/12): `NB_VISTO` = {d, p:[personas]}. Tocar el cartel rojo del
      encabezado (`hcTocar`) lo repite.
      (23/12, auditoría de Fable) Se anota recién cuando ALGUIEN lo abre o lo cierra (abierto solo a medianoche no lo da por visto, y una recarga
      tampoco); espera a que se deje de cargar un pedido y a que no haya otra ventana; el 25 se apagan los adornos sin recargar. */
-  var NB_MOD_V='20261222a', NB_ESPERA_MS=25000, modulo=null, abriendo=false, deQuien=null;
+  /* 🎁🎁 (24/12, dueño por Jarvis: «dos regalos») El de Eduardo (caja roja) y después el del Equipo de Logística, Ernesto y Alba (caja azul), en la misma tarjeta:
+     8,98 MB. La cuenta de «ya lo vio» es nueva (`me_nb_dos` = {d, p:[vieron los dos o lo cerraron], u:[abrieron el primero]}): a quien vio el de la mañana le
+     salen los dos. El que cierra después de abrir SOLO el primero, la próxima vez que abra el panel ese día empieza en el segundo (una vez). */
+  var NB_MOD_V='20261224-dos-v1', NB_VISTO='me_nb_dos', NB_ESPERA_MS=120000, modulo=null, abriendo=false, deQuien=null;
   function hoyIso(){ return new Date(Date.now()-4*3600000).toISOString().slice(0,10); }
   var vistosAca={};   // por si el aparato no deja guardar, y para `?nochebuena=1`
-  function vistos(){ var o=null; try{ o=JSON.parse(localStorage.getItem('me_nb_saludo')||'null'); }catch(e){} return (o && o.d===hoyIso() && Array.isArray(o.p)) ? o : { d:hoyIso(), p:[] }; }
-  function anotar(k){ vistosAca[hoyIso()+'|'+k]=1; var o=vistos(); if(o.p.indexOf(k)<0) o.p.push(k); try{ localStorage.setItem('me_nb_saludo', JSON.stringify(o)); }catch(e){} }
+  function vistos(){ var o=null; try{ o=JSON.parse(localStorage.getItem(NB_VISTO)||'null'); }catch(e){} return (o && o.d===hoyIso() && Array.isArray(o.p)) ? o : { d:hoyIso(), p:[] }; }
+  function anotar(k){ vistosAca[hoyIso()+'|'+k]=1; var o=vistos(); if(o.p.indexOf(k)<0) o.p.push(k); try{ localStorage.setItem(NB_VISTO, JSON.stringify(o)); }catch(e){} }
+  function abrioUno(k){ return (vistos().u||[]).indexOf(k)>=0; }
+  function anotarUno(k){ var o=vistos(); o.u=o.u||[]; if(o.u.indexOf(k)<0) o.u.push(k); try{ localStorage.setItem(NB_VISTO, JSON.stringify(o)); }catch(e){} }
   function yaSalio(k){ return !!vistosAca[hoyIso()+'|'+k] || (!forzado && vistos().p.indexOf(k)>=0); }
   function cargarModulo(){
     if(modulo) return modulo;
@@ -91101,20 +91106,20 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     if((!forzar && yaSalio(P.k)) || abriendo || document.getElementById('nb-ov')) return Promise.resolve(false);
     abriendo=true;
     var asis=null, vis='';
-    var yendose=false, visto=false, irse=function(){ yendose=true; };
+    var yendose=false, visto=false, desde=1, ult=0, irse=function(){ yendose=true; };
     window.addEventListener('pagehide', irse, true);
-    var soltar=function(){ if(asis){ asis.style.visibility=vis; asis=null; } window.removeEventListener('pagehide', irse, true); if(visto && !yendose) anotar(P.k); };
+    var soltar=function(){ if(asis){ asis.style.visibility=vis; asis=null; } window.removeEventListener('pagehide', irse, true); if(visto && !yendose){ if(desde===1 && ult===1) vistosAca[hoyIso()+'|'+P.k]=1; else anotar(P.k); } };   // abrió solo el primero: el segundo queda para la próxima vez que abra el panel
     return cargarModulo().then(function(M){
       asis=document.getElementById('asis'); if(asis){ vis=asis.style.visibility; asis.style.visibility='hidden'; }
       P=persona();   // el archivo tarda en bajar: si mientras tanto entró otra persona, va con su nombre
-      var c=M.abrir({ nombre:P.n, gracias:'Gracias por ser un equipo. Que esta noche les sobren abrazos.', alCerrar:soltar })   /* «ser un equipo»: corrección del dueño, 22/12 */;
+      desde=(!forzar && abrioUno(P.k)) ? 2 : 1;
+      var c=M.abrir({ nombre:P.n, regaloInicial:desde, alAbrir:function(n){ ult=n; if(n===2) anotar(P.k); else anotarUno(P.k); }, gracias:'Gracias por ser un equipo. Que esta noche les sobren abrazos.', alCerrar:soltar })   /* «ser un equipo»: corrección del dueño, 22/12 */;
       if(!c) throw new Error('sin_tarjeta');
       /* en pantallas grandes el panel va agrandado (`--vz`): la tarjeta mide en vh/vw y se salía. Se le saca ese agrandado a ella sola. */
       try{ var h=document.getElementById('nb-ov'), dl=h && h.shadowRoot && h.shadowRoot.querySelector('dialog'), z=zoomPag(); if(dl && z>1) dl.style.zoom=1/z; }catch(e){}
       return c.listo;
     }).then(function(){ abriendo=false; if(!document.getElementById('nb-ov')) return false;
       visto=true;                                     // ya está a la vista: abrirlo o cerrarlo lo da por visto
-      try{ document.getElementById('nb-ov').shadowRoot.querySelector('#regalo').addEventListener('click', function(){ anotar(P.k); }); }catch(e){}
       deQuien=P.k; return true; }, function(){ abriendo=false; visto=false; soltar(); nbSaludoViejo(forzar); return false; });
   };
   function nbSaludoViejo(forzar){
@@ -91141,7 +91146,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     document.documentElement.classList.add('nochebuena');
     nieveHdr();
     if(navigator.webdriver && !window.NB_PRUEBA) return;
-    /* Se baja ya (5,4 MB) y se muestra recién con el archivo listo, sin nadie escribiendo, sin un pedido a medio cargar y sin otra ventana arriba. */
+    /* Se baja ya (9 MB) y se muestra recién con el archivo listo, sin nadie escribiendo, sin un pedido a medio cargar y sin otra ventana arriba. */
     var listo=false, asentar=function(){ listo=true; }, bajar=function(){ cargarModulo().then(asentar, asentar); };   // después de que cargó el panel: no lo demora
     if(document.readyState==='complete') bajar(); else window.addEventListener('load', bajar);
     var tecla=0; document.addEventListener('keydown', function(){ tecla=Date.now(); }, true);

@@ -4127,6 +4127,9 @@ SOLO el 24/12 (Bolivia), una vez por aparato: Bloki en 3D abre el regalo, con m�
 `nochebuena.js` (5,4 MB, tal cual lo mandó Jarvis; se baja solo el 24; cambiarlo = subir `NB_MOD_V`), abierto por `nbSaludo`; si no baja o falla, el
 saludo de antes (`nbSaludoViejo`). Espera al ingreso y a los anuncios; un panel abierto desde el 23 lo muestra al llegar el 24. Para verlo antes:
 `pedidos.html?nochebuena=1`. `tests/test_regalo_nochebuena.js` (14 + 7, `PARTE=1|2`).
+- 🎁🎁 **Dos regalos** (24/12, dueño: «jarvis te pasó nuevos regalos para subir al panel»; página 2026-12-24-a): el de Eduardo (caja roja) y después el del Equipo de Logística, Ernesto y Alba
+  (caja azul), en la misma tarjeta. `nochebuena.js` nuevo (9 MB, `NB_MOD_V`). La cuenta de visto pasó a `me_nb_dos` = `{d, p:[los dos o lo cerró], u:[abrió el primero]}`: a quien vio el de la mañana le salen los
+  dos; el que cierra con uno solo abierto arranca en el segundo la próxima vez que abre el panel. `tests/test_regalo_nochebuena.js` 5b, 8b-8c, 13b.
 - 👤 **Una vez por PERSONA** (23/12, dueño por Jarvis, carpeta 18 «00_MENSAJE_DE_EDUARDO…»; PUBLICADO 23/12, página 2026-12-23-d): `persona()` = lo elegido en «¿Quién está usando el panel?» en esa pestaña
   (`quienSesion`), nunca la vendedora que se mira; logística con su nombre (`quienLogNombre`); `me_nb_saludo` = `{d, p:[personas]}`. Si entra otra con el regalo abierto, se cierra y sale el suyo. El 24 y el
   25, tocar el cartel rojo (`hcRegalo`) lo repite; el 25 no sale solo. `tests/test_regalo_nochebuena.js` `PARTE=3`.
