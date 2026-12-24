@@ -23,7 +23,7 @@ c = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(c)
 # 📦 Estas pruebas no miran el stock (lo prueba test_correo_cargar §9): la revisión contesta «nada que mover» para cada pedido.
 STOCK_REAL = c.fechas_por_stock
-c.fechas_por_stock = lambda P, peds: ({d['clave']: {'desde': '', 'det': []} for d in peds}, '')
+c.fechas_por_stock = lambda P, peds: ({d['_i']: {'desde': '', 'det': []} for d in peds}, '')
 HTTP = os.path.join(RAIZ, 'tests', 'correo_gs_http.js')
 TMP = tempfile.mkdtemp(prefix='correo_cargar_')
 _dormir = time.sleep

@@ -20,7 +20,7 @@ c = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(c)
 # 📦 Estas pruebas no miran el stock (lo prueba test_correo_cargar §9): la revisión contesta «nada que mover» para cada pedido.
 STOCK_REAL = c.fechas_por_stock
-c.fechas_por_stock = lambda P, peds: ({d['clave']: {'desde': '', 'det': []} for d in peds}, '')
+c.fechas_por_stock = lambda P, peds: ({d['_i']: {'desde': '', 'det': []} for d in peds}, '')
 HTTP = os.path.join(RAIZ, 'tests', 'correo_gs_http.js')
 TMP = tempfile.mkdtemp(prefix='correo_cargar_')
 _dormir = time.sleep
@@ -171,7 +171,7 @@ vistos = []
 D2, D5 = dia(2), dia(5)
 def _falso(P, peds):
     vistos.append([d['clave'] for d in peds])
-    return ({d['clave']: {"desde": D5 if d['clave'] == '90001' else D2, "det": [{"nom": "COLCHON TITANIO ICE 140x190", "cant": 1, "tipo": "pedir" if d['clave'] == '90001' else 'hay',
+    return ({d['_i']: {"desde": D5 if d['clave'] == '90001' else D2, "det": [{"nom": "COLCHON TITANIO ICE 140x190", "cant": 1, "tipo": "pedir" if d['clave'] == '90001' else 'hay',
              "desde": D5 if d['clave'] == '90001' else D2}]} for d in peds}, '')
 c.fechas_por_stock = _falso
 try:
@@ -191,7 +191,7 @@ finally:
 ok('9e si no se puede revisar el stock, NO se carga (y lo dice)', o[0][0]['resultado'].startswith('NO cargado') and 'stock' in o[0][0]['resultado']
    and not [x for x in f if x['cliente'] == 'MULTICENTER'], (o, f))
 
-c.fechas_por_stock = lambda P, peds: ({d['clave']: {"desde": "", "det": [{"nom": "COLCHON ESPECIAL JUNIOR 90x190", "cant": 1, "tipo": "nofab", "desde": ""}] if d['clave'] == '90005' else
+c.fechas_por_stock = lambda P, peds: ({d['_i']: {"desde": "", "det": [{"nom": "COLCHON ESPECIAL JUNIOR 90x190", "cant": 1, "tipo": "nofab", "desde": ""}] if d['clave'] == '90005' else
     [{"nom": "COLCHON RARO 140x190", "cant": 1, "tipo": "desconocido", "desde": ""}]} for d in peds}, '')
 try:
     o, f = caso('stock3', [base()], [mc('90005'), mc('90006')])

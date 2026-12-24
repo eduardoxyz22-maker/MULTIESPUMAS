@@ -592,7 +592,7 @@ def main():
         ya, duda = ya_esta(P, str(d.get('clave') or '').strip(), str(d.get('nota') or '').strip(), emisor(d.get('cliente')))
         if ya or duda:
             continue
-        a_mirar.append(dict(d, clave=str(d.get('clave') or '').strip() or ('#%d' % i)))
+        a_mirar.append(dict(d, clave=str(d.get('clave') or '').strip() or ('#%d' % i), _i='i%d' % i))   # (24/12, Jarvis K37) el resultado vuelve por el lugar, no por el número
     stock, stock_mal = fechas_por_stock(P, a_mirar)
     for i, d in enumerate(pedidos):
         clave = str(d.get('clave') or '').strip()
@@ -623,7 +623,7 @@ def main():
             if stock is None:
                 resumen.append({"clave": clave, "resultado": "NO cargado: " + stock_mal + ' (no se carga sin revisar el stock; la próxima vuelta lo intenta de nuevo)'})
                 continue
-            st = stock.get(clave or ('#%d' % i))
+            st = stock.get('i%d' % i)
             if st is None:
                 resumen.append({"clave": clave, "resultado": "NO cargado: la revisión del stock no devolvió este pedido (la próxima vuelta lo intenta de nuevo)"})
                 continue
@@ -748,6 +748,13 @@ def main():
                 forzado = True
             else:
                 forzado = 'no se pudo pasar al ' + pedida + ': ' + str(r2.get('error') or r2)[:120]
+        if res and res.get('error') == 'ya_cargado':
+            # (24/12, Jarvis K36) otra vuelta lo cargó mientras esta lo armaba: el servidor lo vio adentro del candado y no lo duplicó.
+            g = res.get('pedido') or {}
+            resumen.append({"clave": clave, "resultado": "ya estaba (lo cargó otra vuelta al mismo tiempo)", "oc": g.get('oc'), "fecha": g.get('fecha')})
+            time.sleep(2)
+            P = leer()
+            continue
         if res and res.get('ok'):
             g = res.get('pedido') or {}
             resumen.append({"clave": clave, "resultado": "CARGADO", "oc": g.get('oc') or rec['oc'], "fecha": rec['fecha'],

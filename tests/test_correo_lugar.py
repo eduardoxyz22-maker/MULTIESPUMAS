@@ -20,7 +20,7 @@ cp = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cp)
 # 📦 Estas pruebas no miran el stock (lo prueba test_correo_cargar §9): la revisión contesta «nada que mover» para cada pedido.
 STOCK_REAL = cp.fechas_por_stock
-cp.fechas_por_stock = lambda P, peds: ({d['clave']: {'desde': '', 'det': []} for d in peds}, '')
+cp.fechas_por_stock = lambda P, peds: ({d['_i']: {'desde': '', 'det': []} for d in peds}, '')
 
 BIEN = MAL = 0
 

@@ -32,7 +32,8 @@ let pw; try { pw = require('playwright'); } catch (e) { pw = require('/opt/node2
     if (typeof stockHayAlgunExcel === 'function' && !stockHayAlgunExcel()) return { _error: 'no hay ningún Excel de almacén cargado' };
     var out = {}, hoy = todayStr();
     D.forEach(function (d, i) {
-      var clave = String(d.clave || ('#' + i)), fecha = String(d.fecha || hoy);
+      var clave = String(d._i != null ? d._i : (d.clave || ('#' + i))),   // (24/12, Jarvis K37) el lugar del pedido en el archivo: dos clientes pueden tener el mismo número
+         fecha = String(d.fecha || hoy);
       if (fecha < hoy) fecha = hoy;   // una fecha pasada aparta desde hoy (el cargador la pasa a un día que viene)
       var p = { id: 'stockfecha-' + i, fecha: fecha, turno: d.turno || 'AM', oc: '99-999', vendedor: 'Eduardo Añez', cliente: String(d.cliente || ''),
         entregado: false, estado: '', ts: Date.now(),
