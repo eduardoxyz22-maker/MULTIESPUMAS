@@ -12118,7 +12118,7 @@ function dayNumMap(){ var byF={},map={},i,f; for(i=0;i<STATE.length;i++){ var p=
 /* Version del Apps Script que hay PUBLICADA (no la guardada). El servidor la manda en cada
    respuesta; sirve para saber si el "Implementar → Nueva versión" realmente se hizo. */
 var SERVER_VER='';
-var SCRIPT_VERSION_ESPERADA='2026-12-23-i';   // (23/12, 12-23-c) 🛡️ el efectivo por WhatsApp y el celular corregido · (23/12, 12-23-b) 📅 los 7 días de seguimiento en «Ventas en pugna» · (23/12) 👤 el efectivo de Patricia con su nombre largo, junto · (22/12, 12-22-c) 🏬 Ventura Mall abre los domingos · (22/12, 12-22-b) 🏬 Carola y Fabián en Ventura Mall desde el 21/12 en el cierre del día y el del mes (lo demás anda igual con la 22-a) · (22/12) 🏦 el aviso por WhatsApp del efectivo depositado en el banco · antes «2026-12-21-b»: (21/12, b) 📷 el servidor también exige la foto de la nota de venta (falta_nota_foto) · (21/12) 👥 «Carola Patricia Landívar» = Patricia Landivar en la marca del bot · antes «2026-12-19-a»: (19/12) 🧷 el efectivo con el tilde que perdió su cobro y el bot «Ya lo recibí» en dos tiempos (Jarvis D17/D21) · (18/12) 📒 la foto diaria de las proyecciones en la hoja «Proyección diaria» · antes «2026-12-18-b»: (18/12, dueño) 🌙 el bono Titanio lo decide la foto del lunes a las 21:00 · antes «2026-12-17-e»: (17/12, Jarvis D31) 🏬 el cierre de las 21:15 pone a las vendedoras nuevas en su tienda · antes «2026-12-16-b»: (16/12) 👥 Midori Saavedra y Patricia Landivar en las vendedoras de Heaven del bot · antes «2026-12-16-a»: (16/12) 💰 la venta grande va por marca: Heaven más de 10.000, Sueña más de 5.000 · (15/12) 📌 el efectivo de noviembre sin retiro va aparte en el aviso del bot · antes «2026-12-14-a»: (14/12) 📷 hasta 10 fotos: una página sin F5 no pisa las de más ·   // (13/12) 🛡️ montos y fechas que no se pierden, la serie RPT y la referencia de ROHO · (12/12) ⚖️🤖 la pre-decisión de Claude de una revisión de venta (crvPredecir) · (10/12) Bloki para todos; antes «2026-11-23-h»:   // (23/11, 11-23-h) ✍️ «¿Quién lo atiende?» y el cruce: quien CREÓ el lead y anota en él (cualquier nota) lo atiende 15 días desde la nota; es la 21-a + eso, SIN la Papelera ni la prueba del respaldo (22-a, descartadas) · (21/11, 11-21-a) 📝 la nota de Kommo de visita o compra cuenta en «¿Quién lo atiende?» y en el cruce de ventas · (20/11, 11-20-d) 📅 un pedido NUEVO forzado (Importar ROHO para el día elegido, aunque esté lleno o cerrado) entra · (20/11, 11-20-c, IMPLEMENTADO por el dueño) 🔀 el cruce de ventas («tu cliente acaba de comprar» a la asesora que lo atendía, list.cx para «Pedir revisión») · (20/11, 11-20-b) 📄 el PDF del pedido del cliente (pdfPedido), 🔧 la ATC contra costo en el efectivo del WhatsApp y 📥 las ventas de Sueña desde su Kommo a la bandeja (20/11, 11-20-a) 📞 «¿Quién lo atiende?» (quienAtiende) · antes: (16/11, 11-16-a) 💬 el chat del equipo, 🤖 Claude lee las observaciones, las fotos de las ATC y la nota contra los precios, 🧠 el porqué de la semana, la mano del equipo, las ATC, los productos y el stock de la semana, 🏆 el bono Titanio con la foto del lunes · antes: (15/11, 11-15-a) 💳 el voucher de la tarjeta trae el lote, la autorización y el banco del POS (mejora 331: la página los muestra y compara solo con esta versión); el cierre del día con la meta y las tiendas, por qué se movió la proyección, el cierre del mes, Black Friday y las preguntas del dueño (332, 336, 339, 340, 341)
+var SCRIPT_VERSION_ESPERADA='2026-12-24-a';   // (23/12, 12-23-c) 🛡️ el efectivo por WhatsApp y el celular corregido · (23/12, 12-23-b) 📅 los 7 días de seguimiento en «Ventas en pugna» · (23/12) 👤 el efectivo de Patricia con su nombre largo, junto · (22/12, 12-22-c) 🏬 Ventura Mall abre los domingos · (22/12, 12-22-b) 🏬 Carola y Fabián en Ventura Mall desde el 21/12 en el cierre del día y el del mes (lo demás anda igual con la 22-a) · (22/12) 🏦 el aviso por WhatsApp del efectivo depositado en el banco · antes «2026-12-21-b»: (21/12, b) 📷 el servidor también exige la foto de la nota de venta (falta_nota_foto) · (21/12) 👥 «Carola Patricia Landívar» = Patricia Landivar en la marca del bot · antes «2026-12-19-a»: (19/12) 🧷 el efectivo con el tilde que perdió su cobro y el bot «Ya lo recibí» en dos tiempos (Jarvis D17/D21) · (18/12) 📒 la foto diaria de las proyecciones en la hoja «Proyección diaria» · antes «2026-12-18-b»: (18/12, dueño) 🌙 el bono Titanio lo decide la foto del lunes a las 21:00 · antes «2026-12-17-e»: (17/12, Jarvis D31) 🏬 el cierre de las 21:15 pone a las vendedoras nuevas en su tienda · antes «2026-12-16-b»: (16/12) 👥 Midori Saavedra y Patricia Landivar en las vendedoras de Heaven del bot · antes «2026-12-16-a»: (16/12) 💰 la venta grande va por marca: Heaven más de 10.000, Sueña más de 5.000 · (15/12) 📌 el efectivo de noviembre sin retiro va aparte en el aviso del bot · antes «2026-12-14-a»: (14/12) 📷 hasta 10 fotos: una página sin F5 no pisa las de más ·   // (13/12) 🛡️ montos y fechas que no se pierden, la serie RPT y la referencia de ROHO · (12/12) ⚖️🤖 la pre-decisión de Claude de una revisión de venta (crvPredecir) · (10/12) Bloki para todos; antes «2026-11-23-h»:   // (23/11, 11-23-h) ✍️ «¿Quién lo atiende?» y el cruce: quien CREÓ el lead y anota en él (cualquier nota) lo atiende 15 días desde la nota; es la 21-a + eso, SIN la Papelera ni la prueba del respaldo (22-a, descartadas) · (21/11, 11-21-a) 📝 la nota de Kommo de visita o compra cuenta en «¿Quién lo atiende?» y en el cruce de ventas · (20/11, 11-20-d) 📅 un pedido NUEVO forzado (Importar ROHO para el día elegido, aunque esté lleno o cerrado) entra · (20/11, 11-20-c, IMPLEMENTADO por el dueño) 🔀 el cruce de ventas («tu cliente acaba de comprar» a la asesora que lo atendía, list.cx para «Pedir revisión») · (20/11, 11-20-b) 📄 el PDF del pedido del cliente (pdfPedido), 🔧 la ATC contra costo en el efectivo del WhatsApp y 📥 las ventas de Sueña desde su Kommo a la bandeja (20/11, 11-20-a) 📞 «¿Quién lo atiende?» (quienAtiende) · antes: (16/11, 11-16-a) 💬 el chat del equipo, 🤖 Claude lee las observaciones, las fotos de las ATC y la nota contra los precios, 🧠 el porqué de la semana, la mano del equipo, las ATC, los productos y el stock de la semana, 🏆 el bono Titanio con la foto del lunes · antes: (15/11, 11-15-a) 💳 el voucher de la tarjeta trae el lote, la autorización y el banco del POS (mejora 331: la página los muestra y compara solo con esta versión); el cierre del día con la meta y las tiendas, por qué se movió la proyección, el cierre del mes, Black Friday y las preguntas del dueño (332, 336, 339, 340, 341)
 // antes:   // (14/11, 11-14-b) 🏬 la tienda del mall: los toques del mostrador y la rueda (mallToque/mallLeer), cupos de más (__cupos_extra__), apartar el lugar mientras se cobra (apartarCupo), la caja de Ventura (__caja_tienda__ con sello), la venta grande al dueño, las cotizaciones (cotGuardar/cotMarcar/cotLeer) y el bot de las 48 h (apagado: COT_BOT)
 // antes:   // (14/11, 11-14-a) 🧾 «Leer la nota» (mejora 216) y 📅 el cliente elige el día nuevo por el bot (mejora 217): los dos botones aparecen solo con esta versión · (13/11, 11-13-b) 🛰️📚 «🚚 Entregas por camión» pide `gpsHist` (cómo le fue a cada camión según el GPS: la hoja «Historial GPS») solo con esta versión · 🏭⏳ lo vencido de los mayoristas, los lunes a las 08:00 a Contabilidad (solo el servidor) · (13/11, 11-13-a) 🪶 las almohadas no cuentan como productos en el cierre del día · (11/11, 11-11-a) 🛏️💚 el cierre del día con la proyección de Heaven y de Sueña (solo el servidor)   // (09/11, 11-09-a) 👥 lo que escribe un número del equipo no es un cliente (solo el servidor)   // (07/11, 11-07-f) 📍📉💬 la ubicación 2 días antes, «cómo va cada vendedor» los lunes y el dueño le pregunta al bot (solo el servidor)
 // antes: '2026-11-07-d' (07/11) 🎙️ al que le manda un audio al bot, le recuerda que es un asistente automático; el cierre con productos y el botón
@@ -12576,6 +12576,7 @@ function apiSaveAhora(rec, opts){
   /* 🧓 (06/10) El stock lo guarda una página que sabe del día y del control (`STOCK_PV`): el servidor 2026-10-06-a le
      contesta `actualizar` (recargar) al que no lo manda — una página sin F5 ya no vuelve atrás un Excel ni borra el control. */
   if(rec && String(rec.id)===STOCK_ID) payload.sf=STOCK_PV;
+  if(rec && String(rec.id)===CCM_ID) payload.cv=CCM_CV;   // 🏁 (24/12, Jarvis J04) el cierre comercial, solo de una página que calcula el bono con la regla vigente
   if(opts && opts.forzar){ payload.forzar=true; if(ADMIN_KEY_LOCAL) payload.adminKey=ADMIN_KEY_LOCAL; }
   /* 📦 (02/10, §4hj) Lo que este pedido saca del saldo del almacén, para el libro de reservas del servidor 2026-10-02-a
      (`saldoReservaArmar`). Viaja SOLO desde el formulario: la cola, el chofer y Contabilidad no lo mandan. */
@@ -18801,6 +18802,8 @@ function metasGuardar(){
    · Solo escribe al guardar las metas, sacar una venta, cerrar o reabrir. `tests/test_cierre_comercial.js`.
    ========================================================================== */
 var CCM_ID='__cierre_comercial__', CCM_TOPE=40000;
+/* 🏁 (24/12) La VERSIÓN DE LA CUENTA del cierre: si cambia la regla de la comisión o del bono, se sube acá Y `CCM_CV_MIN` en el .gs. */
+var CCM_CV=1;
 var CCM={ ym:'', ed:null, env:0, verVentas:false, verAntes:false, antes:[] };
 /* La escala que reproduce lo que se pagó en septiembre (dashboard-septiembre-2026.html): Heaven entre la mínima y el presupuesto 2 %,
    Isabel al 100,8 % del presupuesto 2,75 %, Carola (121 %) y Maria (133 %) 3 %; Sueña: Juan Pablo (66 % del presupuesto) 2 % y Mauricio
@@ -18831,6 +18834,7 @@ function ccmLeer(fila){
   try{ o=JSON.parse((r && r.observaciones)||'{}')||{}; }catch(e){ o={}; }
   return { v:1, m:(o.m && typeof o.m==='object') ? o.m : {} };
 }
+function ccmMala(r){ var t=String((r && r.observaciones)||'').trim(); if(!r) return false; try{ var o=JSON.parse(t); return !(o && o.m && typeof o.m==='object'); }catch(e){ return true; } }   // 🛡️ (24/12) está pero no se entiende
 function ccmCerrado(D, ym){ var C=D && D.m && D.m[ym]; return !!(C && C.c); }
 
 /* ---- metas por vendedor y escala (en `__metas__`) ---- */
@@ -19265,6 +19269,7 @@ function ccmHtml(R){
     (R.mt.de==='sep' ? 'las de septiembre (las del dashboard de septiembre)' : ('las de '+esc(mesNombre(R.mt.de))))+'. Revisalas y guardalas para poder cerrar.<br><button type="button" class="btn btn-sm" onclick="ccmEdAbrir()">✏️ Revisar y guardar las metas</button></div>';
   if(R.cerrado) h+='<div class="ccm-av ccm-av-ok">🔒 Estos números quedaron congelados. Lo que cambie después en las ventas de '+esc(mc)+' va como <b>ajuste a '+esc(R.destino ? mesNombre(R.destino) : 'el mes siguiente')+'</b>, con el % que cada uno tuvo acá.</div>';
   /* primero los números; lo que hay que revisar va abajo, justo antes de «Cerrar» */
+  if(!R.cerrado && alDiaBonoVa() && alDiaSemMala()) h+='<div class="ccm-av ccm-av-r">⚠️ <b>Las fotos de los lunes no se pueden leer.</b> El bono Titanio de abajo puede estar mal y el mes no se puede cerrar hasta revisarlas.</div>';
   if(!R.cerrado && R.rev.n) h+='<div class="ccm-av">⚠️ Antes de cerrar hay <b>'+R.rev.n+' cosa'+(R.rev.n===1 ? '' : 's')+' para revisar</b> (abajo, en «Para revisar»).</div>';
   /* 💰 (15/11, mejora 338) «si sigue así»: la misma cuenta con la proyección de cada una (solo el mes en curso y abierto; no se guarda) */
   R.sg=null; if(ccmSigueVe() && !R.cerrado && R.cal==='curso'){ try{ R.sg=ccmSigueDatos(R.ym, R); }catch(e){ R.sg=null; } }
@@ -19397,6 +19402,7 @@ function ccmGuardar(mut, okMsg, deState){
   return leer.then(function(res){
     if(!(res && res.ok && Array.isArray(res.pedidos))) throw new Error('no se pudo leer la planilla');
     var srv=null; res.pedidos.forEach(function(p){ if(p && String(p.id)===CCM_ID) srv=p; });
+    if(srv && ccmMala(srv)) throw new Error('la fila del cierre en la planilla no se entiende y no se pisa: avisá para revisarla');
     var D=ccmLeer(srv), no=mut(D);
     if(typeof no==='string') throw new Error(no);
     ccmPodar(D);
@@ -19447,6 +19453,7 @@ function ccmCerrarMes(){
   if(!R.es.ok){ toast('⚠️ Primero confirmá la escala: «✏️ Metas y escala» → Guardar.','err',8000); return Promise.resolve(null); }
   if(!R.mt.ok){ toast('🎯 Primero guardá las metas de '+mc+': «✏️ Metas y escala» → Guardar.','err',8000); return Promise.resolve(null); }
   if(!CONNECTED){ toast('❌ Sin conexión con la planilla: no se cerró.','err',7000); return Promise.resolve(null); }
+  if(alDiaBonoVa() && alDiaSemMala()){ toast('⚠️ Las fotos de los lunes no se pueden leer: el bono Titanio saldría mal. No se cerró: avisá para revisarlas.','err',9000); return Promise.resolve(null); }
   var av=[];
   if(R.cal==='curso') av.push('El mes todavía no terminó: lo que se cargue después va como ajuste al mes siguiente.');
   if(R.rev.n) av.push('Quedan '+R.rev.n+' cosa'+(R.rev.n===1 ? '' : 's')+' en «Para revisar».');
@@ -19462,6 +19469,7 @@ function ccmCerrarMes(){
   CCM.env=1; ccmPintar();
   return refrescarEstadoYa().then(function(ok){
     if(!ok){ CCM.env=0; ccmPintar(); toast('❌ No se pudo leer la planilla: no se cerró. Probá de nuevo.','err',8000); return null; }
+    if(alDiaBonoVa() && alDiaSemMala()){ CCM.env=0; ccmPintar(); toast('⚠️ Las fotos de los lunes no se pueden leer: no se cerró.','err',9000); return null; }
     var R2=ccmDatos(ym);   // con lo recién leído: lo que se congela es lo de la planilla de AHORA
     return ccmGuardar(function(D){
       if(ccmCerrado(D, ym)) return 'otro aparato ya lo cerró';
@@ -49028,13 +49036,15 @@ function comEscBonoTxt(o){
   var B=o.boR;
   if(!B || !B.rige) return o.bo>0.005 ? ['🏆 Bono Titanio: '+fmtBs0(o.bo)+' (ya está sumado arriba)', ''] : ['', ''];
   var mes=mesNombre(o.ym).replace(/ de \d{4}$/,'');
-  if(B.rojo) return ['🔴 Perdiste el bono Titanio de '+mes+': el lunes '+fmtFechaCorta(B.rojo.lun)+(B.rojo.lun>=AL_DIA_NOCHE_DESDE ? ' a las 21:00' : '')+' tenías en rojo '+(B.rojo.d||'algo del panel')+'. El mes que viene, el panel al día cada lunes.', 'cesc-bono-r'];
-  var rh=comBonoRojoHoy(o.v), hoyTxt=rh ? (' Hoy tenés en rojo: '+rh+': si el lunes a las 21:00 sigue así, también lo perdés.') : '';
+  if(B.rojo) return ['🔴 Perdiste el bono Titanio de '+mes+': el '+alDiaSemDiaTxt(B.rojo.lun)+(B.rojo.lun>=AL_DIA_NOCHE_DESDE ? ' a las 21:00' : '')+' tenías en rojo '+(B.rojo.d||'algo del panel')+'. El mes que viene, el panel al día cada lunes.', 'cesc-bono-r'];
+  var rh=comBonoRojoHoy(o.v), X=alDiaSemProx(), otro=X.ym!==o.ym;   // 📅 (J05) la próxima foto puede ser de otro mes, de otro día (feriado) o estar por salir
+  var sig=X.tarde ? 'ya pasaron las 21:00 y la foto está por salir' : (otro ? ('arreglalo antes d'+X.txt+', que ya cuenta para el bono de '+mesNombre(X.ym).replace(/ de \d{4}$/,'')) : ('si '+X.txt+' sigue así, '));
+  var hoyTxt=rh ? (' Hoy tenés en rojo: '+rh+': '+sig+((X.tarde||otro) ? '' : 'también lo perdés')+'.') : '';
   if(B.sinMin) return ['⚠️ Sin mínima no hay bono Titanio: todavía no tenés tu mínima de '+mes+' cargada (pedísela a Eduardo).'+hoyTxt, 'cesc-bono-a'];
   if(!B.min) return ['⚠️ Perdés el bono Titanio si no llegás a tu mínima ('+fmtBs0(o.mi)+') y no tenés el panel al día cada lunes: te faltan '+
     fmtBs0(Math.ceil(Math.max(0, o.mi-o.bs)-1e-9))+'.'+hoyTxt, 'cesc-bono-a'];
   var nF=B.semanas.filter(function(w){ return w.foto; }).length, al=nF ? (' · ✅ panel al día '+(nF===1 ? 'el lunes' : ('los '+nF+' lunes'))) : '';
-  if(rh) return [(o.bo>0.005 ? ('🏆 Bono Titanio: '+fmtBs0(o.bo)+'.') : '🏆 Llegaste a tu mínima.')+' ⚠️ Hoy tenés en rojo: '+rh+': si el lunes a las 21:00 sigue así, perdés el bono.', 'cesc-bono-a'];
+  if(rh) return [(o.bo>0.005 ? ('🏆 Bono Titanio: '+fmtBs0(o.bo)+'.') : '🏆 Llegaste a tu mínima.')+' ⚠️ Hoy tenés en rojo: '+rh+': '+sig+((X.tarde||otro) ? '' : 'perdés el bono')+'.', 'cesc-bono-a'];
   return o.bo>0.005 ? ['🏆 Bono Titanio: '+fmtBs0(o.bo)+al+' (ya está sumado arriba)', '']
                     : ['🏆 Llegaste a tu mínima'+al+': cada colchón Titanio que vendas suma al bono.', ''];
 }
@@ -75863,7 +75873,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-23-j';
+var PANEL_V='2026-12-24-a';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -89705,8 +89715,12 @@ function alDiaFacDesde(p){
   ((p && p.productos)||[]).some(function(x){ if(x && x.eF){ e=String(x.eF); return true; } return false; });
   e=e||String((p && p.fecha)||''); return e>c ? e : c;
 }
+/* 🗓️ (24/12, Jarvis J02) TODO CON EL DÍA DE BOLIVIA Y EL DE LA FOTO. La de las 21:00 puede salir a la madrugada (hasta las 08:00): se juzga con el lunes,
+   no con el martes (que miraba las entregas del miércoles y sumaba un día a cada plazo). Y un aparato con otra hora ya no da otro color. */
+var AL_DIA_REF='';
+function alDiaProxEntrega(f){ var d=stockSumarDias(f,1); for(var n=0; n<30 && (dowDe(d)===0 || feriadoDe(d)); n++) d=stockSumarDias(d,1); return d; }
 function alDiaCalcular(v){
-  var hoy=diaNegocio(), prox=proximoDiaEntrega();
+  var hoy=AL_DIA_REF||diaNegocio(), prox=alDiaProxEntrega(hoy), hasta=Math.min(Date.now(), Date.parse(hoy+'T23:59:59-04:00'));
   var mine=(STATE||[]).filter(function(p){ return p && !esFilaSistema(p) && mismoVendedor(p.vendedor, v); });
   var dTs=function(ts){ var f=ts ? isoDeTsBolivia(ts) : ''; return f ? diasEntre(f, hoy) : 0; };
   var D=[];
@@ -89717,11 +89731,11 @@ function alDiaCalcular(v){
   var avP=av0.filter(function(a){ try{ return !ctaAvSoloFecha(a); }catch(e){ return true; } });
   D.push({ k:'av', ic:'📣', t:'Avisos', n:av0.length, sev:!av0.length ? 'v' : (avP.length ? 'r' : 'a'),
     s:av0.length ? (av0.length+' aviso'+(av0.length===1?'':'s')+' de Contabilidad'+(avP.length ? (' ('+avP.length+' de plata)') : ' (solo la fecha de la foto)')) : 'sin avisos de Contabilidad' });
-  var ub=misPendientes(mine).sinGps.filter(function(p){ return !esBorrador(p) && !esVentaTienda(p) && p.fecha && p.fecha>=todayStr(); });
+  var ub=misPendientes(mine).sinGps.filter(function(p){ return !esBorrador(p) && !esVentaTienda(p) && p.fecha && p.fecha>=hoy; });
   D.push({ k:'ub', ic:'📍', t:'Ubic.', n:ub.length, L:ub, sev:!ub.length ? 'v' : (ub.some(function(p){ return p.fecha<=prox; }) ? 'r' : 'a'),
     s:ub.length ? (ub.length+(ub.length===1?' entrega':' entregas')+' sin ubicación de Google Maps') : 'ubicaciones completas' });
   var br=[]; try{ br=borrPendientes(borradoresDe(v)).filter(function(b){ var t=Number(b && b.ts)||0; return !t || isoDeTsBolivia(t)>=AL_DIA_DESDE; }); }catch(e){ br=[]; }   // 🗓️ desde AL_DIA_DESDE
-  D.push({ k:'ko', ic:'📥', t:'Kommo', n:br.length, sev:!br.length ? 'v' : (br.some(function(b){ return diasDeBorrador(b)>AL_DIA_VIEJO; }) ? 'r' : 'a'),
+  D.push({ k:'ko', ic:'📥', t:'Kommo', n:br.length, sev:!br.length ? 'v' : (br.some(function(b){ var t=Number(b && b.ts)||0; return !!t && Math.floor((hasta-t)/86400000)>AL_DIA_VIEJO; }) ? 'r' : 'a'),
     s:br.length ? (br.length+(br.length===1?' venta':' ventas')+' de Kommo para completar') : 'sin ventas de Kommo pendientes' });
   var E=null; try{ E=misEfectivoDatos(v); }catch(e){ E=null; }
   var tot=E ? (Number(E.tot)||0) : 0, viejo='';
@@ -89809,6 +89823,23 @@ function alDiaSemLeer(fila){
   try{ var o=JSON.parse((r && r.observaciones)||'{}'); if(o && o.s && typeof o.s==='object') s=o.s; }catch(e){}
   return s;
 }
+/* 🛡️ (24/12, Jarvis J06) ¿La fila de las fotos ESTÁ pero no se entiende? No es lo mismo que no tener fotos: con la fila rota se pagaba el bono a todas
+   y la foto siguiente borraba las demás semanas. Rota = no se guarda encima y no se deja cerrar el mes. */
+function alDiaSemMala(fila){
+  var r = arguments.length ? fila : (STATE||[]).filter(function(p){ return p && String(p.id)===AL_DIA_SEM_ID; })[0], t=String((r && r.observaciones)||'').trim();
+  if(!r) return false;
+  try{ var o=JSON.parse(t); return !(o && o.s && typeof o.s==='object' && !Array.isArray(o.s)); }catch(e){ return true; }
+}
+/* 📅 (24/12, Jarvis J05) «el lunes 28/12» o, si ese lunes es feriado, el día en que de verdad sale la foto («el martes 09/02»). */
+var AL_DIA_DOW=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+function alDiaSemDiaTxt(lun){ var f=alDiaSemDiaFoto(lun); return AL_DIA_DOW[dowDe(f)]+' '+fmtFechaCorta(f); }
+/* La PRÓXIMA foto que decide: la de esta semana o, si ya salió o ya pasó, la de la que viene. `tarde` = ya son más de las 21:00 y todavía no salió. */
+function alDiaSemProx(){
+  var hoy=diaNegocio(), h=horaBolivia().getHours(), lun=alDiaSemLunes(hoy), dia=alDiaSemDiaFoto(lun), F=alDiaSemLeer()[lun], hecha=!!(F && F.n);
+  var tarde=!hecha && ((hoy===dia && h>=AL_DIA_NOCHE_HORA) || (hoy===stockSumarDias(dia,1) && h<AL_DIA_NOCHE_HASTA));
+  if(!tarde && (hecha || hoy>dia)){ lun=stockSumarDias(lun,7); }
+  return { lun:lun, ym:lun.slice(0,7), tarde:tarde, txt:'el '+alDiaSemDiaTxt(lun)+' a las 21:00' };
+}
 /* El lunes de la semana de `f` (lunes a domingo). */
 function alDiaSemLunes(f){ var d=dowDe(f); return d<0 ? '' : stockSumarDias(f, -((d+6)%7)); }
 /* El día en que se saca la foto de la semana del lunes `lun`: el lunes o, si es feriado, el primer día hábil de esa semana. */
@@ -89837,13 +89868,13 @@ function alDiaBonoCumple(fotos, v, ym, bs, mi, hoy){
     if(l>hoy) return;                              // un lunes que todavía no llegó
     var F=fotos && fotos[l], e=null, noche=l>=AL_DIA_NOCHE_DESDE, P=F ? (noche ? (F.n && F.n.por) : F.por) : null;
     if(P) Object.keys(P).forEach(function(n){ if(!e && normNombre(n)===k) e=P[n]; });
-    if(!e && noche && l>=hoy){ o.semanas.push({ lun:l, foto:false, pend:true, r:0, d:'' }); return; }   // 🌙 hasta las 21:00 de ese lunes no se decide
+    if(!e && noche && alDiaSemDiaFoto(l)>=hoy){ o.semanas.push({ lun:l, foto:false, pend:true, r:0, d:'' }); return; }   // 🌙 hasta las 21:00 de ese lunes no se decide
     o.semanas.push({ lun:l, foto:!!e, r:(e && Number(e.r)) ? 1 : 0, d:e ? String(e.d||'') : '' });
     if(!e) o.sinFoto.push(l);
     else if(Number(e.r) && !o.rojo) o.rojo={ lun:l, d:String(e.d||'') };
   });
   o.ok = o.min && !o.rojo;
-  o.razon = o.sinMin ? 'no tiene mínima cargada' : !o.min ? ('no llegó a su mínima ('+fmtBs0(mi)+')') : (o.rojo ? ('🔴 el lunes '+fmtFechaCorta(o.rojo.lun)+(o.rojo.lun>=AL_DIA_NOCHE_DESDE ? ' a las 21:00' : '')+' tenía en rojo: '+(o.rojo.d||'algo del panel')) : '');
+  o.razon = o.sinMin ? 'no tiene mínima cargada' : !o.min ? ('no llegó a su mínima ('+fmtBs0(mi)+')') : (o.rojo ? ('🔴 el '+alDiaSemDiaTxt(o.rojo.lun)+(o.rojo.lun>=AL_DIA_NOCHE_DESDE ? ' a las 21:00' : '')+' tenía en rojo: '+(o.rojo.d||'algo del panel')) : '');
   return o;
 }
 /* Las vendedoras de la foto: las del equipo (sin Eduardo, ROHO ni internos: `contaExcluido`) con ventas en los últimos 62 días o con metas este mes. */
@@ -89855,9 +89886,10 @@ function alDiaSemVendedoras(){
   return L.sort(function(a,b){ return a.localeCompare(b,'es'); });
 }
 /* La foto de ahora: por vendedora, si tenía algo en rojo y qué. */
-function alDiaSemFoto(){
-  var por={};
-  alDiaDeTodas(alDiaSemVendedoras()).forEach(function(R){
+function alDiaSemFoto(dia){
+  var por={}, L; AL_DIA_REF=dia||''; AL_DIA_CACHE={ k:'', M:{} };
+  try{ L=alDiaDeTodas(alDiaSemVendedoras()); } finally { AL_DIA_REF=''; AL_DIA_CACHE={ k:'', M:{} }; }
+  L.forEach(function(R){
     var rj=R.D.filter(function(d){ return d.sev==='r'; });
     por[R.v]={ r:rj.length ? 1 : 0, d:rj.map(function(d){ return (AL_DIA_SEM_NOM[d.k]||d.t)+' ('+d.s+')'; }).join(' · ').slice(0,180) };
   });
@@ -89880,12 +89912,13 @@ function alDiaSemGuardar(lun, dia, noche){
   return conTopeDuro(apiList(), 15000, 'tardo_datos').then(function(res){
     if(!(res && res.ok && Array.isArray(res.pedidos))) return null;
     var srv=null; res.pedidos.forEach(function(p){ if(p && String(p.id)===AL_DIA_SEM_ID) srv=p; });
+    if(srv && alDiaSemMala(srv)) return { ok:false, error:'fotos_ilegibles' };   // 🛡️ (J06) no se escribe encima de lo que no se entiende
     var base=alDiaSemLeer(srv);
     if(noche ? (base[lun] && base[lun].n) : base[lun]){ if(srv){ STATE=STATE.filter(function(p){ return String(p.id)!==AL_DIA_SEM_ID; }); STATE.push(srv); } return { ok:true, ya:true }; }   // otro aparato ya la sacó: gana la primera
     /* 🛡️ (23/12, Jarvis J01) la foto se arma con lo que se ACABA de leer, no con la pantalla de hace unos minutos: una factura anotada a las 20:59 en
        otra compu tiene que contar. */
     try{ STATE=mergePending(res.pedidos); saveMirror(); AL_DIA_CACHE={ k:'', M:{} }; }catch(e){}
-    var ent={ t:Date.now(), f:dia, por:alDiaSemFoto() };
+    var ent={ t:Date.now(), f:dia, por:alDiaSemFoto(dia) };
     var fila=filaSistema(AL_DIA_SEM_ID, '✅ PANEL AL DÍA · LA FOTO DE CADA LUNES (no tocar: la lee el panel para el bono Titanio)', JSON.stringify({ v:1, s:alDiaSemJuntar(base, lun, ent, noche) }));
     var rv=Math.max(Number(srv && srv.rev)||0, Number(SAVE_REV[AL_DIA_SEM_ID])||0); if(rv) fila.rev=rv;
     return apiSave(fila, { juntar:true }).then(function(r){   // 🛡️ (23/12, J03) con su sello: si otro aparato la guardó recién, el servidor no deja pisarla y gana la primera
@@ -89926,18 +89959,22 @@ function alDiaSemTuDiaHtml(v){
   var caja=function(r, txt){ return '<div class="ads-sem'+(r ? ' ads-sem-r' : '')+'" id="mis-al-dia-sem"><b>📸 Esta semana</b> '+txt+'</div>'; };
   if(lun<AL_DIA_NOCHE_DESDE){
     var e=de(F && F.por); if(!e) return '';
-    return caja(Number(e.r), '<small>(foto del lunes '+esc(fmtFechaCorta(lun))+')</small>: '+
+    return caja(Number(e.r), '<small>(foto del '+esc(alDiaSemDiaTxt(lun))+')</small>: '+
       (Number(e.r) ? ('🔴 en rojo: '+esc(e.d||'algo del panel')+' · <i>con esto, el bono Titanio de '+mes+' ya no se cobra</i>') : '✅ panel al día · cuenta para el bono Titanio'));
   }
   /* 🌙 (18/12) desde el 21/12: la de las 21:00 decide; la de las 08:00 avisa */
   var eN=de(F && F.n && F.n.por), eM=de(F && F.por);
-  if(eN) return caja(Number(eN.r), '<small>(foto del lunes '+esc(fmtFechaCorta(lun))+' a las 21:00)</small>: '+
+  if(eN) return caja(Number(eN.r), '<small>(foto del '+esc(alDiaSemDiaTxt(lun))+' a las 21:00)</small>: '+
     (Number(eN.r) ? ('🔴 en rojo: '+esc(eN.d||'algo del panel')+' · <i>con esto, el bono Titanio de '+mes+' ya no se cobra</i>') : '✅ panel al día · cuenta para el bono Titanio'));
   if(!eM) return '';
-  if(!Number(eM.r)) return caja(0, '<small>(foto del lunes '+esc(fmtFechaCorta(lun))+' a las 08:00)</small>: ✅ panel al día'+(hoy===alDiaSemDiaFoto(lun) ? ' · que siga así hasta las 21:00' : ''));
+  if(alDiaSemProx().tarde){   // 🌙 (J05) después de las 21:00 no se promete más plazo
+    var ahora=comBonoRojoHoy(v);
+    return caja(ahora ? 1 : 0, '<small>(foto del '+esc(alDiaSemDiaTxt(lun))+' a las 21:00)</small>: ya pasaron las 21:00 y la foto que decide el bono está por salir · '+(ahora ? ('🔴 ahora tenés en rojo: '+esc(ahora)) : '✅ ahora estás al día'));
+  }
+  if(!Number(eM.r)) return caja(0, '<small>(foto del '+esc(alDiaSemDiaTxt(lun))+' a las 08:00)</small>: ✅ panel al día'+(hoy===alDiaSemDiaFoto(lun) ? ' · que siga así hasta las 21:00' : ''));
   if(hoy===alDiaSemDiaFoto(lun)) return caja(1, '<small>(foto de hoy a las 08:00)</small>: 🔴 en rojo: '+esc(eM.d||'algo del panel')+
     ' · <i>tenés hasta las 21:00 de hoy para arreglarlo: si a las 21:00 sigue en rojo, el bono Titanio de '+mes+' ya no se cobra</i>');
-  return caja(0, '<small>(foto del lunes '+esc(fmtFechaCorta(lun))+')</small>: a las 08:00 tenías en rojo '+esc(eM.d||'algo del panel')+' · no hubo foto de las 21:00: esta semana no cuenta');
+  return caja(0, '<small>(foto del '+esc(alDiaSemDiaTxt(lun))+')</small>: a las 08:00 tenías en rojo '+esc(eM.d||'algo del panel')+' · no hubo foto de las 21:00: esta semana no cuenta');
 }
 /* Bloki: «¿Fernando tiene el panel al día?», «¿tengo el panel al día?» */
 function blokiAlDia(o){

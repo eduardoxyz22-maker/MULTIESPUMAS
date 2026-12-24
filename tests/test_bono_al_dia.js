@@ -139,6 +139,34 @@ const PREPARAR = _src.slice(_src.indexOf('function PREPARAR(){'), _src.indexOf('
   chk('7f. a las 21:00 seguía en rojo: «🔴 … ya no se cobra» y pierde el bono «el lunes 21/12 a las 21:00»', /🔴 en rojo/.test(r.sigue) && /ya no se cobra/.test(r.sigue) && !r.okB && /21\/12 a las 21:00/.test(r.razon), r);
   await page._ctx.close();
 
+  console.log('\n── 8. (24/12, Jarvis) el día de la foto, la hora del aparato, el feriado y la fila que no se entiende ──');
+  const venta = `(function(id, vend, carga, ent, x){ return Object.assign({ id:id, oc:'12-9', nota:'N', cliente:'C '+id, celular:'71000000', fecha:ent, turno:'AM', zona:'Norte', direccion:'CALLE 1', maps:'https://maps.google.com/?q=-17.78,-63.18',
+    vendedor:vend, productos:[{ desc:'COLCHON ORO', medida:'140x190', cant:1, precio:10, fdoc:'F', fdocn:'1' }], saldo:0, acuenta:0, pagado:true, metodoPago:'QR BISA 10 @'+ent, estado:'', ts:Date.parse(carga+'T10:00:00-04:00'), rev:1 }, x||{}); })`;
+  /* lunes 21/12; la venta sin ubicación se entrega el MIÉRCOLES 23: el lunes es ámbar (la próxima entrega es el martes 22) */
+  const mirar = async (cuando, tz) => { const c = await browser.newContext({ viewport:{ width:1200, height:800 }, timezoneId:tz }), p = await c.newPage(); p.on('pageerror', e => errores.push(e.message));
+    await c.route(/^https?:/, r => r.abort()); await p.clock.setFixedTime(new Date(cuando+'-04:00')); await p.goto('file://'+PEDIDOS); await p.waitForTimeout(300); await p.evaluate('('+PREPARAR+')()');
+    const o = await p.evaluate(async (venta) => { var V=eval(venta); STATE=[V('u1','Isabel Robledo','2026-12-19','2026-12-23',{ maps:'' }), V('f1','Maria Flores','2026-12-10','2026-12-17',{ entregado:true, productos:[{ desc:'COLCHON ORO', cant:1, precio:10 }] })];
+      var P=alDiaSemFoto('2026-12-21'); return { isa:P['Isabel Robledo'], mar:P['Maria Flores'], limpia:(typeof AL_DIA_REF==="undefined" ? "no existe" : AL_DIA_REF) }; }, venta); await c.close(); return o; };
+  const M = await Promise.all([mirar('2026-12-21T21:05:00','America/La_Paz'), mirar('2026-12-22T01:30:00','America/La_Paz'), mirar('2026-12-21T21:05:00','UTC'), mirar('2026-12-21T21:05:00','Asia/Tokyo')]);
+  chk('8a. ⚠️ la foto del lunes da lo MISMO a las 21:05, a la 01:30 del martes y con el aparato en otra hora: nadie en rojo', M.every(o => o.isa.r===0 && o.mar.r===0 && o.limpia===''), M);
+  page = await abrir('2026-12-21T22:55:00');
+  r = await page.evaluate(async () => { window.AL_DIA_BONO_PRUEBA=1; var o={}, M1={ '2026-12-21':{ t:1, f:'2026-12-21', por:{ 'Isabel Robledo':{ r:1, d:'Factura (1)' } } } }; await _fotos(M1); await _ver('Isabel Robledo');
+    o.sem=(document.getElementById('mis-al-dia-sem')||{}).textContent||''; o.prox=alDiaSemProx(); return o; });
+  chk('8b. ⚠️ a las 22:55 sin la foto de la noche no promete «hasta las 21:00»: dice que está por salir', /ya pasaron las 21:00/.test(r.sem) && !/tenés hasta/.test(r.sem) && r.prox.tarde===true, r);
+  await page.clock.setFixedTime(new Date('2026-12-29T10:00:00-04:00'));
+  r = await page.evaluate(async () => { var n={ t:2, por:{ 'Isabel Robledo':{ r:0, d:'' } } }; await _fotos({ '2026-12-28':{ t:1, f:'2026-12-28', por:{ 'Isabel Robledo':{ r:0, d:'' } }, n:n } });
+    return { prox:alDiaSemProx(), t:comEscBonoTxt({ ym:'2026-12', v:'Isabel Robledo', bs:130000, mi:120000, bo:200, boR:alDiaBonoCumple(alDiaSemLeer(), 'Isabel Robledo', '2026-12', 130000, 120000, '2026-12-29') })[0] }; });
+  chk('8c. pasado el último lunes de diciembre, lo que está en rojo ya no amenaza el bono de diciembre: cuenta para enero', r.prox.txt==='el lunes 04/01 a las 21:00' && /antes del lunes 04\/01 a las 21:00, que ya cuenta para el bono de enero/.test(r.t) && !/perdés/.test(r.t), r);
+  r = await page.evaluate(async () => { FERIADOS['2027-01-04']='feriado de prueba'; try{ await _fotos({ '2027-01-04':{ t:1, f:'2027-01-05', por:{ 'Isabel Robledo':{ r:1, d:'Factura (1)' } } } });
+      var o={ prox:alDiaSemProx().txt, pend:alDiaBonoCumple(alDiaSemLeer(), 'Isabel Robledo', '2027-01', 2, 1, '2027-01-05').semanas[0] }; var F=alDiaSemLeer(); F['2027-01-04'].n={ t:2, por:F['2027-01-04'].por }; o.razon=alDiaBonoCumple(F, 'Isabel Robledo', '2027-01', 2, 1, '2027-01-06').razon; return o; } finally { delete FERIADOS['2027-01-04']; } });
+  chk('8d. con el lunes feriado todo dice «martes 05/01», y ese martes la foto todavía está pendiente', r.prox==='el martes 05/01 a las 21:00' && r.pend.pend===true && /el martes 05\/01 a las 21:00 tenía en rojo/.test(r.razon), r);
+  r = await page.evaluate(async () => { var o={}, mala={ id:'__al_dia_sem__', fecha:'', cliente:'x', rev:7, observaciones:'{"v":1,"s":{"2026-12-21":{"t":1,"por":{"Isa' }; window._L=window._L.filter(function(p){ return p.id!=='__al_dia_sem__'; }); window._L.push(mala);
+    await refrescarEstado(); window.SAVES=[]; CONNECTED=true; AL_DIA_SEM_ENV=0; o.g=await alDiaSemGuardar('2026-12-28','2026-12-28',true); o.n=window.SAVES.length; o.mala=alDiaSemMala(); o.sin=alDiaSemMala(null); o.bien=alDiaSemMala({ observaciones:'{"v":1,"s":{}}' });
+    UNLOCKED=true; CCM.ym='2026-11'; CCM.env=0; var t=''; var T=toast; toast=function(x){ t+=x; }; await ccmCerrarMes(); toast=T; o.t=t; o.n2=window.SAVES.length; return o; });
+  chk('8e. ⚠️ si la fila de las fotos no se entiende: no se escribe encima', r.n===0 && r.g && r.g.error==='fotos_ilegibles' && r.mala===true && r.sin===false && r.bien===false, r);
+  chk('8f. ⚠️ y el mes no se puede cerrar', r.n2===0 && /no se pueden leer|escala|metas/.test(r.t), r.t);
+  await page._ctx.close();
+
   console.log('\n── 5. «Tu día» y la escalera (martes 24/11) ──');
   page = await abrir('2026-11-24T10:00:00');
   r = await page.evaluate(async () => { window.COM_ESCALERA_PRUEBA=1; await _fotos({ '2026-11-23':_F(1, 'Factura (2 ventas sin N° de factura o remisión)') }); await _ver('Isabel Robledo');
@@ -152,7 +180,7 @@ const PREPARAR = _src.slice(_src.indexOf('function PREPARAR(){'), _src.indexOf('
   chk('5a. sin la bandera: ni la línea de la foto ni la regla («🏆 Bono Titanio: Bs 200 (ya está sumado arriba)»)', !r.sem && /Bono Titanio: Bs\s?200 \(ya está sumado arriba\)/.test(r.bono), r);
   chk('5b. con la foto en rojo: «📸 Esta semana (foto del lunes 23/11): 🔴 en rojo: Factura…»', /Esta semana/.test(r.sem2) && /23\/11/.test(r.sem2) && /🔴 en rojo: Factura/.test(r.sem2), r.sem2);
   chk('5c. y la escalera: «🔴 Perdiste el bono Titanio de noviembre: el lunes 23/11 tenías en rojo Factura…», en rojo, SIN el monto (dueño 16/11), con el total sin el bono', /Perdiste el bono Titanio de noviembre: el lunes 23\/11 tenías en rojo Factura/.test(r.bono2) && !/Bs/.test(r.bono2.replace(/Bs 130\.000/,'')) && /cesc-bono-r/.test(r.cls2) && Number(r.to2)===Number(r.to3)-200, [r.bono2, r.to2, r.to3]);
-  chk('5d. con la foto al día: «✅ panel al día» y «🏆 Bono Titanio: Bs 200», y como HOY tiene algo en rojo, el aviso de que el lunes lo pierde', /✅ panel al día/.test(r.sem3) && /Bono Titanio: Bs\s?200/.test(r.bono3) && /Hoy tenés en rojo: .*si el lunes(?: a las 21:00)? sigue así, perdés el bono/.test(r.bono3), [r.sem3, r.bono3]);
+  chk('5d. con la foto al día: «✅ panel al día» y «🏆 Bono Titanio: Bs 200», y como HOY tiene algo en rojo, el aviso de que el lunes lo pierde', /✅ panel al día/.test(r.sem3) && /Bono Titanio: Bs\s?200/.test(r.bono3) && /Hoy tenés en rojo: .*si el lunes(?: 30\/11)?(?: a las 21:00)? sigue así, perdés el bono/.test(r.bono3), [r.sem3, r.bono3]);
   r = await page.evaluate(async () => { var o={}; await _fotos({ '2026-11-23':_F(1, 'Factura') }); MIS_COM_MEMO=null; var S=ccmSigueDatos('2026-11', ccmCuenta('2026-11'));
     var f=(S ? S.filas : []).filter(function(x){ return normNombre(x.v)===normNombre('Isabel Robledo'); })[0]; o.rojo=f ? f.bo : null;
     await _fotos({ '2026-11-23':_F(0) }); MIS_COM_MEMO=null; S=ccmSigueDatos('2026-11', ccmCuenta('2026-11')); f=(S ? S.filas : []).filter(function(x){ return normNombre(x.v)===normNombre('Isabel Robledo'); })[0]; o.bien=f ? f.bo : null; return o; });
