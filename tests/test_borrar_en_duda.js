@@ -33,8 +33,8 @@ let ok=0, mal=0; const chk=(l,c,v)=>{ c?ok++:mal++; console.log((c?'✓ ':'✗ '
     A=await app(); const f=P();
     r=await A.ev(async([f,modo])=>{ await refrescarEstado(); delete f.rev; await _post({ action:'save', pedido:f, av:1, im:10 }); upsert(JSON.parse(JSON.stringify(f))); setPending([f]); red(modo); var x=await realDelete('p1'); return { x:x, cola:getPending().length }; },[f,modo]);
     chk('1. ⚠️ '+txt+': no se sabe si entró, y el alta no vuelve a la cola', r.x.incierto && r.cola===0 && !enHoja(A,'p1'), r);
-    r=await A.ev(async()=>{ sinSenal=false; await flushPending(); await leerYa(); await flushPending(); return { cola:getPending().length, esta:!!findById('p1'), duda:Object.keys(borrarDudaLeer()).length, t:_t[_t.length-1] }; });
-    chk('1b. al volver no se crea de nuevo, y el panel confirma que se borró', !enHoja(A,'p1') && r.cola===0 && !r.esta && r.duda===0 && /Confirmado/.test(r.t), r); await A.ctx.close();
+    r=await A.ev(async()=>{ sinSenal=false; await flushPending(); await leerYa(); var pronto=Object.keys(borrarDudaLeer()).length; _mas=50000; await leerYa(); await flushPending(); return { pronto:pronto, cola:getPending().length, esta:!!findById('p1'), duda:Object.keys(borrarDudaLeer()).length, t:_t[_t.length-1] }; });
+    chk('1b. al volver no se crea de nuevo, y el panel confirma que se borró', !enHoja(A,'p1') && r.cola===0 && !r.esta && r.duda===0 && r.pronto===1 && /Confirmado/.test(r.t), r); await A.ctx.close();
   }
   A=await app(); r=await A.ev(async f=>{ await refrescarEstado(); await _post({ action:'save', pedido:f, av:1, im:10 }); var q=Object.assign({},f,{ observaciones:'Corregida' }); upsert(JSON.parse(JSON.stringify(q))); setPending([q]); red('pp'); var L=apiList; apiList=function(){ return Promise.reject(new Error('tardo_datos')); }; await realDelete('p1'); apiList=L;
     var o={}; await leerYa(); o.antes=getPending().length; _mas=50000; await leerYa(); o.cola=getPending().map(function(z){ return z.observaciones; }); o.t=_t.filter(function(z){ return /NO se había borrado/.test(z); }).length; return o; }, P());
@@ -66,12 +66,23 @@ let ok=0, mal=0; const chk=(l,c,v)=>{ c?ok++:mal++; console.log((c?'✓ ':'✗ '
       window._vieja=vieja; return { n:RETIROS.length, t:_t[_t.length-1] }; }, modo);
   for(const m of ['Po','s']){ A=await app([ret]); r=await borra(m); chk('6. ⚠️ retiro borrado con la respuesta perdida ('+m+'): no vuelve a restar en pantalla', r.n===0 && /comprobando/.test(r.t), r);
     if(m==='s'){ await A.p.clock.setFixedTime(new Date(TS(D,'11:01'))); await A.abrir(); r=await A.ev(()=>RETIROS.length); chk('6b. ⚠️ ni al recargar antes de poder leer', r===0, r); }
-    r=await A.ev(async()=>{ await leerYa(); return { n:RETIROS.length, duda:Object.keys(borrarDudaLeer()).length, t:_t.filter(function(z){ return /Confirmado/.test(z); }).length }; });
+    r=await A.ev(async()=>{ await leerYa(); _mas=50000; await leerYa(); return { n:RETIROS.length, duda:Object.keys(borrarDudaLeer()).length, t:_t.filter(function(z){ return /Confirmado/.test(z); }).length }; });
     chk('6c. la planilla lo confirma y se avisa una vez', r.n===0 && r.duda===0 && (m==='s' || r.t===1), r); await A.ctx.close(); }
   A=await app([ret]); r=await borra('pp'); r=await A.ev(async()=>{ await leerYa(); var a=RETIROS.length; _mas=50000; await leerYa(); return { a:a, n:RETIROS.length, t:_t[_t.length-1] }; });
   chk('6d. si no se había borrado, al minuto vuelve y lo dice', r.a===0 && r.n===1 && /NO se había borrado/.test(r.t), r); await A.ctx.close();
   A=await app([ret]); r=await borra('.'); r=await A.ev(async()=>{ STATE=mergePending(_vieja.pedidos); return RETIROS.length; }); chk('6e. ⚠️ una lectura atrasada no lo trae de vuelta después de confirmado', r===0, r); await A.ctx.close();
   A=await app([ret]); r=await borra('o'); chk('6f. control: ocupado a la primera, el retiro sigue', r.n===1 && /sigue ahí/.test(r.t), r); await A.ctx.close();
+  /* ── lo que encontró la auditoría de Fable ── */
+  A=await app([ret]); r=await borra('pp'); r=await A.ev(async()=>{ STATE=mergePending(_vieja.pedidos.filter(function(z){ return z.id!=='__ret_x__'; })); return { duda:Object.keys(borrarDudaLeer()).length, t:_t.filter(function(z){ return /Confirmado/.test(z); }).length }; });
+  chk('6g. ⚠️ (H3) una copia vieja de Google que todavía no lo tenía no «confirma» el borrado', r.duda===1 && r.t===0, r); await A.ctx.close();
+  A=await app([ret]); await borra('pp'); await A.p.clock.setFixedTime(new Date(TS('2026-12-15','11:05'))); await A.abrir(); r=await A.ev(async()=>{ await leerYa(); var a=RETIROS.length; _mas=50000; await leerYa(); return { a:a, n:RETIROS.length }; });
+  chk('6h. ⚠️ (H2) si al aparato le corrigen el reloj para atrás, el retiro no queda escondido: vuelve al minuto', r.a===0 && r.n===1, r); await A.ctx.close();
+  A=await app([Object.assign({},ret,{ fotos:['FOTOCOMPARTIDA1','FOTOSOLA1'] }), Object.assign({},ret,{ id:'__ret_y__', nota:'002', zona:'NO FACTURADO', fotos:['FOTOCOMPARTIDA1'] })]);
+  r=await A.ev(async()=>{ await refrescarEstado(); window._b=[]; apiBorrarFoto=function(f){ _b.push(f); return Promise.resolve({ok:true}); }; abrirRetiros(); red('.'); borrarRetiro('__ret_x__'); document.querySelector('.preg-si').click(); await esperar(400); await fin(); return { b:_b, n:RETIROS.length }; });
+  chk('6i. ⚠️ (H7) la foto que comparte con el otro recibo no va a la papelera; la propia sí', r.n===1 && r.b.join()==='FOTOSOLA1', r); await A.ctx.close();
+  A=await app(); r=await A.ev(async f=>{ await refrescarEstado(); delete f.rev; await _post({ action:'save', pedido:f, av:1, im:10 }); upsert(JSON.parse(JSON.stringify(f))); setPending([f]); red('pp'); await realDelete('p1'); await leerYa();
+      var s=(await _post({action:'list'})).pedidos[0]; s.direccion='Cambio nuevo'; await _post({ action:'save', pedido:s, av:1, im:10 }); _mas=50000; await leerYa(); return { cola:getPending().length, dir:(findById('p1')||{}).direccion, duda:Object.keys(borrarDudaLeer()).length }; }, P());
+  chk('6j. ⚠️ (H5) si mientras tanto lo guardaron de nuevo, el alta vieja no vuelve a la cola', r.cola===0 && r.dir==='Cambio nuevo' && r.duda===0, r); await A.ctx.close();
   /* ── K76 ── */
   const cob=(id,m,doc)=>P({ id, oc:'12-9'+id, ts:TS('2026-12-15'), fecha:'2026-12-15', saldo:0, pagado:true, metodoPago:'Efectivo '+m+' @2026-12-15 #1'+id, productos:[{desc:'X',cant:1,precio:m,fdoc:doc,fdocn:'1'+id}] });
   A=await app([cob('1',60,'F'),cob('2',40,'R')]);

@@ -2522,21 +2522,22 @@ Los lunes de antes siguen con la de las 08:00 (el 14/12 de Isabel NO cambia: dec
   rojo. ⚠️ Una vendedora nueva va en las DOS tablas. Pendiente (D32): «Carola Patricia Landívar» no entra en Heaven por la marca (en el
   panel se elige como «Patricia Landivar», que sí).
 
-## 🧷 La revisión de Jarvis del 23/12, partes A, B y C (24/12; dueño: «sigue con los pendientes de la lista de jarvis»; EN LA RAMA, servidor `2026-12-24-b`)
+## 🧷 La revisión de Jarvis del 23/12, partes A, B y C (24/12; dueño: «sigue con los pendientes de la lista de jarvis»; revisado por Fable, sus 7 hallazgos arreglados; EN LA RAMA, servidor `2026-12-24-b`, página 2026-12-24-c)
 - **Mayoristas** (K81-K83): el pago es de ESE cliente: el comprobante que termina de subir después de cambiar de cliente queda en `CBZ.guard[cliente]`;
   una tildada que cambió de cliente (`cbzMayCliente`≠`CBZ.cli`) corta todo; lo que la planilla RECHAZÓ vuelve tildado con su N° y su foto (no está en la cola).
 - **Total corto con cobro de más** (K98): `cortoFaltaDe(p)` = lo que falta de verdad, `cortoSube(p, monto)` = cuánto sube el total. ⚠️ Los tres lugares que usan
   `totalCortoDe` pasan por esas dos. **«Las dos»** (K94) compara lo que QUEDA de cada venta (`T.F.bs`), no su monto entero.
 - **Borrar** (K57-K60, K73-K75): con un intento perdido, un «no» del siguiente es `incierto`. Lo que quedó en duda va a `me_borrar_duda` (`borrarDudaPoner`) y lo decide la
-  planilla en `borrarDudaMirar` (la llama `mergePending`): no está → se borró; sigue ≥ `LECTURA_VIEJA_MS` después → vuelve con su corrección. ⚠️ Una corrección SIN sello nunca
+  planilla en `borrarDudaMirar` (la llama `mergePending`): solo con una lectura pedida ≥ `LECTURA_VIEJA_MS` después: no está → se borró; sigue → vuelve con su corrección. ⚠️ Una corrección SIN sello nunca
   vuelve a la cola a ciegas: crea de nuevo lo borrado. Un retiro en duda no se muestra. Lo que otra pestaña dejó en la cola no se tira.
 - **«Las dos» son los dos o ninguno** (K76): `prepararDurable` de los dos ANTES de mandar.
 - **Efectivo parcial** (K89): `efeTapar` = `waEfeTapar_`: primero qué cobro es cada tilde, después se reparte EN EL ORDEN tildado (con la planilla del 24/12, 0 de 339 cobros cambian).
 - **El mismo retiro dos veces** (K77): `retirosRepetidos()` (persona, monto, tipo y recibo; sin los del bot ni meses cerrados) en Retiros, el Cuadre y «Para hacer» de
-  Contabilidad; cargar uno nuevo lee antes la planilla (`retLeerAntes`; Playwright con `RET_LEER_PRUEBA`).
+  Contabilidad; cargar uno nuevo lee antes la planilla (`retLeerAntes`; Playwright con `RET_LEER_PRUEBA`). ⚠️ Al volver la lectura se guarda SOLO si el formulario es el mismo que se mandó (Fable H1).
+  Al borrar un retiro, la foto que comparte con otro («Las dos») no va a la papelera.
 - **Bot** (K92): `waErEstPoner_` sin candado no escribe. **Fotos** (K84-K86): los 30 días para la papelera cuentan desde que quedó huérfana (`HUERFANAS_MARCA` en la
   descripción del archivo); lo tirado queda en `HUERFANAS_TIRADAS` y vuelve solo si una fila lo nombra; sin ninguna foto nombrada, el barrido no toca nada.
-- Pruebas: `test_plata_mayorista_2412` (23), `test_borrar_en_duda` (23), `test_efectivo_2412` (14), `test_servidor` (425).
+- Pruebas: `test_plata_mayorista_2412` (24), `test_borrar_en_duda` (27), `test_efectivo_2412` (17), `test_servidor` (425).
 
 ## 💵 Efectivo: quién tiene la plata (§4eq)
 Cada cobro en efectivo puede decir **quién lo recibió**: la vendedora (sin marca, todo lo viejo)

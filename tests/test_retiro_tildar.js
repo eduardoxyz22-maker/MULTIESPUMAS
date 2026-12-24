@@ -90,7 +90,7 @@ const L=[ P('x1','CLIENTE REMISION A',1470,'2026-11-18','R'), P('w1','WILMA PRUE
   aceptar=false;
 
   console.log('\n── 5. Con dos recibos, lo tildado de un lado no puede pasar ese recibo ──');
-  await ev(async (L) => { window._L=JSON.parse(JSON.stringify(L)); window._g=[]; RETIROS=[]; await refrescarEstado(); }, L);
+  await ev(async (L) => { window._L=JSON.parse(JSON.stringify(L)); window._g=[]; RETIROS=[]; SAVE_ULTIMO={}; setPending([]); EFE_MEMO=null; await refrescarEstado(); }, L);
   dialogos=[];
   r = await ev(() => { abrirRetiros(); _fijar(5990); _tildar(['x1','w1','z1','w2']); retSetTipo('Ambos');
     _nota('460'); document.getElementById('ret-nota-nueva-r').value='461'; retAgregarNotaR();

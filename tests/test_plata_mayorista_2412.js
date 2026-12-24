@@ -91,6 +91,11 @@ const venta=(id,n,o)=>pedido(Object.assign({ id, ts:TS(D), fecha:'2026-12-18', c
   r=await A.ev(async()=>{ cbz('Multicenter',['A']); llenar('814'); await subir('IMGC'); var post=apiPost; apiPost=function(b){ return b.action==='save' ? Promise.reject(new TypeError('Failed to fetch')) : post(b); };
     $('cbz-pagar').click(); si(); await fin(); await esperar(2500); await fin(); return { cola:getPending().length, sel:Object.keys(CBZ.sel).length, comps:CBZ.pago.comps.length, t:_t.filter(function(x){ return /Pago guardado/.test(x); }).pop() }; });
   chk('3j. control: sin señal queda en la cola (no se ofrece de nuevo: se cobraría dos veces)', r.cola===1 && r.sel===0 && r.comps===0 && /1 en la cola/.test(r.t||''), r); await A.ctx.close();
+  A=await app(G());
+  r=await A.ev(async()=>{ cbz('Multicenter',['A','C']); llenar('815'); await subir('IMGL'); var set=Storage.prototype.setItem; Storage.prototype.setItem=function(k,v){ if(k===LS_PEND && JSON.parse(v).length) throw new DOMException('x','QuotaExceededError'); return set.call(this,k,v); };
+    $('cbz-pagar').click(); si(); await fin(); Storage.prototype.setItem=set; var o={ a:findById('A').saldo, c:findById('C').saldo, sel:Object.keys(CBZ.sel).sort().join(), comps:CBZ.pago.comps.join(), nota:($('cbz-nota')||{}).value, t:_t.filter(function(x){ return /Pago guardado/.test(x); }).pop() };
+    $('cbz-pagar').click(); si(); await fin(); o.a2=findById('A').saldo; return o; });
+  chk('3k. ⚠️ (Fable, H4) sin lugar en el aparato: la pantalla no las da por pagadas, quedan tildadas con todo, y al reintentar entran', r.a===3000 && r.c===3000 && r.sel==='A,C' && r.comps==='IMGL' && r.nota==='815' && /no tiene lugar/.test(r.t) && r.a2===0 && A.s.fila('A').saldo===0 && A.s.fila('C').saldo===0, r); await A.ctx.close();
   chk('9. sin errores de JavaScript', !errs.length, errs);
   await br.close(); console.log(ok+' bien · '+mal+' mal'); process.exit(mal?1:0);
 })().catch(e=>{ console.error(e); process.exit(2); });

@@ -13052,7 +13052,7 @@ function borrarEnServidor(loc, o){
        quien llamó NO la vuelve a poner (si sigue en la planilla, vuelve sola con la próxima
        lectura; reponerla y editarla la volvía a CREAR). */
     var perdido=false;                       // 🧷 ¿algún intento salió y no se supo cómo terminó?
-    var noSe=function(x){ return perdido ? { ok:false, incierto:true, error:x.error, humano:x.humano } : x; };
+    var noSe=function(x){ return perdido ? { ok:false, incierto:true, error:x.error, humano:x.humano, rev:rev } : x; };
     var intentar=function(n){
       var sinRed=(typeof navigator!=='undefined' && navigator.onLine===false);     // ANTES de mandarlo: así no llega a salir
       return apiDelete(id, rev).then(function(res){
@@ -13070,7 +13070,7 @@ function borrarEnServidor(loc, o){
         if(n<1) return new Promise(function(r){ setTimeout(r, 1500); }).then(function(){ return intentar(n+1); });
         // Google contestó la LECTURA en vez del borrado (§4fx): el borrado no corrió, es seguro.
         if(lectura) return noSe({ ok:false, error:motivoCorto(e), humano:true });
-        return { ok:false, incierto:true, error:motivoCorto(e), humano:true };
+        return { ok:false, incierto:true, error:motivoCorto(e), humano:true, rev:rev };
       });
     };
     return intentar(0);
@@ -16697,7 +16697,8 @@ function cbzCliAbrir(k){
   var g=(CBZ.guard||{})[k]; if(g) delete CBZ.guard[k];
   CBZ.cli=k; CBZ.sel=g ? g.sel : {}; CBZ.pago=g ? g.pago : { metodo:'QR', banco:'', fecha:'', nota:'', comps:[] }; cbzPintar();
 }
-function cbzGuardar(cli, sel, pago){ (CBZ.guard=CBZ.guard||{})[cli]={ sel:sel, pago:pago }; }
+/* No pisa uno que ya espera con su comprobante (mezclaría dos pagos): devuelve false. */
+function cbzGuardar(cli, sel, pago){ var G=CBZ.guard=CBZ.guard||{}; if(G[cli] && compsArr(G[cli].pago.comps).length && G[cli].pago!==pago) return false; G[cli]={ sel:sel, pago:pago }; return true; }
 function cbzCliDe(k){ return cbzMayDatos().filter(function(c){ return c.k===k; })[0]||null; }
 function cbzProdsTxt(p){ return (p.productos||[]).filter(function(x){ return x && String(x.desc||'').trim(); }).map(function(x){ return (Number(x.cant)||1)+' '+String(x.desc).trim()+(x.medida?(' '+x.medida):''); }).join(', '); }
 function cbzCliDetHtml(k){
@@ -16783,7 +16784,7 @@ function cbzPagoSubir(f){
     if(!res || !res.ok || !res.fotoId){ cbzPintar(); toast(fotoFallo(res||{}, 'el comprobante'),'err',10000); return; }
     var aca=CBZ.cli===cli0, P=aca ? CBZ.pago : P0;
     P.comps=compsArr(compsArr(P.comps).concat([res.fotoId]));
-    if(!aca) cbzGuardar(cli0, sel0, P0);
+    if(!aca && !cbzGuardar(cli0, sel0, P0)){ cbzPintar(); toast('⚠️ '+cli0+' ya tiene otro pago a medio cargar: el comprobante que recién subiste no se guardó. Terminá ese primero.','err',10000); return; }
     cbzPintar(); toast(aca ? 'Imagen lista ✓' : ('📎 El comprobante que subiste es de '+cli0+': quedó guardado ahí, no se usa para otro cliente'),'ok', aca ? 0 : 9000);
   }).catch(function(e){ if(P0.sub>0) P0.sub--; cbzPagoRecordar(); cbzPintar(); toast(fotoFallo(e, 'el comprobante'),'err',10000); });
 }
@@ -16827,9 +16828,10 @@ function cbzPagoRegistrar(){
     if(!(falta>0.005)){ salt.push(p.nota||p.oc||p.cliente); return; }
     /* (revisión de Fable 7) en efectivo, quién lo tiene: el chofer de ese día si la plata entró el día de la entrega (§4ok-112) */
     var rc=''; if(P.metodo==='Efectivo'){ try{ var sg=ctaChoferSugerido(p, fecha); rc=sg ? limpiaRecibio(sg.ch) : ''; }catch(e){ rc=''; } }
+    var antes=JSON.parse(JSON.stringify(p));
     var linea={ metodo:P.metodo, banco:(P.metodo==='QR'?P.banco:''), monto:falta, fecha:fecha, nota:nota, recibio:rc, comps:compsArr(P.comps) };
     var arr=cobrosDe(p).slice(); arr.push(linea);
-    try{ proms.push(Promise.resolve(aplicarCobros(p, arr)).then(function(r){ return { id:String(p.id), ok:!(r===false || (r && r.ok===false)), no:!!(r && (RECHAZOS_FIRMES[r.error] || r.error==='almacenamiento')) }; }, function(){ return { id:String(p.id), ok:false }; })); }
+    try{ proms.push(Promise.resolve(aplicarCobros(p, arr)).then(function(r){ return { id:String(p.id), ok:!(r===false || (r && r.ok===false)), no:!!(r && (RECHAZOS_FIRMES[r.error] || r.error==='almacenamiento')), antes:(r && r.error==='almacenamiento') ? antes : null }; }, function(){ return { id:String(p.id), ok:false }; })); }
     catch(e){ proms.push(Promise.resolve({ id:String(p.id), ok:false, no:true })); }
   });
   var n=proms.length;
@@ -16844,15 +16846,17 @@ function cbzPagoRegistrar(){
     var ok=R.filter(function(x){ return x.ok; }).length, no=R.filter(function(x){ return !x.ok && x.no; }), cola=R.length-ok-no.length;
     /* 🧷 (K83) lo que la planilla RECHAZÓ (otra persona cambió esa OC recién) no está en ninguna cola: vuelve tildado, con su comprobante y su
        N°, para registrarlo otra vez. Antes se perdía el formulario y el aviso decía «se mandan solas». */
+    /* (Fable, H4) sin lugar en el aparato no salió de acá: la pantalla vuelve a como estaba (si no, quedaba «pagada» sin haberse mandado) */
+    var alm=no.filter(function(x){ return x.antes; }); alm.forEach(function(x){ upsert(x.antes); }); if(alm.length) try{ saveMirror(); renderContaSiActiva(); }catch(e){}
     var sel={}, nSel=0; no.forEach(function(x){ var q=findById(x.id); if(q && cbzMayCliente(q)===cli0 && contaFaltaCobrar(q)>0.005){ sel[x.id]=true; nSel++; } });
     if(nSel){
       var P2={ metodo:P.metodo, banco:P.banco, fecha:fecha, nota:nota, comps:compsArr(P.comps) };
       cbzPagoRecordar();
       if(CBZ.cli===cli0 && CBZ.pago===P1 && !Object.keys(CBZ.sel).length && !P1.sub && !P1.comps.length){ CBZ.sel=sel; CBZ.pago=P2; cbzPintar(); }
-      else cbzGuardar(cli0, sel, P2);
+      else { if(CBZ.guard) delete CBZ.guard[cli0]; cbzGuardar(cli0, sel, P2); }     // el rechazado manda: es plata que entró
     }
     toast((ok<R.length ? '⚠️ ' : '✅ ')+'Pago guardado en la planilla: '+ok+' de '+R.length+' OC'+saltTxt+
-      (no.length?(' · '+no.length+' NO se guard'+(no.length===1?'ó':'aron')+(nSel?(': alguien la'+(no.length===1?'':'s')+' cambió recién. Quedó todo puesto en '+cli0+' (tildadas, N° y comprobante): revisá y registrá de nuevo'):' : revisá esa venta')):'')+
+      (no.length?(' · '+no.length+' NO se guard'+(no.length===1?'ó':'aron')+(nSel?((alm.length ? ': este aparato no tiene lugar para guardar' : (': alguien la'+(no.length===1?'':'s')+' cambió recién'))+'. Quedó todo puesto en '+cli0+' (tildadas, N° y comprobante): revisá y registrá de nuevo'):' : revisá esa venta')):'')+
       (cola?(' · '+cola+' en la cola: se mandan solas al volver la señal (mirá el pie de la página)'):''), ok<R.length?'err':'ok', no.length?14000:8000);
     return R;
   });
@@ -23498,7 +23502,9 @@ function borrarRetiro(id){
         delete SAVE_ULTIMO[id];
         if(!res.conflicto){ RETIROS=RETIROS.filter(function(x){ return String(x.id)!==String(id); }); saveRetirosMirror(); renderRetiros(); renderCuadreSiActivo(); }
       }
-      if(res.ok){ r.fotos.forEach(function(fid){ apiBorrarFoto(fid).then(function(){},function(){}); }); toast('Retiro borrado','ok'); }
+      if(res.ok){ /* (Fable, H7) «Las dos» comparten la foto: no va a la papelera si otro retiro (o una venta) la nombra */
+        r.fotos.forEach(function(fid){ var k=fidLimpio(fid), otro=RETIROS.concat(getPending().filter(esFilaRetiro)).some(function(x){ return String(x.id)!==String(id) && fotosDe(x).some(function(z){ return fidLimpio(z)===k; }); });
+          if(!otro && !fotoEnUso(fid)) apiBorrarFoto(fid).then(function(){},function(){}); }); toast('Retiro borrado','ok'); }
       else if(res.conflicto && res.actual){
         volverRet(res.actual);
         toast('⚠️ NO se borró: ese retiro lo corrigió otra persona hace un momento. Quedó en pantalla con los datos nuevos — revisalo y, si igual hay que borrarlo, volvé a intentar.','err',12000);
@@ -23528,7 +23534,7 @@ function closeRetiros(){
 }
 function renderRetirosSiActivo(){
   var ov=document.getElementById('retiros-overlay');
-  if(ov && ov.style.display==='flex') renderRetiros();
+  if(ov && ov.style.display==='flex'){ try{ if(RET_FORM) retLeerForm(); }catch(e){} renderRetiros(); }   // (24/12) una lectura no borra lo que se está escribiendo
 }
 /* Los que pueden ENTREGAR efectivo: los vendedores de la lista más los que ya aparecen en
    pedidos o en retiros viejos y, en su propio grupo, los CHOFERES (§4eq): el que les paga
@@ -23910,8 +23916,16 @@ var RET_LEIDO_T=0, RET_LEYENDO=false;
 function retLeerAntes(){
   if((navigator.webdriver && !window.RET_LEER_PRUEBA) || !CONNECTED || (RET_FORM && RET_FORM.id) || (RET_LEIDO_T && relojMs()-RET_LEIDO_T<60000)) return false;
   if(RET_LEYENDO) return true;
+  /* ⚠️ (auditoría de Fable, H1) Se guarda SOLO lo que la persona mandó: si mientras tanto abrió otro retiro o siguió escribiendo, no se guarda nada
+     y se dice. Sin esto, al volver la lectura se guardaba lo que hubiera en el formulario en ese momento (un ✏️ a medio escribir). */
+  var form0=RET_FORM, foto0=JSON.stringify(retLeerForm());
   RET_LEYENDO=true; toast('Revisando que nadie lo haya cargado…','ok');
-  var sigue=function(){ RET_LEYENDO=false; RET_LEIDO_T=relojMs(); var ov=document.getElementById('retiros-overlay'); if(ov && ov.style.display!=='none') guardarRetiroForm(); };
+  var sigue=function(){
+    if(!RET_LEYENDO) return; RET_LEYENDO=false;
+    var ov=document.getElementById('retiros-overlay'); if(!ov || ov.style.display==='none') return;
+    if(RET_FORM!==form0 || JSON.stringify(retLeerForm())!==foto0){ toast('⚠️ El retiro NO se guardó: cambiaste el formulario mientras se revisaba la planilla. Mirá que esté bien y tocá «Registrar» otra vez.','err',10000); return; }
+    RET_LEIDO_T=relojMs(); guardarRetiroForm();
+  };
   Promise.race([refrescarEstadoYa(), new Promise(function(z){ setTimeout(z, 6000); })]).then(sigue, sigue);
   return true;
 }
@@ -32982,7 +32996,7 @@ function realDelete(id){
     if(r.incierto){
       /* 🧷 (24/12, Jarvis K57) …y la que NO tiene sello queda «en duda» hasta que la planilla diga si el pedido sigue (`borrarDudaMirar`). */
       var sinS=pendAntes.map(function(t){ return JSON.parse(t); }).filter(function(p){ return !((Number(p.rev)||0)>0); });
-      if(sinS.length) borrarDudaPoner(id, { c:copia, q:sinS, t:Date.now() });
+      if(sinS.length) borrarDudaPoner(id, { c:copia, q:sinS, t:Date.now(), rv:Number(r.rev)||0 });
       /* (17/12, D29) La corrección que esperaba vuelve a la cola SOLO si lleva el sello de la fila: si el borrado sí entró, el servidor
          la rechaza («borrado») y no la vuelve a crear; si no entró, llega como cualquier corrección. Sin sello se descarta (antes igual). */
       pendAntes=pendAntes.filter(function(t){ try{ return (Number(JSON.parse(t).rev)||0)>0; }catch(eR){ return false; } });
@@ -33803,8 +33817,9 @@ function borrarPendRetomar(){
 }
 /* 🧷 BORRADOS EN DUDA (24/12, Jarvis K57 y K73-K75). Google no contestó si el borrado entró. Se anota en el aparato (`me_borrar_duda`: {id:
    {c: la copia, q: su corrección sin sello, ret: es un retiro, t: cuándo}}) y lo decide la PLANILLA, con una lectura pedida DESPUÉS:
+   (≥ `LECTURA_VIEJA_MS`: antes puede ser una copia vieja de Google):
    · no está → se borró: la corrección se tira (mandarla lo volvía a crear);
-   · sigue ahí en una lectura pedida ≥ `LECTURA_VIEJA_MS` después (antes puede ser una copia vieja) → no se borró: vuelve con su corrección.
+   · sigue ahí → no se borró: vuelve con su corrección.
    Un RETIRO en duda no se muestra mientras tanto: es plata, y volvía a restar en el Cuadre con una lectura atrasada o al recargar. */
 var LS_BORRAR_DUDA='me_borrar_duda', BORRAR_DUDA_M={}, BORRAR_DUDA_VIVO={};
 function borrarDudaLeer(){ try{ var m=JSON.parse(localStorage.getItem(LS_BORRAR_DUDA)||'{}'); return (m && typeof m==='object') ? m : {}; }catch(e){ return {}; } }
@@ -33821,12 +33836,15 @@ function borrarDudaMirar(lista, tPed){
     if(BORRAR_DUDA_VIVO[id]){ if(d.ret) tapar[id]=1; return; }                                    // el borrado todavía viaja
     /* cuánto después de la duda se pidió esta lectura: con el reloj que solo avanza en esta página; con la fecha si la página se recargó */
     var ahora=relojMs(), ped=(tPed==null ? ahora : Number(tPed)), pas=BORRAR_DUDA_M[id]!=null ? ped-BORRAR_DUDA_M[id] : (Date.now()-(ahora-ped))-(Number(d.t)||0);
-    if(!(pas>=0)){ if(d.ret) tapar[id]=1; return; }                                              // pedida antes: no dice nada
+    /* (Fable, H2) el reloj del aparato se corrigió para atrás: se empieza a contar de nuevo desde ahora (si no, quedaba escondido hasta esa hora) */
+    if(BORRAR_DUDA_M[id]==null && (Number(d.t)||0)>Date.now()){ d.t=Date.now(); borrarDudaPoner(id, d); if(d.ret) tapar[id]=1; return; }
+    /* (Fable, H3) nada se decide con una lectura pedida enseguida: puede ser la copia vieja de Google, también cuando dice que NO está */
+    if(!(pas>=LECTURA_VIEJA_MS)){ if(d.ret) tapar[id]=1; return; }
     var quien=(d.ret ? ('el retiro de '+((d.c&&d.c.vendedor)||'')) : ('«'+((d.c&&d.c.cliente)||'un pedido')+'»'));
     if(!s){ borrarDudaPoner(id, null); ret=ret||!!d.ret; toast('🗑 Confirmado: '+quien+' se borró de la planilla ✓','ok',6000); return; }
-    if(pas<LECTURA_VIEJA_MS){ if(d.ret) tapar[id]=1; return; }
     borrarDudaPoner(id, null); ret=ret||!!d.ret;
-    var q=(Array.isArray(d.q) ? d.q : []).filter(function(z){ return z && !mismoContenido(z, s); });      // lo que la planilla ya tiene igual no se manda otra vez
+    /* lo que la planilla ya tiene igual no se manda otra vez, ni encima de un guardado POSTERIOR a la duda (Fable, H5: `rv` = el sello que tenía) */
+    var q=(d.rv && (Number(s.rev)||0)>Number(d.rv)) ? [] : (Array.isArray(d.q) ? d.q : []).filter(function(z){ return z && !mismoContenido(z, s); });
     if(q.length && !getPending().some(function(z){ return z && String(z.id)===id; })) setPending(getPending().concat(q)); else q=[];
     toast('⚠️ '+quien.charAt(0).toUpperCase()+quien.slice(1)+' NO se había borrado: sigue en la planilla'+(q.length?', con tu corrección':'')+'. Si hay que borrarlo, hacelo de nuevo.','err',12000);
   });
@@ -76032,7 +76050,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-24-b';
+var PANEL_V='2026-12-24-c';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

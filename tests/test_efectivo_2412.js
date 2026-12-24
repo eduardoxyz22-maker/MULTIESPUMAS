@@ -47,6 +47,17 @@ let ok=0, mal=0; const chk=(l,c,v)=>{ c?ok++:mal++; console.log((c?'✓ ':'✗ '
   r=await p.evaluate(async()=>{ RETIROS=[]; window.RET_LEER_PRUEBA=true; abrirRetiros(); Object.assign(RET_FORM,{ entrega:'Mirian Salazar', retira:'Eduardo', monto:'40', notas:['002'], tipo:'Facturado', tipoMano:true, fecha:'2026-12-16', fotos:['IMG'] }); renderRetiros(); guardarRetiroForm(); await esperar(400); await fin();
     const q=(document.querySelector('.preg-ov')||document.body).innerText.slice(0,200); const n=document.querySelector('.preg-no'); if(n) n.click(); await fin(); return { q, monto:RET_FORM.monto }; });
   chk('2d. ⚠️ pregunta «ya hay uno igual» aunque este aparato no lo tuviera leído; con «No» no se carga y el formulario queda', /retiro igual/i.test(r.q) && r.monto==='40' && s.sh._datos.filter(f=>/^__ret_/.test(f[0])).length===1, r);
+  /* (auditoría de Fable, H1) lo que se guarda es lo que la persona mandó, no lo que haya en el formulario al volver la lectura */
+  const n0=()=>s.sh._datos.filter(f=>/^__ret_/.test(f[0])).length, lento=(que)=>p.evaluate(async que=>{ RETIROS=[]; RET_LEIDO_T=0; var L=apiList; apiList=async function(){ await esperar(500); return L(); }; abrirRetiros(); await esperar(30);
+      Object.assign(RET_FORM,{ entrega:'Mirian Salazar', retira:'Eduardo', monto:'80', notas:['0'+(que==='nada'?'91':'90')], tipo:'Facturado', tipoMano:true, fecha:'2026-12-16', fotos:['IMG'] }); renderRetiros(); window._t=[]; guardarRetiroForm(); await esperar(100);
+      if(que==='otro'){ RETIROS=(await _pL()).filter(function(z){ return z.id==='__ret_otro__'; }); editarRetiro('__ret_otro__'); document.getElementById('ret-monto').value='5'; }
+      if(que==='sigue') document.getElementById('ret-monto').value='8';
+      await esperar(700); apiList=L; await fin(); var b=document.querySelector('.preg-si'); if(b){ b.click(); await fin(); } return { t:_t.filter(function(z){ return /NO se guardó/.test(z); }).length }; }, que);
+  await p.evaluate(()=>{ window._pL=async function(){ return (await apiPost({action:'list'})).pedidos; }; });
+  const antes=n0(), otro=()=>s.sh._datos.find(f=>f[0]==='__ret_otro__')[23];
+  r=await lento('otro'); chk('2e. ⚠️ abrir ✏️ de otro retiro mientras revisa: no guarda ninguno de los dos y lo dice', r.t===1 && n0()===antes && otro()===40, { r, n:n0(), otro:otro() });
+  r=await lento('sigue'); chk('2f. ⚠️ seguir escribiendo el monto mientras revisa: no guarda y lo dice', r.t===1 && n0()===antes, r);
+  r=await lento('nada'); chk('2g. control: sin tocar nada, se guarda solo una vez con lo que mandó', r.t===0 && n0()===antes+1 && s.sh._datos.filter(f=>/^__ret_/.test(f[0]) && f[23]===80).length===1, { r, n:n0() });
   /* ── K92 ── */
   G.PropertiesService.getScriptProperties().setProperty('WA_ER', JSON.stringify({ '591':{ hechos:[{ id:'x', t:Date.now(), g:1, nombre:'Lino', bs:500 }] } }));
   const lk=G.LockService.getScriptLock; G.LockService.getScriptLock=()=>({ waitLock(){ throw new Error('ocupado'); }, releaseLock(){}, tryLock(){ return false; } });
