@@ -13107,8 +13107,30 @@ function kcCierreCuenta_(sh, f, id, total, body, out) {
   try { return kcCierreCuerpo_(sh, f.rec, id, total, body || {}, out); }
   finally { if (cache) { try { cache.remove(ck); } catch (e) {} } }
 }
+/** 🔗✂️ (2026-12-23-j) Dos ventas distintas en la MISMA ficha de Kommo (la 12-164 en la de la 12-148): `separar:1` le da a `id` la suya y
+    le devuelve a la ficha compartida el total y la fecha de la otra venta. Solo si de verdad la comparten; si no, no toca nada. */
+function kcOtraVenta_(sh, id, lead) {
+  var vals = sh.getDataRange().getValues();
+  for (var i = 1; i < vals.length; i++) {
+    var o = String(vals[i][0] || '');
+    if (!o || o === id || o.indexOf('__') === 0 || o.indexOf(BORRADOR_PREF) === 0) continue;
+    var rec = rowToRec_(vals[i]);
+    if (kcKleadDe_(rec) === lead) return { id:o, rec:rec, total:Math.round(Number(waVentaTotal_(rec)) || 0) };
+  }
+  return null;
+}
+function kcSeparar_(sh, rec, id, total, out) {
+  var lead = kcKleadDe_(rec), otra = lead ? kcOtraVenta_(sh, id, lead) : null;
+  if (!otra) { out.hecho = 'nada'; out.motivo = 'esa venta no comparte su ficha de Kommo con otra'; return out; }
+  kcCierreCuerpo_(sh, rec, id, total, { auto:1, _nueva:1 }, out);
+  if (out.hecho !== 'creado' && out.hecho !== 'cerrado') return out;
+  if (otra.total > 0) { var o2 = {}; kcCerrar_(kcMeta_(false), otra.rec, otra.id, lead, otra.total, o2, false); out.otra = String(o2.hecho || ''); }
+  return out;
+}
 function kcCierreCuerpo_(sh, rec, id, total, body, out) {
+  if (body.separar) return kcSeparar_(sh, rec, id, total, out);
   var h = kcHechoLeer_()[id], kl = kcKleadDe_(rec);
+  if (body._nueva) { h = null; kl = ''; }
   if (h && h.ok && Math.abs((Number(h.t) || 0) - total) < 0.5) { out.hecho = 'ya'; out.lead = String(h.l); return out; }
   if (!h && kl) { out.hecho = 'ya'; out.lead = kl; return out; }   // unida a mano («Sí, es la misma») o desde Kommo: nada que hacer
   var m = kcMeta_(false);
