@@ -54,7 +54,7 @@ function servidor(){
 }
 
 const ID = '__al_dia_sem__', E = (r, x) => Object.assign({ r, d:r ? 'Factura' : '' }, x || {}), obs = (s) => JSON.stringify({ v:1, s });
-const nueva = (s) => { const S = servidor(); S.g = (body) => JSON.parse(S.post(JSON.stringify(Object.assign({ action:'save' }, body)))); S.g({ pedido:{ id:ID, fecha:'', cliente:'📸', observaciones:obs(s), rev:0 } });
+const nueva = (s) => { const S = servidor(); S.g = (body) => JSON.parse(S.post(JSON.stringify(Object.assign({ action:'save', fv:1 }, body)))); S.g({ pedido:{ id:ID, fecha:'', cliente:'📸', observaciones:obs(s), rev:0 } });
   S.s = () => { try { return JSON.parse(S.fila(ID).observaciones).s; } catch (e) { return null; } }; S.rev = () => S.fila(ID).rev; return S; };
 const fila = (s, rev) => ({ id:ID, fecha:'', cliente:'📸', observaciones:typeof s === 'string' ? s : obs(s), rev:rev || 0 });
 const L14 = { t:1, f:'2026-12-14', por:{ Isabel:E(0), Andrea:E(1) } }, M21 = { t:2, f:'2026-12-21', por:{ Isabel:E(1), Andrea:E(0) } };
@@ -67,6 +67,10 @@ b = S.g({ pedido:fila({ '2026-12-21':M21 }, 0) });
 chk('⚠️ 1b. una página vieja (sin sello) con la copia de la mañana no borra la foto de la noche ni la semana anterior', S.s()['2026-12-21'].n && S.s()['2026-12-21'].n.t === 10 && !!S.s()['2026-12-14'], S.s());
 b = S.g({ pedido:fila({ '2026-12-28':{ t:20, f:'2026-12-28', por:{ Isabel:E(0) } } }, 0) });
 chk('1c. una semana nueva entra y las otras quedan', b.ok && Object.keys(S.s()).length === 3, Object.keys(S.s()));
+b = S.g({ fv:0, pedido:fila({ '2027-01-04':{ t:30, f:'2027-01-04', por:{ Isabel:E(1) } } }, 0) });
+chk('⚠️ 1e. (Fable) una página de antes, que juzga la foto de la madrugada con el martes, no puede sacarla', !b.ok && b.error === 'actualizar' && !S.s()['2027-01-04'], b.error);
+b = S.g({ pedido:fila({ '2026-12-21':null, '2027-01-04':null }, 0) });
+chk('1f. (Fable) una semana en null no rompe ni borra nada', b.ok && S.s()['2026-12-21'].n.t === 10 && !('2027-01-04' in S.s()), Object.keys(S.s()));
 b = S.g({ pedido:fila('{"v":1,"s":{"2026-', 0) });
 chk('⚠️ 1d. si lo que llega no se entiende, no se guarda', !b.ok && b.error === 'fotos_ilegibles' && Object.keys(S.s()).length === 3, b.error);
 

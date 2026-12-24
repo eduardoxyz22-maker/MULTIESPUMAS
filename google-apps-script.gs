@@ -1796,6 +1796,8 @@ function doPostCuerpo_(e) {
     if (action === 'delete') return doDelete(body.id, body.rev, body);
     if (action === 'histStock') return histGuardar_(body);   // 📚 (2026-10-09-a)
     /* 🏁 (2026-12-24-a, Jarvis J04) EL CIERRE COMERCIAL, SOLO DE UNA PÁGINA AL DÍA: una abierta de hace días congelaba el bono con la regla vieja. */
+    /* 📸 (Fable) y LAS FOTOS DE LOS LUNES: una página de antes que la saca a la madrugada la juzgaba con el martes, y como gana la primera, quedaba. */
+    if (body.pedido && String(body.pedido.id) === WA_AL_DIA_SEM_ID && !(Number(body.fv) >= 1)) return jsonOut({ ok:false, error:'actualizar', version:SCRIPT_VERSION });
     if (body.pedido && String(body.pedido.id) === WA_CCM_ID && (Number(body.cv) || 0) < CCM_CV_MIN) return jsonOut({ ok:false, error:'actualizar', version:SCRIPT_VERSION });
     return doSave(body.pedido, !!body.forzar, !!body.juntar, body.reserva, body.sf, !!body.adelanto, !!body.av, !!body.tr4, body.aparto ? String(body.aparto) : '', body.aparato ? String(body.aparato) : '', !!body.im);   // 📷 (2026-12-14-a) `im`: la página lee hasta 10 imágenes por pago y 10 fotos por ATC (fotosQueSePierden_)   // 🎟️ (revisión del 14/11) `aparato`: quién guarda (su propio apartado no lo frena)   // 🎟️ (2026-11-14-b) `aparto`: el lugar apartado mientras se cobraba (apartarCupo_)   // 📥 (2026-11-07-f) `tr4`: lo cargó la revisión de correos (cargar_pedidos.py): al dueño, «subilo al TR4» (waAlGuardar_)   // (2026-10-30-a) `av`: la página sabe de «el cliente avisa cuándo» (ver entregaAConfirmar_)   // (2026-10-14-a) `adelanto`: el camión salió a la mañana con este pedido de la tarde (waAlGuardar_) · (2026-10-02-a) `reserva`: lo que el pedido saca del saldo (ver RESERVAS) · (2026-10-06-a) `sf`: ver STOCK_FORMATO_MIN
   } finally {
@@ -2760,6 +2762,7 @@ function alDiaFotosJuntar_(viejo, nuevo) {
   };
   for (k in V) s[k] = V[k];
   for (k in N) {
+    if (!N[k] || typeof N[k] !== 'object') continue;
     if (!s[k]) { s[k] = N[k]; continue; }
     if (!s[k].n && N[k].n) s[k].n = N[k].n;
     perdones(s[k].por, N[k].por); perdones(s[k].n && s[k].n.por, N[k].n && N[k].n.por);

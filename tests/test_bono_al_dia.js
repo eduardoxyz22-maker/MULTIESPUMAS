@@ -149,6 +149,10 @@ const PREPARAR = _src.slice(_src.indexOf('function PREPARAR(){'), _src.indexOf('
       var P=alDiaSemFoto('2026-12-21'); return { isa:P['Isabel Robledo'], mar:P['Maria Flores'], limpia:(typeof AL_DIA_REF==="undefined" ? "no existe" : AL_DIA_REF) }; }, venta); await c.close(); return o; };
   const M = await Promise.all([mirar('2026-12-21T21:05:00','America/La_Paz'), mirar('2026-12-22T01:30:00','America/La_Paz'), mirar('2026-12-21T21:05:00','UTC'), mirar('2026-12-21T21:05:00','Asia/Tokyo')]);
   chk('8a. ⚠️ la foto del lunes da lo MISMO a las 21:05, a la 01:30 del martes y con el aparato en otra hora: nadie en rojo', M.every(o => o.isa.r===0 && o.mar.r===0 && o.limpia===''), M);
+  page = await abrir('2026-12-29T07:50:00');
+  r = await page.evaluate(() => { var A=ctaAvCuentan, S=ctaAvSoloFecha, o={}, con=function(t){ ctaAvCuentan=function(v){ return v==='Isabel Robledo' ? [{ t:Date.parse(t+'-04:00') }] : []; }; return alDiaSemFoto('2026-12-28')['Isabel Robledo']; }; ctaAvSoloFecha=function(){ return false; };
+    try{ o.martes=con('2026-12-29T07:40:00').d; o.lunes=con('2026-12-28T18:00:00').d; } finally { ctaAvCuentan=A; ctaAvSoloFecha=S; } return o; });
+  chk('8a2. ⚠️ (Fable) un aviso de plata creado el martes a las 07:40 no ensucia la foto del lunes; uno del lunes, sí', !/Avisos/.test(r.martes) && /Avisos/.test(r.lunes), r); await page._ctx.close();
   page = await abrir('2026-12-21T22:55:00');
   r = await page.evaluate(async () => { window.AL_DIA_BONO_PRUEBA=1; var o={}, M1={ '2026-12-21':{ t:1, f:'2026-12-21', por:{ 'Isabel Robledo':{ r:1, d:'Factura (1)' } } } }; await _fotos(M1); await _ver('Isabel Robledo');
     o.sem=(document.getElementById('mis-al-dia-sem')||{}).textContent||''; o.prox=alDiaSemProx(); return o; });

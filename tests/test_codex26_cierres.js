@@ -129,7 +129,7 @@ function INIT(){
 
   // ══ 0. (24/12) Dos aparatos sacan la foto de las 21:00 al mismo tiempo ═════════════════════════════
   await esc('0. dos aparatos guardan la foto de la noche del mismo lunes', async () => {
-    const S = servidor(); S.post(JSON.stringify({ action:'save', pedido:{ id:'__al_dia_sem__', fecha:'', cliente:'x', observaciones:JSON.stringify({ v:1, s:{ '2026-12-21':{ t:1, f:'2026-12-21', por:{ Isabel:{ r:1, d:'Factura' } } } } }), rev:0 } }));
+    const S = servidor(); S.post(JSON.stringify({ action:'save', fv:1, pedido:{ id:'__al_dia_sem__', fecha:'', cliente:'x', observaciones:JSON.stringify({ v:1, s:{ '2026-12-21':{ t:1, f:'2026-12-21', por:{ Isabel:{ r:1, d:'Factura' } } } } }), rev:0 } }));
     const A = await abrir(S,'A'), B = await abrir(S,'B'), saca = (r) => { window.alDiaSemFoto = function(){ return { Isabel:{ r:r, d:r ? 'Factura' : '' } }; }; window._t = []; var T = toast; toast = function(x, k){ window._t.push(String(x)); return T.apply(this, arguments); }; AL_DIA_SEM_ENV = 0; window._p = alDiaSemGuardar('2026-12-21', '2026-12-21', true); };
     await A.evaluate(() => { __regla({ act:'save', id:'__al_dia_sem__', mode:'hold', name:'a' }); }); await B.evaluate(() => { __regla({ act:'save', id:'__al_dia_sem__', mode:'hold', name:'b' }); });
     await A.evaluate(saca, 0); await B.evaluate(saca, 1);

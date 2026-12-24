@@ -12576,6 +12576,7 @@ function apiSaveAhora(rec, opts){
   /* 🧓 (06/10) El stock lo guarda una página que sabe del día y del control (`STOCK_PV`): el servidor 2026-10-06-a le
      contesta `actualizar` (recargar) al que no lo manda — una página sin F5 ya no vuelve atrás un Excel ni borra el control. */
   if(rec && String(rec.id)===STOCK_ID) payload.sf=STOCK_PV;
+  if(rec && String(rec.id)===AL_DIA_SEM_ID) payload.fv=1;   // 📸 (24/12, Fable) la foto del lunes, solo de una página que la juzga con SU día
   if(rec && String(rec.id)===CCM_ID) payload.cv=CCM_CV;   // 🏁 (24/12, Jarvis J04) el cierre comercial, solo de una página que calcula el bono con la regla vigente
   if(opts && opts.forzar){ payload.forzar=true; if(ADMIN_KEY_LOCAL) payload.adminKey=ADMIN_KEY_LOCAL; }
   /* 📦 (02/10, §4hj) Lo que este pedido saca del saldo del almacén, para el libro de reservas del servidor 2026-10-02-a
@@ -75873,7 +75874,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-24-a';
+var PANEL_V='2026-12-24-b';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -89728,6 +89729,7 @@ function alDiaCalcular(v){
   D.push({ k:'fac', ic:'🧾', t:'Factura', n:fac.length, L:fac, sev:!fac.length ? 'v' : (fac.some(function(p){ return diasEntre(alDiaFacDesde(p), hoy)>AL_DIA_VIEJO; }) ? 'r' : 'a'),
     s:fac.length ? (fac.length+(fac.length===1?' venta':' ventas')+' sin N° de factura o remisión') : 'todas con factura o remisión' });
   var av0=[]; try{ av0=ctaAvCuentan(v); }catch(e){ av0=[]; }   // 🗓️ desde AL_DIA_DESDE
+  if(AL_DIA_REF) av0=av0.filter(function(a){ return !(Number(a && a.t)>hasta); });   // 📸 (24/12, Fable) un aviso de DESPUÉS del día de la foto no la pone en rojo
   var avP=av0.filter(function(a){ try{ return !ctaAvSoloFecha(a); }catch(e){ return true; } });
   D.push({ k:'av', ic:'📣', t:'Avisos', n:av0.length, sev:!av0.length ? 'v' : (avP.length ? 'r' : 'a'),
     s:av0.length ? (av0.length+' aviso'+(av0.length===1?'':'s')+' de Contabilidad'+(avP.length ? (' ('+avP.length+' de plata)') : ' (solo la fecha de la foto)')) : 'sin avisos de Contabilidad' });

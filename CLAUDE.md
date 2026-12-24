@@ -1092,10 +1092,10 @@ habla con el servidor nuevo, solo con `servidorTiene('2026-11-16-a')`.
   del mes; la foto la saca la página los lunes desde las 08:00 en `__al_dia_sem__` (nunca pisa una ya guardada); rige desde el 23/11/2026; un lunes sin foto no castiga.
   ⚠️ La regla está DOS veces: `alDiaBonoCumple`/`ccmBonoRegla` (página) y `waAlDiaBonoCumple_`/`waCcmBonoRegla_` (`.gs`, en `waCcmCuenta_`): `tests/test_bono_al_dia_gs.js`
   compara las dos. `AL_DIA_BONO_PRUEBA`.
-- **🏆 El bono Titanio antes de cerrar diciembre** (24/12, dueño: *«sí, ármalos y mostrame cómo quedan»*; Jarvis J02-J06 y K63; servidor y página `2026-12-24-a`): la foto se juzga con SU
+- **🏆 El bono Titanio antes de cerrar diciembre** (24/12, dueño: *«sí, ármalos y mostrame cómo quedan»*; Jarvis J02-J06 y K63; revisado por Fable; PUBLICADO 24/12, servidor `2026-12-24-a`, página 2026-12-24-b): la foto se juzga con SU
   día en hora de Bolivia (`AL_DIA_REF`, `alDiaProxEntrega`; ⚠️ nada de `todayStr()` en `alDiaCalcular`), aunque salga a la madrugada; el servidor JUNTA las fotos adentro del candado
   (`alDiaFotosJuntar_`: gana la que ya estaba, un `perdon` nuevo entra, lo ilegible no se pisa: `fotos_ilegibles`; ⚠️ SACAR un `perdon` o cambiar una foto vieja ya no se puede guardando la fila); con la fila rota (`alDiaSemMala`) no se cierra el mes; el cierre comercial
-  manda `cv` = `CCM_CV` y el .gs pide `CCM_CV_MIN` (⚠️ si cambia la cuenta de la comisión o del bono, subir los dos); los textos dicen el día y la hora de la próxima foto (`alDiaSemProx`,
+  manda `cv` = `CCM_CV` y las fotos `fv:1` (⚠️ también un guardado a mano de `__al_dia_sem__`), y el .gs pide `CCM_CV_MIN` (⚠️ si cambia la cuenta de la comisión o del bono, subir los dos); los textos dicen el día y la hora de la próxima foto (`alDiaSemProx`,
   `alDiaSemDiaTxt` = `waAlDiaDiaTxt_`). `test_bono_al_dia` §8, `test_fotos_lunes_gs`.
 - **🔗✂️ Dos ventas en la misma ficha de Kommo** (23/12, dueño: «Si»; servidor `2026-12-23-j`): un lead ya unido a una venta no se usa para otra, aunque su borrador siga en la
   bandeja (`kSnapshot_().venta` en `kcOcupados_`; pasó con la 12-148 y la 12-164). Para separar las que ya la comparten: `kommoCierre` {id, total, separar:1} (`kcSeparar_`) le da a
