@@ -65,7 +65,7 @@ function servidor(props, opt) {
       let r = gps.responder ? gps.responder(accion, o.payload) : null;
       if (!r) {
         if (accion === 'gettoken') r = { code: 200, body: { status: 200, data: 'tok-' + (++gps.tokenN) } };
-        else if (accion === 'getdata') r = { code: 200, body: { status: 200, data: gps.unidades } };
+        else if (accion === 'getdata' && (gps.vivo && gps.unidades.forEach(x => { if (!x._quieto) x.ReportDate = new Date(RELOJ.ms).toISOString().slice(0, 19).replace('T', ' '); }), true)) r = { code: 200,   /* (24/12, Jarvis K35) cada vuelta trae un reporte nuevo, salvo `_quieto` */ body: { status: 200, data: gps.unidades } };
         else r = { code: 404, body: { status: 404 } };
       }
       return { getResponseCode: () => r.code, getContentText: () => typeof r.body === 'string' ? r.body : JSON.stringify(r.body) };
@@ -160,10 +160,20 @@ console.log('\n── 4. Primero el token, después las posiciones; nunca dos pe
   chk('sin repaso por 10 minutos, la caché vence y la lectura vuelve sin `gps`', (S.cache.delete('gps_pos'), !('gps' in S.lista())));
 }
 
+// ══ 5a. (24/12, Jarvis K35) Un GPS dormido no «sale» ══
+{
+  const S = servidor(SECRETO); poner('2026-10-14 08:00'); S.gps.vivo = true; S.gps.unidades = [unidad('6663-CCP', PTF)]; arrancar(S);
+  pasar(1); S.gps.unidades = [Object.assign(unidad('6663-CCP', LEJOS), { _quieto: 1 })]; S.repaso();
+  for (let i = 0; i < 25; i++) { pasar(1); S.repaso(); }
+  chk('5a. ⚠️ 25 minutos con el MISMO reporte repetido: no da «salió»', unid(S, '6663CCP').s === '', unid(S, '6663CCP').s);
+  S.gps.unidades = [unidad('6663-CCP', LEJOS)]; pasar(1); S.repaso();
+  chk('5a2. vuelve a reportar lejos: «salió» a la hora en que se alejó', unid(S, '6663CCP').s === '08:02', unid(S, '6663CCP').s);
+}
+
 // ══ 5. Salió y volvió ══════════════════════════════════════════════════════
 console.log('\n── 5. «Salió»: estuvo en PTF y pasa 15 minutos lejos ──');
 {
-  const S = servidor(SECRETO); poner('2026-10-14 08:00');
+  const S = servidor(SECRETO); poner('2026-10-14 08:00'); S.gps.vivo = true;
   S.gps.unidades = [unidad('6663-CCP', PTF), unidad('5655-KSC', PTF), unidad('6021-URL', LEJOS)];
   arrancar(S);                                                      // 08:01 posiciones: dos en PTF, una en la calle
   pasar(1); S.gps.unidades = [unidad('6663-CCP', LEJOS), unidad('5655-KSC', LEJOS), unidad('6021-URL', LEJOS)]; S.repaso();   // 08:02 se van

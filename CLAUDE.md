@@ -2538,6 +2538,17 @@ Los lunes de antes siguen con la de las 08:00 (el 14/12 de Isabel NO cambia: dec
   retiros», con su período y vendedor, y cada renglón lleva «🛑 no coincide» / «⏳ por verificar». Un aparato de vendedora solo pide lo YA leído. $us: `riaTC(obs)` toma el «TC 11,67» de la
   observación; «cien» en letras de un recibo en dólares no son Bs.
 
+## 🤖 La revisión de Jarvis del 23/12, parte D: bot, integraciones y resto (24/12; EN LA RAMA, servidor 2026-12-24-d, página 2026-12-24-e, los dos dashboards y el cargador de correos)
+- **K32** lo de `WA_COLA` sale solo si `waColaGuardar_` devolvió true; si no se pudo anotar `WA_HECHO`, no salen los avisos del día y lo de la cola sí. **K43** `bytes_`: los topes de propiedades van en
+  BYTES. **K39** `waPost_` → `incierto` (cortó esperando a Meta): la respuesta de Claude y los botones NO se repiten; «❔ no se sabe si llegó». **K08** dos depósitos seguidos = dos avisos; se
+  juntan solo las mitades de «Las dos» (mismo N° o la observación). **K61** la lista de vendedores del cierre se acorta juntando («y N más»), nunca cortada.
+- **K23** la página manda `cu` {pedido: unidades que ya contó} (`saldoCantConClave`) y `reservaOtros_` cuenta el AUMENTO. **K35** «salió» del GPS mide de reporte a reporte (`s.xr`). **K38** `kRepasoIds_`
+  recorre las páginas de Kommo (Heaven y Sueña). **K36** `doSave` con `tr4` y la misma `oref` → `ya_cargado` con el pedido que ya está. **K37** el stock de un correo vuelve por `_i`.
+- **K41** `_pagina_rara` en `generar.py` de Heaven y de Sueña; el de Sueña ahora tiene `_FALLAS` y NO publica con una lectura incompleta ni sin «Fecha contrato».
+- **K11** `cpvEstado`: una segunda foto de OTRA operación (otro N°, otro monto, que no es de otro pago de la venta) pregunta. **K42** sin lugar en el teléfono, una copia más corta o la anterior, nunca ninguna.
+  **K44** `temaDeFecha`/`temaDiaTic`: la página abierta que cambia de tema se recarga sola con las guardas de `verOcupado`. ⚠️ El script del tema sigue usando `d/y/m/dd` más abajo.
+- Sin hacer: K24 (ventana ya pasada), K45/K46 (login y fotos privadas: decide el dueño), K47 (solo el cartel de la práctica). Pruebas: `test_jarvis_d_servidor.js`, `test_jarvis_d_pagina.js`, `test_gps` §5a.
+
 ## 🧷 La revisión de Jarvis del 23/12, partes A, B y C (24/12; dueño: «sigue con los pendientes de la lista de jarvis»; revisado por Fable, sus 7 hallazgos arreglados; PUBLICADO 24/12, servidor `2026-12-24-c`, página 2026-12-24-c)
 - **Mayoristas** (K81-K83): el pago es de ESE cliente: el comprobante que termina de subir después de cambiar de cliente queda en `CBZ.guard[cliente]`;
   una tildada que cambió de cliente (`cbzMayCliente`≠`CBZ.cli`) corta todo; lo que la planilla RECHAZÓ vuelve tildado con su N° y su foto (no está en la cola).

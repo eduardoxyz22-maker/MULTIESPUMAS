@@ -666,6 +666,13 @@ def api_get(path, params=None, _retry=0):
             return api_get(path, params, _retry + 1)
         raise
 
+def _pagina_rara(data, key):
+    if not data:                                    # 204: no hay nada (o no hay más)
+        return False
+    if not isinstance(data, dict) or not isinstance((data.get("_embedded") or {}).get(key), list):
+        return True
+    return not data["_embedded"][key] and "next" in (data.get("_links", {}) or {})
+
 def fetch_paginated(path, base_params, key, max_pages=500, sleep=0.18, esencial=True, tope_ok=False):
     """`esencial=False` = lo que el panel puede mostrar vacío sin mentir (teléfonos para duplicados, razones de pérdida,
     nombres de productos): si falla, el diagnóstico lo dice y el panel sale igual. Todo lo demás va a `_FALLAS`.
@@ -684,6 +691,17 @@ def fetch_paginated(path, base_params, key, max_pages=500, sleep=0.18, esencial=
             print(f"   ⚠ {path} pág {page}: {e}", file=sys.stderr)
             (_FALLAS if esencial else _DIAG).append(f"{path} pág {page}: {type(e).__name__}: {str(e)[:160]}")
             break
+        # (24/12, Jarvis K41) una página que no trae la lista, o vacía pero que anuncia otra, NO es el final: se pide de nuevo y, si sigue igual,
+        # la lectura está incompleta (antes se publicaba con ventas de menos, sin ningún aviso).
+        if _pagina_rara(data, key):
+            time.sleep(2)
+            try:
+                data = api_get(path, p)
+            except Exception:
+                data = {"_embedded": None}
+            if _pagina_rara(data, key):
+                (_FALLAS if esencial else _DIAG).append(f"{path} pág {page}: Kommo contestó sin la lista de «{key}» (lectura incompleta, {len(out)} filas)")
+                break
         batch = (data.get("_embedded", {}) or {}).get(key, [])
         if not batch:
             break

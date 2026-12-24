@@ -3265,13 +3265,18 @@ body.bkg-tiembla > .header, body.bkg-tiembla > .nav, body.bkg-tiembla > .wrap{an
      · 20 al 27 de mayo → Día de la Madre · 1 al 7 de agosto → 6 de Agosto · 18 al 24 de septiembre → 24 de Septiembre
      · los demás días → Espuma. Para ver uno cualquier día: `?tema=todos-santos` (o carnaval, madre, patria, santa-cruz, anio-nuevo,
        halloween, navidad, espuma) al final de la dirección. Para otro año no hay que tocar nada. */
-  var d=new Date(Date.now()-4*3600000), y=d.getUTCFullYear(), m=d.getUTCMonth(), dd=d.getUTCDate();
+  /* 🎆 (24/12, Jarvis K44) `temaDeFecha(ms)` = el tema del mes de ese día: la página abierta de un día para el otro lo vuelve a mirar (`temaDiaTic`). */
+  var BF_DIAS=[-14, 3];
   var pascua=function(a){ var b=a%19,c=Math.floor(a/100),e=a%100,f=Math.floor(c/4),g=c%4,h=Math.floor((c+8)/25),i=Math.floor((c-h+1)/3),
     k=(19*b+c-f-i+15)%30,l=Math.floor(e/4),n=e%4,o=(32+2*g+2*l-k-n)%7,p=Math.floor((b+11*k+2*o)/451),r=k+o-7*p+114; return Date.UTC(a,Math.floor(r/31)-1,r%31+1); };
+  var temaMes=function(d){
+    var y=d.getUTCFullYear(), m=d.getUTCMonth(), dd=d.getUTCDate();
   var antesPascua=Math.round((pascua(y)-Date.UTC(y,m,dd))/864e5);
-  var t = m===9 ? 'halloween' : m===10 ? 'todos-santos' : ((m===11&&dd===31)||(m===0&&dd<=2)) ? 'anio-nuevo' : m===11 ? 'navidad'
-        : (antesPascua>=47&&antesPascua<=52) ? 'carnaval' : (m===4&&dd>=20&&dd<=27) ? 'madre' : (m===7&&dd<=7) ? 'patria'
-        : (m===8&&dd>=18&&dd<=24) ? 'santa-cruz' : 'espuma';
+    var t = m===9 ? 'halloween' : m===10 ? 'todos-santos' : ((m===11&&dd===31)||(m===0&&dd<=2)) ? 'anio-nuevo' : m===11 ? 'navidad'
+          : (antesPascua>=47&&antesPascua<=52) ? 'carnaval' : (m===4&&dd>=20&&dd<=27) ? 'madre' : (m===7&&dd<=7) ? 'patria'
+          : (m===8&&dd>=18&&dd<=24) ? 'santa-cruz' : 'espuma';
+    return t;
+  };
   /* 🛍️ BLACK FRIDAY (muestra del 13/11): el viernes después del cuarto jueves de noviembre (27/11/2026, 26/11/2027). Qué días va lo decide el
      dueño: mientras `BF_DIAS` sea null solo se ve con `?tema=black-friday`. Cuando lo diga, [desde, hasta] en días contados desde ese viernes
      (ej. [-4, 3] = del lunes de esa semana al lunes siguiente, el «Cyber Monday»). Gana sobre Todos Santos esos días.
@@ -3279,7 +3284,6 @@ body.bkg-tiembla > .header, body.bkg-tiembla > .nav, body.bkg-tiembla > .wrap{an
        también en el dashboard. ⚠️ El mismo valor en el <head> de panel_template.html.
      · 13/11 al mediodía, el dueño: «que salga desde ahora» → [-14, 3]: dos semanas antes del viernes hasta el lunes siguiente (2026: del 13 al
        30/11; 2027: del 12 al 29/11). */
-  var BF_DIAS=[-14, 3];
   /* 🛍️ (13/11, mejora 177) La cuenta de los días, en una función que también usa el panel («🛍️ Black Friday en números», en Proyección):
      `bfCampana(año)` → {y, viernes, desde, hasta} en AAAA-MM-DD (o null si `BF_DIAS` es null). El tema sigue igual: solo en noviembre. */
   window.BF_DIAS=BF_DIAS;
@@ -3289,11 +3293,17 @@ body.bkg-tiembla > .header, body.bkg-tiembla > .nav, body.bkg-tiembla > .wrap{an
     var iso=function(n){ return new Date(Date.UTC(a,10,bfDia+n)).toISOString().slice(0,10); };
     return { y:a, viernes:iso(0), desde:iso(BF_DIAS[0]), hasta:iso(BF_DIAS[1]) };
   };
-  if(BF_DIAS && m===10){ var bfC=window.bfCampana(y), bfHoy=d.toISOString().slice(0,10); if(bfHoy>=bfC.desde && bfHoy<=bfC.hasta) t='black-friday'; }
+  window.temaDeFecha=function(ms){
+    var d=new Date(ms-4*3600000), t=temaMes(d);
+    if(BF_DIAS && d.getUTCMonth()===10){ var bfC=window.bfCampana(d.getUTCFullYear()), bfHoy=d.toISOString().slice(0,10); if(bfHoy>=bfC.desde && bfHoy<=bfC.hasta) t='black-friday'; }
+    return t;
+  };
+  var t=window.temaDeFecha(Date.now());
+  var d=new Date(Date.now()-4*3600000), y=d.getUTCFullYear(), m=d.getUTCMonth(), dd=d.getUTCDate();      // lo que sigue (la melodía) mira el día
   /* 🚚 (01/12, dueño: «logística no le gusta el fondo navideño, quieren el fondo oscuro de Black Friday») En diciembre, el aparato de
      LOGÍSTICA o ADMINISTRACIÓN (lo que eligió en «¿Quién está usando el panel?», `me_quien_rol`) ve el tema de Black Friday; vendedoras y
      Contabilidad, Navidad. Al elegir o dejar ese rol cambia en el momento (`temaRolAplicar`, desde `quienRol`). */
-  window.TEMA_MES=t;
+  window.TEMA_MES=t; window.TEMA_FIJO=/[?&]tema=/.test(location.search||'');
   var TEMA_OSCURO_ROLES={ logistica:1, admin:1 };   // (01/12, dueño: «logística y administración»)
   try{ if(t==='navidad' && TEMA_OSCURO_ROLES[localStorage.getItem('me_quien_rol')||'']) t='black-friday'; }catch(e){}
   var q=/[?&]tema=([a-z-]+)/.exec(location.search||''); if(q) t=q[1];
@@ -4288,7 +4298,7 @@ function hcDatos(hoy){
   }
   if(html.classList.contains('tema-navidad')){
     var nv=a+'-12-24', m=hcDias(hoy, nv);
-    if(m>0) return { k:'nav', clase:'nav', ic:'🎄', small:'NOCHEBUENA', b:'faltan <span class="hc-n">'+m+'</span> día'+(m===1?'':'s'), f:hcDiaTxt(nv), tit:'Nochebuena: faltan '+m+' día'+(m===1?'':'s') };
+    if(m>0 && m<=40) return { k:'nav', clase:'nav', ic:'🎄', small:'NOCHEBUENA', b:'faltan <span class="hc-n">'+m+'</span> día'+(m===1?'':'s'), f:hcDiaTxt(nv), tit:'Nochebuena: faltan '+m+' día'+(m===1?'':'s') };
     if(m>=-1) return { k:'nav', clase:'nav', ic:'🎄', small:'NAVIDAD', b:'¡Feliz Navidad!', f:hcDiaTxt(m===0 ? nv : (a+'-12-25')), tit:'¡Feliz Navidad!' };
   }
   return null;
@@ -11442,8 +11452,8 @@ var SALDO_GEN=0;
    ⚠️ Lo que falte se lee de la planilla con la primera lectura, como siempre. Y si igual falta lugar, `lsPoner` borra primero esta
    copia y vuelve a intentar: nunca se pierde un pedido sin enviar por la copia. */
 var MIRROR_DIAS=45, MIRROR_PEND_DIAS=180;
-function mirrorRecortar(lista){
-  var ahora=Date.now(), lim=ahora-MIRROR_DIAS*864e5, limP=ahora-MIRROR_PEND_DIAS*864e5;
+function mirrorRecortar(lista, dias){
+  var ahora=Date.now(), lim=ahora-(dias||MIRROR_DIAS)*864e5, limP=ahora-MIRROR_PEND_DIAS*864e5;
   return (lista||[]).filter(function(p){
     if(!p) return false;
     var ts=Number(p.ts)||0, fe=p.fecha ? Date.parse(String(p.fecha).slice(0,10)+'T12:00:00-04:00') : 0;
@@ -11468,8 +11478,8 @@ function mirrorRecortar(lista){
    vez. `esCopia`: es la copia misma; si no entra, se borra la vieja para dejarle el lugar a lo que no se puede perder. */
 function lsPoner(k, v, esCopia){
   try{ localStorage.setItem(k, v); return true; }catch(e){}
+  if(esCopia) return false;      // (24/12, Jarvis K42) no entró la copia nueva: la anterior queda, es mejor que ninguna
   try{ localStorage.removeItem(LS_KEY); MIRROR_SUCIO=true; }catch(e){}
-  if(esCopia) return false;
   try{ localStorage.setItem(k, v); return true; }catch(e){ return false; }
 }
 /* ⚡ (§4oa, propuesta 85) `o.igual`: la lectura de cada minuto vino sin ningún cambio (`apiList` → `_igual`). Si la copia ya estaba al
@@ -11487,6 +11497,8 @@ function saveMirror(o){
   SALDO_GEN++;
   var txt; try{ txt=JSON.stringify(mirrorRecortar(STATE)); }catch(e){ return; }
   MIRROR_SUCIO=!lsPoner(LS_KEY, txt, true);
+  /* 📱 (24/12, Jarvis K42) Sin lugar en el teléfono: una copia más corta (lo de los últimos 20 días, después 7, y siempre lo pendiente) antes que nada. */
+  if(MIRROR_SUCIO) [20, 7].some(function(d){ try{ return lsPoner(LS_KEY, JSON.stringify(mirrorRecortar(STATE, d)), true); }catch(e){ return false; } });
 }
 function uid(){ return 'p'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36); }
 function upsert(rec){ for(var i=0;i<STATE.length;i++){ if(STATE[i].id===rec.id){ STATE[i]=rec; return; } } STATE.unshift(rec); }
@@ -12118,7 +12130,7 @@ function dayNumMap(){ var byF={},map={},i,f; for(i=0;i<STATE.length;i++){ var p=
 /* Version del Apps Script que hay PUBLICADA (no la guardada). El servidor la manda en cada
    respuesta; sirve para saber si el "Implementar → Nueva versión" realmente se hizo. */
 var SERVER_VER='';
-var SCRIPT_VERSION_ESPERADA='2026-12-24-c';   // (23/12, 12-23-c) 🛡️ el efectivo por WhatsApp y el celular corregido · (23/12, 12-23-b) 📅 los 7 días de seguimiento en «Ventas en pugna» · (23/12) 👤 el efectivo de Patricia con su nombre largo, junto · (22/12, 12-22-c) 🏬 Ventura Mall abre los domingos · (22/12, 12-22-b) 🏬 Carola y Fabián en Ventura Mall desde el 21/12 en el cierre del día y el del mes (lo demás anda igual con la 22-a) · (22/12) 🏦 el aviso por WhatsApp del efectivo depositado en el banco · antes «2026-12-21-b»: (21/12, b) 📷 el servidor también exige la foto de la nota de venta (falta_nota_foto) · (21/12) 👥 «Carola Patricia Landívar» = Patricia Landivar en la marca del bot · antes «2026-12-19-a»: (19/12) 🧷 el efectivo con el tilde que perdió su cobro y el bot «Ya lo recibí» en dos tiempos (Jarvis D17/D21) · (18/12) 📒 la foto diaria de las proyecciones en la hoja «Proyección diaria» · antes «2026-12-18-b»: (18/12, dueño) 🌙 el bono Titanio lo decide la foto del lunes a las 21:00 · antes «2026-12-17-e»: (17/12, Jarvis D31) 🏬 el cierre de las 21:15 pone a las vendedoras nuevas en su tienda · antes «2026-12-16-b»: (16/12) 👥 Midori Saavedra y Patricia Landivar en las vendedoras de Heaven del bot · antes «2026-12-16-a»: (16/12) 💰 la venta grande va por marca: Heaven más de 10.000, Sueña más de 5.000 · (15/12) 📌 el efectivo de noviembre sin retiro va aparte en el aviso del bot · antes «2026-12-14-a»: (14/12) 📷 hasta 10 fotos: una página sin F5 no pisa las de más ·   // (13/12) 🛡️ montos y fechas que no se pierden, la serie RPT y la referencia de ROHO · (12/12) ⚖️🤖 la pre-decisión de Claude de una revisión de venta (crvPredecir) · (10/12) Bloki para todos; antes «2026-11-23-h»:   // (23/11, 11-23-h) ✍️ «¿Quién lo atiende?» y el cruce: quien CREÓ el lead y anota en él (cualquier nota) lo atiende 15 días desde la nota; es la 21-a + eso, SIN la Papelera ni la prueba del respaldo (22-a, descartadas) · (21/11, 11-21-a) 📝 la nota de Kommo de visita o compra cuenta en «¿Quién lo atiende?» y en el cruce de ventas · (20/11, 11-20-d) 📅 un pedido NUEVO forzado (Importar ROHO para el día elegido, aunque esté lleno o cerrado) entra · (20/11, 11-20-c, IMPLEMENTADO por el dueño) 🔀 el cruce de ventas («tu cliente acaba de comprar» a la asesora que lo atendía, list.cx para «Pedir revisión») · (20/11, 11-20-b) 📄 el PDF del pedido del cliente (pdfPedido), 🔧 la ATC contra costo en el efectivo del WhatsApp y 📥 las ventas de Sueña desde su Kommo a la bandeja (20/11, 11-20-a) 📞 «¿Quién lo atiende?» (quienAtiende) · antes: (16/11, 11-16-a) 💬 el chat del equipo, 🤖 Claude lee las observaciones, las fotos de las ATC y la nota contra los precios, 🧠 el porqué de la semana, la mano del equipo, las ATC, los productos y el stock de la semana, 🏆 el bono Titanio con la foto del lunes · antes: (15/11, 11-15-a) 💳 el voucher de la tarjeta trae el lote, la autorización y el banco del POS (mejora 331: la página los muestra y compara solo con esta versión); el cierre del día con la meta y las tiendas, por qué se movió la proyección, el cierre del mes, Black Friday y las preguntas del dueño (332, 336, 339, 340, 341)
+var SCRIPT_VERSION_ESPERADA='2026-12-24-d';   // (23/12, 12-23-c) 🛡️ el efectivo por WhatsApp y el celular corregido · (23/12, 12-23-b) 📅 los 7 días de seguimiento en «Ventas en pugna» · (23/12) 👤 el efectivo de Patricia con su nombre largo, junto · (22/12, 12-22-c) 🏬 Ventura Mall abre los domingos · (22/12, 12-22-b) 🏬 Carola y Fabián en Ventura Mall desde el 21/12 en el cierre del día y el del mes (lo demás anda igual con la 22-a) · (22/12) 🏦 el aviso por WhatsApp del efectivo depositado en el banco · antes «2026-12-21-b»: (21/12, b) 📷 el servidor también exige la foto de la nota de venta (falta_nota_foto) · (21/12) 👥 «Carola Patricia Landívar» = Patricia Landivar en la marca del bot · antes «2026-12-19-a»: (19/12) 🧷 el efectivo con el tilde que perdió su cobro y el bot «Ya lo recibí» en dos tiempos (Jarvis D17/D21) · (18/12) 📒 la foto diaria de las proyecciones en la hoja «Proyección diaria» · antes «2026-12-18-b»: (18/12, dueño) 🌙 el bono Titanio lo decide la foto del lunes a las 21:00 · antes «2026-12-17-e»: (17/12, Jarvis D31) 🏬 el cierre de las 21:15 pone a las vendedoras nuevas en su tienda · antes «2026-12-16-b»: (16/12) 👥 Midori Saavedra y Patricia Landivar en las vendedoras de Heaven del bot · antes «2026-12-16-a»: (16/12) 💰 la venta grande va por marca: Heaven más de 10.000, Sueña más de 5.000 · (15/12) 📌 el efectivo de noviembre sin retiro va aparte en el aviso del bot · antes «2026-12-14-a»: (14/12) 📷 hasta 10 fotos: una página sin F5 no pisa las de más ·   // (13/12) 🛡️ montos y fechas que no se pierden, la serie RPT y la referencia de ROHO · (12/12) ⚖️🤖 la pre-decisión de Claude de una revisión de venta (crvPredecir) · (10/12) Bloki para todos; antes «2026-11-23-h»:   // (23/11, 11-23-h) ✍️ «¿Quién lo atiende?» y el cruce: quien CREÓ el lead y anota en él (cualquier nota) lo atiende 15 días desde la nota; es la 21-a + eso, SIN la Papelera ni la prueba del respaldo (22-a, descartadas) · (21/11, 11-21-a) 📝 la nota de Kommo de visita o compra cuenta en «¿Quién lo atiende?» y en el cruce de ventas · (20/11, 11-20-d) 📅 un pedido NUEVO forzado (Importar ROHO para el día elegido, aunque esté lleno o cerrado) entra · (20/11, 11-20-c, IMPLEMENTADO por el dueño) 🔀 el cruce de ventas («tu cliente acaba de comprar» a la asesora que lo atendía, list.cx para «Pedir revisión») · (20/11, 11-20-b) 📄 el PDF del pedido del cliente (pdfPedido), 🔧 la ATC contra costo en el efectivo del WhatsApp y 📥 las ventas de Sueña desde su Kommo a la bandeja (20/11, 11-20-a) 📞 «¿Quién lo atiende?» (quienAtiende) · antes: (16/11, 11-16-a) 💬 el chat del equipo, 🤖 Claude lee las observaciones, las fotos de las ATC y la nota contra los precios, 🧠 el porqué de la semana, la mano del equipo, las ATC, los productos y el stock de la semana, 🏆 el bono Titanio con la foto del lunes · antes: (15/11, 11-15-a) 💳 el voucher de la tarjeta trae el lote, la autorización y el banco del POS (mejora 331: la página los muestra y compara solo con esta versión); el cierre del día con la meta y las tiendas, por qué se movió la proyección, el cierre del mes, Black Friday y las preguntas del dueño (332, 336, 339, 340, 341)
 // antes:   // (14/11, 11-14-b) 🏬 la tienda del mall: los toques del mostrador y la rueda (mallToque/mallLeer), cupos de más (__cupos_extra__), apartar el lugar mientras se cobra (apartarCupo), la caja de Ventura (__caja_tienda__ con sello), la venta grande al dueño, las cotizaciones (cotGuardar/cotMarcar/cotLeer) y el bot de las 48 h (apagado: COT_BOT)
 // antes:   // (14/11, 11-14-a) 🧾 «Leer la nota» (mejora 216) y 📅 el cliente elige el día nuevo por el bot (mejora 217): los dos botones aparecen solo con esta versión · (13/11, 11-13-b) 🛰️📚 «🚚 Entregas por camión» pide `gpsHist` (cómo le fue a cada camión según el GPS: la hoja «Historial GPS») solo con esta versión · 🏭⏳ lo vencido de los mayoristas, los lunes a las 08:00 a Contabilidad (solo el servidor) · (13/11, 11-13-a) 🪶 las almohadas no cuentan como productos en el cierre del día · (11/11, 11-11-a) 🛏️💚 el cierre del día con la proyección de Heaven y de Sueña (solo el servidor)   // (09/11, 11-09-a) 👥 lo que escribe un número del equipo no es un cliente (solo el servidor)   // (07/11, 11-07-f) 📍📉💬 la ubicación 2 días antes, «cómo va cada vendedor» los lunes y el dueño le pregunta al bot (solo el servidor)
 // antes: '2026-11-07-d' (07/11) 🎙️ al que le manda un audio al bot, le recuerda que es un asistente automático; el cierre con productos y el botón
@@ -58626,13 +58638,24 @@ function saldoIdsConClave(k){
 /* Lo que viaja con el guardado, o null si no corresponde (ATC, venta de tienda, entregado, sin stock, sin Excel, nada del
    almacén). Devuelve { envio, lineas }: `lineas` conserva el nombre de cada producto para el aviso de vuelta; al servidor no va.
    Editando se mandan igual todas las líneas (el servidor reemplaza la reserva del pedido con cuidado). */
+/* 📦 (24/12, Jarvis K23) Cuántas unidades de esa clave tiene cada pedido que esta página ya descontó: si otro AUMENTÓ el suyo mientras tanto, el
+   servidor cuenta la diferencia (antes daba el pedido entero por conocido). Solo lo de hoy en adelante y lo reciente: lo viejo no tiene reserva. */
+function saldoCantConClave(k){
+  var o={}, d=isoDeTsBolivia(Date.now()-3*864e5);
+  STATE.forEach(function(p){
+    if(!p || esFilaSistema(p) || esBorrador(p) || (p.fecha && p.fecha<d)) return; var n=0;
+    (p.productos||[]).forEach(function(x){ if(x){ try{ if(stockClave(x)===k) n+=Number(x.cant)||0; }catch(e){} } });
+    if(n) o[String(p.id)]=n;
+  });
+  return o;
+}
 function saldoReservaArmar(){
   try{
     if(!saldoAvisoActivo() || !STOCK_CARGADO || !stockHayAlgunExcel()) return null;
     var sinId=saldoSinId(), fecha=saldoFechaForm(), vistos={}, lineas=[];
     saldoFilasForm().forEach(function(f){
       if(!saldoDelAlmacen(f) || vistos[f.g]) return; vistos[f.g]=1;
-      var l={ k:f.k, u:f.total, conocidos:saldoIdsConClave(f.k), nombre:saldoNombre(f.x) }, v=null;
+      var l={ k:f.k, u:f.total, conocidos:saldoIdsConClave(f.k), cu:saldoCantConClave(f.k), nombre:saldoNombre(f.x) }, v=null;
       try{ v=saldoVeredicto(f.k, f.total, sinId, fecha, f.cat, f.x && f.x.codigo); }catch(e){ v=null; }   // ❓ (§4ls VI-1) como el cuadrito
       /* 📅 (18/10, §4ls) `libres` es A LA FECHA que se prometió (`v.libres`, la reserva por fecha): lo vendido para después no lo
          descuenta. Sin número (sin contar, desconocido): se anota, no se avisa. `tipo`, `fecha` y `porFecha` se quedan acá, para
@@ -58642,7 +58665,7 @@ function saldoReservaArmar(){
       lineas.push(l);
     });
     if(!lineas.length) return null;
-    var envio={ lineas:lineas.map(function(l){ var o={ k:l.k, u:l.u, conocidos:l.conocidos }; if(l.libres!=null) o.libres=l.libres; return o; }) };
+    var envio={ lineas:lineas.map(function(l){ var o={ k:l.k, u:l.u, conocidos:l.conocidos, cu:l.cu }; if(l.libres!=null) o.libres=l.libres; return o; }) };
     if(SALDO_VISTO>0) envio.visto=SALDO_VISTO;          // sin `_ahora` (servidor de antes al leer) va sin `visto`: el servidor anota y no avisa
     return { envio:envio, lineas:lineas };
   }catch(e){ return null; }
@@ -76258,7 +76281,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-24-d';
+var PANEL_V='2026-12-24-e';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -76372,6 +76395,13 @@ function verVentanaAbierta(){
     for(var i=0;i<L.length;i++){ var e=L[i]; if(e.hidden || !e.getClientRects().length) continue; var cs=getComputedStyle(e); if(cs.display!=='none' && cs.visibility!=='hidden' && cs.opacity!=='0') return true; }
   }catch(e){}
   return false;
+}
+/* 🎆 (24/12, Jarvis K44) La página que quedó abierta y cambió de tema (del 30 al 31/12: Navidad → Año Nuevo): se recarga sola cuando NADIE la está
+   usando, con las mismas guardas de la versión nueva (`verOcupado`: ni guardando, ni escribiendo, ni una ventana abierta). */
+function temaDiaTic(){
+  if(!verAutoActivo() || VER.nueva || window.TEMA_FIJO || !window.temaDeFecha || window.temaDeFecha(Date.now())===window.TEMA_MES) return false;
+  if(verOcupado() || !CONNECTED) return false;
+  try{ location.reload(); }catch(e){} return true;
 }
 function verAutoTic(){
   if(!VER.nueva || !verAutoActivo()){ VER_AUTO.hasta=0; return; }
@@ -77093,7 +77123,7 @@ function wcoMedir(){
   if(!verActivo()) return;
   setTimeout(function(){ verMirar(true); }, window.VER_PRUEBA?50:20000);   // no compite con la primera lectura de la planilla
   setInterval(function(){ verMirar(verAutoActivo()); }, VER_CADA_MS);   // 🔄⏱️ (21/12) con la recarga sola mira también escondida
-  setInterval(function(){ if(!VER_AUTO.hasta) verAutoTic(); }, VER_AUTO_CADA_MS);
+  setInterval(function(){ if(!VER_AUTO.hasta) verAutoTic(); temaDiaTic(); }, VER_AUTO_CADA_MS);
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) verMirar(false); else if(VER.nueva) verAutoTic(); });
   window.addEventListener('focus', function(){ verMirar(false); });
 })();
@@ -81528,6 +81558,13 @@ function cpvEstado(p, soloMias){
     if(!justo && suma>x.monto) _E=_E.filter(function(e){
       if((e.comps.length && !e.comps.some(function(f){ return x.comps.indexOf(f)>=0; })) || !(suma-e.monto>=x.monto-0.005)) return true;
       suma=r2(suma-e.monto); fle=r2(fle+e.monto); return false; });
+    /* 🧾 (24/12, Jarvis K11) Una foto da justo, pero hay OTRA operación (otro N°, otro monto) que no es de ningún otro pago de esta venta: se pregunta, sin
+       acreditarla sola. La misma captura leída dos veces (mismo N° o mismo monto) no cuenta. */
+    if(justo && suma>x.monto+0.005 && Object.keys(vistos).length){
+      var yaV={}, otra=0; bs.forEach(function(f){ var o=IAC.res[f], r=iacRefLimpia(o.ref), m=r2(o.m); if(!r || yaV[r] || Math.abs(m-x.monto)<0.005) return; yaV[r]=1;
+        if(L.some(function(z){ return z!==x && Math.abs(z.monto-m)<0.005; }) || _T.some(function(z){ return z.envio && Math.abs(z.monto-m)<0.005; })) return; otra=r2(otra+m); });
+      if(otra>0.005) justo=false, suma=r2(x.monto+otra);
+    }
     dice=r2(dice+(justo ? x.monto : suma)); anot=r2(anot+x.monto); n++;
   }
   if(!n || (soloMias && !mias)) return null;

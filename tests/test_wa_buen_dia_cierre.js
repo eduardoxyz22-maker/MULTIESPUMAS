@@ -329,7 +329,9 @@ const eventos = (S) => S.kommo.llamadas.filter(u => /\/events/.test(u));
     chk('5d {{2}} lo cargado HOY del equipo (sin Eduardo, ROHO, internos, ATC, RPT, borradores, filas del sistema ni lo de ayer); el recargo no es de la venta', p[1] === 'Bs 13.500 · 7 ventas · 7 productos', p[1]);
     chk('5e {{3}} por marca (la que más vendió primero; «otros» los que no tienen marca)', p[2] === 'Heaven Bs 6.700 · Sueña Bs 6.500 · otros Bs 300', p[2]);
     chk('5f {{4}} (07-d, dueño: «total vendido por vendedor: X productos, x monto») TODOS los que vendieron hoy, de más a menos, con sus productos y su monto',
-        p[3] === 'Juan: 1 prod., Bs 4.500 · Carola: 1 prod., Bs 3.000 · Isabel: 1 prod., Bs 2.000 · Mauricio: 1 prod., Bs 2.000 · Mirian: 1 prod., Bs 1.000 · Maria: 1 prod., Bs 700 · Pedro: 1 prod., Bs 300', p[3]);
+        /^Juan: 1 prod\., Bs 4\.500 · Carola: 1 prod\., Bs 3\.000 · Isabel/.test(p[3]) && !/…/.test(p[3]) &&
+        /* (24/12, Jarvis K61) si no entran todos, los últimos van juntos («y 2 más: …»): la lista SIEMPRE suma lo de arriba (Bs 13.500) */
+        (p[3].match(/Bs [\d.]+/g) || []).reduce((t, x) => t + Number(x.slice(3).replace(/\./g, '')), 0) === 13500, p[3]);
     chk('5g {{5}} las entregas de hoy con ✅ (Eduardo también; ni la venta de tienda ni el borrador)', p[4] === '2 de 11 con ✅ · 9 sin marcar', p[4]);
     chk('5h {{6}} Kommo: los leads nuevos de hoy y los sin responder hace más de 1 h (el de las 21:00 todavía no)', p[5] === '31 leads nuevos · 3 sin responder hace más de 1 h', p[5]);
     /* 📈 (2026-11-15-a, mejora 340) + por qué se movió desde la foto anterior (la del 09/11): +37.400 vendido, +30.000 la proyección → −7.400 la cuenta */
