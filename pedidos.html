@@ -18834,7 +18834,7 @@ function ccmLeer(fila){
   try{ o=JSON.parse((r && r.observaciones)||'{}')||{}; }catch(e){ o={}; }
   return { v:1, m:(o.m && typeof o.m==='object') ? o.m : {} };
 }
-function ccmMala(r){ var t=String((r && r.observaciones)||'').trim(); if(!r) return false; try{ var o=JSON.parse(t); return !(o && o.m && typeof o.m==='object'); }catch(e){ return true; } }   // 🛡️ (24/12) está pero no se entiende
+function ccmMala(r){ var t=String((r && r.observaciones)||'').trim(); if(!r || !t) return false; try{ var o=JSON.parse(t); return !(o && o.m && typeof o.m==='object'); }catch(e){ return true; } }   // 🛡️ (24/12) está pero no se entiende
 function ccmCerrado(D, ym){ var C=D && D.m && D.m[ym]; return !!(C && C.c); }
 
 /* ---- metas por vendedor y escala (en `__metas__`) ---- */
@@ -49029,8 +49029,8 @@ function comEscPasos(em, mi, pr){
    · además, si HOY tiene algo en rojo (`alDiaDatos`, lo mismo que mira la foto del lunes): «Hoy tenés en rojo: … Si el lunes sigue así,
      perdés el bono».
    Sin la regla (meses de antes) como siempre. Devuelve [texto, clase] ('' = no se dice nada). */
-function comBonoRojoHoy(v){
-  try{ var R=alDiaDatos(v); return (R.D||[]).filter(function(d){ return d.sev==='r'; }).map(function(d){ return (AL_DIA_SEM_NOM[d.k]||d.t)+' ('+d.s+')'; }).join(' · '); }catch(e){ return ''; }
+function comBonoRojoHoy(v, ref){   // `ref` = el día de la foto que está por salir (a la 01:30 del martes se mira el lunes)
+  try{ var R; if(ref){ AL_DIA_REF=ref; try{ R=vdConMemo(function(){ return alDiaCalcular(v); }); } finally { AL_DIA_REF=''; } } else R=alDiaDatos(v); return (R.D||[]).filter(function(d){ return d.sev==='r'; }).map(function(d){ return (AL_DIA_SEM_NOM[d.k]||d.t)+' ('+d.s+')'; }).join(' · '); }catch(e){ return ''; }
 }
 function comEscBonoTxt(o){
   var B=o.boR;
@@ -89827,7 +89827,7 @@ function alDiaSemLeer(fila){
    y la foto siguiente borraba las demás semanas. Rota = no se guarda encima y no se deja cerrar el mes. */
 function alDiaSemMala(fila){
   var r = arguments.length ? fila : (STATE||[]).filter(function(p){ return p && String(p.id)===AL_DIA_SEM_ID; })[0], t=String((r && r.observaciones)||'').trim();
-  if(!r) return false;
+  if(!r || !t) return false;   // vacía = todavía sin fotos (igual que el servidor)
   try{ var o=JSON.parse(t); return !(o && o.s && typeof o.s==='object' && !Array.isArray(o.s)); }catch(e){ return true; }
 }
 /* 📅 (24/12, Jarvis J05) «el lunes 28/12» o, si ese lunes es feriado, el día en que de verdad sale la foto («el martes 09/02»). */
@@ -89921,7 +89921,7 @@ function alDiaSemGuardar(lun, dia, noche){
     var ent={ t:Date.now(), f:dia, por:alDiaSemFoto(dia) };
     var fila=filaSistema(AL_DIA_SEM_ID, '✅ PANEL AL DÍA · LA FOTO DE CADA LUNES (no tocar: la lee el panel para el bono Titanio)', JSON.stringify({ v:1, s:alDiaSemJuntar(base, lun, ent, noche) }));
     var rv=Math.max(Number(srv && srv.rev)||0, Number(SAVE_REV[AL_DIA_SEM_ID])||0); if(rv) fila.rev=rv;
-    return apiSave(fila, { juntar:true }).then(function(r){   // 🛡️ (23/12, J03) con su sello: si otro aparato la guardó recién, el servidor no deja pisarla y gana la primera
+    return apiSave(fila).then(function(r){   // 🛡️ (24/12, J03) sin sello: el servidor 2026-12-24-a la JUNTA con la que ya está (gana la primera foto) y devuelve la fila junta
       if(r && r.ok){ var g=(r.pedido && String(r.pedido.id)===AL_DIA_SEM_ID) ? r.pedido : fila; STATE=STATE.filter(function(p){ return String(p.id)!==AL_DIA_SEM_ID; }); STATE.push(g); }
       return r;
     });
@@ -89968,7 +89968,7 @@ function alDiaSemTuDiaHtml(v){
     (Number(eN.r) ? ('🔴 en rojo: '+esc(eN.d||'algo del panel')+' · <i>con esto, el bono Titanio de '+mes+' ya no se cobra</i>') : '✅ panel al día · cuenta para el bono Titanio'));
   if(!eM) return '';
   if(alDiaSemProx().tarde){   // 🌙 (J05) después de las 21:00 no se promete más plazo
-    var ahora=comBonoRojoHoy(v);
+    var ahora=comBonoRojoHoy(v, alDiaSemDiaFoto(lun));
     return caja(ahora ? 1 : 0, '<small>(foto del '+esc(alDiaSemDiaTxt(lun))+' a las 21:00)</small>: ya pasaron las 21:00 y la foto que decide el bono está por salir · '+(ahora ? ('🔴 ahora tenés en rojo: '+esc(ahora)) : '✅ ahora estás al día'));
   }
   if(!Number(eM.r)) return caja(0, '<small>(foto del '+esc(alDiaSemDiaTxt(lun))+' a las 08:00)</small>: ✅ panel al día'+(hoy===alDiaSemDiaFoto(lun) ? ' · que siga así hasta las 21:00' : ''));

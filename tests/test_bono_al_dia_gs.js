@@ -56,6 +56,14 @@ const corta = o => ({ rige: o.rige, ok: o.ok, min: o.min, sinMin: o.sinMin, rojo
   chk('1a. los lunes de nov/2026 a dic/2027 son los mismos', JSON.stringify(lunesPag) === JSON.stringify(lunesSrv), { nov: lunesSrv[0], dic: lunesSrv[1] });
   chk('1b. noviembre de 2026: 2, 9, 16, 23 y 30', JSON.stringify(lunesSrv[0]) === JSON.stringify(['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30']), lunesSrv[0]);
 
+  /* (24/12) el día de la foto (lunes feriado = el primer hábil: Carnaval, 08/02/2027 → miércoles 10/02) y la razón escrita */
+  const todos = [].concat(...lunesSrv), diaP = await page.evaluate(L => L.map(l => [alDiaSemDiaFoto(l), alDiaSemDiaTxt(l)]), todos), diaS = todos.map(l => [ctx.waAlDiaDiaFoto_(l), ctx.waAlDiaDiaTxt_(l)]);
+  chk('1c. el día de la foto y cómo se dice, iguales en los ' + todos.length + ' lunes (y los corridos por feriado)', JSON.stringify(diaP) === JSON.stringify(diaS), diaS.filter((d, i) => d[0] !== todos[i]));
+  const FE = { '2027-02-08': { t: 1, f: 'x', por: { 'Isabel Robledo': { r: 1, d: 'Factura' } }, n: { t: 2, por: { 'Isabel Robledo': { r: 1, d: 'Factura' } } } } }, dias = ['2027-02-08', '2027-02-09', '2027-02-10', '2027-02-11'];
+  const fp = await page.evaluate(({ FE, dias }) => dias.map(h => [{}, FE].map(F => { const o = alDiaBonoCumple(F, 'Isabel Robledo', '2027-02', 9, 5, h); return [o.ok, o.razon, o.semanas, o.sinFoto]; })), { FE, dias });
+  const fs2 = JSON.parse(JSON.stringify(dias.map(h => [{}, FE].map(F => { const o = ctx.waAlDiaBonoCumple_(F, 'Isabel Robledo', '2027-02', 9, 5, h); return [o.ok, o.razon, o.semanas, o.sinFoto]; }))));
+  chk('1d. con el lunes de Carnaval: la misma espera y la misma razón', JSON.stringify(fp) === JSON.stringify(fs2), [fs2[1][0], fs2[3][1][1]]);
+
   console.log('\n── 2. La regla, caso por caso ──');
   const pag = await page.evaluate(({ C, FO }) => C.map(c => { const o = alDiaBonoCumple(FO, c.v, c.ym, c.bs, c.mi, c.hoy); return { rige: o.rige, ok: o.ok, min: o.min, sinMin: o.sinMin, rojo: o.rojo, semanas: o.semanas, sinFoto: o.sinFoto }; }), { C: CASOS, FO: FOTOS });
   let distintos = [];

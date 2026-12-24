@@ -1094,7 +1094,7 @@ habla con el servidor nuevo, solo con `servidorTiene('2026-11-16-a')`.
   compara las dos. `AL_DIA_BONO_PRUEBA`.
 - **🏆 El bono Titanio antes de cerrar diciembre** (24/12, dueño: *«sí, ármalos y mostrame cómo quedan»*; Jarvis J02-J06 y K63; servidor y página `2026-12-24-a`): la foto se juzga con SU
   día en hora de Bolivia (`AL_DIA_REF`, `alDiaProxEntrega`; ⚠️ nada de `todayStr()` en `alDiaCalcular`), aunque salga a la madrugada; el servidor JUNTA las fotos adentro del candado
-  (`alDiaFotosJuntar_`: gana la que ya estaba, un `perdon` nuevo entra, lo ilegible no se pisa: `fotos_ilegibles`); con la fila rota (`alDiaSemMala`) no se cierra el mes; el cierre comercial
+  (`alDiaFotosJuntar_`: gana la que ya estaba, un `perdon` nuevo entra, lo ilegible no se pisa: `fotos_ilegibles`; ⚠️ SACAR un `perdon` o cambiar una foto vieja ya no se puede guardando la fila); con la fila rota (`alDiaSemMala`) no se cierra el mes; el cierre comercial
   manda `cv` = `CCM_CV` y el .gs pide `CCM_CV_MIN` (⚠️ si cambia la cuenta de la comisión o del bono, subir los dos); los textos dicen el día y la hora de la próxima foto (`alDiaSemProx`,
   `alDiaSemDiaTxt` = `waAlDiaDiaTxt_`). `test_bono_al_dia` §8, `test_fotos_lunes_gs`.
 - **🔗✂️ Dos ventas en la misma ficha de Kommo** (23/12, dueño: «Si»; servidor `2026-12-23-j`): un lead ya unido a una venta no se usa para otra, aunque su borrador siga en la
@@ -1102,8 +1102,7 @@ habla con el servidor nuevo, solo con `servidorTiene('2026-11-16-a')`.
   `id` su ficha y le devuelve a la compartida el total y la fecha de la otra. `test_kommo_cierre` h2, i1-i3.
 - **🏆 El bono Titanio, tres arreglos** (23/12, dueño: *«se paga solo si pasan su mínimo, con el panel al día, y es el 1 % de solo colchones titanio (latex y ice)»* y *«sí las dos
   cosas, desde la entrega»*; servidor `2026-12-23-i` + página 2026-12-23-j, PUBLICADOS 23/12): (1) la factura se pone en rojo a los 4 días de la ENTREGA (`alDiaFacDesde`), no de la carga;
-  (2) `CCM_TITANIO` (= `WA_CCM_TITANIO` del .gs, iguales) reconoce el Titanio mal escrito («TITNIO»); (3) la foto del lunes se arma con la planilla recién leída y se guarda con
-  sello (`__al_dia_sem__` en `SISTEMA_JUNTA_OPCIONAL`; Jarvis J01 y J03). Las fotos de diciembre que solo estaban en rojo por eso se corrigieron con `perdon` + `antes`. `test_al_dia` §8.
+  (2) `CCM_TITANIO` (= `WA_CCM_TITANIO` del .gs, iguales) reconoce el Titanio mal escrito («TITNIO»); (3) la foto del lunes se arma con la planilla recién leída (Jarvis J01). Las fotos de diciembre que solo estaban en rojo por eso se corrigieron con `perdon` + `antes`. `test_al_dia` §8.
 - **📶 Las comisiones con los escalones en Bs de CADA vendedora** (§4qf, 17/11; dueño: *«calculas por % de presupuesto y mínimo. Nosotros se los
   asignamos cada mes»*): `vd[v] = [mínima, presupuesto, [[Bs, %]…]]` en `__metas__`; con escalones vale el más alto alcanzado (debajo del primero, 0) y
   NO la escala de la marca (`ccmEmVend`, `ccmTramoMonto`; Sueña sin escalones sigue con `esc`). Noviembre = las tablas del dueño (`CCM_TRAMOS_DUENO`,

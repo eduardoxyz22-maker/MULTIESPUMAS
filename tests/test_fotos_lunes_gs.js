@@ -62,7 +62,7 @@ const L14 = { t:1, f:'2026-12-14', por:{ Isabel:E(0), Andrea:E(1) } }, M21 = { t
 let S = nueva({ '2026-12-14':L14, '2026-12-21':M21 }), rv = S.rev();
 const n1 = Object.assign({}, M21, { n:{ t:10, por:{ Isabel:E(0), Andrea:E(0) } } }), n2 = Object.assign({}, M21, { n:{ t:11, por:{ Isabel:E(1), Andrea:E(1) } } });
 let a = S.g({ pedido:fila({ '2026-12-14':L14, '2026-12-21':n1 }, rv), juntar:true }), b = S.g({ pedido:fila({ '2026-12-14':L14, '2026-12-21':n2 }, rv), juntar:true });
-chk('⚠️ 1a. dos aparatos a las 21:00 con la misma copia: gana la primera foto, la segunda no la pisa', a.ok && !b.ok && b.error === 'conflicto' && S.s()['2026-12-21'].n.t === 10, [a.ok, b.error, S.s()['2026-12-21'].n]);
+chk('⚠️ 1a. dos aparatos a las 21:00 con la misma copia: gana la primera foto, la segunda no la pisa y le vuelve la buena', a.ok && b.ok && JSON.parse(b.pedido.observaciones).s['2026-12-21'].n.t === 10 && S.s()['2026-12-21'].n.t === 10, [a.ok, b.error, S.s()['2026-12-21'].n]);
 b = S.g({ pedido:fila({ '2026-12-21':M21 }, 0) });
 chk('⚠️ 1b. una página vieja (sin sello) con la copia de la mañana no borra la foto de la noche ni la semana anterior', S.s()['2026-12-21'].n && S.s()['2026-12-21'].n.t === 10 && !!S.s()['2026-12-14'], S.s());
 b = S.g({ pedido:fila({ '2026-12-28':{ t:20, f:'2026-12-28', por:{ Isabel:E(0) } } }, 0) });
@@ -83,5 +83,10 @@ a = cie({}); chk('⚠️ 3a. una página vieja no puede cerrar el mes: «actuali
 b = cie({ cv:1 }); chk('3b. una página al día sí', b.ok && !!S.fila('__cierre_comercial__'), b.ok);
 const N = S.ctx.waEfeNorm_;
 chk('⚠️ 4a. «Carola Chávez» con el acento suelto = con la tilde = sin tilde', N('Carola Cha\u0301vez') === N('Carola Chávez') && N('Carola Chavez') === N('Carola Chávez'), N('Carola Cha\u0301vez'));
+{ /* K63 de punta a punta: la misma vendedora escrita de dos formas es UNA comisión */
+  const V = (id, v, bs) => ({ id, amb:'tienda', v, g:'heaven', ym:'2026-12', f:'2026-12-10', reg:'2026-12-10', bs, p:{ id, productos:[{ desc:'COLCHON TITANIO ICE', cant:1, precio:bs }] } });
+  const metas = { id:'__metas__', observaciones:JSON.stringify({ v:1, m:{ '2026-12':{ vd:{ 'Carola Chavez':[120000, 140000] }, esc:{ heaven:{ t:[['m', 2]], b:1 } } } } }) };
+  const c = S.ctx.waCcmCuenta_([V('a', 'Carola Chávez', 20000), V('b', 'Carola Cha\u0301vez', 110000)], { '__metas__':metas }, '2026-12'), F = c.filas.filter(x => /carola/i.test(x.v));
+  chk('⚠️ 4c. en el cierre del servidor, las dos formas de escribir «Chávez» suman en UNA fila (Bs 130.000)', F.length === 1 && Math.abs(F[0].bs - 130000) < 0.01, F.map(x => [x.v, x.bs, x.to])); }
 chk('4b. y la ñ', N('Eduardo An\u0303ez') === N('Eduardo Añez'), N('Eduardo An\u0303ez'));
 console.log('\n' + PASS + ' bien · ' + FAIL + ' mal'); process.exit(FAIL ? 1 : 0);
