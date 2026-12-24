@@ -322,8 +322,10 @@ const arma = (props, op) => { const S = servidor(Object.assign({}, ON, props || 
     chk('7c si Meta no acepta los botones, va en texto con «Escribí el número»', t.body.type === 'text' && /1\. \*Luis Pierre\*/.test(t.body.text.body) && /Escribí el número \(1, 2…\) o \*todos\*/.test(t.body.text.body), t.body);
     hook(S2, CONTA, txt('todos'));
     chk('7d …y «todos» escrito carga los dos', retiros(S2).length === 2, retiros(S2).length);
-    const S3 = servidor(Object.assign({}, ON), { sinCandado: true }); S3.cargar(FIX);
-    hook(S3, CONTA, boton()); hook(S3, CONTA, tocar(S3, CONTA, 1));
+    const OP3 = { sinCandado: true }, S3 = servidor(Object.assign({}, ON), OP3); S3.cargar(FIX);
+    hook(S3, CONTA, boton());   // 🧷 (24/12, Jarvis K92) sin candado no se puede guardar la pregunta: no se manda
+    chk('7e0 con el panel ocupado no manda una pregunta que no pudo guardar: lo dice', /No pude guardar la pregunta/.test(cuerpo(ultimo(S3, CONTA))) && !ultInter(S3, CONTA), cuerpo(ultimo(S3, CONTA)));
+    OP3.sinCandado = false; hook(S3, CONTA, boton()); OP3.sinCandado = true; hook(S3, CONTA, tocar(S3, CONTA, 1));
     chk('7e con el panel ocupado (candado): no anota y dice que pruebe en un minuto', retiros(S3).length === 0 && /El panel está ocupado guardando otra cosa/.test(cuerpo(ultimo(S3, CONTA))), cuerpo(ultimo(S3, CONTA)));
     const nombreLargo = V('n1', 'Carola Chavez', '~Efectivo 12345,50 @2026-11-06 #7009 >Cristhian Alejandro Gutierrez', { ts: TS('2026-11-06', '10:00') });
     const S4 = arma(); S4.cargar([nombreLargo]); hook(S4, CONTA, boton());
