@@ -2532,6 +2532,11 @@ Los lunes de antes siguen con la de las 08:00 (el 14/12 de Isabel NO cambia: dec
   después borraron; lo que no se pudo verificar (en dólares, sin leer) va aparte en ámbar (`retirosMalTodos`, `pe`). Lo aceptado calla SOLO lo aceptado (`rok.v`, `rok.b`).
   Un comprobante de banco vale solo con «DEPOSITADO AL BANCO» (y una vez; las dos mitades de «Las dos» pueden compartirlo, `riaPareja`). Borrosa o sin el N° a la vista:
   no se guarda. Un retiro de antes de `RIA_DESDE` se corrige como siempre. Servidor: lo que falla se reintenta a los 30 min, 3 veces (`iarReintentar_`). Las fotos las lee solo un aparato con la contraseña o de Contabilidad, una vez. Playwright: `RET_IA_PRUEBA`. `tests/test_retiro_recibo.js`, `test_retiro_recibo_gs.js`.
+- 👀 **Quién ve los avisos y dónde** (24/12, dueño: *«solo para administración o contabilidad ver de todos; el vendedor solo ve lo suyo… y salir ahí abajo, no al abrir un retiro solamente»*;
+  EN LA RAMA, página 2026-12-24-d): `retAlcance()` ('' = todos con la contraseña o los roles `conta`/`admin`; un nombre = solo lo suyo; null = nadie) manda en `retirosMalTodos` y
+  `retirosRepetidos`, o sea también en «Para hacer» y «Revisar antes de cerrar». La caja (`retirosMalHtml(pe, vend)` → `#cua-ret-mal`/`#cua-ret-pe`) sale en el Cuadre, arriba de «Detalle de los
+  retiros», con su período y vendedor, y cada renglón lleva «🛑 no coincide» / «⏳ por verificar». Un aparato de vendedora solo pide lo YA leído. $us: `riaTC(obs)` toma el «TC 11,67» de la
+  observación; «cien» en letras de un recibo en dólares no son Bs.
 
 ## 🧷 La revisión de Jarvis del 23/12, partes A, B y C (24/12; dueño: «sigue con los pendientes de la lista de jarvis»; revisado por Fable, sus 7 hallazgos arreglados; PUBLICADO 24/12, servidor `2026-12-24-c`, página 2026-12-24-c)
 - **Mayoristas** (K81-K83): el pago es de ESE cliente: el comprobante que termina de subir después de cambiar de cliente queda en `CBZ.guard[cliente]`;

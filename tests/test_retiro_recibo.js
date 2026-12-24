@@ -85,7 +85,7 @@ const F={ F3568:{ L:[{n:'3568',m:1480,l:1480,nt:['1044']}] }, F3569:{ L:[{n:'356
   /* ── 5e. Corregir lo que ya estaba ── */
   A=await app([V('46',60,'F','2026-11-14'),R('__ret_v__',60,'9','',[],{ts:TS('2026-11-14','12:00')}),V('45',1000,'F'),R('__ret_w__',1000,'3569','45|2026-12-14|1000',['FUS'],{ts:TS('2026-12-14','12:00')})]);
   r=await A.ev(async()=>{ abrirRetiros(); editarRetiro('__ret_v__'); await esperar(200); document.getElementById('ret-obs').value='corregida'; guardarRetiroForm(); await esperar(500); await quieto(); return ver(); }); chk('5e. (Fable 6) un retiro de noviembre sin foto se corrige como siempre', !r.cartel && /corregida/.test(A.s.fila('__ret_v__').observaciones), r);
-  r=await A.ev(async()=>{ RIA.res={}; await riaPedir(['FUS']); renderRetiros(); var b=document.getElementById('ret-pe'); return { t:b?b.innerText.replace(/\s+/g,' '):'', rojo:retirosMal().length }; }); chk('5f. ⚠️ (Fable 1) lo que no se pudo verificar se ve, en ámbar', /por verificar/i.test(r.t) && /dólares/.test(r.t) && r.rojo===0, r); await A.ctx.close();
+  r=await A.ev(async()=>{ UNLOCKED=true; RIA.res={}; await riaPedir(['FUS']); renderRetiros(); var b=document.getElementById('ret-pe'); return { t:b?b.innerText.replace(/\s+/g,' '):'', rojo:retirosMal().length }; }); chk('5f. ⚠️ (Fable 1) lo que no se pudo verificar se ve, en ámbar', /por verificar/i.test(r.t) && /dólares/.test(r.t) && r.rojo===0, r); await A.ctx.close();
   A=await app([V('45',1000,'F')]);
   r=await A.ev(async()=>{ window._demora=500; carga({}, 1); await esperar(150); document.getElementById('retiros-overlay').style.display='none'; await esperar(900); return ver(); }); chk('5g. (Fable 13) cerrar la ventana mientras se lee: no se guarda, y lo dice', A.n()===0 && /cerraste la ventana/.test(r.t), r); await A.ctx.close();
   /* ── 6. Lo ya cargado se marca en rojo ── */
@@ -95,11 +95,27 @@ const F={ F3568:{ L:[{n:'3568',m:1480,l:1480,nt:['1044']}] }, F3569:{ L:[{n:'356
   chk('6b. sale también en el Cuadre, y el repetido aparte', /2<\/b> retiros/.test(r.al||'') && r.rep, r.al);
   chk('6c. cada foto se pide una sola vez, y primero lo ya leído (no gasta)', JSON.stringify(r.ia)==='[["leer","F3568"],["gasta","F3568"]]', r.ia);
   r=await A.ev(async()=>{ retirosMalOk('__ret_b__'); await toca(true); return retirosMal().map(x=>x.r.id); }); chk('6d. «Está bien así» (con la contraseña) lo saca', r.join()==='__ret_c__' && /rok/.test(JSON.stringify(A.s.fila('__ret_b__').productos)), r);
-  r=await A.ev(async()=>{ UNLOCKED=false; retirosMalOk('__ret_c__'); return { q:!!document.querySelector('.preg-si'), n:retirosMal().length }; }); chk('6e. sin la contraseña, no', !r.q && r.n===1, r);
+  r=await A.ev(async()=>{ UNLOCKED=false; retirosMalOk('__ret_c__'); var q=!!document.querySelector('.preg-si'); UNLOCKED=true; return { q:q, n:retirosMal().length }; }); chk('6e. sin la contraseña, no', !r.q && r.n===1, r);
   await A.ctx.close();
   A=await app([V('46',60,'F'),V('99',5,'F','2026-12-15'),R('__ret_e__',100,'71','46|2026-12-14|60;47|2026-12-14|40',['FDOS'])], true);
   r=await A.ev(async()=>{ abrirRetiros(); await esperar(700); return (retirosMal()[0]||{txt:[]}).txt.join(' '); }); chk('6f. ⚠️ una venta tildada que después borraron: lo dice con todas las letras', /La venta de Bs 40,00 del 14\/12\/2026 .*ya no está en el panel/.test(r), r);
   r=await A.ev(async()=>{ await toca(false); retirosMalOk('__ret_e__'); await toca(true); var a=retirosMal().length; STATE=STATE.filter(p=>p.id!=='46'); SALDO_GEN++; EFE_MEMO=null; return { a:a, b:(retirosMal()[0]||{txt:[]}).txt.join(' ') }; }); chk('6g. ⚠️ (Fable 12) «está bien así» calla lo que se aceptó, pero no una venta borrada DESPUÉS', r.a===0 && /Bs 60,00 del 14/.test(r.b), r);
+  await A.ctx.close();
+  /* ── 7. Quién ve qué, y dónde ── */
+  const dos=[V('44',1480,'F'),V('45',1000,'F'),R('__ret_b__',1000,'3569','45|2026-12-14|1000',['F3568']),R('__ret_f__',500,'77','',[],{vendedor:'Fernando Peinado'}),R('__ret_g__',500,'77','',[],{vendedor:'Fernando Peinado'})];
+  const donde=(rol,yo,un)=>A.ev(async([rol,yo,un])=>{ UNLOCKED=un; quienRol(rol||''); localStorage.setItem('me_mis_vendedor', yo||''); RIA.res={}; RIA.pedidas={}; _ia.length=0; showView('conta'); setContaTab('cuadre'); segSet('cua-mode','mes'); document.getElementById('cua-mes').value='2026-12'; renderCuadre(); await esperar(700); await quieto(); renderCuadre();
+    var c=document.getElementById('cua-det-retiros'), b=document.getElementById('cua-ret-mal'); return { caja:b?b.innerText.replace(/\s+/g,' '):'', marcas:(c.innerText.match(/no coincide\b/g)||[]).length, rep:retirosRepetidos().length, ia:JSON.stringify(_ia), al:cuadreAlertas(cuadrePagos()).filter(x=>x.k==='retmal'||x.k==='retdup').length, ventana:document.getElementById('retiros-overlay')&&getComputedStyle(document.getElementById('retiros-overlay')).display }; }, [rol,yo,un]);
+  A=await app(dos, true);
+  r=await donde('', '', true); chk('7a. ⚠️ con la contraseña: la caja sale abajo, en el detalle de los retiros, SIN abrir «Registrar retiro», con los de todos y la marca en cada renglón', /Mauricio/.test(r.caja) && /Fernando/.test(r.caja) && r.marcas>=3 && r.ventana==='none' && r.rep===1 && r.al===2, r);
+  r=await donde('conta', '', false); chk('7b. Contabilidad sin la contraseña: los de todos', /Mauricio/.test(r.caja) && /Fernando/.test(r.caja), r);
+  r=await donde('', 'Mauricio Merida', false); chk('7c. ⚠️ una vendedora ve SOLO lo suyo (ni la caja, ni las marcas, ni los repetidos, ni «Revisar antes de cerrar»)', !/Fernando/.test(r.caja) && r.rep===0, r);
+  chk('7c2. ⚠️ y su aparato no gasta leyendo fotos: solo lo ya leído', !/gasta/.test(r.ia), r.ia);
+  r=await A.ev(()=>{ RIA.res.F3568={ rec:1, le:true, L:[{n:'3568',m:1480,l:1480,nt:['1044']}] }; renderCuadre(); var b=document.getElementById('cua-ret-mal'); return b?b.innerText:''; }); chk('7c3. con la foto ya leída, ve su propio error', /Mauricio/.test(r) && !/Fernando/.test(r), r);
+  r=await donde('', 'Carola Chavez', false); chk('7d. ⚠️ otra vendedora no ve nada', !r.caja && !r.marcas && !r.al && !r.rep, r);
+  r=await donde('logistica', '', false); chk('7e. logística sin la contraseña, tampoco', !r.caja && !r.al, r);
+  /* ── 8. Dólares (el 3661 de Fabián: «cien dólares», TC 11,67 en la observación) ── */
+  r=await A.ev(()=>{ RIA.res.FUL={ rec:1, le:true, L:[{n:'3661',m:0,l:100,us:100,nt:['1507']}] }; var b={ id:'', monto:1167, notas:['3661'], fotos:['FUL'], entrega:'Fabián Godoy', retira:'Eduardo', fecha:'2026-12-23' }; return [riaMirar(Object.assign({obs:'SE RECIBIO  EN DOLARES AL  TC 11,67'},b)), riaMirar(Object.assign({obs:''},b)), riaMirar(Object.assign({},b,{obs:'TC 6,96'})), riaMirar(Object.assign({obs:''},b,{monto:100}))]; });
+  chk('8. ⚠️ $us 100 no son Bs 100: con el TC de la observación da justo; sin TC, por verificar; con otro TC, no', r[0].k==='ok' && r[1].k==='pe' && r[2].k==='no' && r[3].k!=='ok', r);
   await A.ctx.close(); chk('9. sin errores de JavaScript', !errs.length, errs);
   await br.close(); console.log(ok+' bien · '+mal+' mal'); process.exit(mal?1:0);
 })().catch(e=>{ console.error(e); process.exit(2); });
