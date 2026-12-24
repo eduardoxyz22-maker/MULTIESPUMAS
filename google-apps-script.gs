@@ -3562,7 +3562,7 @@ function iacInterpretar_(code, txt) {
 /* 🧾 (2026-12-24-c; dueño, 24/12: «¿por qué permitís guardar un retiro si el comprobante no coincide?») EL RECIBO DE UN RETIRO DE EFECTIVO.
    Otra pregunta para otro papel: el RECIBO OFICIAL que firma quien entrega la plata (N° impreso, Bs, la suma en letras y las notas del concepto),
    o el comprobante de depósito. Viaja por `iaComprobantes` con `que:'recibo'`; queda en la misma hoja con la clave `recibo:<foto>` (una foto puede
-   estar leída de las dos maneras). Lo que no se pudo leer NO se anota: se vuelve a probar. */
+   estar leída de las dos maneras). Lo que Claude no pudo leer se vuelve a probar (`iarReintentar_`). */
 var IAR_V = 1, IAR_PREF = 'recibo:';
 var IAR_ESQUEMA = { type:'object', additionalProperties:false,
   properties:{ legible:{ type:'boolean' },
@@ -3602,6 +3602,8 @@ function iarNormal_(j, modelo) {
   if (j.es_deposito === true) { out.dm = n2(j.deposito_monto); out.dn = num(j.deposito_numero); out.df = fe(j.deposito_fecha); }
   return out;
 }
+/** Un recibo que Claude no logró leer se vuelve a probar a la media hora, 3 veces como mucho. */
+function iarReintentar_(o) { return !!(o && o.err) && (Number(o.k) || 0) < 3 && Date.now() - (Number(o.t) || 0) > 30 * 60000; }
 function iaComprobantes_(body) {
   var esR = String((body && body.que) || '') === 'recibo', pre = esR ? IAR_PREF : '';
   var t0 = Date.now(), ids = [], forzar = {};
@@ -3613,7 +3615,7 @@ function iaComprobantes_(body) {
   var cache = iacCache_(), res = {}, faltan = [], releer = [];
   ids.forEach(function (id) {
     var ya = cache[pre + id];
-    if (ya && !forzar[id] && (esR || !iacReleer_(ya, !!(body && body.renglones)))) res[id] = ya;
+    if (ya && !forzar[id] && (esR ? !iarReintentar_(ya) : !iacReleer_(ya, !!(body && body.renglones)))) res[id] = ya;
     else { faltan.push(id); if (ya && !forzar[id]) releer.push(id); }
   });
   var out = { ok:true, version:SCRIPT_VERSION, res:res, faltan:faltan, pendientes:[], leidas:0, usd:0, dia:iacDia_(), estado:iacEstado_() };
@@ -3646,7 +3648,8 @@ function iaComprobantes_(body) {
       if (x.fatal) { fatal = x.fatal; out.pendientes.push(id); return; }
       if (x.reintentar) { out.pendientes.push(id); return; }
       var o = x.ok ? (esR ? iarNormal_(x.o, x.modelo) : iacNormal_(x.o, x.modelo)) : { err:'ia', no:iacTexto_(x.detalle, 140), t:Date.now() };
-      res[id] = o; if (!esR || x.ok) iacAnotar_(sh, pre + id, o); if (x.ok) out.leidas++;
+      if (esR && o.err) o.k = (Number((cache[pre + id] || {}).k) || 0) + 1;      // cuántas veces falló: no se paga sin fin por la misma foto
+      res[id] = o; iacAnotar_(sh, pre + id, o); if (x.ok) out.leidas++;
     });
     if (fatal) { out.estado = fatal; out.pendientes = aLeer.slice(i + IAC_PARALELO).concat(out.pendientes); break; }
   }

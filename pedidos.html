@@ -17093,7 +17093,8 @@ function cxHacerDatos(list, R){
   var nd=(DUP_IDX&&DUP_IDX.n)||0;
   var nSdoc=list.filter(docVentaFalta).length;   // 🧾 (06/11) la factura o nota de remisión, obligatoria desde DOCV_DESDE
   add({ sev:'r', ic:'🧾', n:nSdoc, t:'Sin N° de factura o nota de remisión', s:'obligatorio · anotalo en la ficha de cada venta (🧾 Factura / 📄 Remisión y su N°)', b:'Ver', p:1, fn:"cxTopFiltro('sdoc')", ok:'Todas con su factura o nota de remisión' });
-  try{ riaLeerFaltan(); var _rm=retirosMal(((document.getElementById('cta-vendedor')||{}).value||'').trim()); add({ sev:'r', ic:'🛑', n:_rm.length, t:'Retiros que no coinciden con su recibo', s:_rm.slice(0,2).map(function(x){ return x.r.entrega+' '+fmtBs(x.r.monto)+': '+x.txt[0]; }).join(' — '), b:'Ver', p:1, fn:'abrirRetiros()' }); }catch(e){}
+  try{ riaLeerFaltan(); var _rm=retirosMal(((document.getElementById('cta-vendedor')||{}).value||'').trim()); add({ sev:'r', ic:'🛑', n:_rm.length, t:'Retiros que no coinciden con su recibo', s:_rm.slice(0,2).map(function(x){ return x.r.entrega+' '+fmtBs(x.r.monto)+': '+x.txt[0]; }).join(' — '), b:'Ver', p:1, fn:'abrirRetiros()' });
+    var _rp=retirosMalTodos(((document.getElementById('cta-vendedor')||{}).value||'').trim()).filter(function(x){ return x.pe; }); add({ sev:'a', ic:'⏳', n:_rp.length, t:'Recibos de retiros por verificar', s:_rp.slice(0,2).map(function(x){ return x.r.entrega+' '+fmtBs(x.r.monto)+': '+x.txt[0].replace('Por verificar: ',''); }).join(' — '), b:'Ver', fn:'abrirRetiros()' }); }catch(e){}
   try{ var _rr=retirosRepetidos(((document.getElementById('cta-vendedor')||{}).value||'').trim()); add({ sev:'r', ic:'💵', n:_rr.length, t:'Retiros de efectivo cargados dos veces', s:_rr.slice(0,2).map(retirosRepetidosTxt).join(' — '), b:'Ver', p:1, fn:'abrirRetiros()' }); }catch(e){}   // 👯💵 (24/12, K77)
   add({ sev:'r', ic:'👯', n:nd, t:'Pueden estar cargadas dos veces', s:'revisalas antes de facturar · «Son distintas» las saca del aviso', b:'Revisar', p:1, fn:'cxDupAbrir()', ok:'Ninguna venta cargada dos veces' });
   var deb=list.filter(function(p){ return !p.pagado && contaFaltaCobrar(p)>0.005; }).sort(function(a,b){ var x=contaFecha(a), y=contaFecha(b); return x<y?-1:(x>y?1:0); });
@@ -23447,7 +23448,7 @@ var RIA_SERVIDOR='2026-12-24-c', RIA_DESDE='2026-12-01', RIA_ESPERA_MS=45000;
 var RIA={ res:{}, lee:{}, err:{}, parado:0, corre:false, esp:null, visto:0 };
 function riaActivo(){ return !navigator.webdriver || !!window.RET_IA_PRUEBA; }
 function riaPuede(){ return riaActivo() && !!CONNECTED && servidorTiene(RIA_SERVIDOR) && !(RIA.parado && Date.now()-RIA.parado<IAS_PAUSA_MS); }
-function riaNum(t){ return String(t==null?'':t).replace(/[^0-9A-Za-z\-]/g,'').replace(/^0+(?=.)/,''); }
+function riaNum(t){ var m=String(t==null?'':t).replace(/(\d)\.(?=\d)/g,'$1').match(/\d+/g); return m ? m.sort(function(a,b){ return b.length-a.length; })[0].replace(/^0+(?=.)/,'') : ''; }   // «N°3569», «R-3569», «3.569» → 3569
 /* Pide la lectura de esas fotos (de a 8). Nunca falla: lo que no se pudo queda en `RIA.err`. `solo` = lo ya leído (no gasta). */
 function riaPedir(fs, solo){
   fs=(fs||[]).map(function(f){ return fidLimpio(f); }).filter(function(f,i,A){ return f && !RIA.res[f] && !RIA.lee[f] && (solo || !RIA.err[f]) && A.indexOf(f)===i; });
@@ -23464,35 +23465,62 @@ function riaPedir(fs, solo){
 function riaValores(x){ var L=[x.m, x.l]; if(x.us && x.tc) L.push(r2(x.us*x.tc)); return L.filter(function(v){ return v>0; }); }
 function riaEs(x, monto){ return riaValores(x).some(function(v){ return Math.abs(v-monto)<0.005; }); }
 function riaRecTxt(x){ var v=riaValores(x)[0]; return 'recibo '+(x.n||'sin N°')+(v?(' por '+fmtBs(v)):(x.us?(' por $us '+x.us):'')); }
-/* ¿La foto respalda ese retiro? {k: 'ok' · 'pe' (sin leer o no se pudo) · 'sf' (sin foto) · 'no', txt} */
-function riaMirar(r){
-  var fs=compsArr(r.fotos).map(fidLimpio).filter(Boolean), monto=r2(r.monto), notas=(r.notas||[]).map(riaNum);
-  if(!fs.length) return esChoferNombre(r.entrega) ? { k:'ok' } : { k:'sf', txt:'No tiene la foto del recibo.' };
-  var lei=fs.map(function(f){ return RIA.res[f]; }), falta=lei.some(function(x){ return !x; });
-  var R=[], dep=false, hayDep=false, borrosa=false;
-  lei.forEach(function(x){ if(!x) return; if(x.le===false) borrosa=true; if(x.dm>0){ hayDep=true; if(Math.abs(x.dm-monto)<0.005) dep=true; }
+/* ¿La foto respalda ese retiro? {k: 'ok' · 'pe' (por verificar: `txt` dice por qué; sin `txt`, todavía no se leyó) · 'sf' (sin foto) · 'no', txt}
+   `par` = la otra mitad de «Las dos»: un solo depósito puede respaldar las dos. */
+function riaMirar(r, par){
+  var fs=compsArr(r.fotos).map(fidLimpio).filter(Boolean), monto=r2(r.monto), notas=(r.notas||[]).map(riaNum).filter(Boolean), cho=esChoferNombre(r.entrega), esDep=retEsDeposito(r.retira);
+  if(!fs.length) return cho ? { k:'ok' } : { k:'sf', txt:'No tiene la foto del recibo.' };
+  var R=[], D=[], falta=0, err=0, borrosa=false;
+  fs.forEach(function(f){ var x=RIA.res[f]; if(!x){ falta++; if(RIA.err[f]) err++; return; }
+    if(x.le===false) borrosa=true; if(x.dm>0) D.push(x);
     (x.L||[]).forEach(function(y){ if(!R.some(function(z){ return z.n && z.n===y.n; })) R.push(y); }); });
-  if(dep) return { k:'ok' };
+  var pe=function(t){ return { k:'pe', txt:(falta && err<falta) ? '' : t }; }, NOSE='La foto del recibo no se pudo leer.';
+  if(D.length){
+    var d=D.filter(function(x){ return Math.abs(x.dm-monto)<0.005 || (par && Math.abs(x.dm-r2(monto+par.monto))<0.005); })[0];
+    if(esDep && d){ var od=riaOtrosDep(r, d, par); return od ? { k:'no', txt:'Ese depósito ya está en el retiro de '+fmtBs(od.monto)+' del '+fmtFecha(od.fecha)+' ('+od.entrega+').' } : { k:'ok' }; }
+    if(!R.length && !falta) return { k:'no', txt:d ? ('La foto es un comprobante del banco, y el retiro dice que la plata la recibió '+(r.retira||'otra persona')+'. Subí el recibo firmado, o elegí «'+RET_DEPOSITO+'».')
+      : ('El comprobante del banco es por '+fmtBs(D[0].dm)+' y el retiro dice '+fmtBs(monto)+'.') };
+  }
   var M=R.filter(function(x){ return riaEs(x, monto); });
   if(!M.length && R.length>1){ var su=0; R.forEach(function(x){ su=r2(su+(riaValores(x)[0]||0)); }); if(Math.abs(su-monto)<0.005) M=R; }
+  var suyo=M.filter(function(x){ return x.n && notas.indexOf(x.n)>=0; }); if(suyo.length) M=suyo;      // dos recibos del mismo monto en una foto: el que nombra
   if(!M.length){
-    if(falta) return { k:'pe' };
-    if(R.length && R.every(function(x){ return !riaValores(x).length; })) return { k:'pe', us:R.some(function(x){ return x.us; }) };
-    if(!R.length && !hayDep) return borrosa ? { k:'pe', borrosa:true } : { k:'no', txt:'La foto no es un recibo ni un comprobante de depósito.' };
+    if(falta) return pe(NOSE);      // puede ser la foto que falta leer
+    var sm=R.filter(function(x){ return !riaValores(x).length; });
+    if(sm.length) return { k:'pe', txt:sm[0].us ? ('El recibo está en dólares ($us '+sm[0].us+') y no dice el tipo de cambio.') : 'En la foto no se lee el monto del recibo.' };
+    if(!R.length) return cho ? { k:'ok' } : { k:'no', txt:borrosa ? 'La foto no se puede leer: subí una más clara, donde se vean el N° y el monto.' : 'La foto no es un recibo ni un comprobante de depósito.' };
     var de=[]; R.forEach(function(x){ if(x.n) riaOtros(r, x).forEach(function(o){ de.push('Esa foto es la del retiro de '+fmtBs(o.monto)+' del '+fmtFecha(o.fecha)+'.'); }); });
-    return { k:'no', txt:(R.length ? ('La foto es del '+R.map(riaRecTxt).join(' y ')) : ('El comprobante es por '+fmtBs(lei.filter(function(x){ return x && x.dm>0; })[0].dm)))+
-      ', y el retiro dice '+fmtBs(monto)+(notas.length?(' con el recibo '+notas.join(', ')):'')+'.'+(de.length?(' '+de[0]):'') };
+    return { k:'no', txt:'La foto es del '+R.map(riaRecTxt).join(' y ')+', y el retiro dice '+fmtBs(monto)+(notas.length?(' con el recibo '+notas.join(', ')):'')+'.'+(de.length?(' '+de[0]):'') };
   }
-  if(!retEsDeposito(r.retira) && !M.some(function(x){ return !x.n || notas.indexOf(x.n)>=0 || (notas.length && (x.nt||[]).length && notas.every(function(n){ return x.nt.indexOf(n)>=0; })); }))
-    return { k:'no', txt:'La foto es del recibo '+M.map(function(x){ return x.n; }).join(' y ')+' y el retiro dice recibo '+notas.join(', ')+'.' };
+  if(!esDep && !M.some(function(x){ return x.n && (notas.indexOf(x.n)>=0 || (notas.length && (x.nt||[]).length && notas.every(function(n){ return x.nt.indexOf(n)>=0; }))); })){
+    if(falta) return pe(NOSE);
+    if(M.every(function(x){ return !x.n; })) return { k:'no', txt:'En la foto no se ve el N° del recibo: subí una donde salga entero.' };
+    return { k:'no', txt:'La foto es del recibo '+M.map(function(x){ return x.n; }).filter(Boolean).join(' y ')+' y el retiro dice recibo '+notas.join(', ')+'.' };
+  }
   var ot=[]; M.forEach(function(x){ if(x.n) ot=ot.concat(riaOtros(r, x)); });
   if(ot.length) return { k:'no', txt:'El recibo '+M[0].n+' ya está en el retiro de '+fmtBs(ot[0].monto)+' del '+fmtFecha(ot[0].fecha)+' ('+ot[0].entrega+').' };
   return { k:'ok' };
 }
-/* Otros retiros que YA son de ese recibo: lo nombran, o tienen esa foto y su monto es el del recibo. */
+/* Otros retiros que YA son de ese recibo: lo nombran, o tienen esa foto y su monto es el del recibo (y no nombran a OTRO recibo de la misma foto). */
+var RIA_T=null;      // la lista ya armada, mientras `retirosMal` recorre todos
 function riaOtros(r, x){
-  return retirosTodos().filter(function(o){ return String(o.id)!==String(r.id||'') && o.fecha>=RIA_DESDE && mismoVendedor(o.entrega, r.entrega) && riaEs(x, r2(o.monto)) &&
-    (o.notas.map(riaNum).indexOf(x.n)>=0 || compsArr(o.fotos).some(function(f){ var z=RIA.res[fidLimpio(f)]; return z && (z.L||[]).some(function(y){ return y.n===x.n; }); })); });
+  return (RIA_T||retirosTodos()).filter(function(o){
+    if(String(o.id)===String(r.id||'') || o.fecha<RIA_DESDE || !mismoVendedor(o.entrega, r.entrega) || !riaEs(x, r2(o.monto))) return false;
+    var no=o.notas.map(riaNum); if(no.indexOf(x.n)>=0) return true;
+    return compsArr(o.fotos).some(function(f){ var z=RIA.res[fidLimpio(f)], Y=(z && z.L)||[]; return Y.some(function(y){ return y.n===x.n; }) && !Y.some(function(y){ return y.n!==x.n && no.indexOf(y.n)>=0; }); });
+  });
+}
+/* El mismo depósito (su N°, o su foto) en otro retiro que no es la otra mitad. */
+function riaOtrosDep(r, d, par){
+  return (RIA_T||retirosTodos()).filter(function(o){
+    if(String(o.id)===String(r.id||'') || (par && par.id && String(par.id)===String(o.id)) || o.fecha<RIA_DESDE || !retEsDeposito(o.retira)) return false;
+    return compsArr(o.fotos).some(function(f){ var z=RIA.res[fidLimpio(f)]; return z && (z===d || (d.dn && z.dn===d.dn && Math.abs((z.dm||0)-d.dm)<0.005)); });
+  })[0]||null;
+}
+/* La otra mitad de un retiro ya cargado con «Las dos». */
+function riaPareja(r){
+  var re=/retiro en dos recibos/; if(!re.test(r.obs||'')) return null; var fs=compsArr(r.fotos).map(fidLimpio);
+  return (RIA_T||retirosTodos()).filter(function(o){ return o.id!==r.id && o.fecha===r.fecha && o.tipo!==r.tipo && re.test(o.obs||'') && mismoVendedor(o.entrega, r.entrega) && compsArr(o.fotos).some(function(f){ return fs.indexOf(fidLimpio(f))>=0; }); })[0]||null;
 }
 function retFirma(r){ return [r2(r.monto), (r.notas||[]).map(riaNum).sort().join(','), compsArr(r.fotos).map(fidLimpio).sort().join(',')].join('|'); }
 function retAceptado(r){ return !!(r && r.rok && r.rok.s===retFirma(r)); }
@@ -23500,8 +23528,12 @@ function retAceptado(r){ return !!(r && r.rok && r.rok.s===retFirma(r)); }
 function retFreno(r, P, faltaV, otraVez){
   if(!riaActivo()) return true;
   var prev=r.id ? retDocFila(r.id) : null, pr=prev ? retiroDe(prev) : null;
-  var igual=!!pr && retFirma(pr)===retFirma(P[0]) && pr.fecha===r.fecha && mismoVendedor(pr.entrega, r.entrega);
-  if(igual && JSON.stringify(pr.tick||[])===JSON.stringify(P[0].tick||[])){ P[0].rok=pr.rok; return true; }      // corregir la observación no vuelve a pedir nada
+  if(pr && P.length===1 && mismoVendedor(pr.entrega, r.entrega)){
+    if(retAceptado(pr) && retFirma(pr)===retFirma(P[0])) P[0].rok=pr.rok;      // lo aceptado sigue aceptado aunque le corrijan la fecha
+    var mismo=r2(pr.monto)===r2(P[0].monto), tk=!(pr.tick||[]).length || JSON.stringify(pr.tick)===JSON.stringify(P[0].tick||[]);
+    if(mismo && tk && pr.fecha===r.fecha && retFirma(pr)===retFirma(P[0]) && String(pr.retira)===String(r.retira)) return true;      // corregir la observación no vuelve a pedir nada
+    if(mismo && pr.fecha<RIA_DESDE && r.fecha<RIA_DESDE) return true;      // un retiro de antes de esta regla: se corrige como siempre
+  }
   var fs=[]; P.forEach(function(x){ compsArr(x.fotos).forEach(function(f){ f=fidLimpio(f); if(f && fs.indexOf(f)<0) fs.push(f); }); });
   var sin=fs.filter(function(f){ return !RIA.res[f] && !RIA.err[f]; });
   if(sin.length && riaPuede()){
@@ -23512,35 +23544,42 @@ function retFreno(r, P, faltaV, otraVez){
       if(RIA.esp!==E) return;
       if(sin.some(function(f){ return RIA.lee[f]; }) && (++n)*250<RIA_ESPERA_MS){ setTimeout(mira, 250); return; }
       RIA.esp=null; sin.forEach(function(f){ if(!RIA.res[f] && !RIA.err[f]) RIA.err[f]='tardo'; });
-      var ov=document.getElementById('retiros-overlay'); if(!ov || ov.style.display==='none') return;
+      var ov=document.getElementById('retiros-overlay'); if(!ov || ov.style.display==='none'){ toast('⚠️ El retiro NO se guardó: cerraste la ventana mientras se leía el recibo. Volvé a abrirla y tocá «Registrar».','err',12000); return; }
       if(RET_FORM!==form0 || JSON.stringify(retLeerForm())!==foto0){ toast('⚠️ El retiro NO se guardó: cambiaste el formulario mientras se leía el recibo. Tocá «Registrar» otra vez.','err',10000); return; }
       otraVez();
     };
     setTimeout(mira, 250); return null;
   }
   var mal=[], pe=false;
-  P.forEach(function(x){ if(retAceptado(x)) return; var m=riaMirar(x); if(m.k==='no' || m.k==='sf') mal.push((P.length>1 ? (x.tipo+': ') : '')+m.txt); else if(m.k==='pe') pe=true; });
-  if(faltaV>0.005) mal.push('No hay ventas en efectivo de '+r.entrega+' que expliquen '+fmtBs(faltaV)+': '+(faltaV>=r2(parseMonto(r.monto))-0.005 ? 'no hay ninguna tildada' : 'las tildadas suman menos que el retiro')+'.');
+  P.forEach(function(x, i){ if(retAceptado(x)) return; var m=riaMirar(x, P.length>1 ? P[1-i] : null); if(m.k==='no' || m.k==='sf') mal.push((P.length>1 ? (x.tipo+': ') : '')+m.txt); else if(m.k==='pe') pe=true; });
+  if(faltaV>0.005 && !(P[0].rok && faltaV<=(Number(P[0].rok.v)||0)+0.005)) mal.push('No hay ventas en efectivo de '+r.entrega+' que expliquen '+fmtBs(faltaV)+': '+(faltaV>=r2(parseMonto(r.monto))-0.005 ? 'no hay ninguna tildada' : 'las tildadas suman menos que el retiro')+'.');
   if(!mal.length){ if(pe) toast('⏳ No se pudo leer el recibo: se guarda, pero queda «por verificar» para Contabilidad.','err',9000); return true; }
   var tit='El retiro no coincide', que=['Revisá el monto, el N° del recibo y que la foto sea la de ESTE recibo.', 'Si falta la venta, primero cargá la venta o su cobro en efectivo.'];
   if(!UNLOCKED){ avisoVentana('🛑 '+tit+'\n\n'+mal.join('\n'), { icono:'🛑', aviso:true, titulo:tit, lineas:mal.concat(que, ['Si de verdad está bien, lo guarda administración (con la contraseña).']) }); return false; }
   if(!preguntaYa('🛑 '+tit+'\n\n'+mal.join('\n')+'\n\n¿Guardarlo igual?', { icono:'🛑', aviso:true, titulo:tit, lineas:mal.concat(que), no:'✏️ Volver y corregir', si:'Está bien: guardar igual' }, otraVez)) return false;
-  P.forEach(function(x){ x.rok={ s:retFirma(x), q:quienEdita()||'Administración', t:Date.now() }; });
+  P.forEach(function(x){ x.rok={ s:retFirma(x), q:quienEdita()||'Administración', t:Date.now(), v:r2(faltaV>0 ? faltaV : 0) }; });
   return true;
 }
-/* Lo ya cargado que no coincide, desde RIA_DESDE: [{r, txt:[…]}]. Los del bot no llevan recibo. */
-function retirosMal(vend){
+/* Lo ya cargado que no coincide, desde RIA_DESDE: [{r, txt:[…], pe}]. `pe` = no está mal, pero nadie lo pudo verificar (borroso, en dólares, sin leer).
+   Lo aceptado con la contraseña calla lo que se aceptó: la foto, hasta cuánta plata sin venta (`rok.v`) y qué ventas borradas (`rok.b`). Los del bot no
+   llevan recibo. */
+function retirosMalTodos(vend){
   if(!riaActivo()) return [];
   var S={}; try{ efePareo().ret.forEach(function(x){ S[String(x.id)]=x.sobra; }); }catch(e){}
   var V={}, hay=(STATE||[]).length>0; (STATE||[]).forEach(function(p){ V[String(p.id)]=1; });
-  return retirosTodos().filter(function(r){ return r.fecha>=RIA_DESDE && r.monto>0 && !/^🤖/.test(r.obs) && !retAceptado(r) && (!vend || mismoVendedor(r.entrega, vend)); }).map(function(r){
-    var t=[], m=riaMirar(r); if(m.k==='no' || m.k==='sf') t.push(m.txt);
-    var so=S[String(r.id)]; if(so>0.005) t.push((so>=r.monto-0.005 ? 'No tiene ninguna venta detrás' : (fmtBs(so)+' no tienen venta detrás'))+'.');
-    /* una venta que se tildó al entregar la plata y ya no está: la borraron (el retiro de Fernando del 14/12, Bs 650 del 12/12) */
-    if(hay) (r.tick||[]).forEach(function(k){ if(!V[String(k.id)]) t.push('La venta de '+fmtBs(k.m)+' del '+fmtFecha(k.f)+' que se entregó en este retiro ya no está en el panel: la borraron.'); });
-    return { r:r, txt:t };
-  }).filter(function(x){ return x.txt.length; });
+  RIA_T=retirosTodos();
+  try{
+    return RIA_T.filter(function(r){ return r.fecha>=RIA_DESDE && r.monto>0 && !/^🤖/.test(r.obs) && (!vend || mismoVendedor(r.entrega, vend)); }).map(function(r){
+      var t=[], p='', ok=retAceptado(r) ? r.rok : null, so=S[String(r.id)]||0, b=[];
+      if(!ok){ var m=riaMirar(r, riaPareja(r)); if(m.k==='no' || m.k==='sf') t.push(m.txt); else if(m.k==='pe') p=m.txt||''; }
+      if(so>(ok ? (Number(ok.v)||0) : 0)+0.005) t.push((so>=r.monto-0.005 ? 'No tiene ninguna venta detrás' : (fmtBs(so)+' no tienen venta detrás'))+'.');
+      /* una venta que se tildó al entregar la plata y ya no está: la borraron (el retiro de Fernando del 14/12, Bs 650 del 12/12) */
+      if(hay) (r.tick||[]).forEach(function(k){ var id=String(k.id); if(V[id]) return; b.push(id); if(!(ok && (ok.b||[]).indexOf(id)>=0)) t.push('La venta de '+fmtBs(k.m)+' del '+fmtFecha(k.f)+' que se entregó en este retiro ya no está en el panel: la borraron.'); });
+      return { r:r, pe:!t.length && !!p, txt:t.length ? t : (p ? ['Por verificar: '+p.charAt(0).toLowerCase()+p.slice(1)] : []), v:r2(so), b:b };
+    }).filter(function(x){ return x.txt.length; });
+  } finally{ RIA_T=null; }
 }
+function retirosMal(vend){ return retirosMalTodos(vend).filter(function(x){ return !x.pe; }); }
 /* Las fotos que faltan leer de lo ya cargado: solas, en un aparato de Administración o Contabilidad (primero lo ya leído, que no gasta). */
 function riaLeerFaltan(){
   if(RIA.corre || !riaPuede() || !(UNLOCKED || quienRol()==='conta')) return;
@@ -23550,18 +23589,21 @@ function riaLeerFaltan(){
   riaPedir(fs, true).then(function(){ return riaPedir(fs); }).then(function(){ RIA.corre=false; try{ renderRetirosSiActivo(); renderCuadreSiActivo(); renderContaSiActiva(); }catch(e){} });
 }
 function retirosMalHtml(){
-  var L=retirosMal(); if(!L.length) return '';
-  return '<div class="cua-box" id="ret-mal" style="border:2px solid #f3b4ae;background:#fff5f4"><div class="cua-t" style="color:#b42318">🛑 '+(L.length===1?'Un retiro no coincide':(L.length+' retiros no coinciden'))+' con su recibo o sus ventas</div>'+
-    L.map(function(x){ var r=x.r, id=JSON.stringify(r.id).replace(/"/g,'&quot;'); return '<div style="border-top:1px solid #f6d4d0;padding:8px 0;font-size:.85rem"><b>'+esc(r.entrega)+' · '+fmtBs(r.monto)+' · recibo '+esc(r.notas.join(', ')||'—')+' · '+esc(fmtFecha(r.fecha))+'</b>'+
-      x.txt.map(function(t){ return '<div style="color:#b42318;margin-top:3px">'+esc(t)+'</div>'; }).join('')+
+  var T=retirosMalTodos(), caja=function(L, id, tit, bor, fon, col){ if(!L.length) return '';
+    return '<div class="cua-box" id="'+id+'" style="border:2px solid '+bor+';background:'+fon+'"><div class="cua-t" style="color:'+col+'">'+tit+'</div>'+
+    L.map(function(x){ var r=x.r, id=JSON.stringify(r.id).replace(/"/g,'&quot;'); return '<div style="border-top:1px solid '+bor+';padding:8px 0;font-size:.85rem"><b>'+esc(r.entrega)+' · '+fmtBs(r.monto)+' · recibo '+esc(r.notas.join(', ')||'—')+' · '+esc(fmtFecha(r.fecha))+'</b>'+
+      x.txt.map(function(t){ return '<div style="color:'+col+';margin-top:3px">'+esc(t)+'</div>'; }).join('')+
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn btn-ghost btn-sm" style="width:auto;padding:5px 10px" onclick="editarRetiro('+id+')">✏️ Corregir</button>'+
       (r.fotos.length?('<a class="btn btn-ghost btn-sm" style="width:auto;padding:5px 10px" href="'+esc(fotoVer(fidLimpio(r.fotos[0])))+'" target="_blank" rel="noopener">👁 Ver la foto</a>'):'')+
-      (UNLOCKED?('<button type="button" class="btn btn-ghost btn-sm" style="width:auto;padding:5px 10px" onclick="retirosMalOk('+id+')">✓ Está bien así</button>'):'')+'</div></div>'; }).join('')+'</div>';
+      (UNLOCKED?('<button type="button" class="btn btn-ghost btn-sm" style="width:auto;padding:5px 10px" onclick="retirosMalOk('+id+')">✓ Está bien así</button>'):'')+'</div></div>'; }).join('')+'</div>'; };
+  var M=T.filter(function(x){ return !x.pe; }), E=T.filter(function(x){ return x.pe; });
+  return caja(M, 'ret-mal', '🛑 '+(M.length===1?'Un retiro no coincide':(M.length+' retiros no coinciden'))+' con su recibo o sus ventas', '#f3b4ae', '#fff5f4', '#b42318')+
+    caja(E, 'ret-pe', '⏳ '+(E.length===1?'Un recibo por verificar':(E.length+' recibos por verificar')), '#f2d08a', '#fffaf0', '#8a5a00');
 }
 function retirosMalOk(id){
-  if(!UNLOCKED) return; var x=retirosMal().filter(function(z){ return String(z.r.id)===String(id); })[0]; if(!x) return;
+  if(!UNLOCKED) return; var x=retirosMalTodos().filter(function(z){ return String(z.r.id)===String(id); })[0]; if(!x) return;
   if(!preguntaYa('¿Está bien este retiro?\n\n'+x.txt.join('\n'), { titulo:'¿Está bien este retiro?', icono:'🧾', aviso:true, sub:x.r.entrega+' · '+fmtBs(x.r.monto)+' · '+fmtFecha(x.r.fecha), lineas:x.txt.concat(['Deja de salir en rojo. Si después cambian el monto, el recibo o la foto, se mira de nuevo.']), no:'No, lo reviso', si:'✓ Está bien así' }, function(){ retirosMalOk(id); })) return;
-  retDocGuardar(retDocFila(id), x.r, { rok:{ s:retFirma(x.r), q:quienEdita()||'Administración', t:Date.now() } }).prom.then(function(z){ if(!z || !z.ok) toast('⚠️ Todavía no se guardó en la planilla.','err',7000); renderRetirosSiActivo(); });
+  retDocGuardar(retDocFila(id), x.r, { rok:{ s:retFirma(x.r), q:quienEdita()||'Administración', t:Date.now(), v:x.v, b:x.b } }).prom.then(function(z){ if(!z || !z.ok) toast('⚠️ Todavía no se guardó en la planilla.','err',7000); renderRetirosSiActivo(); });
   renderRetiros(); renderCuadreSiActivo();
 }
 /* La línea debajo de la foto, mientras se carga. */
@@ -23961,8 +24003,8 @@ function guardarRetiroAmbos(r){
     return false;
   }
   var _PF=Object.assign({}, r, { tipo:'Facturado', monto:mf, tick:tickF, rok:null }), _PR=Object.assign({}, r, { tipo:'No facturado', monto:mr, notas:r.notasR.slice(), tick:tickR, rok:null });
-  var _hayP=(retCobrosDatos(r)||{ sim:{ pend:[] } }).sim.pend.length, _fr2=retFreno(r, [_PF,_PR], (UNLOCKED && _hayP) ? 0 : r2(Math.max(0, mf-sF)+Math.max(0, mr-sR)), function(){ guardarRetiroForm(); }); if(_fr2!==true) return false;
-  if((Math.abs(sF-mf)>0.005 || Math.abs(sR-mr)>0.005) && (!navigator.webdriver || window.RETIRO_TICK_PRUEBA) &&
+  var _fr2=retFreno(r, [_PF,_PR], r2(Math.max(0, mf-sF)+Math.max(0, mr-sR)), function(){ guardarRetiroForm(); }); if(_fr2!==true) return false;
+  if(!(_PF.rok && _PF.rok.v>0) && (Math.abs(sF-mf)>0.005 || Math.abs(sR-mr)>0.005) && (!navigator.webdriver || window.RETIRO_TICK_PRUEBA) &&
      /* ❓ (16/11, la 282 en todo el panel) al contestar vuelve a correr «Registrar retiro» entero: hasta acá solo leyó el formulario */
      !preguntaYa('💵 Lo tildado con factura suma '+fmtBs(sF)+' y pusiste '+fmtBs(mf)+' de lo facturado; lo tildado con remisión (o sin anotar) suma '+fmtBs(sR)+' y queda '+fmtBs(mr)+' de lo no facturado.\n\n¿Guardar igual? (lo que no da justo se reparte con la regla)',
        { titulo:'Lo tildado no da justo con los dos recibos', icono:'💵', aviso:true,
@@ -24113,7 +24155,7 @@ function guardarRetiroForm(){
   }
   /* 🧾🛑 (24/12) el recibo y las ventas tienen que explicar el retiro */
   var _P1=Object.assign({}, r, { monto:monto, tick:_tick, rok:null }), _fV=(_D) ? r2(monto-_D.suma) : 0;
-  var _fr=retFreno(r, [_P1], (UNLOCKED && _D && _D.sim.pend.length) ? 0 : _fV, function(){ guardarRetiroForm(); }); if(_fr!==true) return false;
+  var _fr=retFreno(r, [_P1], _fV, function(){ guardarRetiroForm(); }); if(_fr!==true) return false;
   var _cruz=retCruzados(r);
   if(_cruz.length && (!navigator.webdriver || window.RETIRO_TICK_PRUEBA) &&
      !preguntaYa('🧾 '+_cruz.join('\n')+'\n\n¿Guardar igual?',
@@ -24121,7 +24163,7 @@ function guardarRetiroForm(){
          lineas:_cruz.concat(['Facturado = ventas con factura · No facturado = ventas con nota de remisión. Si entrega de las dos, son dos recibos.']),
          no:'✏️ Volver y corregir', si:'💾 Guardar igual' },
        function(){ guardarRetiroForm(); })) return false;
-  if(_D && _D.sim.pend.length && Math.abs(r2(_D.suma-monto))>0.005 && (!navigator.webdriver || window.RETIRO_TICK_PRUEBA) &&
+  if(_D && _D.sim.pend.length && Math.abs(r2(_D.suma-monto))>0.005 && !(_P1.rok && Number(_P1.rok.v)>=_fV-0.005 && _fV>0) && (!navigator.webdriver || window.RETIRO_TICK_PRUEBA) &&
      /* ❓ (16/11, la 282 en todo el panel) al contestar vuelve a correr: hasta acá solo leyó el formulario y calculó */
      !preguntaYa('💵 El retiro es de '+fmtBs(monto)+' y los cobros tildados suman '+fmtBs(_D.suma)+'.\n\n'+
               (_D.suma<monto ? ('Faltan '+fmtBs(r2(monto-_D.suma))+' por explicar: si es plata de un mes anterior, poné la fecha del día en que se entregó. ') : ('Sobran '+fmtBs(r2(_D.suma-monto))+': destildá lo que no entregó. '))+

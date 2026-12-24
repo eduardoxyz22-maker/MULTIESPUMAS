@@ -17,8 +17,11 @@ r=a.pedir({ fotos:['fNota'], que:'recibo' }); chk('4. ⚠️ la segunda vez no g
 r=a.pedir({ fotos:['fNota'], leer:1 }); chk('5. ⚠️ la lectura de siempre de esa foto NO toma la del recibo', !r.res.fNota && r.faltan.join()==='fNota', r);
 r=a.pedir({ fotos:['fNota'] }); chk('6. y se lee por su lado', a.claude.length===2 && r.res.fNota && r.res.fNota.rec===undefined && r.res.fNota.cp===false, r.res);
 r=a.pedir({ fotos:['fNota'], que:'recibo', leer:1 }); chk('7. las dos conviven', r.res.fNota && r.res.fNota.rec===1);
-cae=true; r=a.pedir({ fotos:['fQR'], que:'recibo' }); chk('8. ⚠️ lo que Claude no pudo leer no queda anotado (se prueba de nuevo)', r.res.fQR && r.res.fQR.err==='ia', r.res); cae=false;
-r=a.pedir({ fotos:['fQR'], que:'recibo' }); chk('8b. y la vez siguiente lo lee', r.res.fQR && r.res.fQR.rec===1);
+const cta=()=>a.claude.length, viejo=()=>{ const f=a.IAC._datos.filter(x=>x[0]==='recibo:fQR').pop(), o=JSON.parse(f[6]); o.t-=40*60000; f[6]=JSON.stringify(o); };
+cae=true; let c0=cta(); r=a.pedir({ fotos:['fQR'], que:'recibo' }); chk('8. lo que Claude no pudo leer se dice', r.res.fQR && r.res.fQR.err==='ia' && r.res.fQR.k===1, r.res);
+r=a.pedir({ fotos:['fQR'], que:'recibo' }); chk('8a. ⚠️ pedirla enseguida otra vez NO se vuelve a pagar', cta()===c0+1 && r.res.fQR.err==='ia', cta()-c0);
+viejo(); a.pedir({ fotos:['fQR'], que:'recibo' }); viejo(); a.pedir({ fotos:['fQR'], que:'recibo' }); viejo(); a.pedir({ fotos:['fQR'], que:'recibo' }); chk('8b. a la media hora se prueba de nuevo, 3 veces como mucho', cta()===c0+3, cta()-c0);
+cae=false; r=a.pedir({ fotos:['fVou'], que:'recibo' }); chk('8c. las demás se leen igual', r.res.fVou && r.res.fVou.rec===1);
 const N=a.ctx.iarNormal_; x=N({ legible:true, recibos:[{ numero:'N° 003600', monto_bs:-5, monto_letras:0, dolares:120, tipo_cambio:0, fecha:'14/12', notas:null }, {}, null], es_deposito:true, deposito_monto:1000.004, deposito_numero:'00 99-887', deposito_fecha:'2026-12-14' }, 'm');
 chk('9. limpia lo raro: dólares, renglones vacíos, fecha mal escrita, depósito', x.L.length===1 && x.L[0].n==='3600' && x.L[0].us===120 && !x.L[0].tc && x.L[0].m===0 && x.L[0].f==='' && x.dm===1000 && x.dn==='99-887', x);
 x=N({ recibos:'<b>' }, 'm'); chk('10. una respuesta sin forma no rompe', x.rec===1 && x.L.length===0, x);

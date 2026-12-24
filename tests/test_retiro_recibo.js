@@ -10,7 +10,7 @@ const V=(id,m,doc,f)=>pedido({ id, vendedor:'Mauricio Merida', cliente:'V '+id, 
 const R=(id,m,nota,t,fotos,o)=>Object.assign({ id, vendedor:'Mauricio Merida', acuenta:m, nota, zona:'FACTURADO', chofer:'Eduardo Añez', ts:TS('2026-12-14','19:00'), cliente:'RETIRO', productos:[], garantia:t?('efe:'+t):'', fotos:fotos||[] }, o);
 /* lo que Claude leería en cada foto */
 const F={ F3568:{ L:[{n:'3568',m:1480,l:1480,nt:['1044']}] }, F3569:{ L:[{n:'3569',m:1000,l:1000,nt:['1045']}] }, FDUDA:{ L:[{n:'3570',m:1960,l:1860,nt:[]}] }, FUS:{ L:[{n:'3600',m:0,l:0,us:120,nt:[]}] },
-  FTC:{ L:[{n:'3601',m:0,l:0,us:100,tc:6.96,nt:[]}] }, FDOS:{ L:[{n:'71',m:60,l:60,nt:[]},{n:'72',m:40,l:40,nt:[]}] }, FCOL:{ L:[] }, FBORR:{ le:false, L:[] }, FDEP:{ L:[], dm:1000, dn:'99887' } };
+  FTC:{ L:[{n:'3601',m:0,l:0,us:100,tc:6.96,nt:[]}] }, FDOS:{ L:[{n:'71',m:60,l:60,nt:[]},{n:'72',m:40,l:40,nt:[]}] }, FCOL:{ L:[] }, FBORR:{ le:false, L:[] }, FDEP:{ L:[], dm:1000, dn:'99887' }, FDEP100:{ L:[], dm:100, dn:'5' }, FSINN:{ L:[{n:'',m:1000,l:1000,nt:[]}] }, FMIT:{ L:[{n:'81',m:50,l:50,nt:[]},{n:'82',m:50,l:50,nt:[]}] } };
 (async()=>{
   const br=await chromium.launch(), errs=[];
   const app=async(filas, unlock)=>{
@@ -56,8 +56,12 @@ const F={ F3568:{ L:[{n:'3568',m:1480,l:1480,nt:['1044']}] }, F3569:{ L:[{n:'356
   chk('3f. en dólares con tipo de cambio: hace la cuenta', (await mira({ monto:696, notas:['3601'], fotos:['FTC'] })).k==='ok');
   chk('3g. dos recibos en la foto que suman el retiro', (await mira({ monto:100, notas:['71','72'], fotos:['FDOS'] })).k==='ok');
   chk('3h. ⚠️ la foto no es un recibo', (r=await mira({ fotos:['FCOL'] })).k==='no', r);
-  chk('3i. borrosa: por verificar', (await mira({ fotos:['FBORR'] })).k==='pe');
+  chk('3i. ⚠️ (Fable 1) borrosa: pide una más clara, no se guarda', (r=await mira({ fotos:['FBORR'] })).k==='no' && /más clara/.test(r.txt), r);
   chk('3j. depósito al banco por ese monto', (await mira({ retira:'DEPOSITADO AL BANCO', notas:['1'], fotos:['FDEP'] })).k==='ok');
+  chk('3j2. ⚠️ (Fable 2) un comprobante de banco no respalda plata que recibió una persona', (r=await mira({ fotos:['FDEP'] })).k==='no' && /DEPOSITADO/i.test(r.txt), r);
+  chk('3j3. ⚠️ (Fable 3) recibo sin el N° a la vista: no', (r=await mira({ fotos:['FSINN'] })).k==='no' && /N° del recibo/.test(r.txt), r);
+  chk('3j4. (Fable 7) el N° pegado a letras es el mismo', (await Promise.all(['N°3569','Nº3569','R-3569','Rec.3569','3.569','3569-A'].map(n=>mira({ notas:[n] })))).every(x=>x.k==='ok'));
+  chk('3j5. (Fable 10) un chofer con otra foto no se frena', (await mira({ fotos:['FCOL'], entrega:'Ysrael' })).k==='ok');
   chk('3k. ⚠️ sin foto: una vendedora, no; un chofer, sí', (await mira({ fotos:[] })).k==='sf' && (await mira({ fotos:[], entrega:'Ysrael' })).k==='ok');
   chk('3l. sin leer todavía: por verificar', (await mira({ fotos:['OTRA'] })).k==='pe'); await A.ctx.close();
   /* ── 4. Que nunca trabe ni guarde otra cosa ── */
@@ -74,6 +78,16 @@ const F={ F3568:{ L:[{n:'3568',m:1480,l:1480,nt:['1044']}] }, F3569:{ L:[{n:'356
   r=await A.ev(()=>carga({ monto:'100', montoF:'60', notas:['71'], notasR:['72'], tipo:'Ambos', fotos:['FDOS'] })); chk('5a. «Las dos»: cada mitad con su recibo de la misma foto, se guardan', A.n()===2 && !r.cartel, r); await A.ctx.close();
   A=await app([V('46',60,'F'),V('47',40,'R')]);
   r=await A.ev(()=>carga({ monto:'100', montoF:'60', notas:['71'], notasR:['73'], tipo:'Ambos', fotos:['FDOS'] })); chk('5b. ⚠️ si una mitad no coincide, ninguna', A.n()===0 && /No facturado: La foto es del recibo 72/.test(r.cartel), r); await A.ctx.close();
+  A=await app([V('46',50,'F'),V('47',50,'R')]);
+  r=await A.ev(async()=>{ var x=await carga({ monto:'100', montoF:'50', notas:['81'], notasR:['82'], tipo:'Ambos', fotos:['FMIT'] }); x.mal=retirosMal().map(y=>y.txt); return x; }); chk('5c. ⚠️ (Fable 11) mitades iguales: se guardan y NO salen en rojo', A.n()===2 && !r.cartel && !r.mal.length, r); await A.ctx.close();
+  A=await app([V('46',60,'F'),V('47',40,'R')]);
+  r=await A.ev(async()=>{ RET_DEPOSITAN.push('Mauricio Merida'); var x=await carga({ retira:RET_DEPOSITO, monto:'100', montoF:'60', notas:['5'], notasR:['5'], tipo:'Ambos', fotos:['FDEP100'] }); x.mal=retirosMal().map(y=>y.txt); return x; }); chk('5d. ⚠️ (Fable 5) un solo depósito para las dos mitades: se guardan y no salen en rojo', A.n()===2 && !r.cartel && !r.mal.length, r); await A.ctx.close();
+  /* ── 5e. Corregir lo que ya estaba ── */
+  A=await app([V('46',60,'F','2026-11-14'),R('__ret_v__',60,'9','',[],{ts:TS('2026-11-14','12:00')}),V('45',1000,'F'),R('__ret_w__',1000,'3569','45|2026-12-14|1000',['FUS'],{ts:TS('2026-12-14','12:00')})]);
+  r=await A.ev(async()=>{ abrirRetiros(); editarRetiro('__ret_v__'); await esperar(200); document.getElementById('ret-obs').value='corregida'; guardarRetiroForm(); await esperar(500); await quieto(); return ver(); }); chk('5e. (Fable 6) un retiro de noviembre sin foto se corrige como siempre', !r.cartel && /corregida/.test(A.s.fila('__ret_v__').observaciones), r);
+  r=await A.ev(async()=>{ RIA.res={}; await riaPedir(['FUS']); renderRetiros(); var b=document.getElementById('ret-pe'); return { t:b?b.innerText.replace(/\s+/g,' '):'', rojo:retirosMal().length }; }); chk('5f. ⚠️ (Fable 1) lo que no se pudo verificar se ve, en ámbar', /por verificar/i.test(r.t) && /dólares/.test(r.t) && r.rojo===0, r); await A.ctx.close();
+  A=await app([V('45',1000,'F')]);
+  r=await A.ev(async()=>{ window._demora=500; carga({}, 1); await esperar(150); document.getElementById('retiros-overlay').style.display='none'; await esperar(900); return ver(); }); chk('5g. (Fable 13) cerrar la ventana mientras se lee: no se guarda, y lo dice', A.n()===0 && /cerraste la ventana/.test(r.t), r); await A.ctx.close();
   /* ── 6. Lo ya cargado se marca en rojo ── */
   A=await app([V('44',1480,'F'),V('45',1000,'F'),R('__ret_a__',1480,'1044','44|2026-12-14|1480',['F3568']),R('__ret_b__',1000,'3569','45|2026-12-14|1000',['F3568'],{ts:TS('2026-12-14','12:00')}),R('__ret_c__',1000,'3569','',['F3568'],{ts:TS('2026-12-16','12:00')}),R('__ret_d__',300,'9','',[],{observaciones:'🤖 Lo cargó el bot: x', vendedor:'Ysrael'})], true);
   r=await A.ev(async()=>{ abrirRetiros(); await esperar(900); var b=document.getElementById('ret-mal'); segSet('cua-mode','mes'); document.getElementById('cua-mes').value='2026-12'; return { ids:retirosMal().map(x=>x.r.id).sort(), txt:b?b.innerText.replace(/\s+/g,' '):'', al:(cuadreAlertas(cuadrePagos()).filter(x=>x.k==='retmal')[0]||{}).txt, ia:_ia, rep:!!document.getElementById('ret-repetidos') }; });
@@ -83,8 +97,9 @@ const F={ F3568:{ L:[{n:'3568',m:1480,l:1480,nt:['1044']}] }, F3569:{ L:[{n:'356
   r=await A.ev(async()=>{ retirosMalOk('__ret_b__'); await toca(true); return retirosMal().map(x=>x.r.id); }); chk('6d. «Está bien así» (con la contraseña) lo saca', r.join()==='__ret_c__' && /rok/.test(JSON.stringify(A.s.fila('__ret_b__').productos)), r);
   r=await A.ev(async()=>{ UNLOCKED=false; retirosMalOk('__ret_c__'); return { q:!!document.querySelector('.preg-si'), n:retirosMal().length }; }); chk('6e. sin la contraseña, no', !r.q && r.n===1, r);
   await A.ctx.close();
-  A=await app([V('46',60,'F'),R('__ret_e__',100,'71','46|2026-12-14|60;47|2026-12-14|40',['FDOS'])], true);
+  A=await app([V('46',60,'F'),V('99',5,'F','2026-12-15'),R('__ret_e__',100,'71','46|2026-12-14|60;47|2026-12-14|40',['FDOS'])], true);
   r=await A.ev(async()=>{ abrirRetiros(); await esperar(700); return (retirosMal()[0]||{txt:[]}).txt.join(' '); }); chk('6f. ⚠️ una venta tildada que después borraron: lo dice con todas las letras', /La venta de Bs 40,00 del 14\/12\/2026 .*ya no está en el panel/.test(r), r);
+  r=await A.ev(async()=>{ await toca(false); retirosMalOk('__ret_e__'); await toca(true); var a=retirosMal().length; STATE=STATE.filter(p=>p.id!=='46'); SALDO_GEN++; EFE_MEMO=null; return { a:a, b:(retirosMal()[0]||{txt:[]}).txt.join(' ') }; }); chk('6g. ⚠️ (Fable 12) «está bien así» calla lo que se aceptó, pero no una venta borrada DESPUÉS', r.a===0 && /Bs 60,00 del 14/.test(r.b), r);
   await A.ctx.close(); chk('9. sin errores de JavaScript', !errs.length, errs);
   await br.close(); console.log(ok+' bien · '+mal+' mal'); process.exit(mal?1:0);
 })().catch(e=>{ console.error(e); process.exit(2); });
