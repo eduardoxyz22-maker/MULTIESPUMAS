@@ -34,5 +34,6 @@ let ok=0, mal=0; const chk=(l,c,v)=>{ c?ok++:mal++; console.log((c?'✓ ':'✗ '
   const q=await p.evaluate(()=>{ VER_AUTO.toque=0; document.activeElement && document.activeElement.blur(); return [verOcupado(), temaDiaTic()]; }).catch(e=>e.message.slice(0,60)); await p.waitForTimeout(1500);
   r=await cl(); chk('K44d ⚠️ libre, se recarga sola y queda en Año Nuevo (sin «Nochebuena: faltan 357 días»)', nav>=1 && r[0]==='tema-anio-nuevo' && !/357/.test(await p.evaluate(()=>document.body.innerText)), [q,nav,r]);
   r=await p.evaluate(()=>{ window.VER_AUTO_PRUEBA=true; CONNECTED=true; VER_AUTO.toque=0; return temaDiaTic(); }); chk('K44e. y no entra en vueltas', r===false, r);
+  r=await p.evaluate(()=>{ var h=document.documentElement.classList; h.remove('tema-anio-nuevo'); h.add('tema-navidad'); return ['2026-12-20','2026-12-24','2026-12-25','2026-12-26','2027-01-01'].map(d=>(hcDatos(d)||{}).b||''); }); chk('K44f. (Fable 7) la cuenta de Navidad se calla después del 25', /4/.test(r[0]) && /Feliz/.test(r[1]) && /Feliz/.test(r[2]) && !r[3] && !r[4], r);
   chk('9. sin errores de JavaScript', !errs.length, errs); await b.close(); console.log(ok+' bien · '+mal+' mal'); process.exit(mal?1:0);
 })().catch(e=>{ console.error(e); process.exit(2); });

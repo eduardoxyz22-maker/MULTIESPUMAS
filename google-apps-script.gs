@@ -833,6 +833,11 @@ function gpsSalidas_(U, ahora, memo) {
     gpsHistPaso_(s, x, t, dentro);   // 📏 (2026-11-13-b) los km y el tiempo fuera de las bases
     var cerrarParada = function () { if (s.qi != null && s.qi >= 0 && par[s.qi]) par[s.qi][5] = 0; s.qi = -1; };
     if (dentro) {
+      /* 🧊 (K35, Fable) Volvió después de 15 minutos o más desde que se lo vio lejos, sin otro reporte en el medio: el viaje existió y cuenta. */
+      if (s.a === 0 && s.x && !s.cu && s.xr != null && s.xd !== 'moreno' && t - s.xr >= GPS_FUERA_MIN * 60000) {
+        s.cu = 1; s.n = (Number(s.n) || 0) + 1; s.ns = (Number(s.ns) || 0) + 1; s.vp = s.v || ''; s.v = '';
+        s.ts = gpsEvAnotar_(s, [gpsHora_(s.x), 'sal', s.xd || '', '']); gpsSalidasDeEv_(s);
+      }
       cerrarParada(); s.q = null; s.qb = 0;
       if (s.a === 0 && (!s.x || ahora - s.x >= GPS_FUERA_MIN * 60000)) {
         /* llegó, después de un viaje: ¿qué fue ese viaje? */
@@ -2411,10 +2416,11 @@ function reservaOtros_(R, id, k, conocidos, visto, cu) {
     if (otro === String(id)) continue;
     var lista = R.por[otro] || [];
     if (con[otro]) {
-      var ya = cu ? Number(cu[otro]) : NaN, son = 0, hay = 0;
+      var ya = cu ? Number(cu[otro]) : NaN, son = 0, nuevas = 0;
       if (!isFinite(ya)) continue;
-      for (i = 0; i < lista.length; i++) if (lista[i] && String(lista[i].k) === k) { son += Number(lista[i].u) || 0; if (Number(lista[i].t) > corte) hay = 1; }
-      if (hay && son > ya) tot += son - ya;
+      for (i = 0; i < lista.length; i++) if (lista[i] && String(lista[i].k) === k) { son += Number(lista[i].u) || 0; if (Number(lista[i].t) > Number(visto)) nuevas += Number(lista[i].u) || 0; }
+      /* solo lo apartado DESPUÉS de su lectura: lo de antes ya está en lo que contó (también si lo bajaron por un camino sin reserva) */
+      if (son > ya) tot += Math.min(son - ya, nuevas);
       continue;
     }
     for (i = 0; i < lista.length; i++) if (lista[i] && String(lista[i].k) === k && Number(lista[i].t) > corte) tot += Number(lista[i].u) || 0;
@@ -8831,7 +8837,7 @@ function waPost_(cfg, body) {
   } catch (e) {
     /* ❔ (2026-12-24-d, Jarvis K39) Se cortó ESPERANDO la respuesta: Meta puede haberlo aceptado. `incierto` = no repetirlo enseguida. */
     var em = String((e && e.message) || e);
-    return { reintentar:true, incierto:!/dns|resolv|unavailable|address|refused|bandwidth|quota/i.test(em), detalle:'sin conexión con Meta: ' + em.slice(0, 150) };
+    return { reintentar:true, incierto:!/dns|resolv|unavailable|no disponible|address|direcci|refused|rechaz|bandwidth|quota|cuota|too many times|demasiadas/i.test(em), detalle:'sin conexión con Meta: ' + em.slice(0, 150) };
   }
   var o = {}; try { o = JSON.parse(txt); } catch (e2) {}
   if (code >= 200 && code < 300) return { ok:true, id:String(((o.messages || [])[0] || {}).id || '') };
@@ -8908,7 +8914,7 @@ function waRepasoBot_() {
       }
     });
     /* 🛡️ (2026-12-24-d, Jarvis K32) Lo de la cola sale SOLO si se pudo sacar de ahí: si no, queda y sale en la próxima vuelta (antes salía dos veces). */
-    if (msgs.length && !waColaGuardar_(quedan)) { msgs = []; res.error = 'no se pudo actualizar la cola: sale en la próxima vuelta'; }
+    if (quedan.length !== cola.length && !waColaGuardar_(quedan)) { msgs = []; res.error = 'no se pudo actualizar la cola: sale en la próxima vuelta'; }
     try { cruceTom = cruceTomar_(t0); } catch (eX) { cruceTom = []; }   // 🔀 (2026-11-20-c)
     /* 🛡️ (29-c, Jarvis #6) Lo de la salida (y lo que quedó en la caché) se toma SOLO si la salida se pudo reescribir sin eso: si no, queda
        donde estaba y sale en la próxima vuelta (antes se mandaba igual y volvía a salir la vez siguiente). */
@@ -10046,7 +10052,8 @@ function iaContestarGrupo_(sh, g, cfg, recs, hoja, B, res) {
       try { if (typeof Utilities !== 'undefined' && Utilities.sleep) Utilities.sleep(2000); } catch (e) {}
       envio = waPost_(cfg, msg);
     }
-    if (envio.botones) { try { rdOfreceAnotar_(ped.p, g.de, rdOps, B); } catch (eRo) {} cuerpo = envio.txt || cuerpo; }
+    /* (Fable, 24/12) también si no se sabe si llegó: si el cliente los recibió y toca uno, vale */
+    if (envio.botones || (rdSi && (envio.incierto || envio.botonesInc))) { try { rdOfreceAnotar_(ped.p, g.de, rdOps, B); } catch (eRo) {} if (envio.botones) cuerpo = envio.txt || cuerpo; }
     /* Lo que se le mandó va en la P: la J («Meta dice») la pisa el «enviado / entregado / leído» de Meta. */
     sh.appendRow(filaTexto_([B.txt, ped.id || '', ped.oc || '', '🤖 Respuesta IA', ult.nom || '', g.de, envio.botones ? '(botones)' : '(texto)', envio.ok ? '✅ enviado' : (envio.incierto ? '❔ no se sabe si llegó' : '❌ error'),
                   envio.ok ? (envio.id || '') : envio.detalle, '', '', Date.now(), '', '', '', iaCorte_(cuerpo, 1200)]));
@@ -10056,7 +10063,7 @@ function iaContestarGrupo_(sh, g, cfg, recs, hoja, B, res) {
   /* 4. Las filas del cliente: el último mensaje lleva todo; los de antes, «↓» (van junto con ese). Si Meta no la entregó, la P queda
         vacía (no se le contestó) y la vendedora lo ve pendiente con el porqué. */
   var mando = !!(envio && envio.ok);
-  var estado = (!txt ? '🤖 no hacía falta contestar' : mando ? '🤖 contestó' : envio.incierto ? '❔ no se sabe si la respuesta de Claude llegó: ' : '❌ no se pudo mandar la respuesta de Claude: ' + String(envio.detalle || '').slice(0, 100)) + (o.urgente ? ' · 🚨 urgente' : '');
+  var estado = (!txt ? '🤖 no hacía falta contestar' : mando ? '🤖 contestó' : (envio.incierto ? '❔ no se sabe si la respuesta de Claude llegó: ' : '❌ no se pudo mandar la respuesta de Claude: ') + String(envio.detalle || '').slice(0, 100)) + (o.urgente ? ' · 🚨 urgente' : '');
   var atendida = (!txt || mando) && !o.urgente && IA_RESUELVE.indexOf(o.categoria) >= 0 ? '🤖 Claude · ' + B.txt : '';
   g.filas.forEach(function (f, i) {
     var esUlt = i === g.filas.length - 1;
@@ -10227,7 +10234,7 @@ function rdMandar_(cfg, de, cuerpo, ops) {
   r = texto(cuerpo); r.txt = cuerpo;
   if (!r.ok) return r;
   var b = botones(RD_PREGUNTA);
-  if (b.ok) { r.botones = true; r.txt = cuerpo + '\n\n' + RD_PREGUNTA; } else r.sinBotones = b.detalle || '';
+  if (b.ok) { r.botones = true; r.txt = cuerpo + '\n\n' + RD_PREGUNTA; } else { r.sinBotones = b.detalle || ''; if (b.incierto) r.botonesInc = true; }
   return r;
 }
 /* Los pedidos de cambio: [{k, id, oc, cli, f, t, de, ts, num, est ('' pendiente | 'hecho' | 'no' | 'quitar' | 'otro'), por, at}]. */

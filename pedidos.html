@@ -4174,7 +4174,7 @@ function wzCard(r){
     if(r.res) chat+=nota('🧠 '+esc(r.res));
     if(r.resp) chat+='<div class="wz-b wz-out">🤖 '+esc(r.resp)+'<i>'+esc(hora)+'</i></div>';
     else if(/no hacía falta/.test(ia)) chat+=nota('🤖 No hacía falta contestarle.');
-    if(/^❌/.test(ia)) chat+=nota(esc(ia));
+    if(/^(❌|❔)/.test(ia)) chat+=nota(esc(ia));
   }
   var ped=p ? ((p.oc ? '<span>📦 OC '+esc(p.oc)+'</span>' : '')+(p.fecha ? '<span>🚚 '+esc(fmtFechaCorta(p.fecha))+(p.turno ? (' '+esc(normTurno(p.turno))) : '')+'</span>' : '')+(p.vendedor ? '<span>👤 '+esc(p.vendedor)+'</span>' : ''))
             : '<span>'+(r.oc ? ('📦 OC '+esc(r.oc)) : 'No sé de qué pedido es')+'</span>';
@@ -4299,7 +4299,7 @@ function hcDatos(hoy){
   if(html.classList.contains('tema-navidad')){
     var nv=a+'-12-24', m=hcDias(hoy, nv);
     if(m>0 && m<=40) return { k:'nav', clase:'nav', ic:'🎄', small:'NOCHEBUENA', b:'faltan <span class="hc-n">'+m+'</span> día'+(m===1?'':'s'), f:hcDiaTxt(nv), tit:'Nochebuena: faltan '+m+' día'+(m===1?'':'s') };
-    if(m>=-1) return { k:'nav', clase:'nav', ic:'🎄', small:'NAVIDAD', b:'¡Feliz Navidad!', f:hcDiaTxt(m===0 ? nv : (a+'-12-25')), tit:'¡Feliz Navidad!' };
+    if(m<=0 && m>=-1) return { k:'nav', clase:'nav', ic:'🎄', small:'NAVIDAD', b:'¡Feliz Navidad!', f:hcDiaTxt(m===0 ? nv : (a+'-12-25')), tit:'¡Feliz Navidad!' };
   }
   return null;
 }
@@ -11498,7 +11498,7 @@ function saveMirror(o){
   var txt; try{ txt=JSON.stringify(mirrorRecortar(STATE)); }catch(e){ return; }
   MIRROR_SUCIO=!lsPoner(LS_KEY, txt, true);
   /* 📱 (24/12, Jarvis K42) Sin lugar en el teléfono: una copia más corta (lo de los últimos 20 días, después 7, y siempre lo pendiente) antes que nada. */
-  if(MIRROR_SUCIO) [20, 7].some(function(d){ try{ return lsPoner(LS_KEY, JSON.stringify(mirrorRecortar(STATE, d)), true); }catch(e){ return false; } });
+  if(MIRROR_SUCIO) MIRROR_SUCIO=![20, 7].some(function(d){ try{ return lsPoner(LS_KEY, JSON.stringify(mirrorRecortar(STATE, d)), true); }catch(e){ return false; } });
 }
 function uid(){ return 'p'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36); }
 function upsert(rec){ for(var i=0;i<STATE.length;i++){ if(STATE[i].id===rec.id){ STATE[i]=rec; return; } } STATE.unshift(rec); }
@@ -76399,7 +76399,7 @@ function verVentanaAbierta(){
 /* 🎆 (24/12, Jarvis K44) La página que quedó abierta y cambió de tema (del 30 al 31/12: Navidad → Año Nuevo): se recarga sola cuando NADIE la está
    usando, con las mismas guardas de la versión nueva (`verOcupado`: ni guardando, ni escribiendo, ni una ventana abierta). */
 function temaDiaTic(){
-  if(!verAutoActivo() || VER.nueva || window.TEMA_FIJO || !window.temaDeFecha || window.temaDeFecha(Date.now())===window.TEMA_MES) return false;
+  if(!verAutoActivo() || VER.nueva || window.TEMA_FIJO || !window.TEMA_MES || !window.temaDeFecha || window.temaDeFecha(Date.now())===window.TEMA_MES) return false;
   if(verOcupado() || !CONNECTED) return false;
   try{ location.reload(); }catch(e){} return true;
 }
@@ -77445,7 +77445,7 @@ function waRespIaHtml(r){
   if(r.res) h+='<div class="wa-resp-res">🧠 '+esc(r.res)+'</div>';
   if(r.resp) h+='<div class="wa-resp-bot">🤖 Claude le contestó: «'+esc(r.resp)+'»</div>';
   else if(/no hacía falta/.test(ia)) h+='<div class="wa-resp-bot">🤖 No hacía falta contestarle.</div>';
-  if(/^❌/.test(ia)) h+='<div class="wa-resp-bot">'+esc(ia)+'</div>';
+  if(/^(❌|❔)/.test(ia)) h+='<div class="wa-resp-bot">'+esc(ia)+'</div>';
   return h ? '<div class="wa-resp-ia">'+h+'</div>' : '';
 }
 function waRespCard(r){

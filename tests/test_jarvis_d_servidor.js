@@ -14,11 +14,13 @@ const conf=s=>s.salen().filter(x=>/^confirmacion/.test(x.pl)).length;
 /* ── K32 ── */
 { const s=prep('14:20'); falla(s,'WA_COLA'); W.poner(F1+' 14:23'); s.repaso(); W.poner(F1+' 14:28'); s.repaso(); W.poner(F1+' 14:33'); s.repaso(); chk('K32a ⚠️ si no se pudo sacar de la cola, la confirmación sale UNA vez (no dos)', conf(s)===1, conf(s)); }
 { const s=prep('16:57'); falla(s,'WA_HECHO'); W.poner(F1+' 17:00'); let e=''; try{ s.repaso(); }catch(x){ e=x.message; } W.poner(F1+' 17:05'); s.repaso(); chk('K32b ⚠️ si no se pudo anotar «ya salió hoy», la confirmación no se pierde', !e && conf(s)===1, [e,conf(s)]); }
+{ const s=W.servidor(Object.assign({}, W.ON, { WA_DUENO:'', WA_LOGISTICA:'' })); W.poner(F1+' 14:20'); s.ctx.waColaGuardar_([{ id:'zz', t:'g', ms:TS(F1,'14:00') }]); s.repaso(); chk('K32c. (Fable 6) un aviso sin a quién mandarlo no queda para siempre en la cola', s.ctx.waColaLeer_().length===0); }
 /* ── K39 ── */
 { const s=prep('14:20'); const c=s.ctx, cfg=c.waConfig_(), F=c.UrlFetchApp.fetch; let err='Timeout: https://graph.facebook.com'; c.UrlFetchApp.fetch=()=>{ throw Error(err); };
   const a=c.waPost_(cfg,{}); err='DNS error: https://graph.facebook.com'; const b=c.waPost_(cfg,{}); chk('K39a. un corte esperando la respuesta es «no se sabe»; sin haber salido, no', a.incierto===true && a.reintentar && !b.incierto && b.reintentar, [a,b]);
   let n=0; c.UrlFetchApp.fetch=(u,o)=>{ if(/graph/.test(u)){ n++; throw Error('Timeout'); } return F(u,o); };
-  c.Utilities=Object.assign({}, c.Utilities, { sleep(){} }); const r=c.rdMandar_(cfg, W.CLIENTE, 'Hola', [{id:'rd|1',title:'Lunes'}]); chk('K39b ⚠️ una respuesta que quizá llegó NO se manda otra vez (ni sin botones)', n===1 && r.incierto && !r.ok, [n,r]); }
+  c.Utilities=Object.assign({}, c.Utilities, { sleep(){} }); const r=c.rdMandar_(cfg, W.CLIENTE, 'Hola', [{id:'rd|1',title:'Lunes'}]); n=0; const cb=c.rdOfreceAnotar_; chk('K39c. (Fable 5) la cuota agotada o una dirección caída no es «quizá llegó»', ['Service invoked too many times for one day: urlfetch.','Dirección no disponible: https://graph'].every(t=>{ const f=c.UrlFetchApp.fetch; c.UrlFetchApp.fetch=()=>{ throw Error(t); }; const z=c.waPost_(cfg,{}).incierto; c.UrlFetchApp.fetch=f; return z===false; })); n=1;
+  chk('K39b ⚠️ una respuesta que quizá llegó NO se manda otra vez (ni sin botones)', n===1 && r.incierto && !r.ok, [n,r]); }
 /* ── K08 ── */
 { const mk=()=>{ const s=W.servidor(Object.assign({}, W.ON)); W.poner(F1+' 11:00'); return s; }, R=(id,m,dia,o)=>Object.assign({ id:'__ret_'+id+'__', vendedor:'Carola Chavez', chofer:'DEPOSITADO AL BANCO', acuenta:m, nota:'9'+id, zona:'FACTURADO', ts:TS(dia,'10:00'), cliente:'RETIRO', productos:[], garantia:'', fotos:['F'+id], observaciones:'' }, o);
   const dep=s=>{ const v={}; s.salen('deposito_banco').forEach(x=>{ v[x.p[2]+' '+x.p[1]]=1; }); return Object.keys(v).sort(); };
@@ -32,6 +34,9 @@ const conf=s=>s.salen().filter(x=>/^confirmacion/.test(x.pl)).length;
   let b=g(V('b',{ fecha:'2026-12-28' }),{ u:1, libres:1, conocidos:['a'], cu:{a:1} }); chk('K23a ⚠️ si el otro pedido AUMENTÓ después de que lo vi, el servidor avisa que falta', b.ok && b.saldo && b.saldo[0].faltan===1, b.saldo||b.error);
   b=g(V('c',{ fecha:'2026-12-28' }),{ u:1, libres:1, conocidos:['a','b'], cu:{a:2,b:1} }); chk('K23b. si ya lo tenía contado entero, no avisa', b.ok && !b.saldo, b.saldo);
   b=g(V('d',{ fecha:'2026-12-28' }),{ u:1, libres:1, conocidos:['a','b','c'] }); chk('K23c. una página de antes (sin las cantidades) sigue como siempre', b.ok && !b.saldo, b.saldo); }
+{ const s=W.servidor({}); W.poner(F1+' 12:00'); const k='K|1', g=(p,rs)=>s.post({ action:'save', pedido:p, av:1, ...(rs?{reserva:rs}:{}) });
+  let a=g(V('a',{ fecha:'2026-12-28' }),{ visto:TS(F1,'12:00')-1, lineas:[{k,u:3,libres:4,conocidos:[],cu:{}}] }); W.poner(F1+' 12:05'); a=g(Object.assign({}, a.pedido, { productos:[{desc:'X',cant:1,precio:350}] }));
+  W.poner(F1+' 12:10'); const c=g(V('c',{ fecha:'2026-12-28' }),{ visto:TS(F1,'12:09'), lineas:[{k,u:1,libres:1,conocidos:['a'],cu:{a:1}}] }); chk('K23d ⚠️ (Fable 4) si el otro lo BAJÓ antes de mi lectura, no hay aviso falso', c.ok && !c.saldo, c.saldo); }
 /* ── K36 ── */
 { const s=W.servidor({}); W.poner(F1+' 12:00'); const P=(id,e,r,o)=>V(id,Object.assign({ vendedor:'Eduardo Añez', oc:'12-001', fecha:'2026-12-28', productos:[{ desc:'X', cant:1, precio:350, oref:{ e:e||'mc', r:r||'12345' } }] },o)), g=(p,t)=>s.post(Object.assign({ action:'save', pedido:p, av:1 }, t===false?{}:{tr4:1}));
   const a=g(P('p1')), b=g(P('p2')); chk('K36a ⚠️ el mismo correo cargado por dos vueltas a la vez: entra uno y la otra se entera cuál', a.ok && !b.ok && b.error==='ya_cargado' && b.pedido.id==='p1' && s.lista().length===1, b);

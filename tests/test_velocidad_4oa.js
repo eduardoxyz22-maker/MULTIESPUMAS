@@ -91,7 +91,7 @@ function lista() {
     } finally { Storage.prototype.setItem = orig; }
   });
   chk('2a sin lugar, el pedido se conserva igual (no sale «El pedido NO se envió»)', r2.copia && r2.enCola, r2);
-  chk('2b para eso se borró la copia de la planilla (se vuelve a bajar sola)', !r2.copiaSigue && r2.sucio, r2);
+  chk('2b para eso se borró la copia de la planilla; después entra una más corta (24/12, Jarvis K42)', !r2.copiaSigue && !r2.sucio, r2);
   chk('2c la copia que no entra no le quita el lugar a la cola', r2.colaSigue, r2);
   await ctx.close();
 

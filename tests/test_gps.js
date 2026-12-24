@@ -168,6 +168,10 @@ console.log('\n── 4. Primero el token, después las posiciones; nunca dos pe
   chk('5a. ⚠️ 25 minutos con el MISMO reporte repetido: no da «salió»', unid(S, '6663CCP').s === '', unid(S, '6663CCP').s);
   S.gps.unidades = [unidad('6663-CCP', LEJOS)]; pasar(1); S.repaso();
   chk('5a2. vuelve a reportar lejos: «salió» a la hora en que se alejó', unid(S, '6663CCP').s === '08:02', unid(S, '6663CCP').s);
+  const Q = servidor(SECRETO); poner('2026-10-14 08:00'); Q.gps.unidades = [unidad('6663-CCP', PTF)]; arrancar(Q);
+  pasar(1); Q.gps.unidades = [Object.assign(unidad('6663-CCP', LEJOS), { _quieto: 1 })]; Q.repaso(); for (let i = 0; i < 40; i++) { pasar(3); Q.repaso(); }
+  pasar(1); Q.gps.unidades = [unidad('6663-CCP', PTF)]; Q.repaso(); const q = unid(Q, '6663CCP');
+  chk('5a3. (Fable 3) se durmió en el viaje y despertó de vuelta en PTF: el viaje cuenta (salió 08:02 y volvió)', q.s === '08:02' && !!q.vu, [q.s, q.vu]);
 }
 
 // ══ 5. Salió y volvió ══════════════════════════════════════════════════════
