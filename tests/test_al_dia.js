@@ -147,7 +147,7 @@ const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'),
   chk('8a · ⚠️ la factura cuenta desde la ENTREGA: cargada hace 9 días y entregada ayer o hace 4 = ámbar; hace 5 = rojo', r.recien === 'a' && r.cuatro === 'a' && r.cinco === 'r', r);
   chk('8b · la de tienda, desde la venta; la cargada después de entregada, desde que se cargó; con el día que anotó el cierre, ese', r.tienda === 'r' && r.tarde === 'a' && r.eF === 'a', r);
   chk('8c · el Titanio mal escrito también suma al bono, el somier no', r.ti === '1111000', r.ti);
-  chk('8d · ⚠️ la foto sale de lo recién leído y va con su sello', r.foto && r.foto.r === 0 && r.juntar === true, r);
+  chk('8d · ⚠️ la foto sale de lo recién leído (el servidor la junta: sin sello)', r.foto && r.foto.r === 0 && !r.juntar, r);
 
   chk('7 · sin errores de la página', errores.length === 0, errores);
   await browser.close();
