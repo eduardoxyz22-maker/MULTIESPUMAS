@@ -291,7 +291,7 @@ function PREPARAR(){
   /* ═══ 9. Cobranza de mayoristas: «Pagó las tildadas» ═══ */
   await page.evaluate(async () => { await aVentas([ P({ id:'M1', nota:'33001', oc:'11-301', cliente:'MAYORISTA INVENTADO', vendedor:'Eduardo Añez', pagado:false, saldo:900 }) ]); });
   r = await page.evaluate(async () => {
-    window._guardados=0; CBZ.sel={ M1:true }; CBZ.pago={ metodo:'QR', banco:'BISA', fecha:hoy, nota:'5501', comps:['CB1'] };
+    window._guardados=0; CBZ.sel={ M1:true }; CBZ.cli=cbzMayCliente(findById('M1')); CBZ.pago={ metodo:'QR', banco:'BISA', fecha:hoy, nota:'5501', comps:['CB1'] };
     cbzPagoRegistrar(); await new Promise(function(r){ setTimeout(r,60); });
     return { n:cobrosDe(findById('M1')).length, g:window._guardados, sel:Object.keys(CBZ.sel).length, p:window._preg() };
   });

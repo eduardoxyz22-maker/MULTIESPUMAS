@@ -15737,6 +15737,11 @@ function totalCortoDe(p){
   if(!p || noSeCobra(p) || !preciosCompletos(p)) return 0;
   var d=r2(prodTotal(p)-ventaTotal(p)); return d>0.005 ? d : 0;
 }
+/* 🧮 (24/12, Jarvis K98) Con el total corto Y ya cobrada de más (productos 3.000, total 2.800, cobrados 2.900) faltan 100, no 200: lo que se
+   cobró de más ya cubre una parte. `cortoFaltaDe` = lo que falta cobrar de verdad; `cortoSube` = cuánto sube el total cuando entran `monto`.
+   ⚠️ Los tres lugares que completan un total corto (la ficha, Registrar pago y «era un pago de la venta») usan estas dos. */
+function cortoFaltaDe(p){ var d=r2(totalCortoDe(p)+Math.min(0, Number(p&&p.saldo)||0)); return d>0.005 ? d : 0; }
+function cortoSube(p, monto){ return r2(Math.min(totalCortoDe(p), (Number(monto)||0)+Math.max(0, -(Number(p&&p.saldo)||0)))); }
 function prodTotal(p){ var t=0; ((p&&p.productos)||[]).forEach(function(x){ t+=prodSub(x); }); return r2(t); }
 function tienePrecios(p){ return ((p&&p.productos)||[]).some(function(x){ return prodPrecio(x)>0; }); }
 /* Empezado a llenar pero incompleto: es lo que hay que reclamar. Un pedido sin ningún
@@ -16668,7 +16673,13 @@ function cbzCliListaHtml(){
     (con.length ? '<div class="cbz-clis">'+con.map(ficha).join('')+'</div>' : '<div class="empty" style="padding:16px 0">✅ Ningún mayorista debe nada.</div>')+
     '<div class="cbz-acc"><button type="button" class="btn btn-ghost btn-sm" style="width:auto;margin-left:auto" onclick="closeModal()">Cerrar</button></div>';
 }
-function cbzCliAbrir(k){ CBZ.cli=k; CBZ.sel={}; CBZ.pago={ metodo:'QR', banco:'', fecha:'', nota:'', comps:[] }; cbzPintar(); }
+/* 🏭🧷 (24/12, Jarvis K81-K83) EL PAGO DE UN MAYORISTA ES DE ESE MAYORISTA. `CBZ.guard[cliente]` = {sel, pago}: lo que quedó a medias de ese
+   cliente —un comprobante que terminó de subir cuando ya se miraba otro, o un pago que la planilla rechazó— y vuelve al abrirlo. */
+function cbzCliAbrir(k){
+  var g=(CBZ.guard||{})[k]; if(g) delete CBZ.guard[k];
+  CBZ.cli=k; CBZ.sel=g ? g.sel : {}; CBZ.pago=g ? g.pago : { metodo:'QR', banco:'', fecha:'', nota:'', comps:[] }; cbzPintar();
+}
+function cbzGuardar(cli, sel, pago){ (CBZ.guard=CBZ.guard||{})[cli]={ sel:sel, pago:pago }; }
 function cbzCliDe(k){ return cbzMayDatos().filter(function(c){ return c.k===k; })[0]||null; }
 function cbzProdsTxt(p){ return (p.productos||[]).filter(function(x){ return x && String(x.desc||'').trim(); }).map(function(x){ return (Number(x.cant)||1)+' '+String(x.desc).trim()+(x.medida?(' '+x.medida):''); }).join(', '); }
 function cbzCliDetHtml(k){
@@ -16730,7 +16741,7 @@ function cbzPagoHtml(c, ids, bs){
       '<label>N° de recibo o de la transferencia <input type="text" id="cbz-nota" autocomplete="off" value="'+esc(P.nota||'')+'"></label>'+
     '</div>'+
     '<div class="cbz-comp">'+(nC ? ('📎 '+nC+' imagen'+(nC===1?'':'es')+' lista'+(nC===1?'':'s')+' ✓ ') : '<b>📎 Falta la imagen del comprobante</b> (obligatoria, como en «Registrar pago») ')+
-      (CBZ.subiendo ? '<span>⏳ Subiendo…</span>' : '<button type="button" class="btn btn-ghost btn-sm" style="width:auto" onclick="cbzPagoAdjuntar()">'+(nC?'➕ Otra imagen':'📎 Adjuntar')+'</button>')+'</div>'+
+      (P.sub>0 ? '<span>⏳ Subiendo…</span>' : '<button type="button" class="btn btn-ghost btn-sm" style="width:auto" onclick="cbzPagoAdjuntar()">'+(nC?'➕ Otra imagen':'📎 Adjuntar')+'</button>')+'</div>'+
     '<button type="button" class="btn btn-primary btn-sm" id="cbz-pagar" style="width:auto;background:#11743e"'+(CBZ.guardando?' disabled':'')+' onclick="cbzPagoRegistrar()">'+(CBZ.guardando?'⏳ Guardando…':('✅ Registrar el pago de las '+ids.length+' OC'))+'</button>'+
   '</div>';
 }
@@ -16746,12 +16757,17 @@ function cbzPagoAdjuntar(){
 }
 function cbzPagoSubir(f){
   var ids=Object.keys(CBZ.sel), p=findById(ids[0]); if(!p) return;
-  cbzPagoRecordar(); CBZ.subiendo++; cbzPintar(); toast('Achicando y subiendo el comprobante…','ok');
+  cbzPagoRecordar();
+  var P0=CBZ.pago, sel0=CBZ.sel, cli0=CBZ.cli;    // 🧷 (K82) el comprobante es de ESTE cliente, aunque al terminar de subir se mire otro
+  P0.sub=(P0.sub||0)+1; cbzPintar(); toast('Achicando y subiendo el comprobante…','ok');
   return fotoCronometro(f, 1280, 0.72).then(function(dataUrl){ return subirFoto(p.id, 'comprobante_'+(p.cliente||''), dataUrl); }).then(function(res){
-    CBZ.subiendo--; cbzPagoRecordar();   // (revisión de Fable 4) lo tipeado mientras subía no se pierde
+    P0.sub--; cbzPagoRecordar();   // (revisión de Fable 4) lo tipeado mientras subía no se pierde
     if(!res || !res.ok || !res.fotoId){ cbzPintar(); toast(fotoFallo(res||{}, 'el comprobante'),'err',10000); return; }
-    CBZ.pago.comps=compsArr(compsArr(CBZ.pago.comps).concat([res.fotoId])); cbzPintar(); toast('Imagen lista ✓','ok');
-  }).catch(function(e){ if(CBZ.subiendo>0) CBZ.subiendo--; cbzPagoRecordar(); cbzPintar(); toast(fotoFallo(e, 'el comprobante'),'err',10000); });
+    var aca=CBZ.cli===cli0, P=aca ? CBZ.pago : P0;
+    P.comps=compsArr(compsArr(P.comps).concat([res.fotoId]));
+    if(!aca) cbzGuardar(cli0, sel0, P0);
+    cbzPintar(); toast(aca ? 'Imagen lista ✓' : ('📎 El comprobante que subiste es de '+cli0+': quedó guardado ahí, no se usa para otro cliente'),'ok', aca ? 0 : 9000);
+  }).catch(function(e){ if(P0.sub>0) P0.sub--; cbzPagoRecordar(); cbzPintar(); toast(fotoFallo(e, 'el comprobante'),'err',10000); });
 }
 /* Registra un pago por OC tildada, de a una y en orden (cada guardado es el de siempre: `aplicarCobros` → `persistPedido`). Antes de
    cada una se vuelve a mirar su saldo: si mientras tanto alguien le registró un pago, se saltea y se dice. */
@@ -16760,6 +16776,14 @@ function cbzPagoRegistrar(){
   cbzPagoRecordar();
   var P=CBZ.pago, ids=Object.keys(CBZ.sel).filter(function(id){ return CBZ.sel[id]; });
   if(!ids.length){ toast('Tildá las OC que pagó','err'); return; }
+  if(P.sub>0){ toast('⏳ Esperá que termine de subir el comprobante','err'); return; }   // 🧷 (K82) si no, entraba en el pago mientras se preguntaba
+  /* 🧷 (K81) otra computadora le cambió el cliente a una de las tildadas: no se paga con el comprobante de este */
+  var ajenas=ids.map(findById).filter(function(p){ return !!p && cbzMayCliente(p)!==CBZ.cli; });
+  if(ajenas.length){
+    ajenas.forEach(function(p){ delete CBZ.sel[String(p.id)]; }); cbzPintar();
+    toast('⚠️ No se registró nada: '+ajenas.map(function(p){ return (p.nota||p.oc)+' ahora es de '+cbzMayCliente(p); }).join(' · ')+'. La saqué de las tildadas: revisá y volvé a tocar «Registrar».','err',12000);
+    return;
+  }
   var fecha=P.fecha||todayStr(), nota=limpiaNota(P.nota||'');
   if(fecha>todayStr()){ toast('La fecha no puede ser a futuro: es el día en que YA entró la plata','err'); return; }
   if(P.metodo==='QR' && !P.banco){ toast('Elegí a qué banco entró la transferencia','err'); var b=document.getElementById('cbz-banco'); if(b) b.focus(); return; }
@@ -16773,12 +16797,12 @@ function cbzPagoRegistrar(){
       { titulo:'¿Registrar el pago de '+L.length+' OC por '+fmtBs(tot)+'?', icono:'💵',
         lineas:[ (P.metodo==='QR'?('Transferencia / QR · '+P.banco):P.metodo)+' · '+fmtFecha(fecha)+' · N° '+nota, 'Cada OC queda pagada por su saldo entero.' ],
         no:'No, todavía no', si:'✅ Sí, registrar el pago' },
-      function(){ cbzPagoRegistrar(); })) return;
+      function(si){ if(si!==false) cbzPagoRegistrar(); })) return;   // «No» es no, aunque los montos hayan cambiado mientras se preguntaba
   /* (revisión de Fable 3) Todas se anotan YA, en memoria (cada `aplicarCobros` deja su copia durable en el aparato antes de mandarla):
      un guardado que no contesta ya no deja el lote a medias ni el botón trabado. Después se espera a la planilla para decir cuántas
      entraron y cuántas quedaron en la cola. Antes de cada una se vuelve a mirar su saldo (si alguien la pagó, se saltea). */
   CBZ.guardando=true;
-  var salt=[], proms=[];
+  var salt=[], proms=[], cli0=CBZ.cli;
   L.forEach(function(p0){
     var p=findById(p0.id); if(!p) return;
     var falta=r2(contaFaltaCobrar(p));
@@ -16787,19 +16811,31 @@ function cbzPagoRegistrar(){
     var rc=''; if(P.metodo==='Efectivo'){ try{ var sg=ctaChoferSugerido(p, fecha); rc=sg ? limpiaRecibio(sg.ch) : ''; }catch(e){ rc=''; } }
     var linea={ metodo:P.metodo, banco:(P.metodo==='QR'?P.banco:''), monto:falta, fecha:fecha, nota:nota, recibio:rc, comps:compsArr(P.comps) };
     var arr=cobrosDe(p).slice(); arr.push(linea);
-    try{ proms.push(Promise.resolve(aplicarCobros(p, arr)).then(function(r){ return !(r===false || (r && r.ok===false)); }, function(){ return false; })); }
-    catch(e){ proms.push(Promise.resolve(false)); }
+    try{ proms.push(Promise.resolve(aplicarCobros(p, arr)).then(function(r){ return { id:String(p.id), ok:!(r===false || (r && r.ok===false)), no:!!(r && (RECHAZOS_FIRMES[r.error] || r.error==='almacenamiento')) }; }, function(){ return { id:String(p.id), ok:false }; })); }
+    catch(e){ proms.push(Promise.resolve({ id:String(p.id), ok:false, no:true })); }
   });
   var n=proms.length;
-  CBZ.guardando=false; CBZ.sel={}; CBZ.pago={ metodo:P.metodo, banco:P.banco, fecha:'', nota:'', comps:[] };
+  var P1={ metodo:P.metodo, banco:P.banco, fecha:'', nota:'', comps:[] };
+  CBZ.guardando=false; CBZ.sel={}; CBZ.pago=P1;
   try{ renderContaSiActiva(); }catch(e){}
   cbzPintar();
   try{ sonidoPanel('caja'); }catch(e){}
   var saltTxt=salt.length?(' · '+salt.length+' ya estaba'+(salt.length===1?'':'n')+' pagada'+(salt.length===1?'':'s')+' (se saltearon)'):'';
   toast('💵 Pago anotado en '+n+' OC'+saltTxt+' · guardando en la planilla…','ok', 5000);
   return Promise.all(proms).then(function(R){
-    var ok=R.filter(Boolean).length, mal=R.length-ok;
-    toast((mal ? '⚠️ ' : '✅ ')+'Pago guardado en la planilla: '+ok+' de '+R.length+' OC'+saltTxt+(mal?(' · '+mal+' quedaron en la cola: se mandan solas al volver la señal (mirá el pie de la página)'):''), mal?'err':'ok', 8000);
+    var ok=R.filter(function(x){ return x.ok; }).length, no=R.filter(function(x){ return !x.ok && x.no; }), cola=R.length-ok-no.length;
+    /* 🧷 (K83) lo que la planilla RECHAZÓ (otra persona cambió esa OC recién) no está en ninguna cola: vuelve tildado, con su comprobante y su
+       N°, para registrarlo otra vez. Antes se perdía el formulario y el aviso decía «se mandan solas». */
+    var sel={}, nSel=0; no.forEach(function(x){ var q=findById(x.id); if(q && cbzMayCliente(q)===cli0 && contaFaltaCobrar(q)>0.005){ sel[x.id]=true; nSel++; } });
+    if(nSel){
+      var P2={ metodo:P.metodo, banco:P.banco, fecha:fecha, nota:nota, comps:compsArr(P.comps) };
+      cbzPagoRecordar();
+      if(CBZ.cli===cli0 && CBZ.pago===P1 && !Object.keys(CBZ.sel).length && !P1.sub && !P1.comps.length){ CBZ.sel=sel; CBZ.pago=P2; cbzPintar(); }
+      else cbzGuardar(cli0, sel, P2);
+    }
+    toast((ok<R.length ? '⚠️ ' : '✅ ')+'Pago guardado en la planilla: '+ok+' de '+R.length+' OC'+saltTxt+
+      (no.length?(' · '+no.length+' NO se guard'+(no.length===1?'ó':'aron')+(nSel?(': alguien la'+(no.length===1?'':'s')+' cambió recién. Quedó todo puesto en '+cli0+' (tildadas, N° y comprobante): revisá y registrá de nuevo'):' : revisá esa venta')):'')+
+      (cola?(' · '+cola+' en la cola: se mandan solas al volver la señal (mirá el pie de la página)'):''), ok<R.length?'err':'ok', no.length?14000:8000);
     return R;
   });
 }
@@ -23708,7 +23744,9 @@ function guardarRetiroAmbos(r){
   var comun=r.notas.filter(function(n){ return r.notasR.indexOf(n)>=0; });
   if(comun.length && !_dep) return falla('ret-nota-nueva-r','El recibo '+comun.join(', ')+' está en los dos: cada recibo va en uno solo');
   var tickF=T.F.k.slice(), tickR=T.R.k.concat(T.X.k);
-  var sF=0; tickF.forEach(function(t){ sF=r2(sF+t.m); }); var sR=0; tickR.forEach(function(t){ sR=r2(sR+t.m); });
+  /* 🧷 (24/12, Jarvis K94) lo que QUEDA por entregar de cada venta tildada (lo mismo que se propone), no su monto entero: con Bs 20 de una
+     venta de 60 ya entregados, el formulario proponía 40 y después frenaba por 60. */
+  var sF=T.F.bs, sR=r2(T.R.bs+T.X.bs);
   /* 🧷 (27/11) también con dos recibos: si lo tildado de un lado suma MÁS que lo de ese recibo, una venta quedaría partida. No se guarda. */
   if((r2(sF-mf)>0.005 || r2(sR-mr)>0.005) && (!navigator.webdriver || window.RETIRO_TICK_PRUEBA) && !UNLOCKED){
     avisoVentana('💵 Lo tildado suma más que uno de los recibos.',
@@ -26090,7 +26128,7 @@ function ctaEnvioAPago(id, e){
   var objetivo=objetivoCobro(p);                   // lo que la venta tenía que cobrar: no cambia…
   /* 🧮 (18/11, la 11-218) …salvo que el total estaba corto contra los productos: ese pago completa lo que faltaba del total
      (total 700 + QR 380 con productos por 1.080 → total 1.080, saldo 0), en vez de dejar la venta «cobrada de más». */
-  var _sube=Math.min(monto, totalCortoDe(p)); if(_sube>0.005){ objetivo=r2(objetivo+_sube); saldoDesp=r2(saldoDesp+_sube); }
+  var _sube=cortoSube(p, monto); if(_sube>0.005){ objetivo=r2(objetivo+_sube); saldoDesp=r2(saldoDesp+_sube); }
   var cobros=cobrosDe(p).slice();                  // con el pago «sin monto» si lo hay: `aplicarCobros` le muda las fotos (§4fg)
   var nuevo={ metodo:c.metodo, banco:c.banco||'', monto:monto, fecha:c.fecha||'', nota:c.nota||'', recibio:c.recibio||'',
               comps:cs.slice(), comp:cs[0]||'' };
@@ -26381,7 +26419,7 @@ function showContaModal(id){
   var falta=Number(p.saldo)||0, reg=regEnSistema(p);
   /* 🧮 (18/11, la 11-218) Pagada pero con el total corto contra sus productos: le falta eso, y el bloque abre como pago de la venta
      (antes abría solo en «recargo por entrega» y el QR que faltaba se anotaba como flete). */
-  var _cortoM=totalCortoDe(p); if(falta<=0.005 && _cortoM>0) falta=_cortoM;
+  var _cortoM=cortoFaltaDe(p); if(falta<=0.005 && _cortoM>0) falta=_cortoM;
   var prods=contaProdTxt(p.productos).map(esc).join('<br>');
   var bancos=bancosDeVendedor(p.vendedor);
   var mb=function(m){ return '<button type="button" class="btn btn-sm" style="'+(CTA_PAGO.metodo===m?'background:var(--teal);color:#fff':'background:#fff;border:1px solid var(--gray-md);color:var(--muted)')+'" onclick="ctaSetMetodo(\''+p.id+'\',\''+m+'\')">'+m+'</button>'; };
@@ -27203,7 +27241,7 @@ function ctaRegistrarPago(id){
   if(ctaHayEfe() && !CTA_PAGO.rEleg){ var _sgR=ctaChoferSugerido(p, fecha); CTA_PAGO.recibio=_sgR ? _sgR.ch : ''; }
   else if(ctaHayEfe()){ var _cxR=ctaChoferCruce(p, fecha, CTA_PAGO.recibio); if(_cxR && !preguntaYa(_cxR, ctaChoferCruceO(_cxR, CTA_PAGO.recibio), _otraP)) return; }
   var falta=Number(p.saldo)||0, _cortoR=totalCortoDe(p);   // 🧮 (18/11) el total corto contra los productos también falta cobrar
-  if(falta<=0.005 && _cortoR>0) falta=_cortoR;
+  if(falta<=0.005 && _cortoR>0) falta=cortoFaltaDe(p);
   var linea={metodo:CTA_PAGO.metodo, banco:(CTA_PAGO.metodo==='QR'?CTA_PAGO.banco:''), monto:monto, fecha:fecha, nota:nota,
              recibio:(CTA_PAGO.metodo==='Efectivo'?limpiaRecibio(CTA_PAGO.recibio):''),      // §4eq: quién tiene el efectivo
              comps:(metodoConComprobante(CTA_PAGO.metodo)?compsArr(CTA_PAGO.comps):[])};
@@ -27297,7 +27335,7 @@ function ctaRegistrarPago(id){
         ((linea.recibio||(linea2&&linea2.recibio))?(' · el efectivo lo tiene el chofer '+(linea.recibio||linea2.recibio)):'');
   CTA_PAGO.comps=[]; CTA_PAGO.recibio=''; CTA_PAGO.rEleg=false; CTA_PAGO.mx=null; CTA_PAGO_V=null; delete CTA_PAGO_POR_ID[String(id)];   // que no se peguen al pago siguiente
   fxSello('COBRADO','plata');
-  var _prP=aplicarCobros(p, arr, _cortoR>0 ? r2(objetivoCobro(p)+Math.min(montoTot,_cortoR)) : null);   // 🧮 completa el total corto
+  var _prP=aplicarCobros(p, arr, _cortoR>0 ? r2(objetivoCobro(p)+cortoSube(p, montoTot)) : null);   // 🧮 completa el total corto
   sonidoPanel('caja');                          // 🔔 (§4ni, 16) la caja registradora
   toast(_tst,'ok');
   /* Recién cobrado: lo que sigue es avisarle al grupo, así que se ofrece ya armado.
