@@ -13017,16 +13017,28 @@ function esperarGuardadoDe(id, n){
   var espera=Promise.all(p.map(function(x){ return x.then(function(){}, function(){}); }));
   return Promise.race([espera, new Promise(function(r){ setTimeout(r, 60000); })]).then(function(){ return esperarGuardadoDe(id, n+1); });
 }
-function borrarEnServidor(loc){
-  var id=loc&&loc.id;
+/* 🧷 (24/12, Jarvis K57-K60 y K73) TRES REGLAS MÁS:
+   · Si un intento de borrar SE PERDIÓ (no se sabe si entró), un «ocupado» o un «sin señal» del siguiente ya no es un «no se borró»: es
+     `incierto`. Antes se reponía el pedido y su alta sin sello lo volvía a CREAR en la planilla.
+   · Lo que OTRA pestaña dejó en la cola de este pedido mientras se esperaba (una corrección más nueva que lo que se vio) no se tira: no se
+     borra y se muestra.
+   · `o.dejarCola` (el aparato no tuvo lugar para anotar el borrado): la corrección CON sello se queda en la cola hasta saber cómo terminó. */
+function borrarEnServidor(loc, o){
+  var id=loc&&loc.id, deId=function(p){ return !!p && String(p.id)===String(id); }, txt=function(p){ return JSON.stringify(p); };
+  var sabidos={}; getPending().filter(deId).forEach(function(p){ sabidos[txt(p)]=1; });
+  ((borrarPendLeer()[String(id)]||{}).q||[]).forEach(function(p){ sabidos[txt(p)]=1; });
+  var mio=(SAVE_ULTIMO[id]||{}).rec;
   return esperarGuardadoDe(id).then(function(){
+    var ajena=getPending().filter(function(p){ return deId(p) && !sabidos[txt(p)] && !mismoContenido(p, loc) && !(mio && mismoContenido(p, mio)); })[0];
+    if(ajena) return { __fin:{ ok:false, conflicto:true, actual:JSON.parse(txt(ajena)) } };
     /* Lo que este dispositivo guardó mientras tanto también es «lo que se vio»: su sello. Y la
        fila sale de la cola ANTES de borrar: si no, la cola la volvía a crear (P2, retiros). */
     if(SAVE_REV[id] && !((Number(loc.rev)||0)>=SAVE_REV[id])){ loc=JSON.parse(JSON.stringify(loc)); loc.rev=SAVE_REV[id]; }
-    setPending(getPending().filter(function(p){ return String(p.id)!==String(id); }));
+    setPending(getPending().filter(function(p){ return !deId(p) || (o && o.dejarCola && (Number(p.rev)||0)>0); }));
     return conTopeDuro(apiList(), 20000, 'tardo_datos')
       .then(function(r){ return (r && r.ok && Array.isArray(r.pedidos)) ? r.pedidos : null; }, function(){ return null; });
   }).then(function(lista){
+    if(lista && lista.__fin) return lista.__fin;
     var rev=Number(loc&&loc.rev)||0;
     if(lista){
       var srv=null; for(var i=0;i<lista.length;i++){ if(lista[i] && String(lista[i].id)===String(id)){ srv=lista[i]; break; } }
@@ -13039,19 +13051,25 @@ function borrarEnServidor(loc){
        «ya no estaba»; si no, borra. Si el segundo tampoco contesta, no se sabe: `incierto`, y
        quien llamó NO la vuelve a poner (si sigue en la planilla, vuelve sola con la próxima
        lectura; reponerla y editarla la volvía a CREAR). */
+    var perdido=false;                       // 🧷 ¿algún intento salió y no se supo cómo terminó?
+    var noSe=function(x){ return perdido ? { ok:false, incierto:true, error:x.error, humano:x.humano } : x; };
     var intentar=function(n){
+      var sinRed=(typeof navigator!=='undefined' && navigator.onLine===false);     // ANTES de mandarlo: así no llega a salir
       return apiDelete(id, rev).then(function(res){
         if(res && res.ok) return { ok:true };
         if(res && res.error==='conflicto' && res.pedido) return { ok:false, conflicto:true, actual:res.pedido };
         if(res && res.error==='not found') return { ok:true, yaNoEstaba:true };
-        return { ok:false, error:(res && res.error) || 'sin respuesta' };
+        return noSe({ ok:false, error:(res && res.error) || 'sin respuesta' });
       }, function(e){
-        if(!errorPasajero(e)) return { ok:false, error:motivoCorto(e), humano:true };
-        // Sin red de verdad (el celular sabe que está desconectado): el pedido ni salió. Es un «no» seguro.
-        if(typeof navigator!=='undefined' && navigator.onLine===false) return { ok:false, error:'no hay conexión', humano:true };
+        if(!errorPasajero(e)) return noSe({ ok:false, error:motivoCorto(e), humano:true });
+        var lectura=String((e&&e.message)||e)==='respuesta_de_lectura';
+        if(!lectura && !sinRed) perdido=true;
+        // Sin red de verdad (el celular sabe que está desconectado): si ya lo estaba al mandarlo, ni salió: es un «no» seguro. Si se cortó
+        // en el medio, pudo haber entrado (§4fz: antes también se daba por «no»).
+        if(typeof navigator!=='undefined' && navigator.onLine===false) return noSe({ ok:false, error:'no hay conexión', humano:true });
         if(n<1) return new Promise(function(r){ setTimeout(r, 1500); }).then(function(){ return intentar(n+1); });
         // Google contestó la LECTURA en vez del borrado (§4fx): el borrado no corrió, es seguro.
-        if(String((e&&e.message)||e)==='respuesta_de_lectura') return { ok:false, error:motivoCorto(e), humano:true };
+        if(lectura) return noSe({ ok:false, error:motivoCorto(e), humano:true });
         return { ok:false, incierto:true, error:motivoCorto(e), humano:true };
       });
     };
@@ -23391,6 +23409,7 @@ function retTs(fecha){
 function saveRetirosMirror(){ try{ localStorage.setItem(LS_RETIROS, JSON.stringify(RETIROS)); }catch(e){} }
 function loadRetirosMirror(){
   try{ var a=JSON.parse(localStorage.getItem(LS_RETIROS)||'[]'); RETIROS=Array.isArray(a)?a:[]; }catch(e){ RETIROS=[]; }
+  try{ var _du=borrarDudaLeer(); RETIROS=RETIROS.filter(function(x){ return !(x && _du[String(x.id)]); }); }catch(e){}   // 🧷 (24/12, K75) el que se estaba borrando no vuelve al recargar
 }
 /* (30/09, R2-5) ¿Este retiro espera en la cola de este dispositivo (todavía no está en la planilla)? */
 function retEnCola(id){ try{ return getPending().some(function(q){ return q && String(q.id)===String(id); }); }catch(e){ return false; } }
@@ -23436,8 +23455,12 @@ function borrarRetiro(id){
        relee la planilla y borra con el sello de la hoja si es lo mismo que se vio. Antes iba
        `apiDelete(id, f.rev)`, y un retiro que salió de la cola no tenía `rev` acá: el servidor
        lo rechazaba con un falso «lo corrigió otra persona» (E11). */
-    var volverRet=function(x){ RETIROS=RETIROS.filter(function(y){ return String(y.id)!==String(id); }).concat([x]); saveRetirosMirror(); renderRetiros(); renderCuadreSiActivo(); };
+    /* 🧷 (24/12, Jarvis K73-K75) mientras no se sepa cómo terminó, el retiro queda «en duda»: no vuelve con una lectura atrasada ni al recargar */
+    var kR=String(id); BORRADO_AQUI[kR]=Date.now(); BORRAR_DUDA_VIVO[kR]=1; borrarDudaPoner(kR, { c:f, ret:1, t:Date.now() });
+    var finDuda=function(sigue){ delete BORRAR_DUDA_VIVO[kR]; if(sigue) borrarDudaPoner(kR, { c:f, ret:1, t:Date.now() }); else borrarDudaPoner(kR, null); };
+    var volverRet=function(x){ delete BORRADO_AQUI[kR]; RETIROS=RETIROS.filter(function(y){ return String(y.id)!==String(id); }).concat([x]); saveRetirosMirror(); renderRetiros(); renderCuadreSiActivo(); };
     borrarEnServidor(f).then(function(res){
+      finDuda(!!res.incierto); if(res.incierto) delete BORRADO_AQUI[kR];     // en duda lo esconde `borrarDudaMirar`, hasta que se sepa
       /* 26/09: borrado (o sin saber, o con la versión de otro): lo que se guardó en los últimos 90 s
          ya no es «lo último que tocó la persona». Si no, `mergePending` lo volvía a poner en pantalla
          —y a restar en el cuadre— con cada refresco de ese rato: parecía que el borrado no anduvo. */
@@ -23450,9 +23473,9 @@ function borrarRetiro(id){
         volverRet(res.actual);
         toast('⚠️ NO se borró: ese retiro lo corrigió otra persona hace un momento. Quedó en pantalla con los datos nuevos — revisalo y, si igual hay que borrarlo, volvé a intentar.','err',12000);
       }
-      else if(res.incierto) toast('⚠️ Google no confirmó el borrado del retiro ('+res.error+'). Si sigue en la planilla, vuelve a aparecer solo en el próximo refresco.','err',10000);
+      else if(res.incierto) toast('⚠️ Google no confirmó el borrado del retiro ('+motivoBorrar(res)+'). El panel lo está comprobando: en un minuto te avisa si se borró o si sigue. No lo cargues de nuevo.','err',10000);
       else { volverRet(f); toast('No se pudo borrar el retiro en el servidor ('+motivoBorrar(res)+'): sigue ahí. Probá de nuevo.','err',8000); }
-    }, function(){ volverRet(f); toast('No se pudo borrar el retiro: sigue ahí. Probá de nuevo con señal.','err',8000); });
+    }, function(){ finDuda(false); volverRet(f); toast('No se pudo borrar el retiro: sigue ahí. Probá de nuevo con señal.','err',8000); });
   } else toast('Sin conexión: el retiro se sacó de esta pantalla, pero sigue en la planilla.','err',8000);
   renderRetiros(); renderCuadreSiActivo();
 }
@@ -23781,6 +23804,13 @@ function guardarRetiroAmbos(r){
   var mk=function(tipo, m, notas, tick, otro){ return filaDeRetiro({ id:RETIRO_PREF+uid()+'__', fecha:r.fecha, entrega:r.entrega, retira:r.retira, monto:m, notas:notas, tipo:tipo,
       fotos:r.fotos, obs:(base?(base+' · '):'')+'retiro en dos recibos: el otro es el '+otro.join(', '), tick:tick }); };
   var f1=mk('Facturado', mf, r.notas.slice(), tickF, r.notasR), f2=mk('No facturado', mr, r.notasR.slice(), tickR, r.notas);
+  /* 🧷 (24/12, Jarvis K76) Los dos o ninguno: primero se guardan las DOS copias en el aparato. Sin lugar para la segunda, el primero se mandaba
+     igual, el otro no quedaba en ninguna cola y el aviso decía «se manda solo». */
+  if(!prepararDurable(f1) || !prepararDurable(f2)){
+    setPending(getPending().filter(function(q){ return !(q && (q.id===f1.id || q.id===f2.id)); })); try{ updateFooter(); }catch(eU){}
+    toast('No hay lugar en este aparato para guardar los dos retiros: NO se cargó ninguno. Liberá espacio del navegador (o usá otra computadora) y volvé a tocar «Registrar». Lo que cargaste sigue acá.','err',15000);
+    return false;
+  }
   var g1=persistRetiro(f1), g2=persistRetiro(f2);
   var retira=r.retira; RET_FORM=retFormVacio(); RET_FORM.retira=retira;
   renderRetiros(); renderCuadreSiActivo();
@@ -32870,7 +32900,10 @@ function realDelete(id){
     if(!pendAntes.length) return;
     var cola=getPending(), ya={}; cola.forEach(function(p){ ya[JSON.stringify(p)]=1; });
     if(cola.some(function(p){ return String(p.id)===String(id); })) return;   // ya hay otra versión más nueva: esa manda
-    setPending(cola.concat(pendAntes.filter(function(t){ return !ya[t]; }).map(function(t){ return JSON.parse(t); })));
+    var poner=function(){ setPending(getPending().concat(pendAntes.filter(function(t){ return !ya[t]; }).map(function(t){ return JSON.parse(t); })));
+      return getPending().some(function(p){ return String(p.id)===String(id); }); };
+    /* 🧷 (24/12, Jarvis K60) sin lugar en el aparato, `setPending` no escribe y no avisa: se libera la anotación del borrado (que ya terminó) y se prueba otra vez */
+    if(!poner()){ borrarPendPoner(id, null); if(!poner()) toast('⚠️ Este aparato no tiene lugar: la corrección que esperaba para «'+((copia&&copia.cliente)||'este pedido')+'» no se pudo guardar. Hacela de nuevo.','err',14000); }
     try{ updateFooter(); }catch(eF){}
   };
   STATE=STATE.filter(function(p){return p.id!==id;});
@@ -32887,14 +32920,17 @@ function realDelete(id){
   if(!CONNECTED){ borrarPendPoner(id, null); toast('Pedido eliminado','ok'); return Promise.resolve({ ok:false, local:true }); }
   /* 🗑 (§4nl, 27/10, Astra A09) Confirmado: si la página se cierra antes de que Google conteste, se retoma al volver
      (`borrarPendRetomar`). Se limpia cuando termina, salga como salga: el resultado ya se le dijo a la persona. */
-  if(copia) borrarPendPoner(id, { c:copia, t:Date.now(), ya:1, q:pendAntes.map(function(t){ return JSON.parse(t); }) });
+  var anotado=!copia || borrarPendPoner(id, { c:copia, t:Date.now(), ya:1, q:pendAntes.map(function(t){ return JSON.parse(t); }) });
+  /* 🧷 (K60) sin lugar para anotarlo, la corrección CON sello vuelve a la cola hasta saber cómo termina (no puede volver a crear el pedido) */
+  var dejar=!anotado && pendAntes.some(function(t){ return (Number(JSON.parse(t).rev)||0)>0; });
+  if(dejar){ borrarPendPoner(id, null); setPending(getPending().concat(pendAntes.map(function(t){ return JSON.parse(t); }).filter(function(p){ return (Number(p.rev)||0)>0; }))); }
   var listo=function(){ borrarPendPoner(id, null); };
   toast('Eliminando… (primero se mira que nadie la haya cambiado)','ok');
   /* §4fz: se borra en el servidor SOLO si la fila sigue siendo la que se vio. Si no, vuelve
      a la pantalla con lo nuevo y se dice qué cambió: la persona decide de nuevo. */
   var volver=function(rec){ delete BORRADO_AQUI[String(id)]; if(!rec) return; rec.oc=cleanOC(rec.oc); upsert(rec); repintar(); };
-  var pr=borrarEnServidor(copia||{id:id}).then(function(r){
-    if(r.ok){ toast('Pedido eliminado ✓','ok'); return r; }
+  var pr=borrarEnServidor(copia||{id:id}, { dejarCola:dejar }).then(function(r){
+    if(r.ok){ if(dejar) setPending(getPending().filter(function(p){ return String(p.id)!==String(id); })); toast('Pedido eliminado ✓','ok'); return r; }
     if(r.incierto) delete BORRADO_AQUI[String(id)];   // «si sigue en la planilla, vuelve sola»: que vuelva
     if(r.conflicto){
       volver(r.actual); reponerCola();   // (17/12, D29) la corrección que esperaba vuelve a la cola: al mandarse choca con lo nuevo y se avisa como siempre
@@ -32903,6 +32939,9 @@ function realDelete(id){
       return r;
     }
     if(r.incierto){
+      /* 🧷 (24/12, Jarvis K57) …y la que NO tiene sello queda «en duda» hasta que la planilla diga si el pedido sigue (`borrarDudaMirar`). */
+      var sinS=pendAntes.map(function(t){ return JSON.parse(t); }).filter(function(p){ return !((Number(p.rev)||0)>0); });
+      if(sinS.length) borrarDudaPoner(id, { c:copia, q:sinS, t:Date.now() });
       /* (17/12, D29) La corrección que esperaba vuelve a la cola SOLO si lleva el sello de la fila: si el borrado sí entró, el servidor
          la rechaza («borrado») y no la vuelve a crear; si no entró, llega como cualquier corrección. Sin sello se descarta (antes igual). */
       pendAntes=pendAntes.filter(function(t){ try{ return (Number(JSON.parse(t).rev)||0)>0; }catch(eR){ return false; } });
@@ -33702,17 +33741,56 @@ function borrarPendRetomar(){
   return (BORRAR_PEND_CORRE=ids.reduce(function(cadena, id){
     return cadena.then(function(){
       var x=borrarPendLeer()[id]; if(!borrarPendToca(id, x)) return;
-      if(borrarPendVencida(x)){
-        borrarPendPoner(id, null);
-        /* (17/12, D29) No se borró: la corrección apartada vuelve a la cola (si no hay ya otra más nueva de ese pedido). */
-        if(Array.isArray(x.q) && x.q.length && !getPending().some(function(q){ return q && String(q.id)===String(id); })) setPending(getPending().concat(x.q));
-        toast('⚠️ El borrado de '+(x.c.cliente||'un pedido')+' no se terminó (la página se cerró antes) y ya pasaron más de '+BORRAR_PEND_DIAS+' días: NO se borró. Si hay que borrarlo, hacelo de nuevo.','err',12000);
-        return;
-      }
+      /* 🧷 (24/12, Jarvis K58) Si la orden de borrar YA había salido, primero se mira la planilla: si el pedido no está, se borró (devolver su
+         corrección a la cola lo volvía a crear). Sin poder leer, se espera a la próxima. */
+      if(borrarPendVencida(x) && x.ya) return conTopeDuro(apiList(), 20000, 'tardo_datos').then(function(res){
+        if(!(res && res.ok && Array.isArray(res.pedidos))) return;
+        if(!res.pedidos.some(function(p){ return p && String(p.id)===String(id); })){ borrarPendPoner(id, null); toast('🗑 El borrado de '+(x.c.cliente||'un pedido')+' había entrado: ya no está en la planilla.','ok',8000); return; }
+        vencida(id, x);
+      }, function(){});
+      if(borrarPendVencida(x)){ vencida(id, x); return; }
       upsert(x.c);                               // la copia que se vio: `realDelete` la compara con la planilla
       return Promise.resolve(realDelete(id)).then(null, function(){});
     });
   }, Promise.resolve()).then(fin, fin));
+  function vencida(id, x){
+        borrarPendPoner(id, null);
+        /* (17/12, D29) No se borró: la corrección apartada vuelve a la cola (si no hay ya otra más nueva de ese pedido). */
+        if(Array.isArray(x.q) && x.q.length && !getPending().some(function(q){ return q && String(q.id)===String(id); })) setPending(getPending().concat(x.q));
+        toast('⚠️ El borrado de '+(x.c.cliente||'un pedido')+' no se terminó (la página se cerró antes) y ya pasaron más de '+BORRAR_PEND_DIAS+' días: NO se borró. Si hay que borrarlo, hacelo de nuevo.','err',12000);
+  }
+}
+/* 🧷 BORRADOS EN DUDA (24/12, Jarvis K57 y K73-K75). Google no contestó si el borrado entró. Se anota en el aparato (`me_borrar_duda`: {id:
+   {c: la copia, q: su corrección sin sello, ret: es un retiro, t: cuándo}}) y lo decide la PLANILLA, con una lectura pedida DESPUÉS:
+   · no está → se borró: la corrección se tira (mandarla lo volvía a crear);
+   · sigue ahí en una lectura pedida ≥ `LECTURA_VIEJA_MS` después (antes puede ser una copia vieja) → no se borró: vuelve con su corrección.
+   Un RETIRO en duda no se muestra mientras tanto: es plata, y volvía a restar en el Cuadre con una lectura atrasada o al recargar. */
+var LS_BORRAR_DUDA='me_borrar_duda', BORRAR_DUDA_M={}, BORRAR_DUDA_VIVO={};
+function borrarDudaLeer(){ try{ var m=JSON.parse(localStorage.getItem(LS_BORRAR_DUDA)||'{}'); return (m && typeof m==='object') ? m : {}; }catch(e){ return {}; } }
+function borrarDudaPoner(id, x){
+  id=String(id); if(x) BORRAR_DUDA_M[id]=relojMs(); else delete BORRAR_DUDA_M[id];
+  try{ var m=borrarDudaLeer(); if(x) m[id]=x; else { if(!m[id]) return; delete m[id]; } lsPoner(LS_BORRAR_DUDA, JSON.stringify(m)); }catch(e){}
+}
+/* Devuelve la lista sin lo que hay que seguir escondiendo. La llama `mergePending` con cada lectura. */
+function borrarDudaMirar(lista, tPed){
+  var D=borrarDudaLeer(), ids=Object.keys(D); if(!ids.length) return lista;
+  var tapar={}, ret=false;
+  ids.forEach(function(id){
+    var d=D[id], s=null; for(var i=0;i<lista.length;i++) if(lista[i] && String(lista[i].id)===id){ s=lista[i]; break; }
+    if(BORRAR_DUDA_VIVO[id]){ if(d.ret) tapar[id]=1; return; }                                    // el borrado todavía viaja
+    /* cuánto después de la duda se pidió esta lectura: con el reloj que solo avanza en esta página; con la fecha si la página se recargó */
+    var ahora=relojMs(), ped=(tPed==null ? ahora : Number(tPed)), pas=BORRAR_DUDA_M[id]!=null ? ped-BORRAR_DUDA_M[id] : (Date.now()-(ahora-ped))-(Number(d.t)||0);
+    if(!(pas>=0)){ if(d.ret) tapar[id]=1; return; }                                              // pedida antes: no dice nada
+    var quien=(d.ret ? ('el retiro de '+((d.c&&d.c.vendedor)||'')) : ('«'+((d.c&&d.c.cliente)||'un pedido')+'»'));
+    if(!s){ borrarDudaPoner(id, null); ret=ret||!!d.ret; toast('🗑 Confirmado: '+quien+' se borró de la planilla ✓','ok',6000); return; }
+    if(pas<LECTURA_VIEJA_MS){ if(d.ret) tapar[id]=1; return; }
+    borrarDudaPoner(id, null); ret=ret||!!d.ret;
+    var q=(Array.isArray(d.q) ? d.q : []).filter(function(z){ return z && !mismoContenido(z, s); });      // lo que la planilla ya tiene igual no se manda otra vez
+    if(q.length && !getPending().some(function(z){ return z && String(z.id)===id; })) setPending(getPending().concat(q)); else q=[];
+    toast('⚠️ '+quien.charAt(0).toUpperCase()+quien.slice(1)+' NO se había borrado: sigue en la planilla'+(q.length?', con tu corrección':'')+'. Si hay que borrarlo, hacelo de nuevo.','err',12000);
+  });
+  if(ret) setTimeout(function(){ try{ saveRetirosMirror(); renderRetirosSiActivo(); renderCuadreSiActivo(); }catch(e){} }, 0);
+  return Object.keys(tapar).length ? lista.filter(function(p){ return !(p && tapar[String(p.id)]); }) : lista;
 }
 function borrarConDeshacer(id){
   /* 🗑️🔑 (mejora 461) una venta con pagos registrados pide la contraseña (o, con ella puesta, pregunta): al contestar vuelve a entrar */
@@ -36191,6 +36269,7 @@ function mergePending(serverList){
   var tPed=(serverList && serverList._pedidaT!=null) ? Number(serverList._pedidaT) : null;   // (28/09, 2ª revisión) ver `localManda`
   var ahS=(serverList && serverList._ahora!=null) ? Number(serverList._ahora) : null;         // (30/09, §4he) de cuándo es, con el reloj de Google
   SALDO_VISTO=ahS||0;                      // 📦 (02/10) la lectura con la que se va a calcular el saldo: su hora viaja con el guardado (`saldoReservaArmar`)
+  serverList=borrarDudaMirar(serverList||[], tPed);   // 🧷 (24/12) los borrados que Google no confirmó los decide la planilla
   serverList=(serverList||[]).filter(function(p){ return !(p && borradoAqui(p.id)); });   // (26/09) lo recién borrado acá no vuelve con una lectura vieja
   serverList=leerCierresDeLista(serverList, true);   // la fila de días cerrados NO es un pedido
   serverList.forEach(function(p){ if(p) p.oc=cleanOC(p.oc); });
