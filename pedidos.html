@@ -12118,7 +12118,7 @@ function dayNumMap(){ var byF={},map={},i,f; for(i=0;i<STATE.length;i++){ var p=
 /* Version del Apps Script que hay PUBLICADA (no la guardada). El servidor la manda en cada
    respuesta; sirve para saber si el "Implementar → Nueva versión" realmente se hizo. */
 var SERVER_VER='';
-var SCRIPT_VERSION_ESPERADA='2026-12-24-a';   // (23/12, 12-23-c) 🛡️ el efectivo por WhatsApp y el celular corregido · (23/12, 12-23-b) 📅 los 7 días de seguimiento en «Ventas en pugna» · (23/12) 👤 el efectivo de Patricia con su nombre largo, junto · (22/12, 12-22-c) 🏬 Ventura Mall abre los domingos · (22/12, 12-22-b) 🏬 Carola y Fabián en Ventura Mall desde el 21/12 en el cierre del día y el del mes (lo demás anda igual con la 22-a) · (22/12) 🏦 el aviso por WhatsApp del efectivo depositado en el banco · antes «2026-12-21-b»: (21/12, b) 📷 el servidor también exige la foto de la nota de venta (falta_nota_foto) · (21/12) 👥 «Carola Patricia Landívar» = Patricia Landivar en la marca del bot · antes «2026-12-19-a»: (19/12) 🧷 el efectivo con el tilde que perdió su cobro y el bot «Ya lo recibí» en dos tiempos (Jarvis D17/D21) · (18/12) 📒 la foto diaria de las proyecciones en la hoja «Proyección diaria» · antes «2026-12-18-b»: (18/12, dueño) 🌙 el bono Titanio lo decide la foto del lunes a las 21:00 · antes «2026-12-17-e»: (17/12, Jarvis D31) 🏬 el cierre de las 21:15 pone a las vendedoras nuevas en su tienda · antes «2026-12-16-b»: (16/12) 👥 Midori Saavedra y Patricia Landivar en las vendedoras de Heaven del bot · antes «2026-12-16-a»: (16/12) 💰 la venta grande va por marca: Heaven más de 10.000, Sueña más de 5.000 · (15/12) 📌 el efectivo de noviembre sin retiro va aparte en el aviso del bot · antes «2026-12-14-a»: (14/12) 📷 hasta 10 fotos: una página sin F5 no pisa las de más ·   // (13/12) 🛡️ montos y fechas que no se pierden, la serie RPT y la referencia de ROHO · (12/12) ⚖️🤖 la pre-decisión de Claude de una revisión de venta (crvPredecir) · (10/12) Bloki para todos; antes «2026-11-23-h»:   // (23/11, 11-23-h) ✍️ «¿Quién lo atiende?» y el cruce: quien CREÓ el lead y anota en él (cualquier nota) lo atiende 15 días desde la nota; es la 21-a + eso, SIN la Papelera ni la prueba del respaldo (22-a, descartadas) · (21/11, 11-21-a) 📝 la nota de Kommo de visita o compra cuenta en «¿Quién lo atiende?» y en el cruce de ventas · (20/11, 11-20-d) 📅 un pedido NUEVO forzado (Importar ROHO para el día elegido, aunque esté lleno o cerrado) entra · (20/11, 11-20-c, IMPLEMENTADO por el dueño) 🔀 el cruce de ventas («tu cliente acaba de comprar» a la asesora que lo atendía, list.cx para «Pedir revisión») · (20/11, 11-20-b) 📄 el PDF del pedido del cliente (pdfPedido), 🔧 la ATC contra costo en el efectivo del WhatsApp y 📥 las ventas de Sueña desde su Kommo a la bandeja (20/11, 11-20-a) 📞 «¿Quién lo atiende?» (quienAtiende) · antes: (16/11, 11-16-a) 💬 el chat del equipo, 🤖 Claude lee las observaciones, las fotos de las ATC y la nota contra los precios, 🧠 el porqué de la semana, la mano del equipo, las ATC, los productos y el stock de la semana, 🏆 el bono Titanio con la foto del lunes · antes: (15/11, 11-15-a) 💳 el voucher de la tarjeta trae el lote, la autorización y el banco del POS (mejora 331: la página los muestra y compara solo con esta versión); el cierre del día con la meta y las tiendas, por qué se movió la proyección, el cierre del mes, Black Friday y las preguntas del dueño (332, 336, 339, 340, 341)
+var SCRIPT_VERSION_ESPERADA='2026-12-24-b';   // (23/12, 12-23-c) 🛡️ el efectivo por WhatsApp y el celular corregido · (23/12, 12-23-b) 📅 los 7 días de seguimiento en «Ventas en pugna» · (23/12) 👤 el efectivo de Patricia con su nombre largo, junto · (22/12, 12-22-c) 🏬 Ventura Mall abre los domingos · (22/12, 12-22-b) 🏬 Carola y Fabián en Ventura Mall desde el 21/12 en el cierre del día y el del mes (lo demás anda igual con la 22-a) · (22/12) 🏦 el aviso por WhatsApp del efectivo depositado en el banco · antes «2026-12-21-b»: (21/12, b) 📷 el servidor también exige la foto de la nota de venta (falta_nota_foto) · (21/12) 👥 «Carola Patricia Landívar» = Patricia Landivar en la marca del bot · antes «2026-12-19-a»: (19/12) 🧷 el efectivo con el tilde que perdió su cobro y el bot «Ya lo recibí» en dos tiempos (Jarvis D17/D21) · (18/12) 📒 la foto diaria de las proyecciones en la hoja «Proyección diaria» · antes «2026-12-18-b»: (18/12, dueño) 🌙 el bono Titanio lo decide la foto del lunes a las 21:00 · antes «2026-12-17-e»: (17/12, Jarvis D31) 🏬 el cierre de las 21:15 pone a las vendedoras nuevas en su tienda · antes «2026-12-16-b»: (16/12) 👥 Midori Saavedra y Patricia Landivar en las vendedoras de Heaven del bot · antes «2026-12-16-a»: (16/12) 💰 la venta grande va por marca: Heaven más de 10.000, Sueña más de 5.000 · (15/12) 📌 el efectivo de noviembre sin retiro va aparte en el aviso del bot · antes «2026-12-14-a»: (14/12) 📷 hasta 10 fotos: una página sin F5 no pisa las de más ·   // (13/12) 🛡️ montos y fechas que no se pierden, la serie RPT y la referencia de ROHO · (12/12) ⚖️🤖 la pre-decisión de Claude de una revisión de venta (crvPredecir) · (10/12) Bloki para todos; antes «2026-11-23-h»:   // (23/11, 11-23-h) ✍️ «¿Quién lo atiende?» y el cruce: quien CREÓ el lead y anota en él (cualquier nota) lo atiende 15 días desde la nota; es la 21-a + eso, SIN la Papelera ni la prueba del respaldo (22-a, descartadas) · (21/11, 11-21-a) 📝 la nota de Kommo de visita o compra cuenta en «¿Quién lo atiende?» y en el cruce de ventas · (20/11, 11-20-d) 📅 un pedido NUEVO forzado (Importar ROHO para el día elegido, aunque esté lleno o cerrado) entra · (20/11, 11-20-c, IMPLEMENTADO por el dueño) 🔀 el cruce de ventas («tu cliente acaba de comprar» a la asesora que lo atendía, list.cx para «Pedir revisión») · (20/11, 11-20-b) 📄 el PDF del pedido del cliente (pdfPedido), 🔧 la ATC contra costo en el efectivo del WhatsApp y 📥 las ventas de Sueña desde su Kommo a la bandeja (20/11, 11-20-a) 📞 «¿Quién lo atiende?» (quienAtiende) · antes: (16/11, 11-16-a) 💬 el chat del equipo, 🤖 Claude lee las observaciones, las fotos de las ATC y la nota contra los precios, 🧠 el porqué de la semana, la mano del equipo, las ATC, los productos y el stock de la semana, 🏆 el bono Titanio con la foto del lunes · antes: (15/11, 11-15-a) 💳 el voucher de la tarjeta trae el lote, la autorización y el banco del POS (mejora 331: la página los muestra y compara solo con esta versión); el cierre del día con la meta y las tiendas, por qué se movió la proyección, el cierre del mes, Black Friday y las preguntas del dueño (332, 336, 339, 340, 341)
 // antes:   // (14/11, 11-14-b) 🏬 la tienda del mall: los toques del mostrador y la rueda (mallToque/mallLeer), cupos de más (__cupos_extra__), apartar el lugar mientras se cobra (apartarCupo), la caja de Ventura (__caja_tienda__ con sello), la venta grande al dueño, las cotizaciones (cotGuardar/cotMarcar/cotLeer) y el bot de las 48 h (apagado: COT_BOT)
 // antes:   // (14/11, 11-14-a) 🧾 «Leer la nota» (mejora 216) y 📅 el cliente elige el día nuevo por el bot (mejora 217): los dos botones aparecen solo con esta versión · (13/11, 11-13-b) 🛰️📚 «🚚 Entregas por camión» pide `gpsHist` (cómo le fue a cada camión según el GPS: la hoja «Historial GPS») solo con esta versión · 🏭⏳ lo vencido de los mayoristas, los lunes a las 08:00 a Contabilidad (solo el servidor) · (13/11, 11-13-a) 🪶 las almohadas no cuentan como productos en el cierre del día · (11/11, 11-11-a) 🛏️💚 el cierre del día con la proyección de Heaven y de Sueña (solo el servidor)   // (09/11, 11-09-a) 👥 lo que escribe un número del equipo no es un cliente (solo el servidor)   // (07/11, 11-07-f) 📍📉💬 la ubicación 2 días antes, «cómo va cada vendedor» los lunes y el dueño le pregunta al bot (solo el servidor)
 // antes: '2026-11-07-d' (07/11) 🎙️ al que le manda un audio al bot, le recuerda que es un asistente automático; el cierre con productos y el botón
@@ -17089,6 +17089,7 @@ function cxHacerDatos(list, R){
   var nd=(DUP_IDX&&DUP_IDX.n)||0;
   var nSdoc=list.filter(docVentaFalta).length;   // 🧾 (06/11) la factura o nota de remisión, obligatoria desde DOCV_DESDE
   add({ sev:'r', ic:'🧾', n:nSdoc, t:'Sin N° de factura o nota de remisión', s:'obligatorio · anotalo en la ficha de cada venta (🧾 Factura / 📄 Remisión y su N°)', b:'Ver', p:1, fn:"cxTopFiltro('sdoc')", ok:'Todas con su factura o nota de remisión' });
+  try{ var _rr=retirosRepetidos(((document.getElementById('cta-vendedor')||{}).value||'').trim()); add({ sev:'r', ic:'💵', n:_rr.length, t:'Retiros de efectivo cargados dos veces', s:_rr.slice(0,2).map(retirosRepetidosTxt).join(' — '), b:'Ver', p:1, fn:'abrirRetiros()' }); }catch(e){}   // 👯💵 (24/12, K77)
   add({ sev:'r', ic:'👯', n:nd, t:'Pueden estar cargadas dos veces', s:'revisalas antes de facturar · «Son distintas» las saca del aviso', b:'Revisar', p:1, fn:'cxDupAbrir()', ok:'Ninguna venta cargada dos veces' });
   var deb=list.filter(function(p){ return !p.pagado && contaFaltaCobrar(p)>0.005; }).sort(function(a,b){ var x=contaFecha(a), y=contaFecha(b); return x<y?-1:(x>y?1:0); });
   add({ sev:'a', ic:'⏳', n:R.nDebe, t:'Ventas con saldo · '+fmtBs0(R.saldo), s:misNom2(deb)+' · la más vieja primero', b:'Ver quiénes', fn:"abrirPorCobrar('ventas')", ok:'Nada por cobrar' });
@@ -17888,6 +17889,7 @@ var CX_AV_BTN={ sinnotapago:'🧾 Anotar la nota', sinfecha:'📅 Poner la fecha
 function cxAvisoBtn(a){
   if(!a) return '';
   if(a.k==='cobrar') return '<button type="button" class="cx-av-btn" onclick="event.stopPropagation();abrirPorCobrar(\'cuadre\')">💰 Ver quiénes deben</button>';
+  if(a.k==='retdup') return '<button type="button" class="cx-av-btn" onclick="event.stopPropagation();abrirRetiros()">💵 Ver los retiros</button>';
   // 🔢 (30/10, propuesta 82) el talonario: marcar los anulados y las tiendas que se cargan en otro lado
   if(a.k==='talonario') return '<button type="button" class="cx-av-btn" onclick="event.stopPropagation();talAbrir()">🔢 Marcar anulados</button>';
   var _talB=(a.k==='sistema') ? '<button type="button" class="cx-av-btn" onclick="event.stopPropagation();talAbrir(\'\',\'tiendas\')" title="Tiendas que cargan sus ventas al sistema contable en otro lado">🏪 Tiendas</button>' : '';
@@ -22497,6 +22499,9 @@ function cuadreAlertas(pagos){
   /* La venta cargada dos veces: infla el mes y hace facturar de más. Va arriba de todo
      lo demás en importancia, así que se lista con las dos ventas del par juntas para
      poder compararlas de un toque. */
+  var _rr=retirosRepetidos(vend);
+  if(_rr.length) A.push({k:'retdup', sev:'plata', ico:'👯', txt:'<b>'+_rr.length+'</b> retiro'+(_rr.length===1?'':'s')+' de efectivo que puede'+(_rr.length===1?'':'n')+' estar <b>cargado'+(_rr.length===1?'':'s')+' dos veces</b> — ese efectivo figura entregado dos veces',
+    det:_rr.map(function(g){ return { txt:retirosRepetidosTxt(g) }; }) });
   var dup=indiceDuplicados(enPeriodo);
   if(dup.n){
     A.push({k:'dup', sev:'plata', ico:'👯', txt:'<b>'+dup.n+'</b> venta'+(dup.n===1?'':'s')+' que puede'+(dup.n===1?'':'n')+
@@ -23417,6 +23422,31 @@ function retEnCola(id){ try{ return getPending().some(function(q){ return q && S
 function retirosTodos(){
   return RETIROS.map(retiroDe).sort(function(a,b){ return a.fecha<b.fecha?1:(a.fecha>b.fecha?-1:0); });
 }
+/* 👯💵 (24/12, Jarvis K77) EL MISMO RETIRO CARGADO DOS VECES: la misma persona, el mismo monto, el mismo tipo y el mismo N° de recibo en dos filas.
+   La pregunta al cargarlo (§4ek) solo ve lo que ese aparato tenía leído: dos computadoras —o una sin señal— podían cargarlo igual, y ese
+   efectivo figuraba entregado dos veces (pasó en diciembre: Bs 1.000 del recibo 3569). Acá se dice hasta que alguien borre el que sobra.
+   Los del bot no cuentan (llevan la nota de venta, no un recibo) ni los de un mes cerrado (`efeCerrado`). */
+function retirosRepetidos(vend){
+  var L=retirosTodos().filter(function(r){ return r.monto>0 && r.notas.length && !efeCerrado(r.fecha) && !/^🤖/.test(r.obs) && (!vend || mismoVendedor(r.entrega, vend)); }), G=[], ya={};
+  L.forEach(function(a, i){
+    if(ya[a.id]) return;
+    var g=L.filter(function(b, j){ return j>i && !ya[b.id] && mismoVendedor(a.entrega, b.entrega) && r2(a.monto)===r2(b.monto) && a.tipo===b.tipo && a.notas.some(function(n){ return b.notas.indexOf(n)>=0; }); });
+    if(!g.length) return;
+    g=[a].concat(g); g.forEach(function(x){ ya[x.id]=1; }); G.push(g.sort(function(x,y){ return x.ts-y.ts; }));
+  });
+  return G;
+}
+function retirosRepetidosTxt(g){ return g[0].entrega+' · '+fmtBs(g[0].monto)+' · recibo '+g[0].notas.join(', ')+' · '+g.map(function(x){ return fmtFecha(x.fecha); }).join(' y '); }
+function retirosRepetidosHtml(){
+  var G=retirosRepetidos(); if(!G.length) return '';
+  return '<div class="cua-box" id="ret-repetidos" style="border:2px solid #f3b4ae;background:#fff5f4"><div class="cua-t" style="color:#b42318">👯 '+(G.length===1?'Un retiro puede estar cargado':(G.length+' retiros pueden estar cargados'))+' dos veces</div>'+
+    '<p style="font-size:.83rem;margin:0 0 8px">Es la misma persona, el mismo monto y el mismo N° de recibo. Mirá las fotos y borrá el que sobra: si no, ese efectivo figura entregado dos veces. Si de verdad son dos, corregí el N° de recibo de uno.</p>'+
+    G.map(function(g){ return '<div style="border-top:1px solid #f6d4d0;padding:7px 0"><b>'+esc(g[0].entrega)+' · '+fmtBs(g[0].monto)+' · recibo '+esc(g[0].notas.join(', '))+'</b>'+
+      g.map(function(x){ return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:5px;font-size:.84rem">'+esc(fmtFecha(x.fecha))+' · retiró '+esc(x.retira||'—')+' · '+(x.tick.length ? (x.tick.length+' venta'+(x.tick.length===1?'':'s')+' tildada'+(x.tick.length===1?'':'s')) : '<b style="color:#b42318">sin ventas tildadas</b>')+
+        (x.fotos.length?(' · <a href="'+esc(fotoVer(fidLimpio(x.fotos[0])))+'" target="_blank" rel="noopener">ver foto</a>'):' · sin foto')+
+        ' <button type="button" class="btn btn-ghost btn-sm" style="width:auto;padding:5px 10px" onclick="editarRetiro('+JSON.stringify(x.id).replace(/"/g,'&quot;')+')">✏️ Corregir</button>'+
+        '<button type="button" class="btn btn-sm" style="width:auto;padding:5px 10px;background:#b42318;color:#fff" onclick="borrarRetiro('+JSON.stringify(x.id).replace(/"/g,'&quot;')+')">🗑 Borrar este</button></div>'; }).join('')+'</div>'; }).join('')+'</div>';
+}
 function retirosDe(pe, vend){
   return retirosTodos().filter(function(r){
     if(vend && !mismoVendedor(r.entrega, vend)) return false;
@@ -23811,6 +23841,7 @@ function guardarRetiroAmbos(r){
     toast('No hay lugar en este aparato para guardar los dos retiros: NO se cargó ninguno. Liberá espacio del navegador (o usá otra computadora) y volvé a tocar «Registrar». Lo que cargaste sigue acá.','err',15000);
     return false;
   }
+  RET_LEIDO_T=0;
   var g1=persistRetiro(f1), g2=persistRetiro(f2);
   var retira=r.retira; RET_FORM=retFormVacio(); RET_FORM.retira=retira;
   renderRetiros(); renderCuadreSiActivo();
@@ -23873,8 +23904,20 @@ function retAbsorberNotas(R){
   if(r.tipo==='Ambos') meter(r.notaTmpR, r.notasR);
   return r;
 }
+/* 🔄 (24/12, Jarvis K77) Antes de cargar un retiro NUEVO se baja la planilla (6 s como mucho): así la pregunta de «ya hay uno igual» también ve
+   el que otra computadora cargó hace un momento. Sin señal o si tarda, sigue como siempre. */
+var RET_LEIDO_T=0, RET_LEYENDO=false;
+function retLeerAntes(){
+  if((navigator.webdriver && !window.RET_LEER_PRUEBA) || !CONNECTED || (RET_FORM && RET_FORM.id) || (RET_LEIDO_T && relojMs()-RET_LEIDO_T<60000)) return false;
+  if(RET_LEYENDO) return true;
+  RET_LEYENDO=true; toast('Revisando que nadie lo haya cargado…','ok');
+  var sigue=function(){ RET_LEYENDO=false; RET_LEIDO_T=relojMs(); var ov=document.getElementById('retiros-overlay'); if(ov && ov.style.display!=='none') guardarRetiroForm(); };
+  Promise.race([refrescarEstadoYa(), new Promise(function(z){ setTimeout(z, 6000); })]).then(sigue, sigue);
+  return true;
+}
 function guardarRetiroForm(){
   var r=retAbsorberNotas(retLeerForm());
+  if(retLeerAntes()) return false;
   if(r.tipo==='Ambos') return guardarRetiroAmbos(r);   // 🧾🧾 (13/11) dos recibos = dos retiros
   var monto=parseMonto(r.monto);    // 26/09: el campo es de texto: con `type=number` «5.000,50» llegaba como 5,00
   var falla=function(id, msg){
@@ -23973,6 +24016,7 @@ function guardarRetiroForm(){
     if(!_tsPrev){ getPending().forEach(function(q){ if(q && String(q.id)===String(fila.id)) _tsPrev=Number(q.ts)||_tsPrev; }); }
     if(_tsPrev && isoDeTsBolivia(_tsPrev)===String(r.fecha||'')) fila.ts=_tsPrev;
   }
+  RET_LEIDO_T=0;                     // el próximo vuelve a mirar la planilla
   var guardando=persistRetiro(fila);
   RET_FORM=retFormVacio();
   RET_FORM.retira=r.retira;          // quien retira suele ser el mismo: se deja puesto
@@ -24080,7 +24124,7 @@ function renderRetiros(){
   var fueraMes=retirosTodos().length-retirosFiltrados().length;   // los que el filtro no muestra (§4ek)
   document.getElementById('ret-info').textContent=
     list.length+' retiro'+(list.length===1?'':'s')+' · '+fmtBs(tot)+(fueraMes>0?(' · '+fueraMes+' en otros meses o vendedoras'):'');
-  document.getElementById('ret-lista').innerHTML=
+  document.getElementById('ret-lista').innerHTML=retirosRepetidosHtml()+
     '<div class="cua-box"><div class="cua-t">📄 Retiros registrados — '+fmtBs(tot)+
       ' <span style="font-weight:400;color:var(--muted);font-size:.8rem">('+
       '🧾 facturado '+fmtBs(fac)+' · 📄 no facturado '+fmtBs(nof)+')</span></div>'+
@@ -24215,31 +24259,28 @@ function efeTapar(L, x){
   /* 0. los que se tildaron. 🗓️ (02/12, el retiro de Ysrael del 30/11) si después le corrigieron la FECHA a ese cobro, el tilde ya no
      coincide por el día: en una segunda vuelta vale el MISMO pedido con el MISMO monto, sin mirar el día (si no, «mismo monto» le daba
      el retiro a otro cobro viejo y el bot volvía a pedir esa plata). Igual en `waEfeTapar_` del .gs. */
-  var sinT=[];
-  (x.tick||[]).forEach(function(k){
-    if(resto<=0.005) return;
-    for(var j=0;j<L.length;j++){ var c=L[j]; if(c.id===k.id && c.f===k.f && Math.abs(c.m-k.m)<0.005 && falta(c)>0.005){ tomar(c, Math.min(resto, falta(c))); return; } }
-    sinT.push(k);
-  });
-  var huerf=[];
-  sinT.forEach(function(k){
-    if(resto<=0.005) return;
-    for(var j=0;j<L.length;j++){ var c=L[j]; if(c.id===k.id && Math.abs(c.m-k.m)<0.005 && falta(c)>0.005){ tomar(c, Math.min(resto, falta(c))); return; } }
-    huerf.push(k);
-  });
+  /* 🧷 (24/12, Jarvis K89) EN EL ORDEN EN QUE SE TILDARON. Primero se busca qué cobro es cada tilde (el exacto; si le corrigieron la fecha, el
+     mismo pedido y monto que no sea ya de otro tilde) y recién después se reparte, uno por uno. Antes se llenaban primero los exactos: en una
+     entrega PARCIAL (150 por A 100 y B 100), corregirle la fecha a A le daba los 100 a B y dejaba «sin recoger» 50 de A en vez de 50 de B. */
+  var T=(x.tick||[]).slice(), de=[], usado={}, j;
+  var busca=function(k, exacto){ for(var q=0;q<L.length;q++){ var c=L[q]; if(!usado[q] && c.id===k.id && (!exacto || c.f===k.f) && Math.abs(c.m-k.m)<0.005 && falta(c)>0.005) return q; } return -1; };
+  T.forEach(function(k, n){ var q=busca(k, true); de[n]=q; if(q>=0) usado[q]=1; });
+  T.forEach(function(k, n){ if(de[n]<0){ var q=busca(k, false); de[n]=q; if(q>=0) usado[q]=1; } });
   /* 🧷 (2026-12-19, Jarvis D17: «el bot acepta 220 sobre 130») UN TILDE CUYO COBRO YA NO ESTÁ se sigue llevando su monto del efectivo de ESE
      MISMO pedido, del más viejo al más nuevo. Antes no tapaba nada: si le corregían el monto o el recibo al cobro tildado (100 → 10 + 120), la
      plata de ese retiro volvía a quedar «sin recoger» y el bot la pedía otra vez. Si el cobro tildado sigue en el pedido pero ya NO es
      efectivo (mismo día y monto, pasado a QR o tarjeta), no se lleva nada: ese retiro no tapó efectivo de esta venta. Igual en
      `waEfeTapar_` del .gs (`test_efe_regla` compara las dos). */
-  huerf.forEach(function(k){
+  var delPedido=function(k, q, todos){ for(var z=0;z<L.length && q>0.005;z++){ var c=L[z]; if(c.id===k.id && (todos || !usado[z]) && falta(c)>0.005){ var u=r2(Math.min(q, falta(c))); tomar(c, u); q=r2(q-u); } } return q; };
+  var cola=[];
+  T.forEach(function(k, n){
     if(resto<=0.005) return;
-    var c0=null, j;
-    for(j=0;j<L.length;j++) if(L[j].id===k.id){ c0=L[j]; break; }
-    if(!c0 || (c0.nc||[]).some(function(n){ return n.f===k.f && Math.abs(n.m-k.m)<0.005; })) return;
-    var q=r2(Math.min(resto, k.m));
-    for(j=0;j<L.length && q>0.005;j++){ var c=L[j]; if(c.id===k.id && falta(c)>0.005){ var u=r2(Math.min(q, falta(c))); tomar(c, u); q=r2(q-u); } }
+    if(de[n]>=0){ tomar(L[de[n]], Math.min(resto, falta(L[de[n]]))); return; }
+    var c0=null; for(j=0;j<L.length;j++) if(L[j].id===k.id){ c0=L[j]; break; }
+    if(!c0 || (c0.nc||[]).some(function(z){ return z.f===k.f && Math.abs(z.m-k.m)<0.005; })) return;
+    var q=delPedido(k, r2(Math.min(resto, k.m)), false); if(q>0.005) cola.push([k, q]);
   });
+  cola.forEach(function(z){ if(resto>0.005) delPedido(z[0], r2(Math.min(resto, z[1])), true); });
   if(resto>0.005){ var ex=null; for(i=0;i<L.length;i++) if(vale(L[i]) && Math.abs(falta(L[i])-resto)<0.005) ex=L[i]; if(ex) tomar(ex, falta(ex)); }   // 1. el mismo monto
   for(var e=L.length-1; e>=0 && resto>0.005; e--){                                                          // 2. una tira seguida que dé justo
     if(!vale(L[e])) continue;

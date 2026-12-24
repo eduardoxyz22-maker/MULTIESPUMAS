@@ -879,7 +879,7 @@ if (typeof cargar([HDR], {}).ctx.barrerFotosHuerfanas !== 'function') {
   // Drive de mentira: carpetas con archivos que se pueden mover y tirar
   const hacerArchivo = (id, nombre, creado) => ({ _id:id, _nombre:nombre, _creado:creado, _papelera:false, _carpeta:null,
     getId(){ return this._id; }, getName(){ return this._nombre; }, getDateCreated(){ return new Date(this._creado); },
-    setTrashed(v){ this._papelera=!!v; }, moveTo(f){ this._carpeta._archivos = this._carpeta._archivos.filter(x => x!==this); this._carpeta=f; f._archivos.push(this); } });
+    getDescription(){ return this._desc||''; }, setDescription(d){ this._desc=d; }, setTrashed(v){ if(v && this._falla) throw new Error('Drive ocupado'); this._papelera=!!v; }, moveTo(f){ this._carpeta._archivos = this._carpeta._archivos.filter(x => x!==this); this._carpeta=f; f._archivos.push(this); } });
   const hacerCarpeta = (id, nombre) => { const c = { _id:id, _nombre:nombre, _archivos:[], getId(){ return this._id; }, getName(){ return this._nombre; },
     getFiles(){ const arr=this._archivos.slice(); let i=0; return { hasNext:()=>i<arr.length, next:()=>arr[i++] }; },
     createFile(){ return hacerArchivo('nuevo', 'x', ahora); }, setSharing(){}, addFile(f){ this._archivos.push(f); f._carpeta=this; }, removeFile(f){ this._archivos=this._archivos.filter(x=>x!==f); } }; return c; };
@@ -887,8 +887,9 @@ if (typeof cargar([HDR], {}).ctx.barrerFotosHuerfanas !== 'function') {
   [['F_PAGO', 'entrega_DON_A__p1__por_Carola_20260910_100000.jpg', ahora-5*DIA], ['F_ENT', 'entrega_DON_A_20260911_100000.jpg', ahora-3*DIA],
    ['F_HUERF_VIEJA', 'entrega_DON_B__por_Mirian_Salazar_20260915_150000.jpg', ahora-2*DIA], ['F_HUERF_NUEVA', 'entrega_DON_C_20260918_100000.jpg', ahora-3600000]]
     .forEach(([id, n, t]) => fotos.addFile(hacerArchivo(id, n, t)));
-  huerf.addFile(hacerArchivo('F_MUY_VIEJA', 'entrega_x.jpg', ahora-40*DIA));
-  huerf.addFile(hacerArchivo('F_RECIENTE_HU', 'entrega_y.jpg', ahora-10*DIA));
+  huerf.addFile(hacerArchivo('F_MUY_VIEJA', 'entrega_x.jpg', ahora-40*DIA)); huerf._archivos[0]._desc='huerfana desde:'+(ahora-31*DIA);
+  huerf.addFile(hacerArchivo('F_RECIENTE_HU', 'entrega_y.jpg', ahora-90*DIA)); huerf._archivos[1]._desc='huerfana desde:'+(ahora-10*DIA);
+  huerf.addFile(hacerArchivo('F_SIN_MARCA', 'entrega_z.jpg', ahora-90*DIA));
   a.ctx.DriveApp = { getFoldersByName: (n) => { const c = n==='Fotos huérfanas MultiEspumas' ? huerf : fotos; let done=false; return { hasNext:()=>!done, next:()=>{ done=true; return c; } }; },
                      getFolderById: (id) => { if(id==='CF') return fotos; throw new Error('no existe'); }, createFolder: (n) => hacerCarpeta('CX', n), Access:{ANYONE_WITH_LINK:1}, Permission:{VIEW:1} };
   props.FOTOS_FOLDER_ID = 'CF';
@@ -900,6 +901,18 @@ if (typeof cargar([HDR], {}).ctx.barrerFotosHuerfanas !== 'function') {
   chk('…y queda guardado para la pestaña de Administración', /"movidas":1/.test(props.HUERFANAS_ULTIMO||''), (props.HUERFANAS_ULTIMO||'').slice(0,80));
   const inf = a.post(conClave({ action:'rechazos' }));
   chk('action:rechazos lo incluye', inf.ok===true && inf.rechazos.huerfanas && inf.rechazos.huerfanas.movidas===1, JSON.stringify(inf.rechazos.huerfanas).slice(0,100));
+  /* 🧷 (24/12, Jarvis K84-K86) */
+  const ar = id => huerf._archivos.concat(fotos._archivos).find(f => f._id===id);
+  chk('⚠️ K84. una subida hace meses que recién quedó huérfana NO va a la papelera: se cuenta desde que quedó huérfana', ar('F_RECIENTE_HU')._papelera===false && ar('F_SIN_MARCA')._papelera===false && /huerfana desde:/.test(ar('F_SIN_MARCA')._desc) && /huerfana desde:/.test(ar('F_HUERF_VIEJA')._desc), [ar('F_SIN_MARCA')._desc]);
+  chk('K85. la tirada queda anotada para poder traerla de vuelta', /F_MUY_VIEJA/.test(props.HUERFANAS_TIRADAS||''), props.HUERFANAS_TIRADAS);
+  a.ctx.DriveApp.getFileById = (id) => { const f = ar(id); if(!f) throw new Error('no'); return f; };
+  a.sh._datos[1][28] = 'F_ENT|F_MUY_VIEJA|F_HUERF_VIEJA';
+  const rr = a.ctx.barrerFotosHuerfanas();
+  chk('⚠️ K86. si una fila vuelve a nombrarlas, salen de la papelera y de «Fotos huérfanas» solas', rr.recuperadas===2 && ar('F_MUY_VIEJA')._papelera===false && fotos._archivos.some(f=>f._id==='F_MUY_VIEJA') && fotos._archivos.some(f=>f._id==='F_HUERF_VIEJA') && !/F_MUY_VIEJA/.test(props.HUERFANAS_TIRADAS), JSON.stringify(rr).slice(0,140));
+  const g15 = a.sh._datos[1][15]; a.sh._datos[1][15]=''; a.sh._datos[1][28]='';
+  const rv = a.ctx.barrerFotosHuerfanas(); chk('⚠️ si la planilla no nombra ninguna foto, no toca nada', rv.movidas===0 && rv.papelera===0 && /no se movió nada/.test(rv.error), rv.error);
+  a.sh._datos[1][15]=g15; a.sh._datos[1][28]='F_ENT';
+  ['F_MUY_VIEJA','F_HUERF_VIEJA'].forEach(id => ar(id).moveTo(huerf));
   const r2 = a.ctx.barrerFotosHuerfanas();
   chk('correrlo de nuevo no mueve nada más', r2.movidas===0 && fotos._archivos.length===3, JSON.stringify(r2).slice(0,100));
   a.ctx.instalarDisparadores();
