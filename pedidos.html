@@ -3025,6 +3025,16 @@ html.wco.practica .pr-franja{padding-left:calc(14px + var(--wco-l,0px));padding-
 .cotv-fin{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
 .cotv-fin .btn{width:auto}
 .cot-lista{display:grid;gap:10px}
+.cotm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.cotm-chips button{min-height:40px;padding:0 13px;border-radius:999px;border:1px solid #cfe0de;background:#fff;color:#334155;font:700 .82rem/1 inherit;font-family:inherit;cursor:pointer}
+.cotm-chips button b{font-variant-numeric:tabular-nums;margin-left:4px;color:#0f766e}
+.cotm-chips button.on{background:#0f766e;border-color:#0f766e;color:#fff}.cotm-chips button.on b{color:#fff}
+.cotm-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.cotm-bar input,.cotm-bar select{flex:1 1 220px;min-width:0;min-height:44px;padding:8px 12px;border:1px solid #b6cfcc;border-radius:10px;font:inherit;font-size:16px;background:#fff;color:#0f2b2a}
+.cotm-bar select{flex:0 1 220px}
+.cotm-res{font-size:.84rem;color:#334155;margin:0 0 10px;line-height:1.45}
+.cotm-pie{font-size:.74rem;color:var(--muted);margin-top:12px;line-height:1.45}
+#mis-cot-btn .n{background:#0f766e;color:#fff;border-radius:999px;padding:1px 7px;margin-left:4px;font-size:.72rem;font-variant-numeric:tabular-nums}
 .cot-c{border:1px solid #dbe7e6;border-left:4px solid var(--teal);border-radius:12px;padding:10px 12px;background:#fff}
 .cot-c.r{border-left-color:#d23645;background:#fff7f8} .cot-c.a{border-left-color:#c2620a} .cot-c.fin{border-left-color:#94a3b8;background:#f8fafc}
 .cot-c1{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:.92rem}
@@ -5048,6 +5058,9 @@ function glSigue(){
         </div>
         <div class="field" id="mis-todos-wrap" style="display:none">
           <button class="btn btn-sm todos-b" id="mis-todos-btn" onclick="toggleMisTodos()">👑 Ver todos</button>
+        </div>
+        <div class="field" id="mis-cot-wrap" style="display:none">   <!-- 🧾 (26/12) todas las cotizaciones, desde que se hacen -->
+          <button class="btn btn-ghost btn-sm" id="mis-cot-btn" onclick="cotMisAbrir()">🧾 Mis cotizaciones</button>
         </div>
         <div class="field" id="mis-tr4-wrap" style="display:none">
           <button class="btn btn-sm" id="mis-tr4-btn" onclick="tr4Abrir()" style="background:#0f766e;color:#fff">📥 TR4</button>
@@ -31532,11 +31545,11 @@ function pintarDocTipo(limpiar){
    · En Playwright no hay 4° botón, ni «🧾 Cotizar», ni el botón de Proyección salvo `window.COT_PRUEBA`. `tests/test_cotizar.js`.
    ========================================================================== */
 var COT_SERVIDOR='2026-11-14-b';
-var COT_VALE_DIAS=7, COT_PROX_HABILES=2, COT_LEER_DIAS=60, COT_LEER_MS=90000, COT_TOPE_MS=45000, COT_SRV_TOPE=400;
+var COT_VALE_DIAS=7, COT_PROX_HABILES=2, COT_LEER_DIAS=119, COT_LEER_MS=90000, COT_TOPE_MS=45000, COT_SRV_TOPE=400;
 var COT_LS_COLA='me_cot_cola', COT_LS_SRV='me_cot_srv';
 /* Los motivos de «✗ No le interesa», tal como se guardan (`motivo`) y cómo se dicen. */
 var COT_MOTIVOS=[['precio','💸 El precio'],['medida','📏 La medida'],['demora','⏳ La demora de la entrega'],['compró en otro lado','🏬 Compró en otro lado'],['otro','✏️ Otro']];
-var COT={ srv:{}, leido:0, leyendo:null, ultima:null, blob:null, ui:{}, filtro:'', vend:'' };
+var COT={ deMis:false, srv:{}, leido:0, leyendo:null, ultima:null, blob:null, ui:{}, filtro:'', vend:'' };
 var COT_RES={}, COT_VUELO={}, COT_VACIANDO=null;
 var COT_VENTA=null;            // la cotización que se está cerrando como venta («✓ Compró»): { id, num, total, dia }
 /* Los «no» FIRMES del servidor (cotGuardar_ / cotMarcar_ del .gs 2026-11-14-b): reintentarlos no los arregla, así que salen de la cola y se
@@ -31727,7 +31740,7 @@ function cotRefrescar(forzar){
 function cotFirma(){ try{ return JSON.stringify(cotTodas().map(function(c){ return [c.id, c.num, c.estado, c.prox, c.vence, c.bot, (c.llamadas||[]).length, c._pend?1:0]; })); }catch(e){ return ''; } }
 function cotRepintar(){
   try{ var vm=document.getElementById('view-mis'); if(vm && vm.classList.contains('active')) renderMis(); }catch(e){}
-  try{ if(document.getElementById('cot-llamar')) cotLlamarPintar(); }catch(e){}
+  try{ if(modalMuestra('cot-llamar')) cotLlamarPintar(); }catch(e){}   // (26/12) solo con la ventana A LA VISTA: cerrada, sigue en la página y una lectura la volvía a abrir sola
   try{ if(document.getElementById('cot-tab')) cotTabPintar(); }catch(e){}
 }
 function cotFaltaServidor(){
@@ -31913,7 +31926,7 @@ function cotSubmit(){
   try{ if(typeof mallCotHecha==='function') mallCotHecha(c); }catch(e){}   // 🏬 (la tienda del mall) se anotó al que pidió precio: «fin» con r 'anoto' y ref = la cotización
   setVendedorMem(vend);
   resetForm();
-  cotVentanaAbrir(c);
+  COT.deMis=false; cotVentanaAbrir(c);
   r.prom.then(function(res){ cotVentanaEstado(c.id, res); });
 }
 
@@ -31928,7 +31941,8 @@ function cotVentanaAbrir(c){
         '<button type="button" class="btn btn-ghost" onclick="cotBajarImagen()">⬇️ Bajar imagen</button>'+
         '<button type="button" class="btn btn-ghost" onclick="cotCopiarTexto()">📋 Copiar texto</button></div>'+
       '<div class="cotv-pie">El panel no le manda nada solo al cliente: se la mandás vos. El '+esc(cotDiaSem(c.prox))+' te aparece en «📋 Para hacer» de Mis pedidos para llamarlo.</div>'+
-      '<div class="cotv-fin"><button type="button" class="btn btn-ghost btn-sm" onclick="closeModal();cotEmpezar()">🧾 Otra cotización</button>'+
+      '<div class="cotv-fin"><button type="button" class="btn btn-ghost btn-sm" id="cotv-mis" onclick="cotMisVolver()">'+(COT.deMis?'← Volver a las cotizaciones':'🧾 Mis cotizaciones')+'</button>'+
+        '<button type="button" class="btn btn-ghost btn-sm" onclick="closeModal();cotEmpezar()">🧾 Otra cotización</button>'+
         '<button type="button" class="btn btn-primary btn-sm" onclick="closeModal()">Listo</button></div>'+
     '</div>', true);
   cotImagenPintar(c);
@@ -32213,6 +32227,74 @@ function cotHacerItems(v){
   return R;
 }
 
+/* ============================================================================
+   🧾 «MIS COTIZACIONES» (26/12; dueño, con la captura del formulario: «las cotizaciones ¿dónde se ven o se guardan? ¿dónde veo “mis cotizaciones”?» →
+   «sí, armalo y mostrame cómo queda»)
+   Hasta hoy una cotización se veía recién a los 2 días hábiles («📞 Llamar a N cotizaciones»), y la cerrada no se veía más. Botón «🧾 Mis
+   cotizaciones» en Mis pedidos, arriba del formulario en 🧾 Cotización y en la ventana de «✅ Cotización COT…»: TODAS desde que se hacen (los últimos
+   4 meses = `COT_LEER_DIAS`, el tope del servidor, y las abiertas de cualquier día), por estado, con buscador. Cada una con «🖼️ Ver y mandar de
+   nuevo» (la MISMA imagen) y los botones de siempre (`cotCardHtml`: WhatsApp, Compró, Volver a llamar, Renovar, No le interesa).
+   Cada vendedora ve las suyas; con la contraseña se puede elegir otra o «Todas». No calcula nada aparte: es `cotTodas` con otra vista (`COT.filtro='mis'`).
+   Solo mira salvo esos botones. `tests/test_mis_cotizaciones.js`.
+   ========================================================================== */
+var COT_MIS={ est:'', q:'', t:0 }, COT_MIS_EST=[['','Todas'],['abierta','Abiertas'],['vencida','Vencidas'],['compro','Compraron'],['no','No les interesó']];
+function cotMisEst(c){ var e=cotEstado(c); return e==='dice_compro' ? 'abierta' : e; }
+function cotMisDe(v){ return cotTodas().filter(function(c){ return c && (v ? mismoVendedor(c.vendedor, v) : UNLOCKED); }).sort(function(a,b){ return (Number(b.ts)||0)-(Number(a.ts)||0); }); }
+function cotMisQuien(){ if(MIS_TODOS && UNLOCKED && document.getElementById('view-mis').classList.contains('active')) return ''; return cotVendActual(); }
+function cotMisBoton(){
+  var w=document.getElementById('mis-cot-wrap'), b=document.getElementById('mis-cot-btn'); if(!w || !b) return;
+  var v=cotMisQuien(), todos=!v && MIS_TODOS && UNLOCKED, va=cotVa() && cotServidorOk() && (!!v || todos);
+  w.style.display=va ? '' : 'none'; if(!va) return;
+  var n=cotMisDe(v).filter(cotAbierta).length, h='🧾 '+(todos ? 'Cotizaciones' : 'Mis cotizaciones')+(n ? ('<span class="n" title="abiertas">'+n+'</span>') : '');
+  if(b.innerHTML!==h) b.innerHTML=h;
+}
+function cotMisAbrir(v){
+  if(!cotServidorOk()){ cotFaltaServidor(); return; }
+  if(typeof v!=='string' || !v){ var fv=document.getElementById('view-form'); v=(fv && fv.classList.contains('active')) ? String((document.getElementById('f-vendedor')||{}).value||'').trim() || cotMisQuien() : cotMisQuien(); }
+  if(!v && !UNLOCKED){ toast('Elegí tu nombre para ver tus cotizaciones.','err'); return; }
+  closeModal(); COT.filtro='mis'; COT.vend=v; COT.ui={}; COT.deMis=false; COT_MIS.est=''; COT_MIS.q='';
+  cotMisPintar(); cotRefrescar(true).then(function(){ if(COT.filtro==='mis' && modalMuestra('cot-mis')) cotMisPintar(); });
+}
+function cotMisLista(){
+  var q=sinTildes(COT_MIS.q).toLowerCase().trim(), pal=q.split(/\s+/).filter(Boolean), num=q.replace(/\D/g,'');
+  return cotMisDe(COT.vend).filter(function(c){ if(!pal.length) return true;
+    var s=sinTildes([c.cliente, c.num, c.celular, c.vendedor].concat((c.productos||[]).map(function(x){ return x.desc+' '+(x.medida||'')+' '+(x.codigo||''); })).join(' ')).toLowerCase();
+    return pal.every(function(w){ return s.indexOf(w)>=0; }) || (num.length>=4 && !/[a-z]/.test(q) && String(c.celular||'').replace(/\D/g,'').indexOf(num)>=0); });
+}
+function cotMisCuerpoHtml(){
+  var B=cotMisLista(), L=B.filter(function(c){ return !COT_MIS.est || cotMisEst(c)===COT_MIS.est; }), ab=B.filter(cotAbierta), bs=function(A){ return A.reduce(function(s,c){ return s+(Number(c.total)||0); }, 0); };
+  var chips=COT_MIS_EST.map(function(e){ var n=B.filter(function(c){ return !e[0] || cotMisEst(c)===e[0]; }).length; return '<button type="button" class="'+(COT_MIS.est===e[0]?'on':'')+'" aria-pressed="'+(COT_MIS.est===e[0])+'" onclick="cotMisFiltro(\''+e[0]+'\')">'+e[1]+'<b>'+n+'</b></button>'; }).join('');
+  var com=B.filter(function(c){ return cotMisEst(c)==='compro'; }), hay=cotMisDe(COT.vend).length;
+  return '<div class="cotm-chips" role="group" aria-label="Filtrar por estado">'+chips+'</div>'+
+    (B.length ? '<div class="cotm-res">'+(ab.length ? ('Por cerrar: <b>'+ab.length+(ab.length===1?' cotización':' cotizaciones')+' · '+esc(cotBs(bs(ab)))+'</b>') : 'No queda ninguna por cerrar')+(com.length ? (' · Compraron '+com.length+' ('+esc(cotBs(bs(com)))+')') : '')+'</div>' : '')+
+    '<div class="cot-lista">'+(L.length ? L.map(cotCardHtml).join('') : '<div class="cot-vacio">'+(COT_MIS.q ? ('Ninguna cotización coincide con «'+esc(COT_MIS.q)+'».') : hay ? 'Ninguna en este estado.' : (COT.leyendo ? '⏳ Leyendo las cotizaciones…' : 'Todavía no hay cotizaciones. Se hacen en Nuevo pedido → 🧾 Cotizar.'))+'</div>')+'</div>';
+}
+function cotMisPintar(){
+  var F=cotLlamarFoto(), q0=document.getElementById('cotm-q'), fq=q0 && document.activeElement===q0, box=modalMuestra('cot-mis'), esp=cotColaEsperando();
+  if(box){ document.getElementById('cotm-cuerpo').innerHTML=cotMisCuerpoHtml(); cotLlamarReponer(F); return; }   // ya abierta: no se toca el buscador ni la posición
+  var sel=UNLOCKED ? '<select id="cotm-v" aria-label="De quién" onchange="cotMisVend(this.value)"><option value="">👥 Todas las vendedoras</option>'+
+      (function(){ var N={}; cotTodas().forEach(function(c){ var n=nombreCanonico(c.vendedor||'')||c.vendedor; if(n) N[n]=1; }); if(COT.vend) N[nombreCanonico(COT.vend)||COT.vend]=1; var cv=nombreCanonico(COT.vend||'')||COT.vend;
+        return Object.keys(N).sort().map(function(n){ return '<option value="'+esc(n)+'"'+(n===cv?' selected':'')+'>'+esc(n)+'</option>'; }).join(''); })()+'</select>' : '';
+  openModal('<div class="modal-h"><h3>🧾 '+(COT.vend ? (UNLOCKED ? 'Cotizaciones' : 'Mis cotizaciones · '+esc(COT.vend.split(' ')[0])) : 'Cotizaciones')+'</h3><button class="modal-x" onclick="closeModal()" aria-label="Cerrar">✕</button></div>'+
+    '<div class="modal-b" id="cot-llamar"><div id="cot-mis">'+
+    '<div class="cotm-bar"><input type="search" id="cotm-q" placeholder="Buscar cliente, celular, N° o producto" autocomplete="off" aria-label="Buscar en las cotizaciones" value="'+esc(COT_MIS.q)+'" oninput="cotMisBuscar(this.value)">'+sel+'</div>'+
+    (esp ? '<div class="cotv-est mal" style="margin-bottom:10px">⏳ '+esp+(esp===1?' cosa espera':' cosas esperan')+' en este aparato para ir a la planilla: se mandan solas.</div>' : '')+
+    '<div id="cotm-cuerpo">'+cotMisCuerpoHtml()+'</div>'+
+    '<div class="cotm-pie">Se guardan en la planilla. Acá ves las de los últimos 4 meses y todas las que siguen abiertas. No son ventas: no apartan stock ni cupo.</div></div></div>', true);
+  cotLlamarReponer(F);
+}
+function cotMisVolver(){ if(!COT.deMis){ cotMisAbrir(COT.ultima && COT.ultima.vendedor); return; } COT.filtro='mis'; COT.deMis=false; cotMisPintar(); }   // con el filtro y la búsqueda de antes
+function cotMisFiltro(e){ COT_MIS.est=e; COT.ui={}; cotMisPintar(); }
+function cotMisVend(v){ if(!UNLOCKED) return; COT.vend=v; COT.ui={}; cotMisPintar(); }
+function cotMisBuscar(q){ COT_MIS.q=String(q||''); clearTimeout(COT_MIS.t); COT_MIS.t=setTimeout(function(){ if(COT.filtro==='mis' && modalMuestra('cot-mis')) cotMisPintar(); }, 160); }
+/* La MISMA ventana de la imagen (mandar, bajar, copiar) para una que ya está hecha. */
+function cotVerImagen(id){
+  var c=cotDe(id); if(!c) return; COT.deMis=true; cotVentanaAbrir(c);
+  var e=cotEstado(c), t=document.getElementById('cotv-tit'), est=document.getElementById('cotv-est'), pie=document.querySelector('#cotv .cotv-pie');
+  if(t) t.textContent='🧾 '+(c.num||'Cotización')+' · '+cotQuien(c);
+  if(est){ var v=(e==='vencida'); est.classList.toggle('mal', v || !!c._pend); est.innerHTML=c._pend ? '⏳ Está en este aparato: se manda sola a la planilla.' : v ? ('🗓️ Venció el <b>'+esc(cotDiaSem(c.vence))+'</b>: antes de mandarla, volvé y tocá «🔁 Renovar».') : e==='compro' ? '✓ Este cliente ya compró.' : e==='no' ? ('✗ No le interesó'+(c.motivo?(': '+esc(cotMotivoTxt(c.motivo))):'')+'.') : ('Hecha el '+esc(cotDiaSem(c.dia))+' · vale hasta el <b>'+esc(cotDiaSem(c.vence))+'</b>.'); }
+  if(pie) pie.textContent='El panel no le manda nada solo al cliente: se la mandás vos.';
+}
 /* ---- La ventana «📞 Cotizaciones para llamar» ---- */
 function cotVendActual(){ var mv=document.getElementById('mis-vendedor'), v=''; try{ v=mv ? misVendedorSel(mv) : ''; }catch(e){ v=''; } return v || getVendedorMem() || ''; }
 function cotLlamarAbrir(f){ COT.filtro=String(f||''); COT.vend=cotVendActual(); COT.ui={}; cotRefrescar(false); cotLlamarPintar(); }
@@ -32225,6 +32307,7 @@ function cotLlamarLista(){
   return D.bot.concat(D.dice, D.llamar, D.venc);
 }
 function cotLlamarPintar(){
+  if(COT.filtro==='mis'){ cotMisPintar(); return; }   // 🧾 (26/12) la lista entera
   var L=cotLlamarLista(), f=COT.filtro;
   var tit=(f==='venc') ? '🗓️ Cotizaciones vencidas' : (f==='llamar' || !f) ? '📞 Cotizaciones para llamar' : '🧾 Cotización';
   var esp=cotColaEsperando();
@@ -32270,11 +32353,16 @@ function cotCardHtml(c){
   var h='<div class="cot-c'+(bot?' r':(dice||e==='vencida'?' a':''))+(abierta?'':' fin')+'" data-id="'+id+'"><div class="cot-c1"><b>'+esc(cotQuien(c))+'</b>'+
       (c.cliente && c.celular ? '<span class="cot-cel">'+esc(c.celular)+'</span>' : '')+'<span class="cot-num">'+esc(c.num||'COT sin número')+'</span>'+bt.join('')+'</div>'+
     '<div class="cot-c2">'+esc(prods)+'</div>'+
-    '<div class="cot-c3"><b>'+esc(cotBs(c.total))+'</b> · hecha el '+esc(cotDiaSem(c.dia))+' · vale hasta el '+esc(cotDiaSem(c.vence))+(ll?(' · '+ll+(ll===1?' llamada':' llamadas')):'')+
+    '<div class="cot-c3"><b>'+esc(cotBs(c.total))+'</b> · hecha el '+esc(cotDiaSem(c.dia))+(COT.filtro==='mis' && !COT.vend ? (' · '+esc(nombreCanonico(c.vendedor||'')||c.vendedor||'')) : '')+' · vale hasta el '+esc(cotDiaSem(c.vence))+(ll?(' · '+ll+(ll===1?' llamada':' llamadas')):'')+
       (e==='abierta' ? (' · llamar el '+esc(cotDiaSem(cotProxDe(c)))) : '')+'</div>';
+  var enMis=(COT.filtro==='mis'), verB=enMis ? '<button type="button" class="ah-go" onclick="cotVerImagen(\''+id+'\')">🖼️ '+(e==='abierta' ? 'Ver y mandar de nuevo' : 'Ver')+'</button>' : '';
+  if(!abierta && enMis){
+    var vta=c.pedido ? findById(c.pedido) : null;
+    h+='<div class="cot-acc">'+verB+(vta ? '<button type="button" class="ah-go" onclick="showMisModal(\''+cotJs(vta.id)+'\')">📄 Ver la venta '+esc(ocEtiq(vta.oc)||'')+'</button>' : '')+'</div>';
+  }
   if(abierta){
     var b=function(cls, txt, fn){ return '<button type="button" class="ah-go'+(cls?(' '+cls):'')+'" onclick="'+fn+'">'+txt+'</button>'; };
-    h+='<div class="cot-acc">'+
+    h+='<div class="cot-acc">'+verB+
       (wa ? '<a class="ah-go" href="'+esc(wa+'?text='+encodeURIComponent(cotTextoSeguir(c)))+'" target="_blank" rel="noopener">💬 WhatsApp</a>' : '')+
       (dice ? (b('ah-go-p','Sí, con nosotros',"cotUi('"+id+"','unir')")+b('','No, en otro lado',"cotNoOtroLado('"+id+"')"))
             : (b('ah-go-p','✓ Compró',"cotComproAbrir('"+id+"')")+
@@ -34381,7 +34469,8 @@ function fhPintar(){
   var NOM={ AM:'mañana', PM:'tarde' }, otro={ AM:'PM', PM:'AM' }, avisa=avisaFormOn();   // 📦 (propuesta 76)
   var cot=(docTipoSel()==='COT'), cotB='';   // 🧾 (mejora 251) «🧾 Cotizar» (o «📄 Volver a pedido» con la cotización abierta)
   try{ if(cotVa() && !EDIT_ID) cotB = cot
-    ? '<button type="button" class="fh-ic fh-cot" onclick="cotSalir()" title="Volver a cargar un pedido"><span class="q">📄</span><span class="tx">Volver a pedido</span></button>'
+    ? '<button type="button" class="fh-ic fh-cot" onclick="cotSalir()" title="Volver a cargar un pedido"><span class="q">📄</span><span class="tx">Volver a pedido</span></button>'+
+      '<button type="button" class="fh-ic fh-cot" id="fh-cot-mis" onclick="cotMisAbrir()" title="Todas las cotizaciones que hiciste"><span class="q">🧾</span><span class="tx">Mis cotizaciones</span></button>'
     : ('<button type="button" class="fh-ic fh-cot'+(cotServidorOk() ? '' : ' off')+'" onclick="cotEmpezar()" title="'+(cotServidorOk()
         ? 'Para el cliente que pide precio para pensarlo: le armás la imagen y se la mandás por WhatsApp'
         : 'Falta implementar el servidor '+COT_SERVIDOR+': tocá para ver qué hacer')+'"><span class="q">🧾</span><span class="tx">Cotizar</span></button>'); }catch(e){ cotB=''; }
@@ -49993,6 +50082,7 @@ function borrBandejaCompacta(lista, todos){
       grupo('gem','✋','Parecen ya cargadas','confirmá y se van de acá', gem)+grupo('nue','🆕','Nuevas','falta ponerles la fecha de entrega', nue)))+'</div>';
 }
 function renderMis(){
+  try{ cotMisBoton(); }catch(eC){}   // 🧾 (26/12) «Mis cotizaciones»
   try{ tr4BotonPintar(); }catch(eT){}   // 📥 (07/12; 10/12 todos los vendedores) el botón del TR4
   try{ misClaveBtnPintar(); }catch(eK){}   // 🔐 (23/11) el botón de la clave dice si este aparato ya la tiene
   var mv=document.getElementById('mis-vendedor'); if(!mv) return;
