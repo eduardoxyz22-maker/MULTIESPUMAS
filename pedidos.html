@@ -6320,6 +6320,42 @@ tr.stk-late td{ animation:stkLate 1.1s ease-in-out 4; }
 .t2-f{display:flex;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid #f8ecd6;font-size:.88rem;cursor:pointer}
 .t2-m{margin-left:auto;font-weight:900;font-variant-numeric:tabular-nums}
 .t2-pie{font-size:.78rem;color:#7c5a2e;margin-top:6px}
+/* 🧾📄 (28/12) el efectivo por retirar: con factura / sin factura / sin anotar */
+.t2-docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:12px;margin:4px 0 10px}
+.t2-doc{background:#fff;border:1px solid #e3e9f0;border-top:4px solid var(--ed);border-radius:12px;padding:10px 12px;min-width:0}
+.t2-doc-F,.efe-doc-F,.efe-gr-F,.efe-dt-F{--ed:#0f766e;--eb:#e7f7f4}
+.t2-doc-R,.efe-doc-R,.efe-gr-R,.efe-dt-R{--ed:#1d4ed8;--eb:#eaf1ff}
+.t2-doc-X,.efe-doc-X,.efe-gr-X,.efe-dt-X{--ed:#b45309;--eb:#fff4e0}
+.t2-doc-t{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;padding-bottom:7px;border-bottom:1px solid #edf1f6;color:var(--ed)}
+.t2-doc-t strong{font-size:1.02rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t2-doc-t small{grid-column:1/-1;color:#5b6a80;font-weight:600;font-size:.76rem}
+.t2-doc .t2-f{align-items:flex-start;border-bottom-color:#edf1f6}.t2-doc .t2-f:last-child{border-bottom:0;padding-bottom:0}
+.t2-v{min-width:0;flex:1}.t2-v>span{display:block;font-size:.82rem;color:#44536a}
+.t2-doc .t2-m{text-align:right;white-space:nowrap}.t2-doc .t2-m small{display:block;font-weight:600;color:#5b6a80;font-size:.74rem}
+.efe-anotar{display:inline-block;margin:5px 0 0;border:1px solid #d97706;background:#fff;color:#92400e;border-radius:9px;font:inherit;font-weight:800;font-size:.78rem;padding:6px 10px;min-height:34px;cursor:pointer}
+.efe-dt + .efe-anotar{margin-left:8px}
+.t2-todo>summary{cursor:pointer;font-weight:700;font-size:.84rem;color:#7c5a2e;padding:6px 0}
+.td-cash .td-t small.td-docs{color:#7c4b00;font-weight:700}
+.efe-docs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.efe-doc{flex:1 1 190px;border:1px solid #e3e9f0;border-left:4px solid var(--ed);background:var(--eb);border-radius:10px;padding:8px 12px;min-width:0}
+.efe-doc i{display:block;font-style:normal;font-weight:800;font-size:.82rem;color:var(--ed)}
+.efe-doc b{display:block;font-size:1.1rem;font-variant-numeric:tabular-nums}.efe-doc small{font-size:.74rem;color:#44536a}
+.efe-doc.cero{opacity:.6}
+.efe-gr-t td{background:var(--eb)!important;color:var(--ed)}.efe-gr-t td:last-child{text-align:right;white-space:nowrap}.efe-gr-t small{color:#44536a;font-weight:600}
+.efe-ref{font-size:.88em;color:#33415a;font-weight:600}
+.efe-dt{display:inline-block;margin-top:3px;font-size:.78em;font-weight:800;color:var(--ed);background:var(--eb);border-radius:7px;padding:2px 7px}
+.efe-docs-mc{display:block;margin-top:4px;font-weight:700}
+@media (max-width:560px){
+  #efe-mano table.mini,#efe-mano table.mini tbody{display:block;width:100%;min-width:0}
+  #efe-mano table.mini thead{display:none}
+  #efe-mano tr.efe-fila{display:grid;grid-template-columns:auto minmax(0,1fr) auto;border-bottom:1px solid #edf1f6}
+  #efe-mano tr.efe-fila td{border:0;padding:9px 8px}
+  #efe-mano tr.efe-fila td:not(:first-child):not(:nth-child(2)):not(:last-child){grid-column:2;padding-top:0;font-size:.82rem;color:#44536a}
+  #efe-mano tr.efe-fila td:last-child{grid-column:3;grid-row:1}
+  #efe-mano tr.efe-gr-t{display:flex;justify-content:space-between}
+  #efe-mano tr.efe-gr-t td{flex:1;border:0}#efe-mano tr.efe-gr-t td:last-child{flex:none}
+  #efe-mano tr.efe-gr-t small{display:block}
+}
 .kx{background:#fff;border:1px solid #f6d7a8;border-left:5px solid #e08a00;border-radius:18px;padding:12px 14px;margin:0 0 14px;box-shadow:0 10px 26px -20px rgba(120,70,0,.5)}
 .kx-cab{display:flex;align-items:center;gap:9px;margin-bottom:4px;flex-wrap:wrap}.kx-cab h4{margin:0;font-size:1.02rem;font-weight:800}.kx-cab small{color:var(--muted);font-size:.76rem}
 .kx-gt{font-size:.78rem;font-weight:900;color:#9a4a07;text-transform:uppercase;letter-spacing:.04em;margin:10px 2px 6px}
@@ -22930,6 +22966,8 @@ function renderCuadre(){
   }
   var deQuien=vendSel?('de '+vendSel):'del equipo';
 
+  /* 🧾📄 (28/12) lo que sigue en la mano, partido en con factura / sin factura / sin anotar: los mismos cobros que abre la ficha */
+  var docMano=''; try{ var _dM=(_E.pareo && porRetirar>0.005) ? efeManoDatos('') : null; if(_dM && _dM.T.vend.length) docMano='<span class="efe-docs-mc">'+esc(efeDocTxt(_dM.T.vend, '\n')).replace(/\n/g,'<br>')+'</span>'; }catch(e){}
   box.innerHTML=
     mc('var(--teal)','Entró en el período',fmtBs(totalEntro), entro.length+' pago'+(entro.length===1?'':'s')+' · '+Object.keys(ventas).length+' venta'+(Object.keys(ventas).length===1?'':'s')+
        (devuelto>0.005?('<br>↩️ '+fmtBs(devuelto)+' devuelto · neto <b>'+fmtBs(total)+'</b>'):'')+
@@ -22954,7 +22992,7 @@ function renderCuadre(){
     /* (05/12, revisión de Fable) Mirando un DÍA, el mes del retiro puede ser el mismo del período: ahí no se nombra («se retiró después»). Con plata
        todavía en la mano (ámbar) el toque lleva a la lista de quién la tiene, como la ficha de siempre; todo retirado (turquesa), a la de los retiros. */
     (retDesp>0.005 && porRetirar>-0.005 ? mcToca(porRetirar>0.005?'var(--amber)':'var(--teal)', 'Efectivo por retirar al cierre'+(vendSel?(' — en mano de '+esc(vendSel)):''), fmtBs(r2(porRetirar+retDesp)),
-       (porRetirar>0.005 ? ('sigue en la mano '+esc(deQuien)+': '+fmtBs(porRetirar)+' · ') : '')+'✅ '+fmtBs(retDesp)+' se retiró después'+
+       (porRetirar>0.005 ? ('sigue en la mano '+esc(deQuien)+': '+fmtBs(porRetirar)+docMano+' · ') : '')+'✅ '+fmtBs(retDesp)+' se retiró después'+
          (function(){ var M={}; Object.keys(retDespM).forEach(function(k){ if(!(pe.modo!=='mes' && pe.val && k===String(pe.val).slice(0,7))) M[k]=1; }); return Object.keys(M).length ? (', en '+esc(efeMesesTxt(M))) : ''; })()+chTxt+
          (retSobra>0.005?('<br>⚠️ '+fmtBs(retSobra)+' de retiros sin cobro anotado que tapar'):'')+
          (retFaltAnt>0.005?('<br>⚠️ + '+fmtBs(retFaltAnt)+' faltante de '+esc(mesNombre(retFaltAntMes).replace(/ de \d{4}$/, ''))):''),
@@ -22967,7 +23005,7 @@ function renderCuadre(){
        porRetirar<-0.005?'Se retiró de más':('Efectivo por retirar'+(vendSel?(' — en mano de '+esc(vendSel)):'')),
        Math.abs(porRetirar)<0.005?'✅ Nada':fmtBs(Math.abs(porRetirar)),
        Math.abs(porRetirar)<0.005 ? ('se recogió todo el efectivo'+chTxt)
-         : (porRetirar>0 ? ('sigue en la mano '+esc(deQuien)+' — hay que recogerlo'+chTxt)
+         : (porRetirar>0 ? ('sigue en la mano '+esc(deQuien)+' — hay que recogerlo'+chTxt+docMano)
                          : 'se retiró más de lo que se cobró en efectivo')+
          (retSobra>0.005?('<br>⚠️ '+fmtBs(retSobra)+' de retiros sin cobro anotado que tapar'):'')+
          (retFaltAnt>0.005?('<br>⚠️ + '+fmtBs(retFaltAnt)+' faltante de '+esc(mesNombre(retFaltAntMes).replace(/ de \d{4}$/, ''))):'')))+
@@ -25074,6 +25112,44 @@ function abrirEfectivo(q, solo){
    anterior y los retiros que no tapan ningún cobro. Es la MISMA cuenta de la ficha y de la tabla (`cuadreEfectivo` → `efePareo`): no calcula
    nada aparte. ⚠️ El panel no anota el lugar exacto del cobro: «dónde» sale de quién lo recibió. Sin el emparejamiento (antes de octubre) no se
    puede decir qué cobro sigue en la mano: abre la lista de siempre. */
+/* 🧾📄 (28/12, dueño: «los vendedores de Sueña tienen problemas porque no distinguen qué es con factura y qué sin factura, y al dar clic
+   debería salir su nota u OC») El efectivo por retirar SEPARADO por el documento de su venta, que es lo que decide en qué recibo va (Facturado /
+   No facturado). F = anotada con factura, o con NIT y sin anotar (regla del 27/11: con NIT es factura); R = nota de remisión; X = nadie lo anotó
+   todavía (no se adivina: se pide anotarlo). Solo agrupa lo que ya calculó `efePareo`; no cambia ninguna cuenta. */
+var EFE_DOCS=[
+  { k:'F', ic:'🧾', t:'Con factura', r:'va en el recibo FACTURADO' },
+  { k:'R', ic:'📄', t:'Sin factura (nota de remisión)', r:'va en el recibo NO FACTURADO' },
+  { k:'X', ic:'❓', t:'Sin anotar', r:'falta anotar si es con factura o con remisión' } ];
+function efeDocDe(p){ var d=docVentaDe(p); return d || (ventaTieneNit(p) ? 'F' : 'X'); }
+function efeDocSuma(its){
+  var o={ F:{n:0,bs:0}, R:{n:0,bs:0}, X:{n:0,bs:0} };
+  (its||[]).forEach(function(it){ var g=o[efeDocDe(it.p)]; g.n++; g.bs=r2(g.bs+it.fa); });
+  return o;
+}
+function efeDocChips(its){
+  var S=efeDocSuma(its);
+  return '<div class="efe-docs">'+EFE_DOCS.map(function(d){ var g=S[d.k];
+    if(!g.n && d.k==='X') return '';
+    return '<span class="efe-doc efe-doc-'+d.k+(g.n?'':' cero')+'"><i>'+d.ic+' '+d.t+'</i><b>'+fmtBs(g.bs)+'</b><small>'+(g.n ? (g.n+' cobro'+(g.n===1?'':'s')+' · '+d.r) : 'nada')+'</small></span>'; }).join('')+'</div>';
+}
+function efeDocTxt(its, sep){
+  var S=efeDocSuma(its);
+  return EFE_DOCS.filter(function(d){ return S[d.k].n; }).map(function(d){ return d.ic+' '+({F:'con factura',R:'sin factura',X:'sin anotar'})[d.k]+' '+fmtBs(S[d.k].bs); }).join(sep||' · ');
+}
+/* El N° de la factura o remisión, la nota y la OC de una venta, para reconocerla en el talonario. */
+function efeRefHtml(p, extra){
+  p=p||{}; var d=docVentaDe(p), n=docNumDe(p), L=[];
+  if(p.nota) L.push('<b>Nota '+esc(p.nota)+'</b>');
+  if(p.oc) L.push('<b style="white-space:nowrap">'+esc(ocEtiq(p.oc)||('OC '+p.oc))+'</b>');
+  if(d) L.push((d==='F'?'🧾 Factura ':'📄 Remisión ')+(n?esc(n):'sin N°')); else if(ventaTieneNit(p)) L.push('🧾 tiene NIT, falta el N° de factura');
+  if(extra) L.push(extra);
+  return L.join(' · ');
+}
+function efeAnotarDoc(ev, id){ if(ev){ ev.stopPropagation(); } if(typeof POR_COBRAR_VOLVER!=='undefined') POR_COBRAR_VOLVER=null; showContaModal(id); }
+function efeAnotarHtml(p){
+  if(!p || (docVentaDe(p) && docNumDe(p)) || !docVentaFalta(p)) return '';
+  return '<button type="button" class="efe-anotar" data-id="'+esc(String(p.id))+'" onclick="efeAnotarDoc(event, this.getAttribute(\'data-id\'))">✏️ Anotar'+(efeDocDe(p)==='X'?' factura o remisión':' el N°')+'</button>';
+}
 function efeManoDatos(q){
   var E=cuadreEfectivo(), vSel=cuadreVendedor(), hoy=diaNegocio();
   if(!E.pareo) return null;
@@ -25105,6 +25181,7 @@ function efeManoDatos(q){
     T.n+=its.length+ant.length;
   });
   P.sort(function(a,b){ return (a.aparte?1:0)-(b.aparte?1:0) || (b.tot+b.totAnt)-(a.tot+a.totAnt) || a.nombre.localeCompare(b.nombre,'es'); });
+  T.vend=[]; P.forEach(function(x){ if(!x.chofer) T.vend=T.vend.concat(x.its); });   // 🧾📄 (28/12) lo de las vendedoras en el período (el faltante del mes anterior va aparte, como en el total): con factura / sin factura
   return { P:P, T:T, vSel:vSel, mesTxt:cuadrePeriodoTxt(), hoy:hoy };
 }
 function efeManoDonde(it, chofer){
@@ -25140,15 +25217,24 @@ function efeManoCuerpo(D, vista){
   var fila=function(it, chofer){
     var p=it.p||{}, d=diasEntre(it.f, D.hoy);
     var ref=[p.oc?(ocEtiq(p.oc)||''):'', p.nota?('nota '+p.nota):'', it.ref].filter(Boolean).join(' · ');
+    var dk=efeDocDe(p), dn=docNumDe(p), dt=(dk==='F' ? '🧾 '+(dn?('Fact. '+dn):(docVentaDe(p)?'Factura sin N°':'Tiene NIT · falta el N°')) : dk==='R' ? '📄 '+(dn?('Rem. '+dn):'Remisión sin N°') : '❓ Sin anotar');
     return '<tr class="efe-fila" data-id="'+esc(String(p.id))+'" onclick="efeAbrirVenta(this.getAttribute(\'data-id\'))" style="cursor:pointer" title="Abrir esta venta">'+
       '<td style="white-space:nowrap">'+esc(fmtFechaCorta(it.f))+'<br><span style="color:var(--muted);font-size:.84em">'+(d<=0?'hoy':(d===1?'ayer':('hace '+d+' días')))+'</span></td>'+
-      '<td><b>'+esc(p.cliente||'—')+'</b>'+(ref?('<br><span style="color:var(--muted);font-size:.86em">'+esc(ref)+'</span>'):'')+'</td>'+
+      '<td><b>'+esc(p.cliente||'—')+'</b>'+(ref?('<br><span class="efe-ref">'+esc(ref)+'</span>'):'')+'<br><span class="efe-dt efe-dt-'+dk+'">'+esc(dt)+'</span>'+efeAnotarHtml(p)+'</td>'+
       (verVend?'<td>'+esc(p.vendedor||'—')+'</td>':'')+
       '<td style="font-size:.86em">'+efeManoDonde(it, chofer)+'</td>'+
       '<td style="text-align:right;white-space:nowrap"><b style="color:var(--red)">'+fmtBs(it.fa)+'</b>'+
         (it.cub>0.005?('<br><span style="color:var(--muted);font-size:.84em">de '+fmtBs(it.m)+' · '+fmtBs(it.cub)+' ya retirado</span>'):'')+'</td></tr>';
   };
   var cab='<thead><tr><th>Cobrado</th><th>Cliente y venta</th>'+(verVend?'<th>Vendedor</th>':'')+'<th>Dónde</th><th style="text-align:right">En la mano</th></tr></thead>';
+  /* 🧾📄 (28/12) cada persona, partida en con factura / sin factura / sin anotar (el chofer no: rinde todo junto a Contabilidad) */
+  var tabla=function(its, chofer){
+    if(chofer) return '<div class="tw"><table class="mini">'+cab+'<tbody>'+its.map(function(it){ return fila(it, chofer); }).join('')+'</tbody></table></div>';
+    var S=efeDocSuma(its), nc=verVend?5:4;
+    return '<div class="tw"><table class="mini">'+cab+EFE_DOCS.filter(function(d){ return S[d.k].n; }).map(function(d){
+      return '<tbody class="efe-gr" data-doc="'+d.k+'"><tr class="efe-gr-t efe-gr-'+d.k+'"><td colspan="'+(nc-1)+'"><b>'+d.ic+' '+d.t+'</b> <small>'+d.r+'</small></td><td><b>'+fmtBs(S[d.k].bs)+'</b></td></tr>'+
+        its.filter(function(it){ return efeDocDe(it.p)===d.k; }).map(function(it){ return fila(it, chofer); }).join('')+'</tbody>'; }).join('')+'</table></div>';
+  };
   var bloque=function(x){
     var quien = x.chofer ? 'chofer' : 'vendedor/a';
     return '<div class="efe-blq efe-mano-blq" style="margin-top:12px">'+
@@ -25159,9 +25245,9 @@ function efeManoCuerpo(D, vista){
           ' · '+(x.ultRet?('último retiro: '+esc(fmtFechaCorta(x.ultRet.fecha))+' por '+fmtBs(x.ultRet.monto)):('sin retiros en '+esc(D.mesTxt)))+'</span>'+
         (x.aparte?'<span style="font-size:.78rem;color:#7c4b00">de ventas de '+esc(D.vSel)+' · lo rinde a Contabilidad</span>':'')+
       '</div>'+
-      (x.its.length ? ('<div class="tw"><table class="mini">'+cab+'<tbody>'+x.its.map(function(it){ return fila(it, x.chofer); }).join('')+'</tbody></table></div>') : '')+
+      (x.its.length ? tabla(x.its, x.chofer) : '')+
       (x.ant.length ? ('<div style="font-size:.82rem;font-weight:800;margin:10px 0 4px;color:var(--red)">⚠️ Faltante de '+esc(mesNombre(x.antMes))+': '+fmtBs(x.totAnt)+' sin retirar</div>'+
-                        '<div class="tw"><table class="mini">'+cab+'<tbody>'+x.ant.map(function(it){ return fila(it, x.chofer); }).join('')+'</tbody></table></div>') : '')+
+                        tabla(x.ant, x.chofer)) : '')+
       (x.sobra>0.005 ? ('<div style="font-size:.78rem;color:var(--red);margin-top:6px">⚠️ '+fmtBs(x.sobra)+' de retiros que no tapan ningún cobro anotado: falta cargar ese cobro o el retiro está de más.</div>') : '')+
       '</div>';
   };
@@ -25170,6 +25256,7 @@ function efeManoCuerpo(D, vista){
       '<div style="font-size:.86rem;margin-bottom:6px">'+esc(D.mesTxt)+' · <b>'+fmtBs(T.mano)+'</b> sigue en la mano'+
         (T.ant>0.005?(' · ⚠️ + <b>'+fmtBs(T.ant)+'</b> faltante del mes anterior'):'')+
         (T.aparte>0.005?(' · 🚚 + <b>'+fmtBs(T.aparte)+'</b> lo tiene el chofer'):'')+'</div>'+
+      (T.vend.length ? efeDocChips(T.vend) : '')+
       (tienda
         ? '<div style="font-size:.76rem;color:var(--muted)">🏪 Para organizar el recojo: cada tienda con lo que hay sin recoger, de quién y desde cuándo (la tienda de quien tiene la plata, el día del cobro). Lo de los choferes va aparte.</div>'
         : '<div style="font-size:.76rem;color:var(--muted)">👆 Tocá un cliente para abrir su venta. «Dónde» = la tienda de quien recibió la plata; si la recibió un chofer, en la entrega (el panel no anota el lugar exacto).</div>')+
@@ -25282,8 +25369,9 @@ function copiarEfectivoMano(q){
   var L=['💵 *Efectivo por retirar* — '+D.mesTxt+(D.vSel?(' · ventas de '+D.vSel):'')+': *'+fmtBs(D.T.mano)+'*'+(D.T.ant>0.005?(' + '+fmtBs(D.T.ant)+' del mes anterior'):'')+(D.T.aparte>0.005?(' · 🚚 '+fmtBs(D.T.aparte)+' lo tiene el chofer'):''), ''];
   D.P.forEach(function(x){
     L.push('👤 *'+x.nombre+'*'+(x.chofer?' (chofer)':'')+': '+fmtBs(r2(x.tot+x.totAnt))+' sin recoger');
+    if(!x.chofer && (x.its.length || x.ant.length)) L.push(efeDocTxt(x.ant.concat(x.its)));
     x.ant.concat(x.its).forEach(function(it){ var p=it.p||{};
-      L.push('• '+fmtFechaCorta(it.f)+' · '+(p.cliente||'—')+(p.oc?(' · '+ocEtiq(p.oc)):'')+(p.nota?(' · nota '+p.nota):'')+' · '+fmtBs(it.fa)+(it.cub>0.005?(' (de '+fmtBs(it.m)+')'):''));
+      L.push('• '+(x.chofer?'':({F:'🧾 ',R:'📄 ',X:'❓ '})[efeDocDe(p)])+fmtFechaCorta(it.f)+' · '+(p.cliente||'—')+(p.oc?(' · '+ocEtiq(p.oc)):'')+(p.nota?(' · nota '+p.nota):'')+' · '+fmtBs(it.fa)+(it.cub>0.005?(' (de '+fmtBs(it.m)+')'):''));
     });
     L.push('');
   });
@@ -49383,18 +49471,29 @@ function misEfectivoDatos(v){
      no tapó ningún retiro (el mismo emparejamiento que «Efectivo por retirar», `efeManoDatos`). Antes salía del primer cobro del mes si no
      había ninguno DESPUÉS del último retiro: con un retiro del 23/11 que tapó otros cobros, decía «desde el 05/11 · 18 días» y la ventana,
      bien, «el más viejo del 21/11». */
-  var viejo=null;
+  var viejo=null, pend=null;
   try{
     var E=cuadreEfectivo(pe, ''), o=E.filas.filter(function(x){ return mismoVendedor(x.nombre, v); })[0];
     if(E.pareo){
-      tot=o ? Math.max(0, o.falta) : 0; deMas=o ? r2(o.antes+o.sobra) : 0; viejo='';
-      if(o) (o.cobs||[]).forEach(function(x){ var c=x.c, pc=x.pc; if(!c || efeCerrado(c.fecha)) return; var fa=pc ? Math.max(0, r2(pc.m-pc.cub)) : (Number(c.monto)||0); if(fa>0.005 && c.fecha && (!viejo || c.fecha<viejo)) viejo=c.fecha; });
+      tot=o ? Math.max(0, o.falta) : 0; deMas=o ? r2(o.antes+o.sobra) : 0; viejo=''; pend=[];   // 🧾 (28/12) `pend` = los cobros que siguen en su mano (suman `tot`)
+      if(o) (o.cobs||[]).forEach(function(x){ var c=x.c, pc=x.pc; if(!c || efeCerrado(c.fecha)) return; var fa=pc ? Math.max(0, r2(pc.m-pc.cub)) : (Number(c.monto)||0); if(fa>0.005 && c.fecha && (!viejo || c.fecha<viejo)) viejo=c.fecha; if(fa>0.005) pend.push({ p:c.p, f:c.fecha||'', m:Number(c.monto)||0, fa:fa, cub:pc?pc.cub:0, envio:!!c.envio }); });
+      pend.sort(function(a,b){ return a.f<b.f?-1:(a.f>b.f?1:0); });
     }
-  }catch(e){ viejo=null; }
-  return { tot:tot, deMas:deMas, cobrado:cobrado, retirado:retirado, mes:pe.val, viejo:viejo,
+  }catch(e){ viejo=null; pend=null; }
+  return { pend:pend, tot:tot, deMas:deMas, cobrado:cobrado, retirado:retirado, mes:pe.val, viejo:viejo,
            nuevos:cob.sort(function(a,b){ return a.f<b.f?-1:(a.f>b.f?1:0); }), retiros:ret, ult:ret[ret.length-1]||null };
 }
 var MIS_EF_ABIERTO=false;
+/* 🧾📄 (28/12) De qué ventas es el efectivo que tiene en la mano, separado como va en los recibos, con la nota y la OC de cada una. */
+function misEfePendHtml(E){
+  if(!E.pend || !E.pend.length) return '';
+  var S=efeDocSuma(E.pend);
+  return '<div class="t2-docs">'+EFE_DOCS.filter(function(d){ return S[d.k].n; }).map(function(d){
+    return '<div class="t2-doc t2-doc-'+d.k+'" data-doc="'+d.k+'"><div class="t2-doc-t"><b>'+d.ic+' '+d.t+'</b><strong>'+fmtBs(S[d.k].bs)+'</strong><small>'+d.r+'</small></div>'+
+      E.pend.filter(function(it){ return efeDocDe(it.p)===d.k; }).map(function(it){ var p=it.p||{};
+        return '<div class="t2-f" onclick="showMisModal(\''+esc(String(p.id))+'\')"><span>'+esc(fmtFechaCorta(it.f))+'</span><div class="t2-v"><b>'+esc(p.cliente||'—')+'</b><span>'+efeRefHtml(p, it.envio?'🚚 flete':'')+'</span>'+efeAnotarHtml(p)+'</div>'+
+          '<span class="t2-m">'+fmtBs(it.fa)+(it.cub>0.005?('<small>de '+fmtBs(it.m)+'</small>'):'')+'</span></div>'; }).join('')+'</div>'; }).join('')+'</div>';
+}
 /* 📈 11 · «TU MES» EN TU DÍA (§4ni): la barrita de «Vendido para <mes>» pasa a ser la línea del mes, día por día de carga, contra el mes
    pasado (punteado). Las mismas ventas que el número grande (`misAnilloDatos`: las del vendedor, por el mes de la entrega). Abajo, cómo
    va contra el mes pasado A ESTA ALTURA (mismo día y hora, como Proyección: §4nl). Sin nada del mes pasado ni de este, la barrita de siempre. */
@@ -49861,7 +49960,7 @@ function misTopPintar(v, mine){
         (!E.cobrado && !E.retirado ? ('sin efectivo en '+esc(mesN(E.mes)))
           : ('de '+esc(mesN(E.mes))+': recibiste '+fmtBs0(E.cobrado)+', rendiste '+fmtBs0(E.retirado)+
              (E.deMas ? (' · <em>'+fmtBs0(E.deMas)+' eran de lo cobrado el mes pasado</em>') : (E.tot ? '' : ' · todo rendido'))))+
-      '</small></span><b>'+fmtBs0(E.tot)+'</b></div>'+
+      '</small>'+((E.pend && E.pend.length) ? ('<small class="td-docs">'+esc(efeDocTxt(E.pend))+' <u>'+(MIS_EF_ABIERTO?'▴ cerrar':'▾ ver de qué ventas')+'</u></small>') : '')+'</span><b>'+fmtBs0(E.tot)+'</b></div>'+
       (esVendedorLite(v) ? '' : misTiendaFila(misTiendaDatos(mine), false))+   // 🏪 (§4nn) sus ventas de tienda del mes
       mallTuDiaHtml(v)+                                // 🎡 (14/11, 252) en el mall: a cuántos atendió hoy y cuántos compraron
     '</div>'+
@@ -49875,8 +49974,10 @@ function misTopPintar(v, mine){
       '<button type="button" class="ah-go" onclick="NX_M1_ABIERTA=true;renderMis();misIrA(\'nx-m1\')">🔔 Avisar a los del '+esc(nxDiaTxt(prox).split(' ')[0])+'</button>'+
       '<button type="button" class="ah-go" onclick="setMisFiltro(\'pend\');misIrA(\'mis-chips\')">⏳ Mis pendientes</button>'+cajaBotonesHtml('ah-go', true)+antesIrteBotonHtml(v)+midiaBotonHtml(v)+'</div></div>';   // 🌙 (15/11, 310) «Me voy»   // 🏬 (254) «Caja de hoy» en el aparato del mall
   var det=(MIS_EF_ABIERTO && (E.nuevos.length || E.retiros.length)) ? ('<div class="t2-det" style="grid-column:1/-1"><div class="t2-cab">💵 Tu efectivo de '+esc(mesN(E.mes))+' · '+fmtBs0(E.tot)+' para rendir a Contabilidad</div>'+
+      misEfePendHtml(E)+
+      '<details class="t2-todo"'+((E.pend && E.pend.length)?'':' open')+'><summary>Todo lo recibido y rendido en '+esc(mesN(E.mes))+'</summary>'+
       E.nuevos.slice().reverse().map(function(c){ return '<div class="t2-f" onclick="showMisModal(\''+esc(String(c.p.id))+'\')"><span>'+esc(fmtFechaCorta(c.f))+'</span><b>'+esc(c.p.cliente||'—')+(c.envio?' · 🚚 flete':'')+'</b><span class="t2-m">'+fmtBs(c.m)+'</span></div>'; }).join('')+
-      E.retiros.slice().reverse().map(function(r){ return '<div class="t2-f"><span>'+esc(fmtFechaCorta(r.fecha))+'</span><b>'+(retEsDeposito(r.retira) ? '🏦 Depositaste al banco' : ('↩ Rendiste'+(r.retira?(' a '+esc(r.retira)):'')))+'</b><span class="t2-m">− '+fmtBs(r.monto)+'</span></div>'; }).join('')+
+      E.retiros.slice().reverse().map(function(r){ return '<div class="t2-f"><span>'+esc(fmtFechaCorta(r.fecha))+'</span><b>'+(retEsDeposito(r.retira) ? '🏦 Depositaste al banco' : ('↩ Rendiste'+(r.retira?(' a '+esc(r.retira)):'')))+'</b><span class="t2-m">− '+fmtBs(r.monto)+'</span></div>'; }).join('')+'</details>'+
       '<div class="t2-pie">Recibiste '+fmtBs0(E.cobrado)+' − rendiste '+fmtBs0(E.retirado)+' = '+fmtBs0(r2(E.cobrado-E.retirado))+'. Es lo mismo que «Le queda en la mano» del Cuadre de '+esc(mesN(E.mes))+'.</div></div>') : '';
   var h=izq+der+det;
   if(el._h!==h){ el.innerHTML=h; el._h=h; plataEnNodo(el); }   // 💵 (15/11, mejora 291)
