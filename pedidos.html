@@ -67276,7 +67276,7 @@ function showPedidoModal(id){
   var nav=(vec && vec.n>1) ? ('<div class="fl-nav">'+navB(vec.prev,-1)+'<span class="fl-navt">'+vec.i+' de '+vec.n+' · '+esc(nxDiaTxt(p.fecha))+'</span>'+navB(vec.next,1)+'</div>') : '';
   var html='<div class="modal-h fl-h"><h3>'+(atc?'ATC':rpt?'Reposición':'Pedido')+(p.oc?(' N° '+esc(p.oc)):'')+'</h3>'+nav+'<button class="modal-x" onclick="closeModal()">✕</button></div>'+
     '<div class="modal-b fl-b">'+clfVolverHtml(p.id)+((REV_VOLVER && REV_VOLVER.id===String(p.id)) ? '<button type="button" id="rev-volver" class="btn btn-ghost btn-sm" style="width:auto;margin-bottom:10px" onclick="revVolver()">← Volver a la revisión</button>' : '')+   // 👆 (19/10, §4ls PA-9)
-      top+modHtml+jntFichaHtml(p)+pdfPedidoHtml(p)+crvFichaHtml(p)+rdFichaHtml(p)+fichaQueHacer(p, N, ret)+atcFichaBoxHtml(p)+   // 📅 (14/11, mejora 217) el cliente pidió otro día por el bot · 🎧 (19/11) la ATC
+      top+modHtml+jntFichaHtml(p)+pdfPedidoHtml(p)+crvFichaAdm(p)+rdFichaHtml(p)+fichaQueHacer(p, N, ret)+atcFichaBoxHtml(p)+   // 📅 (14/11, mejora 217) el cliente pidió otro día por el bot · 🎧 (19/11) la ATC
       /* (24/10, dueño con un dibujo: «optimizar aún más el espacio») dos columnas desde arriba: a la izquierda «Antes de cargar» + lo que
          se carga; a la derecha dónde + camión. Así no queda el hueco debajo de los productos. */
       '<div class="fl-g"><div class="fl-izq">'+obsHtml+colCarga+'</div><div class="fl-lado">'+colDonde+colCamion+'</div></div>'+stockHtml+
@@ -78055,6 +78055,10 @@ function crvItemHtml(p){
 }
 /** 🔎 Para la ficha del pedido (Administración y Mis pedidos): el pedido de revisión, las pruebas y, si ya se decidió, de quién es, el motivo y
     el respaldo del instructivo. Todos lo ven. */
+/* 🚚 (28/12, dueño: «¿por qué en administración a logística le sale la ficha del cliente y todo eso? a ellos no les importa eso») La disputa (de quién es la
+   venta, el motivo, las capturas) NO sale en la ficha de Administración: tapaba qué cargar y dónde entregar. Se ve en «🔀 Ventas en pugna»
+   de «¿Quién lo atiende?» (y en la ficha abierta desde ahí) y en la de Mis pedidos de las vendedoras. */
+function crvFichaAdm(p){ var v=document.getElementById('view-qa'); return v && v.classList.contains('active') ? crvFichaHtml(p) : ''; }
 function crvFichaHtml(p){
   var c=crvDe(p); if(!c) return '';
   return '<div class="crv-it" style="margin:8px 0">'+
