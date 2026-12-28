@@ -33,9 +33,11 @@ let PASS = 0, FAIL = 0; const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.
   chk('5 · noviembre sale de las revisiones anteriores; «Todo» los junta', /noviembre/i.test(r.nov) && /Mirian Salazar\*? .*atendía a 1 cliente que compró con/.test(r.nov) && /3\s*clientes · 3 ventas · Bs 6\.600/.test(r.todo.replace(/\n/g, ' ')), [r.nov, r.todo.slice(0, 400)]);
   chk('6 · el Excel: quién con quién y venta por venta', r.arch === 'cruces-de-clientes-2026-12.xlsx' && r.n1 === 'Quién con quién' && r.filas[1] === 7, [r.arch, r.filas]);
   chk('7 · solo mira', r.igual);
-  await p.click('.czc-f summary'); await p.waitForTimeout(200); await p.click('.czc-l button'); await p.waitForTimeout(400);
+  await p.click('.czc-r.czc-f'); await p.waitForTimeout(200); await p.click('.czc-l button'); await p.waitForTimeout(400);
   chk('8 · tocar una fila muestra los clientes, y un cliente abre su pedido', await p.evaluate(() => document.getElementById('modal').classList.contains('on') && /CLIENTE A2/i.test(document.getElementById('modal-box').textContent)));
-  await p.evaluate(() => { closeModal(); qaPugnaPintar(); }); chk('8b · al repintarse sigue abierta', await p.evaluate(() => document.querySelector('.czc-f').open));
+  await p.evaluate(() => { closeModal(); qaPugnaPintar(); }); chk('8b · al repintarse sigue abierta', await p.evaluate(() => document.querySelector('.czc-r.czc-f').getAttribute('aria-expanded') === 'true' && !document.querySelector('.czc-l').hidden));
+  chk('8c · 👆 TODAS las filas se abren y muestran sus clientes, también las tablitas de abajo', await p.evaluate(() => { var B = [].slice.call(document.querySelectorAll('#czc .czc-r')), s = 0; B.forEach(b => { var L = b.nextElementSibling; if (L.hidden) b.click(); var n = +(b.querySelector('.czc-n').textContent.match(/\d+/) || [0])[0]; if (!L.hidden && L.offsetHeight > 20 && L.querySelectorAll('button').length >= n && n > 0) s++; }); return B.length > 8 && s === B.length; }));
+  chk('8d · …y abajo dicen quién lo atendía y con quién compró', /la atendía Juan Pablo Paredes · compró con Fernando Peinado/.test(await p.evaluate(() => document.querySelector('.czc-t .czc-l').textContent)));
   await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(200); chk('9 · en el celular no se sale de la pantalla', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   chk('sin errores de JavaScript', !errs.length, errs.slice(0, 3)); await b.close(); console.log(`\n${PASS} bien · ${FAIL} mal`); process.exit(FAIL ? 1 : 0);
 })();

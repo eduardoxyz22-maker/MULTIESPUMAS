@@ -10851,6 +10851,18 @@ function m416Poner(R){
 #mis-lista .mis-cf.p401 .p401-bs{flex:none;width:96px;text-align:right;font-weight:800;color:#132626;font-variant-numeric:tabular-nums}
 #mis-lista .mis-cf.p401 .mis-cf-pag{flex:none;width:86px;text-align:center}
 @media (max-width:700px){ #mis-lista .mis-cf.p401 .p401-bs{width:auto} #mis-lista .mis-cf.p401 .mis-cf-pag{width:auto} }
+/* 📱 (28/12, dueño: «prepara el arreglo del celular») EN EL CELULAR (≤700 px). 1: los entregados y pagados de «Mis pedidos» van en dos renglones —con
+   uno solo la página medía 511 px en una pantalla de 390 y los montos quedaban cortados a la derecha—. 2: los filtros, de a dos por renglón y del alto
+   del dedo (44 px). 3: las pestañas de Contabilidad, 2 × 2. Solo presentación; la compu y el iPad no cambian. `tests/test_celular.js`. */
+@media (max-width:700px){
+ #mis-lista .mis-cf{flex-wrap:wrap;gap:3px 9px;padding:9px 12px;min-width:0;min-height:44px} #mis-lista .mis-cf :is(.mis-cf-n,.mis-cf-v){display:none} #mis-lista .mis-cf .pico{order:8;margin-left:31px}
+ #mis-lista .mis-cf .mis-cf-d{width:auto;font-size:.78rem} #mis-lista .mis-cf .mis-cf-cli{flex:1 1 90px;min-width:0}
+ #mis-lista .mis-cf .mis-cf-p{order:9;flex:1 1 90px;min-width:0;font-size:.8rem} #mis-lista .mis-cf .mis-cf-pag{order:10} #mis-lista .mis-cf::after{content:'';order:7;flex:0 0 100%;height:0}
+ html body .filters:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ html body .filters .field{max-width:none!important;min-width:0!important;width:auto!important} html body .filters .field>:is(input,select,.seg){width:100%!important;min-width:0!important;max-width:none!important} html body .filters>.field>.seg:not([hidden]){display:flex} html body .filters>.field>.seg button{flex:1;padding-left:6px;padding-right:6px}
+ html body .filters .btn:not([hidden]){width:100%!important;min-height:44px;justify-content:center;margin:0!important;align-self:end} html body .mis-nuevo .filters>.field:first-child{grid-column:1/-1}
+ html body .seg.subtabs:not([hidden]){display:grid;grid-template-columns:1fr 1fr;width:100%} html body #cta-tab:not([hidden]){display:grid} html body .seg.subtabs button{min-height:44px;padding:0 6px;width:auto} html body #cta-tab button[data-val="cuadre"]:has(+ button[style*="none"]){grid-column:1/-1}
+}
 /* 367 · el cartel de arriba del pedido en una línea, con la agenda al costado (desde 1.120 px) */
 .p367{display:none}
 @media (min-width:1120px){
@@ -78205,6 +78217,17 @@ function czcDatos(per){
       su:czcGrupos(A, function(o){ var v={}; return o.at.map(function(n){ var s=sucursalDeVendedor(n, o.f)||'Sin sucursal'; return { k:s+' → '+o.sv, de:s, a:o.sv }; }).filter(function(x){ return v[x.k] ? false : (v[x.k]=1); }); }) };
   }) };
 }
+/* 👆 (28/12, dueño: «toco una fila y no se abre nada») Tocaba las tablitas de abajo, que no se abrían, con el «Tocá una fila» justo ahí. Ahora se abren
+   TODAS las filas (las de cada vendedor, «De qué sucursal a cuál» y «Quién vendió a clientes de otro») con un botón propio, sin `<details>`. */
+/* las iniciales del cliente, para el círculo de color */
+function czcIni(n){ var w=String(n||'').trim().split(/\s+/).filter(Boolean); return ((w[0]||'—').charAt(0)+(w[1]||'').charAt(0)).toUpperCase(); }
+function czcTocar(b){ var id=b.getAttribute('data-k'), L=b.nextElementSibling, ab=L.hidden; L.hidden=!ab; b.setAttribute('aria-expanded', ab?'true':'false'); CZC.ab[id]=ab; }
+function czcFila(id, cls, dentro, L, quien){
+  var ab=!!CZC.ab[id];
+  return '<button type="button" class="czc-r '+cls+'" data-k="'+esc(id)+'" aria-expanded="'+(ab?'true':'false')+'" onclick="czcTocar(this)">'+dentro+'</button><div class="czc-l"'+(ab?'':' hidden')+'>'+L.map(function(o){ var c=crvDe(o.p);
+    return '<button type="button" class="czc-k" onclick="showPedidoModal(\''+o.id.replace(/'/g,'')+'\')"><span class="czc-ini" aria-hidden="true">'+esc(czcIni(o.p.cliente))+'</span><span class="czc-k1"><b>'+esc(String(o.p.cliente||'—').trim())+'</b><small>'+esc(ocEtiq(o.p.oc))+(quien ? ' · ' : ' · vendido el ')+esc(fmtFechaCorta(o.f))+(quien ? '<br>la atendía '+esc(o.at.join(' y '))+' · compró con '+esc(o.v) : '')+'</small></span>'+
+      '<span class="czc-k2"><b>'+fmtBs0(o.bs)+'</b><em class="'+(c ? (c.r?'dec':'pend') : '')+'">'+esc(czcEstado(o.p))+'</em></span><i aria-hidden="true">›</i></button>'; }).join('')+'</div>';
+}
 function czcCli(n){ return n+' cliente'+(n===1?'':'s'); }
 function czcEstado(p){ var c=crvDe(p); return !c ? 'sin reclamo' : (c.r ? 'decidido: es de '+c.r : 'revisión pedida por '+(c.por||'—')); }
 function czcPerTxt(D){ return D.per==='todo' ? ('Todo lo guardado'+(D.desde?' (desde el '+fmtFechaCorta(D.desde)+')':'')) : mesNombre(D.per); }
@@ -78213,7 +78236,7 @@ function czcHtml(){
   var h='<div class="czc" id="czc"><div class="czc-h"><b>📊 Consolidado de cruces</b><select id="czc-per" aria-label="Período" onchange="czcPer(this.value)">'+
     D.meses.map(function(m){ return '<option value="'+m+'"'+(m===D.per?' selected':'')+'>'+esc(mesNombre(m))+'</option>'; }).join('')+'<option value="todo"'+(D.per==='todo'?' selected':'')+'>Todo lo guardado</option></select>'+
     '<span style="flex:1"></span>'+(tot ? '<button type="button" class="btn btn-sm btn-ghost" onclick="czcCopiar()">📋 Copiar</button><button type="button" class="btn btn-sm btn-ghost" onclick="czcExcel()">⬇️ Excel</button>' : '')+'</div>'+
-    '<p class="crv-s" style="margin:4px 0 10px">Clientes que un vendedor atendía en Kommo y terminaron comprando con otro de la misma marca: dónde los atendían y dónde compraron.</p>';
+    '<p class="crv-s" style="margin:4px 0 10px">Clientes que un vendedor atendía en Kommo y terminaron comprando con otro de la misma marca: dónde los atendían y dónde compraron. <b>👆 Tocá cualquier fila para ver los clientes.</b></p>';
   if(!tot) return h+'<p class="rd-vacio">No hay cruces en este período.</p></div>';
   h+='<div class="czc-m">'+D.marcas.map(function(m){ return '<div class="czc-c" style="border-top-color:'+m.g.col+'"><span>'+m.g.ico+' '+esc(m.g.lbl)+'</span><b>'+m.s.cli+'</b><small>'+(m.s.cli===1?'cliente':'clientes')+' · '+m.s.n+' venta'+(m.s.n===1?'':'s')+' · '+fmtBs0(m.s.bs)+'</small></div>'; }).join('')+'</div>';
   D.marcas.forEach(function(m){
@@ -78223,16 +78246,15 @@ function czcHtml(){
       h+='<div class="czc-v"><div class="czc-vt"><b>'+esc(x.d.n)+'</b> <span>los atendía en '+esc(x.suc.join(' / '))+'</span><em>'+czcCli(x.s.cli)+' · '+fmtBs0(x.s.bs)+'</em></div>';
       x.a.forEach(function(a){
         var id=m.g.k+'|'+x.k+'|'+a.k;
-        h+='<details class="czc-f"'+(CZC.ab[id]?' open':'')+' data-k="'+esc(id)+'" ontoggle="CZC.ab[this.dataset.k]=this.open"><summary><span class="czc-q">'+(a.s.cli===1?'compró':'compraron')+' con <b>'+esc(a.d.n)+'</b> en <b>'+esc(a.d.suc)+'</b></span>'+
-          '<i class="czc-b"><i style="width:'+Math.max(4, Math.round(a.s.cli/x.s.cli*100))+'%;background:'+m.g.col+'"></i></i><span class="czc-n"><b>'+a.s.cli+'</b> '+(a.s.cli===1?'cliente':'clientes')+'</span><span class="czc-p">'+fmtBs0(a.s.bs)+'</span></summary>'+
-          '<div class="czc-l">'+a.L.map(function(o){ var c=crvDe(o.p); return '<button type="button" onclick="showPedidoModal(\''+o.id.replace(/'/g,'')+'\')"><span>'+esc(ocEtiq(o.p.oc))+'</span><b>'+esc(String(o.p.cliente||'—').trim())+'</b><span>'+esc(fmtFechaCorta(o.f))+'</span><span>'+fmtBs0(o.bs)+'</span><em class="'+(c ? (c.r?'dec':'pend') : '')+'">'+esc(czcEstado(o.p))+'</em></button>'; }).join('')+'</div></details>';
+        h+=czcFila(id, 'czc-f', '<span class="czc-q">'+(a.s.cli===1?'compró':'compraron')+' con <b>'+esc(a.d.n)+'</b> en <b>'+esc(a.d.suc)+'</b></span>'+
+          '<i class="czc-b"><i style="width:'+Math.max(4, Math.round(a.s.cli/x.s.cli*100))+'%;background:'+m.g.col+'"></i></i><span class="czc-n"><b>'+a.s.cli+'</b> '+(a.s.cli===1?'cliente':'clientes')+'</span><span class="czc-p">'+fmtBs0(a.s.bs)+'</span>', a.L);
       });
       h+='</div>';
     });
-    var tab=function(tit, c1, G, f){ return '<div class="czc-t"><div class="czc-tt">'+tit+'</div><table><thead><tr><th>'+c1+'</th><th>Clientes</th><th>Bs</th></tr></thead><tbody>'+G.map(function(g){ return '<tr><td>'+f(g)+'</td><td>'+g.s.cli+'</td><td>'+fmtBs0(g.s.bs)+'</td></tr>'; }).join('')+'</tbody></table></div>'; };
-    h+='<div class="czc-2">'+tab('De qué sucursal a cuál', 'Atendido → compró', m.su, function(g){ return esc(g.d.de)+' → <b>'+esc(g.d.a)+'</b>'; })+tab('Quién vendió a clientes de otro', 'Vendedor', m.ve, function(g){ return '<b>'+esc(g.d.n)+'</b>'; })+'</div></div>';
+    var tab=function(tit, c1, G, f, k){ return '<div class="czc-t"><div class="czc-tt">'+tit+'</div><div class="czc-th"><span>'+c1+'</span><span>Clientes</span><span>Bs</span></div>'+G.map(function(g){ return czcFila(m.g.k+'|'+k+'|'+g.k, 'czc-s', '<span class="czc-q">'+f(g)+'</span><span class="czc-n">'+g.s.cli+'</span><span class="czc-p">'+fmtBs0(g.s.bs)+'</span>', g.L, true); }).join('')+'</div>'; };
+    h+='<div class="czc-2">'+tab('De qué sucursal a cuál', 'Atendido → compró', m.su, function(g){ return esc(g.d.de)+' → <b>'+esc(g.d.a)+'</b>'; }, 'su')+tab('Quién vendió a clientes de otro', 'Vendedor', m.ve, function(g){ return '<b>'+esc(g.d.n)+'</b>'; }, 've')+'</div></div>';
   });
-  return h+'<p class="crv-s" style="margin:8px 0 0">Tocá una fila para ver los clientes. Que Kommo muestre una charla no quiere decir que la venta sea de esa persona: eso se decide abajo, caso por caso.'+(D.desde?' Lo guardado empieza el '+esc(fmtFechaCorta(czcVentas().slice(-1)[0].f))+'.':'')+'</p></div>';
+  return h+'<p class="crv-s" style="margin:8px 0 0">Que Kommo muestre una charla no quiere decir que la venta sea de esa persona: eso se decide abajo, caso por caso.'+(D.desde?' Lo guardado empieza el '+esc(fmtFechaCorta(czcVentas().slice(-1)[0].f))+'.':'')+'</p></div>';
 }
 function czcPer(v){ CZC.per=v; var e=document.getElementById('czc'); if(e) e.outerHTML=czcHtml(); }
 function czcTexto(){
@@ -90784,12 +90806,19 @@ function vdIniciar(){
 .czc-h{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:1rem; } .czc-h select{ min-height:36px; border:1px solid #cbd5e1; border-radius:9px; padding:4px 10px; font:inherit; font-size:.85rem; background:#fff; color:inherit; width:auto; }
 .czc-m{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; } .czc-c{ border:1px solid #e5e7eb; border-top:4px solid; border-radius:12px; padding:10px 12px; } .czc-c span{ display:block; font-weight:700; font-size:.85rem; } .czc-c b{ font-size:1.9rem; line-height:1.15; font-variant-numeric:tabular-nums; } .czc-c small{ display:block; color:#4b5563; font-size:.78rem; }
 .czc-g{ margin-top:14px; } .czc-gt{ font-weight:800; font-size:.92rem; border-left:4px solid; padding-left:8px; margin-bottom:8px; }
-.czc-v{ border:1px solid #e5e7eb; border-radius:12px; margin-bottom:8px; overflow:hidden; } .czc-vt{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; padding:9px 12px; background:#f3f7f8; } .czc-vt span{ color:#4b5563; font-size:.8rem; } .czc-vt em{ margin-left:auto; font-style:normal; font-weight:700; font-size:.85rem; }
-.czc-f{ border-top:1px solid #eef1f4; } #czc .czc-f>summary{ display:grid; grid-template-columns:minmax(0,1fr) 90px 88px 92px; align-items:center; gap:10px; padding:9px 12px; cursor:pointer; font-size:.86rem; list-style:none; min-height:44px; } #czc .czc-f>summary::-webkit-details-marker{ display:none; } #czc .czc-f>summary:hover{ background:#f8fbfc; }
-.czc-q::before{ content:'▸ '; color:#64748b; } .czc-f[open] .czc-q::before{ content:'▾ '; } .czc-b{ height:8px; border-radius:4px; background:#eef1f4; overflow:hidden; } .czc-b i{ display:block; height:100%; border-radius:4px; } .czc-n,.czc-p{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.czc-l{ padding:2px 12px 10px; } .czc-l button{ display:grid; grid-template-columns:78px minmax(0,1fr) 54px 88px 170px; gap:8px; align-items:center; width:100%; text-align:left; border:0; border-top:1px solid #f1f5f9; background:none; padding:7px 4px; font:inherit; font-size:.8rem; color:inherit; cursor:pointer; } .czc-l button:hover{ background:#f0fdfa; } .czc-l em{ font-style:normal; font-size:.75rem; color:#4b5563; } .czc-l em.dec{ color:#065f46; font-weight:700; } .czc-l em.pend{ color:#92400e; font-weight:700; } .czc-l span:nth-child(4){ text-align:right; }
-.czc-2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; } .czc-t{ border:1px solid #e5e7eb; border-radius:12px; padding:9px 12px; min-width:0; } .czc-tt{ font-weight:700; font-size:.84rem; margin-bottom:4px; } .czc-t table{ width:100%; border-collapse:collapse; font-size:.82rem; } .czc-t th{ background:none!important; color:#4b5563!important; font-size:.74rem; text-align:left; padding:3px 0; border:0; text-transform:none; letter-spacing:0; } .czc-t td{ padding:5px 0; border-top:1px solid #f1f5f9; } .czc-t :is(th,td):not(:first-child){ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; padding-left:8px; }
-@media(max-width:700px){ .czc{ padding:11px; } .czc-2{ grid-template-columns:1fr; } #czc .czc-f>summary{ grid-template-columns:minmax(0,1fr) auto; } .czc-f summary .czc-b{ display:none; } .czc-p{ grid-column:2; } .czc-vt em{ margin-left:0; flex-basis:100%; } .czc-l button{ grid-template-columns:minmax(0,1fr) auto; } .czc-l em{ grid-column:1/-1; } }
+.czc-v{ border:1px solid #d5dfe3; border-radius:12px; margin-bottom:12px; overflow:hidden; } .czc-vt{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; padding:9px 12px; background:#f3f7f8; } .czc-vt span{ color:#4b5563; font-size:.8rem; } .czc-vt em{ margin-left:auto; font-style:normal; font-weight:700; font-size:.85rem; }
+.czc-r{ display:grid; align-items:center; gap:10px; width:100%; min-height:44px; padding:9px 12px; border:0; border-top:1px solid #eef1f4; background:none; font:inherit; font-size:.86rem; color:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:rgba(0,181,173,.18); } .czc-r:hover{ background:#f6fafb; } .czc-r[aria-expanded="true"]{ background:var(--czc-f); } .czc-r:focus-visible{ outline:3px solid #00B5AD; outline-offset:-3px; } .czc-r.czc-f{ grid-template-columns:minmax(0,1fr) 90px 88px 92px; } .czc-r.czc-s, .czc-th{ grid-template-columns:minmax(0,1fr) 56px 84px; gap:8px; } .czc-r.czc-s{ padding:6px 4px; font-size:.82rem; min-height:40px; } .czc-th{ display:grid; color:#4b5563; font-size:.74rem; padding:3px 4px; } .czc-th span:not(:first-child){ text-align:right; }
+.czc-q::before{ content:'▸ '; color:#64748b; } .czc-r[aria-expanded="true"] .czc-q::before{ content:'▾ '; } .czc-b{ height:8px; border-radius:4px; background:#eef1f4; overflow:hidden; } .czc-b i{ display:block; height:100%; border-radius:4px; } .czc-n,.czc-p{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+/* 👤 (28/12, dueño: «quizás letras otro color, o tipografía o algún distintivo») Los CLIENTES se distinguen de las filas de vendedores: el color de su marca
+   en la franja, el círculo con sus iniciales y el nombre; el fondo, teñido. */
+.czc-g{ --czc:#0f766e; --czc-s:#00B5AD; --czc-f:#e6f6f4; --czc-b:#b9e2de; } .czc-g[data-m="suena"]{ --czc:#8a4b00; --czc-s:#FFD400; --czc-f:#fff8dc; --czc-b:#f0dc8c; }
+.czc-l{ display:grid; gap:7px; padding:10px 12px 13px 26px; background:var(--czc-f); border-top:1px solid var(--czc-b); }
+.czc-ini{ flex:none; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:var(--czc); color:#fff; font-weight:800; font-size:.76rem; letter-spacing:.02em; } .czc-l[hidden]{ display:none!important; }
+.czc-k{ display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:8px 10px 8px 14px; background:#fff; border:1px solid var(--czc-b); border-left:5px solid var(--czc-s); border-radius:10px; font:inherit; color:inherit; text-align:left; cursor:pointer; } .czc-k:hover{ border-color:var(--czc-s); } .czc-k:focus-visible{ outline:3px solid #00B5AD; outline-offset:1px; }
+.czc-k1{ flex:1 1 auto; min-width:0; } .czc-k1 b{ display:block; color:var(--czc); font-weight:800; letter-spacing:.01em; font-size:.88rem; overflow-wrap:anywhere; } .czc-k1 small{ display:block; margin-top:2px; font-size:.77rem; line-height:1.45; color:#4b5563; } .czc-k2{ flex:none; text-align:right; } .czc-k2 b{ display:block; font-size:.88rem; font-variant-numeric:tabular-nums; } .czc-k2 em{ display:inline-block; margin-top:3px; max-width:170px; font-style:normal; font-size:.73rem; font-weight:700; padding:1px 8px; border-radius:999px; background:#eef1f4; color:#475569; } .czc-k2 em.dec{ background:#d1fae5; color:#065f46; } .czc-k2 em.pend{ background:#fef3c7; color:#92400e; } .czc-k>i{ flex:none; font-style:normal; font-size:1.2rem; color:#64748b; }
+.czc-t .czc-l{ padding:8px; border-radius:0 0 10px 10px; border-top:0; }
+.czc-2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:start; } .czc-t{ border:1px solid #e5e7eb; border-radius:12px; padding:9px 12px; min-width:0; } .czc-tt{ font-weight:700; font-size:.84rem; margin-bottom:4px; }
+@media(max-width:700px){ .czc{ padding:11px; } .czc-2{ grid-template-columns:1fr; } .czc-r.czc-f{ grid-template-columns:minmax(0,1fr) auto; } .czc-f .czc-b{ display:none; } .czc-f .czc-p{ grid-column:2; } .czc-vt em{ margin-left:0; flex-basis:100%; } .czc-l{ padding:8px; } .czc-k{ gap:9px; padding:8px 9px; } }
 #qa-pugna .qa-pg-cuerpo > p.crv-s, #qa-pugna .crv-cxs > p.crv-s{ font-size:.8rem; color:#4b5563; line-height:1.4; }
 #qa-pugna .qa-pg-cuerpo details > summary{ font-size:.88rem; }
 .qa-cab{ display:flex; flex-direction:column; gap:2px; margin-bottom:12px; } .qa-cab b{ font-size:1.12rem; } .qa-cab span{ color:var(--txt-2,#5b6b7a); font-size:.88rem; }
