@@ -673,6 +673,10 @@ def _pagina_rara(data, key):
         return True
     return not data["_embedded"][key] and "next" in (data.get("_links", {}) or {})
 
+# ⚡ (28/12, dueño: «¿y no se disparó la actualización 26, 27 y 28?») Diciembre pasó los 40.000 movimientos de Kommo el 26/12 y el tope de 400 páginas
+# (de 100) frenaba el dashboard entero. Un mes fuerte ronda las 500; con 2.000 sobra, y si algún día se llega, sigue sin publicarse nada cortado.
+EVENTOS_MAX_PAG = 2000
+
 def fetch_paginated(path, base_params, key, max_pages=500, sleep=0.18, esencial=True, tope_ok=False):
     """`esencial=False` = lo que el panel puede mostrar vacío sin mentir (teléfonos para duplicados, razones de pérdida,
     nombres de productos): si falla, el diagnóstico lo dice y el panel sale igual. Todo lo demás va a `_FALLAS`.
@@ -2308,7 +2312,8 @@ def main():
         "filter[entity][]": "lead",
         "filter[created_at][from]": int(m_start.timestamp()),
         "filter[created_at][to]":   int(m_end.timestamp()),
-        "limit": 100}, "events", max_pages=400, sleep=0.15)
+        "limit": 100}, "events", max_pages=EVENTOS_MAX_PAG, sleep=0.15)
+    print(f"     → {len(raw_ev)} movimientos ({-(-len(raw_ev)//100)} páginas de hasta {EVENTOS_MAX_PAG})")
     events = {}
     _ev_tally = {}      # censo: tipo de evento → [humanos, bot] (queda en el DIAG para auditar)
     # Eventos que SÍ son seguimiento real de la vendedora hacia el lead.
