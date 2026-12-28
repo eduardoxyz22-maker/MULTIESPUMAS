@@ -499,7 +499,7 @@ console.log('\n── 8. La página: el cartel en «Nuevo pedido» ──');
     var her = heredarMarcas([{ desc:'COLCHON', cant:1 }], STATE.find(x => x.id === 'crvP1').productos); out.hereda = !!(her[0].crv && her[0].crv.por === 'Carola Chavez');
     /* Administración */
     var vqa = document.getElementById('view-qa'); vqa.classList.add('active');
-    var pug = function () { qaPugnaPintar(); var bx = document.getElementById('qa-pugna'); return { oculto: bx.hidden, txt: bx.textContent, html: bx.innerHTML, abierto: !!(bx.querySelector('details') || {}).open, items: bx.querySelectorAll('.crv-cx').length }; };
+    var pug = function () { qaPugnaPintar(); var bx = document.getElementById('qa-pugna'); return { oculto: bx.hidden, txt: bx.textContent, html: bx.innerHTML, abierto: !!(bx.querySelector('details.qa-pugna') || {}).open, items: bx.querySelectorAll('.crv-cx').length }; };
     var hacerAdm = function () { try { return (admHacerDatos() || []).filter(function (x) { return x && /^cr[vx]$/.test(x.k); }).length; } catch (e) { return 'err:' + e.message; } };
     UNLOCKED = false; var P0 = pug(); out.sinClave = P0.oculto && P0.txt === '';
     UNLOCKED = true; var P1 = pug(); out.pugna = P1; out.hacerAdmN = hacerAdm();

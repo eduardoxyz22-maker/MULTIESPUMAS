@@ -78646,7 +78646,17 @@ function czcHtml(){
   });
   return h+'<p class="crv-s" style="margin:8px 0 0">Que Kommo muestre una charla no quiere decir que la venta sea de esa persona: eso se decide abajo, caso por caso.'+(D.desde?' Lo guardado empieza el '+esc(fmtFechaCorta(czcVentas().slice(-1)[0].f))+'.':'')+'</p></div>';
 }
-function czcPer(v){ CZC.per=v; var e=document.getElementById('czc'); if(e) e.outerHTML=czcHtml(); }
+/* 📊 (28/12, dueño, con la captura de la pestaña: «¿y el consolidado de compras por tienda y ese cruce que hablamos dónde se ve?») En su propio
+   recuadro, a la vista y arriba de «Ventas en pugna» (antes quedaba adentro, cerrado y sin nombrarlo). Sigue siendo solo con la contraseña. */
+var CZC_ABIERTO=false;
+function czcCajaHtml(){
+  var D=czcDatos(CZC.per);
+  return '<details class="qa-czc"'+(CZC_ABIERTO?' open':'')+' data-a="'+(CZC_ABIERTO?1:0)+'" ontoggle="if(this.open!==(this.dataset.a===\'1\')){CZC_ABIERTO=this.open;this.dataset.a=this.open?\'1\':\'0\'}">'+
+    '<summary><span class="qa-czc-t"><b>📊 Consolidado de cruces</b><small>Quién atendía al cliente y en qué tienda compró · '+esc(D.per==='todo'?'todo lo guardado':mesNombre(D.per))+' · 🔒 solo con la contraseña</small></span>'+
+    D.marcas.map(function(m){ return '<span class="qa-czc-n" style="border-color:'+m.g.col+'">'+m.g.ico+' '+esc(m.g.lbl)+' <b>'+m.s.cli+'</b></span>'; }).join('')+'<span class="qa-czc-v"></span></summary>'+
+    '<div class="qa-pg-cuerpo crv-modal">'+czcHtml()+'</div></details>';
+}
+function czcPer(v){ CZC.per=v; qaPugnaPintar(); }
 function czcTexto(){
   var D=czcDatos(CZC.per), L=['📊 *CRUCES DE CLIENTES* · '+czcPerTxt(D)];
   D.marcas.forEach(function(m){ if(!m.L.length) return;
@@ -78681,8 +78691,8 @@ function qaPugnaPintar(){
   var res=(L.length ? '<b class="qa-pg-n">'+L.length+' '+(L.length===1?'pedido':'pedidos')+' de revisión</b>' : '✅ sin pedidos de revisión')+' · '+X.length+' '+(X.length===1?'cruce':'cruces')+' en '+CRX_DIAS+' días'+
     (RV ? (' · 🔎 revisión: '+RV.mm.length+' de la misma marca') : '');
   box.hidden=false; if(v && v.classList.contains('active')) setTimeout(crvIaAuto, 600);   // 🤖 (12/12) las pre-decisiones que faltan, solo con «¿Quién lo atiende?» a la vista
-  box.innerHTML='<details class="qa-pugna"'+(abre?' open':'')+' data-a="'+(abre?1:0)+'" ontoggle="if(this.open!==(this.dataset.a===\'1\')){QA_PUGNA_ABIERTO=this.open;this.dataset.a=this.open?\'1\':\'0\'}"><summary><b>🔀 Ventas en pugna</b> <span class="qa-pg-res">'+res+'</span> <span class="qa-pg-clave">🔒 solo con la contraseña</span></summary>'+
-    '<div class="qa-pg-cuerpo crv-modal">'+czcHtml()+crvCuerpoHtml()+'</div></details>';
+  box.innerHTML=czcCajaHtml()+'<details class="qa-pugna"'+(abre?' open':'')+' data-a="'+(abre?1:0)+'" ontoggle="if(this.open!==(this.dataset.a===\'1\')){QA_PUGNA_ABIERTO=this.open;this.dataset.a=this.open?\'1\':\'0\'}"><summary><b>🔀 Ventas en pugna</b> <span class="qa-pg-res">'+res+'</span> <span class="qa-pg-clave">🔒 solo con la contraseña</span></summary>'+
+    '<div class="qa-pg-cuerpo crv-modal">'+crvCuerpoHtml()+'</div></details>';
 }
 function crvAbierta(){ var mo=document.getElementById('modal'), b=document.getElementById('modal-box'); return !!(mo && mo.classList.contains('on') && b && b.querySelector('.crv-modal')); }
 /* ⚖️📎 (12/12, dueño: «falta la opción que él puede escribir el motivo por qué se llegó a la decisión o qué respaldo del instructivo está usando…
@@ -91185,6 +91195,12 @@ function vdIniciar(){
 /* 📞 (20/11) ¿Quién lo atiende? */
 #view-qa .qa-card{ max-width:860px; margin:0 auto; }
 #qa-pugna{ margin:12px 0 4px; }
+#qa-pugna .qa-czc{ border:1px solid #b9e2de; border-left:4px solid #00A09A; border-radius:12px; background:#f3fbfa; color:#1f2937; padding:10px 12px; margin-bottom:12px; }
+#qa-pugna .qa-czc>summary{ cursor:pointer; list-style:none; display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; min-height:44px; } #qa-pugna .qa-czc>summary::-webkit-details-marker{ display:none; }
+.qa-czc-t{ flex:1 1 260px; min-width:0; } .qa-czc-t b{ font-size:1rem; } .qa-czc-t small{ display:block; font-size:.8rem; color:#475569; margin-top:2px; }
+.qa-czc-n{ border:1px solid; border-radius:999px; background:#fff; padding:5px 12px; font-size:.86rem; font-weight:700; white-space:nowrap; } .qa-czc-n b{ font-size:1.05rem; }
+.qa-czc-v{ background:#00746c; color:#fff; border-radius:10px; padding:9px 14px; font-weight:800; font-size:.86rem; } .qa-czc-v::before{ content:'▾ Ver'; } .qa-czc[open] .qa-czc-v::before{ content:'▴ Cerrar'; }
+.qa-czc .czc-h>b{ display:none; } .qa-czc .qa-pg-cuerpo{ margin-top:10px; }
 #qa-pugna .qa-pugna{ border:1px solid #c7d2fe; border-left:4px solid #6366f1; border-radius:12px; background:#f8faff; color:#1f2937; padding:8px 12px; }
 #qa-pugna summary{ cursor:pointer; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; padding:2px 0; }
 #qa-pugna .qa-pg-res{ font-size:.82rem; color:#374151; }
