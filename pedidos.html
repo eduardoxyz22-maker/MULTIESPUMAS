@@ -1905,6 +1905,7 @@ html.tema-santa-cruz .nav button.active{ background:#047857; border-color:#04785
 html.tema-anio-nuevo{ --grad-header:linear-gradient(135deg,#0b1d3a,#1e3a8a,#312e81,#172554,#1e1b4b,#0b1d3a); }
 html.tema-anio-nuevo .header{ overflow:hidden; }
 html.tema-anio-nuevo .logo-h::before{ content:'🎆 '; }
+@media(max-width:560px){ html.tema-anio-nuevo .logo-h::before{ content:none; } }   /* en el celular partía el nombre en dos renglones */
 html.tema-anio-nuevo .logo-s{ color:#fde68a; }
 html.tema-anio-nuevo .hstat-v{ color:#fde68a; }
 html.tema-anio-nuevo .nav button.active{ background:#1e3a8a; border-color:#1e3a8a; }
@@ -3283,7 +3284,7 @@ body.bkg-tiembla > .header, body.bkg-tiembla > .nav, body.bkg-tiembla > .wrap{an
   var temaMes=function(d){
     var y=d.getUTCFullYear(), m=d.getUTCMonth(), dd=d.getUTCDate();
   var antesPascua=Math.round((pascua(y)-Date.UTC(y,m,dd))/864e5);
-    var t = m===9 ? 'halloween' : m===10 ? 'todos-santos' : ((m===11&&dd===31)||(m===0&&dd<=2)) ? 'anio-nuevo' : m===11 ? 'navidad'
+    var t = m===9 ? 'halloween' : m===10 ? 'todos-santos' : ((m===11&&(dd===31||(y===2026&&dd>=28)))||(m===0&&dd<=2)) ? 'anio-nuevo' : m===11 ? 'navidad'
           : (antesPascua>=47&&antesPascua<=52) ? 'carnaval' : (m===4&&dd>=20&&dd<=27) ? 'madre' : (m===7&&dd<=7) ? 'patria'
           : (m===8&&dd>=18&&dd<=24) ? 'santa-cruz' : 'espuma';
     return t;
@@ -91631,6 +91632,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     nom=String(v||nom||'').trim();
     return { k:(v ? 'v:'+v : rol+':'+nom).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''), n:nom.split(/\s+/)[0]||'' };
   }
+  window.fiestaPersona=persona;   // 🎆 (28/12) también la usa el saludo del 31
   function nombre(){ return persona().n; }
   function blokiNavidad(){
     var cl=document.documentElement.classList, quita=[];
@@ -91762,6 +91764,38 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     document.body.appendChild(sc);
   }
   window.nav3dCargar=cargar;
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', cargar); else cargar();
+})();
+</script>
+<script>
+/* 🎆 AÑO NUEVO 2027 DE JARVIS (28/12; dueño: «ok publica y jarvis te paso el diseño de año nuevo en el drive»; Drive «Actualización · Cuenta al
+   31 y saludo de Eduardo · Para Claudio»). `ano2027/` (ruta.js, saludo.js, panel-montaje.js, dos CSS y las imágenes) se baja SOLO con el tema
+   de Año Nuevo, que en 2026 arranca el 28/12 (`temaMes`): la cabecera dice «Faltan 3 / Faltan 2 / Falta 1 para el 31», el 31 y hasta el 2/1
+   «Feliz Año Nuevo 2027», con el camión, la ciudad y los fuegos (tocar los números repite los fuegos). El 31, el SALUDO de Eduardo con Bloki y el
+   nombre de quien usa el panel (`fiestaPersona`, la del regalo de Nochebuena): una vez por persona y aparato, cuando no hay un pedido a medio
+   cargar ni otra ventana; se relee tocando el 2027. Solo dibuja: nada va a la red ni a la planilla. Si algo no carga, queda la calle de siempre.
+   Cambiar los archivos = subir `ANIO27_V`. Playwright: solo con `ANIO27_PRUEBA`. `tests/test_anio2027.js`. */
+(function(){
+  var ANIO27_V='20261228a', F=null, quien=null;
+  function va(){ try{ if(navigator.webdriver && !window.ANIO27_PRUEBA) return false; }catch(e){} return document.documentElement.classList.contains('tema-anio-nuevo'); }
+  function sabe(){   // la persona, cuando ya dijo quién es
+    try{ if(quienActivo() && !quienSesion()) return null; }catch(e){}
+    if(document.querySelector('#quien:not([hidden]), .login-ov:not([hidden])')) return null;
+    var P=window.fiestaPersona ? window.fiestaPersona() : null; return P && P.k && P.k!==':' ? P : { k:'equipo', n:'' };
+  }
+  function ocupado(){
+    if(document.querySelector('#quien:not([hidden]), #anu-grito:not([hidden]), .login-ov:not([hidden])')) return true;
+    try{ return /^(pedido|corrigiendo|guardando|enviando|pago|ventana|escribiendo)$/.test(verOcupado()); }catch(e){ return false; }
+  }
+  function mirar(){ if(!F) return; var P=sabe(), k=P ? P.k : ''; if(k===quien) return; quien=k; if(P) F.entrar({ id:P.k, nombre:P.n }); else F.salir(); }
+  function montar(){ if(F || !va() || !window.MEAnioNuevo) return; try{ F=window.MEAnioNuevo({ ocupado:ocupado }); }catch(e){ F=null; } if(F){ F.listo.then(function(ok){ if(!ok) F=null; else mirar(); }); setInterval(mirar, 1500); } }
+  window.anio27=function(){ return F; };
+  function cargar(){
+    if(!va() || document.getElementById('anio27-js')) return;
+    ['panel-montaje.css','saludo.css'].forEach(function(f){ var l=document.createElement('link'); l.rel='stylesheet'; l.href='ano2027/'+f+'?v='+ANIO27_V; document.head.appendChild(l); });
+    var L=['ruta.js','saludo.js','panel-montaje.js'];
+    (function sig(i){ if(i>=L.length) return montar(); var s=document.createElement('script'); if(!i) s.id='anio27-js'; s.src='ano2027/'+L[i]+'?v='+ANIO27_V; s.onload=function(){ sig(i+1); }; document.body.appendChild(s); })(0);
+  }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', cargar); else cargar();
 })();
 </script>

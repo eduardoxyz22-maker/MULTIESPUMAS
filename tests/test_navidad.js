@@ -73,8 +73,8 @@ function armarDashboard(){
   chk('2 · se prende el 1/12 a las 00:00 de Bolivia', r.nav, r.nav);
   r = await pedidos('2026-12-01T03:59:00Z');   // 30/11 23:59 en Bolivia
   chk('2 · el 30/11 a las 23:59 de Bolivia (03:59 UTC del 1/12) todavía no', !r.nav && !r.hw, r);
-  r = await pedidos('2026-12-31T03:59:00Z');   // 30/12 23:59 en Bolivia
-  chk('2 · el 30/12 a las 23:59 de Bolivia sigue', r.nav, r.nav);
+  r = await pedidos('2026-12-28T03:59:00Z');   // 27/12 23:59 en Bolivia (28/12: en 2026 Año Nuevo arranca el 28)
+  chk('2 · el 27/12 a las 23:59 de Bolivia sigue', r.nav, r.nav);
   /* 🎆 (27/10, §4ni) Desde el 31/12 es Año Nuevo (el dueño eligió los temas del año: «Año Nuevo, del 31/12 al 2/1»). */
   r = await pedidos('2027-01-01T03:59:00Z');   // 31/12 23:59 en Bolivia
   chk('2 · el 31/12 ya es Año Nuevo (§4ni), sin Navidad', !r.nav && r.anio, r);

@@ -1,0 +1,12 @@
+/* Se mantiene la cabecera original, con el botón Chat (sacarlo lo decide el dueño aparte). */
+.me31-capa{position:absolute;inset:0 0 auto;pointer-events:none;isolation:isolate;z-index:0;overflow:hidden;visibility:hidden}
+.me31-capa[hidden]{display:none!important}
+.header.me31-ok{background:#0c1739;isolation:isolate;animation:none}
+.header.me31-ok > .me31-capa{visibility:visible}
+.header.me31-ok > .h-ruta{visibility:hidden;height:clamp(82px,6.6vw,115px);pointer-events:none}
+.header.me31-ok > .h-ruta *{animation-play-state:paused!important}
+.header.me31-ok > #hdr-fx,.header.me31-ok > #h-cielo{visibility:hidden}
+.header.me31-ok > .header-in{z-index:1}
+.header.me31-ok .me27-ano:focus-visible{outline:2px solid #ffdf75}
+@media(max-width:720px){.header.me31-ok > .h-ruta{height:86px}}
+@media print{.me31-capa{display:none!important}}
