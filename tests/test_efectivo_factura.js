@@ -70,9 +70,14 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
     ver('Fernando Peinado'); await esperar(60); ficha().click(); await esperar(120);
     out.chofer=[].slice.call(document.querySelectorAll('#efe-mano .efe-mano-blq')).filter(function(x){ return /Luis Pierre/.test(x.innerText); }).map(function(x){ return x.querySelectorAll('.efe-gr').length; });
     closeModal(); await esperar(60);
+    ver(''); await esperar(60); var tx=ficha().innerText.replace(/\s+/g,' '), nu=function(x){ return parseMonto(x); };
+    out.sumTodos={ tot:nu((tx.match(/Bs ([\d.,]+)/)||[])[1]), partes:(tx.match(/(con factura|sin factura|sin anotar|con un chofer) Bs [\d.,]+/g)||[]).map(function(x){ return nu(x.replace(/.*Bs /,'')); }), txt:tx };
+    var _i2=L.filter(function(p){ return p.id==='i2'; })[0], _mp=_i2.metodoPago; _i2.metodoPago=textoCobros([{ metodo:'Efectivo', monto:600, fecha:'2026-11-02', nota:'100' }]); L.push(R('i9', 'Isabel Robledo', 300, '2026-11-08'));
+    await refrescarEstado(); ver('Isabel Robledo'); await esperar(80); out.nada=ficha().innerText.replace(/\s+/g,' '); L.pop(); _i2.metodoPago=_mp; await refrescarEstado(); await esperar(60);
     window.EFE_NOTAS_PRUEBA=1; ver(''); await esperar(60); ficha().click(); await esperar(120);
     var tot=efeManoDatos('').T.mano, nv=function(){ return [].slice.call(document.querySelectorAll('#efe-notas .ep-row')).map(function(g){ return g.innerText.replace(/\s+/g,' '); }); };
     out.nt={ n:nv().length, tot:document.querySelector('#efe-notas .ep-total').innerText.replace(/\s+/g,' '), esp:fmtBs(tot) };
+    out.nt.cards=[].slice.call(document.querySelectorAll('#efe-notas .ep-card:not(.ep-total)')).map(function(x){ return x.innerText.replace(/\s+/g,' '); });
     var sp=document.querySelector('#efe-notas [data-epfil=persona]'); sp.value='__ventas__'; sp.dispatchEvent(new Event('change',{ bubbles:true })); out.nt.seVe=sp.offsetWidth>40; out.nt.sinCh=!/Luis Pierre/.test(nv().join()); sp.value='Mauricio Merida'; sp.dispatchEvent(new Event('change',{ bubbles:true })); out.nt.mau=nv();
     document.querySelector('#efe-notas .ep-row').click(); await esperar(150); document.getElementById('pc-volver').click(); await esperar(150); out.nt.vuelve=nv().join()===out.nt.mau.join();
     efeManoVista('persona'); out.nt.persona=!!document.querySelector('#efe-mano .efe-mano-blq'); efeManoVista('notas'); closeModal(); window.EFE_NOTAS_PRUEBA=0; await esperar(60);
@@ -104,6 +109,9 @@ chk('4 · y al tocarlo, las ventas que siguen en la mano con nota, OC y document
   chk('4 · lo que falta anotar abre donde se anota; lo demás, su ficha', r.anota && r.abre, [r.anota, r.abre]);
   chk('4 · suman lo mismo que «Efectivo en tu mano», en todos los vendedores', r.suma[0]===2080 && r.suma[1]===2080 && !r.todas.length, [r.suma, r.todas]);
   chk('6 · en el Cuadre, «🧾 Notas y OC»: suma lo mismo que la ficha, filtra por persona y al volver de una venta sigue igual', r.nt.n>=6 && r.nt.tot.replace(/\s/g,'').indexOf(r.nt.esp.replace(/\s/g,''))>=0 && r.nt.seVe && r.nt.sinCh && r.nt.mau.length===4 && r.nt.vuelve && r.nt.persona, r.nt);
+  chk('7 · (Fable) con un chofer que tiene efectivo, las partes de la ficha suman el titular', r.sumTodos.partes.length>=3 && Math.abs(r.sumTodos.partes.reduce((a,b)=>a+b,0)-r.sumTodos.tot)<0.005 && /con un chofer Bs 500,00/.test(r.sumTodos.txt), r.sumTodos);
+  chk('7b · …y en «Notas y OC» el chofer va en su ficha, no en «Sin anotar»', r.nt.cards.some(x=>/Con un chofer.*500,00.*rinde a Contabilidad/.test(x)) && r.nt.cards.some(x=>/Sin anotar/.test(x) && !/500,00/.test(x)), r.nt.cards);
+  chk('8 · (Fable) con 0 en la mano y un retiro de Bs 300 que no tapa nada, la ficha NO dice «✅ Nada»: avisa los 300', !/✅ Nada/.test(r.nada) && /300,00 de retiros sin cobro anotado/.test(r.nada), r.nada);
   chk('5 · lo del chofer no se parte', r.chofer.length===1 && r.chofer[0]===0, r.chofer);
   chk('sin errores de la página', errores.length===0, errores);
   await browser.close();

@@ -23134,7 +23134,7 @@ function renderCuadre(){
   var deQuien=vendSel?('de '+vendSel):'del equipo';
 
   /* 🧾📄 (28/12) lo que sigue en la mano, partido en con factura / sin factura / sin anotar: los mismos cobros que abre la ficha */
-  var docMano=''; try{ var _dM=(_E.pareo && porRetirar>0.005) ? efeManoDatos('') : null; if(_dM && _dM.T.vend.length) docMano='<span class="efe-docs-mc">'+esc(efeDocTxt(_dM.T.vend, '\n')).replace(/\n/g,'<br>')+'</span>'; }catch(e){}
+  var docMano=''; try{ var _dM=(_E.pareo && porRetirar>0.005) ? efeManoDatos('') : null; if(_dM && (_dM.T.vend.length || _dM.T.chof>0.005)) docMano='<span class="efe-docs-mc">'+esc([efeDocTxt(_dM.T.vend, '\n'), _dM.T.chof>0.005?('🚚 con un chofer '+fmtBs(_dM.T.chof)):''].filter(Boolean).join('\n')).replace(/\n/g,'<br>')+'</span>'; }catch(e){}
   box.innerHTML=
     mc('var(--teal)','Entró en el período',fmtBs(totalEntro), entro.length+' pago'+(entro.length===1?'':'s')+' · '+Object.keys(ventas).length+' venta'+(Object.keys(ventas).length===1?'':'s')+
        (devuelto>0.005?('<br>↩️ '+fmtBs(devuelto)+' devuelto · neto <b>'+fmtBs(total)+'</b>'):'')+
@@ -23168,12 +23168,13 @@ function renderCuadre(){
     (porRetirar>0.005 || retFaltAnt>0.005 || retSobra>0.005 || porRetirar<-0.005 ? function(c,l,v,s){
        return mcToca(c,l,v,s, porRetirar<-0.005 ? "abrirEfectivo('')" : "abrirEfectivo('','mano')",
          porRetirar<-0.005 ? '👆 Tocá para ver los retiros y qué tapó cada uno' : '👆 Tocá para ver quién la tiene, de qué clientes y desde cuándo'); } : mc)(
-       Math.abs(porRetirar)<0.005?'var(--green)':(porRetirar>0?'var(--amber)':'var(--red)'),
+       Math.abs(porRetirar)<0.005?((retSobra>0.005||retFaltAnt>0.005)?'var(--amber)':'var(--green)'):(porRetirar>0?'var(--amber)':'var(--red)'),
        porRetirar<-0.005?'Se retiró de más':('Efectivo por retirar'+(vendSel?(' — en mano de '+esc(vendSel)):'')),
-       Math.abs(porRetirar)<0.005?'✅ Nada':fmtBs(Math.abs(porRetirar)),
-       Math.abs(porRetirar)<0.005 ? ('se recogió todo el efectivo'+chTxt)
+       Math.abs(porRetirar)<0.005?((retSobra>0.005||retFaltAnt>0.005)?'Nada del período':'✅ Nada'):fmtBs(Math.abs(porRetirar)),
+       /* (28/12, Fable) los dos ⚠️ salen SIEMPRE: con 0 en la mano quedaban afuera y la ficha decía «se recogió todo» con plata pendiente */
+       (Math.abs(porRetirar)<0.005 ? ('se recogió todo el efectivo del período'+chTxt)
          : (porRetirar>0 ? ('sigue en la mano '+esc(deQuien)+' — hay que recogerlo'+chTxt+docMano)
-                         : 'se retiró más de lo que se cobró en efectivo')+
+                         : 'se retiró más de lo que se cobró en efectivo'))+
          (retSobra>0.005?('<br>⚠️ '+fmtBs(retSobra)+' de retiros sin cobro anotado que tapar'):'')+
          (retFaltAnt>0.005?('<br>⚠️ + '+fmtBs(retFaltAnt)+' faltante de '+esc(mesNombre(retFaltAntMes).replace(/ de \d{4}$/, ''))):'')))+
     chFicha+
@@ -23377,15 +23378,16 @@ function renderCuadre(){
 /* 🧮✨ (28/12, diseño 22 de Jarvis) EL CUADRE CON OTRA ROPA. `cuadre22/` (cuadre22.js, .css y las ilustraciones) se baja la primera vez que se
    abre el Cuadre y viste lo que `renderCuadre` ya dibujó: solo presentación, ninguna cuenta. Si no baja, se ve como antes. ⚠️ Al cambiar
    algo de esa carpeta, subir `C22_V`. En Playwright apagado salvo `CUA22_PRUEBA`. `tests/test_cuadre22.js`. */
-var C22_V='20261228a', C22_PIDE=0;
+var C22_V='20261228b', C22_PIDE=0;
 function c22Pintar(d){
   try{
     if(!vdVa('CUA22_PRUEBA')) return;
     if(window.C22){ C22.pintar(d); return; }
-    if(C22_PIDE) return; C22_PIDE=1;
-    var l=document.createElement('link'); l.rel='stylesheet'; l.href='cuadre22/cuadre22.css?v='+C22_V;
-    l.onload=function(){ var s=document.createElement('script'); s.src='cuadre22/cuadre22.js?v='+C22_V; s.onload=function(){ var p=document.getElementById('cta-pane-cuadre'); if(p && p.offsetParent!==null) renderCuadre(); }; s.onerror=function(){ C22_PIDE=0; }; document.body.appendChild(s); };
-    l.onerror=function(){ C22_PIDE=0; l.remove(); };
+    if(C22_PIDE && Date.now()-C22_PIDE<60000) return; C22_PIDE=Date.now();   // si no baja, se vuelve a probar como mucho una vez por minuto
+    [].slice.call(document.querySelectorAll('.c22-pide')).forEach(function(x){ x.remove(); });
+    var l=document.createElement('link'); l.className='c22-pide'; l.rel='stylesheet'; l.href='cuadre22/cuadre22.css?v='+C22_V;
+    l.onload=function(){ var s=document.createElement('script'); s.className='c22-pide'; s.src='cuadre22/cuadre22.js?v='+C22_V; s.onload=function(){ var p=document.getElementById('cta-pane-cuadre'); if(p && p.offsetParent!==null) renderCuadre(); }; s.onerror=function(){ s.remove(); l.remove(); }; document.body.appendChild(s); };
+    l.onerror=function(){ l.remove(); };
     document.head.appendChild(l);
   }catch(e){ if(window.console) console.warn('c22', e); }
 }
@@ -23393,6 +23395,7 @@ function c22Pintar(d){
    El monto se compara con y sin formato ("5500", "5.500,00" y "5500,00" encuentran lo
    mismo), porque nadie escribe los puntos de los miles. */
 var CUA_BUSCA='';
+var CUA_FORMA='';   // (28/12) la forma de pago elegida en el detalle: exacta (`cuadreForma`), no por texto
 function cuaBuscar(v){ CUA_BUSCA=String(v||''); renderCuadre(); }
 function cuaTextoFila(c){
   var m=Number(c.monto)||0;
@@ -23405,6 +23408,7 @@ function cuaTextoFila(c){
          ].join(' ');
 }
 function cuaFiltrar(pagos){
+  if(CUA_FORMA) pagos=(pagos||[]).filter(function(c){ return cuadreForma(c)===CUA_FORMA; });
   var q=normNombre(CUA_BUSCA).trim();
   if(!q) return pagos||[];
   var ts=q.split(/\s+/);                    // todas las palabras tienen que estar
@@ -25307,7 +25311,7 @@ function abrirEfectivo(q, solo){
    No se conecta a servicios, no lee STATE ni guarda datos. */
 (function(w){
  'use strict';
- const tipos={F:['Con factura','Factura','M6 20V4l3 2 3-2 3 2 3-2v16l-3-2-3 2-3-2-3 2ZM9 12l2 2 4-5'],R:['Sin factura','Remisión','M6 3h8l5 5v13H6ZM14 3v6h5M9 13h7m-7 4h4'],X:['Sin anotar','Anotar factura o remisión','M12 3 2 20h20ZM12 9v4m0 3v.1'],T:['Fletes','Flete','M2 6h12v11H8M2 6v11h2M14 9h4l4 5v3h-1m-4 0h-3M4 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0m13 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0']};
+ const tipos={F:['Con factura','Factura','M6 20V4l3 2 3-2 3 2 3-2v16l-3-2-3 2-3-2-3 2ZM9 12l2 2 4-5'],R:['Sin factura','Remisión','M6 3h8l5 5v13H6ZM14 3v6h5M9 13h7m-7 4h4'],X:['Sin anotar','Anotar factura o remisión','M12 3 2 20h20ZM12 9v4m0 3v.1'],T:['Con un chofer','Chofer','M2 6h12v11H8M2 6v11h2M14 9h4l4 5v3h-1m-4 0h-3M4 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0m13 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0']};
  const paths={...Object.fromEntries(Object.entries(tipos).map(([k,v])=>[k,v[2]])),q:'M10 3a7 7 0 1 1-.01 0M15 15l6 6',arrow:'m9 6 6 6-6 6',ok:'m5 12 4 4L19 6',oc:'M3 5h7l2 3h9v12H3ZM8 12h8m-8 4h5',wallet:'M19 9V6H5a2 2 0 0 1 0-4h13v4M3 4v14a2 2 0 0 0 2 2h14v-5m2-6h-5a3 3 0 0 0 0 6h5ZM16 12h.1',back:'M19 12H4m7-7-7 7 7 7',cal:'M4 5h16v16H4ZM4 10h16M8 3v4m8-4v4',x:'M6 6l12 12M6 18 18 6',down:'m6 9 6 6 6-6',list:'M9 6h11M9 12h11M9 18h11M4 6h.2M4 12h.2M4 18h.2'};
  const ico=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>';
  const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -25345,7 +25349,7 @@ function abrirEfectivo(q, solo){
      grid.style.setProperty('--n',cats.length);
      grid.innerHTML='<button type="button" class="ep-card ep-total" data-ept=""><span class="ep-name">En mano</span><strong>'+monto(suma(grupo))+'</strong><small>'+veces(grupo.length)+(grupo.length===1?' pendiente':' pendientes')+'</small>'+wallet+'</button>'+cats.map(t=>{
        const a=grupo.filter(x=>x.tipo===t);
-       return '<button type="button" data-ept="'+t+'" class="ep-card ep-'+t+'"><span class="ep-name">'+ico(t)+tipos[t][0]+'</span><strong>'+monto(suma(a))+'</strong><small>'+veces(a.length)+(a.length?(t==='F'?' · recibo Facturado':t==='R'?' · recibo No facturado':t==='X'?' · falta anotar':''):'')+'</small><i>'+ico('arrow')+'</i></button>'
+       return '<button type="button" data-ept="'+t+'" class="ep-card ep-'+t+'"><span class="ep-name">'+ico(t)+tipos[t][0]+'</span><strong>'+monto(suma(a))+'</strong><small>'+veces(a.length)+(a.length?(t==='F'?' · recibo Facturado':t==='R'?' · recibo No facturado':t==='X'?' · falta anotar':t==='T'?' · rinde a Contabilidad':''):'')+'</small><i>'+ico('arrow')+'</i></button>'
      }).join('');
      grid.querySelectorAll("strong").forEach(z=>{if(z.innerText.length>=13)z.dataset.largo="1"});pintar()
    }
@@ -25359,7 +25363,7 @@ function abrirEfectivo(q, solo){
      $('.ep-foot span').textContent=filtered?'Subtotal visible':'Total pendiente';
      $('.ep-foot strong').textContent=moneda(suma(vista));
      lineas.innerHTML=vista.map((x,i)=>{
-       const doc=tipos[x.tipo][1]+(x.numero?' '+e(x.numero):'');
+       const doc=x.tipo==='T'?'La tiene el chofer':tipos[x.tipo][1]+(x.numero?' '+e(x.numero):'');
        return '<button class="ep-row ep-'+x.tipo+'" style="--i:'+Math.min(i,7)+'" type="button" data-epidx="'+i+'" aria-label="'+e('Abrir '+(x.nota?'nota '+x.nota:'venta sin nota')+' · '+oc(x)+' · '+x.cliente+' · '+tipos[x.tipo][0]+' · '+moneda(x.pendiente))+'">'+
         '<span class="ep-note">'+ico('oc')+(x.nota?'Nota '+e(x.nota):'Sin nota')+'</span><span class="ep-order">'+e(oc(x))+'</span>'+
         '<span class="ep-who">'+(caj?'<b>'+e(x.persona)+(x.chofer?' · Chofer':'')+'</b><small>'+e(x.cliente||'Sin cliente')+'</small>':e(x.cliente||'Sin cliente'))+'</span>'+
@@ -25391,11 +25395,11 @@ function efeDocSuma(its){
   (its||[]).forEach(function(it){ var g=o[efeDocDe(it.p)]; g.n++; g.bs=r2(g.bs+it.fa); });
   return o;
 }
-function efeDocChips(its){
+function efeDocChips(its, chof){
   var S=efeDocSuma(its);
   return '<div class="efe-docs">'+EFE_DOCS.map(function(d){ var g=S[d.k];
     if(!g.n) return '';
-    return '<span class="efe-doc efe-doc-'+d.k+(g.n?'':' cero')+'"><i>'+d.ic+' '+d.t+'</i><b>'+fmtBs(g.bs)+'</b><small>'+(g.n ? (g.n+' cobro'+(g.n===1?'':'s')+' · '+d.r) : 'nada')+'</small></span>'; }).join('')+'</div>';
+    return '<span class="efe-doc efe-doc-'+d.k+(g.n?'':' cero')+'"><i>'+d.ic+' '+d.t+'</i><b>'+fmtBs(g.bs)+'</b><small>'+(g.n ? (g.n+' cobro'+(g.n===1?'':'s')+' · '+d.r) : 'nada')+'</small></span>'; }).join('')+(chof>0.005 ? '<span class="efe-doc" style="--ed:#1b56a6;--eb:#ecf6ff"><i>🚚 Con un chofer</i><b>'+fmtBs(chof)+'</b><small>rinde todo junto a Contabilidad</small></span>' : '')+'</div>';
 }
 function efeDocTxt(its, sep){
   var S=efeDocSuma(its);
@@ -25416,7 +25420,8 @@ function efeVistaFila(x, it){
   if(t!=='X' && !n) al.push(d ? 'Falta el N°' : 'Tiene NIT · falta el N°');
   if(d==='R' && ventaTieneNit(p)) al.push('Tiene NIT: va con factura, revisala');
   return { id:String(p.id), nota:String(p.nota||'').trim(), oc:p.oc?(ocEtiq(p.oc)||String(p.oc)):'', cliente:String(p.cliente||'').trim(), persona:x.nombre, chofer:!!x.chofer,
-    marca:((MARCAS.filter(function(m){ return m.k===g; })[0]||{}).lbl)||'Sin marca', tipo:t, numero:n, alerta:al.join(' · '), falta:!!(docVentaFalta(p) || (d==='R' && ventaTieneNit(p))),
+    marca:((MARCAS.filter(function(m){ return m.k===g; })[0]||{}).lbl)||'Sin marca', tipo:x.chofer?'T':t, numero:n, alerta:al.join(' · '),   /* (28/12, Fable) lo del chofer va aparte: rinde todo junto a Contabilidad */
+     falta:!!(docVentaFalta(p) || (d==='R' && ventaTieneNit(p))),
     fecha:it.f||'', pendiente:Math.round(it.fa*100), cobrado:Math.round(it.m*100), retirado:Math.round((it.cub||0)*100), ref:it.ref||'' };
 }
 function efeVistaDatos(totBs, filas){ filas.sort(function(a,b){ return a.fecha<b.fecha?1:(a.fecha>b.fecha?-1:0); }); return { ok:true, total:Math.round(totBs*100), filas:filas }; }
@@ -25463,7 +25468,7 @@ function efeManoDatos(q){
     T.n+=its.length+ant.length;
   });
   P.sort(function(a,b){ return (a.aparte?1:0)-(b.aparte?1:0) || (b.tot+b.totAnt)-(a.tot+a.totAnt) || a.nombre.localeCompare(b.nombre,'es'); });
-  T.vend=[]; P.forEach(function(x){ if(!x.chofer) T.vend=T.vend.concat(x.its); });   // 🧾📄 (28/12) lo de las vendedoras en el período (el faltante del mes anterior va aparte, como en el total): con factura / sin factura
+  T.vend=[]; T.chof=0; P.forEach(function(x){ if(!x.chofer) T.vend=T.vend.concat(x.its); else if(!x.aparte) T.chof=r2(T.chof+x.tot); });   // 🧾📄 (28/12) lo de las vendedoras en el período (el faltante del mes anterior va aparte, como en el total): con factura / sin factura
   return { P:P, T:T, vSel:vSel, mesTxt:cuadrePeriodoTxt(), hoy:hoy };
 }
 function efeManoDonde(it, chofer){
@@ -25539,7 +25544,7 @@ function efeManoCuerpo(D, vista){
       '<div style="font-size:.86rem;margin-bottom:6px">'+esc(D.mesTxt)+' · <b>'+fmtBs(T.mano)+'</b> sigue en la mano'+
         (T.ant>0.005?(' · ⚠️ + <b>'+fmtBs(T.ant)+'</b> faltante del mes anterior'):'')+
         (T.aparte>0.005?(' · 🚚 + <b>'+fmtBs(T.aparte)+'</b> lo tiene el chofer'):'')+'</div>'+
-      ((T.vend.length && vista!=='notas') ? efeDocChips(T.vend) : '')+
+      ((T.vend.length && vista!=='notas') ? efeDocChips(T.vend, T.chof) : '')+
       (vista==='notas' ? '' : tienda
         ? '<div style="font-size:.76rem;color:var(--muted)">🏪 Para organizar el recojo: cada tienda con lo que hay sin recoger, de quién y desde cuándo (la tienda de quien tiene la plata, el día del cobro). Lo de los choferes va aparte.</div>'
         : '<div style="font-size:.76rem;color:var(--muted)">👆 Tocá un cliente para abrir su venta. «Dónde» = la tienda de quien recibió la plata; si la recibió un chofer, en la entrega (el panel no anota el lugar exacto).</div>')+
@@ -76793,7 +76798,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-28-g';
+var PANEL_V='2026-12-28-h';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

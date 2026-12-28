@@ -83,7 +83,8 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
     CF.forEach(function(x){ ARQUEO[cuadreArqueoKey(x[0])]=x[1]; }); renderCuadre(); out.ok=[tx('.c22-verd'), tx('.c22-prog')];
     /* 5. filtros */
     out.vis1=document.querySelectorAll('#cua-detalle tbody tr:not(.c22-x)').length; q('#cua-detalle .c22-masb').click(); out.vis2=document.querySelectorAll('#cua-detalle tbody tr:not(.c22-x)').length; out.total=document.querySelectorAll('#cua-detalle tbody tr').length;
-    var se=q('.c22-med-sel select'); se.value='QR Ganadero'; se.dispatchEvent(new Event('change')); await esperar(60); out.fil=[CUA_BUSCA, document.querySelectorAll('#cua-detalle tbody tr').length, tx('#cua-detalle .c22-ht small'), q('.c22-med-sel select').value, tx('.c22-hero .c22-m')]; cuaBuscar('');
+    var se=q('.c22-med-sel select'); se.value='QR Ganadero'; se.dispatchEvent(new Event('change')); await esperar(60); out.fil=[CUA_FORMA, document.querySelectorAll('#cua-detalle tbody tr').length, tx('#cua-detalle .c22-ht small'), q('.c22-med-sel select').value, tx('.c22-hero .c22-m')];
+    var _c=STATE.filter(function(p){ return /Efectivo/.test(p.metodoPago||'') && cuadrePagos().some(function(x){ return x.p===p; }); })[0], _qr=cuadrePagos().filter(function(x){ return /^QR/.test(cuadreForma(x)); })[0].p, _cl=_qr.cliente; _qr.cliente='PAGO EN EFECTIVO SRL'; CUA_FORMA='Efectivo'; renderCuadre(); await esperar(60); var _fe=cuadrePorForma(cuadrePagos()).filter(function(f){ return f.forma==='Efectivo'; })[0]; out.exacta=[tx('#cua-detalle .c22-ht small'), _fe.n, fmtBs(_fe.monto)]; _qr.cliente=_cl; CUA_FORMA=''; cuaBuscar('');
     var bar=q('.c22-barra[data-i="5"]'); bar.click(); out.dia=tx('.c22-dia'); q('.c22-verd-b').click(); await esperar(80); out.dia2=[CUA_BUSCA, document.querySelectorAll('#cua-detalle tbody tr').length]; cuaBuscar('');
     /* 8. repintar */
     renderCuadre(); renderCuadre(); out.rep=['.c22-nav','#c22-bento','.c22-bar .c22-oc'].map(function(s){ return document.querySelectorAll(s).length; }).concat([].map.call(document.querySelectorAll('.c22-s'), function(b){ return b.querySelectorAll('.c22-h').length; }));
@@ -107,6 +108,7 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
   chk('3 · todo contado y todo igual: cierra', /El cuadre cierra/.test(r.ok[0]) && new RegExp('^'+r.formas.length+' de '+r.formas.length).test(r.ok[1]), r.ok);
   chk('4 · con una vendedora no hay campos de arqueo; su mano y la del chofer aparte', r.vend.inputs===0 && r.vend.mano.replace(/\s/g,'').indexOf(r.vend.esp.replace(/\s/g,''))>=0 && /Luis Pierre/.test(r.vend.chofer), r.vend);
   chk('5 · «Ver más» muestra las que faltaban', r.vis1===40 && r.vis2>r.vis1 && r.vis2===Math.min(80, r.total), [r.vis1, r.vis2, r.total]);
+  chk('5b · (Fable) «Efectivo» es la forma de pago exacta: un cliente «PAGO EN EFECTIVO SRL» que pagó por QR no entra', new RegExp('^'+r.exacta[1]+' de').test(r.exacta[0]) && r.exacta[0].indexOf(r.exacta[2])>=0, r.exacta);
   chk('5 · la forma de pago filtra solo el detalle (con el buscador de siempre)', r.fil[0]==='QR Ganadero' && r.fil[1]===1 && /1 de/.test(r.fil[2]) && r.fil[3]==='QR Ganadero' && igual([r.fil[4], r.f.entro[1]]), r.fil);
   chk('5 · tocar un día y «Ver el día» deja los pagos de ese día', /06\/11/.test(r.dia) && /700,00/.test(r.dia) && r.dia2[0]==='2026-11-06' && r.dia2[1]===1, [r.dia, r.dia2]);
   chk('6 · con el resumen oculto quedan Pagos y Retiros', r.ocu.join()==='Pagos,Retiros' && r.sec>=7, [r.ocu, r.sec]);

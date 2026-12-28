@@ -289,16 +289,18 @@ function deben(box){
   if(L.length){ c.querySelector('.c22-hd').innerHTML='<button type="button" class="c22-bt">'+ico('ArrowUpRight')+'Ver todas</button>'; c.querySelector('button').onclick=function(){ abrirPorCobrar('cuadre'); }; }
 }
 function detalle(box){
-  var pg=dPagos(), vis=cuaFiltrar(pg), tot=0; vis.forEach(function(c){ tot=r2(tot+(Number(c.monto)||0)); });
+  var pg=dPagos();
+  if(CUA_FORMA && !cuadrePorForma(pg).some(function(f){ return f.forma===CUA_FORMA; })) CUA_FORMA='';
+  var vis=cuaFiltrar(pg), tot=0, fil=!!(CUA_BUSCA||CUA_FORMA); vis.forEach(function(c){ tot=r2(tot+(Number(c.monto)||0)); });
   var fo=cuadrePorForma(pg).map(function(f){ return f.forma; }), t=box.querySelector('.cua-t'); ocultar(t);
-  var c=cabeza(box, 'ReceiptText', 'azul', 'Detalle de los pagos', (CUA_BUSCA ? vis.length+' de '+pg.length+' pagos · suman '+fmtBs(tot) : pg.length+' pago'+(pg.length===1?'':'s')+' · '+fmtBs(tot)),
+  var c=cabeza(box, 'ReceiptText', 'azul', 'Detalle de los pagos', (fil ? vis.length+' de '+pg.length+' pagos · suman '+fmtBs(tot) : pg.length+' pago'+(pg.length===1?'':'s')+' · '+fmtBs(tot)),
     '<button type="button" class="c22-bt">'+ico('FileSpreadsheet')+'Excel</button>');
   c.querySelector('button').onclick=function(){ exportCuadre(); };
   var bus=$('cua-buscar');
   if(bus){ bus.parentNode.classList.add('c22-bus');
-    var s=document.createElement('label'); s.className='c22-med-sel'; s.innerHTML=ico('ListFilter')+'<select aria-label="Forma de pago"><option value="">Todas las formas</option>'+fo.map(function(f){ return '<option'+(CUA_BUSCA===f?' selected':'')+'>'+esc(f)+'</option>'; }).join('')+'</select>';
-    bus.parentNode.insertBefore(s, bus.nextSibling); s.lastChild.onchange=function(){ S.lim=S.angosto?14:40; cuaBuscar(this.value); };
-    if(CUA_BUSCA) bus.parentNode.insertAdjacentHTML('afterend', '<div class="c22-avb">'+ico('CircleHelp')+'La búsqueda filtra solo esta tabla: las fichas de arriba y el Excel son del período entero.</div>'); }
+    var s=document.createElement('label'); s.className='c22-med-sel'; s.innerHTML=ico('ListFilter')+'<select aria-label="Forma de pago"><option value="">Todas las formas</option>'+fo.map(function(f){ return '<option'+(CUA_FORMA===f?' selected':'')+'>'+esc(f)+'</option>'; }).join('')+'</select>';
+    bus.parentNode.insertBefore(s, bus.nextSibling); s.lastChild.onchange=function(){ S.lim=S.angosto?14:40; CUA_FORMA=this.value; renderCuadre(); };
+    if(fil) bus.parentNode.insertAdjacentHTML('afterend', '<div class="c22-avb">'+ico('CircleHelp')+'La búsqueda filtra solo esta tabla: las fichas de arriba y el Excel son del período entero.</div>'); }
   var tb=box.querySelector('table'); if(tb){ tb.classList.add('c22-pag'); tarjetas(tb); porPartes(tb, S.lim, 'lim', S.angosto?14:40); }
 }
 function detRet(box){
