@@ -3137,6 +3137,7 @@ html.wco.practica .pr-franja{padding-left:calc(14px + var(--wco-l,0px));padding-
 body.bkg-tiembla > .header, body.bkg-tiembla > .nav, body.bkg-tiembla > .wrap{animation:ag-sacude .35s cubic-bezier(.36,.07,.19,.97) 3}
 @media (prefers-reduced-motion: reduce){ .bkg-yo{display:none} .bkg-caja{opacity:1;transform:none;animation:none!important} .bkg-grietas{opacity:.6} .bkg-grietas path{stroke-dashoffset:0;animation:none!important} body.bkg-tiembla > *{animation:none!important} }
 .qa-instr{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:10px 0 2px; } .qa-instr span{ font-size:.76rem; color:var(--muted); } .qa-instr a{ display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:10px; background:#00B5AD; color:#fff !important; font-weight:700; font-size:.84rem; text-decoration:none; box-shadow:0 4px 12px -6px #00B5AD; } .qa-instr a:hover{ background:#00A09A; }
+.pry-alm{ padding:9px 12px; font-size:.82rem; color:var(--text,#263238); border-top:1px solid #e5e7eb; } .pry-alm span{ color:var(--muted); }
 </style>
 <script>
 /* 🧪 MODO PRÁCTICA (271, 14/11; el dueño abre una tienda en el mall con 4 vendedores nuevos y aprobó «modo práctica para los
@@ -20076,6 +20077,16 @@ function prodIcoHtml(x){
 function pryRohoCuenta(p){
   return !!p && esRoho(p.vendedor) && !esATC(p.oc) && !esRPT(p.oc) && !STOCK_ROHO_TIENDA.test(normNombre(p.cliente||''));
 }
+/* 🪶 (28/12/2026, dueño: «ventas 266 Heaven, ¿hablamos de clientes? los clientes que compran solo almohadas Y SOLO ALMOHADAS no cuentan y no nos
+   interesan, o podríamos ponerlo aparte») Cuántas almohadas lleva una venta que es SOLO de almohadas (0 = lleva algo más, o no tiene
+   productos). «📊 A esta altura» la saca de «Ventas» y la dice en un renglón aparte; su plata sigue en lo vendido, para que cuadre con las
+   fichas. Una venta de protectores o sábanas sigue contando. `tests/test_ventas_almohadas.js`. */
+var PRY_ALMOHADA=/^(ALMOHADAS?|ALMOH|ALM|TRAVESSEIROS?|NASA)\b/;
+function pryAlmohadasSolas(p){
+  var n=0, l=((p&&p.productos)||[]).filter(function(x){ return x && String(x.desc||'').trim(); });
+  for(var i=0;i<l.length;i++){ if(!PRY_ALMOHADA.test(stockNorm(l[i].desc))) return 0; n+=Math.max(1, Math.round(Number(l[i].cant)||1)); }
+  return n;
+}
 function pryVentas(){
   var out=[];
   STATE.forEach(function(p){
@@ -20089,7 +20100,7 @@ function pryVentas(){
        cargó: Carola y Jonathan salían en Central por ventas de octubre): «están mal los nombres de vendedores por sucursal». Cada vendedor
        cuenta ENTERO en su tienda; la tienda escrita de una venta de tienda solo vale para quien no tiene tienda en la lista. */
     out.push({ id:p.id, amb:amb, g:(amb==='mayor' ? 'mayor' : (amb==='roho' ? 'roho' : (marcaDe(v)||'sin'))), v:v, vk:amb+'|'+(normNombre(v)||v),
-               f:f, ym:ventaMes(p), reg:(contaFecha(p)||f),   /* 📅 (08/11) `ym`: el mes de la entrega, o el que marcó Contabilidad */ m:(ts ? pryMinBo(ts) : 1440), bs:ventaTotal(p), u:uc.u, c:uc.c, s:uc.s,
+               f:f, ym:ventaMes(p), reg:(contaFecha(p)||f),   /* 📅 (08/11) `ym`: el mes de la entrega, o el que marcó Contabilidad */ m:(ts ? pryMinBo(ts) : 1440), bs:ventaTotal(p), u:uc.u, c:uc.c, s:uc.s, al:pryAlmohadasSolas(p),
                st:'' });
     var x=out[out.length-1];
     if(amb==='tienda') x.st=sucursalDeVentaMes(v, x.ym, contaFecha(p)) || (esVentaTienda(p) ? (sucursalDeVenta(p)||'') : '') || '';
@@ -21346,7 +21357,7 @@ function pryAcum(V, ym, dia, min, C){
   var fin=pryFinDeMes(ym), dd=Math.min(dia||99, +fin.slice(8,10)), lim = dia ? ym+'-'+(dd<10?'0':'')+dd : '';
   if(typeof dia==='string') lim=dia;      // (08/11, P1) el corte ya calculado por días hábiles (`pryCorteAltura`)
   else if(dia && dia>dd) min=null;        // el otro mes ya terminó antes de ese día: entra entero (§4gy)
-  var nuevo=function(){ var t={ bs:0, n:0, nm:0, u:0, c:0, s:0, dbs:0, dn:0, sem:[] }; for(var i=0;i<7;i++) t.sem.push({ bs:0, u:0 }); return t; };
+  var nuevo=function(){ var t={ bs:0, n:0, nm:0, u:0, c:0, s:0, dbs:0, dn:0, an:0, au:0, abs:0, sem:[] }; /* an/au/abs: las ventas de solo almohadas, cuántas almohadas y su plata */ for(var i=0;i<7;i++) t.sem.push({ bs:0, u:0 }); return t; };
   var o={ equipo:nuevo() };
   MARCAS.forEach(function(g){ o[g.k]=nuevo(); });
   V.forEach(function(x){
@@ -21354,7 +21365,7 @@ function pryAcum(V, ym, dia, min, C){
     var tr=pryTramo(x.reg, ym), dom=pryEsDomingo(x.reg) && (!C || pryDomOrd(x.reg, x.st||''));   // ☀️ lo vendido en domingo (la línea de «Domingos»)
     [o.equipo, o[x.g]].forEach(function(t){
       if(!t) return;
-      t.bs+=x.bs; t.n++; if(x.bs>0.009) t.nm++; t.u+=x.u; t.c+=x.c; t.s+=x.s; if(dom){ t.dbs+=x.bs; t.dn++; }
+      t.bs+=x.bs; t.n++; if(x.bs>0.009) t.nm++; t.u+=x.u; t.c+=x.c; t.s+=x.s; if(x.al){ t.an++; t.au+=x.al; t.abs+=x.bs; } if(dom){ t.dbs+=x.bs; t.dn++; }
       t.sem[tr].bs+=x.bs; t.sem[tr].u+=x.u;
     });
   });
@@ -21400,6 +21411,11 @@ function pryDifPct(x, y){
   return '<span class="pry-dif" style="color:'+(p>0 ? '#15803d' : (p<0 ? '#b91c1c' : 'var(--muted)'))+'">'+(p>0 ? '+' : (p<0 ? '−' : ''))+Math.abs(p)+'%</span>';
 }
 function pryPorUnidad(t){ return t.u>0 ? fmtBs0(t.bs/t.u) : '—'; }
+function pryAlmohadasHtml(a, b, cm){
+  if(!a.an && !b.an) return '';
+  var uno=function(t){ return t.an ? (t.an+' venta'+(t.an===1?'':'s')+' · '+t.au+' almohada'+(t.au===1?'':'s')+' · '+fmtBs0(t.abs)) : 'ninguna'; };
+  return '<div class="pry-alm">🪶 <b>Solo almohadas, aparte:</b> '+uno(a)+' <span>('+esc(cm)+': '+uno(b)+'). No cuentan en «Ventas»; su plata sí está en «Vendido».</span></div>';
+}
 function pryAlturaHtml(R){
   var A=pryAltura(R); if(!A) return '';
   var mes=pryMesCorto(A.ym), cm=A.cmp ? pryMesCorto(A.cmp) : '';
@@ -21425,8 +21441,8 @@ function pryAlturaHtml(R){
   MARCAS.forEach(function(g){
     var k=g.k, a=A.act[k], b=A.ant[k], e=A.antEntero[k];
     if(!(a.n || b.n || e.n)) return;
-    var fila=function(lbl, t, cls){ return '<tr'+(cls ? ' class="'+cls+'"' : '')+'><td>'+esc(lbl)+'</td><td>'+fmtBs0(t.bs)+'</td><td>'+t.n+'</td><td>'+t.u+'</td><td>'+t.c+'</td><td>'+t.s+'</td><td>'+pryPorUnidad(t)+'</td></tr>'; };
-    var dif='<tr class="pry-fin"><td>Diferencia</td><td>'+pryDifPct(a.bs, b.bs)+'</td><td>'+pryDifPct(a.n, b.n)+'</td><td>'+pryDifPct(a.u, b.u)+'</td><td>'+pryDifPct(a.c, b.c)+'</td><td>'+pryDifPct(a.s, b.s)+'</td><td>'+
+    var fila=function(lbl, t, cls){ return '<tr'+(cls ? ' class="'+cls+'"' : '')+'><td>'+esc(lbl)+'</td><td>'+fmtBs0(t.bs)+'</td><td>'+(t.n-t.an)+'</td><td>'+t.u+'</td><td>'+t.c+'</td><td>'+t.s+'</td><td>'+pryPorUnidad(t)+'</td></tr>'; };
+    var dif='<tr class="pry-fin"><td>Diferencia</td><td>'+pryDifPct(a.bs, b.bs)+'</td><td>'+pryDifPct(a.n-a.an, b.n-b.an)+'</td><td>'+pryDifPct(a.u, b.u)+'</td><td>'+pryDifPct(a.c, b.c)+'</td><td>'+pryDifPct(a.s, b.s)+'</td><td>'+
             pryDifPct(a.u>0 ? a.bs/a.u : 0, b.u>0 ? b.bs/b.u : 0)+'</td></tr>';
     var semanas='', hoyTr = A.curso ? pryTramo(R.hoy, A.ym) : 7;
     for(var i=0;i<7;i++){
@@ -21441,7 +21457,7 @@ function pryAlturaHtml(R){
        '<div class="pry-scroll"><table class="pry-tabla"><thead><tr><th></th><th>Vendido</th><th>Ventas</th><th>Unidades</th><th>Colchones</th><th>Somieres</th><th>Bs por unidad</th></tr></thead><tbody>'+
        fila(mes.charAt(0).toUpperCase()+mes.slice(1)+hasta, a)+fila(cm.charAt(0).toUpperCase()+cm.slice(1)+(A.curso ? (A.enteroAntes ? ' entero' : (A.diaCmp ? ' al día '+A.diaCmp+(A.diaCmp!==A.dia ? ' (mismos días hábiles)' : '') : ' antes de empezar')) : ''), b)+dif+
        (A.curso ? fila(cm.charAt(0).toUpperCase()+cm.slice(1)+' entero', e, 'pry-sub') : '')+
-       '</tbody></table></div>'+
+       '</tbody></table></div>'+pryAlmohadasHtml(a, b, cm)+
        (semanas ? ('<details class="pry-sem-det"><summary>📅 Semana por semana (por el día en que se cargó la venta)</summary><div class="pry-scroll"><table class="pry-tabla">'+
          '<thead><tr><th></th><th>'+esc(mes)+'</th><th>u.</th><th>'+esc(cm)+(A.curso ? ' entero' : '')+'</th><th>u.</th></tr></thead><tbody>'+semanas+'</tbody></table></div></details>') : '')+
        '</div>';
