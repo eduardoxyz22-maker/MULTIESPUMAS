@@ -550,6 +550,7 @@ th.sortable:hover{color:var(--teal-dk)}
 .modal-b{padding:20px}
 /* 📥 La ventana de importar ROHO muestra una tabla de 8 columnas: con los 540 px de una
    ficha normal los textos se aplastaban hasta montarse unos sobre otros. */
+html.fondo-quieto{overflow:hidden}html.fondo-quieto.fondo-barra{scrollbar-gutter:stable}.modal-overlay{overscroll-behavior:contain}
 .modal.ancha{max-width:min(1180px,calc(96vw / var(--vz,1)))}
 /* 🧾 366 · la ficha ancha de Contabilidad y de Mis pedidos (`ctaAnchaHtml`, `misAnchaFichaHtml`) */
 .modal.cta-ancha{max-width:min(1100px,calc(96vw / var(--vz,1)))}
@@ -66279,6 +66280,36 @@ function modalFocables(box){
   return [].slice.call(box.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'))
     .filter(function(e){ return !e.hidden && e.getClientRects().length>0; });
 }
+/* 🧷 (28/12, dueño, con el efectivo por retirar abierto: «quiero usar el scroll y se mueve la hoja de atrás») Con una ventana que tapa la pantalla
+   la página de atrás queda quieta (`html.fondo-quieto`): la rueda, el dedo y el teclado mueven solo la ventana. Vale para todas: la común (`#modal`)
+   y las de pantalla completa. ⚠️ La ficha al costado de Administración (`ficha-costado`) NO traba: ahí se usa la lista de atrás. */
+var FONDO={ sel:'.modal-overlay, .adm-ov, .pal-ov, .preg-ov, .quien, .dep-modal, .pm-overlay, #visor, #obs-conf, [id$="-overlay"], [id$="-ov"]', t:0, ob:null };
+function fondoTapa(e){
+  if(!e || (e.id==='modal' && document.body.classList.contains('ficha-costado'))) return false;
+  var r=e.getBoundingClientRect(); if(!(r.width>=innerWidth*0.9 && r.height>=innerHeight*0.7)) return false;
+  var c=getComputedStyle(e); return c.position==='fixed' && c.visibility!=='hidden' && c.pointerEvents!=='none';
+}
+function fondoMirar(){
+  FONDO.t=0;
+  var on=[].slice.call(document.querySelectorAll(FONDO.sel)).some(fondoTapa), h=document.documentElement;
+  if(on===h.classList.contains('fondo-quieto')) return;
+  if(on) h.classList.toggle('fondo-barra', innerWidth>h.clientWidth);   // con barra a la vista se le guarda el lugar: la página no se corre
+  h.classList.toggle('fondo-quieto', on);
+}
+function fondoLuego(){ if(!FONDO.t) FONDO.t=setTimeout(fondoMirar, 0); }
+function fondoIniciar(){
+  if(FONDO.ob || !window.MutationObserver) return;
+  FONDO.ob=new MutationObserver(function(L){
+    for(var i=0;i<L.length;i++){ var m=L[i];
+      if(m.type==='attributes'){ fondoLuego(); return; }
+      for(var j=0;j<m.addedNodes.length;j++){ var x=m.addedNodes[j]; if(x.nodeType===1 && x.matches(FONDO.sel)){ fondoVer(x); fondoLuego(); } }
+      if(m.removedNodes.length) fondoLuego();
+    }
+  });
+  [].slice.call(document.querySelectorAll(FONDO.sel)).forEach(fondoVer); FONDO.ob.observe(document.body, { childList:true, attributes:true, attributeFilter:['class'] }); fondoLuego();
+}
+function fondoVer(e){ if(e!==document.body) FONDO.ob.observe(e, { attributes:true, attributeFilter:['class','style','hidden'] }); }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', fondoIniciar); else setTimeout(fondoIniciar, 0);
 function openModal(html, ancha){
   var ov=document.getElementById('modal'), box=document.getElementById('modal-box');
   var antes=ov.classList.contains('on') ? modalTitulo() : null;
@@ -76798,7 +76829,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-28-h';
+var PANEL_V='2026-12-28-i';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
