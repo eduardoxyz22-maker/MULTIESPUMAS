@@ -68,7 +68,7 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
     try{ closeModal(); }catch(e){}
     ver('2026-11', 'Isabel Robledo'); await esperar(80); out.isaNov=leer();
     var fi=ficha(); if(fi) fi.click(); await esperar(150);
-    mo=document.getElementById('modal-box'); out.modalIsa=mo ? mo.innerText.replace(/\s+/g,' ').slice(0,600) : '';
+    mo=document.getElementById('modal-box'); out.modalIsa=mo ? mo.innerText.replace(/\s+/g,' ').slice(0,4000) : '';
     try{ closeModal(); }catch(e){}
     var verDia=function(d, v){ segSet('cua-mode', 'dia'); document.getElementById('cua-dia').value=d; document.getElementById('cua-vendedor').value=v||''; renderCuadre(); };
     verDia('2026-12-03', 'Carola Chavez'); await esperar(80); out.carDia=leer();

@@ -17926,6 +17926,7 @@ function cxSemaforoPintar(CIE){
   else if(todas) pie='<div class="cx-fiesta'+(visAnimar('cxCierra', JSON.stringify(cuadrePeriodo())+CIE.total)?' anima':'')+'"><span class="cx-conf" aria-hidden="true">'+
     '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>🎉 El cuadre cierra: todo lo cobrado coincide con lo contado</div>';
   else if(faltan) pie='<div class="cx-sem-pie pend">✍️ Falta'+(faltan===1?'':'n')+' contar '+faltan+' forma'+(faltan===1?'':'s')+' de pago: tocá la tarjeta y escribí lo contado.</div>';
+  else if(cuadreVeredicto(CIE).k==='comp') pie='<div class="cx-sem-pie mal">⚠️ Todavía no cierra: '+esc(cuadreVeredicto(CIE).malasTxt)+' (se compensan en la suma, pero son dos diferencias).</div>';
   else pie='<div class="cx-sem-pie mal">⚠️ Todavía no cierra: revisá las tarjetas en ámbar ('+(CIE.difTotal<0?'faltan ':'sobran ')+fmtBs(Math.abs(CIE.difTotal))+').</div>';
   box.innerHTML='<div class="cua-box cx-sem"><div class="cua-t">🚦 Semáforo del cierre — '+esc(cuadrePeriodoTxt())+'</div><div class="cx-fps">'+cards+'</div>'+pie+'</div>';
 }
@@ -22385,6 +22386,14 @@ function cuadreCierre(pagos){
   return { filas:filas, formas:formas, total:total, anotadas:anotadas, difTotal:difTotal, arqueoOn:arqueoOn,
            huerfanos:filas.filter(function(f){ return f.huerfano; }) };
 }
+/* 🧮 (28/12, hallazgo de Jarvis) ¿CIERRA DE VERDAD? Solo si están contadas TODAS las formas de pago y cada una coincide. Antes alcanzaba con que
+   la suma diera cero: con una sola forma contada, o con +50 en un banco y −50 en otro, la ficha, el TOTAL y el texto decían «✅ Cuadra».
+   k: 'ok' · 'dif' (la suma no da) · 'comp' (se compensan: hay diferencias aunque la suma dé cero) · 'faltan' (lo contado coincide, falta contar). */
+function cuadreVeredicto(CIE){
+  var malas=CIE.filas.filter(function(f){ return f.dif!=null && Math.abs(f.dif)>=0.005; }), faltan=CIE.filas.length-CIE.anotadas;
+  var k=!CIE.anotadas ? '' : Math.abs(CIE.difTotal)>=0.005 ? 'dif' : malas.length ? 'comp' : faltan>0 ? 'faltan' : 'ok';
+  return { k:k, malas:malas, faltan:faltan, malasTxt:malas.map(function(f){ return (f.dif>0?'sobran ':'faltan ')+fmtBs(Math.abs(f.dif))+' en '+f.forma; }).join(' · ') };
+}
 function cuadreArqueoKey(forma){ var pe=cuadrePeriodo(); return pe.modo+'|'+pe.val+'|'+forma; }
 function cuadreArqueo(forma){ var v=ARQUEO[cuadreArqueoKey(forma)]; return (v===''||v==null)?null:Number(v); }
 /* ⚠️ El repintado va DESPUÉS de que el foco llegue a donde iba (26/09). El `change` salta en el medio del
@@ -22896,7 +22905,7 @@ function renderCuadre(){
      les sacó la fecha, o se borró la venta—, la fila de Efectivo desaparecía y los Bs 900
      contados a mano quedaban huérfanos. Un arqueo sin ningún pago que lo respalde es una
      diferencia ENTERA. Desde §4fz lo calcula `cuadreCierre`, el mismo que usan el texto y el Excel. */
-  var CIE=cuadreCierre(pagos), arqueoOn=CIE.arqueoOn, difTotal=CIE.difTotal, anotadas=CIE.anotadas;
+  var CIE=cuadreCierre(pagos), arqueoOn=CIE.arqueoOn, difTotal=CIE.difTotal, anotadas=CIE.anotadas, VER=cuadreVeredicto(CIE);
   var arqHuerfanos=CIE.huerfanos.map(function(h){ return { forma:h.forma, monto:h.arqueo }; });
 
   /* ---- efectivo retirado y lo que todavía está en la mano ----
@@ -23039,9 +23048,10 @@ function renderCuadre(){
       return out;
     })()+
     (anotadas
-      ? mc(difTotal===0?'var(--green)':'var(--red)',
-           difTotal===0?'El cuadre cierra':(difTotal<0?'Falta plata':'Sobra plata'),
-           difTotal===0?'✅ Cuadra':fmtBs(Math.abs(difTotal)),
+      ? mc(VER.k==='ok'?'var(--green)':VER.k==='faltan'?'var(--amber)':'var(--red)',
+           VER.k==='ok'?'El cuadre cierra':VER.k==='faltan'?'Cuadre sin terminar':VER.k==='comp'?'Hay diferencias':(difTotal<0?'Falta plata':'Sobra plata'),
+           VER.k==='ok'?'✅ Cuadra':VER.k==='faltan'?('Falta contar '+VER.faltan):VER.k==='comp'?(VER.malas.length+' no cuadran'):fmtBs(Math.abs(difTotal)),
+           (VER.k==='comp'?('se compensan entre sí: '+esc(VER.malasTxt)+' · '):VER.k==='faltan'?'lo contado hasta ahora coincide · ':'')+
            // 26/09: de TODAS las filas del cierre, con las contadas sin pagos (decía «2 de 2» con la Tarjeta sin contar).
            anotadas+' de '+CIE.filas.length+' forma'+(CIE.filas.length===1?'':'s')+' anotada'+(anotadas===1?'':'s')+
            // §4fo: el arqueo que quedó sin ningún pago detrás se nombra, o no se entiende la diferencia.
@@ -23084,7 +23094,7 @@ function renderCuadre(){
       }).join('')+
       '<tr style="border-top:2px solid var(--gray-md)"><td><b>TOTAL</b></td><td style="text-align:right"><b>'+pagos.length+'</b></td>'+
         '<td style="text-align:right"><b>'+fmtBs(total)+'</b></td><td></td>'+
-        '<td style="text-align:right">'+(anotadas?(difTotal===0?'<span class="cua-dif-ok">✅ cuadra</span>':'<span class="cua-dif-mal">'+(difTotal>0?'sobra ':'falta ')+fmtBs(Math.abs(difTotal))+'</span>'):'<span style="color:var(--muted)">—</span>')+'</td></tr>'+
+        '<td style="text-align:right">'+(anotadas?(VER.k==='ok'?'<span class="cua-dif-ok">✅ cuadra</span>':VER.k==='faltan'?'<span style="color:var(--amber);font-weight:700">✍️ falta contar '+VER.faltan+'</span>':VER.k==='comp'?'<span class="cua-dif-mal">⚠️ '+VER.malas.length+' no cuadran</span>':'<span class="cua-dif-mal">'+(difTotal>0?'sobra ':'falta ')+fmtBs(Math.abs(difTotal))+'</span>'):'<span style="color:var(--muted)">—</span>')+'</td></tr>'+
       '</tbody></table></div>'+
       '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">'+
         (arqueoOn
@@ -23311,7 +23321,8 @@ function cuadreTexto(){
     /* 26/09: si no se contaron todas las formas, se dice: «✅ El cuadre cierra» a secas, con el QR sin
        mirar contra el extracto, se lee en el grupo como que se contó todo (la pantalla lo decía). */
     var _deN=(CIE.anotadas<CIE.filas.length)?(' ('+CIE.anotadas+' de '+CIE.filas.length+' formas contadas)'):'';
-    if(CIE.anotadas) L.push((CIE.difTotal===0 ? '✅ El cuadre cierra' : ('⚠️ '+(CIE.difTotal>0?'Sobra ':'Falta ')+fmtBs(Math.abs(CIE.difTotal))+' en total'))+_deN);
+    var _V=cuadreVeredicto(CIE);
+    if(CIE.anotadas) L.push((_V.k==='ok' ? '✅ El cuadre cierra' : _V.k==='faltan' ? '✍️ Todavía no cierra: lo contado coincide, falta contar '+_V.faltan : _V.k==='comp' ? ('⚠️ No cierra: '+_V.malasTxt+' (se compensan en la suma)') : ('⚠️ '+(CIE.difTotal>0?'Sobra ':'Falta ')+fmtBs(Math.abs(CIE.difTotal))+' en total'))+_deN);
     if(!arqueoOn) L.push('(solo lo de '+v+' — el arqueo contra la caja se hace con Todos)');
   }
   // ¿se recogió todo el efectivo? Es lo primero que preguntan al cerrar el día.
@@ -25129,7 +25140,7 @@ function efeDocSuma(its){
 function efeDocChips(its){
   var S=efeDocSuma(its);
   return '<div class="efe-docs">'+EFE_DOCS.map(function(d){ var g=S[d.k];
-    if(!g.n && d.k==='X') return '';
+    if(!g.n) return '';
     return '<span class="efe-doc efe-doc-'+d.k+(g.n?'':' cero')+'"><i>'+d.ic+' '+d.t+'</i><b>'+fmtBs(g.bs)+'</b><small>'+(g.n ? (g.n+' cobro'+(g.n===1?'':'s')+' · '+d.r) : 'nada')+'</small></span>'; }).join('')+'</div>';
 }
 function efeDocTxt(its, sep){

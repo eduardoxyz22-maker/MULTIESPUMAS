@@ -308,7 +308,7 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve('pedidos.html');
     });
     chk('5 · ⚠️ con el efectivo sin pagos: «2 de 3 formas anotadas» (no «2 de 2»)', /2 de 3 formas anotadas/.test(r.t1), (r.t1.match(/\d+ de \d+ formas?[^·]*/)||[''])[0]);
     chk('5 · solo el QR anotado: la tarjeta dice «1 de 2»', /1 de 2 formas anotada\b/.test(r.t2), (r.t2.match(/\d+ de \d+ formas?[^·]*/)||[''])[0]);
-    chk('5 · ⚠️ …y el texto no dice «El cuadre cierra» a secas: dice que es 1 de 2 formas', /El cuadre cierra.*1 de 2 formas/.test(r.txt), (r.txt.match(/.*cierra.*/)||[''])[0]);
+    chk('5 · ⚠️ …y el texto no dice «El cuadre cierra» a secas: dice que es 1 de 2 formas', !/El cuadre cierra/.test(r.txt) && /Todavía no cierra.*falta contar 1.*1 de 2 formas/.test(r.txt), (r.txt.match(/.*cierra.*/)||[''])[0]);
     chk('5 · …el Excel también', /1 de 2 formas/.test(r.dif), r.dif);
     r = await page.evaluate(() => {
       var M=hoy.slice(0,7);
