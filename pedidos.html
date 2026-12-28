@@ -68865,7 +68865,8 @@ function salioPreguntar(id, desde){
   }).join('');
   openModal('<div class="modal-h sal-h"><h3>🚚 ¿En qué camión salió?</h3><button class="modal-x" data-id="'+pid+'" data-d="'+d+'" onclick="salioPreguntaCancelar(this.dataset.id, this.dataset.d)" aria-label="Cerrar">✕</button></div>'+
     '<div class="modal-b sal-m"><p class="sal-pq">'+(dn?('El <b>N° '+esc(String(dn))+'</b>'):('<b>'+esc(ocEtiq(p.oc)||'El pedido')+'</b>'))+' · '+esc(p.cliente||'')+(p.zona?(' · '+esc(p.zona)):'')+
-      ' no tiene camión anotado. Tocá en cuál salió: se guarda junto con el ✅ (con el chofer que iba en ese camión ese día).</p>'+
+      ' · <b>entrega del '+esc(fmtFechaCorta(p.fecha))+'</b> no tiene camión anotado. Tocá en cuál salió: se guarda junto con el ✅ (con el chofer que iba en ese camión ese día).'+
+      (p.fecha && p.fecha<diaNegocio() ? ' <b>Los choferes que ves son los del '+esc(fmtFechaCorta(p.fecha))+', no los de hoy.</b>' : '')+'</p>'+
     '<div class="sal-pbs">'+bts+'</div>'+
     '<div class="modal-actions"><button type="button" class="btn btn-ghost btn-sm" data-id="'+pid+'" data-d="'+d+'" onclick="salioPreguntaElegir(this.dataset.id, \'\', this.dataset.d)">🏬 Lo retiró el cliente / sin camión</button>'+
       '<button type="button" class="btn btn-ghost btn-sm" data-id="'+pid+'" data-d="'+d+'" onclick="salioPreguntaCancelar(this.dataset.id, this.dataset.d)">Cancelar</button></div></div>');
