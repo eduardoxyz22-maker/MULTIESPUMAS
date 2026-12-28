@@ -1,0 +1,24 @@
+name: Leads de Sueña en COMPRO sin fecha contrato (solo lee)
+# 📋 (28/12/2026, pedido del dueño) Solo lee Kommo; el registro lleva cantidades y la lista cifrada. Corre al cambiar sus archivos.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ claude/pedidos-fecha-entrega-bgt0em ]
+    paths:
+      - 'herramientas/compro_sin_fecha.py'
+      - '.github/workflows/compro-sin-fecha.yml'
+permissions:
+  contents: read
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Leer
+        env:
+          KOMMO_TOKEN_SUENA: ${{ secrets.KOMMO_TOKEN_SUENA }}
+        run: python herramientas/compro_sin_fecha.py
