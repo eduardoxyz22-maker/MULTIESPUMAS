@@ -6321,17 +6321,9 @@ tr.stk-late td{ animation:stkLate 1.1s ease-in-out 4; }
 .t2-m{margin-left:auto;font-weight:900;font-variant-numeric:tabular-nums}
 .t2-pie{font-size:.78rem;color:#7c5a2e;margin-top:6px}
 /* 🧾📄 (28/12) el efectivo por retirar: con factura / sin factura / sin anotar */
-.t2-docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:12px;margin:4px 0 10px}
-.t2-doc{background:#fff;border:1px solid #e3e9f0;border-top:4px solid var(--ed);border-radius:12px;padding:10px 12px;min-width:0}
-.t2-doc-F,.efe-doc-F,.efe-gr-F,.efe-dt-F{--ed:#0f766e;--eb:#e7f7f4}
-.t2-doc-R,.efe-doc-R,.efe-gr-R,.efe-dt-R{--ed:#1d4ed8;--eb:#eaf1ff}
-.t2-doc-X,.efe-doc-X,.efe-gr-X,.efe-dt-X{--ed:#b45309;--eb:#fff4e0}
-.t2-doc-t{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;padding-bottom:7px;border-bottom:1px solid #edf1f6;color:var(--ed)}
-.t2-doc-t strong{font-size:1.02rem;font-variant-numeric:tabular-nums;white-space:nowrap}
-.t2-doc-t small{grid-column:1/-1;color:#5b6a80;font-weight:600;font-size:.76rem}
-.t2-doc .t2-f{align-items:flex-start;border-bottom-color:#edf1f6}.t2-doc .t2-f:last-child{border-bottom:0;padding-bottom:0}
-.t2-v{min-width:0;flex:1}.t2-v>span{display:block;font-size:.82rem;color:#44536a}
-.t2-doc .t2-m{text-align:right;white-space:nowrap}.t2-doc .t2-m small{display:block;font-weight:600;color:#5b6a80;font-size:.74rem}
+.efe-doc-F,.efe-gr-F,.efe-dt-F{--ed:#0f766e;--eb:#e7f7f4}
+.efe-doc-R,.efe-gr-R,.efe-dt-R{--ed:#5142b2;--eb:#f1efff}
+.efe-doc-X,.efe-gr-X,.efe-dt-X{--ed:#b45309;--eb:#fff4e0}
 .efe-anotar{display:inline-block;margin:5px 0 0;border:1px solid #d97706;background:#fff;color:#92400e;border-radius:9px;font:inherit;font-weight:800;font-size:.78rem;padding:6px 10px;min-height:34px;cursor:pointer}
 .efe-dt + .efe-anotar{margin-left:8px}
 .t2-todo>summary{cursor:pointer;font-weight:700;font-size:.84rem;color:#7c5a2e;padding:6px 0}
@@ -6345,6 +6337,171 @@ tr.stk-late td{ animation:stkLate 1.1s ease-in-out 4; }
 .efe-ref{font-size:.88em;color:#33415a;font-weight:600}
 .efe-dt{display:inline-block;margin-top:3px;font-size:.78em;font-weight:800;color:var(--ed);background:var(--eb);border-radius:7px;padding:2px 7px}
 .efe-docs-mc{display:block;margin-top:4px;font-weight:700}
+.ep-vista{
+  container-type:inline-size;--ink:#142746;--teal:#006f67;--sub:#506581;--rule:#e1e9f2;
+  --gr:1.24fr 1fr 1.6fr 1.48fr .72fr 1.48fr 18px;
+  color:var(--ink);font:520 14px/1.36 Inter,Arial,sans-serif;font-variant-numeric:tabular-nums;min-width:0;
+}
+.ep-vista *{box-sizing:border-box}
+.ep-vista [hidden]{display:none!important}
+.ep-vista :is(button,select,input){font:inherit;color:inherit;cursor:pointer;padding:0;background:none;border:0}
+.ep-vista :is(button,select,input):focus-visible{outline:3px solid #1884ec;outline-offset:2px}
+.ep-vista input{cursor:text}
+.ep-vista :is(h2,h3){padding:0;margin:0;letter-spacing:-.035em}
+.ep-vista :is(svg){width:1.24em;height:1.24em;flex:none}
+.ep-head,.ep-sel,.ep-periodo,.ep-name,.ep-bar,.ep-search,.ep-note,.ep-bar h3,.ep-doc>span,.ep-foot{display:flex;align-items:center;gap:9px}
+.ep-head,.ep-foot{justify-content:space-between}
+.ep-head{flex-wrap:wrap;margin:0 0 17px;gap:13px}
+.ep-contexto{color:var(--teal);text-transform:uppercase;font-size:12px;font-weight:805;letter-spacing:.095em}
+.ep-head h2{font:750 clamp(23px,2.3cqw,32px)/1.16 Sora,Inter,sans-serif;color:var(--ink);margin:5px 0 0}
+.ep-sel{flex-wrap:wrap;gap:8px;max-width:100%}
+.ep-sel select,.ep-periodo{border:1px solid #cfdde9;padding:9px 11px;background:#fff;box-shadow:0 2px 3px #21405e0e;border-radius:11px;font-weight:670;font-size:14px}
+.ep-sel select{max-width:100%}
+.ep-periodo{color:var(--sub);border-color:transparent;background:#eef3f8;box-shadow:none}.ep-periodo svg,.ep-bar h3 svg{color:var(--teal)}
+.ep-cards{display:grid;grid-template-columns:1.25fr repeat(var(--n),minmax(0,1fr));gap:clamp(9px,1.25cqw,20px);margin-bottom:20px}
+.ep-F{--ac:#007564;--color:#ddf8ef;--edge:#a8e0d3;--light:#ebfbf6;--dot:#0ca48c}
+.ep-R{--ac:#5142b2;--color:#ede9ff;--edge:#cec5ff;--light:#f3f2ff;--dot:#7961d9}
+.ep-X{--ac:#9f4c00;--color:#fff0ce;--edge:#f9d791;--light:#fff6e4;--dot:#ed9518}
+.ep-T{--ac:#1b56a6;--color:#dfedff;--edge:#b9dcff;--light:#ecf6ff;--dot:#498ee0}
+.ep-total{--ac:white;--edge:#007d79;--dot:#00857d}
+.ep-vista .ep-card{
+  position:relative;isolation:isolate;overflow:hidden;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  text-align:left;background:radial-gradient(ellipse at 100% 125%,var(--color),transparent 80%),linear-gradient(140deg,#fff 30%,var(--light));
+  border:1px solid var(--edge);border-radius:18px;box-shadow:inset 0 1px 1px #fff,0 3px 0 var(--edge),0 9px 16px -7px #10264d4d;
+  padding:clamp(15px,1.5cqw,24px);gap:7px;transition:transform .21s ease,box-shadow .21s,border-color .21s;
+}
+.ep-vista .ep-total{background:radial-gradient(ellipse at 90% 15%,#0bb99e,transparent 65%),linear-gradient(120deg,#0f3455,#007675);color:white;border-color:#037474;box-shadow:inset 0 1px 1px #a4ffee88,0 3px 0 #043d54,0 10px 20px -6px #003d6180}
+.ep-total:before{content:'';position:absolute;inset:0;background:repeating-radial-gradient(ellipse at 113% 113%,transparent 0 7px,#91ede434 8px 8.6px,transparent 9px 11px);mask-image:linear-gradient(100deg,transparent 23%,black);z-index:-2}
+.ep-card .ep-wallet{position:absolute;right:1.5%;bottom:8%;width:31%;max-height:88%;object-fit:contain;filter:drop-shadow(0 7px 7px #00294166);transition:transform .32s;z-index:-1}
+.ep-total>svg{position:absolute;right:4%;width:19%;height:auto;opacity:.35}
+.ep-name{font-size:clamp(14px,1.28cqw,19px);font-weight:765;color:var(--ac);line-height:1.15;letter-spacing:-.028em}
+.ep-name svg{background:var(--color);border-radius:11px;padding:6px;box-shadow:inset 0 0 0 1px var(--edge),0 2px 3px #07244010;width:2.12em;height:2.12em}
+.ep-card strong{font:760 clamp(19px,2.08cqw,35px)/1.17 Sora,Inter,sans-serif;letter-spacing:-.05em;white-space:nowrap;max-width:100%}
+.ep-bs,.ep-dec{font-size:.72em;letter-spacing:-.04em;font-weight:625}
+.ep-bs{color:var(--ac)}
+.ep-card small{font-size:clamp(12px,1.04cqw,15px);color:var(--sub);font-weight:590}
+.ep-total small{color:#dbfffa}
+.ep-card i{position:absolute;display:grid;place-items:center;right:11px;bottom:13px;color:var(--ac);background:#fff;border-radius:10px;box-shadow:0 2px 5px #183d5626;width:23px;height:23px}
+.ep-card i svg{width:15px;height:15px}
+.ep-vista .ep-card[aria-pressed=true]:not(.ep-total){outline:2px solid var(--dot);outline-offset:1px;background:linear-gradient(120deg,#fff,var(--color));box-shadow:0 4px 0 var(--dot),0 12px 18px -7px #263d6944}
+.ep-card[aria-pressed=true] i{background:var(--ac);color:white}
+.ep-card[aria-pressed=true] i svg{transform:rotate(90deg)}
+.ep-list{overflow:hidden;background:white;border:1px solid #d5e0eb;box-shadow:0 3px 4px #18386909,0 10px 22px -10px #18386335;border-radius:18px}
+.ep-bar{padding:13px 19px;gap:13px;flex-wrap:wrap}
+.ep-bar h3{font:730 clamp(16px,1.38cqw,20px)/1.36 Sora,Inter,sans-serif}
+.ep-count{font-size:13px;color:var(--teal);font-weight:680}
+.ep-search{border-radius:11px;background:white;border:1px solid #c9d6e7;color:var(--sub);gap:8px;padding:10px 13px;margin-left:auto;min-width:0}
+.ep-search input{min-width:0;width:clamp(155px,17cqw,300px);font-size:14px;color:var(--ink);outline:none!important}
+.ep-search:focus-within{border-color:#078e85;box-shadow:0 0 0 3px #0095881f}
+.ep-vista .ep-limpiar{color:var(--teal);font-weight:650;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.ep-vista .ep-row,.ep-labels{
+  padding:12px clamp(13px,1.7cqw,28px);width:100%;text-align:left;display:grid;grid-template-columns:var(--gr);align-items:center;gap:10px;border-top:1px solid var(--rule);
+  font-size:clamp(13px,1.18cqw,17px);overflow-wrap:anywhere;
+}
+.ep-vista .ep-row{min-height:59px;transition:background .18s;animation:ep-in .24s both;animation-delay:calc(var(--i) * .024s)}
+.ep-vista .ep-row:focus-visible{outline-offset:-3px}
+.ep-labels{background:#f0f4f9;color:#495f7a;font-size:clamp(11.5px,.98cqw,15px);font-weight:690;line-height:1.2}
+.ep-labels span:nth-child(6),.ep-rest{text-align:right}
+.ep-note{font-weight:765;letter-spacing:-.015em;color:var(--ink);gap:8px}
+.ep-note svg{color:#476588}
+.ep-order{color:#2455a6;font-weight:690}
+.ep-doc>span{gap:5px;width:fit-content;padding:5px 9px;border-radius:9px;background:var(--color);color:var(--ac);font-weight:690;font-size:.9em}
+.ep-doc small{color:#964500}.ep-row small{font-size:.81em;display:block;margin-top:2px}
+.ep-date,.ep-who small,.ep-rest small{color:var(--sub)}
+.ep-rest b{font-size:1.04em;font-weight:770;letter-spacing:-.02em;white-space:nowrap}
+.ep-arrow{color:#667d99;display:grid;justify-content:end;transition:transform .23s}
+.ep-foot{background:#f0f8fa;padding:13px clamp(14px,1.7cqw,28px);font-weight:670;color:var(--teal);border-top:1px solid #d0e9e8}
+.ep-foot strong{font:750 1.17em Sora,Inter,sans-serif;letter-spacing:-.025em}
+.ep-empty{text-align:center;color:var(--sub);padding:30px}
+@keyframes ep-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(hover:hover) and (pointer:fine){
+ .ep-vista .ep-card:hover{transform:translateY(-4px) scale(1.012);box-shadow:0 4px 0 var(--edge),0 18px 22px -8px #152b4d50}
+ .ep-card:hover .ep-wallet{transform:translateY(-3px) rotate(-4deg)}
+ .ep-vista .ep-row:hover{background:var(--light)}
+ .ep-row:hover .ep-arrow{color:var(--teal);transform:translateX(3px)}
+}
+.ep-vista .ep-card:active{transform:scale(.982)}
+@container (max-width: 1060px){
+ .ep-vista .ep-card{padding:14px 12px;gap:6px}
+ .ep-card .ep-wallet{width:24%;right:.5%;bottom:9%}
+ .ep-vista .ep-name{gap:6px}
+ .ep-note svg{display:none}
+ .ep-vista .ep-row,.ep-labels{gap:7px;grid-template-columns:1fr .98fr 1.3fr 1.5fr .54fr 1.4fr 15px}
+ .ep-bar{gap:9px}
+ .ep-card i{display:none}
+}
+@container (max-width: 840px){
+ .ep-cards{grid-template-columns:1fr 1fr;gap:12px}
+ .ep-cards:has(>.ep-card:nth-child(3):last-child) .ep-total{grid-column:1/-1}
+ .ep-cards:has(>.ep-card:nth-child(5)) .ep-total{grid-column:1/-1}
+ .ep-card .ep-wallet{max-width:86px;right:6px}
+ .ep-vista .ep-row,.ep-labels{grid-template-columns:1.1fr 1fr 1.4fr 1.4fr 1.38fr 13px}
+ .ep-date,.ep-labels span:nth-child(5){display:none}
+ .ep-search{width:100%;margin:0}
+ .ep-search input{width:100%;font-size:16px}
+}
+@container(max-width:710px){
+ .ep-head{margin-bottom:12px}
+ .ep-sel{width:100%;gap:5px}.ep-sel select{flex:1;min-width:0;padding:9px 5px;font-size:13px}
+ .ep-periodo{display:none}
+ .ep-contexto{font-size:11px}
+ .ep-head h2{font-size:23px}
+ .ep-labels{display:none}
+ .ep-vista .ep-row{grid-template-columns:minmax(0,1fr) auto 13px;grid-template-areas:"note rest a" "order date a" "who doc doc";padding:12px;gap:4px 8px;font-size:14px}
+ .ep-note{grid-area:note}.ep-order{grid-area:order;font-size:13px}.ep-who{grid-area:who;font-size:12.5px}.ep-who small{font-size:12.5px}
+ .ep-doc{grid-area:doc;justify-self:end}.ep-date{display:block;grid-area:date;text-align:right;font-size:12.5px}
+ .ep-rest{grid-area:rest}.ep-arrow{grid-area:a}
+ .ep-bar{padding:12px;gap:8px}
+ .ep-count{font-size:12px}
+ .ep-card strong{font-size:clamp(17px,5.15cqw,24px)}
+ .ep-card .ep-wallet{width:25%;max-height:37%;right:4px;bottom:auto;top:9px}
+ .ep-vista .ep-name{font-size:clamp(12.5px,3.8cqw,16px);gap:5px;letter-spacing:-.025em}
+ .ep-name svg{width:1.7em;height:1.7em;padding:4px;border-radius:6px}
+ .ep-cards{gap:10px;margin-bottom:16px}
+ .ep-vista .ep-card{border-radius:14px;min-height:102px;gap:6px;padding:10px}
+ .ep-card small{font-size:11.5px}
+}
+@container(max-width:350px){
+ .ep-vista .ep-card{padding:9px 7px;gap:5px;min-height:96px}
+ .ep-name svg{display:none}.ep-cards{gap:9px}
+ .ep-vista .ep-row{padding:12px 9px;gap:4px}
+ .ep-doc>span{padding:4px 6px;font-size:11.8px}
+ .ep-vista .ep-search{padding:8px 10px}
+ .ep-card strong{font-size:16px}
+ .ep-card .ep-wallet{width:18%}
+ .ep-card small{font-size:11px}
+ .ep-bar h3{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ .ep-vista *{animation:none!important;transition:none!important;transform:none!important}
+}
+@container(max-width:710px){
+ .ep-sel:not(:has(select)){display:none}
+ .ep-contexto{display:block;line-height:1.3}
+ .ep-card .ep-wallet{max-width:24%}
+ .ep-card .ep-name{height:22px}
+}
+.ep-mes{display:none}
+.ep-doc .ep-rnum{color:#56498f;font-weight:640;padding-left:3px}
+@container(max-width:710px){
+ .ep-mes{display:inline;letter-spacing:.015em;text-transform:none}
+ .ep-doc .ep-rnum{text-align:right}
+ .ep-rest b{font-size:1em}
+}
+@container(max-width:400px){
+ .ep-mes{font-size:10px}
+ .ep-rnum{font-size:11px!important}
+ .ep-name{line-height:1}
+}
+.ep-card:has(strong[data-largo]) .ep-wallet{display:none}
+.ep-card:has(strong[data-largo]) strong{white-space:normal;overflow-wrap:anywhere}
+.ep-card strong[data-largo]{font-size:clamp(14px,1.7cqw,25px)}
+
+/* ajustes del panel */
+.ep-vista.ep-chica .ep-head>div:first-child,.ep-vista.ep-chica .ep-periodo,.ep-vista.ep-chica .ep-head:not(:has(select)){display:none}
+.ep-vista.ep-chica .ep-head{margin-bottom:12px}
+.ep-doc small.ep-al{color:#964500}
+@container(max-width:710px){.ep-who{align-self:center}.ep-doc{text-align:right}.ep-doc>span{margin-left:auto}.ep-card strong+small{line-height:1.25}}
 @media (max-width:560px){
   #efe-mano table.mini,#efe-mano table.mini tbody{display:block;width:100%;min-width:0}
   #efe-mano table.mini thead{display:none}
@@ -25127,6 +25284,86 @@ function abrirEfectivo(q, solo){
    debería salir su nota u OC») El efectivo por retirar SEPARADO por el documento de su venta, que es lo que decide en qué recibo va (Facturado /
    No facturado). F = anotada con factura, o con NIT y sin anotar (regla del 27/11: con NIT es factura); R = nota de remisión; X = nadie lo anotó
    todavía (no se adivina: se pide anotarlo). Solo agrupa lo que ya calculó `efePareo`; no cambia ninguna cuenta. */
+/* 💵 EFECTIVO POR RETIRAR: las notas y OC de lo que sigue en la mano, separadas en con factura / sin factura / sin anotar (28/12/2026; dueño: «los
+   vendedores de Sueña no distinguen qué es con factura y qué sin factura… al dar clic debería salir su nota u OC»). Diseño de Jarvis (carpeta 22/05).
+   La usan «Tu día» (`misEfeVista`) y el Cuadre (`efeNotasPintar`). Los datos los arma `efeVistaDatos`. Vista de solo lectura. Todos los importes de entrada en centavos enteros.
+   No se conecta a servicios, no lee STATE ni guarda datos. */
+(function(w){
+ 'use strict';
+ const tipos={F:['Con factura','Factura','M6 20V4l3 2 3-2 3 2 3-2v16l-3-2-3 2-3-2-3 2ZM9 12l2 2 4-5'],R:['Sin factura','Remisión','M6 3h8l5 5v13H6ZM14 3v6h5M9 13h7m-7 4h4'],X:['Sin anotar','Anotar factura o remisión','M12 3 2 20h20ZM12 9v4m0 3v.1'],T:['Fletes','Flete','M2 6h12v11H8M2 6v11h2M14 9h4l4 5v3h-1m-4 0h-3M4 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0m13 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0']};
+ const paths={...Object.fromEntries(Object.entries(tipos).map(([k,v])=>[k,v[2]])),q:'M10 3a7 7 0 1 1-.01 0M15 15l6 6',arrow:'m9 6 6 6-6 6',ok:'m5 12 4 4L19 6',oc:'M3 5h7l2 3h9v12H3ZM8 12h8m-8 4h5',wallet:'M19 9V6H5a2 2 0 0 1 0-4h13v4M3 4v14a2 2 0 0 0 2 2h14v-5m2-6h-5a3 3 0 0 0 0 6h5ZM16 12h.1',back:'M19 12H4m7-7-7 7 7 7',cal:'M4 5h16v16H4ZM4 10h16M8 3v4m8-4v4',x:'M6 6l12 12M6 18 18 6',down:'m6 9 6 6 6-6',list:'M9 6h11M9 12h11M9 18h11M4 6h.2M4 12h.2M4 18h.2'};
+ const ico=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>';
+ const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const moneda=n=>'Bs '+Math.floor(n/100).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+String(n%100).padStart(2,'0');
+ const monto=n=>'<span class="ep-bs">Bs</span> '+moneda(n).slice(3,-3)+'<span class="ep-dec">'+moneda(n).slice(-3)+'</span>';
+ const suma=a=>a.reduce((s,x)=>s+x.pendiente,0);
+ const fecha=x=>x.split('-').reverse().join('/');
+ const normal=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const veces=n=>n+' cobro'+(n===1?'':'s');
+ const oc=x=>x.oc?(/^(OC|ATC|RPT)/i.test(x.oc)?x.oc:'OC '+x.oc):'Sin OC';
+ function ver(el,data,op={}){
+   const padre=document.createElement('section');padre.className='ep-vista'+(op.chica?' ep-chica':'');padre.setAttribute('aria-label','Efectivo por retirar');
+   el.replaceChildren(padre);
+   if(!data?.ok||!Array.isArray(data.filas)||!data.filas.every(x=>Object.hasOwn(tipos,x.tipo)&&Number.isSafeInteger(x.pendiente)&&x.pendiente>0)||suma(data.filas)!==data.total){
+     padre.textContent='No se pudo verificar el desglose. Actualizá los datos antes de rendir.';return;
+   }
+   const caj=!!op.contabilidad;
+   const varios=k=>Array.from(new Set(data.filas.map(x=>x[k]))).sort((a,b)=>a.localeCompare(b,'es'));
+   const sel=(k,all)=>'<select aria-label="'+all+'" data-epfil="'+k+'"><option value="">'+all+'</option>'+(k==='persona'?'<option value="__ventas__">Solo vendedores</option><option value="__chofer__">Solo choferes</option>':'')+varios(k).map(x=>'<option>'+e(x)+'</option>').join('')+'</select>';
+   const wallet=op.billetera?'<img class="ep-wallet" alt="" src="'+e(op.billetera)+'">':ico('wallet');
+   padre.innerHTML='<header class="ep-head"><div><span class="ep-contexto">'+e(op.contexto||'Cuadre')+'<span class="ep-mes"> · '+e(op.periodo||'')+'</span></span><h2>Efectivo por retirar</h2></div><div class="ep-sel">'+(caj?(varios('marca').length>1?sel('marca','Todas las marcas'):'')+(varios('persona').length>1?sel('persona','Todas las personas'):''):'')+'<span class="ep-periodo">'+ico('cal')+e(op.periodo||'')+'</span></div></header>'+
+    '<div class="ep-cards"></div><div class="ep-list"><div class="ep-bar"><h3>'+ico('oc')+'Notas y OC</h3><span class="ep-count" role="status"></span><button type="button" class="ep-limpiar" hidden>Ver todo</button><label class="ep-search">'+ico('q')+'<input type="search" placeholder="Nota, OC o cliente" aria-label="Buscar por nota, OC o cliente" autocomplete="off"></label></div>'+
+    '<div class="ep-table"><div class="ep-labels"><span>Nota de venta</span><span>Orden</span><span>'+(caj?'Recibió · Cliente':'Cliente')+'</span><span>Documento</span><span>Fecha</span><span>Por retirar</span><span></span></div><div class="ep-lines"></div></div>'+
+    '<footer class="ep-foot"><span></span><strong></strong></footer></div>';
+   const $=s=>padre.querySelector(s), bus=$('.ep-search input'),lineas=$('.ep-lines'),grid=$('.ep-cards'),clear=$('.ep-limpiar');
+   let cat='',grupo=[],vista=[];const es=op.estado||{};
+   if(caj&&op.persona&&varios('persona').includes(op.persona))$('[data-epfil=persona]').value=op.persona;
+   ['marca','persona'].forEach(k=>{const s=$('[data-epfil='+k+']');if(s&&es[k]&&Array.from(s.options).some(o=>o.value===es[k]))s.value=es[k]});
+   if(es.q)bus.value=es.q;if(es.cat)cat=es.cat;
+   function filtrar(){
+     const marca=$('[data-epfil=marca]')?.value, persona=$('[data-epfil=persona]')?.value;
+     grupo=data.filas.filter(x=>(!marca||x.marca===marca)&&(!persona||(persona==="__ventas__"?!x.chofer:persona==="__chofer__"?x.chofer:x.persona===persona)));
+     const cats=['F','R','X','T'].filter(t=>t==='F'||t==='R'||grupo.some(x=>x.tipo===t));
+     if(!cats.includes(cat))cat='';
+     grid.style.setProperty('--n',cats.length);
+     grid.innerHTML='<button type="button" class="ep-card ep-total" data-ept=""><span class="ep-name">En mano</span><strong>'+monto(suma(grupo))+'</strong><small>'+veces(grupo.length)+(grupo.length===1?' pendiente':' pendientes')+'</small>'+wallet+'</button>'+cats.map(t=>{
+       const a=grupo.filter(x=>x.tipo===t);
+       return '<button type="button" data-ept="'+t+'" class="ep-card ep-'+t+'"><span class="ep-name">'+ico(t)+tipos[t][0]+'</span><strong>'+monto(suma(a))+'</strong><small>'+veces(a.length)+(a.length?(t==='F'?' · recibo Facturado':t==='R'?' · recibo No facturado':t==='X'?' · falta anotar':''):'')+'</small><i>'+ico('arrow')+'</i></button>'
+     }).join('');
+     grid.querySelectorAll("strong").forEach(z=>{if(z.innerText.length>=13)z.dataset.largo="1"});pintar()
+   }
+   function pintar(){
+     const q=normal(bus.value);es.cat=cat;es.q=bus.value;['marca','persona'].forEach(k=>{es[k]=$('[data-epfil='+k+']')?.value||''});
+     vista=grupo.filter(x=>(!cat||x.tipo===cat)&&(!q||[x.nota,'Nota '+x.nota,x.oc,oc(x),x.cliente,x.numero,x.persona].some(a=>normal(a).includes(q))));
+     grid.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(cat===b.dataset.ept)));
+     const filtered=!!(cat||q||Array.from(padre.querySelectorAll('select')).some(s=>s.value));
+     clear.hidden=!filtered;
+     $('.ep-count').textContent=(cat?tipos[cat][0]+' · ':'')+veces(vista.length)+' · '+moneda(suma(vista));
+     $('.ep-foot span').textContent=filtered?'Subtotal visible':'Total pendiente';
+     $('.ep-foot strong').textContent=moneda(suma(vista));
+     lineas.innerHTML=vista.map((x,i)=>{
+       const doc=tipos[x.tipo][1]+(x.numero?' '+e(x.numero):'');
+       return '<button class="ep-row ep-'+x.tipo+'" style="--i:'+Math.min(i,7)+'" type="button" data-epidx="'+i+'" aria-label="'+e('Abrir '+(x.nota?'nota '+x.nota:'venta sin nota')+' · '+oc(x)+' · '+x.cliente+' · '+tipos[x.tipo][0]+' · '+moneda(x.pendiente))+'">'+
+        '<span class="ep-note">'+ico('oc')+(x.nota?'Nota '+e(x.nota):'Sin nota')+'</span><span class="ep-order">'+e(oc(x))+'</span>'+
+        '<span class="ep-who">'+(caj?'<b>'+e(x.persona)+(x.chofer?' · Chofer':'')+'</b><small>'+e(x.cliente||'Sin cliente')+'</small>':e(x.cliente||'Sin cliente'))+'</span>'+
+        '<span class="ep-doc"><span>'+ico(x.tipo)+(x.tipo==='R'?'Sin factura':doc)+'</span>'+(x.tipo==='R'?'<small class="ep-rnum">'+doc+'</small>':'')+(x.alerta&&x.tipo!=='X'?'<small>'+e(x.alerta)+'</small>':'')+'</span>'+
+        '<span class="ep-date">'+fecha(x.fecha).slice(0,5)+'</span><span class="ep-rest"><b>'+moneda(x.pendiente)+'</b>'+(x.retirado?'<small>Parcial · de '+moneda(x.cobrado)+'</small>':'')+(x.ref?'<small>'+e(x.ref)+'</small>':'')+'</span><span class="ep-arrow">'+ico('arrow')+'</span></button>'
+     }).join('')||'<div class="ep-empty">'+(filtered?'No hay coincidencias. Probá con otra nota u OC.':'✅ No queda efectivo sin rendir.')+'</div>'
+   }
+   padre.addEventListener('click',event=>{
+     const b=event.target.closest('button');if(!b)return;
+     if(b.hasAttribute('data-ept')){cat=b.dataset.ept===cat?'':b.dataset.ept;bus.value='';pintar()}
+     if(b===clear){cat='';bus.value='';padre.querySelectorAll('select').forEach(s=>s.value='');filtrar();bus.focus({preventScroll:true})}
+     if(b.hasAttribute('data-epidx')){const fila=vista[Number(b.dataset.epidx)];if(fila&&op.abrir)op.abrir(fila.id,fila,b)}
+   });
+   padre.addEventListener('change',ev=>{if(ev.target.matches('select')){cat='';bus.value='';filtrar()}});
+   bus.addEventListener('input',pintar);
+   bus.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();lineas.querySelector('button')?.click()}});
+   filtrar();
+   return {buscar:()=>bus.focus(),desmontar:()=>padre.remove()};
+ }
+ w.VistaPendientesME=Object.freeze({ver});
+})(window);
 var EFE_DOCS=[
   { k:'F', ic:'🧾', t:'Con factura', r:'va en el recibo FACTURADO' },
   { k:'R', ic:'📄', t:'Sin factura (nota de remisión)', r:'va en el recibo NO FACTURADO' },
@@ -25155,6 +25392,23 @@ function efeRefHtml(p, extra){
   if(d) L.push((d==='F'?'🧾 Factura ':'📄 Remisión ')+(n?esc(n):'sin N°')); else if(ventaTieneNit(p)) L.push('🧾 tiene NIT, falta el N° de factura');
   if(extra) L.push(extra);
   return L.join(' · ');
+}
+/* Los renglones de la vista, en centavos enteros. `falta` = todavía hay que anotar la factura o la remisión (o su N°). */
+function efeVistaFila(x, it){
+  var p=it.p||{}, d=docVentaDe(p), n=docNumDe(p), t=efeDocDe(p), g=marcaDe(p.vendedor), al=[];
+  if(t!=='X' && !n) al.push(d ? 'Falta el N°' : 'Tiene NIT · falta el N°');
+  if(d==='R' && ventaTieneNit(p)) al.push('Tiene NIT: va con factura, revisala');
+  return { id:String(p.id), nota:String(p.nota||'').trim(), oc:p.oc?(ocEtiq(p.oc)||String(p.oc)):'', cliente:String(p.cliente||'').trim(), persona:x.nombre, chofer:!!x.chofer,
+    marca:((MARCAS.filter(function(m){ return m.k===g; })[0]||{}).lbl)||'Sin marca', tipo:t, numero:n, alerta:al.join(' · '), falta:!!(docVentaFalta(p) || (d==='R' && ventaTieneNit(p))),
+    fecha:it.f||'', pendiente:Math.round(it.fa*100), cobrado:Math.round(it.m*100), retirado:Math.round((it.cub||0)*100), ref:it.ref||'' };
+}
+function efeVistaDatos(totBs, filas){ filas.sort(function(a,b){ return a.fecha<b.fecha?1:(a.fecha>b.fecha?-1:0); }); return { ok:true, total:Math.round(totBs*100), filas:filas }; }
+/* En el Cuadre: lo que suma la ficha (`T.mano`); lo de un chofer aparte y el faltante del mes anterior se dicen arriba y siguen en «Por persona». */
+var EFE_NOTAS_EST={};
+function efeNotasPintar(D){
+  var box=document.getElementById('efe-notas'); if(!box) return;
+  var F=[]; D.P.forEach(function(x){ if(!x.aparte) x.its.forEach(function(it){ F.push(efeVistaFila(x, it)); }); });
+  VistaPendientesME.ver(box, efeVistaDatos(D.T.mano, F), { contabilidad:true, chica:true, estado:EFE_NOTAS_EST, billetera:'efectivo/cartera.webp', abrir:function(id){ efeAbrirVenta(id); } });
 }
 function efeAnotarDoc(ev, id){ if(ev){ ev.stopPropagation(); } if(typeof POR_COBRAR_VOLVER!=='undefined') POR_COBRAR_VOLVER=null; showContaModal(id); }
 function efeAnotarHtml(p){
@@ -25208,18 +25462,19 @@ function abrirEfectivoMano(q){
   var T=D.T, alcance = q ? esc(q) : (D.vSel ? ('ventas de '+esc(D.vSel)) : 'todo el equipo');
   openModal('<div class="modal-h" style="background:var(--amber)"><h3>💵 Efectivo por retirar · '+alcance+' · '+fmtBs(T.mano)+'</h3><button class="modal-x" onclick="closeModal()">✕</button></div>'+
     '<div class="modal-b" id="efe-mano">'+efeManoCuerpo(D, efeManoVistaPref())+'</div>', true);
+  efeNotasPintar(D);
 }
 /* 🏪 (13/11, idea 183) «Por persona | Por tienda»: la MISMA cuenta (`efeManoDatos`), agrupada distinto. Recordado por aparato. */
 var EFE_MANO_VISTA_LS='me_efe_mano_vista', EFE_MANO_VISTA='';
 function efeManoVistaPref(){
-  var v=''; try{ v=localStorage.getItem(EFE_MANO_VISTA_LS)||''; }catch(e){}
-  v=v||EFE_MANO_VISTA; return v==='tienda' ? 'tienda' : 'persona';
+  var v='', n=vdVa('EFE_NOTAS_PRUEBA'); try{ v=localStorage.getItem(EFE_MANO_VISTA_LS+(n?'2':''))||''; }catch(e){}   // (28/12) entra en «🧾 Notas y OC» hasta que se elija otra
+  v=v||EFE_MANO_VISTA; return (v==='tienda' || v==='persona' || v==='notas') ? v : (n ? 'notas' : 'persona');
 }
 function efeManoVista(v){
-  v = v==='tienda' ? 'tienda' : 'persona'; EFE_MANO_VISTA=v;
-  try{ localStorage.setItem(EFE_MANO_VISTA_LS, v); }catch(e){}
+  v = (v==='tienda' || v==='notas') ? v : 'persona'; EFE_MANO_VISTA=v;
+  try{ localStorage.setItem(EFE_MANO_VISTA_LS+(vdVa('EFE_NOTAS_PRUEBA')?'2':''), v); }catch(e){}
   var box=document.getElementById('efe-mano'), D=box ? efeManoDatos(EFE_VER_QUIEN) : null; if(!box || !D) return;
-  var sc=box.scrollTop; box.innerHTML=efeManoCuerpo(D, v); try{ box.scrollTop=sc; }catch(e){}
+  var sc=box.scrollTop; box.innerHTML=efeManoCuerpo(D, v); efeNotasPintar(D); try{ box.scrollTop=sc; }catch(e){}
 }
 /* Lo de adentro de la ventana, en la vista elegida. */
 function efeManoCuerpo(D, vista){
@@ -25263,15 +25518,16 @@ function efeManoCuerpo(D, vista){
       '</div>';
   };
   var T=D.T, vis=function(v, txt){ return '<button type="button" role="tab" aria-selected="'+(vista===v)+'" class="'+(vista===v?'on':'')+'" onclick="efeManoVista(\''+v+'\')">'+txt+'</button>'; };
-  return '<div class="efd-tabs efe-vista" role="tablist" aria-label="Cómo ver el efectivo por retirar">'+vis('persona', '👤 Por persona')+vis('tienda', '🏪 Por tienda')+'</div>'+
+  return '<div class="efd-tabs efe-vista" role="tablist" aria-label="Cómo ver el efectivo por retirar">'+(vdVa('EFE_NOTAS_PRUEBA')?vis('notas', '🧾 Notas y OC'):'')+vis('persona', '👤 Por persona')+vis('tienda', '🏪 Por tienda')+'</div>'+
       '<div style="font-size:.86rem;margin-bottom:6px">'+esc(D.mesTxt)+' · <b>'+fmtBs(T.mano)+'</b> sigue en la mano'+
         (T.ant>0.005?(' · ⚠️ + <b>'+fmtBs(T.ant)+'</b> faltante del mes anterior'):'')+
         (T.aparte>0.005?(' · 🚚 + <b>'+fmtBs(T.aparte)+'</b> lo tiene el chofer'):'')+'</div>'+
-      (T.vend.length ? efeDocChips(T.vend) : '')+
-      (tienda
+      ((T.vend.length && vista!=='notas') ? efeDocChips(T.vend) : '')+
+      (vista==='notas' ? '' : tienda
         ? '<div style="font-size:.76rem;color:var(--muted)">🏪 Para organizar el recojo: cada tienda con lo que hay sin recoger, de quién y desde cuándo (la tienda de quien tiene la plata, el día del cobro). Lo de los choferes va aparte.</div>'
         : '<div style="font-size:.76rem;color:var(--muted)">👆 Tocá un cliente para abrir su venta. «Dónde» = la tienda de quien recibió la plata; si la recibió un chofer, en la entrega (el panel no anota el lugar exacto).</div>')+
       (!D.P.length ? '<div class="empty" style="padding:18px 0">✅ No queda efectivo sin recoger en '+esc(D.mesTxt)+'.</div>'
+        : vista==='notas' ? '<div id="efe-notas"></div>'
         : tienda ? '<div style="max-height:calc(64vh / var(--vz,1));overflow:auto">'+efeTiendaHtml(D, fila, cab)+'</div>'
         : '<div style="max-height:calc(64vh / var(--vz,1));overflow:auto">'+D.P.map(bloque).join('')+'</div>')+
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
@@ -49487,7 +49743,7 @@ function misEfectivoDatos(v){
     var E=cuadreEfectivo(pe, ''), o=E.filas.filter(function(x){ return mismoVendedor(x.nombre, v); })[0];
     if(E.pareo){
       tot=o ? Math.max(0, o.falta) : 0; deMas=o ? r2(o.antes+o.sobra) : 0; viejo=''; pend=[];   // 🧾 (28/12) `pend` = los cobros que siguen en su mano (suman `tot`)
-      if(o) (o.cobs||[]).forEach(function(x){ var c=x.c, pc=x.pc; if(!c || efeCerrado(c.fecha)) return; var fa=pc ? Math.max(0, r2(pc.m-pc.cub)) : (Number(c.monto)||0); if(fa>0.005 && c.fecha && (!viejo || c.fecha<viejo)) viejo=c.fecha; if(fa>0.005) pend.push({ p:c.p, f:c.fecha||'', m:Number(c.monto)||0, fa:fa, cub:pc?pc.cub:0, envio:!!c.envio }); });
+      if(o) (o.cobs||[]).forEach(function(x){ var c=x.c, pc=x.pc; if(!c || efeCerrado(c.fecha)) return; var fa=pc ? Math.max(0, r2(pc.m-pc.cub)) : (Number(c.monto)||0); if(fa>0.005 && c.fecha && (!viejo || c.fecha<viejo)) viejo=c.fecha; if(fa>0.005) pend.push({ p:c.p, f:c.fecha||'', m:Number(c.monto)||0, fa:fa, cub:pc?pc.cub:0, ref:c.envio?'🚚 flete':(c.anticipo?'adelanto':'') }); });
       pend.sort(function(a,b){ return a.f<b.f?-1:(a.f>b.f?1:0); });
     }
   }catch(e){ viejo=null; pend=null; }
@@ -49495,15 +49751,15 @@ function misEfectivoDatos(v){
            nuevos:cob.sort(function(a,b){ return a.f<b.f?-1:(a.f>b.f?1:0); }), retiros:ret, ult:ret[ret.length-1]||null };
 }
 var MIS_EF_ABIERTO=false;
-/* 🧾📄 (28/12) De qué ventas es el efectivo que tiene en la mano, separado como va en los recibos, con la nota y la OC de cada una. */
-function misEfePendHtml(E){
-  if(!E.pend || !E.pend.length) return '';
-  var S=efeDocSuma(E.pend);
-  return '<div class="t2-docs">'+EFE_DOCS.filter(function(d){ return S[d.k].n; }).map(function(d){
-    return '<div class="t2-doc t2-doc-'+d.k+'" data-doc="'+d.k+'"><div class="t2-doc-t"><b>'+d.ic+' '+d.t+'</b><strong>'+fmtBs(S[d.k].bs)+'</strong><small>'+d.r+'</small></div>'+
-      E.pend.filter(function(it){ return efeDocDe(it.p)===d.k; }).map(function(it){ var p=it.p||{};
-        return '<div class="t2-f" onclick="showMisModal(\''+esc(String(p.id))+'\')"><span>'+esc(fmtFechaCorta(it.f))+'</span><div class="t2-v"><b>'+esc(p.cliente||'—')+'</b><span>'+efeRefHtml(p, it.envio?'🚚 flete':'')+'</span>'+efeAnotarHtml(p)+'</div>'+
-          '<span class="t2-m">'+fmtBs(it.fa)+(it.cub>0.005?('<small>de '+fmtBs(it.m)+'</small>'):'')+'</span></div>'; }).join('')+'</div>'; }).join('')+'</div>';
+/* 🧾📄 (28/12) De qué ventas es el efectivo que tiene en la mano: la vista de Jarvis (`VistaPendientesME`) con SOLO lo que sigue sin rendir. Lo que
+   falta anotar se abre donde se anota la factura o remisión (la ficha de Contabilidad de esa venta); lo demás, en su ficha de siempre. */
+function misEfePendHtml(E){ return (E.pend && E.pend.length) ? '<div id="mis-efe-vista" data-h="'+esc(E.pend.map(function(x){ return [x.p.id, x.f, x.fa, docVentaDe(x.p), docNumDe(x.p), x.p.nota, x.p.cliente].join('~'); }).join('|'))+'"></div>' : ''; }
+var MIS_EFE_EST={};
+function misEfeVista(v, E){
+  var box=document.getElementById('mis-efe-vista'); if(!box || box.firstChild) return;
+  if(MIS_EFE_EST.v!==v) MIS_EFE_EST={ v:v };
+  VistaPendientesME.ver(box, efeVistaDatos(E.tot, E.pend.map(function(it){ return efeVistaFila({ nombre:v }, it); })), { chica:true, estado:MIS_EFE_EST, billetera:'efectivo/cartera.webp',
+    abrir:function(id, x){ if(x.falta) efeAnotarDoc(null, id); else showMisModal(id); } });
 }
 /* 📈 11 · «TU MES» EN TU DÍA (§4ni): la barrita de «Vendido para <mes>» pasa a ser la línea del mes, día por día de carga, contra el mes
    pasado (punteado). Las mismas ventas que el número grande (`misAnilloDatos`: las del vendedor, por el mes de la entrega). Abajo, cómo
@@ -49992,6 +50248,7 @@ function misTopPintar(v, mine){
       '<div class="t2-pie">Recibiste '+fmtBs0(E.cobrado)+' − rendiste '+fmtBs0(E.retirado)+' = '+fmtBs0(r2(E.cobrado-E.retirado))+'. Es lo mismo que «Le queda en la mano» del Cuadre de '+esc(mesN(E.mes))+'.</div></div>') : '';
   var h=izq+der+det;
   if(el._h!==h){ el.innerHTML=h; el._h=h; plataEnNodo(el); }   // 💵 (15/11, mejora 291)
+  try{ misEfeVista(v, E); }catch(e){}   // 🧾📄 (28/12)
   /* 👁 (22/11, 458) los avisos de Contabilidad que quedaron A LA VISTA en «Para hacer» (los primeros cinco, o todos con «Ver más»): ella los vio */
   try{ var _mv=document.getElementById('view-mis'); if(vistosActivo() && _mv && _mv.classList.contains('active') && document.visibilityState!=='hidden')
     (MIS_HACER_MAS?I:V).forEach(function(o){ if(o.av) vistosAvisosVio(o.av, v); }); }catch(e){}
