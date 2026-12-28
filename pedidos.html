@@ -23365,6 +23365,7 @@ function renderCuadre(){
 
   // ---- y debajo, un renglón por RETIRO de efectivo: la plata que SALIÓ
   renderCuadreDetRetiros();
+  c22Pintar({ pagos:pagos, CIE:CIE, E:_E, pend:pend, ant:pendAnt });   // 🧮✨ (28/12) el diseño de Jarvis, sobre lo que se acaba de dibujar (antes de devolver el foco)
   /* 26/09: el foco vuelve al campo del arqueo en que estaba, con lo que tenía escrito. Al final: con algo
      buscado, el buscador del detalle (arriba) se lo llevaba. */
   if(_focoArq){
@@ -23372,6 +23373,21 @@ function renderCuadre(){
     if(_ni){ if(_ni.value!==_focoArq.v) _ni.value=_focoArq.v; try{ _ni.focus(); _ni.setSelectionRange(_focoArq.s, _focoArq.e); }catch(e){} }
   }
   plataEnIds(['cta-pane-cuadre']);   // 💵 (15/11, mejora 291)
+}
+/* 🧮✨ (28/12, diseño 22 de Jarvis) EL CUADRE CON OTRA ROPA. `cuadre22/` (cuadre22.js, .css y las ilustraciones) se baja la primera vez que se
+   abre el Cuadre y viste lo que `renderCuadre` ya dibujó: solo presentación, ninguna cuenta. Si no baja, se ve como antes. ⚠️ Al cambiar
+   algo de esa carpeta, subir `C22_V`. En Playwright apagado salvo `CUA22_PRUEBA`. `tests/test_cuadre22.js`. */
+var C22_V='20261228a', C22_PIDE=0;
+function c22Pintar(d){
+  try{
+    if(!vdVa('CUA22_PRUEBA')) return;
+    if(window.C22){ C22.pintar(d); return; }
+    if(C22_PIDE) return; C22_PIDE=1;
+    var l=document.createElement('link'); l.rel='stylesheet'; l.href='cuadre22/cuadre22.css?v='+C22_V;
+    l.onload=function(){ var s=document.createElement('script'); s.src='cuadre22/cuadre22.js?v='+C22_V; s.onload=function(){ var p=document.getElementById('cta-pane-cuadre'); if(p && p.offsetParent!==null) renderCuadre(); }; s.onerror=function(){ C22_PIDE=0; }; document.body.appendChild(s); };
+    l.onerror=function(){ C22_PIDE=0; l.remove(); };
+    document.head.appendChild(l);
+  }catch(e){ if(window.console) console.warn('c22', e); }
 }
 /* 🔎 Qué se busca en cada renglón del detalle: todo lo que la persona ve en la fila.
    El monto se compara con y sin formato ("5500", "5.500,00" y "5500,00" encuentran lo
