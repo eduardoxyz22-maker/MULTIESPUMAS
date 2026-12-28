@@ -45,29 +45,29 @@ const BASE = `
   window._armar=function(){
     n=0;
     STATE=[
-      _P('e1',  { vehiculo:'Carry', chofer:'Omar', entregado:true, productos:[{ desc:'COLCHON TITANIO LATEX', medida:'140x190', cant:2, chk:'ok' }, { desc:'ALMOHADA', medida:'50x70', cant:2, chk:'ok' }] }),
+      _P('e1',  { vehiculo:'Carry', chofer:'Diego', entregado:true, productos:[{ desc:'COLCHON TITANIO LATEX', medida:'140x190', cant:2, chk:'ok' }, { desc:'ALMOHADA', medida:'50x70', cant:2, chk:'ok' }] }),
       _P('e2',  { fecha:'2026-11-04', vehiculo:'Carry', chofer:'Ysrael', vendedor:'Isabel Robledo' }),                       // fecha pasada SIN ✅: salió
       _P('e3',  { fecha:'2026-11-05', vehiculo:'Foton nuevo', chofer:'Luis Pierre', vendedor:'Carola Chavez', entregado:true,
                   productos:[{ desc:'SOMIER ORO', medida:'140x190', cant:1, chk:'ok' }, Object.assign({}, C1)] }),
       _P('e4',  { fecha:'2026-11-02', vehiculo:'Foton nuevo', chofer:'Fernando', vendedor:'Carola Chavez', ts:ts('2026-10-30') }),   // vendido en octubre: Central
       _P('e5',  { fecha:'2026-11-06' }),                                                                                       // sin camión ni chofer
-      _P('e6',  { fecha:'2026-11-06', vehiculo:'Foton encarpado', chofer:'Diego', vendedor:'Eduardo Añez', cliente:'MULTICENTER' }),
+      _P('e6',  { fecha:'2026-11-06', vehiculo:'Foton encarpado', chofer:'Fanor', vendedor:'Eduardo Añez', cliente:'MULTICENTER' }),
       _P('e7',  { fecha:'2026-11-07', vehiculo:'Foton encarpado', chofer:'Cristhian', vendedor:'ROHO' }),
-      _P('e8',  { fecha:'2026-11-09', vehiculo:'Carry', chofer:'Omar', oc:'RPT 11-001', cliente:'Mia Plaza' }),
+      _P('e8',  { fecha:'2026-11-09', vehiculo:'Carry', chofer:'Diego', oc:'RPT 11-001', cliente:'Mia Plaza' }),
       _P('e9',  { fecha:'2026-11-10', vehiculo:'Foton insumo', chofer:'Miguel Melgar', oc:'ATC 11-001', vendedor:'Isabel Robledo' }),
       _P('e10', { fecha:'2026-11-10', vehiculo:'Foton nuevo', chofer:'', vendedor:'ALBA' }),                                    // interno, sin chofer
-      _P('e11', { fecha:'2026-11-11', vehiculo:'Carry', chofer:'Omar', vendedor:'Pepe Nadie' }),                               // sin tienda
-      _P('e12', { fecha:'2026-11-13', vehiculo:'Carry', chofer:'Omar', entregado:true }),                                       // HOY con ✅
+      _P('e11', { fecha:'2026-11-11', vehiculo:'Carry', chofer:'Diego', vendedor:'Pepe Nadie' }),                               // sin tienda
+      _P('e12', { fecha:'2026-11-13', vehiculo:'Carry', chofer:'Diego', entregado:true }),                                       // HOY con ✅
       _P('e13', { fecha:'2026-11-18', vehiculo:'Foton insumo', chofer:'Miguel Melgar', entregado:true,
                   productos:[Object.assign({}, C1, { eF:'2026-11-12' })] }),                                                    // entregado ANTES, con su día real
-      _P('x1',  { fecha:'2026-11-13', vehiculo:'Carry', chofer:'Omar' }),                                                       // hoy sin ✅
-      _P('x2',  { fecha:'2026-11-20', vehiculo:'Carry', chofer:'Omar' }),                                                       // por venir sin ✅
-      _P('x3',  { fecha:'2026-11-20', vehiculo:'Carry', chofer:'Omar', entregado:true }),                                       // por venir con ✅ sin eF: no salió
+      _P('x1',  { fecha:'2026-11-13', vehiculo:'Carry', chofer:'Diego' }),                                                       // hoy sin ✅
+      _P('x2',  { fecha:'2026-11-20', vehiculo:'Carry', chofer:'Diego' }),                                                       // por venir sin ✅
+      _P('x3',  { fecha:'2026-11-20', vehiculo:'Carry', chofer:'Diego', entregado:true }),                                       // por venir con ✅ sin eF: no salió
       _P('x4',  { fecha:'', direccion:DIR_TIENDA, zona:ZONA_TIENDA, ts:ts('2026-11-05') }),                                      // venta de tienda
       _P('x5',  { fecha:'2026-11-05', estado:BORRADOR_EST }),                                                                   // borrador de Kommo
       _P('x6',  { fecha:'2026-11-05', vehiculo:'', observaciones:'EL CLIENTE RECOGE DE FABRICA' }),                              // lo retira el cliente
       _P('x7',  { fecha:'', productos:[Object.assign({}, C1, { avisa:'2026-11-20' })] }),                                         // avisa cuándo
-      _P('o1',  { fecha:'2026-10-20', vehiculo:'Carry', chofer:'Omar', ts:ts('2026-10-15') })                                   // octubre
+      _P('o1',  { fecha:'2026-10-20', vehiculo:'Carry', chofer:'Diego', ts:ts('2026-10-15') })                                   // octubre
     ];
     saveMirror();
   };
@@ -157,8 +157,8 @@ const BASE = `
     return { u1:u1, uTot:uTot, uSum:uSum, totU:totU, nombres:T.filas.map(function(f){ return f[0].replace(/✏️.*$/,'').trim()+'='+f[f.length-1]; }), col0:T.cols[0], guardada:guardada, reabre:reabre, col0b:T2 && T2.cols[0] };
   });
   if (r.__error) console.log('ERROR', r.__error);
-  chk('4a por chofer: Omar 4, Ysrael 1, Fernando 1, Luis Pierre 1, Cristhian 1, Diego 1, Miguel Melgar 2, «Sin chofer anotado» 2, TOTAL 13',
-      r.col0==='Chofer' && r.nombres.join('|')==='Omar=4|Ysrael=1|Fernando=1|Luis Pierre=1|Cristhian=1|Diego=1|Miguel Melgar=2|Sin chofer anotado=2|TOTAL=13', r.nombres);
+  chk('4a por chofer: Diego 4, Ysrael 1, Fernando 1, Luis Pierre 1, Cristhian 1, Fanor 1, Miguel Melgar 2, «Sin chofer anotado» 2, TOTAL 13',
+      r.col0==='Chofer' && r.nombres.join('|')==='Diego=4|Ysrael=1|Fernando=1|Luis Pierre=1|Cristhian=1|Fanor=1|Miguel Melgar=2|Sin chofer anotado=2|TOTAL=13', r.nombres);
   chk('4b la vista se recuerda en el aparato (me_ec_vista) y vuelve al reabrir', r.guardada==='chofer' && r.reabre==='chofer' && r.col0b==='Chofer', r);
   chk('5 las unidades en chico debajo de cada número (colchones y somieres: sin almohadas): total 15 u.', /^\d+ u\.$/.test(r.u1) && r.uTot===15 && r.uSum===15 && r.totU==='15 u.', r);
 
@@ -228,10 +228,10 @@ const BASE = `
     if (r2.__error) console.log('ERROR', r2.__error);
     chk('8c por chofer, «✏️ Anotar el chofer» lista e10 (con camión y sin chofer): «¿Quién manejó?», sin tocar el camión; guarda Fernando y la fila se va',
         /¿Quién manejó\?/.test(r2.tit) && r2.fs.join(',')==='e10' && r2.sinSelCam && r2.e10==='Foton nuevo·Fernando' && r2.saves.join(',')==='e10' &&
-        r2.nombres.join('|')==='Omar=4|Ysrael=1|Fernando=2|Luis Pierre=1|Cristhian=1|Diego=2|Miguel Melgar=2|TOTAL=13', r2);
+        r2.nombres.join('|')==='Diego=4|Ysrael=1|Fernando=2|Luis Pierre=1|Cristhian=1|Fanor=2|Miguel Melgar=2|TOTAL=13', r2);
   }
-  chk('8b guarda Foton encarpado · Diego (el chofer de ese camión ESE día), un guardado durable, y la tabla se rehace sin la fila «Sin camión»',
-      r.e5==='Foton encarpado·Diego' && r.saves.join(',')==='e5' && !r.modal && r.nombres.join('|')==='Carry=5|Foton nuevo=3|Foton encarpado=3|Foton insumo=2|TOTAL=13', r);
+  chk('8b guarda Foton encarpado · Fanor (el chofer de ese camión ESE día), un guardado durable, y la tabla se rehace sin la fila «Sin camión»',
+      r.e5==='Foton encarpado·Fanor' && r.saves.join(',')==='e5' && !r.modal && r.nombres.join('|')==='Carry=5|Foton nuevo=3|Foton encarpado=3|Foton insumo=2|TOTAL=13', r);
 
   console.log('\n── 9. Copiar y Excel ──');
   r = await page.evaluate(() => {

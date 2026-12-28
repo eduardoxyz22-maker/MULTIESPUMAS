@@ -56,7 +56,7 @@ function PREPARAR(){
       V({ id:'raul', oc:'10-040', cliente:'RAUL ORTIZ', celular:'70022222', fecha:'2026-10-28', entregado:true, ts:_ts('2026-10-20T11:00:00'),
           productos:[ICE(1, 3000)], acuenta:900, saldo:2100, pagado:false, metodoPago:'~Efectivo 900 @2026-10-20 #12' }),
       /* MIRIAN: noviembre */
-      V({ id:'lidia', oc:'11-040', cliente:'LIDIA CUELLAR', celular:'70033333', fecha:'2026-11-10', turno:'AM', vehiculo:'Carry', chofer:'Omar', ts:_ts('2026-11-03T11:00:00'),
+      V({ id:'lidia', oc:'11-040', cliente:'LIDIA CUELLAR', celular:'70033333', fecha:'2026-11-10', turno:'AM', vehiculo:'Carry', chofer:'Diego', ts:_ts('2026-11-03T11:00:00'),
           productos:[{ desc:'ORO ANATOMICO VISCOLASTICO', medida:'140x190', codigo:'CH1036', cant:1, precio:4000, chk:'ok' }], acuenta:2460, saldo:1540, pagado:false, metodoPago:'~Efectivo 2460 @2026-11-03 #13' }),
       V({ id:'ana', oc:'11-074', cliente:'ANA TERRAZAS', celular:'70044444', fecha:'2026-11-12', turno:'PM', ts:_ts('2026-11-05T11:00:00'),
           productos:[Object.assign(ICE(2, 3150), { chk:'no' })], metodoPago:'Efectivo 6300 @2026-11-05 #14' }),
@@ -143,7 +143,7 @@ function PREPARAR(){
       precio:['¿A cuánto se vende el Titanio Ice de 2 plazas?','precio del titanio ice 140'], medidas:['¿En qué medidas existe el cloud?','medidas del titanio ice'],
       top:['¿Qué es lo que más se vende este mes?','los más vendidos'], stock:['¿Cuándo vuelve a haber titanio ice 140?'],
       cargar:['¿Qué falta cargar hoy y en qué camión?','lista de carga'], moreno:['¿Qué hay que recoger de Moreno?','qué traemos de moreno'],
-      cierre:['¿Qué falta tildar en el cierre de entregas?'], gps:['¿Dónde está el carry?','gps de los camiones','dónde anda omar'],
+      cierre:['¿Qué falta tildar en el cierre de entregas?'], gps:['¿Dónde está el carry?','gps de los camiones','dónde anda diego'],
       hacer:['¿Qué me falta hacer hoy?','mis pendientes','¿qué tengo que hacer?'], mensaje:['Armame el mensaje para Raúl de que debe 2.100','Avisale a Lidia que llega mañana a la tarde'] };
     var mal=[]; Object.keys(Q).forEach(function(k){ Q[k].forEach(function(q){ var t=T(q); if(t!==k) mal.push(q+' → '+t+' (esperaba '+k+')'); }); });
     var viejos={ stock:T('¿hay titanio 140 para el jueves?'), cli:T('cuánto le falta pagar a la señora mendoza'), cli2:T('saldo de Juan Pérez'), cupo:T('¿hay lugar el sábado?'),
@@ -234,7 +234,7 @@ function PREPARAR(){
     /PEDRO GUZMAN .*⬜ .*sin revisar/.test(r.ss.lista[1]) && !r.ss.lista.some(function(l){ return /LIDIA/.test(l); }) && r.ss.mal, r.ss && { h:r.ss.h, l:r.ss.lista });
   chk('«sin camión o ubicación»: PEDRO, sin camión para mañana y sin ubicación', r.sc && /1 sin camión hasta mañana, miércoles 11\/11 y 1 sin ubicación/.test(r.sc.h) && /PEDRO GUZMAN.*🚚 sin camión · 📍 sin ubicación/.test(r.sc.lista[0]), r.sc && { h:r.sc.h, l:r.sc.lista });
   chk('«cuándo llega el pedido de Lidia»: hoy a la mañana en el Carry; salió 09:12 y el GPS dice dónde está', r.ll && /LIDIA CUELLAR · 11-040: se entrega hoy, martes 10\/11 🌅 a la mañana/.test(r.ll.h) &&
-    r.ll.nums.some(function(n){ return /Carry/.test(n) && /Omar/.test(n); }) && r.ll.sub.some(function(s){ return /salió a las 09:12/.test(s); }) && r.ll.sub.some(function(s){ return /en la calle/.test(s); }) &&
+    r.ll.nums.some(function(n){ return /Carry/.test(n) && /Diego/.test(n); }) && r.ll.sub.some(function(s){ return /salió a las 09:12/.test(s); }) && r.ll.sub.some(function(s){ return /en la calle/.test(s); }) &&
     r.ll.btns.some(function(b){ return /Abrir el pedido/.test(b); }), r.ll && { h:r.ll.h, n:r.ll.nums, s:r.ll.sub });
   chk('por la OC (11-074): ANA, jueves a la tarde, sin camión todavía, y «no hay» en la mercadería', r.oc && /ANA TERRAZAS · 11-074: se entrega el jueves 12\/11 🌆 a la tarde/.test(r.oc.h) && r.oc.nums.some(function(n){ return /sin camión/.test(n); }) &&
     r.oc.sub.some(function(s){ return /Sin stock/.test(s); }), r.oc && { h:r.oc.h, s:r.oc.sub });
@@ -269,10 +269,10 @@ function PREPARAR(){
     var c0=await PREG('¿Qué falta cargar hoy y en qué camión?');
     var D=cargaVivaDatos(); D.porK['Carry'].lineas.forEach(function(l){ CARGA_CHK[l.key]=1; });
     var c1=await PREG('¿qué falta cargar hoy?'), mor=await PREG('¿Qué hay que recoger de Moreno?'), cie=await PREG('¿Qué falta tildar en el cierre de entregas?');
-    var gps=await PREG('¿Dónde está el carry?'), todos=await PREG('gps de los camiones'), omar=await PREG('¿dónde anda omar?');
+    var gps=await PREG('¿Dónde está el carry?'), todos=await PREG('gps de los camiones'), diego=await PREG('¿dónde anda diego?');
     GPS={ t:0, u:{}, rec:0 }; var sin=await PREG('¿dónde está el carry?');
     QUIEN({ v:'Mirian Salazar' }); var vcie=await PREG('¿qué falta tildar en el cierre de entregas?');
-    return { c0:c0, c1:c1, mor:mor, cie:cie, gps:gps, todos:todos, omar:omar, sin:sin, vcie:vcie };
+    return { c0:c0, c1:c1, mor:mor, cie:cie, gps:gps, todos:todos, diego:diego, sin:sin, vcie:vcie };
   });
   chk('«qué falta cargar hoy»: por camión (Carry: el ORO de LIDIA; Fotón nuevo: 2 SOFT de Moreno 📥 a la tarde)', r.c0 && /Hoy, martes 10\/11 falta cargar 3 productos en 2 camiones/.test(r.c0.h) &&
     r.c0.filas.some(function(f){ return /Carry/.test(f) && /ORO ANATOMICO/.test(f) && /faltan 1 de 1/.test(f); }) && r.c0.filas.some(function(f){ return /Foton nuevo/.test(f) && /📥/.test(f) && /🌆/.test(f); }), r.c0 && { h:r.c0.h, f:r.c0.filas });
@@ -281,7 +281,7 @@ function PREPARAR(){
   chk('«falta tildar en el cierre»: hoy 2 de 2 y 1 atrasado (06/11), con «✅ Hacer el cierre»', r.cie && /Hoy falta tildar 2 de 2 entregas/.test(r.cie.h) && r.cie.nums.some(function(n){ return /atrasados/.test(n) && /^1/.test(n); }) &&
     r.cie.lista.some(function(l){ return /SIN TILDAR/.test(l) && /era el viernes 06\/11/.test(l); }), r.cie && { h:r.cie.h, n:r.cie.nums, l:r.cie.lista });
   chk('«dónde está el carry»: lo del GPS (en la calle, a 2,5 km de PTF, 32 km/h) con «ver ↗»', r.gps && /Dónde está el Carry/.test(r.gps.h) && r.gps.filas.length===1 && /en la calle · a 2,5 km de PTF · 32 km\/h/.test(r.gps.filas[0]) && /ver ↗/.test(r.gps.filas[0]), r.gps && r.gps.filas);
-  chk('…«gps de los camiones»: los cuatro; «dónde anda Omar»: su camión', r.todos && r.todos.filas.length===4 && r.omar && r.omar.filas.length===1 && /Carry/.test(r.omar.filas[0]), [r.todos && r.todos.filas.length, r.omar && r.omar.filas]);
+  chk('…«gps de los camiones»: los cuatro; «dónde anda Diego»: su camión', r.todos && r.todos.filas.length===4 && r.diego && r.diego.filas.length===1 && /Carry/.test(r.diego.filas[0]), [r.todos && r.todos.filas.length, r.diego && r.diego.filas]);
   chk('sin GPS: lo dice (no inventa)', r.sin && /Ahora no tengo el GPS/.test(r.sin.h), r.sin && r.sin.h);
   chk('una vendedora: solo lo suyo del cierre y sin el botón', r.vcie && /Hoy falta tildar 1 de 1/.test(r.vcie.h) && !r.vcie.btns.length, r.vcie && { h:r.vcie.h, b:r.vcie.btns });
 

@@ -4,7 +4,7 @@
 
    ⚠️ LO QUE ESTE TEST CUIDA:
    1. La propuesta sale para el pedido sin camión que vio el GPS, con el camión que se paró y el chofer de los pedidos de ese camión hoy
-      (rotan, §4om: Luis Pierre, no el primero de la lista); con un camión sin pedidos hoy, el primero de la lista (Carry → Omar).
+      (rotan, §4om: Luis Pierre, no el primero de la lista); con un camión sin pedidos hoy, el primero de la lista (Carry → Diego).
    2. No sale para: un pedido que ya tiene camión, uno de otro día, una venta de tienda, uno que retira el cliente, uno que no vio.
    3. Mirar no guarda nada. El cartel de Administración (tabla y fichas) dice los N y lleva «Asignar los N».
    4. «Asignar» pone camión y chofer, guarda con guardarDurable y la propuesta se va.
@@ -76,7 +76,7 @@ const chk=(l,c,e)=>{ c?PASS++:FAIL++; console.log((c?'✓':'✗'), l, e!=null?('
   });
   if(r.__error) console.log('ERROR', r.__error);
   chk('s1 (sin camión, el Foton nuevo en su puerta) → «Foton nuevo · Luis Pierre» (el chofer de hoy del camión, no el primero de la lista)', r.V && r.V[0]==='s1→Foton nuevo·Luis Pierre', r);
-  chk('s2 (el Carry, sin pedidos hoy) → «Carry · Omar» (el primero de la lista); en el orden en que el GPS los vio', r.V && r.V.length===2 && r.V[1]==='s2→Carry·Omar', r.V);
+  chk('s2 (el Carry, sin pedidos hoy) → «Carry · Diego» (el primero de la lista); en el orden en que el GPS los vio', r.V && r.V.length===2 && r.V[1]==='s2→Carry·Diego', r.V);
   chk('no se propone: con camión (c1, w1), no visto (s3), venta de tienda (t1), la retira el cliente (r1), otro día (o1)', r.no && r.no.every(function(x){ return /:no$/.test(x); }), r.no);
   chk('…aunque el GPS sí se paró en la puerta de w1, t1 y r1 (la regla es del camión que falta, no del GPS)', r.ll && r.ll.join(',')==='w1:Foton nuevo,t1:Foton nuevo,r1:Foton nuevo', r.ll);
   chk('mirar no guarda nada', r.saves===0, r.saves);
@@ -95,7 +95,7 @@ const chk=(l,c,e)=>{ c?PASS++:FAIL++; console.log((c?'✓':'✗'), l, e!=null?('
   });
   if(r.__error) console.log('ERROR', r.__error);
   chk('tabla: el cartel «2 pedidos de hoy sin camión: el GPS vio un camión en su puerta»', !r.hidden && /2 pedidos de hoy sin camión: el GPS vio un camión en su puerta/.test(r.txt), r.txt);
-  chk('…cada uno con «→ lo llevó <camión · chofer>» y su «🚚 Asignar»', r.filas.join(',')==='s1,s2' && /CLIENTE S1 .*llegó 10:20 → lo llevó Foton nuevo · Luis Pierre/.test(r.txt) && /lo llevó Carry · Omar/.test(r.txt), r);
+  chk('…cada uno con «→ lo llevó <camión · chofer>» y su «🚚 Asignar»', r.filas.join(',')==='s1,s2' && /CLIENTE S1 .*llegó 10:20 → lo llevó Foton nuevo · Luis Pierre/.test(r.txt) && /lo llevó Carry · Diego/.test(r.txt), r);
   chk('…«🚚 Asignar los 2» y la aclaración: propuesta, solo hoy', r.todos==='🚚 Asignar los 2' && /nada se asigna solo/.test(r.txt) && /días anteriores no queda guardado/.test(r.txt), r);
   chk('fichas: el cartel va adentro, antes del primer turno de hoy (y no arriba)', r.fichas && r.fichasAntesDelTurno && !r.fuera, r);
 
@@ -129,7 +129,7 @@ const chk=(l,c,e)=>{ c?PASS++:FAIL++; console.log((c?'✓':'✗'), l, e!=null?('
   });
   if(r.__error) console.log('ERROR', r.__error);
   chk('el cartel dice «🚚 Asignar los 2» (s2 y s4)', r.antes==='🚚 Asignar los 2', r.antes);
-  chk('asigna los 2: s2 → Carry · Omar, s4 → Foton nuevo · Luis Pierre; un guardado por pedido', r.n===2 && r.nuevos.join(',')==='s2→Carry·Omar,s4→Foton nuevo·Luis Pierre', r.nuevos);
+  chk('asigna los 2: s2 → Carry · Diego, s4 → Foton nuevo · Luis Pierre; un guardado por pedido', r.n===2 && r.nuevos.join(',')==='s2→Carry·Diego,s4→Foton nuevo·Luis Pierre', r.nuevos);
   chk('…no queda ninguna propuesta y el cartel se va; s3 (no visto) sigue sin camión', r.quedan===0 && !r.bar && r.s3==='', r);
 
   console.log('\n── 6. Cierre de entregas ──');
@@ -156,10 +156,10 @@ const chk=(l,c,e)=>{ c?PASS++:FAIL++; console.log((c?'✓':'✗'), l, e!=null?('
     return out;
   });
   if(r.__error) console.log('ERROR', r.__error);
-  chk('la fila de s5 (sin camión, la vio el Carry) dice «sin camión · … · lo llevó Carry · Omar» con «🚚 Asignar»', r.s5 && /sin camión/.test(r.s5) && /· lo llevó Carry · Omar/.test(r.s5) && /🚚 Asignar/.test(r.s5), r.s5);
+  chk('la fila de s5 (sin camión, la vio el Carry) dice «sin camión · … · lo llevó Carry · Diego» con «🚚 Asignar»', r.s5 && /sin camión/.test(r.s5) && /· lo llevó Carry · Diego/.test(r.s5) && /🚚 Asignar/.test(r.s5), r.s5);
   chk('…la de s3 (no vista) y la de s1 (ya tiene camión) no', r.s3 && !/lo llevó/.test(r.s3) && r.s1 && !/lo llevó/.test(r.s1), [r.s3, r.s1]);
   chk('el resumen del GPS lo cuenta («1 sin camión: el GPS dice cuál lo llevó»)', /1 sin camión: el GPS dice cuál lo llevó/.test(r.res), r.res);
-  chk('«Asignar» desde el cierre: Carry · Omar, un guardado, el cierre sigue abierto y la fila ya no lo propone', r.veh==='Carry' && r.ch==='Omar' && r.saves===1 && r.abierto && r.s5b && !/lo llevó/.test(r.s5b) && /Carry · Omar/.test(r.s5b), r);
+  chk('«Asignar» desde el cierre: Carry · Diego, un guardado, el cierre sigue abierto y la fila ya no lo propone', r.veh==='Carry' && r.ch==='Diego' && r.saves===1 && r.abierto && r.s5b && !/lo llevó/.test(r.s5b) && /Carry · Diego/.test(r.s5b), r);
   chk('…y tocar «Asignar» no tilda el pedido como entregado', r.tildo, r.tildo);
 
   console.log('\n── 6b. Revisión de Fable: «Asignar los N» solo lo que se ve; chofer a mano; ubicación aproximada ──');

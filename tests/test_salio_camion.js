@@ -150,7 +150,7 @@ const chk=(l,c,e)=>{ c?PASS++:FAIL++; console.log((c?'✓':'✗'), l, e!=null?('
   console.log('\n── 5. Un camión que el GPS ya vio salir ──');
   r = await ev(async () => {
     closeModal(); window._env=[];
-    findById('w1').vehiculo='Carry'; findById('w1').chofer='Omar';
+    findById('w1').vehiculo='Carry'; findById('w1').chofer='Diego';
     salioAbrir('Carry');
     var res=await salioConfirmar(); await new Promise(function(ok){ setTimeout(ok, 200); });
     return { hechos:res.hechos, marco:res.marco, clave:salioClave(todayStr(),'Carry'), salio:camionSalio(todayStr(),'Carry'), w1:findById('w1').entregado };
@@ -184,7 +184,7 @@ const chk=(l,c,e)=>{ c?PASS++:FAIL++; console.log((c?'✓':'✗'), l, e!=null?('
     var p=findById('pm2'), sv=window._env.filter(function(c){ return c.action==='save'; });
     return { ent:p.entregado, v:p.vehiculo, ch:p.chofer, n:sv.length, last:sv.length?{ ent:sv[0].pedido.entregado, v:sv[0].pedido.vehiculo, ch:sv[0].pedido.chofer }:null, abierta:document.getElementById('modal').classList.contains('on') };
   });
-  chk('elegir el Carry: ✅ + camión Carry + chofer Omar (sin pedidos hoy: el primero), en UN guardado', r.ent && r.v==='Carry' && r.ch==='Omar' && r.n===1 && r.last.ent && r.last.v==='Carry' && r.last.ch==='Omar', r);
+  chk('elegir el Carry: ✅ + camión Carry + chofer Diego (sin pedidos hoy: el primero), en UN guardado', r.ent && r.v==='Carry' && r.ch==='Diego' && r.n===1 && r.last.ent && r.last.v==='Carry' && r.last.ch==='Diego', r);
   r = await ev(async () => {
     window._env=[];
     quickEntregado('s3'); var b=[].filter.call(document.querySelectorAll('#modal-box .modal-actions button'), function(x){ return /Cancelar/.test(x.innerText); })[0]; b.click();
@@ -231,7 +231,7 @@ const chk=(l,c,e)=>{ c?PASS++:FAIL++; console.log((c?'✓':'✗'), l, e!=null?('
       salio:['Foton nuevo','Foton encarpado','Carry'].map(function(v){ return salioClave(hoy, v); }).join(''), tit:(document.querySelector('#modal-box h3')||{}).innerText };
   });
   chk('elegir el camión de s3 lo tilda; el botón dice «Confirmar 5 entregas de la mañana»', r.tild && r.btn==='✅ Confirmar 5 entregas de la mañana', r);
-  chk('confirma 5, s3 con el Carry y su chofer, lo que retira no se tocó', r.hechos===5 && r.s3==='Carry|Omar' && r.w1 && !r.r1, r);
+  chk('confirma 5, s3 con el Carry y su chofer, lo que retira no se tocó', r.hechos===5 && r.s3==='Carry|Diego' && r.w1 && !r.r1, r);
   chk('«Todo el turno» no anota la salida de ningún camión', !r.marco && r.salio==='', r);
 
   chk('sin errores de la página', errores.length===0, errores.slice(0,3));

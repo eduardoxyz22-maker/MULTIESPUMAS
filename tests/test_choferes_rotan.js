@@ -1,7 +1,8 @@
-/* 🚚 LOS CHOFERES DEL 06/11/2026 Y QUE ROTAN. El dueño mandó la lista nueva: *«Carry Omar-Ysrael · Fotón nuevo Fernando-Luis Pierre ·
-   Fotón encarpado Cristhian-Diego · Fotón insumo Miguel Melgar… Es rotativo sí»*.
+/* (28/12/2026: salió Omar; Diego pasó al Carry y Fanor al encarpado. Abajo, los nombres ya son los nuevos.) */
+/* 🚚 LOS CHOFERES DEL 06/11/2026 Y QUE ROTAN. El dueño mandó la lista nueva: *«Carry Diego-Ysrael · Fotón nuevo Fernando-Luis Pierre ·
+   Fotón encarpado Cristhian-Fanor · Fotón insumo Miguel Melgar… Es rotativo sí»*.
    ⚠️ LO QUE CUIDA (rojo contra `b2ef22b`):
-   1. La lista de cada camión; al elegir el camión se pone el PRIMERO (Carry → Omar).
+   1. La lista de cada camión; al elegir el camión se pone el PRIMERO (Carry → Diego).
    2. Como rotan, elegir un chofer de la lista de otro camión NO cambia el camión que el pedido ya tiene (antes lo pasaba al «suyo»).
       Un pedido SIN camión sí toma el de la lista (también desde el mapa).
    3. Un pedido viejo con un chofer que ya no está (Luis Eyzaguirre) lo sigue mostrando en su desplegable.
@@ -30,19 +31,19 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve('pedidos.html');
     var hoy=todayStr(), n=0;
     window.V=function(o){ n++; return Object.assign({ id:'r'+n, oc:'11-'+(800+n), cliente:'CLI '+n, fecha:hoy, turno:'AM', vendedor:'Mirian Salazar', chofer:'', vehiculo:'',
       productos:[{ desc:'TITANIO LATEX', medida:'140x190', cant:1, precio:3000, chk:'ok' }], saldo:0, pagado:true, entregado:false, maps:'', ts:1, fotos:[] }, o); };
-    STATE=[ V({ id:'a' }), V({ id:'b', vehiculo:'Carry', chofer:'Omar' }), V({ id:'c' }), V({ id:'d', vehiculo:'Foton nuevo', chofer:'Luis Eyzaguirre' }),
-            V({ id:'e', vehiculo:'Foton encarpado', chofer:'Luis Pierre' }), V({ id:'f', vehiculo:'Foton encarpado', chofer:'Luis Pierre' }), V({ id:'g', vehiculo:'Foton encarpado', chofer:'Diego' }) ];
+    STATE=[ V({ id:'a' }), V({ id:'b', vehiculo:'Carry', chofer:'Diego' }), V({ id:'c' }), V({ id:'d', vehiculo:'Foton nuevo', chofer:'Luis Eyzaguirre' }),
+            V({ id:'e', vehiculo:'Foton encarpado', chofer:'Luis Pierre' }), V({ id:'f', vehiculo:'Foton encarpado', chofer:'Luis Pierre' }), V({ id:'g', vehiculo:'Foton encarpado', chofer:'Fanor' }) ];
     showView('admin');
   });
   await page.waitForTimeout(300);
 
   console.log('\n── 1. La lista del 06/11 ──');
   let r = await ev(() => ({ v:JSON.parse(JSON.stringify(VEHICULOS)), todos:allChoferes() }));
-  chk('1a. cada camión con sus choferes, como los mandó el dueño', JSON.stringify(r.v)===JSON.stringify({ 'Carry':['Omar','Ysrael'], 'Foton nuevo':['Fernando','Luis Pierre'],
-    'Foton encarpado':['Cristhian','Diego'], 'Foton insumo':['Miguel Melgar'] }), r.v);
+  chk('1a. cada camión con sus choferes, como los mandó el dueño', JSON.stringify(r.v)===JSON.stringify({ 'Carry':['Diego','Ysrael'], 'Foton nuevo':['Fernando','Luis Pierre'],
+    'Foton encarpado':['Cristhian','Fanor'], 'Foton insumo':['Miguel Melgar'] }), r.v);
   chk('1b. siete choferes, sin Luis Eyzaguirre ni Giordano', r.todos.length===7 && r.todos.indexOf('Luis Eyzaguirre')<0 && r.todos.indexOf('Giordano')<0, r.todos);
   r = await ev(() => { setVehiculo('a','Carry'); var p=findById('a'); return { v:p.vehiculo, c:p.chofer }; });
-  chk('1c. elegir el Carry pone a Omar, el primero de la lista', r.v==='Carry' && r.c==='Omar', r);
+  chk('1c. elegir el Carry pone a Diego, el primero de la lista', r.v==='Carry' && r.c==='Diego', r);
 
   console.log('\n── 2. Rotan: elegir el chofer no cambia el camión ──');
   r = await ev(() => { setChofer('b','Fernando'); var p=findById('b'); return { v:p.vehiculo, c:p.chofer }; });
