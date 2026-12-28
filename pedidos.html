@@ -78092,7 +78092,7 @@ function crvRevDatos(){
   L.sort(function(a,b){ return b.ts-a.ts; });
   var mm=L.filter(function(x){ return x.mm; }), om=L.filter(function(x){ return !x.mm; }), pares={};
   mm.forEach(function(x){ x.o.filter(function(a){ return a.m===x.m; }).forEach(function(a){ var k=x.v+' → '+a.n; pares[k]=(pares[k]||0)+1; }); });
-  return { t:Number(o.t)||0, d:Number(o.d)||14, n:Number(o.n)||0, L:L, mm:mm, om:om, fuera:fuera,
+  return { t:Number(o.t)||0, d:Number(o.d)||14, n:Number(o.n)||0, h:(Array.isArray(o.h) ? o.h.filter(function(x){ return Array.isArray(x) && x[0] && Array.isArray(x[2]); }) : []), L:L, mm:mm, om:om, fuera:fuera,
            pares:Object.keys(pares).map(function(k){ return { k:k, n:pares[k] }; }).sort(function(a,b){ return b.n-a.n; }) };
 }
 function crvRevItemHtml(x, soloOtra){
@@ -78162,6 +78162,99 @@ function crvAbrir(){
     '<div class="modal-b crv-modal">'+crvCuerpoHtml()+
     '<div class="modal-actions"><span style="flex:1"></span><button type="button" class="btn btn-sm" onclick="closeModal()">Cerrar</button></div></div>');
 }
+/* 📊 EL CONSOLIDADO DE CRUCES (28/12, dueño: «necesito un consolidado que solo se vea con clave de administración para saber cuántos cruces hay de
+   Sueña, cuántos de Heaven y quiénes con quién… 19 clientes que atendía Juan Pablo compraron en tal sucursal y en tal, y así de cada vendedor…
+   para identificar dónde fueron atendidos y dónde compraron»). Va primero en «🔀 Ventas en pugna» (solo con la contraseña). SOLO MIRA.
+   · Junta, venta por venta y sin repetir, lo que ya guarda el panel: los cruces avisados al guardar (`cx`, 20 días), la revisión de los lunes
+     (`__cruces_rev__`) y los pedidos de revisión (`crv`). Solo entre vendedores de la MISMA marca (la regla de la 032).
+   · Se cuentan CLIENTES (el mismo celular una vez), con sus ventas y su plata (`ventaTotal`). Una venta en la que atendían dos sale en los dos,
+     pero en el total de la marca cuenta una vez.
+   · Dónde lo atendían = la tienda de quien lo atendía el día de la venta; dónde compró = la de la venta de tienda o la de quien vendió ese día.
+   El mes = el día en que se cargó la venta. `tests/test_cruces_consolidado.js`. */
+var CZC={ per:'', ab:{} };
+function czcVentas(){
+  var M={}, meter=function(id, v, nombres){
+    var p=findById(id); if(!p || esFilaSistema(p) || esBorrador(p)) return;
+    v=nombreCanonico(p.vendedor||v||'')||v; var m=marcaDe(v); if(!m) return;
+    var o=M[id]||(M[id]={ p:p, id:String(id), v:v, m:m, f:contaFecha(p), at:[] });
+    (nombres||[]).forEach(function(n){ n=nombreCanonico(n||''); if(!n || mismoVendedor(n, v) || marcaDe(n)!==m || o.at.some(function(x){ return mismoVendedor(x, n); })) return; o.at.push(n); });
+  };
+  var R=crvRevDatos(); if(R) R.mm.forEach(function(x){ meter(x.p.id, x.v, x.o.filter(function(a){ return a.m===x.m; }).map(function(a){ return a.n; })); });
+  if(R) R.h.forEach(function(x){ meter(x[0], x[1], x[2]); });   // lo de revisiones anteriores (el verificador lo conserva 120 días)
+  (CRX_LISTA||[]).forEach(function(e){ meter(e.id, e.v, e.n); });
+  (STATE||[]).forEach(function(p){ if(!p || esFilaSistema(p) || esBorrador(p)) return; var c=crvDe(p); if(c && c.por) meter(p.id, c.vende||p.vendedor, [c.por]); });
+  return Object.keys(M).map(function(k){ return M[k]; }).filter(function(o){ return o.at.length && o.f; })
+    .map(function(o){ o.cli=cliCelClave(o.p.celular)||('n:'+normNombre(o.p.cliente||o.id)); o.bs=ventaTotal(o.p)||0; o.sv=sucursalDeVenta(o.p)||sucursalDeVendedor(o.v, o.f)||'Sin sucursal'; return o; })
+    .sort(function(a,b){ return a.f<b.f ? 1 : (a.f>b.f ? -1 : 0); });
+}
+function czcSuma(L){ var c={}, bs=0; L.forEach(function(o){ c[o.cli]=1; bs+=o.bs; }); return { cli:Object.keys(c).length, n:L.length, bs:r2(bs) }; }
+function czcGrupos(L, clave){ var G={}, O=[]; L.forEach(function(o){ clave(o).forEach(function(k){ var g=G[k.k]; if(!g){ g=G[k.k]={ k:k.k, d:k, L:[] }; O.push(g); } g.L.push(o); }); });
+  O.forEach(function(g){ g.s=czcSuma(g.L); }); return O.sort(function(a,b){ return b.s.cli-a.s.cli || b.s.bs-a.s.bs; }); }
+function czcDatos(per){
+  var T=czcVentas(), meses={}; T.forEach(function(o){ meses[o.f.slice(0,7)]=1; });
+  var ms=Object.keys(meses).sort().reverse(), hoy=diaNegocio().slice(0,7);
+  if(per!=='todo' && !meses[per]) per = meses[hoy] ? hoy : (ms[0]||'todo');
+  var L = per==='todo' ? T : T.filter(function(o){ return o.f.slice(0,7)===per; });
+  return { per:per, meses:ms, desde:(L.length ? L[L.length-1].f : ''), hasta:(L.length ? L[0].f : ''), marcas:MARCAS.map(function(g){
+    var A=L.filter(function(o){ return o.m===g.k; });
+    return { g:g, L:A, s:czcSuma(A),
+      at:czcGrupos(A, function(o){ return o.at.map(function(n){ return { k:normNombre(n), n:n }; }); }).map(function(x){
+        x.suc=[]; x.L.forEach(function(o){ var s=sucursalDeVendedor(x.d.n, o.f)||'Sin sucursal'; if(x.suc.indexOf(s)<0) x.suc.push(s); });
+        x.a=czcGrupos(x.L, function(o){ return [{ k:normNombre(o.v)+'|'+o.sv, n:o.v, suc:o.sv }]; }); return x; }),
+      ve:czcGrupos(A, function(o){ return [{ k:normNombre(o.v), n:o.v }]; }),
+      su:czcGrupos(A, function(o){ var v={}; return o.at.map(function(n){ var s=sucursalDeVendedor(n, o.f)||'Sin sucursal'; return { k:s+' → '+o.sv, de:s, a:o.sv }; }).filter(function(x){ return v[x.k] ? false : (v[x.k]=1); }); }) };
+  }) };
+}
+function czcCli(n){ return n+' cliente'+(n===1?'':'s'); }
+function czcEstado(p){ var c=crvDe(p); return !c ? 'sin reclamo' : (c.r ? 'decidido: es de '+c.r : 'revisión pedida por '+(c.por||'—')); }
+function czcPerTxt(D){ return D.per==='todo' ? ('Todo lo guardado'+(D.desde?' (desde el '+fmtFechaCorta(D.desde)+')':'')) : mesNombre(D.per); }
+function czcHtml(){
+  var D=czcDatos(CZC.per), tot=D.marcas.reduce(function(a,m){ return a+m.L.length; }, 0);
+  var h='<div class="czc" id="czc"><div class="czc-h"><b>📊 Consolidado de cruces</b><select id="czc-per" aria-label="Período" onchange="czcPer(this.value)">'+
+    D.meses.map(function(m){ return '<option value="'+m+'"'+(m===D.per?' selected':'')+'>'+esc(mesNombre(m))+'</option>'; }).join('')+'<option value="todo"'+(D.per==='todo'?' selected':'')+'>Todo lo guardado</option></select>'+
+    '<span style="flex:1"></span>'+(tot ? '<button type="button" class="btn btn-sm btn-ghost" onclick="czcCopiar()">📋 Copiar</button><button type="button" class="btn btn-sm btn-ghost" onclick="czcExcel()">⬇️ Excel</button>' : '')+'</div>'+
+    '<p class="crv-s" style="margin:4px 0 10px">Clientes que un vendedor atendía en Kommo y terminaron comprando con otro de la misma marca: dónde los atendían y dónde compraron.</p>';
+  if(!tot) return h+'<p class="rd-vacio">No hay cruces en este período.</p></div>';
+  h+='<div class="czc-m">'+D.marcas.map(function(m){ return '<div class="czc-c" style="border-top-color:'+m.g.col+'"><span>'+m.g.ico+' '+esc(m.g.lbl)+'</span><b>'+m.s.cli+'</b><small>'+(m.s.cli===1?'cliente':'clientes')+' · '+m.s.n+' venta'+(m.s.n===1?'':'s')+' · '+fmtBs0(m.s.bs)+'</small></div>'; }).join('')+'</div>';
+  D.marcas.forEach(function(m){
+    if(!m.L.length) return;
+    h+='<div class="czc-g" data-m="'+m.g.k+'"><div class="czc-gt" style="border-left-color:'+m.g.col+'">'+m.g.ico+' '+esc(m.g.lbl)+' · quién los atendía y con quién compraron</div>';
+    m.at.forEach(function(x){
+      h+='<div class="czc-v"><div class="czc-vt"><b>'+esc(x.d.n)+'</b> <span>los atendía en '+esc(x.suc.join(' / '))+'</span><em>'+czcCli(x.s.cli)+' · '+fmtBs0(x.s.bs)+'</em></div>';
+      x.a.forEach(function(a){
+        var id=m.g.k+'|'+x.k+'|'+a.k;
+        h+='<details class="czc-f"'+(CZC.ab[id]?' open':'')+' data-k="'+esc(id)+'" ontoggle="CZC.ab[this.dataset.k]=this.open"><summary><span class="czc-q">'+(a.s.cli===1?'compró':'compraron')+' con <b>'+esc(a.d.n)+'</b> en <b>'+esc(a.d.suc)+'</b></span>'+
+          '<i class="czc-b"><i style="width:'+Math.max(4, Math.round(a.s.cli/x.s.cli*100))+'%;background:'+m.g.col+'"></i></i><span class="czc-n"><b>'+a.s.cli+'</b> '+(a.s.cli===1?'cliente':'clientes')+'</span><span class="czc-p">'+fmtBs0(a.s.bs)+'</span></summary>'+
+          '<div class="czc-l">'+a.L.map(function(o){ var c=crvDe(o.p); return '<button type="button" onclick="showPedidoModal(\''+o.id.replace(/'/g,'')+'\')"><span>'+esc(ocEtiq(o.p.oc))+'</span><b>'+esc(String(o.p.cliente||'—').trim())+'</b><span>'+esc(fmtFechaCorta(o.f))+'</span><span>'+fmtBs0(o.bs)+'</span><em class="'+(c ? (c.r?'dec':'pend') : '')+'">'+esc(czcEstado(o.p))+'</em></button>'; }).join('')+'</div></details>';
+      });
+      h+='</div>';
+    });
+    var tab=function(tit, c1, G, f){ return '<div class="czc-t"><div class="czc-tt">'+tit+'</div><table><thead><tr><th>'+c1+'</th><th>Clientes</th><th>Bs</th></tr></thead><tbody>'+G.map(function(g){ return '<tr><td>'+f(g)+'</td><td>'+g.s.cli+'</td><td>'+fmtBs0(g.s.bs)+'</td></tr>'; }).join('')+'</tbody></table></div>'; };
+    h+='<div class="czc-2">'+tab('De qué sucursal a cuál', 'Atendido → compró', m.su, function(g){ return esc(g.d.de)+' → <b>'+esc(g.d.a)+'</b>'; })+tab('Quién vendió a clientes de otro', 'Vendedor', m.ve, function(g){ return '<b>'+esc(g.d.n)+'</b>'; })+'</div></div>';
+  });
+  return h+'<p class="crv-s" style="margin:8px 0 0">Tocá una fila para ver los clientes. Que Kommo muestre una charla no quiere decir que la venta sea de esa persona: eso se decide abajo, caso por caso.'+(D.desde?' Lo guardado empieza el '+esc(fmtFechaCorta(czcVentas().slice(-1)[0].f))+'.':'')+'</p></div>';
+}
+function czcPer(v){ CZC.per=v; var e=document.getElementById('czc'); if(e) e.outerHTML=czcHtml(); }
+function czcTexto(){
+  var D=czcDatos(CZC.per), L=['📊 *CRUCES DE CLIENTES* · '+czcPerTxt(D)];
+  D.marcas.forEach(function(m){ if(!m.L.length) return;
+    L.push('', m.g.ico+' *'+m.g.lbl.toUpperCase()+'*: '+czcCli(m.s.cli)+' · '+fmtBs0(m.s.bs));
+    m.at.forEach(function(x){ L.push('• *'+x.d.n+'* ('+x.suc.join(' / ')+') atendía a '+czcCli(x.s.cli)+' que '+(x.s.cli===1?'compró':'compraron')+' con:'); x.a.forEach(function(a){ L.push('   – '+a.d.n+' en '+a.d.suc+': '+a.s.cli+' · '+fmtBs0(a.s.bs)); }); }); });
+  return L.join('\n');
+}
+function czcCopiar(){ if(!UNLOCKED) return; copyText(czcTexto()); }
+function czcExcel(){
+  if(!UNLOCKED) return;
+  var D=czcDatos(CZC.per), H=function(a){ return a.map(function(x){ return { v:x, s:1 }; }); }, bs=function(v){ return { v:r2(v), t:'n', s:2 }; }, n=function(v){ return { v:v, t:'n' }; };
+  var A=[H(['MARCA','LO ATENDÍA','SUCURSAL DONDE LO ATENDÍAN','COMPRÓ CON','SUCURSAL DONDE COMPRÓ','CLIENTES','VENTAS','MONTO (Bs)'])], B=[H(['MARCA','OC','FECHA','CLIENTE','CELULAR','LO ATENDÍA','SUCURSAL DONDE LO ATENDÍAN','COMPRÓ CON','SUCURSAL DONDE COMPRÓ','MONTO (Bs)','ESTADO'])];
+  D.marcas.forEach(function(m){
+    m.at.forEach(function(x){ x.a.forEach(function(a){ A.push([m.g.lbl, x.d.n, x.suc.join(' / '), a.d.n, a.d.suc, n(a.s.cli), n(a.s.n), bs(a.s.bs)]); }); });
+    m.L.forEach(function(o){ B.push([m.g.lbl, ocEtiq(o.p.oc), fmtFechaCorta(o.f), String(o.p.cliente||'').trim(), String(o.p.celular||''), o.at.join(' / '), o.at.map(function(q){ return sucursalDeVendedor(q, o.f)||'Sin sucursal'; }).join(' / '), o.v, o.sv, bs(o.bs), czcEstado(o.p)]); });
+  });
+  D.marcas.forEach(function(m){ A.push([{ v:'TOTAL '+m.g.lbl.toUpperCase(), s:1 },'','','','', n(m.s.cli), n(m.s.n), bs(m.s.bs)]); });
+  A.push([]); A.push(['Un cliente que atendían dos vendedores sale en las dos filas y una sola vez en el total.']);
+  downloadBlob(buildXlsx([{ name:'Quién con quién', cols:[{w:12},{w:24},{w:28},{w:24},{w:26},{w:11},{w:10},{w:15}], matrix:A },{ name:'Venta por venta', cols:[{w:10},{w:12},{w:11},{w:30},{w:14},{w:24},{w:28},{w:24},{w:26},{w:14},{w:30}], matrix:B }]), 'cruces-de-clientes-'+(D.per==='todo'?'todo':D.per)+'.xlsx');
+}
 /** 🔀 (22/11) «Ventas en pugna» en la pestaña «¿Quién lo atiende?», SOLO con la contraseña de Administración (dueño: «eso más lo usa
     logística… que salga solo con la clave»). Plegado: arriba cuántos pedidos de revisión esperan y cuántos cruces hubo. Solo con la vista
     a la vista; se repinta al leer la planilla, al decidir y al poner o sacar la contraseña. Lo abierto/cerrado se recuerda mientras dure la página. */
@@ -78177,7 +78270,7 @@ function qaPugnaPintar(){
     (RV ? (' · 🔎 revisión: '+RV.mm.length+' de la misma marca') : '');
   box.hidden=false; if(v && v.classList.contains('active')) setTimeout(crvIaAuto, 600);   // 🤖 (12/12) las pre-decisiones que faltan, solo con «¿Quién lo atiende?» a la vista
   box.innerHTML='<details class="qa-pugna"'+(abre?' open':'')+' data-a="'+(abre?1:0)+'" ontoggle="if(this.open!==(this.dataset.a===\'1\')){QA_PUGNA_ABIERTO=this.open;this.dataset.a=this.open?\'1\':\'0\'}"><summary><b>🔀 Ventas en pugna</b> <span class="qa-pg-res">'+res+'</span> <span class="qa-pg-clave">🔒 solo con la contraseña</span></summary>'+
-    '<div class="qa-pg-cuerpo crv-modal">'+crvCuerpoHtml()+'</div></details>';
+    '<div class="qa-pg-cuerpo crv-modal">'+czcHtml()+crvCuerpoHtml()+'</div></details>';
 }
 function crvAbierta(){ var mo=document.getElementById('modal'), b=document.getElementById('modal-box'); return !!(mo && mo.classList.contains('on') && b && b.querySelector('.crv-modal')); }
 /* ⚖️📎 (12/12, dueño: «falta la opción que él puede escribir el motivo por qué se llegó a la decisión o qué respaldo del instructivo está usando…
@@ -90686,6 +90779,17 @@ function vdIniciar(){
 #qa-pugna .qa-pg-n{ color:#b45309; }
 #qa-pugna .qa-pg-clave{ font-size:.72rem; color:#6b7280; margin-left:auto; }
 #qa-pugna .qa-pg-cuerpo{ margin-top:8px; }
+/* 📊 (28/12) el consolidado de cruces */
+.czc{ background:#fff; border:1px solid #dbe4ea; border-radius:14px; padding:14px; margin:0 0 14px; color:#1f2937; }
+.czc-h{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:1rem; } .czc-h select{ min-height:36px; border:1px solid #cbd5e1; border-radius:9px; padding:4px 10px; font:inherit; font-size:.85rem; background:#fff; color:inherit; width:auto; }
+.czc-m{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; } .czc-c{ border:1px solid #e5e7eb; border-top:4px solid; border-radius:12px; padding:10px 12px; } .czc-c span{ display:block; font-weight:700; font-size:.85rem; } .czc-c b{ font-size:1.9rem; line-height:1.15; font-variant-numeric:tabular-nums; } .czc-c small{ display:block; color:#4b5563; font-size:.78rem; }
+.czc-g{ margin-top:14px; } .czc-gt{ font-weight:800; font-size:.92rem; border-left:4px solid; padding-left:8px; margin-bottom:8px; }
+.czc-v{ border:1px solid #e5e7eb; border-radius:12px; margin-bottom:8px; overflow:hidden; } .czc-vt{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; padding:9px 12px; background:#f3f7f8; } .czc-vt span{ color:#4b5563; font-size:.8rem; } .czc-vt em{ margin-left:auto; font-style:normal; font-weight:700; font-size:.85rem; }
+.czc-f{ border-top:1px solid #eef1f4; } #czc .czc-f>summary{ display:grid; grid-template-columns:minmax(0,1fr) 90px 88px 92px; align-items:center; gap:10px; padding:9px 12px; cursor:pointer; font-size:.86rem; list-style:none; min-height:44px; } #czc .czc-f>summary::-webkit-details-marker{ display:none; } #czc .czc-f>summary:hover{ background:#f8fbfc; }
+.czc-q::before{ content:'▸ '; color:#64748b; } .czc-f[open] .czc-q::before{ content:'▾ '; } .czc-b{ height:8px; border-radius:4px; background:#eef1f4; overflow:hidden; } .czc-b i{ display:block; height:100%; border-radius:4px; } .czc-n,.czc-p{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.czc-l{ padding:2px 12px 10px; } .czc-l button{ display:grid; grid-template-columns:78px minmax(0,1fr) 54px 88px 170px; gap:8px; align-items:center; width:100%; text-align:left; border:0; border-top:1px solid #f1f5f9; background:none; padding:7px 4px; font:inherit; font-size:.8rem; color:inherit; cursor:pointer; } .czc-l button:hover{ background:#f0fdfa; } .czc-l em{ font-style:normal; font-size:.75rem; color:#4b5563; } .czc-l em.dec{ color:#065f46; font-weight:700; } .czc-l em.pend{ color:#92400e; font-weight:700; } .czc-l span:nth-child(4){ text-align:right; }
+.czc-2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; } .czc-t{ border:1px solid #e5e7eb; border-radius:12px; padding:9px 12px; min-width:0; } .czc-tt{ font-weight:700; font-size:.84rem; margin-bottom:4px; } .czc-t table{ width:100%; border-collapse:collapse; font-size:.82rem; } .czc-t th{ background:none!important; color:#4b5563!important; font-size:.74rem; text-align:left; padding:3px 0; border:0; text-transform:none; letter-spacing:0; } .czc-t td{ padding:5px 0; border-top:1px solid #f1f5f9; } .czc-t :is(th,td):not(:first-child){ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; padding-left:8px; }
+@media(max-width:700px){ .czc{ padding:11px; } .czc-2{ grid-template-columns:1fr; } #czc .czc-f>summary{ grid-template-columns:minmax(0,1fr) auto; } .czc-f summary .czc-b{ display:none; } .czc-p{ grid-column:2; } .czc-vt em{ margin-left:0; flex-basis:100%; } .czc-l button{ grid-template-columns:minmax(0,1fr) auto; } .czc-l em{ grid-column:1/-1; } }
 #qa-pugna .qa-pg-cuerpo > p.crv-s, #qa-pugna .crv-cxs > p.crv-s{ font-size:.8rem; color:#4b5563; line-height:1.4; }
 #qa-pugna .qa-pg-cuerpo details > summary{ font-size:.88rem; }
 .qa-cab{ display:flex; flex-direction:column; gap:2px; margin-bottom:12px; } .qa-cab b{ font-size:1.12rem; } .qa-cab span{ color:var(--txt-2,#5b6b7a); font-size:.88rem; }

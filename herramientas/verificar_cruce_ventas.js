@@ -353,11 +353,23 @@ const UMBRAL_PEND = 0.30;   // más del 30 % de los pedidos sin poder decidir el
    pedidos ni otra fila. Solo ids de pedidos y nombres del equipo (el cliente lo pone el panel). Sin sello: es una fila que solo escribe esto
    y se reescribe entera. Del registro (público) sale solo cuántas. CRUCE_GUARDAR=0 no guarda (el workflow lo apaga en los push). */
 const REV_ID = '__cruces_rev__', REV_TOPE = 300, REV_LETRAS = 45000;
-function filaRevision(R, total, dias, ahoraMs) {
-  let items = R.items.slice().sort((a, b) => (b.mm - a.mm) || (b.ts - a.ts)).slice(0, REV_TOPE), txt = '';
+/* 📊 (28/12, dueño: el consolidado de cruces por mes) `h` = los cruces de la misma marca que ya habían salido en revisiones anteriores y no están
+   en esta: [id, quién vendió, [quién lo atendía], ts], 120 días. Solo ids y nombres del equipo. Si el texto no entra, se va lo más viejo. */
+const REV_HIST_DIAS = 120;
+function historiaRevision(P, items, ahoraMs) {
+  const ya = (P || []).filter((x) => x && String(x.id) === REV_ID)[0]; let o = null;
+  try { o = JSON.parse((ya && ya.observaciones) || '{}'); } catch (e) { o = null; }
+  const M = {}, hoy = {}; items.forEach((x) => { hoy[x.id] = 1; });
+  ((o && o.h) || []).forEach((x) => { if (Array.isArray(x) && x[0]) M[x[0]] = x; });
+  ((o && o.i) || []).forEach((x) => { if (x && x.id && x.mm) M[x.id] = [x.id, x.v, (x.o || []).filter((a) => a[1] === x.m).map((a) => a[0]), x.ts]; });
+  return Object.keys(M).filter((k) => !hoy[k] && Number(M[k][3]) >= ahoraMs - REV_HIST_DIAS * 86400000).map((k) => M[k]).sort((a, b) => b[3] - a[3]);
+}
+function filaRevision(R, total, dias, ahoraMs, P) {
+  let h = historiaRevision(P, R.items, ahoraMs), items = R.items.slice().sort((a, b) => (b.mm - a.mm) || (b.ts - a.ts)).slice(0, REV_TOPE), txt = '';
   for (;;) {
-    txt = JSON.stringify({ v: 1, t: ahoraMs, d: dias, n: total, i: items });
-    if (txt.length <= REV_LETRAS || !items.length) break;
+    txt = JSON.stringify({ v: 1, t: ahoraMs, d: dias, n: total, i: items, h: h.length ? h : undefined });
+    if (txt.length <= REV_LETRAS || !(items.length || h.length)) break;
+    if (h.length) { h = h.slice(0, Math.floor(h.length * 0.8)); continue; }
     items = items.slice(0, Math.floor(items.length * 0.8));
   }
   return { id: REV_ID, fecha: '', turno: '', vendedor: '', productos: [], cliente: '🔎 REVISIÓN DE CRUCES DE VENTAS (no tocar: la lee el panel)',
@@ -476,7 +488,7 @@ function main() {
   if (process.env.CRUCE_GUARDAR === '0') console.log('\n🔎 Esta corrida no guarda el resultado en el panel (CRUCE_GUARDAR=0).');
   else if (sal) console.log('\n🔎 El resultado NO se guardó en el panel: no sirve para decidir (ver abajo).');
   else {
-    const g = guardarRevision(filaRevision(R, ventas.length, DIAS, Date.now()), P, mandarPanel);
+    const g = guardarRevision(filaRevision(R, ventas.length, DIAS, Date.now(), P), P, mandarPanel);
     console.log(g.ok ? '\n🔎 Guardado en el panel («Ventas en pugna» → Revisión de ventas anteriores): ' + R.items.length + ' pedidos con indicio.'
                      : '\n⚠️ No se pudo guardar el resultado en el panel (' + g.error + '). El informe de arriba vale igual.');
   }

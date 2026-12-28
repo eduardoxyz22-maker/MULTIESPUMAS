@@ -405,6 +405,12 @@ chk(LLAMADAS.length > 0 && LLAMADAS.every((u) => u.indexOf('heaven-prueba') >= 0
   const muchos = { items: Array.from({ length: 900 }, (_, i) => ({ id: 'id' + i, v: 'Isabel Robledo', m: 'h', o: [['Maria Flores', 'h', 'c', 0]], mm: 1, wa: 1, yo: 0, td: 0, ts: i })) };
   const fm = V.filaRevision(muchos, 900, 14, 1);
   chk(fm.observaciones.length <= 45000 && JSON.parse(fm.observaciones).i.length > 0, '14h con muchísimos, la fila entra en la celda: ' + fm.observaciones.length);
+  /* 📊 (28/12) lo de revisiones anteriores queda en `h` 120 días, para el consolidado por mes */
+  const D0 = 86400000, H0 = 1763900000000, rv0 = (id, d, mm) => ({ id, v: 'Isabel Robledo', m: 'h', o: [['Maria Flores', 'h', 'c', 0], ['Mauricio Merida', 's', 'c', 0]], mm, wa: 1, yo: 0, td: 0, ts: H0 - d * D0 });
+  const antes = [{ id: V.REV_ID, rev: 5, observaciones: JSON.stringify({ v: 1, i: [rv0('viejo', 20, 1), rv0('otraMarca', 20, 0), rv0('repite', 13, 1)], h: [['masViejo', 'Fabián Godoy', ['Maria Flores'], H0 - 60 * D0], ['vencido', 'Fabián Godoy', ['Maria Flores'], H0 - 130 * D0]] }) }];
+  const oh = JSON.parse(V.filaRevision({ items: [rv0('repite', 13, 1), rv0('nuevo', 1, 1)] }, 2, 14, H0, antes).observaciones);
+  chk(J(oh.h.map((x) => x[0])) === J(['viejo', 'masViejo']) && J(oh.h[0][2]) === J(['Maria Flores']) && oh.i.length === 2, '14i conserva lo de antes, sin repetir lo de ahora, sin la otra marca y sin lo de hace más de 120 días: ' + J(oh.h));
+  const lleno = JSON.parse(V.filaRevision(muchos, 900, 14, H0, antes).observaciones); chk(JSON.stringify(lleno).length <= 45000 && lleno.i.length > 0, '14j si no entra, se va primero lo viejo: ' + JSON.stringify(lleno).length);
 }
 
 if (process.env.CRUCE_EJEMPLO) {
