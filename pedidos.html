@@ -1902,6 +1902,9 @@ html.tema-santa-cruz .logo-s{ color:#d1fae5; }
 html.tema-patria .nav button.active{ background:#b91c1c; border-color:#b91c1c; }
 html.tema-santa-cruz .nav button.active{ background:#047857; border-color:#047857; }
 /* 🎆 Año Nuevo (31/12 al 2/1): de noche, con fuegos artificiales. */
+/* 💬 (28/12, dueño: «si publica y quita el botón chat») El botón Chat de la cabecera no se muestra. El chat sigue: se abre desde 🔍 Buscar, Bloki o un
+   aviso. Para volver a ponerlo, borrar esta regla. En Playwright sigue (`con-chat`) salvo `CHAT_BTN_PRUEBA`: lo usan las pruebas del chat. */
+html:not(.con-chat) .header-in > #cht-btn{ display:none!important; }
 html.tema-anio-nuevo{ --grad-header:linear-gradient(135deg,#0b1d3a,#1e3a8a,#312e81,#172554,#1e1b4b,#0b1d3a); }
 html.tema-anio-nuevo .header{ overflow:hidden; }
 html.tema-anio-nuevo .logo-h::before{ content:'🎆 '; }
@@ -3299,6 +3302,7 @@ body.bkg-tiembla > .header, body.bkg-tiembla > .nav, body.bkg-tiembla > .wrap{an
   /* 🛍️ (13/11, mejora 177) La cuenta de los días, en una función que también usa el panel («🛍️ Black Friday en números», en Proyección):
      `bfCampana(año)` → {y, viernes, desde, hasta} en AAAA-MM-DD (o null si `BF_DIAS` es null). El tema sigue igual: solo en noviembre. */
   window.BF_DIAS=BF_DIAS;
+  try{ if(navigator.webdriver && !window.CHAT_BTN_PRUEBA) document.documentElement.classList.add('con-chat'); }catch(e){}
   window.bfCampana=function(a){
     if(!BF_DIAS) return null;
     var j1=new Date(Date.UTC(a,10,1)).getUTCDay(), bfDia=1+((4-j1+7)%7)+21+1;
@@ -76390,7 +76394,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-28-b';
+var PANEL_V='2026-12-28-c';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -91771,7 +91775,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 /* 🎆 AÑO NUEVO 2027 DE JARVIS (28/12; dueño: «ok publica y jarvis te paso el diseño de año nuevo en el drive»; Drive «Actualización · Cuenta al
    31 y saludo de Eduardo · Para Claudio»). `ano2027/` (ruta.js, saludo.js, panel-montaje.js, dos CSS y las imágenes) se baja SOLO con el tema
    de Año Nuevo, que en 2026 arranca el 28/12 (`temaMes`): la cabecera dice «Faltan 3 / Faltan 2 / Falta 1 para el 31», el 31 y hasta el 2/1
-   «Feliz Año Nuevo 2027», con el camión, la ciudad y los fuegos (tocar los números repite los fuegos). El 31, el SALUDO de Eduardo con Bloki y el
+   «Feliz Año Nuevo 2027», con el camión, la ciudad y los fuegos (tocar los números repite los fuegos). El 31, el SALUDO de Logística y Eduardo (dueño, 28/12: «no solo eduardo») con Bloki y el
    nombre de quien usa el panel (`fiestaPersona`, la del regalo de Nochebuena): una vez por persona y aparato, cuando no hay un pedido a medio
    cargar ni otra ventana; se relee tocando el 2027. Solo dibuja: nada va a la red ni a la planilla. Si algo no carga, queda la calle de siempre.
    Cambiar los archivos = subir `ANIO27_V`. Playwright: solo con `ANIO27_PRUEBA`. `tests/test_anio2027.js`. */

@@ -11,10 +11,10 @@ function crear(opts={}){
   <div class="c31-carta">
     <div class="c31-marca">Equipo MULTIESPUMAS</div>
     <h2 id="c31-titulo">¡Feliz Año Nuevo, <em></em></h2>
-    <p>Cuando pienso en este año, me acuerdo de las veces que alguien dijo «yo te ayudo» y entre todos sacamos adelante un pedido. Gracias por ser parte de eso.</p>
+    <p>Cuando pensamos en este año, nos acordamos de las veces que alguien dijo «yo te ayudo» y entre todos sacamos adelante un pedido. Gracias por ser parte de eso.</p>
     <p>Que en 2027 tengas salud, muchos motivos para reír y más tiempo con la gente que querés.</p>
     <div class="c31-abajo">
-     <div class="c31-firma">Con cariño,<b>Eduardo</b></div>
+     <div class="c31-firma">Con cariño,<b>Logística y Eduardo</b></div>
      <button type="button" class="c31-ok" autofocus>Volver al panel <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h14M10 3l6 6-6 6"/></svg></button>
     </div>
   </div>
