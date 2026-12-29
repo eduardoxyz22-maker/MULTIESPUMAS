@@ -215,7 +215,7 @@ function cierre(box){
   var T=R[CIE.filas.length], cont=0; CIE.filas.forEach(function(f){ if(f.arqueo!=null) cont=r2(cont+f.arqueo); });
   if(T){
     T.classList.add('c22-tot'); T.cells[3].innerHTML=CIE.anotadas ? '<b>'+fmtBs(cont)+'</b>' : '<span class="c22-gris">—</span>';
-    var fin=T.cells[4].innerHTML; T.cells[4].innerHTML=CIE.anotadas ? '<b>'+(CIE.difTotal>0.004?'+ ':CIE.difTotal<-0.004?'− ':'')+fmtBs(Math.abs(CIE.difTotal))+'</b>' : '<span class="c22-gris">—</span>';
+    var fin=T.cells[4].innerHTML; T.cells[4].innerHTML=CIE.anotadas ? '<b>'+(CIE.difTotal>0.004?'+ ':CIE.difTotal<-0.004?'− ':'')+fmtBs(Math.abs(CIE.difTotal))+'</b>'+(CIE.anotadas<CIE.filas.length ? '<small class="c22-de">de las '+CIE.anotadas+' de '+CIE.filas.length+' contadas</small>' : '') : '<span class="c22-gris">—</span>';
     T.insertAdjacentHTML('beforeend', '<td class="c22-vt">'+fin+'</td>'); T.setAttribute('data-e', V.k==='ok'?'ok':V.k==='faltan'||!V.k?'pend':'falta');
   }
   tarjetas(tb);
@@ -236,7 +236,7 @@ function ingresos(box){
   var B=(typeof CX_TIEMPO!=='undefined') && CX_TIEMPO.datos; if(!B) return;
   var pe=cuadrePeriodo(), tot=0, n=0, mx=0; B.forEach(function(b){ tot=r2(tot+b.tot); n+=b.n; if(b.tot>mx) mx=b.tot; });
   [].forEach.call(box.children, ocultar);
-  cabeza(box, 'ChartColumn', 'azul', 'Ingresos · '+(pe.modo==='todo'?'Mes por mes':pe.modo==='dia'?'Ese día y los 6 de antes':'Día por día'), fmtBs(tot)+' en '+n+' pago'+(n===1?'':'s'), '<button type="button" class="c22-bt" data-ir="cua-detalle">'+ico('ReceiptText')+'Ver pagos</button>').querySelector('[data-ir]').onclick=function(){ ir('cua-detalle'); };
+  cabeza(box, 'ChartColumn', 'azul', 'Ingresos · '+(pe.modo==='todo'?'Mes por mes':pe.modo==='dia'?'Ese día y los 6 de antes':'Día por día'), fmtBs(tot)+' en '+n+' pago'+(n===1?'':'s')+(Math.abs(CX_TIEMPO.sinF||0)>0.005 && pe.modo!=='dia' ? ' · + '+fmtBs(CX_TIEMPO.sinF)+' sin fecha anotada' : ''), '<button type="button" class="c22-bt" data-ir="cua-detalle">'+ico('ReceiptText')+'Ver pagos</button>').querySelector('[data-ir]').onclick=function(){ ir('cua-detalle'); };
   var pas=mx>0 ? Math.pow(10, Math.floor(Math.log(mx)/Math.LN10)) : 1, top=[1,1.2,1.6,2,2.4,3,4,5,6,8,10].map(function(k){ return k*pas; }).filter(function(k){ return k>=mx; })[0]||mx||1;
   var eje=function(v){ return v>=1000 ? 'Bs '+(Math.round(v/100)/10).toLocaleString('es-BO')+' mil' : 'Bs '+Math.round(v); };
   var d=document.createElement('div'); d.className='c22-flujo';
@@ -253,7 +253,7 @@ function ingresos(box){
     x.innerHTML='<div class="c22-diat"><b>'+ico('CalendarDays')+esc(t)+'</b><span>'+b.n+' pago'+(b.n===1?'':'s')+'</span></div><div class="c22-diam'+(anima?' c22-pop':'')+'">'+monto(b.n?fmtBs(b.tot):'No entró nada')+'</div>'+
       CX_GRUPOS_PAGO.filter(function(g){ return Math.abs(b.g[g.k])>0.005; }).map(function(g){ return '<div class="c22-dial"><span><i style="background:'+g.col+'"></i>'+g.lbl+'</span><b>'+fmtBs(b.g[g.k])+'</b></div>'; }).join('')+
       (b.n && dentro ? '<button type="button" class="c22-bt c22-verd-b">'+ico('ArrowRight')+(mes?'Ver el mes':'Ver el día')+'</button>' : '');
-    var v=x.querySelector('.c22-verd-b'); if(v) v.onclick=function(){ cuaBuscar(b.sub); setTimeout(function(){ ir('cua-detalle'); }, 30); };
+    var v=x.querySelector('.c22-verd-b'); if(v) v.onclick=function(){ cuaBuscar(b.sub); try{ document.activeElement.blur(); }catch(e){} setTimeout(function(){ ir('cua-detalle'); }, 30); };
     try{ plataEnNodo(x); }catch(e){}
   };
   [].forEach.call(d.querySelectorAll('.c22-barra'), function(q){ q.onclick=function(){ var i=+q.getAttribute('data-i'); cxTiempoVer(i); ver(i, true); }; });
@@ -294,7 +294,7 @@ function detalle(box){
   if(CUA_FORMA && !cuadrePorForma(pg).some(function(f){ return f.forma===CUA_FORMA; })) CUA_FORMA='';
   var vis=cuaFiltrar(pg), tot=0, fil=!!(CUA_BUSCA||CUA_FORMA); vis.forEach(function(c){ tot=r2(tot+(Number(c.monto)||0)); });
   var fo=cuadrePorForma(pg).map(function(f){ return f.forma; }), t=box.querySelector('.cua-t'); ocultar(t);
-  var c=cabeza(box, 'ReceiptText', 'azul', 'Detalle de los pagos', (fil ? vis.length+' de '+pg.length+' pagos · suman '+fmtBs(tot) : pg.length+' pago'+(pg.length===1?'':'s')+' · '+fmtBs(tot)),
+  var c=cabeza(box, 'ReceiptText', 'azul', 'Detalle de los pagos', (fil ? vis.length+' de '+pg.length+' pagos · suman '+fmtBs(tot) : (function(){ var dv=pg.filter(function(c){ return c.dev; }).length, k=pg.length-dv; return k+' pago'+(k===1?'':'s')+(dv ? ' y '+dv+' devolución'+(dv===1?'':'es') : ''); })()+' · '+fmtBs(tot)),
     '<button type="button" class="c22-bt">'+ico('FileSpreadsheet')+'Excel</button>');
   c.querySelector('button').onclick=function(){ exportCuadre(); };
   var bus=$('cua-buscar');
@@ -334,8 +334,8 @@ function pintar(d){
 /* La barra de filtros: los mismos campos y botones, con su dibujo. */
 function barra(p){
   var f=p.querySelector('.filters'); if(!f || f._c22) return; f._c22=1; f.classList.add('c22-bar');
-  var V={ copiarCuadre:['ScrollText','Copiar'], exportCuadre:['FileSpreadsheet','Excel'], abrirRetiros:['Wallet','Retiro de efectivo'] };
-  [].forEach.call(f.querySelectorAll('button[onclick]'), function(b){ var k=(b.getAttribute('onclick').match(/^\w+/)||[])[0]; if(V[k]){ b.innerHTML=ico(V[k][0])+'<span>'+V[k][1]+'</span>'; b.classList.add('c22-a', 'c22-a-'+k); b.setAttribute('aria-label', V[k][1]); } });
+  var V={ copiarCuadre:['ScrollText','Copiar'], exportCuadre:['FileSpreadsheet','Excel'], abrirRetiros:['Wallet','Retiro<i class="c22-l"> de efectivo</i>'] };
+  [].forEach.call(f.querySelectorAll('button[onclick]'), function(b){ var k=(b.getAttribute('onclick').match(/^\w+/)||[])[0]; if(V[k]){ b.innerHTML=ico(V[k][0])+'<span>'+V[k][1]+'</span>'; b.classList.add('c22-a', 'c22-a-'+k); b.setAttribute('aria-label', V[k][1].replace(/<[^>]+>/g, '')); } });
   var q=$('cua-vendedor'); if(q) q.closest('.field').classList.add('c22-quien');
   var o=$('cua-resumen-btn'); if(o){ var w=o.parentNode; f.appendChild(w); w.removeAttribute('style'); w.className='c22-oc'; }
 }

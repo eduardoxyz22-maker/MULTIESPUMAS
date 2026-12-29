@@ -107,12 +107,12 @@ function marcasHtml(d){
 }
 /* 🏭 Mayoristas: en vez de las marcas, a quién se le vendió (los nombres juntos, como en la Cobranza). Tocar uno filtra la lista. */
 function clientesHtml(d){
-  var C={}; d.list.forEach(function(p){ var k=cbzMayCliente(p), x=C[k]||(C[k]={ k:k, bs:0, n:0, u:0, f:0, pl:cbzPlazoDe(p) }), f=contaFaltaCobrar(p); x.bs=r2(x.bs+ventaTotal(p)); x.n++; x.u+=pryUnidadesDe(p).u; if(f>0.005) x.f=r2(x.f+f); });
+  var C={}; d.list.forEach(function(p){ var k=cbzMayCliente(p), x=C[k]||(C[k]={ k:k, bs:0, n:0, u:0, f:0, sm:0, pl:cbzPlazoDe(p) }), f=contaFaltaCobrar(p); x.bs=r2(x.bs+ventaTotal(p)); x.n++; x.u+=pryUnidadesDe(p).u; if(f>0.005) x.f=r2(x.f+f); if(sinMontoAnotado(p)) x.sm++; });
   var L=Object.keys(C).map(function(k){ return C[k]; }).sort(function(a, b){ return b.bs-a.bs || b.n-a.n; }); if(!L.length) return '';
   var V=S.cli ? L : L.slice(0, 4), max=L[0].bs||1, on=(CX_FILTRO && CX_FILTRO.k==='cli') ? CX_FILTRO.v : '';
   return '<section class="v23-c v23-may" aria-label="A quién se le vendió"><h5 role="heading" aria-level="3">'+ico('UsersRound')+'A quién se le vendió <small>'+cnt(L.length, 'cliente')+' · tocá uno para ver solo sus ventas</small>'+
     (L.length>4 ? '<button type="button" class="v23-may-m" onclick="V23.clientes()" aria-expanded="'+!!S.cli+'">'+(S.cli ? 'Ver menos' : 'Ver '+(L.length-4)+' más')+ico('ChevronDown', S.cli ? 'v23-gira' : '')+'</button>' : '')+'</h5><div class="v23-may-g">'+V.map(function(x){
-    return '<button type="button" data-v="'+esc(x.k)+'" aria-pressed="'+(on===x.k)+'" onclick="V23.cliente(this.getAttribute(\'data-v\'))"><span><b>'+esc(x.k)+'</b><small>'+cnt(x.n, 'venta')+' · '+cnt(x.u, 'unidad', 'unidades')+' · '+(x.pl>0 ? 'paga a '+x.pl+' días' : 'paga al recibir')+'</small></span><span class="v23-may-b"><b>'+bs(x.bs)+'</b><small>'+(x.f>0.005 ? '<em>falta '+bs(x.f)+'</em>' : 'todo cobrado')+'</small></span><i style="--w:'+Math.max(2, x.bs/max*100).toFixed(1)+'%"></i></button>'; }).join('')+
+    return '<button type="button" data-v="'+esc(x.k)+'" aria-pressed="'+(on===x.k)+'" onclick="V23.cliente(this.getAttribute(\'data-v\'))"><span><b>'+esc(x.k)+'</b><small>'+cnt(x.n, 'venta')+' · '+cnt(x.u, 'unidad', 'unidades')+' · '+(x.pl>0 ? 'paga a '+x.pl+' días' : 'paga al recibir')+'</small></span><span class="v23-may-b"><b>'+bs(x.bs)+'</b><small>'+(x.f>0.005 ? '<em>falta '+bs(x.f)+'</em>' : (x.sm ? '' : 'todo cobrado'))+(x.sm ? (x.f>0.005 ? '<br>' : '')+'<em>'+x.sm+' sin monto</em>' : '')+'</small></span><i style="--w:'+Math.max(2, x.bs/max*100).toFixed(1)+'%"></i></button>'; }).join('')+
     '</div></section>';
 }
 function unidades(d){ var u=0, K=d.K||{ M:{} }; Object.keys(K.M||{}).forEach(function(k){ u+=Number(K.M[k].u)||0; }); if(K.sin) u+=Number(K.sin.u)||0; return u; }
@@ -276,7 +276,7 @@ function ficha(p, i, conV){
   return '<div class="v23-f v23-'+E.k+' v23-q-'+color(p, E)+'" data-id="'+id+'" style="--i:'+Math.min(i, 8)+'" onclick="V23.abrir(this.getAttribute(\'data-id\'))">'+
     '<div class="v23-f-r"><b>'+(p.nota ? 'Nota '+esc(p.nota) : 'Sin nota')+'</b><span>'+esc(ocEtiq(p.oc))+'</span>'+ingreso(p)+'</div>'+
     '<div class="v23-f-c"><b>'+clfNombre(p, p.cliente||'—', 'conta')+'</b><span class="v23-es">'+ico(E.i)+esc(E.t)+'</span></div>'+
-    '<div class="v23-f-d">'+ico('ReceiptText')+docHtml(p)+sisHtml(p)+(conV ? '<small>'+esc(p.vendedor||'—')+'</small>' : '')+(E.s ? '<small class="v23-al">'+esc(E.s)+'</small>' : '')+'</div>'+dupChip(p)+
+    (function(){ var dh=docHtml(p), r=(dh ? ico('ReceiptText') : '')+dh+sisHtml(p)+(conV ? '<small>'+esc(p.vendedor||'—')+'</small>' : '')+(E.s ? '<small class="v23-al">'+esc(E.s)+'</small>' : ''); return r ? '<div class="v23-f-d">'+r+'</div>' : ''; })()+dupChip(p)+
     '<div class="v23-f-p">'+prodsHtml(p, 2)+'</div><div class="v23-f-e'+(esVentaTienda(p) ? ' v23-f-et' : '')+'">'+entregaHtml(p)+fleteHtml(p)+'</div>'+
     '<div class="v23-f-t"><span><small>Total de la venta</small><strong>'+bs(ventaTotal(p))+'</strong></span><span class="v23-f-m"><small>'+esc(pagoTxt(p))+'</small><button type="button" class="v23-f-ab" aria-label="Abrir la nota de '+esc(p.cliente||'')+'">Abrir nota '+ico('ArrowRight')+'</button></span></div></div>';
 }
@@ -321,7 +321,7 @@ function lista(list, todas){
   var hay=!!(todas||[]).length, ks=ang() ? [['fichas', 'LayoutGrid', 'Fichas'], ['tabla', 'Table2', '14 columnas']] : [['simple', 'List', 'Simple'], ['tabla', 'Table2', '14 columnas'], ['fichas', 'LayoutGrid', 'Fichas']];
   var Q={}; list.forEach(function(p){ var c=color(p, estado(p)); Q[c]=(Q[c]||0)+1; });
   var ley=(f==='tabla' || !hay) ? '' : '<div class="v23-ley">'+COLS.filter(function(c){ return Q[c[0]]; }).map(function(c){ return '<span class="v23-q-'+c[0]+'"><i></i>'+c[1]+' <b>'+Q[c[0]]+'</b></span>'; }).join('')+'</div>';
-  var h='<div><h4 role="heading" aria-level="2">'+(may ? 'Ventas a mayoristas' : fijo ? 'Mis ventas' : (v ? 'Ventas de '+esc(v) : 'Ventas del equipo'))+' <span>'+(todas||[]).length+'</span></h4><small>'+esc(cxTopPeriodo())+' · '+(contaBase()==='entrega' ? 'por entrega agendada / facturado' : 'por fecha de ingreso')+(((S.d||{}).q) ? ' · búsqueda activa' : '')+'</small></div>'+ley+
+  var h='<div><h4 role="heading" aria-level="2">'+(may ? (CX_FILTRO && CX_FILTRO.k==='cli' ? 'Ventas a '+esc(CX_FILTRO.v) : 'Ventas a mayoristas') : fijo ? 'Mis ventas' : (v ? 'Ventas de '+esc(v) : 'Ventas del equipo'))+' <span>'+(may && CX_FILTRO && CX_FILTRO.k==='cli' ? (todas||[]).filter(function(p){ return cbzMayCliente(p)===CX_FILTRO.v; }).length : (todas||[]).length)+'</span></h4><small>'+esc(cxTopPeriodo())+' · '+(contaBase()==='entrega' ? 'por entrega agendada / facturado' : 'por fecha de ingreso')+(((S.d||{}).q) ? ' · búsqueda activa' : '')+'</small></div>'+ley+
     '<div class="v23-man"><div class="v23-tog" role="group" aria-label="Ver las ventas como">'+ks.map(function(k){ return '<button type="button" aria-pressed="'+(f===k[0])+'" onclick="V23.ver(\''+k[0]+'\')">'+ico(k[1])+'<span>'+k[2]+'</span></button>'; }).join('')+'</div><button type="button" class="v23-sub" onclick="V23.subir()" title="Subir al resumen" aria-label="Subir al resumen">'+ico('ArrowUp')+'</button></div>';
   if(cab._h!==h){ conFoco(cab, function(){ cab.innerHTML=h; }); cab._h=h; } cab.hidden=false;
   pane().classList.toggle('v23-sint', f!=='tabla' || !hay);

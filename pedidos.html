@@ -1460,6 +1460,32 @@ input.cua-arqueo{width:130px;max-width:130px;text-align:right;font-size:.85rem;p
 .rptf-adm-r span{flex:1;min-width:220px}
 /* Los avisos tienen texto largo; «Por cobrar» es una tabla angosta de tres columnas.
    Repartir mitad y mitad hacía que el texto de los avisos envolviera de más. */
+.cel-v{display:none} .rsm-l{font-style:normal}
+/* 📱 (29/12, revisión del Cuadre) en el celular las listas que abren las fichas entran enteras: la vendedora va debajo del cliente y se ve la plata */
+@media(max-width:640px){
+  .cel-v{display:inline;color:var(--muted);font-size:.86em}
+  #pc-lista table.mini :is(th,td):nth-child(2),#pc-lista table.mini :is(th,td):nth-child(4),#pc-lista table.mini :is(th,td).m423-th,#pc-lista table.mini .m423-td{display:none}
+  #efe-lista table.mini:has(th:nth-child(4)) td:last-child,#efe-lista table.mini:has(th:nth-child(4)) td:last-child *{white-space:normal!important} #efe-lista table.mini:has(th:nth-child(4)) :is(th,td):last-child{width:82px;white-space:normal!important}
+  #efe-lista table.mini:has(th:nth-child(5)) :is(th,td):nth-child(3),#bco-lista table.mini:has(th:nth-child(4)) :is(th,td):nth-last-child(2){display:none}
+  :is(#pc-lista,#efe-lista,#bco-lista) table.mini :is(th,td){padding-left:7px!important;padding-right:7px!important}
+  :is(#efe-lista,#bco-lista) table.mini td:nth-child(2){white-space:normal!important;overflow-wrap:anywhere}
+  #cua-alertas .cua-chip{white-space:normal;border-radius:14px;text-align:left}
+  .efe-toca{padding:10px 4px;margin:-10px -4px}
+  #retiros-overlay>.no-print{gap:8px!important} #retiros-overlay>.no-print button{margin-left:0!important;flex:1 1 auto;padding:0 8px;min-height:44px} #ret-info{display:none}
+  #ret-mes,#ret-filtro-vend{font-size:16px!important;min-height:44px;flex:1 1 140px!important;max-width:none!important}
+  #ret-form :is(input:not([type=checkbox]),select,textarea),#cta-detalle :is(input:not([type=checkbox]),select),#modal-box :is(#cta-doc-num,#cta-acuenta,#cta-saldo),#modal-box input[id^="cta-p"]{font-size:16px!important}
+  #ret-lista table.mini:has(th:nth-child(8)),#ret-lista table.mini:has(th:nth-child(8)) tbody{display:block}
+  #ret-lista table.mini:has(th:nth-child(8)) thead{display:none}
+  #ret-lista table.mini tr:has(>td:nth-child(8)){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px;margin-bottom:10px;background:#fff;border:1px solid var(--gray-md);border-radius:14px}
+  #ret-lista table.mini tr:has(>td:nth-child(8))>td{padding:0!important;border:0!important;background:none!important;text-align:left!important}
+  #ret-lista table.mini tr:has(>td:nth-child(8))>td:nth-child(2){order:1} #ret-lista table.mini tr:has(>td:nth-child(8))>td:nth-child(6){order:2;text-align:right!important;font-size:1.05rem}
+  #ret-lista table.mini tr:has(>td:nth-child(8))>td:nth-child(1){order:3} #ret-lista table.mini tr:has(>td:nth-child(8))>td:nth-child(3){order:4;text-align:right!important}
+  #ret-lista table.mini tr:has(>td:nth-child(8))>td:nth-child(3)::before{content:"retira ";color:var(--muted)}
+  #ret-lista table.mini tr:has(>td:nth-child(8))>td:nth-child(4){order:5} #ret-lista table.mini tr:has(>td:nth-child(8))>td:nth-child(5){order:6;text-align:right!important}
+  #ret-lista table.mini tr:has(>td:nth-child(8))>td:nth-child(7){order:7} #ret-lista table.mini tr:has(>td:nth-child(8))>td:nth-child(8){order:8;text-align:right!important}
+  #ret-lista table.mini tr:has(>td:nth-child(8))>td:nth-child(8) button{min-width:44px;min-height:44px}
+  #ret-lista table.mini:has(th:nth-child(8)) tr:has(>td[colspan="8"]){display:block;margin:-6px 4px 12px}
+}
 .cua-2col{grid-template-columns:1.8fr 1fr}
 @media(max-width:1100px){.cua-2col{grid-template-columns:1fr}}
 /* 26/09: a 360 px la barra «Ventas · Mayoristas · Cuadre y conciliación» medía 385 y corría TODA
@@ -7584,7 +7610,7 @@ button.cp-ok .cp-tip{ font-weight:600; opacity:.88; overflow:hidden; text-overfl
 /* 💵 (15/11, mejora 291) la plata en pantalla: ancho fijo, «Bs» y «,00» suaves (con opacidad: sirve sobre cualquier fondo), el centavo de verdad con su color */
 x-pl{ display:inline; font-variant-numeric:tabular-nums; white-space:nowrap; }
 x-pl x-bs{ display:inline; font-size:.78em; font-weight:600; opacity:.62; }
-x-pl x-cv{ display:inline; font-size:.74em; opacity:.5; }
+x-pl x-cv{ display:inline; font-size:.74em; opacity:.75; }
 x-pl x-cv.pl-si{ opacity:1; font-weight:700; }
 td.pl-sola, th.pl-col{ text-align:right!important; }
 /* ➡️ (15/11, mejora 283) las tablas anchas: la pastilla de lo que sigue, la sombra del borde, la columna fija y la barra fina */
@@ -10826,7 +10852,7 @@ function m422Fila(o){
   if(!o) return '';
   var w=o.f ? dowDe(o.f) : -1, dia=o.f ? ((w>=0 ? (DIAS_SEM[w].charAt(0).toUpperCase()+DIAS_SEM[w].slice(1)+' ') : '')+fmtFechaCorta(o.f)) : 'Sin fecha';
   var chips=Object.keys(o.por).sort(function(a,b){ return o.por[b]-o.por[a]; }).map(function(k){ return '<span class="ch">'+esc(k)+' '+fmtBs0(o.por[k])+'</span>'; }).join('');
-  return '<tr class="m422-dia"><td colspan="4"><b class="d">📅 '+esc(dia)+'</b>'+chips+'</td><td class="n" colspan="2">'+o.n+' pago'+(o.n===1?'':'s')+'</td><td class="t">'+fmtBs0(o.tot)+'</td><td colspan="2"></td></tr>';
+  return '<tr class="m422-dia"><td colspan="4"><b class="d">📅 '+esc(dia)+'</b>'+chips+'</td><td class="n" colspan="2">'+o.n+' pago'+(o.n===1?'':'s')+'</td><td class="t">'+fmtBs(o.tot)+'</td><td colspan="2"></td></tr>';
 }
 /* 📌 428 · Cuadre: «⏳ Por cobrar» acompaña al bajar. «Revisar antes de cerrar» mide ~1.100 px y su vecina «Por cobrar» ~450: al bajar quedaba
    un hueco a la derecha y la lista de deudores se iba de la pantalla. Ahora queda pegada arriba, al costado (debajo del encabezado, `--hdr-h`),
@@ -16637,7 +16663,7 @@ function abrirPorCobrar(origen){
     var p=x.p, col=x.dias>=30?'var(--red)':x.dias>=8?'var(--amber)':'var(--muted)';
     var ref=[p.nota?('nota '+p.nota):'', p.oc?(ocEtiq(p.oc)||''):'', p.celular||''].filter(Boolean).join(' · ');
     return '<tr class="pc-fila" data-id="'+esc(String(p.id))+'" onclick="porCobrarAbrirVenta(\''+origen+'\', this.getAttribute(\'data-id\'))" style="cursor:pointer" title="Abrir esta venta para registrar el pago">'+
-      '<td><b>'+esc(p.cliente||'—')+'</b>'+(ref?('<br><span style="color:var(--muted);font-size:.86em">'+esc(ref)+'</span>'):'')+'</td>'+
+      '<td><b>'+esc(p.cliente||'—')+'</b>'+(ref?('<br><span style="color:var(--muted);font-size:.86em">'+esc(ref)+'</span>'):'')+((origen!=='cuadre' && contaAmbito()==='mayor') ? '' : '<span class="cel-v"> · '+esc(nombreCanonico(p.vendedor)||p.vendedor||'—')+'</span>')+'</td>'+
       '<td>'+esc(p.vendedor||'—')+'</td>'+
       '<td><span style="color:'+col+'">'+esc(x.sinF ? 'sin fecha' : (fmtFechaCorta(x.desde)+' · '+deudaEdadTxt(x)))+'</span></td>'+
       '<td style="text-align:right;white-space:nowrap">'+fmtBs(ventaTotal(p))+'</td>'+
@@ -17477,7 +17503,7 @@ function cxHacerDatos(list, R){
   var ant=M.ant||[];
   if(may) try{   // ⏳ lo que ya pasó su plazo (la MISMA cuenta de «📅 Cobranza», con todo el historial): reemplaza «saldos de meses anteriores»
     var _cz=cbzDatos(), _vc={}; _cz.deuda.forEach(function(x){ if(x.venc>0){ var k=cbzMayCliente(x.p); _vc[k]=r2((_vc[k]||0)+x.saldo); } });
-    add({ sev:'r', ic:'⏳', n:_cz.venc.n, t:'Vencidas, pasó su plazo · '+fmtBs0(_cz.venc.bs), s:Object.keys(_vc).sort(function(a,b){ return _vc[b]-_vc[a]; }).slice(0,3).map(function(k){ return k+' '+fmtBs0(_vc[k]); }).join(' · '), b:'Ver cobranza', fn:"cbzAbrir('cli')", ok:'Ningún mayorista vencido' });
+    add({ sev:'r', ic:'⏳', n:_cz.venc.n, t:'Vencidas, pasó su plazo · '+fmtBs0(_cz.venc.bs), s:Object.keys(_vc).sort(function(a,b){ return _vc[b]-_vc[a]; }).slice(0,3).map(function(k){ return k+' '+fmtBs0(_vc[k]); }).join(' · ')+(Object.keys(_vc).length>3 ? ' y '+(Object.keys(_vc).length-3)+' más' : '')+' · de todo el historial', b:'Ver cobranza', fn:"cbzAbrir('cli')", ok:'Ningún mayorista vencido' });
   }catch(e){}
   if(!may) add({ sev:'a', ic:'🗓️', n:ant.length, t:'Saldos de meses anteriores · '+fmtBs0(cuadreSuma(ant)), s:misNom2(ant.map(function(x){ return x.p; }))+' · ya entregadas, siguen sin cobrarse', b:'Ver quiénes', fn:"abrirPorCobrar('ventas')" });
   add({ sev:'a', ic:'⚠️', n:M.nExceso||0, t:'Cobradas de más · '+fmtBs0(M.exceso||0), s:'entró más que el total de la venta: revisá si se tipeó de más', b:'Ver', fn:"cxTopFiltro('exc')", ok:'Ninguna cobrada de más' });
@@ -18135,7 +18161,7 @@ function cxChipsPintar(list, porMet, tot){
   if(c2) h=m420Html(h, tot||{});   // 🎨 (16/11, mejora 420) «Estado» y «Cómo pagaron», cada uno en su renglón
   box.innerHTML='<div class="cx-chips'+(c2 ? ' m420' : '')+'">'+h+'</div>'+
     ((act || ang) ? ('<div class="cx-chips-pie">'+
-      (act ? ('Mostrando <b>'+vis+'</b> de '+list.length+' en la '+((cxModoTarjetas() || (v23On() && V23.forma()!=='tabla'))?'lista':'tabla')+' · <a onclick="cxFiltro(null)">✕ ver todas</a>') : '')+
+      (act ? ((CX_FILTRO && CX_FILTRO.k==='cli' ? 'Solo <b>'+esc(CX_FILTRO.v)+'</b> · ' : '')+'Mostrando <b>'+vis+'</b> de '+list.length+' en la '+((cxModoTarjetas() || (v23On() && V23.forma()!=='tabla'))?'lista':'tabla')+' · <a onclick="cxFiltro(null)">✕ ver todas</a>') : '')+
       (ang ? ('<button type="button" class="btn btn-ghost btn-sm cx-vista-btn" onclick="cxVistaCambiar()">'+(cxModoTarjetas()?'📋 Ver como tabla':'🃏 Ver en tarjetas')+'</button>') : '')+
      '</div>') : '');
   ctaIconos();
@@ -18369,6 +18395,7 @@ function cxTiempoPintar(pagos){
     var b=B[i], g=cxGrupoPago(c); b.g[g]=r2(b.g[g]+c.monto); b.tot=r2(b.tot+c.monto); b.n++;
   });
   var tot=0, n=0; B.forEach(function(b){ tot=r2(tot+b.tot); n+=b.n; });
+  CX_TIEMPO.sinF=r2((lista||[]).reduce(function(s,c){ return c.fecha ? s : s+(Number(c.monto)||0); }, 0));   // (29/12) no caben en ningún día: se dicen al lado del total
   if(!B.length || !n){ box.innerHTML=''; CX_TIEMPO.datos=null; return; }
   CX_TIEMPO.datos=B;
   var mx=0; B.forEach(function(b){ if(b.tot>mx) mx=b.tot; });
@@ -23213,12 +23240,12 @@ function abrirBancos(solo){
   var G={}, O=[], tot=0;
   entro.forEach(function(c){ var k=cuadreForma(c); if(!G[k]){ G[k]={k:k, L:[], m:0}; O.push(k); } G[k].L.push(c); G[k].m=r2(G[k].m+c.monto); tot=r2(tot+c.monto); });
   O.sort(function(a,b){ var pa=a.indexOf('QR')===0?0:a.indexOf('Tarjeta')===0?1:2, pb=b.indexOf('QR')===0?0:b.indexOf('Tarjeta')===0?1:2; return pa!==pb?pa-pb:a.localeCompare(b,'es'); });
-  var devTot=0; devs.forEach(function(c){ devTot=r2(devTot-c.monto); });
+  var devTot=0, devBco=0; devs.forEach(function(c){ devTot=r2(devTot-c.monto); if(c.metodo!=='Efectivo') devBco=r2(devBco-c.monto); });   // (29/12) lo devuelto en efectivo no salió del banco
   var fila=function(c, dev){
     var p=c.p, ref=[p.oc?(ocEtiq(p.oc)||''):'', p.nota?('nota '+p.nota):'', c.nota?('recibo '+c.nota):'', c.anticipo?'adelanto':'', c.envio?'🚚 flete':''].filter(Boolean).join(' · ');
     return '<tr class="efe-fila" data-id="'+esc(String(p.id))+'" onclick="bcoAbrirVenta(this.getAttribute(\'data-id\'))" style="cursor:pointer" title="Abrir esta venta">'+
       '<td style="white-space:nowrap">'+esc(fmtFechaCorta(c.fecha))+'</td>'+
-      '<td><b>'+esc(p.cliente||'—')+'</b>'+(ref?('<br><span style="color:var(--muted);font-size:.86em">'+esc(dev?String(c.nota||'').replace(/^↩️ DEVOLUCIÓN ?·? ?/,''):ref)+'</span>'):'')+'</td>'+
+      '<td><b>'+esc(p.cliente||'—')+'</b>'+(ref?('<br><span style="color:var(--muted);font-size:.86em">'+esc(dev?String(c.nota||'').replace(/^↩️ DEVOLUCIÓN ?·? ?/,''):ref)+'</span>'):'')+(vSel?'':'<span class="cel-v"> · '+esc(nombreCanonico(p.vendedor)||p.vendedor||'—')+'</span>')+'</td>'+
       (dev?('<td>'+esc(cuadreForma(c))+'</td>'):'')+
       (vSel?'':'<td>'+esc(p.vendedor||'—')+'</td>')+
       '<td style="text-align:right;white-space:nowrap"><b'+(dev?' style="color:var(--red)"':'')+'>'+(dev?'−':'')+fmtBs(Math.abs(c.monto))+'</b></td></tr>';
@@ -23236,7 +23263,7 @@ function abrirBancos(solo){
   var html='<div class="modal-h" style="background:var(--teal-dk)"><h3>'+(BCO_VER==='dev'?'↩️ Dinero devuelto · −'+fmtBs(devTot):'🏦 Bancos y tarjeta · '+fmtBs(tot))+'</h3><button class="modal-x" onclick="closeModal()">✕</button></div>'+
     '<div class="modal-b" id="bco-lista">'+
       '<div style="font-size:.86rem;margin-bottom:6px">'+esc(mesTxt)+(vSel?(' · ventas de '+esc(vSel)):'')+' · entró <b>'+fmtBs(tot)+'</b> en '+entro.length+' pago'+(entro.length===1?'':'s')+
-        (devTot>0.005?(' · ↩️ salió <b>'+fmtBs(devTot)+'</b> devuelto · neto <b>'+fmtBs(r2(tot-devs.filter(function(c){ return c.metodo!=='Efectivo'; }).reduce(function(s,c){ return r2(s-c.monto); },0)))+'</b> en el banco'):'')+'</div>'+
+        (devBco>0.005?(' · ↩️ salió <b>'+fmtBs(devBco)+'</b> devuelto · neto <b>'+fmtBs(r2(tot-devBco))+'</b> en el banco'):'')+(r2(devTot-devBco)>0.005?(' · ↩️ '+fmtBs(r2(devTot-devBco))+' se devolvió en efectivo (sale de la caja, no del banco)'):'')+'</div>'+
       '<div style="font-size:.76rem;color:var(--muted)">👆 Tocá un cliente para abrir su venta. Cada grupo es un extracto: lo que entró por esa forma de pago.</div>'+
       ((O.length||devs.length) ? '<div style="max-height:calc(64vh / var(--vz,1));overflow:auto">'+(BCO_VER==='dev'?(bloqueDev+bloques):(bloques+bloqueDev))+'</div>'
                     : '<div class="empty" style="padding:18px 0">No entró nada por banco ni tarjeta en '+esc(mesTxt)+'.</div>')+
@@ -23484,7 +23511,7 @@ function renderCuadre(){
         (arqueoOn
           ? ayudaComo('cua-arqueo', '<span style="font-size:.72rem;color:var(--muted)">💡 Escribí lo que contaste en caja y lo que dice cada extracto: la diferencia sale sola. Queda guardado <b>en la planilla</b>, así que se ve desde cualquier computadora o celular.</span>')+
             '<button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="limpiarArqueo()">↺ Borrar lo anotado</button>'
-          : '<span style="font-size:.72rem;color:var(--amber)">👤 Estás viendo solo lo de <b>'+esc(vendSel)+'</b>. El arqueo se hace con <b>Todos</b>: la caja y el extracto son uno solo, no uno por vendedora.</span>')+
+          : '<span style="font-size:.72rem;color:#8a4b00">👤 Estás viendo solo lo de <b>'+esc(vendSel)+'</b>. El arqueo se hace con <b>Todos</b>: la caja y el extracto son uno solo, no uno por vendedora.</span>')+
       '</div></div>';
   }
 
@@ -23520,7 +23547,7 @@ function renderCuadre(){
         }).join('')+'</tbody></table></div>'+
         (pend.length>60?('<div style="font-size:.72rem;color:var(--muted);margin-top:8px">Se muestran las 60 más viejas de '+pend.length+'. '+
           '<a style="cursor:pointer;color:#b45309;font-weight:700" onclick="abrirPorCobrar(\'cuadre\')">Ver las '+pend.length+' ›</a></div>'):'')
-      : '<div class="empty" style="padding:16px 0">✅ No queda nada por cobrar.</div>')+
+      : '<div class="empty" style="padding:16px 0">✅ '+(otroPeriodo>0.005 ? 'Nada por cobrar de '+esc(cuadrePeriodoTxt())+'.' : 'No queda nada por cobrar.')+'</div>')+
     '</div>';
   try{ var _p8=m428Va(); pe.classList.toggle('m428', _p8); if(pe.parentNode) pe.parentNode.classList.toggle('m428-2col', _p8); }catch(e){}   // 🎨 (16/11, mejora 428) «Por cobrar» acompaña al bajar
 
@@ -23794,7 +23821,7 @@ function visExcel(ym){
 /* 🧮✨ (28/12, diseño 22 de Jarvis) EL CUADRE CON OTRA ROPA. `cuadre22/` (cuadre22.js, .css y las ilustraciones) se baja la primera vez que se
    abre el Cuadre y viste lo que `renderCuadre` ya dibujó: solo presentación, ninguna cuenta. Si no baja, se ve como antes. ⚠️ Al cambiar
    algo de esa carpeta, subir `C22_V`. En Playwright apagado salvo `CUA22_PRUEBA`. `tests/test_cuadre22.js`. */
-var C22_V='20261229b', C22_PIDE=0;
+var C22_V='20261229g', C22_PIDE=0;
 /* 🧮 (29/12, dueño: «al cargar esto primero sale la versión vieja y luego la nueva») El diseño se baja solo a los pocos segundos de abrir el panel, y si
    el Cuadre se abre antes de que llegue, se espera con un cartel (`c22-viene`, tope `C22_TOPE_MS`) en vez de mostrar el dibujo de antes y cambiarlo.
    Si no baja, al vencer el tope se ve el de siempre. */
@@ -23828,7 +23855,7 @@ window.addEventListener('load', function(){ setTimeout(function(){ try{ if(vdVa(
    presentación. Mayoristas sigue como estaba. Se baja sola al abrir el panel y, si Ventas se abre antes, espera con un cartel (`v23-viene`, tope
    `V23_TOPE_MS`); si no baja, se ve lo de antes. ⚠️ Al cambiar algo de esa carpeta, subir `V23_V`. En Playwright apagado salvo `VTA23_PRUEBA`.
    `tests/test_ventas23.js`. */
-var V23_V='20261229f', V23_PIDE=0, V23_TOPE_MS=4000, V23_MAL=false, _v23T=0;
+var V23_V='20261229g', V23_PIDE=0, V23_TOPE_MS=4000, V23_MAL=false, _v23T=0;
 function v23Va(){ try{ return vdVa('VTA23_PRUEBA') && cxTopActivo(); }catch(e){ return false; } }
 function v23On(){ return !!window.V23 && v23Va(); }
 function v23Espera(si){
@@ -24600,11 +24627,11 @@ function retCobrosPintar0(){
     var dv=(typeof docVentaDe==='function') ? docVentaDe(p) : '';
     var doc=dv==='F' ? '<span class="ret-cob-doc" style="font-size:.7rem;font-weight:800;color:#0b5e59;background:#e3f6f4;border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap">🧾 con factura</span>'
       : dv==='R' ? '<span class="ret-cob-doc" style="font-size:.7rem;font-weight:800;color:#5b3f99;background:#efe9fb;border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap">📄 con remisión</span>'
-      : '<span class="ret-cob-doc" style="font-size:.7rem;font-weight:700;color:var(--muted);background:var(--soft,#f1f4f6);border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap">sin factura ni remisión anotada</span>';
+      : '<span class="ret-cob-doc" style="font-size:.7rem;font-weight:700;color:var(--muted);background:var(--soft,#f1f4f6);border-radius:6px;padding:1px 6px;margin-left:6px;display:inline-block">sin factura ni remisión anotada</span>';
     /* 🧷 (27/11, dueño: «cómo podemos evitar que pasen estos errores al tildar») parte de esta venta YA está en otro recibo, y la venta con
        factura o remisión tildada en un recibo del otro tipo: se dice en el renglón (retCobroAvisos) */
     var avR=retCobroAvisos(c, dv, D.set[k] ? RET_FORM.tipo : '');
-    return '<label class="ret-cob'+(avR.mal?' ret-cob-mal':'')+'" style="display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:start;padding:6px 0;border-top:1px dashed #d6e9e7;cursor:pointer'+(avR.mal?';background:#fff4f2':'')+'">'+
+    return '<label class="ret-cob'+(avR.mal?' ret-cob-mal':'')+'" style="display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:start;padding:6px 0;border-top:1px dashed #d6e9e7;cursor:pointer'+(avR.mal?';background:#fff4f2':'')+'">'+
       '<input type="checkbox" data-k="'+esc(k)+'"'+(D.set[k]?' checked':'')+' onchange="retTickToggle()" style="width:18px;height:18px;margin-top:2px">'+
       '<span><b>'+esc(p.cliente||'—')+'</b>'+doc+'<br><span style="font-size:.76rem;color:var(--muted)">'+esc(fmtFechaCorta(c.f))+esc(hora)+(p.nota?(' · nota '+esc(p.nota)):'')+esc(otro)+'</span>'+avR.html+'</span>'+
       '<b style="white-space:nowrap">'+fmtBs(r2(c.m-c.cub))+'</b></label>';
@@ -24614,7 +24641,7 @@ function retCobrosPintar0(){
     : ok ? ('✅ Tildado '+fmtBs(D.suma)+' = el monto')
     : ('Tildado '+fmtBs(D.suma)+' · el retiro es de '+fmtBs(D.monto)+': '+(dif<0 ? ('faltan '+fmtBs(-dif)+' por explicar') : ('sobran '+fmtBs(dif))));
   box.innerHTML='<div class="ret-cob-box" style="border:1px solid var(--teal-border,#99DDD9);background:#f7fdfc;border-radius:11px;padding:8px 11px">'+
-    '<div style="font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--teal-dk)">Cobros en efectivo que entrega '+(RET_FORM.tickMano?'· elegidos a mano':'· ya tildados')+'</div>'+
+    '<div style="font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--teal-dk)">Cobros en efectivo que entrega '+(RET_FORM.tickMano?'· elegidos a mano':(D.suma>0.005?'· ya tildados':''))+'</div>'+
     filas+
     '<div class="ret-cob-suma" style="margin-top:6px;font-size:.82rem;font-weight:700;border-radius:8px;padding:6px 9px;'+(ok?'background:var(--green-lt,#E6F9F0);color:#0c5a3b':'background:var(--amber-lt);color:#7c4b00')+'">'+est+'</div></div>';
 }
@@ -25711,7 +25738,7 @@ function abrirEfectivo(q, solo){
       var ref=[p.oc?(ocEtiq(p.oc)||''):'', p.nota?('nota '+p.nota):'', c.anticipo?'adelanto':'', c.envio?'🚚 flete':''].filter(Boolean).join(' · ');
       return '<tr class="efe-fila" data-id="'+esc(String(p.id))+'" onclick="efeAbrirVenta(this.getAttribute(\'data-id\'))" style="cursor:pointer" title="Abrir esta venta">'+
         '<td style="white-space:nowrap">'+esc(fmtFechaCorta(c.fecha))+'</td>'+
-        '<td><b>'+esc(p.cliente||'—')+'</b>'+(ref?('<br><span style="color:var(--muted);font-size:.86em">'+esc(ref)+'</span>'):'')+'</td>'+
+        '<td><b>'+esc(p.cliente||'—')+'</b>'+(ref?('<br><span style="color:var(--muted);font-size:.86em">'+esc(ref)+'</span>'):'')+(q?'':'<span class="cel-v"> · '+esc(nombreCanonico(p.vendedor)||p.vendedor||'—')+'</span>')+'</td>'+
         (q?'':'<td>'+esc(p.vendedor||'—')+'</td>')+
         '<td style="text-align:right;white-space:nowrap"><b>'+fmtBs(c.monto)+'</b></td>'+
         '<td style="text-align:right">'+estado(x.pc, c.monto)+'</td></tr>';
@@ -42400,6 +42427,7 @@ function flAncla(inp){
     if(flRenglon(p)){ el=p; continue; }
     /* el campo en su columna de una fila flex (Monto · Fecha del pago · N° nota): el letrero debajo de la FILA, si no empuja a las otras */
     var g=p.parentElement, gs=g && g!==document.body ? getComputedStyle(g) : null;
+    if(p.classList && p.classList.contains('cbz-pago')) break;   // (29/12) en «Pagó las tildadas» el letrero va debajo del campo, no fuera del recuadro
     if(gs && (gs.display==='flex' || gs.display==='inline-flex') && String(gs.flexDirection).indexOf('column')<0){ el=g; continue; }
     break;
   }
@@ -70548,7 +70576,7 @@ function pintarResumenCua(){
   if(!box||!b) return;
   var ver=resumenCuaVisible();
   box.style.display = ver ? '' : 'none';
-  b.innerHTML = ver ? '🙈 Ocultar resumen'
+  b.innerHTML = ver ? '🙈 Ocultar<i class="rsm-l"> resumen</i>'
     : ('👁️ Ver resumen'+(RESUMEN_CUA?(' <span style="opacity:.75;font-weight:600">· '+RESUMEN_CUA+'</span>'):''));
   b.title = ver ? 'Esconde los cierres, el por cobrar y los avisos para dejar la planilla de pagos arriba de todo'
                 : 'Vuelve a mostrar los cierres, el por cobrar y los avisos';

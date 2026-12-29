@@ -226,7 +226,7 @@
 @container c22 (max-width:640px){
   .c22 .c22-bar{ display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px !important; padding:10px !important; } .c22 .c22-bar > *{ grid-column:span 2; width:auto; order:0 !important; margin:0 !important; } .c22 .c22-bar > .field:first-child{ grid-column:1/-1; } .c22 .c22-bar .seg button{ flex:1; } .c22 .c22-bar :is(select, input){ width:100%; }
   .c22 .c22-bar > :is(#cua-wrap-mes, #cua-wrap-dia, .c22-quien){ grid-column:1/-1; } .c22 .c22-bar .c22-quien select{ min-width:0; }
-  .c22 .c22-bar > .field:nth-child(5), .c22 .c22-bar > .field:nth-child(6){ grid-column:span 1; order:2 !important; } .c22 .c22-bar > .field:nth-child(7){ grid-column:span 2; order:3 !important; } .c22 .c22-bar .c22-oc{ grid-column:1/-1; order:4 !important; } .c22 .c22-bar .c22-a{ width:100% !important; padding:0 6px; } .c22 .c22-bar .c22-a-copiarCuadre span, .c22 .c22-bar .c22-a-exportCuadre span{ display:none; } .c22 .c22-bar #cua-resumen-btn{ width:100% !important; min-height:36px; }
+  .c22 .c22-bar > .field:nth-child(5), .c22 .c22-bar > .field:nth-child(6){ grid-column:span 1; order:2 !important; } .c22 .c22-bar > .field:nth-child(7){ grid-column:span 2; order:3 !important; } .c22 .c22-bar .c22-oc{ grid-column:1/-1; order:4 !important; } .c22 .c22-bar .c22-a{ width:100% !important; padding:0 6px; } .c22 .c22-bar #cua-resumen-btn{ width:100% !important; min-height:36px; }
   .c22 #c22-bento{ gap:12px !important; grid-template-areas:"hero hero" "caja banco" "ret ret" "mano mano" "cobrar cobrar" "flete flete" "marca marca" "mas mas" !important; } .c22 .c22-c{ padding:15px; } .c22 .c22-c h3{ font-size:.94rem; }
   .c22 .c22-hero{ padding:18px !important; } .c22 .c22-hero .c22-m{ font-size:clamp(1.45rem,7.6cqw,2.2rem) !important; } .c22 .c22-hero .c22-sub{ max-width:none; } .c22 .c22-hero .c22-arte{ width:30%; top:5%; }
   .c22 :is(.c22-caja, .c22-banco) .c22-m{ font-size:clamp(1rem,5.1cqw,1.5rem); } .c22 :is(.c22-caja, .c22-banco) .c22-arte{ width:30px; height:30px; } .c22 :is(.c22-caja, .c22-banco) h3{ padding-right:26px; font-size:.86rem; } .c22 .c22-pie{ flex-direction:column; align-items:flex-start !important; } .c22 .c22-ret .c22-m{ font-size:1.5rem; }
@@ -240,7 +240,7 @@
   .c22 .c22-marcas{ --d:82px !important; padding-left:calc(var(--d) + 26px) !important; } .c22 .c22-dona{ left:14px !important; } .c22 .c22-ml{ font-size:.76rem !important; } .c22 .c22-ml > div{ grid-template-columns:minmax(0,1fr) auto !important; } .c22 .c22-ml em{ display:none; }
  
 }
-@container c22 (min-width:980.1px) and (max-width:1200px){
+@container c22 (min-width:980.1px) and (max-width:1330px){
   .c22 .c22-bar .seg::before{ display:none; } .c22 .c22-bar{ gap:7px; } .c22 .c22-bar .c22-a{ padding:0 11px; } .c22 .c22-bar select{ max-width:150px; } .c22 .c22-bar input[type=month]{ max-width:165px; } .c22 .c22-mano .c22-av{ font-size:.76rem; padding:0 16px 0 10px; } .c22 .c22-mano{ padding-right:12px; }
 }
 @container c22 (min-width:640.1px) and (max-width:900px){
@@ -259,3 +259,12 @@
 @media print{ .c22 .c22-nav{ display:none; } .c22 .c22-x{ display:table-row !important; } }
 
 .c22 .c22-nota .c22-b{ display:flex; width:max-content; margin-top:6px; }
+
+/* la revisión del 29/12: compu, iPad y celular */
+.c22 .c22-l{ font-style:normal; } .c22 .cua-2col{ max-width:none; } .c22 .c22-de{ display:block; margin-top:2px; font-size:.72rem; font-weight:600; color:#4b6172; }
+.c22 .c22-mano.c22-listo{ box-shadow:inset 0 0 0 1.5px #a9d5c3, 0 3px 0 -.25px var(--bo), 0 8px 16px -4px rgba(0,6,34,.28); }
+.c22 .c22-cie .c22-forma > .c22-fi{ float:left; margin:0 11px 0 0; } .c22 .c22-cie .c22-forma > b{ display:block; overflow:hidden; padding-top:.5em; }
+@container c22 (min-width:980.1px) and (max-width:1140px){ .c22 .c22-bar :is(.c22-l, .rsm-l){ display:none; } }
+@container c22 (min-width:640.1px) and (max-width:980px){ .c22 .c22-bar .c22-oc{ order:0 !important; margin-left:auto; } .c22 .c22-bar .c22-quien{ order:1; flex:1 1 200px; } .c22 .c22-bar .c22-quien select{ min-width:90px; } .c22 .c22-bar > .field:nth-child(5){ order:2; } .c22 .c22-bar > .field:nth-child(6){ order:3; } .c22 .c22-bar > .field:nth-child(7){ order:4; } }
+@container c22 (max-width:860px){ .c22 .c22-rets tr.c22-tot{ flex-wrap:wrap; gap:4px 12px; } .c22 .c22-rets tr.c22-tot td{ order:0; padding:0 !important; border:0 !important; } .c22 .c22-rets tr.c22-tot td:first-child{ flex:1 1 100%; } .c22 .c22-rets tr.c22-tot td::before{ display:none !important; } }
+@container c22 (max-width:640px){ .c22 .c22-cie input.cua-arqueo{ padding-left:28px !important; padding-right:6px !important; font-size:16px !important; letter-spacing:-.03em; } .c22 .c22-num > i{ left:8px !important; } .c22 .c22-bar :is(select, input){ font-size:16px !important; } }
