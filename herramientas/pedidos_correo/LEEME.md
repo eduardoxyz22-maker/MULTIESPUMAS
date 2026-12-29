@@ -12,7 +12,9 @@ nueva con el conector de Gmail (cuenta **mithoseg@gmail.com**). No hace falta ni
      también desde jcarcebravo77@gmail.com «Juan Carlos Arce Bravo» y la búsqueda no lo veía: el dueño lo reclamó. Si llega un «PEDIDO CORREGIDO»
      del mismo OP vale el corregido; una medida fuera de lista, p. ej. 125x180 o 170x200, va con `"especial": true` y sin código) (Juan Carlos Arce → José Carlos Copacaba, asunto «PEDIDO ARCE-JOSE CARLOS COPACABA…», y Luis Franco,
      «PEDIDO ARCE-LUIS FRANCO-VILLAMONTES»: ver abajo)
-   - `from:yrojas@gruporoda.com` y `from:csejas@gruporoda.com` (ROHO: Yessica Rojas y Christopher Sejas)
+   - `from:gruporoda.com` — **TODO ROHO, mande quien mande** (Yessica Rojas, Christopher Sejas, Flavia Ordoñez, Mauricio Perez Candia…). (29/12,
+     dueño: *«este no lo cargaste al panel, ¿por qué?»*: el 24/12 Mauricio Perez, mperezc@, mandó las OC 260015298 y 260015299 y la búsqueda por
+     nombres no lo miraba; entraron cinco días tarde.) Se cargan solo las «OC del nuevo requerimiento», nunca los reportes de entregas.
    - `from:denisse.navarro@tiendaamiga.com.bo` (Tienda Amiga: Denisse Navarro; por si llegan reenviados, buscar también
      `tiendaamiga.com.bo OR filename:OC_Marketplace`). Ver «Tienda Amiga» más abajo.
    Leer cada hilo ENTERO (`get_thread`, PLAIN_TEXT): el texto trae datos que el PDF no tiene (quién recibe, fecha, «pendiente de coordinar»).
