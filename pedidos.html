@@ -9108,6 +9108,35 @@ tr.tj-otro td{ background:#fff7e6; } tr.tj-otro small{ color:#b45309; }
 .cx-chips-pie{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; font-size:.78rem; color:var(--muted); margin:0 0 8px; }
 .btn.cx-vista-btn{ width:auto; margin-left:auto; }
 #cta-resumen{ font-size:.76rem; color:var(--muted); }
+/* 🎨 (29/12) Contabilidad con los íconos y las barras del Cuadre (`ctaIconos`) */
+.cta-i{width:1.18em;height:1.18em;flex:none;display:inline-block;vertical-align:-.22em}
+.cta-icos #cta-tab,.cta-icos .cx-chips.m420 .m420-gr{gap:3px;padding:5px;border:0;border-radius:15px;background:linear-gradient(170deg,#fcfeff,#e6f0f7);box-shadow:0 2px 0 #b9c8db,0 8px 18px -8px rgba(2,8,26,.45)}
+.cta-icos #cta-tab button{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:40px;padding:0 1em;border:0;border-radius:10px;background:none;color:#33475f;font-weight:700;box-shadow:none;transition:background .16s,color .16s}
+.cta-icos #cta-tab button .cta-i,.cta-icos #cta-base .cta-i{color:#58728b}
+.cta-icos #cta-tab button.active{background:linear-gradient(140deg,#00857c,#006360);color:#fff;box-shadow:0 2px 0 #054c52,0 4px 9px rgba(0,116,100,.2)}.cta-icos #cta-tab button.active .cta-i{color:#bdfcf2}
+.cta-icos #cta-tab button:not(.active):hover{background:#d1e9ec;color:#005c5a}
+.cta-icos #cta-base button{display:inline-flex;align-items:center;gap:.45em}.cta-icos #cta-base button.active .cta-i{color:#007972}
+.cta-icos .cx-chips.m420 .m420-row{flex-wrap:nowrap;gap:12px}.cta-icos .m420-lb{flex:0 0 112px;white-space:nowrap}
+.cta-icos .cx-chips.m420 .m420-gr{display:flex;flex:0 1 auto;flex-wrap:wrap;min-width:0}
+.cta-icos .cx-chip{--c:#58728b;border:0;background:none;color:#33475f;border-radius:10px;min-height:38px;padding:0 .8em;gap:.45em;font-size:.82rem;box-shadow:none;transition:background .16s,color .16s,transform .16s}
+.cta-icos .cx-chip .cta-i{color:var(--c)}
+.cta-icos .cx-chip b{background:#e3ebf3;color:#33475f;padding:2px 8px;font-variant-numeric:tabular-nums}
+.cta-icos .cx-chip:is(.k-sal){--c:#b45309}.cta-icos .cx-chip.k-sal b{background:#ffeccb;color:#8a4405}.cta-icos .cx-chip.k-ok{--c:#0a7d5a}.cta-icos .cx-chip.k-car{--c:#6d3fd0}.cta-icos .cx-chip.k-car b{background:#ece4ff;color:#5528b8}.cta-icos .cx-chip.k-env{--c:#0e7490}.cta-icos .cx-chip.k-met{--c:#2563b8}
+.cta-icos .cx-chip:not(.on):hover{background:#d1e9ec;color:#005c5a;transform:none}
+.cta-icos .cx-chip.on{background:linear-gradient(140deg,#00857c,#006360);color:#fff;box-shadow:0 2px 0 #054c52,0 4px 9px rgba(0,116,100,.2)}.cta-icos .cx-chip.on .cta-i{color:#bdfcf2}.cta-icos .cx-chip.on b{background:#ffffff2e;color:#fff}.cta-icos .cx-chip.on small.m420-bs{color:#e4fffa}
+.cta-icos #cua-resumen-btn,.cta-icos #cta-pane-ventas .filters .btn{display:inline-flex;align-items:center;gap:.45em}
+.cta-icos .cx-grupos{gap:10px 12px}.cta-icos .cx-gr{gap:3px;padding:5px 6px 5px 12px;border:0;border-radius:15px;background:linear-gradient(170deg,#fcfeff,#e6f0f7);box-shadow:0 2px 0 #b9c8db,0 8px 18px -8px rgba(2,8,26,.45)}
+.cta-icos .cx-gr-t{display:inline-flex;align-items:center;gap:.4em;margin-right:6px;color:#58728b}
+.cta-icos .cx-gr .btn{display:inline-flex;align-items:center;gap:.45em;min-height:38px;padding:0 .8em;border:0!important;border-radius:10px;background:none!important;color:#33475f!important;font-size:.82rem;font-weight:700;box-shadow:none!important;transition:background .16s,color .16s}
+.cta-icos .cx-gr .btn[hidden]{display:none}.cta-icos .cx-gr .btn .cta-i{color:#58728b}.cta-icos .cx-gr .btn:hover{background:#d1e9ec!important;color:#005c5a!important}
+.cta-icos .cx-gr-cargar .btn-primary{background:linear-gradient(140deg,#00857c,#006360)!important;color:#fff!important;box-shadow:0 2px 0 #054c52!important}.cta-icos .cx-gr-cargar .btn-primary .cta-i{color:#bdfcf2}.cta-icos .cx-gr-cargar .btn-primary:hover{background:#00736b!important;color:#fff!important}
+.cta-icos #nx-pst-btn{background:none!important}.cta-icos #nx-pst-btn.nx-hay{background:#ffe9ed!important;color:#a51d2b!important}.cta-icos #nx-pst-btn.nx-hay .cta-i{color:#c5273c}
+.cta-icos #cta-pane-ventas:not(.v23-on) .m420-lb{color:#7d9098}html:is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo) .cta-icos #cta-pane-ventas:not(.v23-on) .m420-lb{color:#c9dcdc}
+.cta-icos #tbl-conta thead th{background:#edf4f6;color:#385265;border-bottom-color:#bfdcdc}
+.cta-icos #cta-banner .cta-i{margin-right:.4em;color:#1c55ac}.cta-icos .cx-t .cta-i{margin-right:.4em}
+.cta-icos .cstc-t{display:inline-flex;align-items:center;gap:.45em}.cta-icos .tcol-b{display:inline-flex;align-items:center;gap:.45em}.cta-icos .tcol-b .cta-i{color:#58728b}
+@media(max-width:900px){.cta-icos .cx-chips.m420 .m420-row{flex-wrap:wrap;gap:6px}.cta-icos .m420-lb{flex-basis:100%}.cta-icos .cx-chips.m420 .m420-gr{flex:1 1 100%}}
+@media(max-width:700px){.cta-icos .cx-chips.m420 .m420-gr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.cta-icos .cx-chip{flex:none;min-height:42px}.cta-icos #cta-tab button{padding:0 6px;font-size:.8rem;gap:.35em}.cta-icos #cta-base .cta-i{display:none}.cta-icos #cta-base button{display:block}}
 /* E · las ventas en tarjetas (angosto) */
 .cx-cards{ display:none; }
 #cta-pane-ventas.cx-tarjetas #cx-tw{ display:none; }
@@ -10397,6 +10426,7 @@ html.tema-black-friday .m420-lb{color:#d4c08a}
 .m420-row .cx-chip{margin:0}
 .m420-row .cx-chip small.m420-bs{font-weight:700;opacity:.8;margin-left:2px;font-size:.72rem}
 .m420-sp{flex:1}
+.m420-gr{display:contents}
 .m420-tot{font-size:.76rem;color:#5d7473;white-space:nowrap;background:rgba(255,255,255,.92);border:1px solid #e3eeee;border-radius:999px;padding:6px 12px}
 .m420-tot b{color:#0f2e2c}
 @media (max-width:700px){ .m420-lb{flex-basis:100%} .m420-sp{display:none} }
@@ -10724,8 +10754,8 @@ function m420Html(h, tot){
     (b.classList.contains('k-met') ? met : est).push(b.outerHTML);
   });
   var extra=[]; if(tot.aCuenta>0.005) extra.push('A cuenta <b>'+fmtBs0(tot.aCuenta)+'</b>'); if(tot.envios>0.005) extra.push('recargos <b>'+fmtBs0(tot.envios)+'</b>');
-  return '<div class="m420-row"><span class="m420-lb">Estado</span>'+est.join('')+'</div>'+
-    (met.length || extra.length ? ('<div class="m420-row"><span class="m420-lb">Cómo pagaron</span>'+met.join('')+
+  return '<div class="m420-row"><span class="m420-lb">Estado</span><div class="m420-gr">'+est.join('')+'</div></div>'+
+    (met.length || extra.length ? ('<div class="m420-row"><span class="m420-lb">Cómo pagaron</span><div class="m420-gr">'+met.join('')+'</div>'+
       (extra.length ? ('<span class="m420-sp"></span><span class="m420-tot">'+extra.join(' · ')+'</span>') : '')+'</div>') : '');
 }
 /* ➖ 427 · Los ceros en gris en las tablas de plata (Cuadre, Cobranza, Ventas, el Cierre comercial…). En una celda de tabla, un monto 0
@@ -17575,6 +17605,7 @@ function ctaStcPintar(){
     '<span class="cstc-x">aparte: no suma a las ventas · sí entra a la caja</span></summary>'+
     (porV.length>1 ? ('<div class="cstc-v2">Por vendedor: '+porV.map(function(v){ return esc(v)+' <b>'+fmtBs(D.porV[v])+'</b>'; }).join(' · ')+'</div>') : '')+
     D.items.map(fila).join('')+'</details>';
+  ctaIconos();
 }
 function renderConta(){
   var tbl=document.getElementById('tbl-conta'); if(!tbl) return;
@@ -17822,6 +17853,7 @@ function contaRepintar(){
   try{ contaCopiaAviso(); }catch(e){}
   var t=contaTab();
   if(t==='cuadre') renderCuadre(); else if(t==='proy') renderProyeccion(); else renderConta();
+  ctaIconos();
 }
 
 /* ============================================================================
@@ -17993,6 +18025,25 @@ function cxChipDef(F){
   return CX_CHIPS.filter(function(c){ return c.k===F.k; })[0]||null;
 }
 function cxFiltrar(list){ var d=cxChipDef(CX_FILTRO); return d ? (list||[]).filter(d.f) : (list||[]); }
+/* ---------------------------------------------------------------------------
+   🎨 (29/12, el dueño: «esos íconos mejoralos… para que se vea mejor como en Cuadre y conciliación») los emojis de las pestañas de adentro, los
+   filtros, la base de fechas, «Columnas» y la franja de ATC, con los íconos de línea del Cuadre. Solo a la vista: el orden, los textos, los
+   números y lo que hace cada botón siguen igual. Un filtro NUEVO con otro emoji va en CTA_EMO (si no, queda con su emoji). En Playwright solo con CTA_ICO_PRUEBA.
+   --------------------------------------------------------------------------- */
+var CTA_ICO={"List":"<path d=\"M3 5h.01\"/><path d=\"M3 12h.01\"/><path d=\"M3 19h.01\"/><path d=\"M8 5h13\"/><path d=\"M8 12h13\"/><path d=\"M8 19h13\"/>","CircleCheck":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>","Hourglass":"<path d=\"M5 22h14\"/><path d=\"M5 2h14\"/><path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\"/><path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\"/>","CircleHelp":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>","CircleDashed":"<path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\"/><path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\"/><path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\"/><path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\"/><path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\"/><path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\"/><path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\"/><path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\"/>","Monitor":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>","Store":"<path d=\"M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5\"/><path d=\"M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244\"/><path d=\"M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05\"/>","CheckCheck":"<path d=\"M18 6 7 17l-5-5\"/><path d=\"m22 10-7.5 7.5L13 16\"/>","Truck":"<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\"/><path d=\"M15 18H9\"/><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/>","Copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","Banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>","QrCode":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"/><path d=\"M21 21v.01\"/><path d=\"M12 7v3a2 2 0 0 1-2 2H7\"/><path d=\"M3 12h.01\"/><path d=\"M12 3h.01\"/><path d=\"M12 16v.01\"/><path d=\"M16 12h1\"/><path d=\"M21 12v.01\"/><path d=\"M12 21v-1\"/>","CreditCard":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\"/>","Landmark":"<path d=\"M10 18v-7\"/><path d=\"M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z\"/><path d=\"M14 18v-7\"/><path d=\"M18 18v-7\"/><path d=\"M3 22h18\"/><path d=\"M6 18v-7\"/>","NotebookPen":"<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"/><path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>","ReceiptText":"<path d=\"M13 16H8\"/><path d=\"M14 8H8\"/><path d=\"M16 12H8\"/><path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\"/>","Table2":"<path d=\"M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18\"/>","EyeOff":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>","Eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","Calculator":"<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\"/><line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\"/><path d=\"M16 10h.01\"/><path d=\"M12 10h.01\"/><path d=\"M8 10h.01\"/><path d=\"M12 14h.01\"/><path d=\"M8 14h.01\"/><path d=\"M12 18h.01\"/><path d=\"M8 18h.01\"/>","Wrench":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/>","Factory":"<path d=\"M12 16h.01\"/><path d=\"M16 16h.01\"/><path d=\"M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z\"/><path d=\"M8 16h.01\"/>","TrendingUp":"<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>","Download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","ClipboardCheck":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"m9 14 2 2 4-4\"/>","FolderOpen":"<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>","Package":"<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><path d=\"m7.5 4.27 9 5.15\"/>","ArrowLeftRight":"<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>","CalendarClock":"<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v4\"/><path d=\"M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5\"/><path d=\"M3 10h5\"/><path d=\"M8 2v4\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","RefreshCw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","Search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","Plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","Columns3":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"M15 3v18\"/>","Wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>"};
+var CTA_EMO={ '📋':'List', '✅':'CircleCheck', '⏳':'Hourglass', '❓':'CircleHelp', '⚪':'CircleDashed', '📥':'Monitor', '🏬':'Store', '🧾':'CheckCheck', '🚚':'Truck', '👯':'Copy', '💵':'Banknote', '📱':'QrCode', '💳':'CreditCard', '🏦':'Landmark', '📝':'NotebookPen', '🏭':'Factory', '🧮':'Calculator', '📈':'TrendingUp', '🔧':'Wrench', '☰':'Columns3', '💰':'Wallet', '⬇':'Download', '🗂':'ClipboardCheck', '📁':'FolderOpen', '📦':'Package', '⬆':'ArrowLeftRight', '📅':'CalendarClock', '🏪':'Store', '🔄':'RefreshCw', '🔎':'Search', '➕':'Plus', '🙈':'EyeOff', '👁':'Eye' };
+function ctaIcoSvg(n){ return '<svg class="cta-i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(CTA_ICO[n]||'')+'</svg>'; }
+function ctaIconos(){
+  if(!vdVa('CTA_ICO_PRUEBA')) return;
+  try{
+    var v=document.getElementById('view-conta'); if(!v) return; v.classList.add('cta-icos');
+    [].slice.call(v.querySelectorAll('#cta-tab button, #cx-chips .cx-chip, #cta-base button, #cx-tcol .tcol-b, #cta-stc .cstc-t, #cua-resumen-btn, #cx-grupos .btn, #cx-grupos .cx-gr-t, #cta-pane-ventas .filters .btn, #cta-banner, #cta-banner > div, #cx-vivo .cx-t, #cx-dup .cx-dup-ico')).forEach(function(b){
+      var n=b.firstChild; if(!n || n.nodeType!==3) return; var m=String(n.nodeValue).match(/^\s*(\S+)(?:\s|$)/), k=m && CTA_EMO[m[1].replace(/\uFE0F/g, '')]; if(!k) return;
+      if(k==='CheckCheck' && !b.classList.contains('cx-chip')) k='ReceiptText';   // 🧾 en un botón es un recibo; en el filtro, «ya en el sistema»
+      n.nodeValue=n.nodeValue.slice(m[0].length); b.insertAdjacentHTML('afterbegin', ctaIcoSvg(k));
+    });
+  }catch(e){}
+}
 function cxChipsPintar(list, porMet, tot){
   var box=document.getElementById('cx-chips'); if(!box) return;
   var c2=m420Va(), rs=document.getElementById('cta-resumen'); if(rs) rs.classList.toggle('m420-off', c2 && !!list.length);   // 🎨 (16/11, mejora 420)
@@ -18017,6 +18068,7 @@ function cxChipsPintar(list, porMet, tot){
       (act ? ('Mostrando <b>'+vis+'</b> de '+list.length+' en la '+((cxModoTarjetas() || (v23On() && V23.forma()!=='tabla'))?'lista':'tabla')+' · <a onclick="cxFiltro(null)">✕ ver todas</a>') : '')+
       (ang ? ('<button type="button" class="btn btn-ghost btn-sm cx-vista-btn" onclick="cxVistaCambiar()">'+(cxModoTarjetas()?'📋 Ver como tabla':'🃏 Ver en tarjetas')+'</button>') : '')+
      '</div>') : '');
+  ctaIconos();
 }
 function cxFiltro(k, v){
   if(!k || (CX_FILTRO && CX_FILTRO.k===k && (k!=='met' || CX_FILTRO.v===v))) CX_FILTRO=null;
@@ -18124,6 +18176,7 @@ function cxDupPintar(){
     ' que puede'+(n===1?'':'n')+' estar cargada'+(n===1?'':'s')+' dos veces</b><small>Revisalas antes de facturar. Si son ventas distintas, marcalas y dejan de avisar en esta compu.</small></div>'+
     '<button type="button" class="btn btn-sm cx-dup-ver" onclick="cxDupToggle()">'+(CX_DUP_ABIERTO?'Ocultar ▴':'Ver cuáles ▾')+'</button></div>'+
     (CX_DUP_ABIERTO?('<div class="cx-pares">'+pares+'</div>'):'')+(volver?('<div class="cx-dup-pie">'+volver+'</div>'):'')+'</div>';
+  ctaIconos();
 }
 /* G · el semáforo. Lo contado se escribe en la tabla «Cierre por forma de pago» (tocar una tarjeta lleva a su casilla). */
 function cxFormaIco(f){ return f.efectivo?'💵':(f.forma.indexOf('QR')===0?'📱':(f.forma.indexOf('Tarjeta')===0?'💳':'❔')); }
@@ -43057,7 +43110,7 @@ function tblBarPintar(k){
         return '<label class="'+(on?'on':'')+'"><input type="checkbox"'+(on?' checked':'')+' onchange="tblColTocar(\''+k+'\','+i+',this.checked)"> '+esc(c)+'</label>'; }).join('')+
       '</div><div class="tcol-pa"><button type="button" onclick="tblTodas(\''+k+'\')">Ver todas</button><button type="button" class="tcol-cerrar" onclick="tblAbrir(\''+k+'\')">Listo</button></div></div>';
   }
-  if(el._h!==h){ el.innerHTML=h; el._h=h; }
+  if(el._h!==h){ el.innerHTML=h; ctaIconos(); el._h=h; }
 }
 function tblTodas(k){ var P=tblPref(k); P.ocultas=[]; tblPrefPoner(k, P); tblEstilo(); tblBarPintar(k); }
 /* Un título que ordena (Administración: las columnas nuevas; las de siempre siguen con `sh`). Sin `tblActivo`, el título de siempre. */
@@ -70392,6 +70445,7 @@ function pintarResumenCua(){
     : ('👁️ Ver resumen'+(RESUMEN_CUA?(' <span style="opacity:.75;font-weight:600">· '+RESUMEN_CUA+'</span>'):''));
   b.title = ver ? 'Esconde los cierres, el por cobrar y los avisos para dejar la planilla de pagos arriba de todo'
                 : 'Vuelve a mostrar los cierres, el por cobrar y los avisos';
+  ctaIconos();
 }
 function toggleResumenCua(){
   try{ localStorage.setItem(LS_RESUMEN_CUA, resumenCuaVisible()?'0':'1'); }catch(e){}

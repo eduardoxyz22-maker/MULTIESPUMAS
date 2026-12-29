@@ -238,7 +238,7 @@
 @media(max-width:360px){.v23-t{padding:9px 9px 9px 12px!important}.v23-det{grid-template-columns:minmax(0,1fr)}.v23-c .v23-aro{max-width:130px}.v23-on #v23-per small{display:none}.v23-c .v23-b{font-size:.77rem;padding-inline:6px}}
 
 /* ---------- ideas (29/12) ---------- */
-.v23-on .v23-emo{display:none}.v23-on .v23-chi{display:inline-flex;vertical-align:-.22em;margin-right:5px}.v23-on .cx-chip .v23-i{width:1.12em;height:1.12em}.v23-on #cta-base .v23-i{color:#007972}
+
 .v23-fila{display:contents}
 @container (min-width:740px){
   .v23-fila{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:14px;flex:1 1 auto;max-height:290px;align-items:stretch}

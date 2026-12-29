@@ -261,15 +261,6 @@ function th(k, t, c){
   var on=CTA_SORT.k===k, va=tblActivo() && k; if(!va) return '<th scope="col"'+(c ? ' class="'+c+'"' : '')+'>'+t+'</th>';
   return '<th scope="col"'+(c ? ' class="'+c+'"' : '')+' aria-sort="'+(on ? (CTA_SORT.dir>0 ? 'ascending' : 'descending') : 'none')+'"><button type="button" class="'+(on ? 'on' : '')+'" onclick="ctaSort(\''+k+'\')" title="Ordenar por '+esc(t.toLowerCase())+'">'+t+ico(on ? (CTA_SORT.dir>0 ? 'ArrowUp' : 'ArrowDown') : 'ArrowUpDown')+'</button></th>';
 }
-/* los emojis de los filtros, con los íconos del diseño (solo a la vista: `.v23-emo` queda escondido, Mayoristas sigue con los suyos) */
-var EMO={ '📋':'List', '✅':'CircleCheck', '⏳':'Hourglass', '❓':'CircleHelp', '⚪':'CircleDashed', '📥':'Monitor', '🏬':'Store', '🧾':'CheckCheck', '🚚':'Truck', '👯':'Copy', '💵':'Banknote', '📱':'QrCode', '💳':'CreditCard', '🏦':'Landmark', '📝':'NotebookPen' };
-function iconos(){
-  [].slice.call(document.querySelectorAll('#cx-chips .cx-chip, #cta-base button')).forEach(function(b){
-    var n=b.firstChild; if(!n || n.nodeType!==3) return; var m=String(n.nodeValue).match(/^\s*(\S+)\s/), k=m && EMO[m[1].replace(/\uFE0F/g, '')]; if(!k) return;
-    n.nodeValue=n.nodeValue.slice(m[0].length); b.insertAdjacentHTML('afterbegin', '<span class="v23-emo">'+m[0].trim()+' </span><span class="v23-x v23-chi">'+ico(k)+'</span>');
-  });
-}
-
 /* ---------- la ficha de una venta: los MISMOS nodos de `ctaAnchaHtml`, agrupados en tarjetas. No cambia ni un botón ni un campo ---------- */
 var SEC=[ [/compró/i, 'Package', 'Productos'], [/Factura o remisión/i, 'FileText', 'Factura o remisión'], [/Mes de la venta/i, 'CalendarDays', 'Mes de la venta'], [/Fotos/i, 'Paperclip', 'Fotos de esta venta'], [/Datos/i, 'ClipboardList', 'Datos de la venta'], [/Pagos/i, 'Wallet', 'Pagos recibidos'] ];
 function fichaVenta(p, falta){
@@ -305,7 +296,6 @@ function lista(list, todas){
   var hay=!!(todas||[]).length, ks=ang() ? [['fichas', 'LayoutGrid', 'Fichas'], ['tabla', 'Table2', '14 columnas']] : [['simple', 'List', 'Simple'], ['tabla', 'Table2', '14 columnas'], ['fichas', 'LayoutGrid', 'Fichas']];
   var h='<div><h4>'+(fijo ? 'Mis ventas' : (v ? 'Ventas de '+esc(v) : 'Ventas del equipo'))+' <span>'+(todas||[]).length+'</span></h4><small>'+esc(cxTopPeriodo())+' · '+(contaBase()==='entrega' ? 'por entrega agendada / facturado' : 'por fecha de ingreso')+(((S.d||{}).q) ? ' · búsqueda activa' : '')+'</small></div>'+
     '<div class="v23-man"><div class="v23-tog" role="group" aria-label="Ver las ventas como">'+ks.map(function(k){ return '<button type="button" aria-pressed="'+(f===k[0])+'" onclick="V23.ver(\''+k[0]+'\')">'+ico(k[1])+'<span>'+k[2]+'</span></button>'; }).join('')+'</div><button type="button" class="v23-sub" onclick="V23.subir()" title="Subir al resumen" aria-label="Subir al resumen">'+ico('ArrowUp')+'</button></div>';
-  iconos();
   if(cab._h!==h){ conFoco(cab, function(){ cab.innerHTML=h; }); cab._h=h; } cab.hidden=false;
   pane().classList.toggle('v23-sint', f!=='tabla' || !hay);
   if(!hay || f==='tabla'){ box.hidden=true; box.innerHTML=''; box._h=''; return hay ? false : true; }
