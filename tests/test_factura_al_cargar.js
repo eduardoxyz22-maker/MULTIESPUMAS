@@ -86,7 +86,8 @@ const chk = (l, c, e) => { if (e && e.__err) c = false; c ? PASS++ : FAIL++; con
   chk('4b · con «Aceptar» la anota igual', r.n === 1 && r.reg === true && r.num === '0412', r);
 
   console.log('\n── 5. con N° y sin tipo no guarda ──');
-  r = await ev(() => { showContaModal('v5'); _btnReg().click(); var n0 = window._env.length;
+  r = await ev(() => { findById('v5').vendedor='Isabel Robledo';   // (29/12) en Sueña ya viene elegido según el NIT
+    showContaModal('v5'); _btnReg().click(); var n0 = window._env.length;
     document.getElementById('cta-regdoc-num').value = '99';
     document.getElementById('cta-regdoc-ok').click();
     return { n: window._env.length - n0, reg: regEnSistema(findById('v5')), toast: (document.getElementById('toast') || {}).textContent || '' }; });

@@ -38225,13 +38225,13 @@ function docVentaChip(p){
 var CTA_DOC={ id:'', t:'', n:null };
 function ctaDocOlvidar(){ CTA_DOC={ id:'', t:'', n:null }; }
 function ctaDocHtml(p){
-  var mio=(CTA_DOC.id===p.id), d=(mio && CTA_DOC.t) ? CTA_DOC.t : docVentaDe(p), n=(mio && CTA_DOC.n!=null) ? CTA_DOC.n : docNumDe(p), falta=docVentaFalta(p);
+  var mio=(CTA_DOC.id===p.id), d=(mio && CTA_DOC.t) ? CTA_DOC.t : docTipoDe(p), n=(mio && CTA_DOC.n!=null) ? CTA_DOC.n : docNumDe(p), falta=docVentaFalta(p);
   var b=function(v){ return '<button type="button" class="btn btn-sm'+(d===v?' btn-primary':'')+'" style="width:auto;'+(d===v?'':'background:#fff;border:1px solid var(--gray-md);color:var(--text)')+'" data-v="'+v+'" onclick="ctaDocTipo(\''+esc(p.id)+'\',\''+v+'\')">'+DOCV_TXT[v]+'</button>'; };
   return '<div id="cta-doc" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'+b('F')+b('R')+
     '<input type="text" id="cta-doc-num" value="'+esc(n)+'" placeholder="N°" maxlength="40" autocomplete="off" style="width:110px" oninput="ctaDocNum(\''+esc(p.id)+'\', this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();ctaDocGuardar(\''+esc(p.id)+'\');}">'+
     '<button type="button" class="btn btn-primary btn-sm" style="width:auto" onclick="ctaDocGuardar(\''+esc(p.id)+'\')">💾 Guardar N°</button>'+   // (07/11) «Guardar N°»: en la misma ficha está el «Guardar» de «✏️ Corregir este pago»
     ctaDocSigHtml(p)+'</div>'+   // ◀ ▶ (297) «💾 Guardar N° y siguiente ▶», abierta desde una lista
-    (falta ? '<div style="font-size:.74rem;color:var(--amber-dk,#92400e);margin-top:4px">❗ Obligatorio: anotá si va con factura o con nota de remisión y su número.</div>' : '');
+    (falta ? '<div style="font-size:.74rem;color:var(--amber-dk,#92400e);margin-top:4px">❗ '+(!docVentaDe(p) && docTipoDe(p) ? ('Obligatorio: '+(docTipoDe(p)==='F' ? 'tiene NIT, va con <b>factura</b>' : 'no tiene NIT, va con <b>nota de remisión</b>')+'. Falta su número.') : 'Obligatorio: anotá si va con factura o con nota de remisión y su número.')+'</div>' : '');
 }
 function ctaDocNum(id, v){ if(CTA_DOC.id!==id) CTA_DOC={ id:id, t:'', n:null }; CTA_DOC.n=String(v==null?'':v); }
 function ctaDocTipo(id, v){
@@ -38250,14 +38250,47 @@ function docRemisionNoVa(p, t){
   return 'Esta venta tiene NIT '+String(p.nit).trim()+(p.facturarA ? (' a nombre de '+String(p.facturarA).trim()) : '')+': va con FACTURA, no con nota de remisión. '+
          'Si de verdad fue con remisión, primero borrá el NIT del pedido (✏️ Editar).';
 }
-function ctaDocGuardar(id){
+/* 🧾🛑 (29/12, dueño: «que no haya cruces con las notas que se cargan sin NIT… y al anotar el número de remisión que no se cruce como si fuera un
+   número de factura») Con NIT ya no se podía anotar remisión (27/11); faltaba lo contrario. En noviembre la 11-330 quedó con la «factura 1840», que es
+   un número de remisión, y la 11-274 con la «factura 2002», que era su nota de venta. Antes de guardar se mira, y PREGUNTA (nunca frena):
+   · en Sueña, factura en una venta sin NIT; · un N° que por el tamaño es del OTRO talonario (`docNumAjeno`); · el mismo N° en otra venta.
+   · `docTipoDe` = lo que viene elegido solo: lo anotado y, si no hay nada, lo que dice el NIT (en Heaven, solo con NIT). */
+function docTipoDe(p){ var d=efeDocDe(p); return d==='X' ? '' : d; }
+function docNumEntero(n){ var m=String(n==null?'':n).match(/\d+/); return m ? Number(m[0]) : 0; }
+/* Las facturas van por tienda (hoy, hasta el 530) y las remisiones son una sola lista (del 1.670 al 2.112): se compara con el número del medio de cada
+   una en los últimos 60 días. Devuelve cómo es el otro talonario, o ''. Con menos de 5 de cada una no opina. */
+function docNumAjeno(p, t, num){
+  var n=docNumEntero(num); if(!n) return '';
+  var F=[], R=[], desde=Date.now()-60*864e5;
+  (STATE||[]).forEach(function(q){ if(!q || String(q.id)===String(p.id) || esFilaSistema(q) || esATC(q.oc) || esRPT(q.oc) || Number(q.ts)<desde) return;
+    var d=docVentaDe(q), k=d ? docNumEntero(docNumDe(q)) : 0; if(!k) return;
+    if(d==='R') R.push(k); else if(mismoVendedor(q.vendedor, p.vendedor)) F.push(k); });
+  if(F.length<5 || R.length<5) return '';
+  var med=function(L){ L.sort(function(a,b){ return a-b; }); return L[Math.floor(L.length/2)]; }, f=med(F), r=med(R);
+  var suyo=t==='F' ? f : r, otro=t==='F' ? r : f;
+  return Math.abs(n-otro)<Math.abs(n-suyo) ? ('las '+(t==='F' ? 'facturas' : 'notas de remisión')+' andan por el '+suyo+' y las '+(t==='F' ? 'notas de remisión' : 'facturas')+' por el '+otro) : '';
+}
+/* true = guardar; false/null = no (o la pregunta está abierta y al contestar vuelve a correr `otraVez`). */
+function docRevisar(p, t, num, otraVez){
+  var L=[], que=t==='F' ? 'factura' : 'nota de remisión', aj=docNumAjeno(p, t, num), q=docNumOtraVenta(p, t, num);
+  if(t==='F' && docPorNit(p)==='R') L.push('Esta venta NO tiene NIT: en Sueña va sin factura (nota de remisión).');
+  if(aj) L.push('El '+num+' parece un número de '+(t==='F' ? 'nota de remisión' : 'factura')+': '+aj+'.');
+  if(num && p.nota && String(num)===String(p.nota).trim()) L.push('Es el mismo número de su nota de venta ('+String(p.nota).trim()+').');
+  if(q) L.push('Ya está anotada en otra venta: '+[ocEtiq(q.oc||''), q.cliente||'', q.vendedor||''].filter(Boolean).join(' · ')+'.');
+  if(!L.length) return true;
+  return preguntaYa('⚠️ ¿Anotar la '+que+' N° '+num+' igual?\n\n'+L.join('\n'), { icono:'🧾', aviso:true, titulo:'¿Anotar la '+que+' N° '+num+' igual?', sub:'Fijate antes de guardar',
+    lineas:L, no:'✏️ Volver y corregir', si:'💾 Está bien, anotarla' }, otraVez);
+}
+function ctaDocGuardar(id, otraVez){
   var p=findById(id); if(!p) return;
-  var t=(CTA_DOC.id===id && CTA_DOC.t) ? CTA_DOC.t : docVentaDe(p), e=document.getElementById('cta-doc-num'), num=String((e&&e.value)||'').replace(/\s+/g,' ').trim().slice(0,40);
+  var t=(CTA_DOC.id===id && CTA_DOC.t) ? CTA_DOC.t : docTipoDe(p), e=document.getElementById('cta-doc-num'), num=String((e&&e.value)||'').replace(/\s+/g,' ').trim().slice(0,40);
   if(t!=='F' && t!=='R'){ toast('🧾 Elegí si la venta va con FACTURA o con NOTA DE REMISIÓN.','err'); return; }
   if(!num){ if(e){ e.classList.add('err'); e.focus(); } toast('🧾 Poné el N° de la '+(t==='F'?'factura':'nota de remisión')+'.','err'); return; }
   var _rem=docRemisionNoVa(p, t); if(_rem){ toast('🧾 '+_rem,'err',10000); return; }
   if(!(p.productos||[]).length){ toast('Esta venta no tiene productos donde guardarlo.','err'); return; }
   if(docVentaDe(p)===t && docNumDe(p)===num){ ctaDocOlvidar(); toast('Ya estaba así ✓','ok'); return; }
+  CTA_DOC={ id:id, t:t, n:num };   // la pregunta tapa la ficha: lo escrito no se pierde
+  if(!docRevisar(p, t, num, otraVez || function(){ ctaDocGuardar(id); })) return;
   try{ ctaPagoRecordar(); }catch(x){}   // §4fy: guardar esto con un pago a medio cargar no se lo borra
   setDocVenta(p, t, num); ctaDocOlvidar();
   persistPedido(p);
@@ -38280,16 +38313,22 @@ var CTA_REG_DOC=null;   // { id, t:'F'|'R'|'', n:'' } mientras la cajita está a
 function regDocActivo(){ try{ return !navigator.webdriver || !!window.REG_DOC_PRUEBA; }catch(e){ return true; } }
 function regDocPide(p){ return regDocActivo() && !!p && !esATC(p.oc) && !esRPT(p.oc) && docVentaFalta(p); }
 function regDocFoco(){ setTimeout(function(){ var e=document.getElementById('cta-regdoc'); if(e) try{ e.scrollIntoView({ block:'nearest' }); }catch(x){} }, 60); }
+function docMismaTienda(p, q){
+  var a=sucursalDeVendedor(p&&p.vendedor, contaFecha(p)), b=sucursalDeVendedor(q&&q.vendedor, contaFecha(q));
+  return (a && b) ? a===b : mismoVendedor(p&&p.vendedor, q&&q.vendedor);
+}
 /* Otra venta con el MISMO tipo y N° (las del equipo; ATC/RPT no tienen documento). */
 function docNumOtraVenta(p, t, num){
   var k=String(num||'').replace(/\s+/g,'').toUpperCase(); if(!k || (t!=='F' && t!=='R')) return null;
   for(var i=0;i<(STATE||[]).length;i++){ var q=STATE[i];
     if(!q || String(q.id)===String(p&&p.id) || esFilaSistema(q) || esATC(q.oc) || esRPT(q.oc)) continue;
-    if(docVentaDe(q)===t && String(docNumDe(q)).replace(/\s+/g,'').toUpperCase()===k) return q; }
+    if(docVentaDe(q)!==t || String(docNumDe(q)).replace(/\s+/g,'').toUpperCase()!==k) continue;
+    if(t==='F' && !docMismaTienda(p, q)) continue;   // (29/12) cada tienda tiene su talonario de facturas: la 441 de Mia Plaza y la 441 de Central son dos
+    return q; }
   return null;
 }
 function ctaRegDocHtml(p){
-  var o=CTA_REG_DOC||{}, mio=(CTA_DOC.id===p.id), t=o.t || (mio && CTA_DOC.t) || docVentaDe(p), n=(o.n!=null && o.n!=='') ? o.n : ((mio && CTA_DOC.n!=null) ? CTA_DOC.n : docNumDe(p)), id=esc(String(p.id));
+  var o=CTA_REG_DOC||{}, mio=(CTA_DOC.id===p.id), t=o.t || (mio && CTA_DOC.t) || docTipoDe(p), n=(o.n!=null && o.n!=='') ? o.n : ((mio && CTA_DOC.n!=null) ? CTA_DOC.n : docNumDe(p)), id=esc(String(p.id));
   var b=function(v){ return '<button type="button" class="btn btn-sm'+(t===v?' btn-primary':'')+'" style="width:auto;'+(t===v?'':'background:#fff;border:1px solid var(--gray-md);color:var(--text)')+'" data-v="'+v+'" onclick="ctaRegDocTipo(\''+id+'\',\''+v+'\')">'+(v==='F'?'🧾 Factura':'📄 Remisión')+'</button>'; };
   return '<div id="cta-regdoc" class="regdoc" role="group" aria-label="El N° de la factura o remisión">'+
     '<div class="regdoc-t">🧾 ¿Qué número le dio el sistema a esta venta?</div>'+
@@ -38313,18 +38352,14 @@ function ctaRegDocTipo(id, v){
 function ctaRegDocGuardar(id, solo){
   var p=findById(id); if(!p){ CTA_REG_DOC=null; return; }
   var o=CTA_REG_DOC||{ t:'', n:'' }, e=document.getElementById('cta-regdoc-num');
-  var num=String((e ? e.value : o.n)||'').replace(/\s+/g,' ').trim().slice(0,40), t=o.t || ((CTA_DOC.id===p.id && CTA_DOC.t) ? CTA_DOC.t : docVentaDe(p));
+  var num=String((e ? e.value : o.n)||'').replace(/\s+/g,' ').trim().slice(0,40), t=o.t || ((CTA_DOC.id===p.id && CTA_DOC.t) ? CTA_DOC.t : docTipoDe(p));
   if(solo && !num) t='';
   if(num && t!=='F' && t!=='R'){ toast('🧾 Elegí si es FACTURA o NOTA DE REMISIÓN (o tocá «Solo marcar cargada»).','err',6000); return; }
   if(!num && !solo){ if(e){ e.classList.add('err'); e.focus(); } toast('🧾 Poné el N° (o tocá «Solo marcar cargada»).','err'); return; }
   var _rem=num ? docRemisionNoVa(p, t) : ''; if(_rem){ toast('🧾 '+_rem,'err',10000); return; }
   if(num){
-    var otra=docNumOtraVenta(p, t, num);
-    if(otra && !preguntaYa('⚠️ La '+(t==='F'?'factura':'nota de remisión')+' N° '+num+' ya está anotada en otra venta: '+
-       [ocEtiq(otra.oc||''), otra.cliente||'', otra.vendedor||''].filter(Boolean).join(' · ')+'.\n\n¿La anoto igual en esta?',
-       { icono:'🧾', aviso:true, titulo:'¿Anotar la '+(t==='F'?'factura':'nota de remisión')+' N° '+num+' igual?', sub:'Ya está anotada en otra venta',
-         lineas:[[ocEtiq(otra.oc||''), otra.cliente||'', otra.vendedor||''].filter(Boolean).join(' · '), 'Si te equivocaste de número, volvé y corregilo.'],
-         no:'✏️ Volver y corregir', si:'💾 Anotarla igual' }, function(){ ctaRegDocGuardar(id, solo); })) return;   // ❓ (16/11) la ventana del panel
+    CTA_REG_DOC={ id:String(id), t:t, n:num };
+    if(!docRevisar(p, t, num, function(){ ctaRegDocGuardar(id, solo); })) return;   // ❓ (16/11, 29/12) la ventana del panel: otra venta, otro talonario o sin NIT
   }
   try{ ctaPagoRecordar(); }catch(x){}
   try{ if(typeof rcResolver==='function') rcResolver(p); }catch(x){}   // 🔁 (mejora 380) volver a marcarla cierra «cambió después de cargarla»
@@ -77379,7 +77414,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-29-h';
+var PANEL_V='2026-12-29-i';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -77762,7 +77797,7 @@ function ctaNavIr(d){
 function ctaDocGuardarSig(id){
   var p=findById(String(id)); if(!p) return;
   var e=document.getElementById('cta-doc-num'), num=String((e&&e.value)||'').replace(/\s+/g,' ').trim().slice(0,40);
-  ctaDocGuardar(String(id));
+  ctaDocGuardar(String(id), function(){ ctaDocGuardarSig(id); });   // con una pregunta abierta, al contestar guarda y pasa a la siguiente
   var q=findById(String(id));
   if(q && num && docNumDe(q)===num && (docVentaDe(q)==='F' || docVentaDe(q)==='R')) ctaNavIr(1);
 }

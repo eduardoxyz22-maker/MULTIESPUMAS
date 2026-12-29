@@ -1,0 +1,23 @@
+/* 29/12 (dueño: «que no hayan cruces con las notas que se cargan sin NIT, y al anotar el número de remisión que no se cruce como si fuera factura»). */
+const {chromium}=require('playwright');let ok=0,mal=0;const T=(c,t)=>{c?ok++:mal++;if(!c)console.log('  ✗ '+t)};
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1366,height:900},timezoneId:'America/La_Paz'}),er=[];p.on('pageerror',e=>er.push(e.message));await p.route(/^https?:/,r=>r.abort());
+let di=[],si=false;p.on('dialog',d=>{di.push(d.message());si?d.accept():d.dismiss()});await p.clock.setFixedTime(new Date('2026-12-29T20:00:00Z'));await p.addInitScript(()=>{window.REG_DOC_PRUEBA=1});await p.goto('file://'+require('path').resolve(process.env.PEDIDOS||'pedidos.html'));await p.waitForTimeout(500);
+await p.evaluate(()=>{window.v=(id,ven,nit,doc,num,nota)=>({id:String(id),ts:Date.parse('2026-12-20T15:00:00Z'),fecha:'2026-12-21',turno:'AM',oc:'OC 12-'+id,nota:nota||'9'+id,cliente:'CLI '+id,celular:'71200'+id,vendedor:ven,zona:'',direccion:'',maps:'',productos:[Object.assign({desc:'COLCHON SOFT',medida:'140x190',codigo:'CS1',cant:1,precio:990},doc?{fdoc:doc,fdocn:String(num)}:{})],entregado:true,saldo:0,acuenta:0,pagado:true,metodoPago:'~QR BISA 990 @2026-12-20 #1',estado:'',fotos:[],nroDia:0,nit:nit||'',facturarA:'',rev:1,observaciones:''});
+ CARGA_GEN++;clearTimeout(CARGA_TIMER);CARGA_ESTADO='ok';window.G=0;window.apiPost=x=>{if(x.action==='save')G++;return Promise.resolve({ok:true,pedido:x.pedido})};window.apiList=()=>Promise.resolve(STATE);RETIROS=[];STATE=[];
+ for(let i=0;i<6;i++){STATE.push(v(100+i,'Fernando Peinado','3872344','F',220+i));STATE.push(v(200+i,'Mauricio Merida','','R',2050+i));STATE.push(v(300+i,'Isabel Robledo','3872344','F',470+i));STATE.push(v(400+i,'Andrea Orias','3872344','F',100+i));}
+ STATE.push(v(901,'Fernando Peinado',''),v(902,'Fernando Peinado','3872344'),v(903,'Isabel Robledo',''),v(904,'Andrea Orias','3872344'),v(905,'Fernando Peinado','','','','2099'));UNLOCKED=true;mostrarBotonesTodos();showView('conta')});
+const anotar=async(id,tipo,num,acepta,caja)=>{di=[];si=!!acepta;return p.evaluate(({id,tipo,num,caja})=>{ctaDocOlvidar();showContaModal(id);const pre=[...document.querySelectorAll('#cta-doc button.btn-primary[data-v]')].map(b=>b.dataset.v).join('');const falta=(document.getElementById('cta-doc').parentNode||{}).innerText;if(tipo)ctaDocTipo(id,tipo);document.getElementById('cta-doc-num').value=num;ctaDocNum(id,num);ctaDocGuardar(id);const q=findById(id);const r={pre,falta,d:docVentaDe(q),n:docNumDe(q)};q.productos.forEach(x=>{delete x.fdoc;delete x.fdocn;delete x.fdocT});closeModal();return r},{id,tipo,num,caja})};
+let r=await anotar('901','','2060');T(r.pre==='R'&&r.d==='R'&&r.n==='2060'&&!di.length,'Sueña sin NIT: viene «remisión» elegido y guarda sin preguntar '+JSON.stringify([r,di]));T(/no tiene NIT, va con nota de remisión/.test(r.falta),'y lo dice');
+r=await anotar('901','F','2060');T(!r.d&&di.length===1&&/NO tiene NIT/.test(di[0])&&/parece un número de nota de remisión/.test(di[0]),'número de remisión como factura: pregunta y no guarda '+JSON.stringify([r,di]));
+r=await anotar('902','','226');T(r.pre==='F'&&r.d==='F'&&!di.length,'con NIT: viene «factura» y guarda sin preguntar');
+r=await anotar('902','','2061');T(!r.d&&/parece un número de nota de remisión/.test(di[0]||''),'con NIT pero con número de remisión: pregunta');
+r=await anotar('902','','2061',true);T(r.d==='F'&&r.n==='2061','si dice que está bien, lo guarda');
+r=await anotar('902','R','2061');T(!r.d,'con NIT no deja remisión (como antes)');
+r=await anotar('901','R','221');T(!r.d&&/parece un número de factura/.test(di[0]||''),'número de factura como remisión: pregunta');
+r=await anotar('901','R','2051');T(!r.d&&/Ya está anotada en otra venta/.test(di[0]||''),'remisión repetida (aunque sea de otro vendedor): pregunta');
+r=await anotar('902','F','222');T(!r.d&&/Ya está anotada/.test(di[0]||''),'factura repetida en su tienda: pregunta');
+r=await anotar('904','','106');T(r.d==='F'&&!di.length,'Andrea, factura nueva: no pregunta');
+r=await anotar('905','F','2099');T(!r.d&&/su nota de venta/.test(di[0]||''),'poner el N° de la nota de venta como factura: pregunta');
+r=await anotar('903','','');T(r.pre===''&&!r.d,'Heaven sin NIT: no viene nada elegido (como antes)');
+r=await p.evaluate(()=>{const a=v(906,'Isabel Robledo','3872344','F',101);STATE.push(a);const x=docNumOtraVenta(a,'F','101');STATE.pop();return !!x});T(!r,'la factura 101 de otra tienda no es repetida');
+T(!er.length,'sin errores '+er[0]);console.log(ok+' bien, '+mal+' mal');await b.close();process.exit(mal?1:0)})();
