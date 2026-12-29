@@ -272,7 +272,7 @@ function iconos(){
 
 /* ---------- la ficha de una venta: los MISMOS nodos de `ctaAnchaHtml`, agrupados en tarjetas. No cambia ni un botón ni un campo ---------- */
 var SEC=[ [/compró/i, 'Package', 'Productos'], [/Factura o remisión/i, 'FileText', 'Factura o remisión'], [/Mes de la venta/i, 'CalendarDays', 'Mes de la venta'], [/Fotos/i, 'Paperclip', 'Fotos de esta venta'], [/Datos/i, 'ClipboardList', 'Datos de la venta'], [/Pagos/i, 'Wallet', 'Pagos recibidos'] ];
-function ficha(p, falta){
+function fichaVenta(p, falta){
   var box=$('modal-box'), b=box.querySelector('.cta-anc'), cab=box.querySelector('.modal-h'); if(!b || !cab) return;
   box.classList.add('v23-ficha');
   var h3=cab.querySelector('h3'), nav=b.querySelector('#cta-nav'), mk=MARCAS.filter(function(g){ return g.k===marcaDe(p.vendedor); })[0];
@@ -346,7 +346,7 @@ function cobros(){
 var irLista=function(){ misIrA('v23-libro'); };
 function filtro(k){ CX_FILTRO=k ? { k:k } : null; renderConta(); irLista(); }
 function metodo(m){ closeModal(); CX_FILTRO={ k:'met', v:m }; renderConta(); irLista(); }
-window.V23={ arriba:arriba, lista:lista, forma:forma, ver:ver, cobros:cobros, filtro:filtro, metodo:metodo, abrir:abrir, ficha:ficha,
+window.V23={ arriba:arriba, lista:lista, forma:forma, ver:ver, cobros:cobros, filtro:filtro, metodo:metodo, abrir:abrir, ficha:fichaVenta,
   mas:function(){ S.mas=!S.mas; renderConta(); }, ok:function(){ S.ok=!S.ok; renderConta(); }, acciones:function(){ S.acc=!S.acc; renderConta(); }, filtros:function(){ S.fil=!S.fil; renderConta(); },
   resumen:function(){ cxLS('me_v23_res', cxLS('me_v23_res') ? null : '1'); renderConta(); if(!cxLS('me_v23_res')) misIrA('cx-top'); },
   subir:function(){ misIrA('cx-top'); }, sinBusqueda:function(){ var b=$('cta-search'); if(b) b.value=''; renderConta(); } };
