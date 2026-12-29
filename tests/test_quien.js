@@ -55,7 +55,7 @@ const FOTOS=process.env.FOTOS||'';
     cu.value=''; document.getElementById('cta-vendedor').value=''; renderConta(); llenarSelectContaVendedor();
     return { cta:a, cua:c0, despuesTodos:cu.value, fijo:document.getElementById('cta-vendedor').value }; });
   chk('Contabilidad (Ventas y Cuadre) arranca filtrada en Mirian Salazar', r.cta==='Mirian Salazar' && r.cua==='Mirian Salazar', r);
-  chk('en el Cuadre, si después elige «Todos» a mano, no se lo vuelve a poner', r.despuesTodos==='', r);
+  chk('en el Cuadre también queda fija en su nombre: «Todos» es con la contraseña (29/12, dueño)', r.despuesTodos==='Mirian Salazar', r);
   chk('en Ventas queda fija en su nombre (29/12, diseño 23)', r.fijo==='Mirian Salazar', r);
 
   console.log('\n── 4. Recargar y pestaña nueva ──');

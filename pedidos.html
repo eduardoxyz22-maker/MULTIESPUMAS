@@ -5275,6 +5275,7 @@ function glSigue(){
         <button type="button" data-val="proy" id="cta-tab-proy" style="display:none">📈 Proyección del mes</button>
       </div>
 
+      <div id="cta-candado" hidden></div><!-- 🔒 (29/12) sin la contraseña no se ven las ventas de todos (`ctaCandado`) -->
       <!-- ---- 📈 PROYECCIÓN DEL MES: lo VENDIDO por fecha de entrega agendada (no lo cobrado) ---- -->
       <div id="cta-pane-proy" style="display:none">
         <div class="filters">
@@ -9137,6 +9138,11 @@ tr.tj-otro td{ background:#fff7e6; } tr.tj-otro small{ color:#b45309; }
 .cta-icos .cstc-t{display:inline-flex;align-items:center;gap:.45em}.cta-icos .tcol-b{display:inline-flex;align-items:center;gap:.45em}.cta-icos .tcol-b .cta-i{color:#58728b}
 @media(max-width:900px){.cta-icos .cx-chips.m420 .m420-row{flex-wrap:wrap;gap:6px}.cta-icos .m420-lb{flex-basis:100%}.cta-icos .cx-chips.m420 .m420-gr{flex:1 1 100%}}
 @media(max-width:700px){.cta-icos .cx-chips.m420 .m420-gr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.cta-icos .cx-chip{flex:none;min-height:42px}.cta-icos #cta-tab button{padding:0 6px;font-size:.8rem;gap:.35em}.cta-icos #cta-base .cta-i{display:none}.cta-icos #cta-base button{display:block}}
+/* 🔒 (29/12) el candado de Contabilidad */
+.cta-cerrada #cta-pane-ventas,.cta-cerrada #cta-pane-cuadre,.cta-suya #efd-btn{display:none!important}
+.ccd{display:grid;justify-items:center;gap:10px;max-width:560px;margin:26px auto 40px;padding:34px 22px;text-align:center;background:linear-gradient(#fff,#f5fafb);border:1px solid #dbe6ee;border-radius:20px;box-shadow:0 3px 0 #c9d8e5,0 14px 30px -14px #0a1b2f66;color:#152c49}
+.ccd-i{display:grid;place-items:center;width:62px;height:62px;border-radius:19px;color:#006b63;background:linear-gradient(145deg,#d8faf3,#b5ecdf);box-shadow:0 3px 0 #92d3c6}.ccd-i svg{width:29px;height:29px}
+.ccd h4{margin:4px 0 0;font-size:1.22rem;font-weight:800;letter-spacing:-.02em}.ccd p{margin:0;font-size:.92rem;color:#546883;max-width:42ch}.ccd-b{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:8px}.ccd-b .btn{width:auto;min-height:44px}
 /* E · las ventas en tarjetas (angosto) */
 .cx-cards{ display:none; }
 #cta-pane-ventas.cx-tarjetas #cx-tw{ display:none; }
@@ -15823,14 +15829,45 @@ function ctaVendFijo(){
 }
 /* Pone (o saca) el nombre fijo. La llama `renderConta` antes de leer el filtro: así vale aunque algo haya vaciado el desplegable. */
 function ctaVendFijar(){
-  var s=document.getElementById('cta-vendedor'); if(!s || contaAmbito()==='mayor') return;
-  var f=ctaVendFijo(), era=s.getAttribute('data-fijo')||'';
-  if(f!==era) llenarUnSelectVendedor('cta-vendedor'); else if(f && s.value!==f) s.value=f;
+  if(contaAmbito()==='mayor') return;
+  var f=ctaVendFijo();
+  ['cta-vendedor','cua-vendedor'].forEach(function(id){   // (29/12) también el Cuadre
+    var s=document.getElementById(id); if(!s) return; var era=s.getAttribute('data-fijo')||'';
+    if(f!==era) llenarUnSelectVendedor(id); else if(f && s.value!==f) s.value=f;
+  });
+}
+/* 🔒 (29/12, el dueño: «que sin la contraseña no se vean las ventas de todos») Sin la contraseña del panel cada uno ve SOLO lo suyo: una vendedora,
+   sus Ventas y su Cuadre (`ctaVendFijo`); Eduardo, sus Mayoristas. Contabilidad, Logística, Administración o alguien sin nombre ven el candado
+   hasta poner la contraseña. Solo esconde (como todo el «¿Quién está usando el panel?»: no es control de acceso). En Playwright, con QUIEN_PRUEBA. */
+function ctaMayMia(){ try{ if(quienRol()) return false; var s=quienSesion()||getVendedorMem(); return !!s && esMayorista({ vendedor:s }); }catch(e){ return false; } }
+function ctaCerrada(tab){
+  try{ if(UNLOCKED || !quienActivo()) return false; }catch(e){ return false; }
+  tab=tab||contaTab(); if(tab==='proy') return false;   // ya tiene su propio candado
+  return tab==='mayor' ? !ctaMayMia() : !ctaVendFijo();
+}
+function ctaPedirClave(){ var v='', rol=''; try{ rol=quienRol(); v=rol ? '' : (quienSesion()||getVendedorMem()||''); }catch(e){} if(v==='ok') v=''; quienPassPedir(v, rol, null, false, true); }
+/* Para lo que se abre sin pasar por la pestaña (Bloki): true = no se puede, y ya pidió la contraseña. */
+function ctaFrena(tab){ if(!ctaCerrada(tab)) return false; ctaPedirClave(); return true; }
+function ctaCandado(){
+  var v=document.getElementById('view-conta'), el=document.getElementById('cta-candado'); if(!v || !el) return false;
+  var suya=ctaVendFijo(), bm=document.querySelector('#cta-tab [data-val="mayor"]');
+  if(bm) bm.style.display=(suya && ctaCerrada('mayor')) ? 'none' : '';
+  if(suya && contaTab()==='mayor'){ segSet('cta-tab','ventas'); setContaTab('ventas'); return false; }
+  var c=ctaCerrada(); v.classList.toggle('cta-cerrada', c); v.classList.toggle('cta-suya', !!suya); el.hidden=!c;
+  if(!c){ el.innerHTML=''; el._h=''; return false; }
+  var may=ctaMayMia() && contaTab()!=='mayor';
+  var h='<div class="ccd"><span class="ccd-i"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>'+
+    '<h4>Las ventas de todos se ven con la contraseña</h4><p>Es la misma contraseña que ponés en Administración. Sin ella, cada vendedora ve solo lo suyo.</p>'+
+    '<div class="ccd-b"><button type="button" class="btn btn-primary" onclick="ctaPedirClave()">Poner la contraseña</button>'+
+    (may ? '<button type="button" class="btn btn-ghost" onclick="segSet(\'cta-tab\',\'mayor\');setContaTab(\'mayor\')">Ver mis Mayoristas</button>' : '')+
+    '<button type="button" class="btn btn-ghost" onclick="quienAbrir(true)">Elegir quién soy</button></div></div>';
+  if(el._h!==h){ el.innerHTML=h; el._h=h; }
+  return true;
 }
 function llenarUnSelectVendedor(id){
   var sel=document.getElementById(id); if(!sel) return;
-  var fijo=id==='cta-vendedor' ? ctaVendFijo() : '';
-  if(id==='cta-vendedor'){ sel.setAttribute('data-fijo', fijo); sel.disabled=!!fijo; sel.title=fijo ? 'Tus ventas. Para ver las de todos hace falta la contraseña de Administración' : ''; }
+  var fijo=ctaVendFijo();
+  { sel.setAttribute('data-fijo', fijo); sel.disabled=!!fijo; sel.title=fijo ? 'Tus ventas. Para ver las de todos hace falta la contraseña de Administración' : ''; }
   if(fijo){ sel.innerHTML='<option>'+esc(fijo)+'</option>'; sel.value=fijo; return; }
   var actual=sel.value||'';
   // Se agrupa por nombre NORMALIZADO: si no, "Carola Chavez" y "Carola Chávez" salían dos veces.
@@ -16589,6 +16626,7 @@ function porCobrarDatos(origen){
 }
 function abrirPorCobrar(origen){
   origen=(origen==='cuadre') ? 'cuadre' : 'ventas';
+  if(ctaFrena(origen==='cuadre' ? 'cuadre' : '')) return;   // 🔒 (29/12)
   POR_COBRAR_VOLVER=null;
   var D=porCobrarDatos(origen), it=D.items, tot=cuadreSuma(it), n=it.length, ant=D.ant||[], antTot=cuadreSuma(ant);   // §4ok-E7: `ant` aparte
   var b3=m423Va();   // 🎨 (16/11, mejora 423) la barrita de lo que ya pagó
@@ -16759,6 +16797,7 @@ function cbzVendSelHtml(){
     L.map(function(v){ return '<option'+(mismoVendedor(v, CBZ.vend)?' selected':'')+'>'+esc(v)+'</option>'; }).join('')+'</select></label>';
 }
 function cbzAbrir(tab){
+  if(ctaFrena()) return;   // 🔒 (29/12)
   var mayor=contaAmbito()==='mayor';
   /* (13/11, dueño: «¿la 136 sería con la 129? Solo los mayoristas se atrasan en pagar») La antigüedad de saldos es SOLO de Mayoristas; en
      Ventas (el equipo) la ventana muestra lo que va a entrar. */
@@ -17618,7 +17657,7 @@ function ctaStcPintar(){
 }
 function renderConta(){
   var tbl=document.getElementById('tbl-conta'); if(!tbl) return;
-  ctaVendFijar();   // 🔒 (29/12) la vendedora que entró, fija en su nombre
+  ctaCandado(); ctaVendFijar();   // 🔒 (29/12) la vendedora que entró, fija en su nombre
   try{ nxPstBoton(); }catch(e){}   // 🧾 (§4js, C2) cuántos pagos sin terminar
   try{ cajaBotonesPintar(); }catch(e){}   // 🏬 (14/11, mejora 254) «Caja de Ventura Sur»
   var list=contaLista();
@@ -23187,6 +23226,7 @@ function abrirBancos(solo){
 function bcoAbrirVenta(id){ POR_COBRAR_VOLVER={ origen:'bco', id:String(id) }; showContaModal(id); }
 function renderCuadre(){
   var box=document.getElementById('cua-metrics'); if(!box) return;
+  ctaCandado(); ctaVendFijar();   // 🔒 (29/12)
   // 26/09: el campo del arqueo en que se está tipeando (se le devuelve el foco al final, ver setCuadreArqueo).
   var _ae=document.activeElement, _focoArq=(_ae && _ae.classList && _ae.classList.contains('cua-arqueo'))
     ? { f:_ae.getAttribute('data-forma'), v:_ae.value, s:_ae.selectionStart, e:_ae.selectionEnd } : null;
@@ -47412,6 +47452,7 @@ function quienElegir(v, rol){
   /* Contabilidad: el vendedor elegido (o «Todos» para logística y administración) */
   QUIEN_CONTA_PUESTO={};
   try{ ctaVendFijar(); }catch(e){}   // 🔒 (29/12) saca (o pone) el nombre fijo de Ventas antes de elegir
+  try{ ctaCandado(); }catch(e){}
   ['cta-vendedor','cua-vendedor'].forEach(function(id){ var s=document.getElementById(id); if(!s) return;
     if(!v){ s.value=''; return; }
     var L=[].map.call(s.options, function(o){ return o.value; }).filter(Boolean); s.value=''; quienContaPoner(s, L); });
@@ -47420,7 +47461,7 @@ function quienElegir(v, rol){
   try{ if(ASIS.montado) blokiPoner(); }catch(e){}   // 🧽 el traje de quien eligió
   if(v){ try{ asisTourOfrecer(); }catch(e){} }   // 🧭 (I) la primera vez en este aparato
   try{ if(document.getElementById('view-mis').classList.contains('active')) renderMis(); }catch(e){}
-  try{ if(document.getElementById('view-conta').classList.contains('active')) renderConta(); }catch(e){}
+  try{ renderContaSiActiva(); }catch(e){}
   try{ if(typeof ASIS!=='undefined' && ASIS.montado){ asisRefrescar(); } }catch(e){}
   quienSaludo(v, rol);
   quienPassPedir(v, rol, function(){ quienClaveAdmPedir(v, rol); });   // 🔒 (05/12) primero la contraseña del panel, después la 🛡️ si falta
@@ -47445,11 +47486,11 @@ function quienPassQuiere(v, rol){
   if(rol==='admin' || rol==='conta' || rol==='logistica') return true;
   return !!v && /^eduardo\b/i.test(String(v).trim());
 }
-function quienPassPedir(v, rol, despues, mal){
+function quienPassPedir(v, rol, despues, mal, pide){   // pide = la persona tocó «Poner la contraseña»: sale aunque haya dicho «No preguntar más»
   var seguir=function(){ if(typeof despues==='function') try{ despues(); }catch(e){} };
   try{ if(navigator.webdriver && !window.QUIEN_PASS_PRUEBA){ seguir(); return; } }catch(e){}
-  if(UNLOCKED || !quienPassQuiere(v, rol) || quienPassNo(quienPassClave(v, rol))){ seguir(); return; }
-  var quien=rol==='admin' ? 'Administración' : rol==='conta' ? 'Contabilidad' : rol==='logistica' ? 'Logística' : String(v).split(' ')[0];
+  if(UNLOCKED || (!pide && (!quienPassQuiere(v, rol) || quienPassNo(quienPassClave(v, rol))))){ seguir(); return; }
+  var quien=rol==='admin' ? 'Administración' : rol==='conta' ? 'Contabilidad' : rol==='logistica' ? 'Logística' : (String(v||'').split(' ')[0]||'gerencia');
   var CH={ dia:false, no:false };
   setTimeout(function(){ try{
     var cp=[].slice.call(document.querySelectorAll('.preg-c .preg-cp')).pop(); if(!cp || cp.parentNode.querySelector('.qpass-chk')) return;
@@ -47468,7 +47509,7 @@ function quienPassPedir(v, rol, despues, mal){
     }
     if(UNLOCKED){ seguir(); return; }
     var stored=localStorage.getItem(LS_ADMIN)||DEFAULT_HASH;
-    if(sha256(String(pass))!==stored){ quienPassPedir(v, rol, despues, true); return; }
+    if(sha256(String(pass))!==stored){ quienPassPedir(v, rol, despues, true, pide); return; }
     admAbrirSesion(false);
     quienPassNo('', null);   // con la contraseña puesta, este aparato vuelve a preguntar la próxima vez
     if(CH.dia){ var d=diaNegocio();
@@ -47476,7 +47517,7 @@ function quienPassPedir(v, rol, despues, mal){
       catch(e){ toast('No se pudo recordar la contraseña en esta compu (el navegador no deja guardar): igual quedó abierta.','err',7000); }
       try{ admDiaBarra(); }catch(e){} }
     try{ if(document.getElementById('view-mis').classList.contains('active')) renderMis(); }catch(e){}
-    try{ if(document.getElementById('view-conta').classList.contains('active')) renderConta(); }catch(e){}
+    try{ renderContaSiActiva(); }catch(e){}
     try{ if(typeof ASIS!=='undefined' && ASIS.montado) asisRefrescar(); }catch(e){}
     toast('🔓 Listo: entraste como '+quien+' con todo abierto','ok');
     seguir();
@@ -48987,6 +49028,7 @@ function mostrarBotonesTodos(){
   try{ tr4CmpBotonPintar(); }catch(e){}   // ⬆️ (10/12) «Comparar con el TR4», solo con la contraseña (en prueba)
   if(!UNLOCKED && contaTab()==='proy'){ segSet('cta-tab','ventas'); setContaTab('ventas'); }
   else if(ctaVendFijo()!==((document.getElementById('cta-vendedor')||document.body).getAttribute('data-fijo')||'')) try{ ctaVendFijar(); renderContaSiActiva(); }catch(e){}   // 🔒 (29/12)
+  try{ ctaCandado(); }catch(e){}
   if(!UNLOCKED){ MIS_TODOS=false; CHO_TODOS=false; }
   pintarBotonTodos('mis-todos-btn', MIS_TODOS);
   pintarBotonTodos('cho-todos-btn', CHO_TODOS);
@@ -77250,7 +77292,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-29-d';
+var PANEL_V='2026-12-29-e';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -86982,6 +87024,9 @@ function blokiVendNombrado(t){
 /* `v` = de quién mira ('' = el equipo). Una vendedora sin la contraseña ve SOLO lo suyo. `null` si hay que contestar otra cosa (`.a`). */
 function blokiDeQuien(o, que){
   var S=blokiAlcance(), nom=blokiVendNombrado(o.t), primera=/\b(vendi|vendo|voy|llevo|mis|mi|me|tengo|rendi|rendir|estoy)\b/.test(o.t);
+  /* 🔒 (29/12, dueño) Lo de otro o lo de todos, solo con la contraseña, también acá (Logística tiene su propio cartel). */
+  var cer=false; try{ cer=S.todo && !UNLOCKED && quienActivo(); }catch(e){}
+  if(cer && ((nom && !(S.yo && mismoVendedor(nom, S.yo))) || (!nom && !(S.yo && primera)))) return { a:{ h:'🔒 Lo de todos se ve con la contraseña del panel.', btns:[['🔓 Poner la contraseña', function(){ ctaPedirClave(); }]] } };
   if(nom && !(S.yo && mismoVendedor(nom, S.yo))){
     if(!S.todo) return { a:{ h:'🔒 Te muestro solo lo tuyo: lo de '+esc(nom.split(' ')[0])+' lo ve ella o Administración.' } };
     return { v:nom, S:S };
