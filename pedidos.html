@@ -5226,7 +5226,7 @@ function glSigue(){
           <label class="lb">Estado</label>
           <select id="atc-estado">
             <option value="">Todas</option>
-            <option value="abiertas">⏳ Sin cerrar (todas las que faltan)</option>
+            <option value="abiertas">⏳ Sin cerrar</option>
             <option value="sinrecoger">🚚 Por recoger</option>
             <option value="fabrica">🏭 En fábrica</option>
             <option value="lista">📦 Listas en fábrica · sin programar</option>
@@ -47507,6 +47507,7 @@ function quienElegir(v, rol){
   if(v){ try{ asisTourOfrecer(); }catch(e){} }   // 🧭 (I) la primera vez en este aparato
   try{ if(document.getElementById('view-mis').classList.contains('active')) renderMis(); }catch(e){}
   try{ renderContaSiActiva(); }catch(e){}
+  try{ if(document.getElementById('view-atc').classList.contains('active')) renderAtc(); }catch(e){}   // 🎧 (29/12) otra persona: sus ATC, no las de la anterior
   try{ if(typeof ASIS!=='undefined' && ASIS.montado){ asisRefrescar(); } }catch(e){}
   quienSaludo(v, rol);
   quienPassPedir(v, rol, function(){ quienClaveAdmPedir(v, rol); });   // 🔒 (05/12) primero la contraseña del panel, después la 🛡️ si falta
@@ -54759,7 +54760,7 @@ var BH_DEF=[
   { q:'mis-q', cajas:['#mis-lista'] },
   { q:'adm-search', cajas:['#adm-fichas', '#tbl-pedidos tbody'], obs:['#adm-fichas', '#tbl-pedidos'], items:'.af-f, #tbl-pedidos tbody tr', n:1 },
   { q:'cta-search', cajas:['#tbl-conta tbody', '#cx-cards'], obs:['#tbl-conta', '#cx-cards'], items:'#tbl-conta tbody tr, #cx-cards .cx-vc', n:1 },
-  { q:'atc-search', cajas:['#tbl-atc tbody', '#atv-cards'], obs:['#tbl-atc', '#atv-cards'], items:'#tbl-atc tbody tr, .atv-c', n:1 },
+  { q:'atc-search', cajas:['#tbl-atc tbody', '#atv-cards', '#a24-lista'], obs:['#tbl-atc', '#atv-cards', '#a24-lista'], items:'#tbl-atc tbody tr, .atv-c', n:1 },
   { q:'stk-q', cajas:['#stock-body'] },
   { q:'alm-q', cajas:['#alm-body'] },
   { q:'comps-q', cajas:['#comps-lista'] },
@@ -86083,8 +86084,8 @@ var ASIS_AYUDA=[
   { q:'¿Cómo veo el recorrido del camión?', k:'recorrido ruta mapa chofer orden paradas hoja camion', solo:'adm', v:'admin', f:['#btn-mapa','#view-admin [onclick="abrirRuta()"]'], p:['En 🔒 Administración tocá «🗺️ Mapa de entregas» y elegí Hoy o Mañana.','«🛣️ Recorrido» dibuja el orden de las paradas de cada camión, desde PTF o Banzer.','«🧾 Hoja de ruta» arma la lista para el chofer.'] },
   { q:'¿Me mostrás el panel? (recorrido guiado)', k:'recorrido guiado tutorial empezar nueva nuevo ayuda aprender mostrar panel', v:'form', f:'#asis-yo', tour:1, p:['Te llevo paso a paso por lo principal: el pedido nuevo, el saldo, el día y Mis pedidos.','Tarda un minuto. Lo podés cortar cuando quieras.'] },
   /* (15/10, dueño: «¿el pendejito ya enseña y sabe también?») lo de las ATC de hoy: el correo (§4li) y garantía / contra costo (§4lj) */
-  { q:'¿Cómo mando el correo de una ATC?', k:'correo mail email gmail outlook mandar enviar atc reclamo excel formulario adjuntar', v:'atc', f:['#tbl-atc','#atv-cards','#view-atc'], p:['Al guardar una ATC sale «✅ ATC guardada» con el correo ya armado, arriba del mensaje de WhatsApp.','Primero tocá «⬇️ Bajar el Excel de la ATC»: es el formulario de atención al cliente, ya lleno.','Después «📧 Abrir en Gmail» (o «✉️ Otro correo»), adjuntá el Excel y mandalo: el correo sale de TU cuenta, y el «Para» ya trae los correos de logística.','Para mandarlo después: en 🎧 ATC abrí la ATC (🔍) y tocá «⬇️ Excel de la ATC» y «📧 Correo de la ATC».'] },
-  { q:'¿Cómo separo las de garantía y las de contra costo (STC)?', k:'garantia contra costo stc tipo filtrar separar marcar sin marcar reparacion', v:'atc', f:'#atc-tipo', p:['Al cargar la ATC marcás 🛡️ Garantía o 🔧 Contra costo (STC): sin eso no se guarda.','En 🎧 ATC, el filtro «Tipo» muestra solo una de las dos (o las «❓ Sin marcar»); arriba ves cuántas hay de cada una.','Las viejas sin marcar: abrí su ficha (🔍) y tocá «🛡️ Garantía» o «🔧 Contra costo».','Con la clave (o como Administración / Logística), el 📄 Informe PDF también se saca de un solo tipo. Las recogidas y las fechas no cambian.'] },
+  { q:'¿Cómo mando el correo de una ATC?', k:'correo mail email gmail outlook mandar enviar atc reclamo excel formulario adjuntar', v:'atc', f:['#tbl-atc','#atv-cards','#a24-lista','#view-atc'], p:['Al guardar una ATC sale «✅ ATC guardada» con el correo ya armado, arriba del mensaje de WhatsApp.','Primero tocá «⬇️ Bajar el Excel de la ATC»: es el formulario de atención al cliente, ya lleno.','Después «📧 Abrir en Gmail» (o «✉️ Otro correo»), adjuntá el Excel y mandalo: el correo sale de TU cuenta, y el «Para» ya trae los correos de logística.','Para mandarlo después: en 🎧 ATC tocá la ATC para abrirla y después «⬇️ Excel de la ATC» y «📧 Correo de la ATC».'] },
+  { q:'¿Cómo separo las de garantía y las de contra costo (STC)?', k:'garantia contra costo stc tipo filtrar separar marcar sin marcar reparacion', v:'atc', f:['#atc-tipo','#a24-bfil','#view-atc'], p:['Al cargar la ATC marcás 🛡️ Garantía o 🔧 Contra costo (STC): sin eso no se guarda.','En 🎧 ATC tocá «Filtros»: «Tipo» muestra solo una de las dos (o las «❓ Sin marcar»); en «Calidad y motivos» ves cuántas hay de cada una.','Las viejas sin marcar: abrí su ficha y tocá «🛡️ Garantía» o «🔧 Contra costo».','Con la clave (o como Administración / Logística), el 📄 Informe PDF también se saca de un solo tipo. Las recogidas y las fechas no cambian.'] },
   /* 🎬 (26/10, §4mv; dueño: «y también registrar una venta de tienda») */
   { q:'¿Cómo registro una venta de tienda?', k:'venta tienda local mostrador se lo lleva salio de tienda registrar sin camion video', v:'conta', vid:'tienda',
     f:['#view-conta .lb-acc [onclick="abrirVentaTienda()"]','#cx-grupos [onclick="abrirVentaTienda()"]'],
