@@ -1158,7 +1158,7 @@ button.fl-chip{cursor:pointer;font-family:inherit}
 .vis-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px} .vis-fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px} .vis-f{padding:12px 14px;border-radius:14px;background:#effaf9;border:1px solid #d4efec} .vis-f small{display:block;font-weight:700;color:#3f5f5c;font-size:.78rem} .vis-f b{display:block;font-size:1.6rem;font-weight:900;color:#0b4f4b;font-variant-numeric:tabular-nums} .vis-f span{font-size:.74rem;color:#5b706e}
 .vis-2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;margin-bottom:18px} .vis-sc{overflow-x:auto} .vis-h{margin:2px 0 8px;font-weight:800;font-size:.92rem;color:#13302e} .vis-nada{margin:8px 0 0;font-size:.8rem;color:#5b706e}
 .vis-t{width:100%;border-collapse:collapse;font-size:.86rem;color:#1b3331;font-variant-numeric:tabular-nums} .vis-t th{padding:8px 10px;background:#e6f4f2;color:#24514d;font-size:.74rem;font-weight:800;text-align:right;white-space:nowrap} .vis-t td{padding:9px 10px;border-bottom:1px solid #e8efee;text-align:right;white-space:nowrap} .vis-t :is(th,td):first-child{text-align:left} .vis-t small{color:#5b706e} .vis-t td > small.vis-r{display:block}
-.vis-r{color:#b42318 !important;font-weight:700;font-size:.76rem} .vis-g{color:#7b8c8a;font-size:.76rem} .vis-tt{position:relative;min-width:90px} .vis-tt i{position:absolute;left:0;top:7px;bottom:7px;max-width:100%;border-radius:6px;background:#bfebe6} .vis-tt b{position:relative}
+.vis-r{color:#b42318 !important;font-weight:700;font-size:.76rem} .vis-am{color:#9a5b00 !important;font-weight:700} .vis-g{color:#7b8c8a;font-size:.76rem} .vis-tt{position:relative;min-width:90px} .vis-tt i{position:absolute;left:0;top:7px;bottom:7px;max-width:100%;border-radius:6px;background:#bfebe6} .vis-tt b{position:relative}
 .vis-b{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(50px,1fr) 34px;gap:10px;align-items:center;padding:6px 0;font-size:.84rem} .vis-b i{height:10px;border-radius:6px;background:#e6efee;overflow:hidden} .vis-b u{display:block;height:100%;border-radius:6px;background:#00a09a} .vis-b b{text-align:right}
 @media (max-width:760px){ .vis-2{grid-template-columns:1fr} } @media (prefers-reduced-motion:reduce){ .vis-pop{animation:none} }
 #cta-pane-cuadre.c22-viene{position:relative;min-height:320px;max-height:calc(70vh / var(--vz,1));overflow:hidden}
@@ -23404,12 +23404,12 @@ function renderCuadre(){
 /* 🚶 LAS PERSONAS ATENDIDAS EN VENTURA MALL (29/12/2026; dueño: «necesito en el panel para Carola, Patricia y Fabián un contador o lugar donde
    anoten sus visitas o personas atendidas en el Ventura Mall al finalizar su turno cada día para tener métricas»).
    · QUIÉN: las vendedoras cuya tienda de HOY es Ventura Mall (`sucursalDeVendedor`): una nueva entra sola. En «☀️ Tu día», un contador (+ / −) para ir
-     sumando en el turno (vive en el aparato, `me_vis_cuenta`) y «Cerrar mi día»: personas atendidas, cuántas compraron (propone las ventas que
+     sumando en el turno (cada toque se guarda solo en la planilla) y «Cerrar mi día»: personas atendidas, cuántas compraron (propone las ventas que
      cargó ese día) y, si quiere, por qué no compraron los demás. También «Hoy no trabajé».
    · RECORDATORIO: en «Para hacer», en rojo los días sin anotar (hasta `VIS_ATRAS` días para atrás) y desde las `VIS_HORA` el de hoy; y en «🌙 Me voy».
      No cuenta para el «al día» ni para el bono.
    · DÓNDE SE GUARDA: una fila del sistema por vendedora y mes, `__visitas__AAAA-MM__<nombre>` (`esFilaVisitas`): dos que cierran a la misma hora
-     nunca escriben la misma fila. JSON `{v:1, n:vendedora, d:{día:{p,c,m:{…},t,q} | {no:1,t,q}}}`.
+     nunca escriben la misma fila. JSON `{v:1, n:vendedora, d:{día:{p,c,m:{…},t,q} | {no:1,t,q} | {k:{aparato:[n,t]},t,q} sin cerrar}}`.
    · QUIÉN LO VE: Proyección → «🚶 Visitas» (con la contraseña): por vendedora, por día, por qué no compran, y Excel (`visMes`). Solo cuenta lo anotado.
    En Playwright apagado salvo `VIS_PRUEBA`. `tests/test_visitas.js`. */
 var VIS_TIENDA='Ventura Mall', VIS_DESDE='2026-12-29', VIS_ATRAS=7, VIS_HORA=20, VIS_LS='me_vis_cuenta', VIS_LOC={}, VIS_FORM=null;
@@ -23424,38 +23424,86 @@ function visDias(v, ym){
   (STATE||[]).forEach(function(p){ if(p && String(p.id)===id) L.push(p); });
   try{ getPending().forEach(function(p){ if(p && String(p.id)===id) L.push(p); }); }catch(e){}
   if(VIS_LOC[id]) L.push(VIS_LOC[id]);
-  L.forEach(function(f){ var o=visLeer(f); if(o) Object.keys(o.d).forEach(function(k){ var x=o.d[k]; if(x && (!R[k] || (Number(x.t)||0)>=(Number(R[k].t)||0))) R[k]=x; }); });
+  L.forEach(function(f){ var o=visLeer(f); if(o) Object.keys(o.d).forEach(function(k){ var x=o.d[k]; if(x) R[k]=visJuntar(R[k], x); }); });
   return R;
 }
+/* Cerrado gana a abierto; entre dos cerrados, el más nuevo; dos abiertos se juntan aparato por aparato. */
+function visJuntar(a, b){
+  if(!a) return b; var ca=visCerrado(a), cb=visCerrado(b); if(ca!==cb) return ca ? a : b;
+  if(ca) return (Number(b.t)||0)>=(Number(a.t)||0) ? b : a;
+  var k=Object.assign({}, a.k||{}); Object.keys(b.k||{}).forEach(function(d){ if(!k[d] || Number(b.k[d][1])>=Number(k[d][1])) k[d]=b.k[d]; }); return { k:k, t:Math.max(Number(a.t)||0, Number(b.t)||0), q:b.q||a.q };
+}
+/* Los números de un día: cerrado, los que anotó; sin cerrar, lo que contó y las ventas que cargó ese día. */
+function visNum(v, f, x){ if(!x || x.no) return null; if(x.p!=null) return { p:x.p, c:x.c, m:x.m||{} }; var p=visSuma(x); return { p:p, c:Math.min(p, visVentas(v, f)), m:{}, ab:1 }; }
 function visDia(v, f){ return visDias(v, String(f).slice(0,7))[f]||null; }
 function visVentas(v, f){ var n=0; pryVentas().forEach(function(x){ if(x.reg===f && mismoVendedor(x.v, v)) n++; }); return n; }
 function visFaltan(v){
-  var hoy=diaNegocio(), L=[]; for(var i=VIS_ATRAS;i>=1;i--){ var f=stockSumarDias(hoy, -i); if(f>=VIS_DESDE && visEs(v, f) && !visDia(v, f)) L.push(f); }
+  var hoy=diaNegocio(), L=[]; for(var i=VIS_ATRAS;i>=1;i--){ var f=stockSumarDias(hoy, -i); if(f>=VIS_DESDE && visEs(v, f) && !visCerrado(visDia(v, f))) L.push(f); }
   return L;
 }
-function visHoyToca(v){ var hoy=diaNegocio(); return hoy>=VIS_DESDE && horaBolivia().getHours()>=VIS_HORA && !visDia(v, hoy); }
+function visHoyToca(v){ var hoy=diaNegocio(); return hoy>=VIS_DESDE && horaBolivia().getHours()>=VIS_HORA && !visCerrado(visDia(v, hoy)); }
 function visJs(v){ return esc(String(v||'').replace(/['\\]/g,'')); }
 function visHacerItem(v){
   if(!visEs(v)) return null;
   var F=visFaltan(v), hoy=diaNegocio();
-  if(F.length) return { sev:'r', ic:'🚶', n:F.length, t:F.length===1 ? 'Falta anotar tus visitas de un día' : 'Faltan anotar tus visitas de '+F.length+' días', s:F.map(function(f){ return visFecha(f); }).join(' · ')+' · si no trabajaste, también se marca', b:'Anotar', p:1, fn:"visAbrir('"+visJs(v)+"','"+F[0]+"')" };
-  if(visHoyToca(v)) return { sev:'a', ic:'🚶', n:1, t:'Anotá a cuántas personas atendiste hoy', s:'antes de irte, un minuto', b:'Anotar', p:1, fn:"visAbrir('"+visJs(v)+"','"+hoy+"')" };
+  if(F.length) return { sev:'r', ic:'🚶', n:F.length, t:F.length===1 ? 'Te falta cerrar tus visitas de un día' : 'Te falta cerrar tus visitas de '+F.length+' días', s:F.map(function(f){ var n=visCuenta(v, f); return visFecha(f)+(n ? ' ('+n+' contadas)' : ''); }).join(' · ')+' · si no trabajaste, también se marca', b:'Anotar', p:1, fn:"visAbrir('"+visJs(v)+"','"+F[0]+"')" };
+  if(visHoyToca(v)) return { sev:'a', ic:'🚶', n:1, t:'Cerrá tus visitas de hoy', s:(function(n){ return n ? 'llevás '+n+' contadas: decí cuántas compraron' : 'anotá a cuántas personas atendiste'; })(visCuenta(v, hoy)), b:'Cerrar', p:1, fn:"visAbrir('"+visJs(v)+"','"+hoy+"')" };
   return null;
 }
 function visFecha(f){ return ['dom','lun','mar','mié','jue','vie','sáb'][new Date(f+'T12:00:00').getDay()]+' '+f.slice(8,10)+'/'+f.slice(5,7); }
-/* El contador del turno: vive en el aparato hasta «Cerrar mi día». */
-function visCuenta(v, f, n){
-  var k=normNombre(v)+'|'+f, o={}; try{ o=JSON.parse(localStorage.getItem(VIS_LS)||'{}')||{}; }catch(e){ o={}; }
-  if(n!=null){ var lim=stockSumarDias(diaNegocio(), -VIS_ATRAS); Object.keys(o).forEach(function(x){ if(x.split('|')[1]<lim) delete o[x]; }); o[k]=Math.max(0, Math.min(500, n)); try{ localStorage.setItem(VIS_LS, JSON.stringify(o)); }catch(e){} }
-  return Number(o[k])||0;
+/* 💾 El contador del turno (29/12, dueño: «¿por qué no se guarda inmediato?… después se olvidan si no lo hacen»): cada toque va a la planilla a los
+   `VIS_GUARDA_MS` del último (o al esconder la página), sin esperar a «Cerrar mi día». Cada aparato lleva SU cuenta (`k:{aparato:[n,t]}`) y el día es la suma:
+   dos aparatos a la vez no se pisan, y si uno llegó a pisar la fila, el otro vuelve a mandar lo suyo (`visRevisar`). */
+var VIS_GUARDA_MS=2500, VIS_PEND={}, VIS_ENV={}, _visT=null, VIS_AP='';
+function visAp(){
+  if(!VIS_AP){ try{ VIS_AP=localStorage.getItem('me_vis_ap')||''; if(!VIS_AP){ VIS_AP='a'+Math.random().toString(36).slice(2,8); localStorage.setItem('me_vis_ap', VIS_AP); } }catch(e){ VIS_AP='a'+Math.random().toString(36).slice(2,8); } }
+  return VIS_AP;
 }
-function visSumar(v, d){ var f=diaNegocio(), n=visCuenta(v, f, visCuenta(v, f)+d), e=document.getElementById('vis-n'); if(e){ e.textContent=n; e.classList.remove('vis-pop'); void e.offsetWidth; e.classList.add('vis-pop'); } }
+function visLs(o){ try{ if(o) localStorage.setItem(VIS_LS, JSON.stringify(o)); else return JSON.parse(localStorage.getItem(VIS_LS)||'{}')||{}; }catch(e){} return o||{}; }
+function visMio(v, f){ return visLs()[normNombre(v)+'|'+f]||null; }              // lo que tocó ESTE aparato: [n, hora]
+function visCerrado(x){ return !!x && (!!x.no || x.p!=null); }
+function visSuma(x){ var n=0; Object.keys((x && x.k)||{}).forEach(function(a){ n+=Number(x.k[a][0])||0; }); return Math.max(0, n); }
+function visCuenta(v, f){ var x=visDia(v, f)||{}, m=visMio(v, f), k=Object.assign({}, x.k||{}); if(m) k[visAp()]=m; return visSuma({ k:k }); }
+function visSumar(v, d){
+  var f=diaNegocio(), n=visCuenta(v, f); if(n+d<0 || n+d>500) return;
+  var o=visLs(), lim=stockSumarDias(f, -VIS_ATRAS), kk=normNombre(v)+'|'+f, srv=((visDia(v, f)||{}).k||{})[visAp()]; Object.keys(o).forEach(function(x){ if(x.split('|')[1]<lim) delete o[x]; });
+  o[kk]=[(o[kk] ? o[kk][0] : (srv ? srv[0] : 0))+d, Date.now()]; visLs(o);
+  var e=document.getElementById('vis-n'); if(e){ e.textContent=n+d; e.classList.remove('vis-pop'); void e.offsetWidth; e.classList.add('vis-pop'); }
+  visEstado('guardando…'); VIS_PEND[v+'|'+f]=1; clearTimeout(_visT); _visT=setTimeout(visMandar, VIS_GUARDA_MS);
+}
+function visEstado(t){ var e=document.getElementById('vis-est'); if(e) e.textContent=t; }
+function visFila(v, ym, D){ var fila=filaSistema(visId(v, ym), '🚶 VISITAS '+v+' '+ym+' (no tocar: la lee el panel)', JSON.stringify({ v:1, n:v, d:D })); VIS_LOC[fila.id]=fila; VIS_ENV[fila.id]=Date.now(); return fila; }
+function visMandar(){
+  clearTimeout(_visT); _visT=null;
+  Object.keys(VIS_PEND).forEach(function(q){
+    delete VIS_PEND[q]; var v=q.split('|')[0], f=q.split('|')[1], m=visMio(v, f), D=visDias(v, f.slice(0,7)), x=D[f]; if(!m || visCerrado(x)) return;
+    var k=Object.assign({}, (x && x.k)||{}); k[visAp()]=m; D[f]={ k:k, t:Date.now(), q:quienEdita() };
+    guardarDurable(visFila(v, f.slice(0,7), D)).then(function(r){ visEstado(r && r.ok ? '✓ guardado '+hhmmBolivia() : 'sin señal: queda en este aparato y se manda solo'); });
+  });
+}
+/* Lo que salió de este aparato y la planilla no tiene (otra compu guardó encima, o se cerró antes de mandar): se manda de nuevo. Mira SOLO la planilla y
+   espera 90 s desde el último envío de esa fila, para no adelantarse a la lectura que lo trae. */
+function visRevisar(v){
+  if(_visT) return;
+  var hoy=diaNegocio(), a=visAp(), Y={}; Y[hoy.slice(0,7)]=1; Y[stockSumarDias(hoy, -VIS_ATRAS).slice(0,7)]=1;
+  Object.keys(Y).forEach(function(ym){
+    var id=visId(v, ym); if(Date.now()-(VIS_ENV[id]||0)<90000) return;
+    var srv={}; (STATE||[]).forEach(function(p){ if(p && String(p.id)===id){ var o=visLeer(p); if(o) srv=o.d; } });
+    var D=visDias(v, ym), o=visLs(), falta=false, loc=(VIS_LOC[id] && visLeer(VIS_LOC[id])||{ d:{} }).d;
+    Object.keys(loc).forEach(function(f){ var x=loc[f]; if(visCerrado(x) && !(visCerrado(srv[f]) && (Number(srv[f].t)||0)>=(Number(x.t)||0))) falta=true; });
+    Object.keys(o).forEach(function(kk){ var f=kk.split('|')[1], x=srv[f], k; if(kk.split('|')[0]!==normNombre(v) || f.slice(0,7)!==ym || f<stockSumarDias(hoy, -VIS_ATRAS) || visCerrado(D[f])) return;
+      k=((x && x.k)||{})[a]; if(!k || Number(k[1])<Number(o[kk][1])){ var n=Object.assign({}, (D[f] && D[f].k)||{}); n[a]=o[kk]; D[f]={ k:n, t:Date.now(), q:quienEdita() }; falta=true; } });
+    if(falta) guardarDurable(visFila(v, ym, D));
+  });
+}
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden' && _visT) visMandar(); });
+window.addEventListener('pagehide', function(){ if(_visT) visMandar(); });
 function visPct(c, p){ return p>0 ? Math.round(c/p*100)+' %' : '—'; }
 function visTuDiaHtml(v){
   if(!visEs(v)) return '';
-  var f=diaNegocio(), x=visDia(v, f), j=visJs(v);
-  if(x) return '<div class="vis-td vis-ok"><span class="vis-ic">🚶</span><div class="vis-tx"><b>'+(x.no ? 'Hoy no trabajaste' : (x.p+(x.p===1?' persona atendida':' personas atendidas')))+'</b><small>'+(x.no ? 'quedó anotado' : ('compraron '+x.c+' · '+visPct(x.c, x.p)+' · ✓ día cerrado'))+'</small></div><button type="button" class="vis-go vis-sec" onclick="visAbrir(\''+j+'\',\''+f+'\')">Corregir</button></div>';
-  return '<div class="vis-td"><span class="vis-ic">🚶</span><div class="vis-tx"><b>Personas que atendiste hoy</b><small>sumá una por cada persona que entra</small></div>'+
+  var f=diaNegocio(), x=visDia(v, f), j=visJs(v); visRevisar(v);
+  if(visCerrado(x)) return '<div class="vis-td vis-ok"><span class="vis-ic">🚶</span><div class="vis-tx"><b>'+(x.no ? 'Hoy no trabajaste' : (x.p+(x.p===1?' persona atendida':' personas atendidas')))+'</b><small>'+(x.no ? 'quedó anotado' : ('compraron '+x.c+' · '+visPct(x.c, x.p)+' · ✓ día cerrado'))+'</small></div><button type="button" class="vis-go vis-sec" onclick="visAbrir(\''+j+'\',\''+f+'\')">Corregir</button></div>';
+  return '<div class="vis-td"><span class="vis-ic">🚶</span><div class="vis-tx"><b>Personas que atendiste hoy</b><small>sumá una por cada persona que entra · <span id="vis-est">se guarda solo</span></small></div>'+
     '<div class="vis-st"><button type="button" aria-label="Una menos" onclick="visSumar(\''+j+'\',-1)">−</button><b id="vis-n" aria-live="polite">'+visCuenta(v, f)+'</b><button type="button" class="vis-mas" aria-label="Una más" onclick="visSumar(\''+j+'\',1)">+</button></div>'+
     '<button type="button" class="vis-go" onclick="visAbrir(\''+j+'\',\''+f+'\')">Cerrar mi día</button></div>';
 }
@@ -23496,7 +23544,7 @@ function visGuardar(no){
   var ym=F.f.slice(0,7), D=visDias(F.v, ym), m={}, x={ t:Date.now(), q:quienEdita() };
   if(no) x.no=1; else { VIS_MOT.forEach(function(k){ if(F.m[k[0]]>0) m[k[0]]=F.m[k[0]]; }); x.p=F.p; x.c=F.c; if(Object.keys(m).length) x.m=m; }
   D[F.f]=x;
-  var fila=filaSistema(visId(F.v, ym), '🚶 VISITAS '+F.v+' '+ym+' (no tocar: la lee el panel)', JSON.stringify({ v:1, n:F.v, d:D })); VIS_LOC[fila.id]=fila;
+  delete VIS_PEND[F.v+'|'+F.f]; var fila=visFila(F.v, ym, D);
   var v=F.v, f=F.f; VIS_FORM=null; closeModal(); try{ renderMis(); }catch(e){}
   guardarDurable(fila).then(function(r){
     if(r && r.ok) toast(no ? '✓ Anotado: el '+visFecha(f)+' no trabajaste.' : '✓ Tu día quedó guardado: '+x.p+' atendidas, '+x.c+' compraron.', 'ok');
@@ -23508,9 +23556,9 @@ function visMes(ym){
   var hoy=diaNegocio(), ini=ym+'-01'<VIS_DESDE ? VIS_DESDE : ym+'-01', V={}, dias=[], T={ p:0, c:0, d:0, falta:0, m:{} }, por={};
   for(var f=ini; f.slice(0,7)===ym && f<=hoy; f=stockSumarDias(f, 1)) dias.push(f);
   VENDEDORES.forEach(function(v){
-    if(contaExcluido(v)) return; var D=visDias(v, ym), o={ v:v, p:0, c:0, d:0, no:0, falta:0, dias:D, m:{} };
-    dias.forEach(function(f){ var x=D[f], S=por[f]||(por[f]={ p:0, c:0, n:0 });
-      if(x && x.no) o.no++; else if(x){ o.d++; o.p+=x.p; o.c+=x.c; S.p+=x.p; S.c+=x.c; S.n++; Object.keys(x.m||{}).forEach(function(k){ o.m[k]=(o.m[k]||0)+x.m[k]; T.m[k]=(T.m[k]||0)+x.m[k]; }); }
+    if(contaExcluido(v)) return; var D=visDias(v, ym), o={ v:v, p:0, c:0, d:0, no:0, falta:0, ab:0, dias:D, m:{} };
+    dias.forEach(function(f){ var y=D[f], x=visNum(v, f, y), S=por[f]||(por[f]={ p:0, c:0, n:0 });
+      if(y && y.no) o.no++; else if(x){ o.d++; if(x.ab && f<hoy) o.ab++; o.p+=x.p; o.c+=x.c; S.p+=x.p; S.c+=x.c; S.n++; Object.keys(x.m||{}).forEach(function(k){ o.m[k]=(o.m[k]||0)+x.m[k]; T.m[k]=(T.m[k]||0)+x.m[k]; }); }
       else if(f<hoy && sucursalDeVendedor(v, f)===VIS_TIENDA) o.falta++; });
     if(o.d || o.no || sucursalDeVendedor(v, dias[dias.length-1]||ini)===VIS_TIENDA){ V[v]=o; T.p+=o.p; T.c+=o.c; T.d+=o.d; T.falta+=o.falta; }
   });
@@ -23526,18 +23574,18 @@ function visPryPoner(R){
   box.innerHTML='<div class="cua-box vis-box"><div class="vis-cab"><div class="cua-t">🚶 Visitas en Ventura Mall — '+esc(mesNombre(R.ym))+'</div>'+(T.d ? '<button type="button" class="btn btn-ghost btn-sm" onclick="visExcel(\''+R.ym+'\')">⬇️ Excel</button>' : '')+'</div>'+
     '<div class="vis-fs">'+fi('Personas atendidas', T.p, conD.length ? 'en '+conD.length+(conD.length===1?' día':' días') : 'todavía nada')+fi('Por día', conD.length ? Math.round(T.p/conD.length) : '—', 'entre todos')+fi('Compraron', T.c, 'lo que anotó cada una')+fi('De cierre', visPct(T.c, T.p), 'compraron ÷ atendidas')+'</div>'+
     '<div class="vis-2"><div class="vis-sc"><table class="vis-t"><thead><tr><th>Vendedor</th><th>Días</th><th>Atendidas</th><th>Por día</th><th>Compraron</th><th>Cierre</th></tr></thead><tbody>'+
-      M.L.map(function(o){ return '<tr><td><b>'+esc(o.v)+'</b>'+(o.falta ? '<small class="vis-r">'+o.falta+(o.falta===1?' día sin anotar':' días sin anotar')+'</small>' : '')+'</td><td>'+o.d+'</td><td><b>'+o.p+'</b></td><td>'+(o.d ? Math.round(o.p/o.d) : '—')+'</td><td>'+o.c+'</td><td><b>'+visPct(o.c, o.p)+'</b></td></tr>'; }).join('')+'</tbody></table></div>'+
+      M.L.map(function(o){ return '<tr><td><b>'+esc(o.v)+'</b>'+(o.falta ? '<small class="vis-r">'+o.falta+(o.falta===1?' día sin anotar':' días sin anotar')+'</small>' : '')+(o.ab ? '<small class="vis-r vis-am">'+o.ab+(o.ab===1?' día sin cerrar':' días sin cerrar')+'</small>' : '')+'</td><td>'+o.d+'</td><td><b>'+o.p+'</b></td><td>'+(o.d ? Math.round(o.p/o.d) : '—')+'</td><td>'+o.c+'</td><td><b>'+visPct(o.c, o.p)+'</b></td></tr>'; }).join('')+'</tbody></table></div>'+
     '<div><div class="vis-h">Por qué no compraron</div>'+(tm ? VIS_MOT.map(function(x){ var n=T.m[x[0]]||0; return '<div class="vis-b"><span>'+x[1]+' '+x[2]+'</span><i><u style="width:'+Math.round(n/tm*100)+'%"></u></i><b>'+n+'</b></div>'; }).join('') : '<p class="vis-nada">Sin motivos anotados todavía.</p>')+'</div></div>'+
     '<div class="vis-h">Día por día</div><div class="vis-sc"><table class="vis-t vis-dd"><thead><tr><th>Día</th>'+M.L.map(function(o){ return '<th>'+esc(o.v.split(' ')[0])+'</th>'; }).join('')+'<th>Total</th><th>Cierre</th></tr></thead><tbody>'+
-      M.dias.slice().reverse().map(function(f){ var S=M.por[f]||{ p:0, c:0, n:0 }; return '<tr><td>'+esc(visFecha(f))+'</td>'+M.L.map(function(o){ var x=o.dias[f]; return '<td>'+(!x ? (sucursalDeVendedor(o.v, f)!==VIS_TIENDA ? '' : f<diaNegocio() ? '<span class="vis-r">sin anotar</span>' : '<span class="vis-g">todavía no</span>') : x.no ? '<span class="vis-g">no trabajó</span>' : '<b>'+x.p+'</b> <small>('+x.c+')</small>')+'</td>'; }).join('')+
+      M.dias.slice().reverse().map(function(f){ var S=M.por[f]||{ p:0, c:0, n:0 }; return '<tr><td>'+esc(visFecha(f))+'</td>'+M.L.map(function(o){ var x=o.dias[f]; return '<td>'+(!x ? (sucursalDeVendedor(o.v, f)!==VIS_TIENDA ? '' : f<diaNegocio() ? '<span class="vis-r">sin anotar</span>' : '<span class="vis-g">todavía no</span>') : x.no ? '<span class="vis-g">no trabajó</span>' : (function(z){ return '<b>'+z.p+'</b> <small>('+z.c+')</small>'+(z.ab ? ' <small class="vis-am">'+(f<diaNegocio() ? 'sin cerrar' : 'va contando')+'</small>' : ''); })(visNum(o.v, f, x)))+'</td>'; }).join('')+
         '<td class="vis-tt"><i style="width:'+Math.round(S.p/max*72)+'%"></i><b>'+(S.n ? S.p : '—')+'</b></td><td>'+visPct(S.c, S.p)+'</td></tr>'; }).join('')+'</tbody></table></div>'+
-    '<p class="vis-nada">Entre paréntesis, cuántas compraron. Los números son los que anota cada una al cerrar su día.</p></div>';
+    '<p class="vis-nada">Entre paréntesis, cuántas compraron. Lo «sin cerrar» se cuenta igual: las personas que sumó y, como compra, las ventas que cargó ese día.</p></div>';
 }
 function visExcel(ym){
   var M=visMes(ym), H=function(t){ return { v:t, s:1 }; }, n=function(v){ return { v:Number(v)||0, t:'n' }; }, A=[[H('VISITAS EN VENTURA MALL · '+mesNombre(ym).toUpperCase())], [], ['VENDEDOR','DÍAS','ATENDIDAS','COMPRARON','CIERRE %'].concat(VIS_MOT.map(function(x){ return x[2].toUpperCase(); }), ['DÍAS SIN ANOTAR']).map(H)];
   var B=[['DÍA','VENDEDOR','ATENDIDAS','COMPRARON'].concat(VIS_MOT.map(function(x){ return x[2].toUpperCase(); }), ['ESTADO']).map(H)];
   M.L.forEach(function(o){ A.push([o.v, n(o.d), n(o.p), n(o.c), n(o.p ? Math.round(o.c/o.p*100) : 0)].concat(VIS_MOT.map(function(x){ return n(o.m[x[0]]); }), [n(o.falta)])); });
-  M.dias.forEach(function(f){ M.L.forEach(function(o){ var x=o.dias[f]; if(!x && sucursalDeVendedor(o.v, f)!==VIS_TIENDA) return; var ok=x && !x.no; B.push([fmtFecha(f), o.v, ok ? n(x.p) : '', ok ? n(x.c) : ''].concat(VIS_MOT.map(function(k){ return ok ? n((x.m||{})[k[0]]) : ''; }), [x ? (x.no ? 'NO TRABAJÓ' : 'ANOTADO') : (f<diaNegocio() ? 'SIN ANOTAR' : 'TODAVÍA NO')])); }); });
+  M.dias.forEach(function(f){ M.L.forEach(function(o){ var y=o.dias[f], x=y && (y.no ? y : visNum(o.v, f, y)); if(!x && sucursalDeVendedor(o.v, f)!==VIS_TIENDA) return; var ok=x && !x.no; B.push([fmtFecha(f), o.v, ok ? n(x.p) : '', ok ? n(x.c) : ''].concat(VIS_MOT.map(function(k){ return ok ? n((x.m||{})[k[0]]) : ''; }), [x ? (x.no ? 'NO TRABAJÓ' : x.ab ? 'SIN CERRAR' : 'ANOTADO') : (f<diaNegocio() ? 'SIN ANOTAR' : 'TODAVÍA NO')])); }); });
   var c=[{w:24},{w:20},{w:12},{w:12},{w:18},{w:24},{w:20},{w:14},{w:16},{w:16}];
   downloadBlob(buildXlsx([{ name:'Resumen', cols:c, matrix:A }, { name:'Día por día', cols:c, matrix:B }]), 'visitas-ventura-'+ym+'.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); toast('🚶 Excel de visitas descargado ✓', 'ok');
 }
@@ -91301,7 +91349,7 @@ function antesIrteDatos(v){
     { k:'ef', ok:!(ef>0.005), t:ef>0.005 ? ('💵 '+fmtBs0(ef)+' en efectivo de hoy sin entregar') : '💵 Nada de efectivo de hoy sin entregar', b:'Ver', fn:"closeModal();MIS_EF_ABIERTO=true;renderMis();misIrA('mis-top')" },
     { k:'ko', ok:!br.length, t:br.length ? ('📥 '+br.length+(br.length===1?' venta de Kommo de hoy':' ventas de Kommo de hoy')+' sin completar') : '📥 Kommo de hoy completo', b:'Completar', fn:"closeModal();misIrA('mis-borradores')" }
   ];
-  try{ if(visEs(v) && hoy>=VIS_DESDE){ var _vis=visDia(v, hoy); I.push({ k:'vis', ok:!!_vis, t:_vis ? '🚶 Visitas de hoy anotadas' : '🚶 Falta anotar a cuántas personas atendiste hoy', b:'Anotar', fn:"closeModal();visAbrir('"+esc(String(v).replace(/'/g,''))+"','"+hoy+"')" }); } }catch(e){}   // 🚶 (29/12)
+  try{ if(visEs(v) && hoy>=VIS_DESDE){ var _vis=visCerrado(visDia(v, hoy)); I.push({ k:'vis', ok:!!_vis, t:_vis ? '🚶 Visitas de hoy anotadas' : '🚶 Falta anotar a cuántas personas atendiste hoy', b:'Anotar', fn:"closeModal();visAbrir('"+esc(String(v).replace(/'/g,''))+"','"+hoy+"')" }); } }catch(e){}   // 🚶 (29/12)
   return { v:v, hoy:hoy, cargadas:cargadas.length, I:I, listo:I.every(function(x){ return x.ok; }) };
 }
 function antesIrteAbrir(v){
