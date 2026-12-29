@@ -17401,7 +17401,7 @@ function renderContaMarcas(list, vSel, vendido){
 var CX_TOP_M=null, CX_TOP_MK=null, CX_HACER_MAS=false;
 /* 🏭✨ (29/12, el dueño: «mayoristas sigue sin estilo nuevo») Mayoristas también lleva lo de arriba, pero SOLO con el diseño 23 (`V23`): lo de
    §4mg habla de «todo el equipo». Si el diseño no baja, queda la planilla de siempre. En Playwright, con MAY23_PRUEBA. */
-function may23Va(){ try{ return vdVa('VTA23_PRUEBA') && vdVa('MAY23_PRUEBA') && !V23_MAL; }catch(e){ return false; } }
+function may23Va(){ try{ return vdVa('VTA23_PRUEBA') && vdVa('MAY23_PRUEBA') && !V23_MAL && (!!window.V23 || !V23_PIDE || Date.now()-V23_PIDE<V23_TOPE_MS); }catch(e){ return false; } }
 function cxTopActivo(){ return (!navigator.webdriver || !!window.CX_TOP_PRUEBA) && (contaAmbito()!=='mayor' || may23Va()); }
 function cxTopFiltro(k){ CX_FILTRO={ k:k }; renderConta(); misIrA('cx-chips'); }
 function cxTopPeriodo(){
@@ -22474,6 +22474,7 @@ function setContaTab(t){
   document.getElementById('cta-pane-ventas').style.display=(t==='cuadre'||t==='proy')?'none':'block';
   document.getElementById('cta-pane-cuadre').style.display=(t==='cuadre')?'block':'none';
   var pp=document.getElementById('cta-pane-proy'); if(pp) pp.style.display=(t==='proy')?'block':'none';
+  if(CX_FILTRO && CX_FILTRO.k==='cli' && t!=='mayor') CX_FILTRO=null;   // 🏭 el filtro de un mayorista no pasa a Ventas
   pintarAmbitoConta(t==='mayor');
   contaRepintar();
 }
@@ -66690,7 +66691,7 @@ function irAImportadosRoho(mes){
    la MISMA ventana (mismo título: tildar algo, «ver todas») conserva dónde estaba. */
 /* (18/10, §4ls, corrector) Sin los números: «⚠️ 5 pedidos sin camión» repintado como «4 pedidos…» después de asignar uno es la MISMA
    ventana (no vuelve arriba); «Ventana A» → «Ventana B» sí es otra. */
-function modalTitulo(){ var h=document.querySelector('#modal-box .modal-h h3'); return h ? String(h.textContent||'').replace(/\d+([.,]\d+)?/g,'#') : ''; }
+function modalTitulo(){ var h=document.querySelector('#modal-box .modal-h h3'); return h ? String(h.getAttribute('data-tit')||h.textContent||'').replace(/\d+([.,]\d+)?/g,'#') : ''; }   // `data-tit`: el título con que se abrió, si después se vistió (29/12, la ficha de una venta)
 /* ⌨️ (25/10, §4mk, auditoría UI-02) LA VENTANA Y EL TECLADO. Al abrir, el foco entra a la ventana (a la ventana misma, no a un campo: en el
    celular eso abriría el teclado) y se recuerda de dónde venía; mientras está abierta, Tab y Mayús+Tab dan la vuelta ADENTRO (antes
    seguían por la página de atrás, que no se ve); al cerrar, el foco vuelve al botón que la abrió. Vale para toda ventana de `openModal`. */
@@ -85232,7 +85233,7 @@ function nxBadges(){
     var v=getVendedorMem(), D=v?nxM1Datos(v, false):null;
     nxBadge('tab-mis', (D && D.tarde) ? D.faltan : 0, 'nx-tb-nar', 'Clientes de mañana sin avisar');
   }catch(e){}
-  try{ var np=nxPstLista().length; nxBadge('tab-conta', np, 'nx-tb-oro', 'Pagos sin terminar'); nxPstBoton(); }catch(e){}
+  try{ var np=nxPstLista().length; nxBadge('tab-conta', np, 'nx-tb-oro', 'Pagos sin terminar'); nxPstBoton(); ctaIconos(); }catch(e){}
   try{
     var A=nxA3Datos(), dev=UNLOCKED || nxLS(LS_ADM_DEV);
     nxBadge('tab-admin', (dev && A.activo) ? A.n : 0, 'nx-tb-rojo', 'Pedidos de mañana sin camión');
