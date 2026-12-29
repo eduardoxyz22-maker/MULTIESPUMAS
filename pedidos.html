@@ -23766,7 +23766,7 @@ window.addEventListener('load', function(){ setTimeout(function(){ try{ if(vdVa(
    presentación. Mayoristas sigue como estaba. Se baja sola al abrir el panel y, si Ventas se abre antes, espera con un cartel (`v23-viene`, tope
    `V23_TOPE_MS`); si no baja, se ve lo de antes. ⚠️ Al cambiar algo de esa carpeta, subir `V23_V`. En Playwright apagado salvo `VTA23_PRUEBA`.
    `tests/test_ventas23.js`. */
-var V23_V='20261229a', V23_PIDE=0, V23_TOPE_MS=4000, V23_MAL=false, _v23T=0;
+var V23_V='20261229d', V23_PIDE=0, V23_TOPE_MS=4000, V23_MAL=false, _v23T=0;
 function v23Va(){ try{ return vdVa('VTA23_PRUEBA') && cxTopActivo(); }catch(e){ return false; } }
 function v23On(){ return !!window.V23 && v23Va(); }
 function v23Espera(si){
@@ -77249,7 +77249,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-29-c';
+var PANEL_V='2026-12-29-d';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
