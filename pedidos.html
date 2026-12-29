@@ -5452,15 +5452,15 @@ function glSigue(){
         </div>
         <div class="field" id="cta-wrap-dia" style="display:none">
           <label class="lb">Día</label>
-          <input type="date" id="cta-dia" onchange="renderConta()">
+          <input type="date" id="cta-dia" aria-label="Día" onchange="renderConta()">
         </div>
         <div class="field" id="cta-wrap-mes">
           <label class="lb">Mes</label>
-          <input type="month" id="cta-mes" onchange="renderConta()">
+          <input type="month" id="cta-mes" aria-label="Mes" onchange="renderConta()">
         </div>
         <div class="field" style="min-width:170px" id="cta-wrap-vend">
           <label class="lb">Vendedor</label>
-          <select id="cta-vendedor" onchange="renderConta()"></select>
+          <select id="cta-vendedor" aria-label="Vendedor" onchange="renderConta()"></select>
         </div>
         <div class="field" style="flex:1;min-width:150px">
           <label class="lb">Buscar</label>
@@ -9145,7 +9145,7 @@ tr.tj-otro td{ background:#fff7e6; } tr.tj-otro small{ color:#b45309; }
 .cta-cerrada #cta-pane-ventas,.cta-cerrada #cta-pane-cuadre,.cta-suya #efd-btn{display:none!important}
 .ccd{display:grid;justify-items:center;gap:10px;max-width:560px;margin:26px auto 40px;padding:34px 22px;text-align:center;background:linear-gradient(#fff,#f5fafb);border:1px solid #dbe6ee;border-radius:20px;box-shadow:0 3px 0 #c9d8e5,0 14px 30px -14px #0a1b2f66;color:#152c49}
 .ccd-i{display:grid;place-items:center;width:62px;height:62px;border-radius:19px;color:#006b63;background:linear-gradient(145deg,#d8faf3,#b5ecdf);box-shadow:0 3px 0 #92d3c6}.ccd-i svg{width:29px;height:29px}
-.ccd h4{margin:4px 0 0;font-size:1.22rem;font-weight:800;letter-spacing:-.02em}.ccd p{margin:0;font-size:.92rem;color:#546883;max-width:42ch}.ccd-b{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:8px}.ccd-b .btn{width:auto;min-height:44px}
+.ccd h4{margin:4px 0 0;font-size:1.22rem;font-weight:800;letter-spacing:-.02em}.ccd p{margin:0;font-size:.92rem;color:#546883;max-width:42ch}.ccd-b{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:8px}.ccd-b .btn{width:auto;min-height:44px}.ccd-b .btn-primary{background:linear-gradient(140deg,#00857c,#006360);color:#fff}
 /* E · las ventas en tarjetas (angosto) */
 .cx-cards{ display:none; }
 #cta-pane-ventas.cx-tarjetas #cx-tw{ display:none; }
@@ -15860,7 +15860,7 @@ function ctaCandado(){
   if(!c){ el.innerHTML=''; el._h=''; return false; }
   var may=ctaMayMia() && contaTab()!=='mayor';
   var h='<div class="ccd"><span class="ccd-i"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>'+
-    '<h4>Las ventas de todos se ven con la contraseña</h4><p>Es la misma contraseña que ponés en Administración. Sin ella, cada vendedora ve solo lo suyo.</p>'+
+    '<h4 role="heading" aria-level="2">Las ventas de todos se ven con la contraseña</h4><p>Es la misma contraseña que ponés en Administración. Sin ella, cada vendedora ve solo lo suyo.</p>'+
     '<div class="ccd-b"><button type="button" class="btn btn-primary" onclick="ctaPedirClave()">Poner la contraseña</button>'+
     (may ? '<button type="button" class="btn btn-ghost" onclick="segSet(\'cta-tab\',\'mayor\');setContaTab(\'mayor\')">Ver mis Mayoristas</button>' : '')+
     '<button type="button" class="btn btn-ghost" onclick="quienAbrir(true)">Elegir quién soy</button></div></div>';
