@@ -17369,7 +17369,7 @@ function cbzCorreoAbrir(modo){
    · Van del mismo ancho que las de arriba (`data-como` en `acomodarFichas`). */
 function renderContaMarcas(list, vSel, vendido){
   var box=document.getElementById('cta-marcas'); if(!box) return;
-  if(contaAmbito()==='mayor'){ box.innerHTML=''; return; }
+  if(contaAmbito()==='mayor'){ box.innerHTML=''; var su=0; (list||[]).forEach(function(p){ su+=pryUnidadesDe(p).u; }); CX_TOP_MK={ M:{}, sin:{ bs:vendido||0, n:(list||[]).length, u:su }, suya:'' }; return; }   // 🏭 (29/12) las unidades, para el diseño 23
   var M={}, sin={ bs:0, n:0, u:0 };
   MARCAS.forEach(function(g){ M[g.k]={ bs:0, n:0, u:0 }; });
   (list||[]).forEach(function(p){
@@ -17399,7 +17399,10 @@ function renderContaMarcas(list, vSel, vendido){
    grupos de botones, la barra y la dona se siguen armando (las pruebas las leen) y solo se esconden con `.cx-nuevo`. En Playwright,
    apagado salvo `window.CX_TOP_PRUEBA`. En Mayoristas, como siempre. */
 var CX_TOP_M=null, CX_TOP_MK=null, CX_HACER_MAS=false;
-function cxTopActivo(){ return (!navigator.webdriver || !!window.CX_TOP_PRUEBA) && contaAmbito()!=='mayor'; }
+/* 🏭✨ (29/12, el dueño: «mayoristas sigue sin estilo nuevo») Mayoristas también lleva lo de arriba, pero SOLO con el diseño 23 (`V23`): lo de
+   §4mg habla de «todo el equipo». Si el diseño no baja, queda la planilla de siempre. En Playwright, con MAY23_PRUEBA. */
+function may23Va(){ try{ return vdVa('VTA23_PRUEBA') && vdVa('MAY23_PRUEBA') && !V23_MAL; }catch(e){ return false; } }
+function cxTopActivo(){ return (!navigator.webdriver || !!window.CX_TOP_PRUEBA) && (contaAmbito()!=='mayor' || may23Va()); }
 function cxTopFiltro(k){ CX_FILTRO={ k:k }; renderConta(); misIrA('cx-chips'); }
 function cxTopPeriodo(){
   var modo=segVal('cta-mode')||'mes', may=function(t){ return String(t).replace(/^./,function(c){ return c.toUpperCase(); }); };
@@ -17412,23 +17415,29 @@ function cxTopPeriodo(){
 }
 function cxHacerDatos(list, R){
   var I=[], OK=[], add=function(o){ if(o && o.n>0) I.push(o); else if(o && o.ok) OK.push(o.ok); }, M=CX_TOP_M||{};
-  var pst=[]; try{ pst=nxPstLista(); }catch(e){}
+  /* 🏭 (29/12) En Mayoristas no van los pagos sin terminar, los comprobantes ni los retiros: esas cuentas son de la caja del equipo de tienda. */
+  var may=contaAmbito()==='mayor';
+  var pst=[]; try{ pst=may ? [] : nxPstLista(); }catch(e){}
   var porQue={}; pst.forEach(function(x){ x.falta.forEach(function(f){ var k=f.replace(/^(el|la) /,'').replace(/ \(.*$/,''); porQue[k]=(porQue[k]||0)+1; }); });
-  add({ sev:'r', ic:'🧾', n:pst.length, t:'Pagos sin terminar', s:Object.keys(porQue).map(function(k){ return porQue[k]+' sin '+k; }).join(' · ')+' · completalos antes del cierre', b:'Completar', p:1, fn:'nxPstAbrir()', ok:'Pagos completos (recibo, foto y banco)' });
-  try{ add(crsHacerItem(((document.getElementById('cta-vendedor')||{}).value||'').trim())); }catch(e){}   // 🛑 (22/12) pagos sin respaldo, de cualquier fecha
+  add({ sev:'r', ic:'🧾', n:pst.length, t:'Pagos sin terminar', s:Object.keys(porQue).map(function(k){ return porQue[k]+' sin '+k; }).join(' · ')+' · completalos antes del cierre', b:'Completar', p:1, fn:'nxPstAbrir()', ok:may ? '' : 'Pagos completos (recibo, foto y banco)' });
+  if(!may) try{ add(crsHacerItem(((document.getElementById('cta-vendedor')||{}).value||'').trim())); }catch(e){}   // 🛑 (22/12) pagos sin respaldo, de cualquier fecha
   try{ add(cpvHacerItem(list, '')); }catch(e){}   // 💵 (14/12) el comprobante no coincide con la venta
   var nd=(DUP_IDX&&DUP_IDX.n)||0;
   var nSdoc=list.filter(docVentaFalta).length;   // 🧾 (06/11) la factura o nota de remisión, obligatoria desde DOCV_DESDE
-  add({ sev:'r', ic:'🧾', n:nSdoc, t:'Sin N° de factura o nota de remisión', s:'obligatorio · anotalo en la ficha de cada venta (🧾 Factura / 📄 Remisión y su N°)', b:'Ver', p:1, fn:"cxTopFiltro('sdoc')", ok:'Todas con su factura o nota de remisión' });
-  try{ riaLeerFaltan(); var _rm=retirosMal(((document.getElementById('cta-vendedor')||{}).value||'').trim()); add({ sev:'r', ic:'🛑', n:_rm.length, t:'Retiros que no coinciden con su recibo', s:_rm.slice(0,2).map(function(x){ return x.r.entrega+' '+fmtBs(x.r.monto)+': '+x.txt[0]; }).join(' — '), b:'Ver', p:1, fn:'abrirRetiros()' });
+  add({ sev:'r', ic:'🧾', n:nSdoc, t:'Sin N° de factura o nota de remisión', s:'obligatorio · anotalo en la ficha de cada venta (🧾 Factura / 📄 Remisión y su N°)', b:'Ver', p:1, fn:"cxTopFiltro('sdoc')", ok:may ? '' : 'Todas con su factura o nota de remisión' });
+  if(!may) try{ riaLeerFaltan(); var _rm=retirosMal(((document.getElementById('cta-vendedor')||{}).value||'').trim()); add({ sev:'r', ic:'🛑', n:_rm.length, t:'Retiros que no coinciden con su recibo', s:_rm.slice(0,2).map(function(x){ return x.r.entrega+' '+fmtBs(x.r.monto)+': '+x.txt[0]; }).join(' — '), b:'Ver', p:1, fn:'abrirRetiros()' });
     var _rp=retirosMalTodos(((document.getElementById('cta-vendedor')||{}).value||'').trim()).filter(function(x){ return x.pe; }); add({ sev:'a', ic:'⏳', n:_rp.length, t:'Recibos de retiros por verificar', s:_rp.slice(0,2).map(function(x){ return x.r.entrega+' '+fmtBs(x.r.monto)+': '+x.txt[0].replace('Por verificar: ',''); }).join(' — '), b:'Ver', fn:'abrirRetiros()' }); }catch(e){}
-  try{ var _rr=retirosRepetidos(((document.getElementById('cta-vendedor')||{}).value||'').trim()); add({ sev:'r', ic:'💵', n:_rr.length, t:'Retiros de efectivo cargados dos veces', s:_rr.slice(0,2).map(retirosRepetidosTxt).join(' — '), b:'Ver', p:1, fn:'abrirRetiros()' }); }catch(e){}   // 👯💵 (24/12, K77)
+  if(!may) try{ var _rr=retirosRepetidos(((document.getElementById('cta-vendedor')||{}).value||'').trim()); add({ sev:'r', ic:'💵', n:_rr.length, t:'Retiros de efectivo cargados dos veces', s:_rr.slice(0,2).map(retirosRepetidosTxt).join(' — '), b:'Ver', p:1, fn:'abrirRetiros()' }); }catch(e){}   // 👯💵 (24/12, K77)
   add({ sev:'r', ic:'👯', n:nd, t:'Pueden estar cargadas dos veces', s:'revisalas antes de facturar · «Son distintas» las saca del aviso', b:'Revisar', p:1, fn:'cxDupAbrir()', ok:'Ninguna venta cargada dos veces' });
   var deb=list.filter(function(p){ return !p.pagado && contaFaltaCobrar(p)>0.005; }).sort(function(a,b){ var x=contaFecha(a), y=contaFecha(b); return x<y?-1:(x>y?1:0); });
-  add({ sev:'a', ic:'⏳', n:R.nDebe, t:'Ventas con saldo · '+fmtBs0(R.saldo), s:misNom2(deb)+' · la más vieja primero', b:'Ver quiénes', fn:"abrirPorCobrar('ventas')", ok:'Nada por cobrar' });
+  add({ sev:'a', ic:'⏳', n:R.nDebe, t:'Ventas con saldo · '+fmtBs0(R.saldo), s:(may ? misNom2(deb.filter(function(p, i){ var k=cbzMayCliente(p); return !deb.slice(0, i).some(function(q){ return cbzMayCliente(q)===k; }); }).map(function(p){ return { cliente:cbzMayCliente(p) }; })) : misNom2(deb))+' · la más vieja primero', b:'Ver quiénes', fn:"abrirPorCobrar('ventas')", ok:'Nada por cobrar' });
   /* §4ok-E7: lo ya entregado de meses anteriores que sigue con saldo (aparte: no es venta de este mes) */
   var ant=M.ant||[];
-  add({ sev:'a', ic:'🗓️', n:ant.length, t:'Saldos de meses anteriores · '+fmtBs0(cuadreSuma(ant)), s:misNom2(ant.map(function(x){ return x.p; }))+' · ya entregadas, siguen sin cobrarse', b:'Ver quiénes', fn:"abrirPorCobrar('ventas')" });
+  if(may) try{   // ⏳ lo que ya pasó su plazo (la MISMA cuenta de «📅 Cobranza», con todo el historial): reemplaza «saldos de meses anteriores»
+    var _cz=cbzDatos(), _vc={}; _cz.deuda.forEach(function(x){ if(x.venc>0){ var k=cbzMayCliente(x.p); _vc[k]=r2((_vc[k]||0)+x.saldo); } });
+    add({ sev:'r', ic:'⏳', n:_cz.venc.n, t:'Vencidas, pasó su plazo · '+fmtBs0(_cz.venc.bs), s:Object.keys(_vc).sort(function(a,b){ return _vc[b]-_vc[a]; }).slice(0,3).map(function(k){ return k+' '+fmtBs0(_vc[k]); }).join(' · '), b:'Ver cobranza', fn:"cbzAbrir('cli')", ok:'Ningún mayorista vencido' });
+  }catch(e){}
+  if(!may) add({ sev:'a', ic:'🗓️', n:ant.length, t:'Saldos de meses anteriores · '+fmtBs0(cuadreSuma(ant)), s:misNom2(ant.map(function(x){ return x.p; }))+' · ya entregadas, siguen sin cobrarse', b:'Ver quiénes', fn:"abrirPorCobrar('ventas')" });
   add({ sev:'a', ic:'⚠️', n:M.nExceso||0, t:'Cobradas de más · '+fmtBs0(M.exceso||0), s:'entró más que el total de la venta: revisá si se tipeó de más', b:'Ver', fn:"cxTopFiltro('exc')", ok:'Ninguna cobrada de más' });
   add({ sev:'a', ic:'❓', n:R.nSinMonto, t:'Sin monto anotado', s:'no dicen cuánto se cobró ni cuánto falta: anotá el monto', b:'Ver', fn:"cxTopFiltro('smon')", ok:'Todas tienen monto anotado' });
   var nEnv=list.filter(function(p){ return envioPorCobrar(p)>0.005; }).length;
@@ -17502,7 +17511,7 @@ function cxTopPintar(list, vSel, R){
       cajaBotonesHtml('ah-go')+'</div></div>';   // 🏬 (14/11, mejora 254)
   var h=izq+der;
   /* 📋✨ (29/12, diseño 23) `ventas23/` dibuja lo mismo con otra ropa, con estos mismos números y botones */
-  if(v23On()){ try{ V23.arriba(el, { list:list, vSel:vSel, R:R, M:M, I:I, V:V, resto:resto, av:_AV, q:q, K:K, D:D, stc:stc }); return; }catch(e){ if(window.console) console.warn('v23', e); } }
+  if(v23On()){ try{ V23.arriba(el, { may:contaAmbito()==='mayor', list:list, vSel:vSel, R:R, M:M, I:I, V:V, resto:resto, av:_AV, q:q, K:K, D:D, stc:stc }); return; }catch(e){ if(window.console) console.warn('v23', e); } }
   if(el._h!==h){ el.innerHTML=h; el._h=h; }
   try{ lbMontoEntero(el); }catch(e){}
 }
@@ -18019,6 +18028,7 @@ function cxChipDef(F){
   if(!F) return null;
   if(F.k==='met') return { k:'met', v:F.v, f:function(p){ return contaPagos(p).some(function(c){ return cobroMetodoTxt(c)===F.v; }); } };
   /* ✨ (§4mg) Dos filtros más que abre «Para hacer» (no tienen chip propio): cobradas de más y recargos por cobrar. */
+  if(F.k==='cli') return { k:'cli', v:F.v, f:function(p){ return cbzMayCliente(p)===F.v; } };   // 🏭 (29/12) un mayorista
   if(F.k==='exc') return { k:'exc', f:function(p){ return excesoCobro(p)>0.005; } };
   if(F.k==='envf') return { k:'envf', f:function(p){ return envioPorCobrar(p)>0.005; } };
   if(F.k==='sdoc') return { k:'sdoc', f:function(p){ return docVentaFalta(p); } };   // 🧾 (06/11)

@@ -2,7 +2,7 @@
    📋✨ CONTABILIDAD → VENTAS CON EL DISEÑO DE JARVIS (29/12/2026; carpeta 23 «Ventas»).
    SOLO PRESENTACIÓN. `cxTopPintar` (pedidos.html) le pasa lo que ya calculó: la lista del período, los totales (`CX_TOP_M`), «Para hacer»
    (`cxHacerDatos`), las marcas y la ATC contra costo; acá solo se dibuja. No guarda nada y los botones llaman a las funciones de siempre.
-   Las tres vistas de la lista: simple, 14 columnas (la tabla `#tbl-conta` de siempre) y fichas. Mayoristas no pasa por acá.
+   Las tres vistas de la lista: simple, 14 columnas (la tabla `#tbl-conta` de siempre) y fichas. En Mayoristas (`d.may`) cambia el título, las marcas por los clientes y los botones; los avisos los elige `cxHacerDatos`.
    ⚠️ Un aviso NUEVO de `cxHacerDatos` sale solo (con el ícono de su gravedad si no está en `icoDe`): nunca se pierde.
    ⚠️ Al cambiar este archivo o el .css, subir `V23_V` en pedidos.html y `node --check`. Prueba: tests/test_ventas23.js.
    ========================================================================== */
@@ -38,6 +38,7 @@ function icoDe(o){
   if(M[k]) return M[k];
   if(/^nxPst/.test(f)) return 'ReceiptText';
   if(/^cxDup/.test(f)) return 'Copy';
+  if(/^cbzAbrir/.test(f)) return 'CalendarClock';
   if(/^cpv/.test(f)) return 'FileSearch';
   if(/^crs/.test(f)) return 'BadgeAlert';
   if(/^abrirRetiros/.test(f)) return 'HandCoins';
@@ -77,7 +78,7 @@ function hacerHtml(d){
     : '<div class="v23-sano">'+arte('contador')+'<div><strong>'+(d.q ? 'Sin tareas en esta búsqueda' : 'Todo en orden para el cierre')+'</strong><p>Sin pagos a medio cargar, sin repetidas, sin saldos ni nada por cargar al sistema.</p></div></div>')+
     (resto.length ? '<button type="button" class="v23-mas" onclick="V23.mas()">'+(S.mas ? 'Ver menos' : ('Ver '+resto.length+' más: '+esc(resto.map(function(o){ return o.t.split(' · ')[0].toLowerCase()+' ('+o.n+')'; }).join(' · '))))+'</button>' : '')+'</div>';
   /* con poco para hacer, el lugar que sobra muestra lo último que se cargó */
-  if(I.length<4 && n>2) h+='<div class="v23-ult"><h5>Lo último que '+(d.vSel ? 'se cargó' : 'cargó el equipo')+'</h5>'+d.list.slice(0, I.length ? 3 : 2).map(function(p){ var E=estado(p);
+  if(!d.may && I.length<4 && n>2) h+='<div class="v23-ult"><h5>Lo último que '+(d.vSel ? 'se cargó' : 'cargó el equipo')+'</h5>'+d.list.slice(0, I.length ? 3 : 2).map(function(p){ var E=estado(p);
     return '<button type="button" class="v23-'+E.k+'" data-id="'+esc(String(p.id))+'" onclick="V23.abrir(this.getAttribute(\'data-id\'))"><span><b>'+esc(p.cliente||'—')+'</b><small>'+esc([p.nota ? 'Nota '+p.nota : 'Sin nota', ocEtiq(p.oc), (fmtFechaCorta(contaFecha(p))+(p.ts ? ' '+hhmmDeTs(p.ts) : ''))].concat(d.vSel ? [] : [p.vendedor||'']).filter(Boolean).join(' · '))+'</small></span><span class="v23-ult-b"><b>'+bs(ventaTotal(p))+'</b><small>'+esc(E.t)+'</small></span></button>'; }).join('')+'</div>';
   if(n) h+='<button type="button" class="v23-pro" onclick="V23.filtro(\'pag\')" title="Ver las pagadas"'+(pag ? '' : ' disabled')+'><span><b>'+pag+' de '+n+'</b> ventas pagadas</span><strong>'+pct+' %</strong>'+
     '<span class="v23-pro-l'+(n<=40 ? ' v23-seg' : '')+'" style="--n:'+n+';--p:'+av.toFixed(2)+'%"><i></i></span></button>';
@@ -104,12 +105,23 @@ function marcasHtml(d){
     return '<div style="--c:'+o.col+'"><i></i><span><b>'+esc(o.nom)+'</b><small>'+cnt(o.x.n, 'venta')+' · '+cnt(o.x.u, 'unidad', 'unidades')+'</small></span><span class="v23-mk-b"><b>'+bs(o.x.bs)+'</b><small>'+(f>0.005 ? '<em>falta '+bs(f)+'</em>' : (o.x.n ? 'todo cobrado' : ''))+'</small></span></div>'; }).join('')+
     '<span class="v23-mk-l">'+P.map(function(o){ return '<i style="flex:'+Math.max(0, o.x.bs)+';background:'+o.col+'"></i>'; }).join('')+'</span></div>';
 }
+/* 🏭 Mayoristas: en vez de las marcas, a quién se le vendió (los nombres juntos, como en la Cobranza). Tocar uno filtra la lista. */
+function clientesHtml(d){
+  var C={}; d.list.forEach(function(p){ var k=cbzMayCliente(p), x=C[k]||(C[k]={ k:k, bs:0, n:0, u:0, f:0, pl:cbzPlazoDe(p) }), f=contaFaltaCobrar(p); x.bs=r2(x.bs+ventaTotal(p)); x.n++; x.u+=pryUnidadesDe(p).u; if(f>0.005) x.f=r2(x.f+f); });
+  var L=Object.keys(C).map(function(k){ return C[k]; }).sort(function(a, b){ return b.bs-a.bs || b.n-a.n; }); if(!L.length) return '';
+  var V=S.cli ? L : L.slice(0, 4), max=L[0].bs||1, on=(CX_FILTRO && CX_FILTRO.k==='cli') ? CX_FILTRO.v : '';
+  return '<section class="v23-c v23-may" aria-label="A quién se le vendió"><h5>'+ico('UsersRound')+'A quién se le vendió <small>'+cnt(L.length, 'cliente')+' · tocá uno para ver solo sus ventas</small>'+
+    (L.length>4 ? '<button type="button" class="v23-may-m" onclick="V23.clientes()" aria-expanded="'+!!S.cli+'">'+(S.cli ? 'Ver menos' : 'Ver '+(L.length-4)+' más')+ico('ChevronDown', S.cli ? 'v23-gira' : '')+'</button>' : '')+'</h5><div class="v23-may-g">'+V.map(function(x){
+    return '<button type="button" data-v="'+esc(x.k)+'" aria-pressed="'+(on===x.k)+'" onclick="V23.cliente(this.getAttribute(\'data-v\'))"><span><b>'+esc(x.k)+'</b><small>'+cnt(x.n, 'venta')+' · '+cnt(x.u, 'unidad', 'unidades')+' · '+(x.pl>0 ? 'paga a '+x.pl+' días' : 'paga al recibir')+'</small></span><span class="v23-may-b"><b>'+bs(x.bs)+'</b><small>'+(x.f>0.005 ? '<em>falta '+bs(x.f)+'</em>' : 'todo cobrado')+'</small></span><i style="--w:'+Math.max(2, x.bs/max*100).toFixed(1)+'%"></i></button>'; }).join('')+
+    '</div></section>';
+}
 function unidades(d){ var u=0, K=d.K||{ M:{} }; Object.keys(K.M||{}).forEach(function(k){ u+=Number(K.M[k].u)||0; }); if(K.sin) u+=Number(K.sin.u)||0; return u; }
 function resumenHtml(d){
   var M=d.M, v=d.vSel, fijo=ctaVendFijo(), n=M.n, u=unidades(d), falta=M.falta>0.005, ant=(M.ant||[]).length, ex=(M.exceso||0)>0.005;
-  var mk=v ? MARCAS.filter(function(g){ return g.k===marcaDe(v); })[0] : null, h='';
+  if(d.may) v=mayoristasTxt();
+  var mk=(v && !d.may) ? MARCAS.filter(function(g){ return g.k===marcaDe(v); })[0] : null, h='';
   h+='<div class="v23-per"><span class="v23-ini">'+(v ? esc(quienIni(v)) : ico('UsersRound'))+'</span><div><h4>'+esc(v || 'Todo el equipo')+'</h4><p>'+esc(cxTopPeriodo())+' · '+(contaBase()==='entrega' ? 'por entrega agendada / facturado' : 'por fecha de ingreso')+'</p></div>'+
-    (mk ? '<span class="v23-pill" style="--c:'+mk.col+'">'+esc(mk.ico+' '+mk.lbl)+'</span>' : '')+'</div>';
+    (d.may ? '<span class="v23-pill v23-pmay" title="Aparte de las ventas del equipo de tienda">'+ico('Store')+'Mayoristas</span>' : (mk ? '<span class="v23-pill" style="--c:'+mk.col+'">'+esc(mk.ico+' '+mk.lbl)+'</span>' : ''))+'</div>';
   h+=fiesta(d);
   if(d.q) h+='<div class="v23-q">'+ico('Search')+'<span>Solo lo que coincide con «'+esc(d.q)+'»</span><button type="button" onclick="V23.sinBusqueda()">Quitar '+ico('X')+'</button></div>';
   h+='<div class="v23-fila"><div class="v23-hero" data-lift><span class="v23-br" aria-hidden="true"></span><span class="v23-cin" aria-hidden="true"><i></i><i></i><i></i></span>'+
@@ -121,25 +133,24 @@ function resumenHtml(d){
     '<button type="button" class="v23-cap '+(falta ? 'v23-fal' : (n ? 'v23-lis' : 'v23-nada'))+'" data-lift onclick="'+((falta || ant) ? "abrirPorCobrar('ventas')" : "V23.filtro('pag')")+'"'+((n || ant) ? '' : ' disabled')+'>'+(falta ? arte('pendiente', 'v23-pen') : '<span class="v23-logro">'+ico(n ? 'CircleCheck' : 'Wallet')+'</span>')+
       '<span><span class="v23-rot">Falta cobrar</span><strong class="v23-cif">'+(falta ? cifra(M.falta) : (n ? 'Nada' : cifra(0)))+'</strong><small>'+(falta ? cnt(M.nDeben, 'venta')+' con saldo' : 'No queda saldo')+(ant ? '<br>'+esc(saldosAnterioresTxt(M.ant)) : '')+'</small></span>'+ico('ChevronRight')+'</button></div></div>';
   h+='</div>';
-  try{ var cl=crsLista(v ? String(v) : ''); if(cl.length) h+='<button type="button" class="v23-crs" onclick="crsAbrir(\''+esc(String(v||'').replace(/'/g, ''))+'\')">'+ico('BadgeAlert')+'<span><b>'+bs(crsSuma(cl))+' anotados sin comprobante que los cubra</b> · '+cnt(cl.length, 'venta')+'</span>'+ico('ChevronRight')+'</button>'; }catch(e){}
-  h+=marcasHtml(d);
+  if(!d.may) try{ var cl=crsLista(v ? String(v) : ''); if(cl.length) h+='<button type="button" class="v23-crs" onclick="crsAbrir(\''+esc(String(v||'').replace(/'/g, ''))+'\')">'+ico('BadgeAlert')+'<span><b>'+bs(crsSuma(cl))+' anotados sin comprobante que los cubra</b> · '+cnt(cl.length, 'venta')+'</span>'+ico('ChevronRight')+'</button>'; }catch(e){}
+  if(!d.may) h+=marcasHtml(d);
   if(d.stc) h+='<button type="button" class="v23-atc" onclick="cxStcIr()" title="No suma a las ventas ni a la comisión; sí se factura y entra a la caja">'+arte('reparacion')+'<span>ATC contra costo <b>'+bs(d.stc.bs)+'</b>'+(d.stc.sinPago ? '<em>'+d.stc.sinPago+' sin pago</em>' : '')+'</span><i></i><span>Total con ATC <b>'+bs(r2(M.vendido+d.stc.bs))+'</b></span>'+ico('ChevronRight')+'</button>';
   /* `lb-acc`: Bloki lleva a «Venta de tienda» por esa clase */
-  h+='<div class="v23-bot lb-acc"><button type="button" class="v23-b v23-b1" onclick="abrirVentaTienda()">'+ico('Store')+'Venta de tienda</button><button type="button" class="v23-b" id="v23-retiro" onclick="abrirRetiros()">'+ico('HandCoins')+'Retiro de efectivo</button>'+
-    '<button type="button" class="v23-b" id="cbz-btn2" onclick="cbzAbrir()">'+ico('CalendarClock')+'Cobranza</button><button type="button" class="v23-b" onclick="exportConta()">'+ico('FileSpreadsheet')+'Excel</button>'+
-    '<button type="button" class="v23-b v23-bm'+(S.acc ? ' ab' : '')+'" onclick="V23.acciones()" aria-expanded="'+!!S.acc+'">Más acciones '+ico('ChevronDown', 'v23-fl')+'</button>'+
-    (S.acc ? '<div class="v23-extra"><button type="button" class="v23-b" onclick="nxCierreAbrir()">'+ico('CalendarCheck2')+'Cierre del mes</button><button type="button" class="v23-b" onclick="exportRecargos()">'+ico('Truck')+'Recargos por vendedor</button>'+
-      '<button type="button" class="v23-b" onclick="abrirProductosMes()">'+ico('Package')+'Productos del mes</button><button type="button" class="v23-b" onclick="compsAbrir()">'+ico('FolderOpen')+'Comprobantes</button>'+
-      (prmVe() ? '<button type="button" class="v23-b" onclick="prmAbrir()">'+ico('Tags')+'Precios del mes</button>' : '')+
-      (tr4CmpVe() ? '<button type="button" class="v23-b" id="tr4-cmp-btn2" onclick="tr4CmpDesdeConta()">'+ico('ArrowDownUp')+'Comparar con el TR4</button>' : '')+cajaBotonesHtml('v23-b')+'</div>' : '')+'</div>';
+  var B=function(fn, ic, tx, c, id){ return '<button type="button" class="v23-b'+(c||'')+'"'+(id ? ' id="'+id+'"' : '')+' onclick="'+fn+'">'+ico(ic)+tx+'</button>'; };
+  var bT=function(c){ return B('abrirVentaTienda()', 'Store', 'Venta de tienda', c); }, bR=B('abrirRetiros()', 'HandCoins', 'Retiro de efectivo', '', 'v23-retiro'), bX=B('exportConta()', 'FileSpreadsheet', 'Excel'),
+    bC=B('exportRecargos()', 'Truck', 'Recargos por vendedor'), bF=B('compsAbrir()', 'FolderOpen', 'Comprobantes'), bP=prmVe() ? B('prmAbrir()', 'Tags', 'Precios del mes') : '', b4=tr4CmpVe() ? B('tr4CmpDesdeConta()', 'ArrowDownUp', 'Comparar con el TR4', '', 'tr4-cmp-btn2') : '';
+  var mas=d.may ? (bT('')+bR+bC+bP) : (B('nxCierreAbrir()', 'CalendarCheck2', 'Cierre del mes')+bC+B('abrirProductosMes()', 'Package', 'Productos del mes')+bF+bP+b4+cajaBotonesHtml('v23-b'));
+  h+='<div class="v23-bot lb-acc">'+(d.may ? (B('cbzAbrir()', 'CalendarClock', 'Cobranza', ' v23-b1', 'cbz-btn2')+bX+bF+b4) : (bT(' v23-b1')+bR+B('cbzAbrir()', 'CalendarClock', 'Cobranza', '', 'cbz-btn2')+bX))+
+    '<button type="button" class="v23-b v23-bm'+(S.acc ? ' ab' : '')+'" onclick="V23.acciones()" aria-expanded="'+!!S.acc+'">Más acciones '+ico('ChevronDown', 'v23-fl')+'</button>'+(S.acc ? '<div class="v23-extra">'+mas+'</div>' : '')+'</div>';
   return h;
 }
 function arriba(el, d){
   if(!cxLS('me_v23_res')) S.res=true; else S.res=false;
   S.d=d;
-  var h='<section class="v23-c v23-izq" aria-label="Para hacer">'+hacerHtml(d)+'</section><section class="v23-c v23-der" aria-label="Lo vendido y lo cobrado">'+resumenHtml(d)+'</section>';
-  var k=[d.vSel, cxTopPeriodo(), contaBase()].join('|'), nueva=S.clave!==k; S.clave=k;
-  pane().classList.toggle('v23-sinres', !S.res);
+  var h='<section class="v23-c v23-izq" aria-label="Para hacer">'+hacerHtml(d)+'</section><section class="v23-c v23-der" aria-label="Lo vendido y lo cobrado">'+resumenHtml(d)+'</section>'+(d.may ? clientesHtml(d) : '');
+  var k=[d.may ? 'may' : d.vSel, cxTopPeriodo(), contaBase()].join('|'), nueva=S.clave!==k; S.clave=k;
+  pane().classList.toggle('v23-sinres', !S.res); pane().classList.toggle('v23-esmay', !!d.may);
   if(el._h!==h){
     el.classList.toggle('v23-entra', nueva && !quieto());
     conFoco(el, function(){ el.innerHTML=h; }); el._h=h;
@@ -215,6 +226,7 @@ function estado(p){
 function docHtml(p){
   var t=tndCargaTxt(p), d=docVentaDe(p), n=docNumDe(p);
   if(docVentaFalta(p)) return '<small class="v23-al">'+(d ? ((d==='F' ? 'Factura' : 'Remisión')+' sin N°') : 'Falta factura o remisión')+'</small>';
+  if(!d && !t && esMayorista(p)) return '';   // Eduardo no anota el documento en el panel
   var x=d ? ((d==='F' ? 'Factura ' : 'Remisión ')+(n||'sin N°')) : 'Documento pendiente';
   return '<small>'+esc(x)+'</small>'+((t && !(d && n)) ? '<small>'+esc(t.replace(/^\S+\s/, ''))+'</small>' : '');
 }
@@ -285,16 +297,16 @@ function fichaVenta(p, falta){
 /* ---------- 🎉 cobró todo el mes: una vez por mes y por vendedora, desde el día 25 o con el mes ya cerrado ---------- */
 function fiesta(d){
   var v=ctaVendFijo(), ym=($('cta-mes')||{}).value||'', hoy=diaNegocio(); if(window.V23_FIESTA) v=d.vSel;
-  if(!v || d.q || (segVal('cta-mode')||'mes')!=='mes' || !ym || d.list.length<5 || (d.M.ant||[]).length || d.M.falta>0.005 || d.list.some(function(p){ return !p.pagado || crsPend(p); })) return '';
+  if(!v || d.may || d.q || (segVal('cta-mode')||'mes')!=='mes' || !ym || d.list.length<5 || (d.M.ant||[]).length || d.M.falta>0.005 || d.list.some(function(p){ return !p.pagado || crsPend(p); })) return '';
   if(ym===hoy.slice(0, 7) && +hoy.slice(8)<25 && !window.V23_FIESTA) return '';
   var k='me_v23_fiesta', ya=cxLS(k)===ym+'|'+v, col=['#ffd84d', '#ff7a59', '#28c7ad', '#5aa0ff', '#c17bff', '#ff8fc0'], c='';
   if(!ya && !quieto()){ cxLS(k, ym+'|'+v); for(var i=0; i<46; i++) c+='<i style="--x:'+(i*2.2).toFixed(1)+'%;--d:'+((i*37)%90/100).toFixed(2)+'s;--r:'+((i*83)%360)+'deg;--c:'+col[i%6]+';--t:'+(2.2+(i*29%12)/10).toFixed(1)+'s"></i>'; }
   return '<div class="v23-fie'+(c ? ' v23-fie-n' : '')+'"><span class="v23-fie-c" aria-hidden="true">'+c+'</span><span class="v23-fie-m" aria-hidden="true">🏅</span><div><strong>¡Cobraste todo '+esc(cxTopPeriodo().toLowerCase())+', '+esc(String(v).split(' ')[0])+'!</strong><span>'+cnt(d.list.length, 'venta')+' pagadas · no te falta ni un boliviano</span></div></div>';
 }
 function lista(list, todas){
-  var cab=$('v23-cab'), box=$('v23-lista'), f=forma(), v=((S.d||{}).vSel)||'', fijo=ctaVendFijo(), conV=!v;
+  var cab=$('v23-cab'), box=$('v23-lista'), f=forma(), v=((S.d||{}).vSel)||'', may=!!(S.d||{}).may, fijo=ctaVendFijo(), conV=!v && !may;
   var hay=!!(todas||[]).length, ks=ang() ? [['fichas', 'LayoutGrid', 'Fichas'], ['tabla', 'Table2', '14 columnas']] : [['simple', 'List', 'Simple'], ['tabla', 'Table2', '14 columnas'], ['fichas', 'LayoutGrid', 'Fichas']];
-  var h='<div><h4>'+(fijo ? 'Mis ventas' : (v ? 'Ventas de '+esc(v) : 'Ventas del equipo'))+' <span>'+(todas||[]).length+'</span></h4><small>'+esc(cxTopPeriodo())+' · '+(contaBase()==='entrega' ? 'por entrega agendada / facturado' : 'por fecha de ingreso')+(((S.d||{}).q) ? ' · búsqueda activa' : '')+'</small></div>'+
+  var h='<div><h4>'+(may ? 'Ventas a mayoristas' : fijo ? 'Mis ventas' : (v ? 'Ventas de '+esc(v) : 'Ventas del equipo'))+' <span>'+(todas||[]).length+'</span></h4><small>'+esc(cxTopPeriodo())+' · '+(contaBase()==='entrega' ? 'por entrega agendada / facturado' : 'por fecha de ingreso')+(((S.d||{}).q) ? ' · búsqueda activa' : '')+'</small></div>'+
     '<div class="v23-man"><div class="v23-tog" role="group" aria-label="Ver las ventas como">'+ks.map(function(k){ return '<button type="button" aria-pressed="'+(f===k[0])+'" onclick="V23.ver(\''+k[0]+'\')">'+ico(k[1])+'<span>'+k[2]+'</span></button>'; }).join('')+'</div><button type="button" class="v23-sub" onclick="V23.subir()" title="Subir al resumen" aria-label="Subir al resumen">'+ico('ArrowUp')+'</button></div>';
   if(cab._h!==h){ conFoco(cab, function(){ cab.innerHTML=h; }); cab._h=h; } cab.hidden=false;
   pane().classList.toggle('v23-sint', f!=='tabla' || !hay);
@@ -322,7 +334,7 @@ function cobros(){
   });
   var L=Object.keys(P).map(function(k){ return P[k]; }).sort(function(a, b){ return b.bs-a.bs; }), col=['#008675', '#3563c9', '#8551b9', '#c47914', '#146584', '#b0407a'];
   var dif=r2(d.M.cobrado-(tot-dev));
-  openModal('<div class="modal-h"><h3>Cómo pagaron · '+esc(d.vSel || 'todo el equipo')+'</h3><button class="modal-x" onclick="closeModal()">✕</button></div><div class="modal-b v23-md'+(quieto() ? '' : ' v23-entra')+'">'+
+  openModal('<div class="modal-h"><h3>Cómo pagaron · '+esc(d.may ? 'mayoristas' : (d.vSel || 'todo el equipo'))+'</h3><button class="modal-x" onclick="closeModal()">✕</button></div><div class="modal-b v23-md'+(quieto() ? '' : ' v23-entra')+'">'+
     '<div class="v23-md-t"><div>'+esc(cxTopPeriodo())+' · '+cnt(n, 'pago')+'<strong>'+bs(d.M.cobrado)+'</strong></div>'+arte('caja')+'</div>'+
     L.map(function(x, i){ var pc=tot>0.005 ? x.bs/tot*100 : 0, ic=/^Efectivo/.test(x.k) ? 'Banknote' : (/^QR/.test(x.k) ? 'QrCode' : (/^Tarjeta/.test(x.k) ? 'CreditCard' : (/^Sin/.test(x.k) ? 'CircleHelp' : 'Landmark')));
       return '<button type="button" class="v23-md-f" style="--c:'+col[i%6]+';--i:'+i+'" data-v="'+esc(x.k)+'"'+(/^Sin/.test(x.k) ? ' disabled' : ' onclick="V23.metodo(this.getAttribute(\'data-v\'))"')+'><span class="v23-md-i">'+ico(ic)+'</span><span><b>'+esc(x.k)+'</b><small>'+cnt(x.n, 'pago')+' · '+pc.toFixed(1).replace('.', ',')+' %</small><span class="v23-md-l"><i style="width:'+pc.toFixed(1)+'%"></i></span></span><strong>'+bs(x.bs)+'</strong>'+ico('ChevronRight')+'</button>'; }).join('')+
@@ -336,7 +348,7 @@ function cobros(){
 var irLista=function(){ misIrA('v23-libro'); };
 function filtro(k){ CX_FILTRO=k ? { k:k } : null; renderConta(); irLista(); }
 function metodo(m){ closeModal(); CX_FILTRO={ k:'met', v:m }; renderConta(); irLista(); }
-window.V23={ arriba:arriba, lista:lista, forma:forma, ver:ver, cobros:cobros, filtro:filtro, metodo:metodo, abrir:abrir, ficha:fichaVenta,
+window.V23={ arriba:arriba, lista:lista, forma:forma, ver:ver, cobros:cobros, filtro:filtro, cliente:function(v){ CX_FILTRO=(CX_FILTRO && CX_FILTRO.k==='cli' && CX_FILTRO.v===v) ? null : { k:'cli', v:v }; renderConta(); if(CX_FILTRO) irLista(); }, clientes:function(){ S.cli=!S.cli; renderConta(); }, metodo:metodo, abrir:abrir, ficha:fichaVenta,
   mas:function(){ S.mas=!S.mas; renderConta(); }, ok:function(){ S.ok=!S.ok; renderConta(); }, acciones:function(){ S.acc=!S.acc; renderConta(); }, filtros:function(){ S.fil=!S.fil; renderConta(); },
   resumen:function(){ cxLS('me_v23_res', cxLS('me_v23_res') ? null : '1'); renderConta(); if(!cxLS('me_v23_res')) misIrA('cx-top'); },
   subir:function(){ misIrA('cx-top'); }, sinBusqueda:function(){ var b=$('cta-search'); if(b) b.value=''; renderConta(); } };
