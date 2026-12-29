@@ -294,3 +294,14 @@
 .v23-emj{flex:none;display:inline-grid;place-items:center;width:1.62em;height:1.62em;font-size:1.02em;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;text-shadow:none;font-size:1.2em}
 .v23-c .v23-b{gap:4px}.v23-b1 .v23-emj{background:#fff;border-radius:8px;font-size:1.05em;box-shadow:0 1px 2px #0003;margin-right:3px}
 @container (min-width:740px){.v23-c .v23-mk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 🎨 el color de cada venta (29/12): la franja de arriba de la ficha, el costado del renglón y la referencia */
+.v23-q-debe{--q:#d92f45;--q2:#b51b34;--qf:#fff0f1;--qb:#f3b3ba}.v23-q-falta{--q:#e07a0c;--q2:#b85a00;--qf:#fff6e6;--qb:#f0cd93}.v23-q-carga{--q:#2f6fd6;--q2:#1f52a8;--qf:#eff5ff;--qb:#b6cdf3}.v23-q-lista{--q:#0b9a78;--q2:#04705a;--qf:#ecfaf4;--qb:#a6dfca}
+#v23-lista .v23-f{padding-top:0;overflow:hidden;border-color:var(--qb);background:linear-gradient(180deg,var(--qf),#fff 62%);box-shadow:0 3px 0 var(--qb),0 9px 17px -8px #19395440}
+.v23-f .v23-f-r{align-items:center;margin:0 -16px;padding:9px 16px;color:#ffffffe6;background:linear-gradient(120deg,var(--q),var(--q2))}.v23-f .v23-f-r b{color:#fff;font-size:.98rem;font-weight:800}.v23-f .v23-f-r .v23-ing{color:#ffffffe6;font-weight:600}
+.v23-f .v23-f-c{margin-top:11px}.v23-f .v23-f-m b{color:var(--q2)!important}.v23-f .v23-f-t{margin:9px -16px 0;padding:11px 16px 12px;border-top:1px solid var(--qb);background:var(--qf)}
+.v23-f .v23-f-e{background:#e8f1fc;color:#1d4a86}.v23-f .v23-f-e .v23-e .v23-i{color:#2f6fd6}.v23-f .v23-f-et{background:#f1ebfd;color:#5a35a6}.v23-f .v23-f-et .v23-e .v23-i{color:#7a4fd0}
+#v23-lista .v23-f:hover{border-color:var(--q);box-shadow:0 4px 0 var(--qb),0 17px 25px -9px #19395455}
+.v23-p-mas{display:flex;justify-content:space-between;gap:10px;margin-top:7px;padding:6px 10px;border-radius:9px;background:#eef3f7;font-size:.79rem;font-weight:650;color:#40566b}
+#v23-lista .v23-r td:first-child{box-shadow:inset 5px 0 var(--q),inset 0 -1px #dfe8ee}
+.v23-ley{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 2px 11px;font-size:.8rem;color:#40566b}.v23-ley span{display:inline-flex;align-items:center;gap:6px}.v23-ley i{width:13px;height:13px;border-radius:4px;background:linear-gradient(140deg,var(--q),var(--q2))}.v23-ley b{color:var(--q2)}
+@media(max-width:700px){.v23-f .v23-f-r{margin:0 -13px;padding:8px 13px}.v23-f .v23-f-t{margin-inline:-13px;padding-inline:13px}.v23-ley{gap:5px 12px;font-size:.76rem}}

@@ -235,13 +235,18 @@ function docHtml(p){
   return '<small>'+esc(x)+'</small>'+((t && !(d && n)) ? '<small>'+esc(t.replace(/^\S+\s/, ''))+'</small>' : '');
 }
 function sisHtml(p){ return regEnSistema(p) ? '<small class="v23-sis">'+ico('CheckCheck')+'En el sistema</small>' : ''; }
-function prodsHtml(p){
+/* 🎨 (29/12, el dueño: «les falta color como en Mis pedidos… para no perderse la vista») el color de cada venta: lo primero que falta manda.
+   rojo debe · naranja falta el documento o hay algo para revisar · azul pagada, falta cargarla al sistema · verde lista */
+var COLS=[ ['debe', 'Debe'], ['falta', 'Falta factura o revisar'], ['carga', 'Pagada, falta cargarla'], ['lista', 'Lista'] ];
+function color(p, E){ return E.k==='debe' ? 'debe' : ((E.k==='rev' || docVentaFalta(p)) ? 'falta' : (porCargarSistema(p) ? 'carga' : 'lista')); }
+function prodsHtml(p, max){
   var L=(p.productos||[]).filter(function(x){ return x && (String(x.desc||'').trim() || String(x.codigo||'').trim()); });
   if(!L.length) return '<span class="v23-p-no">Sin productos</span>';
+  var R=(max && L.length>max) ? L.slice(max) : [], u=0, b=0; if(R.length){ L=L.slice(0, max); R.forEach(function(x){ u+=Number(x.cant)||0; b=r2(b+(prodSub(x)||0)); }); }
   return L.map(function(x){
     var q=Number(x.cant)||0, d=String(x.desc||x.codigo||'').trim(), inf=[x.medida, x.desc ? x.codigo : ''].map(function(s){ return String(s||'').trim(); }).filter(Boolean).join(' · '), sub=prodSub(x);
     return '<span class="v23-p" title="'+esc(contaProdTxt([x])[0])+'"><span class="v23-p-f">'+(prodIcoHtml(x)||ico('Package'))+'</span><span class="v23-p-x"><b>'+(q!==1 ? '<em>'+q+' × </em>' : '')+esc(d)+'</b>'+(inf ? '<small>'+esc(inf)+'</small>' : '')+'</span>'+(sub>0 ? '<span class="v23-p-s">'+bs(sub)+'</span>' : '')+'</span>';
-  }).join('');
+  }).join('')+(R.length ? '<span class="v23-p-mas" title="'+esc(contaProdTxt(R).join(' · '))+'"><span>+ '+cnt(R.length, 'producto')+' más</span>'+(b>0 ? '<b>'+bs(b)+'</b>' : '')+'</span>' : '');
 }
 function entregaHtml(p){
   if(esVentaTienda(p)) return '<span class="v23-e">'+ico('Store')+'En tienda</span>';
@@ -255,7 +260,7 @@ function ingreso(p){ var f=contaFecha(p); return '<span class="v23-ing">'+esc(f 
 var tecla=' onkeydown="if((event.key===\'Enter\'||event.key===\' \') && event.target===this){event.preventDefault();this.click();}"';
 function fila(p, i, conV){
   var E=estado(p), id=esc(String(p.id));
-  return '<tr class="v23-r v23-'+E.k+'" data-id="'+id+'" style="--i:'+Math.min(i, 9)+'" onclick="V23.abrir(this.getAttribute(\'data-id\'))">'+
+  return '<tr class="v23-r v23-'+E.k+' v23-q-'+color(p, E)+'" data-id="'+id+'" style="--i:'+Math.min(i, 9)+'" onclick="V23.abrir(this.getAttribute(\'data-id\'))">'+
     '<td><b class="v23-nota">'+esc(p.nota||'—')+'</b> <span class="v23-oc">'+esc(ocEtiq(p.oc))+'</span>'+ingreso(p)+'</td>'+
     (conV ? '<td class="v23-vd">'+esc(p.vendedor||'—')+'</td>' : '')+
     '<td><b class="v23-cli">'+clfNombre(p, p.cliente||'—', 'conta')+'</b>'+docHtml(p)+sisHtml(p)+dupChip(p)+'</td>'+
@@ -266,11 +271,11 @@ function fila(p, i, conV){
 }
 function ficha(p, i, conV){
   var E=estado(p), id=esc(String(p.id));
-  return '<div class="v23-f v23-'+E.k+'" data-id="'+id+'" role="button" tabindex="0" style="--i:'+Math.min(i, 8)+'" onclick="V23.abrir(this.getAttribute(\'data-id\'))"'+tecla+'>'+
+  return '<div class="v23-f v23-'+E.k+' v23-q-'+color(p, E)+'" data-id="'+id+'" role="button" tabindex="0" style="--i:'+Math.min(i, 8)+'" onclick="V23.abrir(this.getAttribute(\'data-id\'))"'+tecla+'>'+
     '<div class="v23-f-r"><b>'+(p.nota ? 'Nota '+esc(p.nota) : 'Sin nota')+'</b><span>'+esc(ocEtiq(p.oc))+'</span>'+ingreso(p)+'</div>'+
     '<div class="v23-f-c"><b>'+clfNombre(p, p.cliente||'—', 'conta')+'</b><span class="v23-es">'+ico(E.i)+esc(E.t)+'</span></div>'+
     '<div class="v23-f-d">'+ico('ReceiptText')+docHtml(p)+sisHtml(p)+(conV ? '<small>'+esc(p.vendedor||'—')+'</small>' : '')+(E.s ? '<small class="v23-al">'+esc(E.s)+'</small>' : '')+'</div>'+dupChip(p)+
-    '<div class="v23-f-p">'+prodsHtml(p)+'</div><div class="v23-f-e">'+entregaHtml(p)+fleteHtml(p)+'</div>'+
+    '<div class="v23-f-p">'+prodsHtml(p, 2)+'</div><div class="v23-f-e'+(esVentaTienda(p) ? ' v23-f-et' : '')+'">'+entregaHtml(p)+fleteHtml(p)+'</div>'+
     '<div class="v23-f-t"><span><small>Total de la venta</small><strong>'+bs(ventaTotal(p))+'</strong></span><span class="v23-f-m"><small>'+esc(pagoTxt(p))+'</small><b>Abrir nota '+ico('ArrowRight')+'</b></span></div></div>';
 }
 function th(k, t, c){
@@ -318,10 +323,12 @@ function lista(list, todas){
   pane().classList.toggle('v23-sint', f!=='tabla' || !hay);
   if(!hay || f==='tabla'){ box.hidden=true; box.innerHTML=''; box._h=''; return hay ? false : true; }
   box.hidden=false;
-  var H=f==='simple'
+  var Q={}; list.forEach(function(p){ var c=color(p, estado(p)); Q[c]=(Q[c]||0)+1; });
+  var ley='<div class="v23-ley">'+COLS.filter(function(c){ return Q[c[0]]; }).map(function(c){ return '<span class="v23-q-'+c[0]+'"><i></i>'+c[1]+' <b>'+Q[c[0]]+'</b></span>'; }).join('')+'</div>';
+  var H=ley+(f==='simple'
     ? '<div class="v23-tw"><table class="v23-tb'+(conV ? ' v23-conv' : '')+'"><thead><tr><th scope="col" aria-sort="none"><span class="v23-dos">'+th('nota', 'Nota').replace(/^<th[^>]*>|<\/th>$/g, '')+'<i>·</i>'+th('ing', 'Ingreso').replace(/^<th[^>]*>|<\/th>$/g, '')+'</span></th>'+(conV ? th('vend', 'Vendedor') : '')+th('cli', 'Cliente')+th('', 'Productos')+th('ent', 'Entrega')+th('tot', 'Importe', 'v23-im')+th('pago', 'Cobro')+'<th scope="col" aria-label="Abrir"></th></tr></thead><tbody>'+
         trozosHtml('v23-lista', list, function(p, i){ return fila(p, i, conV); }, { tabla:true, cols:conV ? 8 : 7 })+'</tbody></table></div>'
-    : '<div class="v23-fs">'+trozosHtml('v23-lista', list, function(p, i){ return ficha(p, i, conV); }, { primero:24 })+'</div>';
+    : '<div class="v23-fs">'+trozosHtml('v23-lista', list, function(p, i){ return ficha(p, i, conV); }, { primero:24 })+'</div>');
   if(box._h!==H){
     var k=[f, S.clave, JSON.stringify(CX_FILTRO||0), CTA_SORT.k, CTA_SORT.dir].join('|');
     box.classList.toggle('v23-entra', box._k!==k && !quieto()); box._k=k;
