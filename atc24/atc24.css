@@ -164,3 +164,15 @@
 @container (max-width:330px){.a24-f-b{flex-wrap:wrap}.a24-f-b>span{flex:1 1 100%}#a24-lista .a24-f-b button{flex:1;justify-content:center}}
 @media(pointer:coarse){#a24 :is(.a24-pil,.a24-ver,.a24-r-n button),#a24 .a24-vs button,.a24-per .seg button,#a24-ap button,#a24-lista .a24-f-b button{min-height:44px}#a24-lista .a24-tb :is(.a24-ab,.a24-av){width:44px;height:44px}}
 @media(max-height:800px) and (min-width:1100px){#a24-res{min-height:200px;padding-block:14px}#a24 .a24-a{min-height:54px;padding-block:6px}#a24 .a24-p{min-height:58px;padding-block:7px}}
+
+/* la segunda vuelta, en el celular (29/12) */
+@container (max-width:560px){.a24-acc{flex:1 1 100%}.a24-acc>*{flex:1 1 auto}.a24-acc #atc-informe-btn{width:100%;justify-content:center}.a24-acc .a24-b2{justify-content:center}.a24-acc .a24-b2 span{display:inline}}
+@container (min-width:561px) and (max-width:980px){.a24-acc .a24-b2 span{display:inline}}
+@container (max-width:330px){.a24-pasos{grid-template-columns:repeat(2,minmax(0,1fr))}#a24 .a24-p{min-height:56px}}
+.a24-ficha .atc-tipo-btns:has(button[disabled]) button:not([disabled])::before{content:"Cambiar a "}
+@media(max-width:560px){#modal-box.a24-ficha.alta>.modal-pie .btn-row{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000);padding-right:36px}#modal-box.a24-ficha.alta>.modal-pie .btn:last-child{display:none}}
+@media(max-width:360px){.a24-cam li{font-size:.68rem}}@media(max-width:560px){#modal-box.a24-ficha.alta>.modal-pie .btn{padding:0 10px;font-size:.82rem}}
+#view-atc.a24-on #atq-rep{grid-column:1/-1}
+.a24-av1 em{font-style:normal;font-weight:700;color:#b3291c}.a24-ya{display:block;margin:7px 2px 0;font-size:.82rem;color:#4b6172}
+@container (min-width:561px) and (max-width:980px){.a24-id{flex:1 1 calc(100% - 430px)!important}}
+@container (max-width:330px){.a24-acc .a24-b2 span{display:none}.a24-acc .a24-b2{flex:none}}

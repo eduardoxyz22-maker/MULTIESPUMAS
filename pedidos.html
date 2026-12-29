@@ -5201,11 +5201,11 @@ function glSigue(){
         </div>
         <div class="field atc-f-sel">
           <label class="lb">Motivo</label>
-          <select id="atc-motivo"><option value="">Todos los motivos</option></select>
+          <select id="atc-motivo" aria-label="Motivo"><option value="">Todos los motivos</option></select>
         </div>
         <div class="field atc-f-sel">
           <label class="lb">Tipo</label>
-          <select id="atc-tipo">
+          <select id="atc-tipo" aria-label="Tipo">
             <option value="">Todas</option>
             <option value="gar">🛡️ Garantía</option>
             <option value="stc">🔧 Contra costo (STC)</option>
@@ -5214,7 +5214,7 @@ function glSigue(){
         </div>
         <div class="field atc-f-sel">
           <label class="lb">Marca</label>
-          <select id="atc-marca">
+          <select id="atc-marca" aria-label="Marca">
             <option value="">Todas</option>
             <option value="heaven">💚 Heaven</option>
             <option value="suena">🛏️ Sueña</option>
@@ -5224,7 +5224,7 @@ function glSigue(){
         </div>
         <div class="field atc-f-sel">
           <label class="lb">Estado</label>
-          <select id="atc-estado">
+          <select id="atc-estado" aria-label="Estado">
             <option value="">Todas</option>
             <option value="abiertas">⏳ Sin cerrar</option>
             <option value="sinrecoger">🚚 Por recoger</option>
@@ -45168,13 +45168,13 @@ function atcMarcaFiltro(m, t){
   if(sm.value===m && (st ? st.value : '')===(t||'')){ sm.value=''; if(st && t) st.value=''; }
   else { sm.value=m; if(st) st.value=t||''; }
   if(typeof ATC_CALOR!=='undefined') ATC_CALOR={ k:'', t:-1 };   // la tabla cuenta sin el mapa de calor
-  renderAtc();
+  renderAtc(); if(a24On()) A24.bajar();
 }
 function atcTipoFiltro(k){ var s=document.getElementById('atc-tipo'); if(!s) return; s.value=(s.value===k ? '' : k); renderAtc(); }
 function atvMotivo(b){
   if(b.getAttribute('data-sin')==='1'){ atvEstado('sinmotivo'); return; }
   var s=document.getElementById('atc-motivo'), m=b.getAttribute('data-m'); if(!s) return;
-  s.value=(s.value===m?'':m); renderAtc();
+  s.value=(s.value===m?'':m); renderAtc(); if(a24On()) A24.bajar();
 }
 function atvPintar(list, mesSel){
   /* las fichas */
@@ -85783,7 +85783,7 @@ function asisTapaMirar(){
       try{ els=document.elementsFromPoint(x, y)||[]; }catch(e){}
       for(var j=0;j<els.length;j++){ var e=els[j]; if(d.contains(e)) continue;
         if(e===document.body || e===document.documentElement) break;
-        if(e.closest && e.closest('button,a,input,select,textarea,label,[onclick],[role="button"],td,th,img,svg,canvas')){ tapa=true; break; }
+        if(e.closest && e.closest('button,a,input,select,textarea,label,summary,[onclick],[role="button"],td,th,img,svg,canvas')){ tapa=true; break; }
         /* letras sueltas: solo si de verdad pasan por ese punto (un renglón a lo ancho con el texto en la otra punta no cuenta) */
         for(var n=e.firstChild; n && !tapa; n=n.nextSibling){ if(n.nodeType===3 && /\S/.test(n.nodeValue)){
           try{ var rg=document.createRange(); rg.selectNodeContents(n); var rs=rg.getClientRects();
@@ -92604,6 +92604,7 @@ function atcCalorElegir(b){
   var k=b.getAttribute('data-k')||'', t=+b.getAttribute('data-t');
   if(ATC_CALOR.k===k && ATC_CALOR.t===t) ATC_CALOR={ k:'', t:-1 }; else ATC_CALOR={ k:k, t:t };
   renderAtc();
+  if(ATC_CALOR.k && a24On()){ A24.bajar(); return; }
   if(ATC_CALOR.k){ var c=document.getElementById('atc-calor-chip'); if(c) try{ c.scrollIntoView({ behavior:'smooth', block:'center' }); }catch(e){} }
 }
 function atcCalorLimpiar(){ ATC_CALOR={ k:'', t:-1 }; renderAtc(); }
