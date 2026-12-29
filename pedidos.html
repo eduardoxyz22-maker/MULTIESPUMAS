@@ -195,6 +195,26 @@ input.err,textarea.err,select.err{border-color:var(--red);box-shadow:0 0 0 3px v
 .prod-card .prod-precio{text-align:right}
 /* 💵 (31/10) En una venta el precio c/u es obligatorio (`precioObligatorio`): el asterisco como el de los campos de arriba. */
 #view-form.precio-oblig .prod-precio-w .mini-lb::after{content:' *';color:var(--red,#dc2626);font-weight:800}
+/* 🏷️ La calculadora de descuento de cada producto (29/12). */
+.prod-dc{margin-top:8px}
+.dc-b{border:1px solid var(--teal-border,#99ddd9);background:#fff;color:var(--teal-dk);font:inherit;font-size:.8rem;font-weight:700;border-radius:999px;padding:7px 13px;min-height:36px;cursor:pointer}
+.dc-b[aria-expanded=true]{background:var(--teal-lt,#e6f7f6)}
+.dc-c{margin-top:8px;border:1px solid var(--teal-border,#99ddd9);border-radius:12px;background:#f5fcfb;padding:11px 12px}
+.dc-c[hidden]{display:none!important}
+.dc-f{display:flex;flex-wrap:wrap;gap:9px 12px;align-items:flex-end}
+.dc-f label{display:grid;gap:3px;font-size:.74rem;font-weight:700;color:var(--muted)}
+.dc-f input{text-align:right;width:130px;max-width:100%}
+.dc-pc{display:flex;align-items:center;gap:5px}.dc-pc input{width:76px}.dc-pc i{font-style:normal;font-size:1rem;color:var(--text)}
+.dc-ch{display:flex;flex-wrap:wrap;gap:6px}
+.dc-ch button{border:1px solid var(--gray-md);background:#fff;color:var(--text);font:inherit;font-size:.8rem;font-weight:700;border-radius:9px;padding:0 11px;min-height:40px;cursor:pointer}
+.dc-ch button[aria-pressed=true]{background:var(--teal-dk);border-color:var(--teal-dk);color:#fff}
+.dc-r{margin-top:10px;font-size:.84rem;color:var(--muted)}.dc-r.mal{color:var(--red);font-weight:700}
+.dc-r.ok{display:flex;flex-wrap:wrap;gap:8px;color:var(--text)}
+.dc-r.ok>span{flex:1 1 140px;border-radius:10px;padding:8px 12px;display:grid;gap:1px}
+.dc-r small{font-size:.74rem;font-weight:700}.dc-r b{font-size:1.12rem;white-space:nowrap}
+.dc-r .dc-a{background:#fff4df;color:#7c4b00}.dc-r .dc-t{background:#0b7f77;color:#fff}
+.dc-r.ok>.dc-n{flex:1 1 100%;padding:0 2px;font-size:.8rem;color:#33505a}
+@media(pointer:coarse),(max-width:640px){.dc-b,.dc-ch button{min-height:44px}.dc-f input{font-size:16px}}
 /* Subtotal de la línea: se actualiza solo al escribir el precio o la cantidad. */
 .prod-rpt{display:grid;grid-template-columns:150px 1fr;gap:2px 8px;align-items:end;margin-top:8px;padding-top:8px;border-top:1px dashed var(--rpt-border)}
 .prod-rpt .mini-lb{margin-bottom:0}
@@ -14045,6 +14065,52 @@ function prodCodigoAuto(card){
    ya lo lee así (`isoDeTsBolivia`, §4fu). Con la zona mal puesta, la venta del 31/08 a las 21:30 salía
    en el listado de agosto diciendo «2026-09-01 01:30» (columna «Ingresado», la ficha y los Excel). */
 function tsFmt(ts){ ts=Number(ts); if(!ts) return ''; var d=new Date(ts-4*3600000); if(isNaN(d.getTime())) return ''; var z=function(n){return (n<10?'0':'')+n;}; return d.getUTCFullYear()+'-'+z(d.getUTCMonth()+1)+'-'+z(d.getUTCDate())+' '+z(d.getUTCHours())+':'+z(d.getUTCMinutes()); }
+/* 🏷️ (29/12, dueño: «en el pedido, cuando colocan un precio, la opción de colocar descuento en porcentaje, una calculadora integrada… 10.500 precio de
+   lista, descuento 45 %, sale cuánto es el ahorro y el precio final») En cada producto, «🏷️ Descuento %»: precio de lista y %, y el «Precio c/u» se llena
+   solo con el final. La cuenta va en CENTAVOS enteros para que ahorro + precio final den justo la lista: ahorro = lista × % ÷ 100, final = lista − ahorro.
+   Al revés también: si escribe el precio final a mano, dice qué % es. En el pedido se guarda el precio final, como siempre. Playwright: `DESCUENTO_PRUEBA`. */
+function descCalc(lista, pct){ var L=Math.round((Number(lista)||0)*100), a=Math.round(L*(Number(pct)||0)/100); return { ahorro:a/100, final:(L-a)/100 }; }
+function descPct(lista, final){ return lista>0 ? Math.round((1-final/lista)*10000)/100 : 0; }
+function descNum(n){ return String(n).replace('.', ','); }
+function descFila(card, pIn, q){
+  if(!vdVa('DESCUENTO_PRUEBA')) return null;
+  var w=document.createElement('div'); w.className='prod-dc';
+  w.innerHTML='<button type="button" class="dc-b" aria-expanded="false">🏷️ Descuento %</button><div class="dc-c" hidden><div class="dc-f">'+
+    '<label><span>Precio de lista</span><input type="text" inputmode="decimal" class="dc-l" placeholder="Bs" autocomplete="off"></label>'+
+    '<label><span>Descuento</span><span class="dc-pc"><input type="text" inputmode="decimal" class="dc-p" placeholder="0" autocomplete="off"><i>%</i></span></label>'+
+    '<div class="dc-ch" role="group" aria-label="Descuentos rápidos">'+[10,20,30,40,45,50].map(function(n){ return '<button type="button" data-p="'+n+'">'+n+' %</button>'; }).join('')+'</div></div>'+
+    '<div class="dc-r" role="status"></div></div>';
+  var g=function(c){ return w.querySelector(c); }, b=g('.dc-b'), c=g('.dc-c'), l=g('.dc-l'), p=g('.dc-p'), r=g('.dc-r'), propio=false, ult=null;   // `ult` = el precio final que puso la calculadora
+  var poner=function(v){ ult=v; propio=true; pIn.value=v; pIn.dispatchEvent(new Event('input',{ bubbles:true })); propio=false; };
+  var pct=function(){ return parseMonto(String(p.value||'').replace('%','')); };
+  var chips=function(){ var v=pct(); [].forEach.call(w.querySelectorAll('.dc-ch button'), function(x){ x.setAttribute('aria-pressed', Number(x.dataset.p)===v ? 'true' : 'false'); }); };
+  var mostrar=function(li, pc, D){ var n=parseInt(q.value,10)||1;
+    r.className='dc-r ok'; r.innerHTML='<span class="dc-a"><small>Ahorro ('+descNum(pc)+' %)</small><b>'+fmtBs(D.ahorro)+'</b></span><span class="dc-t"><small>Precio final</small><b>'+fmtBs(D.final)+'</b></span>'+
+      (n>1 ? '<span class="dc-n">En '+n+' unidades: ahorra '+fmtBs(r2(D.ahorro*n))+' y paga '+fmtBs(r2(D.final*n))+'</span>' : ''); };
+  var aviso=function(x, mal){ r.className='dc-r'+(mal ? ' mal' : ''); r.textContent=x; };
+  var calc=function(){
+    chips();
+    var li=montoForm(l), pc=pct(), tp=String(p.value||'').trim();
+    if(String(l.value||'').trim() && montoError(l.value)){ aviso('Revisá el precio de lista.', true); return; }
+    if(!(li>0)){ aviso('Poné el precio de lista y el descuento.'); return; }
+    if(!tp){ if(ult!=null){ poner(li); ult=null; } aviso('Poné el descuento (o tocá uno).'); return; }   // borró el %: vuelve el precio de lista
+    if(montoError(tp.replace('%','')) || !(pc>=0) || pc>=100){ aviso('El descuento va de 0 a 99 %.', true); return; }
+    var D=descCalc(li, pc); mostrar(li, pc, D);
+    poner(D.final);
+  };
+  b.addEventListener('click', function(){ var ab=c.hidden; c.hidden=!ab; b.setAttribute('aria-expanded', ab ? 'true' : 'false');
+    if(ab){ var pr=montoForm(pIn); if(pr>0 && (ult==null || Math.abs(pr-ult)>0.005)){ l.value=r2(pr); p.value=''; ult=null; }   // lo que hay puesto es el precio de lista
+      calc(); (montoForm(l)>0 ? p : l).focus(); } });
+  l.addEventListener('input', calc); p.addEventListener('input', calc);
+  w.querySelector('.dc-ch').addEventListener('click', function(ev){ var x=ev.target.closest('button'); if(!x) return; p.value=x.dataset.p; calc(); });
+  q.addEventListener('input', function(){ if(!c.hidden && r.classList.contains('ok')){ var li=montoForm(l), pr=montoForm(pIn); mostrar(li, descPct(li, pr), { ahorro:r2(li-pr), final:pr }); } });
+  /* el precio final escrito a mano: se dice qué descuento es, sin tocar lo que escribió */
+  pIn.addEventListener('input', function(){ if(propio || c.hidden) return; var li=montoForm(l), pr=montoForm(pIn);
+    if(!(li>0) || !(pr>0)) return;
+    if(pr>li+0.005){ aviso('El precio final es mayor que el de lista.', true); return; }
+    ult=pr; var pc=descPct(li, pr); p.value=descNum(pc); chips(); mostrar(li, pc, { ahorro:r2(li-pr), final:pr }); });
+  return w;
+}
 function addProdRow(desc,medida,codigo,cant,precio,rtipo,robs){
   var box=document.getElementById('f-productos');
   var card=document.createElement('div'); card.className='prod-card';
@@ -14173,7 +14239,8 @@ function addProdRow(desc,medida,codigo,cant,precio,rtipo,robs){
   otro.addEventListener('change', function(){ prodCodigoAuto(card); });
   [d, cIn, otro, q].forEach(function(e){ e.addEventListener('input', saldoAvisosProgramar); });
   d.addEventListener('change', saldoAvisosProgramar); mSel.addEventListener('change', saldoAvisosProgramar);
-  card.appendChild(top); card.appendChild(sub); card.appendChild(otro); card.appendChild(reco); card.appendChild(rW); card.appendChild(tot); card.appendChild(sal);
+  var dc=descFila(card, pIn, q);   // 🏷️ (29/12) la calculadora de descuento
+  card.appendChild(top); card.appendChild(sub); card.appendChild(otro); card.appendChild(reco); card.appendChild(rW); if(dc) card.appendChild(dc); card.appendChild(tot); card.appendChild(sal);
   box.appendChild(card); refreshDelButtons(); pintarTotalProds(); pintarProdRpt();
   try{ formEtiquetar(card); }catch(e){}       // ⌨️ (§4mk) cada campo del renglón con su nombre
   saldoAvisosProgramar();                     // al abrir un pedido para editarlo, los renglones ya vienen completos
@@ -14203,7 +14270,7 @@ function formEtiquetar(raiz){
 function pintarProdRpt(){
   var rpt=(docTipoSel()==='RPT');
   var q=function(sel,ver){ var n=document.querySelectorAll('#f-productos '+sel); for(var i=0;i<n.length;i++) n[i].style.display=ver?'':'none'; };
-  q('.prod-rpt', rpt); q('.prod-precio-w', !rpt); q('.prod-sub-tot', !rpt);
+  q('.prod-rpt', rpt); q('.prod-precio-w', !rpt); q('.prod-sub-tot', !rpt); q('.prod-dc', !rpt);
   var hint=document.getElementById('f-prods-hint');
   if(hint) hint.textContent = rpt ? 'producto · medida · código · cantidad · tipo' : 'producto · medida · código · cantidad · precio';
   var caja=document.getElementById('f-prods-total'); if(caja && rpt) caja.style.display='none';

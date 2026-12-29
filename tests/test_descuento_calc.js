@@ -1,0 +1,22 @@
+/* 🏷️ 29/12 (dueño: «10.500 precio de lista, descuento 45 %, sale cuánto es el ahorro y el precio final»). */
+const {chromium}=require('playwright');let ok=0,mal=0;const T=(c,t)=>{c?ok++:mal++;if(!c)console.log('  ✗ '+t)};
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1366,height:900},timezoneId:'America/La_Paz'}),er=[];p.on('pageerror',e=>er.push(e.message));p.on('dialog',d=>d.dismiss());await p.route(/^https?:/,r=>r.abort());await p.clock.setFixedTime(new Date('2026-12-29T15:00:00Z'));
+await p.addInitScript(()=>{window.DESCUENTO_PRUEBA=1;window.TOT_AUTO_PRUEBA=1});await p.goto('file://'+require('path').resolve(process.env.PEDIDOS||'pedidos.html'));await p.waitForTimeout(500);
+await p.evaluate(()=>{CARGA_GEN++;clearTimeout(CARGA_TIMER);CARGA_ESTADO='ok';window.apiPost=()=>Promise.resolve({ok:true});window.apiList=()=>Promise.resolve([]);STATE=[];showView('form')});
+const m=await p.evaluate(()=>{let x=0,n=0,e=descCalc(10500,45);for(let l=1;l<4000;l+=7)for(const c of [0,5,10,12.5,15,33.33,45,50,99]){const li=l+(l%100)/100,D=descCalc(li,c);n++;if(Math.round(D.ahorro*100)+Math.round(D.final*100)!==Math.round(li*100)||Math.abs(D.ahorro-li*c/100)>0.00501||D.final<0)x++}return{x,n,e}});
+T(m.e.ahorro===4725&&m.e.final===5775,'10.500 al 45 %: ahorro 4.725, final 5.775 '+JSON.stringify(m.e));T(m.x===0,'en '+m.n+' cuentas, ahorro + final = lista: '+m.x+' mal');
+const v=()=>p.evaluate(()=>({p:document.querySelector('.prod-precio').value,l:document.querySelector('.dc-l').value,d:document.querySelector('.dc-p').value,r:document.querySelector('.dc-r').innerText.replace(/\s+/g,' '),s:document.getElementById('f-saldo').value,g:(getProductos()[0]||{}).precio}));
+await p.fill('.prod-desc','COLCHON DE PRUEBA');await p.fill('.prod-precio','10.500');await p.click('.dc-b');let r=await v();T(r.l==='10500'&&r.p==='10.500','al abrir, lo que había puesto es el precio de lista y no cambia nada '+JSON.stringify(r));
+await p.fill('.dc-p','45');r=await v();T(r.p==='5775'&&/4\.725,00/.test(r.r)&&/5\.775,00/.test(r.r),'pone el precio final y muestra las dos cifras '+JSON.stringify(r));T(r.g===5775&&r.s==='5775','en el pedido va el precio final y el saldo sale solo '+JSON.stringify(r));
+await p.click('.dc-ch button[data-p="50"]');r=await v();T(r.p==='5250'&&r.d==='50','tocar «50 %»');
+await p.fill('.dc-p','12,5');r=await v();T(r.p==='9187.5'&&/1\.312,50/.test(r.r),'con coma: 12,5 % '+JSON.stringify(r));
+await p.fill('.dc-p','');r=await v();T(r.p==='10500','borrar el % devuelve el precio de lista '+r.p);
+await p.fill('.dc-p','100');r=await v();T(/0 a 99/.test(r.r)&&r.p==='10500','100 % no va');await p.fill('.dc-p','-5');r=await v();T(/0 a 99/.test(r.r)&&r.p==='10500','negativo no va');await p.fill('.dc-p','abc');r=await v();T(/0 a 99/.test(r.r)&&r.p==='10500','letras no van');
+await p.fill('.prod-precio','7350');r=await v();T(r.d==='30'&&r.p==='7350'&&/3\.150,00/.test(r.r),'al revés: escribe el final y dice 30 % '+JSON.stringify(r));
+await p.fill('.prod-precio','11000');r=await v();T(/mayor que el de lista/.test(r.r)&&r.p==='11000','un final más alto que la lista: lo dice');
+await p.fill('.prod-precio','7350');await p.fill('.prod-cant','2');r=await v();T(/En 2 unidades: ahorra Bs 6\.300,00 y paga Bs 14\.700,00/.test(r.r),'con 2 unidades dice el total '+r.r);T(r.s==='14700','el saldo, por las dos');
+await p.click('.dc-b');await p.fill('.prod-precio','2000');await p.click('.dc-b');r=await v();T(r.p==='2000'&&r.l==='2000'&&r.d==='','cerrar, cambiar el precio y abrir: arranca con el precio nuevo, sin pisarlo '+JSON.stringify(r));
+await p.click('.dc-b');T(await p.evaluate(()=>document.querySelector('.dc-c').getClientRects().length===0),'se cierra');
+r=await p.evaluate(()=>{addProdRow();const c=document.querySelectorAll('.prod-card');return [c.length,document.querySelectorAll('.dc-b').length]});T(r[0]===r[1],'cada producto tiene la suya');
+await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.dataset.val==='RPT');b&&b.click()});await p.waitForTimeout(100);T(await p.evaluate(()=>docTipoSel()!=='RPT'||[...document.querySelectorAll('.prod-dc')].every(e=>!e.getClientRects().length)),'en una reposición no sale');
+T(!er.length,'sin errores '+er[0]);console.log(ok+' bien, '+mal+' mal');await b.close();process.exit(mal?1:0)})();
