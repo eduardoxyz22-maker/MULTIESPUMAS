@@ -62,7 +62,7 @@ function tarea(o, d, sola){
   if(p){
     sub=esc([p.cliente||'—', p.nota ? ('Nota '+p.nota) : '', ocEtiq(p.oc)].filter(Boolean).join(' · '));
     chico=debe ? ('Venta '+bs(ventaTotal(p))+' · Cobrado '+bs(contaCobrado(p))) : esc(o.s||'');
-  } else { sub=debe && !ant ? esc(cnt(o.n, 'venta')+' · '+(o.s||'')) : esc(o.s||''); }
+  } else { sub=debe && !ant ? esc(cnt(o.n, 'venta')+' · '+(o.s||'')) : esc(String(o.s||'').replace(/(?:🧾|📄)\s*/g, '')); }
   var fn=p ? ('showContaModal(this.getAttribute(\'data-id\'))" data-id="'+esc(String(p.id))) : o.fn;
   return '<button type="button" class="v23-t v23-s'+esc(o.sev)+(sola ? ' v23-sola' : '')+(debe ? ' v23-reloj' : '')+'" onclick="'+fn+'">'+
     '<span class="v23-t-i">'+ico(icoDe(o))+(o.n>1 ? '<b>'+esc(String(o.n))+'</b>' : '')+'</span>'+
@@ -137,11 +137,15 @@ function resumenHtml(d){
   if(!d.may) h+=marcasHtml(d);
   if(d.stc) h+='<button type="button" class="v23-atc" onclick="cxStcIr()" title="No suma a las ventas ni a la comisión; sí se factura y entra a la caja">'+arte('reparacion')+'<span>ATC contra costo <b>'+bs(d.stc.bs)+'</b>'+(d.stc.sinPago ? '<em>'+d.stc.sinPago+' sin pago</em>' : '')+'</span><i></i><span>Total con ATC <b>'+bs(r2(M.vendido+d.stc.bs))+'</b></span>'+ico('ChevronRight')+'</button>';
   /* `lb-acc`: Bloki lleva a «Venta de tienda» por esa clase */
-  var B=function(fn, ic, tx, c, id){ return '<button type="button" class="v23-b'+(c||'')+'"'+(id ? ' id="'+id+'"' : '')+' onclick="'+fn+'">'+ico(ic)+tx+'</button>'; };
-  var bT=function(c){ return B('abrirVentaTienda()', 'Store', 'Venta de tienda', c); }, bR=B('abrirRetiros()', 'HandCoins', 'Retiro de efectivo', '', 'v23-retiro'), bX=B('exportConta()', 'FileSpreadsheet', 'Excel'),
-    bC=B('exportRecargos()', 'Truck', 'Recargos por vendedor'), bF=B('compsAbrir()', 'FolderOpen', 'Comprobantes'), bP=prmVe() ? B('prmAbrir()', 'Tags', 'Precios del mes') : '', b4=tr4CmpVe() ? B('tr4CmpDesdeConta()', 'ArrowDownUp', 'Comparar con el TR4', '', 'tr4-cmp-btn2') : '';
-  var mas=d.may ? (bT('')+bR+bC+bP) : (B('nxCierreAbrir()', 'CalendarCheck2', 'Cierre del mes')+bC+B('abrirProductosMes()', 'Package', 'Productos del mes')+bF+bP+b4+cajaBotonesHtml('v23-b'));
-  h+='<div class="v23-bot lb-acc">'+(d.may ? (B('cbzAbrir()', 'CalendarClock', 'Cobranza', ' v23-b1', 'cbz-btn2')+bX+bF+b4) : (bT(' v23-b1')+bR+B('cbzAbrir()', 'CalendarClock', 'Cobranza', '', 'cbz-btn2')+bX))+
+  /* (29/12, el dueño: «así como la de Ventura que tiene su emoji a colores») el dibujito a colores de cada botón */
+  var B=function(fn, ic, tx, c, id){ return '<button type="button" class="v23-b'+(c||'')+'"'+(id ? ' id="'+id+'"' : '')+' onclick="'+fn+'"><span class="v23-emj" aria-hidden="true">'+ic+'</span>'+tx+'</button>'; };
+  var bT=function(c){ return B('abrirVentaTienda()', '🏪', 'Venta de tienda', c); }, bR=B('abrirRetiros()', '💵', 'Retiro de efectivo', '', 'v23-retiro'), bX=B('exportConta()', '📊', 'Excel'),
+    bC=B('exportRecargos()', '🚚', 'Recargos por vendedor'), bF=B('compsAbrir()', '🧾', 'Comprobantes'), bP=prmVe() ? B('prmAbrir()', '🏷️', 'Precios del mes') : '', b4=tr4CmpVe() ? B('tr4CmpDesdeConta()', '⚖️', 'Comparar con el TR4', '', 'tr4-cmp-btn2') : '';
+  /* (29/12, el dueño: «ellos lo que más usan son venta de tienda, retiro de efectivo, cierre del mes, comprobantes, en ese orden») lo demás, en «Más acciones» */
+  var bZ=function(c){ return B('cbzAbrir()', '💰', 'Cobranza', c, 'cbz-btn2'); };
+  var caja=cajaBotonesHtml('v23-b').replace(/🏬\s*/g, '<span class="v23-emj" aria-hidden="true">🏬</span>');
+  var mas=d.may ? (bT('')+bR+bC+bP) : (bZ('')+bX+bC+B('abrirProductosMes()', '📦', 'Productos del mes')+bP+b4+caja);
+  h+='<div class="v23-bot lb-acc">'+(d.may ? (bZ(' v23-b1')+bX+bF+b4) : (bT(' v23-b1 v23-b0')+bR+B('nxCierreAbrir()', '🗓️', 'Cierre del mes')+bF))+
     '<button type="button" class="v23-b v23-bm'+(S.acc ? ' ab' : '')+'" onclick="V23.acciones()" aria-expanded="'+!!S.acc+'">Más acciones '+ico('ChevronDown', 'v23-fl')+'</button>'+(S.acc ? '<div class="v23-extra">'+mas+'</div>' : '')+'</div>';
   return h;
 }
