@@ -9,7 +9,7 @@ let ok=0, mal=0; const chk=(t,c,e)=>{ c?ok++:mal++; console.log((c?'✓ ':'✗ '
     await c.route(/cuadre22\/cuadre22\.(js|css)/, async r=>{ if(modo==='falla') return r.abort(); if(modo==='cuelga') return; if(modo==='lento') await new Promise(f=>setTimeout(f,500)); r.continue(); });
     await p.addInitScript(()=>{ window.CUA22_PRUEBA=1; }); await p.goto('file://'+PEDIDOS); await p.waitForTimeout(antes);
     const V=await p.evaluate(()=>new Promise(fin=>{ const R=[], t0=Date.now(); const ver=()=>{ const q=document.getElementById('cta-pane-cuadre'), m=document.getElementById('cua-metrics');
-        R.push([Date.now()-t0, q.classList.contains('c22') ? 'nuevo' : (getComputedStyle(m).visibility==='hidden' ? 'cartel' : 'VIEJO')]); if(Date.now()-t0<4600) setTimeout(ver,60); else fin(R); };
+        R.push([Date.now()-t0, q.classList.contains('c22') ? 'nuevo' : (getComputedStyle(m).visibility==='hidden' ? 'cartel' : 'VIEJO')]); if(Date.now()-t0<7000) setTimeout(ver,60); else fin(R); };
       CONNECTED=false; showView('conta'); segSet('cta-tab','cuadre'); setContaTab('cuadre'); renderCuadre(); ver(); }));
     await c.close(); const s=[]; V.forEach(x=>{ if(!s.length || s[s.length-1][1]!==x[1]) s.push(x); }); return s; };
   const [L,D,F,G]=await Promise.all([caso('lento',200), caso('normal',3200), caso('falla',200), caso('cuelga',200)]);
