@@ -23405,8 +23405,8 @@ function renderCuadre(){
    anoten sus visitas o personas atendidas en el Ventura Mall al finalizar su turno cada día para tener métricas»).
    · QUIÉN: las vendedoras cuya tienda de HOY es Ventura Mall (`sucursalDeVendedor`): una nueva entra sola. En «☀️ Tu día», un contador (+ / −) para ir
      sumando en el turno (cada toque se guarda solo en la planilla) y «Cerrar mi día»: personas atendidas, cuántas compraron (propone las ventas que
-     cargó ese día) y, si quiere, por qué no compraron los demás. También «Hoy no trabajé».
-   · RECORDATORIO: en «Para hacer», en rojo los días sin anotar (hasta `VIS_ATRAS` días para atrás) y desde las `VIS_HORA` el de hoy; y en «🌙 Me voy».
+     cargó ese día) y, si quiere, por qué no compraron los demás.
+   · RECORDATORIO: en «Para hacer», en rojo los días que trabajó y no cerró (`visTrabajo`, hasta `VIS_ATRAS` días para atrás) y desde las `VIS_HORA` el de hoy; y en «🌙 Me voy».
      No cuenta para el «al día» ni para el bono.
    · DÓNDE SE GUARDA: una fila del sistema por vendedora y mes, `__visitas__AAAA-MM__<nombre>` (`esFilaVisitas`): dos que cierran a la misma hora
      nunca escriben la misma fila. JSON `{v:1, n:vendedora, d:{día:{p,c,m:{…},t,q} | {no:1,t,q} | {k:{aparato:[n,t]},t,q} sin cerrar}}`.
@@ -23437,16 +23437,19 @@ function visJuntar(a, b){
 function visNum(v, f, x){ if(!x || x.no) return null; if(x.p!=null) return { p:x.p, c:x.c, m:x.m||{} }; var p=visSuma(x); return { p:p, c:Math.min(p, visVentas(v, f)), m:{}, ab:1 }; }
 function visDia(v, f){ return visDias(v, String(f).slice(0,7))[f]||null; }
 function visVentas(v, f){ var n=0; pryVentas().forEach(function(x){ if(x.reg===f && mismoVendedor(x.v, v)) n++; }); return n; }
+/* (29/12, dueño: «¿cómo va a anotar "ese día no trabajé" si no va a trabajar ese día? no le encuentro sentido a ese botón») Nadie avisa que no trabajó: un día
+   sin nada es un día libre. Se reclama solo el que se nota que trabajó: contó personas y no cerró, o cargó ventas y no anotó a nadie. */
+function visTrabajo(v, f, x){ return visCerrado(x) ? false : (x ? visSuma(x)>0 : false) || visVentas(v, f)>0; }
 function visFaltan(v){
-  var hoy=diaNegocio(), L=[]; for(var i=VIS_ATRAS;i>=1;i--){ var f=stockSumarDias(hoy, -i); if(f>=VIS_DESDE && visEs(v, f) && !visCerrado(visDia(v, f))) L.push(f); }
+  var hoy=diaNegocio(), L=[]; for(var i=VIS_ATRAS;i>=1;i--){ var f=stockSumarDias(hoy, -i); if(f>=VIS_DESDE && visEs(v, f) && visTrabajo(v, f, visDia(v, f))) L.push(f); }
   return L;
 }
-function visHoyToca(v){ var hoy=diaNegocio(); return hoy>=VIS_DESDE && horaBolivia().getHours()>=VIS_HORA && !visCerrado(visDia(v, hoy)); }
+function visHoyToca(v){ var hoy=diaNegocio(); return hoy>=VIS_DESDE && horaBolivia().getHours()>=VIS_HORA && visTrabajo(v, hoy, visDia(v, hoy)); }
 function visJs(v){ return esc(String(v||'').replace(/['\\]/g,'')); }
 function visHacerItem(v){
   if(!visEs(v)) return null;
   var F=visFaltan(v), hoy=diaNegocio();
-  if(F.length) return { sev:'r', ic:'🚶', n:F.length, t:F.length===1 ? 'Te falta cerrar tus visitas de un día' : 'Te falta cerrar tus visitas de '+F.length+' días', s:F.map(function(f){ var n=visCuenta(v, f); return visFecha(f)+(n ? ' ('+n+' contadas)' : ''); }).join(' · ')+' · si no trabajaste, también se marca', b:'Anotar', p:1, fn:"visAbrir('"+visJs(v)+"','"+F[0]+"')" };
+  if(F.length) return { sev:'r', ic:'🚶', n:F.length, t:F.length===1 ? 'Te falta cerrar tus visitas de un día' : 'Te falta cerrar tus visitas de '+F.length+' días', s:F.map(function(f){ var n=visCuenta(v, f); return visFecha(f)+(n ? ' ('+n+' contadas)' : ''); }).join(' · '), b:'Anotar', p:1, fn:"visAbrir('"+visJs(v)+"','"+F[0]+"')" };
   if(visHoyToca(v)) return { sev:'a', ic:'🚶', n:1, t:'Cerrá tus visitas de hoy', s:(function(n){ return n ? 'llevás '+n+' contadas: decí cuántas compraron' : 'anotá a cuántas personas atendiste'; })(visCuenta(v, hoy)), b:'Cerrar', p:1, fn:"visAbrir('"+visJs(v)+"','"+hoy+"')" };
   return null;
 }
@@ -23535,7 +23538,7 @@ function visForm(foco){
     '<div class="vis-m-t">¿Por qué no compraron '+(no===1?'el otro':'los otros '+no)+'? <small>si te acordás, no es obligatorio</small></div>'+
     '<div class="vis-ms">'+VIS_MOT.map(function(x){ return '<div class="vis-m"><span>'+x[1]+' '+x[2]+'</span>'+st(x[0], Number(F.m[x[0]])||0)+'</div>'; }).join('')+'</div>'+
     '<div class="vis-mal" role="alert"'+(mal && F.p!=null ? '' : ' hidden')+'>⚠️ '+esc(mal)+'</div>'+
-    '<div class="vis-pie"><button type="button" class="btn btn-ghost" onclick="visGuardar(1)">🏖️ Ese día no trabajé</button><button type="button" class="btn btn-primary" onclick="visGuardar()">💾 Guardar mi día</button></div>';
+    '<div class="vis-pie"><button type="button" class="btn btn-primary" onclick="visGuardar()">💾 Guardar mi día</button></div>';
   if(foco){ var i=document.getElementById('vis-p'); i.focus(); try{ i.setSelectionRange(9, 9); }catch(e){} }
 }
 function visGuardar(no){
@@ -23559,7 +23562,7 @@ function visMes(ym){
     if(contaExcluido(v)) return; var D=visDias(v, ym), o={ v:v, p:0, c:0, d:0, no:0, falta:0, ab:0, dias:D, m:{} };
     dias.forEach(function(f){ var y=D[f], x=visNum(v, f, y), S=por[f]||(por[f]={ p:0, c:0, n:0 });
       if(y && y.no) o.no++; else if(x){ o.d++; if(x.ab && f<hoy) o.ab++; o.p+=x.p; o.c+=x.c; S.p+=x.p; S.c+=x.c; S.n++; Object.keys(x.m||{}).forEach(function(k){ o.m[k]=(o.m[k]||0)+x.m[k]; T.m[k]=(T.m[k]||0)+x.m[k]; }); }
-      else if(f<hoy && sucursalDeVendedor(v, f)===VIS_TIENDA) o.falta++; });
+      else if(f<hoy && sucursalDeVendedor(v, f)===VIS_TIENDA && visVentas(v, f)>0) o.falta++; });
     if(o.d || o.no || sucursalDeVendedor(v, dias[dias.length-1]||ini)===VIS_TIENDA){ V[v]=o; T.p+=o.p; T.c+=o.c; T.d+=o.d; T.falta+=o.falta; }
   });
   return { ym:ym, dias:dias, L:Object.keys(V).map(function(k){ return V[k]; }).sort(function(a, b){ return b.p-a.p || a.v.localeCompare(b.v,'es'); }), T:T, por:por };
@@ -23574,18 +23577,18 @@ function visPryPoner(R){
   box.innerHTML='<div class="cua-box vis-box"><div class="vis-cab"><div class="cua-t">🚶 Visitas en Ventura Mall — '+esc(mesNombre(R.ym))+'</div>'+(T.d ? '<button type="button" class="btn btn-ghost btn-sm" onclick="visExcel(\''+R.ym+'\')">⬇️ Excel</button>' : '')+'</div>'+
     '<div class="vis-fs">'+fi('Personas atendidas', T.p, conD.length ? 'en '+conD.length+(conD.length===1?' día':' días') : 'todavía nada')+fi('Por día', conD.length ? Math.round(T.p/conD.length) : '—', 'entre todos')+fi('Compraron', T.c, 'lo que anotó cada una')+fi('De cierre', visPct(T.c, T.p), 'compraron ÷ atendidas')+'</div>'+
     '<div class="vis-2"><div class="vis-sc"><table class="vis-t"><thead><tr><th>Vendedor</th><th>Días</th><th>Atendidas</th><th>Por día</th><th>Compraron</th><th>Cierre</th></tr></thead><tbody>'+
-      M.L.map(function(o){ return '<tr><td><b>'+esc(o.v)+'</b>'+(o.falta ? '<small class="vis-r">'+o.falta+(o.falta===1?' día sin anotar':' días sin anotar')+'</small>' : '')+(o.ab ? '<small class="vis-r vis-am">'+o.ab+(o.ab===1?' día sin cerrar':' días sin cerrar')+'</small>' : '')+'</td><td>'+o.d+'</td><td><b>'+o.p+'</b></td><td>'+(o.d ? Math.round(o.p/o.d) : '—')+'</td><td>'+o.c+'</td><td><b>'+visPct(o.c, o.p)+'</b></td></tr>'; }).join('')+'</tbody></table></div>'+
+      M.L.map(function(o){ return '<tr><td><b>'+esc(o.v)+'</b>'+(o.falta ? '<small class="vis-r">'+o.falta+(o.falta===1?' día vendió y no anotó':' días vendió y no anotó')+'</small>' : '')+(o.ab ? '<small class="vis-r vis-am">'+o.ab+(o.ab===1?' día sin cerrar':' días sin cerrar')+'</small>' : '')+'</td><td>'+o.d+'</td><td><b>'+o.p+'</b></td><td>'+(o.d ? Math.round(o.p/o.d) : '—')+'</td><td>'+o.c+'</td><td><b>'+visPct(o.c, o.p)+'</b></td></tr>'; }).join('')+'</tbody></table></div>'+
     '<div><div class="vis-h">Por qué no compraron</div>'+(tm ? VIS_MOT.map(function(x){ var n=T.m[x[0]]||0; return '<div class="vis-b"><span>'+x[1]+' '+x[2]+'</span><i><u style="width:'+Math.round(n/tm*100)+'%"></u></i><b>'+n+'</b></div>'; }).join('') : '<p class="vis-nada">Sin motivos anotados todavía.</p>')+'</div></div>'+
     '<div class="vis-h">Día por día</div><div class="vis-sc"><table class="vis-t vis-dd"><thead><tr><th>Día</th>'+M.L.map(function(o){ return '<th>'+esc(o.v.split(' ')[0])+'</th>'; }).join('')+'<th>Total</th><th>Cierre</th></tr></thead><tbody>'+
-      M.dias.slice().reverse().map(function(f){ var S=M.por[f]||{ p:0, c:0, n:0 }; return '<tr><td>'+esc(visFecha(f))+'</td>'+M.L.map(function(o){ var x=o.dias[f]; return '<td>'+(!x ? (sucursalDeVendedor(o.v, f)!==VIS_TIENDA ? '' : f<diaNegocio() ? '<span class="vis-r">sin anotar</span>' : '<span class="vis-g">todavía no</span>') : x.no ? '<span class="vis-g">no trabajó</span>' : (function(z){ return '<b>'+z.p+'</b> <small>('+z.c+')</small>'+(z.ab ? ' <small class="vis-am">'+(f<diaNegocio() ? 'sin cerrar' : 'va contando')+'</small>' : ''); })(visNum(o.v, f, x)))+'</td>'; }).join('')+
+      M.dias.slice().reverse().map(function(f){ var S=M.por[f]||{ p:0, c:0, n:0 }; return '<tr><td>'+esc(visFecha(f))+'</td>'+M.L.map(function(o){ var x=o.dias[f]; return '<td>'+(!x ? (sucursalDeVendedor(o.v, f)!==VIS_TIENDA ? '' : visVentas(o.v, f)>0 && f<diaNegocio() ? '<span class="vis-r">vendió y no anotó</span>' : '<span class="vis-g">—</span>') : x.no ? '<span class="vis-g">no trabajó</span>' : (function(z){ return '<b>'+z.p+'</b> <small>('+z.c+')</small>'+(z.ab ? ' <small class="vis-am">'+(f<diaNegocio() ? 'sin cerrar' : 'va contando')+'</small>' : ''); })(visNum(o.v, f, x)))+'</td>'; }).join('')+
         '<td class="vis-tt"><i style="width:'+Math.round(S.p/max*72)+'%"></i><b>'+(S.n ? S.p : '—')+'</b></td><td>'+visPct(S.c, S.p)+'</td></tr>'; }).join('')+'</tbody></table></div>'+
-    '<p class="vis-nada">Entre paréntesis, cuántas compraron. Lo «sin cerrar» se cuenta igual: las personas que sumó y, como compra, las ventas que cargó ese día.</p></div>';
+    '<p class="vis-nada">Entre paréntesis, cuántas compraron. — = no anotó a nadie (día libre). Lo «sin cerrar» se cuenta igual: las personas que sumó y, como compra, las ventas que cargó ese día.</p></div>';
 }
 function visExcel(ym){
   var M=visMes(ym), H=function(t){ return { v:t, s:1 }; }, n=function(v){ return { v:Number(v)||0, t:'n' }; }, A=[[H('VISITAS EN VENTURA MALL · '+mesNombre(ym).toUpperCase())], [], ['VENDEDOR','DÍAS','ATENDIDAS','COMPRARON','CIERRE %'].concat(VIS_MOT.map(function(x){ return x[2].toUpperCase(); }), ['DÍAS SIN ANOTAR']).map(H)];
   var B=[['DÍA','VENDEDOR','ATENDIDAS','COMPRARON'].concat(VIS_MOT.map(function(x){ return x[2].toUpperCase(); }), ['ESTADO']).map(H)];
   M.L.forEach(function(o){ A.push([o.v, n(o.d), n(o.p), n(o.c), n(o.p ? Math.round(o.c/o.p*100) : 0)].concat(VIS_MOT.map(function(x){ return n(o.m[x[0]]); }), [n(o.falta)])); });
-  M.dias.forEach(function(f){ M.L.forEach(function(o){ var y=o.dias[f], x=y && (y.no ? y : visNum(o.v, f, y)); if(!x && sucursalDeVendedor(o.v, f)!==VIS_TIENDA) return; var ok=x && !x.no; B.push([fmtFecha(f), o.v, ok ? n(x.p) : '', ok ? n(x.c) : ''].concat(VIS_MOT.map(function(k){ return ok ? n((x.m||{})[k[0]]) : ''; }), [x ? (x.no ? 'NO TRABAJÓ' : x.ab ? 'SIN CERRAR' : 'ANOTADO') : (f<diaNegocio() ? 'SIN ANOTAR' : 'TODAVÍA NO')])); }); });
+  M.dias.forEach(function(f){ M.L.forEach(function(o){ var y=o.dias[f], x=y && (y.no ? y : visNum(o.v, f, y)); if(!x && sucursalDeVendedor(o.v, f)!==VIS_TIENDA) return; var ok=x && !x.no; B.push([fmtFecha(f), o.v, ok ? n(x.p) : '', ok ? n(x.c) : ''].concat(VIS_MOT.map(function(k){ return ok ? n((x.m||{})[k[0]]) : ''; }), [x ? (x.no ? 'NO TRABAJÓ' : x.ab ? 'SIN CERRAR' : 'ANOTADO') : (visVentas(o.v, f)>0 ? 'VENDIÓ Y NO ANOTÓ' : '')])); }); });
   var c=[{w:24},{w:20},{w:12},{w:12},{w:18},{w:24},{w:20},{w:14},{w:16},{w:16}];
   downloadBlob(buildXlsx([{ name:'Resumen', cols:c, matrix:A }, { name:'Día por día', cols:c, matrix:B }]), 'visitas-ventura-'+ym+'.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); toast('🚶 Excel de visitas descargado ✓', 'ok');
 }
@@ -77062,7 +77065,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-29-b';
+var PANEL_V='2026-12-29-c';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
