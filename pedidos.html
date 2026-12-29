@@ -1166,6 +1166,10 @@ button.fl-chip{cursor:pointer;font-family:inherit}
 #cta-pane-cuadre.c22-viene::before{content:'🧮 Preparando el Cuadre…';position:absolute;inset:0 0 auto 0;display:grid;place-items:center;height:240px;border-radius:18px;background:linear-gradient(100deg,#e6f6f4 30%,#f7fdfc 50%,#e6f6f4 70%) 0 0/200% 100%;color:#00706b;font-weight:800;font-size:1rem;animation:c22viene 1.2s linear infinite}
 @keyframes c22viene{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){#cta-pane-cuadre.c22-viene::before{animation:none}}
+#cta-pane-ventas.v23-viene{position:relative;min-height:320px;max-height:calc(70vh / var(--vz,1));overflow:hidden}
+#cta-pane-ventas.v23-viene > *{visibility:hidden}
+#cta-pane-ventas.v23-viene::before{content:'📋 Preparando tus ventas…';position:absolute;inset:0 0 auto 0;display:grid;place-items:center;height:240px;border-radius:18px;background:linear-gradient(100deg,#e6f6f4 30%,#f7fdfc 50%,#e6f6f4 70%) 0 0/200% 100%;color:#00706b;font-weight:800;font-size:1rem;animation:c22viene 1.2s linear infinite}
+@media (prefers-reduced-motion:reduce){#cta-pane-ventas.v23-viene::before{animation:none}}
 .cua-t{font-size:.68rem;font-weight:800;color:var(--teal);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
 /* 🏁 (§4pj, 166) La carrera del mes */
 .pcar-ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
@@ -5491,13 +5495,17 @@ function glSigue(){
       <div id="cx-vivo"></div>
       <div id="cta-stc"></div><!-- 🔧 (20/11) lo cobrado por ATC contra costo, aparte: no suma a las ventas -->
       <div id="cx-dup"></div>
+      <div id="v23-libro"><!-- 📋✨ (29/12, diseño 23) la lista de ventas: la viste `ventas23/`; sin eso, esta caja no se nota -->
+      <div id="v23-cab" hidden></div>
       <div id="cx-chips"></div>
       <div class="metodos-line" id="cta-resumen"></div>
       <div id="cx-tcol" class="tcol-bar" hidden></div>
       <div class="tw tw-tall" id="cx-tw"><table id="tbl-conta"></table></div>
       <!-- 🃏 (§4jw, E) Las mismas ventas en tarjetas, solo en pantalla angosta (iPad parado y celular). -->
       <div id="cx-cards" class="cx-cards"></div>
+      <div id="v23-lista" hidden></div>
       <div id="cta-empty" class="empty">No hay pedidos en este período.</div>
+      </div>
       </div>
     </div>
   </div>
@@ -15766,8 +15774,30 @@ function llenarSelectContaVendedor(){
   // cada pestaña recuerda su propia elección.
   ['cta-vendedor','cua-vendedor'].forEach(llenarUnSelectVendedor);
 }
+/* 🔒 (29/12, dueño, con el diseño de Ventas de Jarvis: «cada vendedor fijo en su nombre») CONTABILIDAD → VENTAS: quien entró al panel como vendedor
+   (`quienSesion`) ve SOLO sus ventas: el desplegable queda con su nombre, sin «Todos» ni los demás, y Cobranza igual. Con la contraseña de
+   Administración (`UNLOCKED`), o entrando como Eduardo, Administración, Contabilidad o Logística, sigue como siempre. ⚠️ Es solo lo que se ve en
+   pantalla, no un candado: con «¿No sos…?» se puede entrar con otro nombre (el ingreso con contraseña está en espera por decisión del dueño).
+   Mayoristas, el Cuadre y los retiros no cambian. En Playwright, solo con `QUIEN_PRUEBA`. `tests/test_ventas23.js`. */
+function ctaVendFijo(){
+  try{
+    if(UNLOCKED || !quienActivo() || quienRol()) return '';
+    var s=quienSesion(); if(!s || contaExcluido(s) || esVendedorLite(s)) return '';
+    for(var i=0;i<VENDEDORES.length;i++) if(mismoVendedor(VENDEDORES[i], s)) return VENDEDORES[i];
+  }catch(e){}
+  return '';
+}
+/* Pone (o saca) el nombre fijo. La llama `renderConta` antes de leer el filtro: así vale aunque algo haya vaciado el desplegable. */
+function ctaVendFijar(){
+  var s=document.getElementById('cta-vendedor'); if(!s || contaAmbito()==='mayor') return;
+  var f=ctaVendFijo(), era=s.getAttribute('data-fijo')||'';
+  if(f!==era) llenarUnSelectVendedor('cta-vendedor'); else if(f && s.value!==f) s.value=f;
+}
 function llenarUnSelectVendedor(id){
   var sel=document.getElementById(id); if(!sel) return;
+  var fijo=id==='cta-vendedor' ? ctaVendFijo() : '';
+  if(id==='cta-vendedor'){ sel.setAttribute('data-fijo', fijo); sel.disabled=!!fijo; sel.title=fijo ? 'Tus ventas. Para ver las de todos hace falta la contraseña de Administración' : ''; }
+  if(fijo){ sel.innerHTML='<option>'+esc(fijo)+'</option>'; sel.value=fijo; return; }
   var actual=sel.value||'';
   // Se agrupa por nombre NORMALIZADO: si no, "Carola Chavez" y "Carola Chávez" salían dos veces.
   var seen={}, list=[];
@@ -16687,6 +16717,7 @@ function cbzDatos(){
 }
 function cbzVendSelHtml(){
   if(contaAmbito()==='mayor') return '';
+  var fijo=ctaVendFijo(); if(fijo){ CBZ.vend=fijo; return '<span class="cbz-vend">Vendedor <b>'+esc(fijo)+'</b></span>'; }   // 🔒 (29/12)
   var seen={}, L=[];
   STATE.forEach(function(p){ if(!p || fueraDeConta(p, 'tienda') || esBorrador(p)) return; var n=nombreCanonico(p.vendedor||''), k=normNombre(n); if(k && !seen[k]){ seen[k]=1; L.push(n); } });
   L.sort(function(a,b){ return a.localeCompare(b,'es'); });
@@ -16699,7 +16730,7 @@ function cbzAbrir(tab){
      Ventas (el equipo) la ventana muestra lo que va a entrar. */
   CBZ.tab=tab || (mayor ? 'cli' : 'ent'); if(!mayor && CBZ.tab!=='ent') CBZ.tab='ent';
   CBZ.tramo=''; CBZ.cli=''; CBZ.sel={};
-  if(!mayor){ var vs=((document.getElementById('cta-vendedor')||{}).value||'').trim(); CBZ.vend=vs; } else CBZ.vend='';
+  if(!mayor){ var vs=((document.getElementById('cta-vendedor')||{}).value||'').trim(); CBZ.vend=ctaVendFijo()||vs; } else CBZ.vend='';
   POR_COBRAR_VOLVER=null;
   openModal('<div class="modal-h" style="background:#0f766e"><h3>⏳ Cobranza · '+(mayor?('🏭 '+esc(mayoristasTxt())):'📋 el equipo')+'</h3><button class="modal-x" onclick="closeModal()">✕</button></div>'+
     '<div class="modal-b cbz" id="cbz"></div>', true);
@@ -17378,6 +17409,7 @@ function cxTopPintar(list, vSel, R){
   var el=document.getElementById('cx-top'), pane=document.getElementById('cta-pane-ventas'); if(!el || !pane) return;
   var on=cxTopActivo();
   pane.classList.toggle('cx-nuevo', on); el.hidden=!on;
+  pane.classList.toggle('v23-on', v23On());
   if(!on){ el.innerHTML=''; el._h=''; return; }
   if(esqCargando()){ el.innerHTML=esqContaHtml(); el._h=''; var _v=document.getElementById('cta-empty'); if(_v) _v.style.display='none'; return; }   // ⏳ (V6)
   var M=CX_TOP_M||{ vendido:0, cobrado:0, falta:0, nDeben:0, n:0 };
@@ -17435,6 +17467,8 @@ function cxTopPintar(list, vSel, R){
       '<button type="button" class="ah-go" onclick="compsAbrir()">📁 Comprobantes</button><button type="button" class="ah-go" id="cbz-btn2" onclick="cbzAbrir()">📅 Cobranza</button>'+(tr4CmpVe()?'<button type="button" class="ah-go" id="tr4-cmp-btn2" onclick="tr4CmpDesdeConta()">⬆️ Comparar con el TR4</button>':'')+
       cajaBotonesHtml('ah-go')+'</div></div>';   // 🏬 (14/11, mejora 254)
   var h=izq+der;
+  /* 📋✨ (29/12, diseño 23) `ventas23/` dibuja lo mismo con otra ropa, con estos mismos números y botones */
+  if(v23On()){ try{ V23.arriba(el, { list:list, vSel:vSel, R:R, M:M, I:I, V:V, resto:resto, av:_AV, q:q, K:K, D:D, stc:stc }); return; }catch(e){ if(window.console) console.warn('v23', e); } }
   if(el._h!==h){ el.innerHTML=h; el._h=h; }
   try{ lbMontoEntero(el); }catch(e){}
 }
@@ -17540,6 +17574,7 @@ function ctaStcPintar(){
 }
 function renderConta(){
   var tbl=document.getElementById('tbl-conta'); if(!tbl) return;
+  ctaVendFijar();   // 🔒 (29/12) la vendedora que entró, fija en su nombre
   try{ nxPstBoton(); }catch(e){}   // 🧾 (§4js, C2) cuántos pagos sin terminar
   try{ cajaBotonesPintar(); }catch(e){}   // 🏬 (14/11, mejora 254) «Caja de Ventura Sur»
   var list=contaLista();
@@ -17612,12 +17647,13 @@ function renderConta(){
       : 'No hay pedidos en este período.';
   }
   tbl.style.display=list.length?'table':'none';
-  if(!list.length){ CTA_VISTA_IDS=[]; tbl.innerHTML=''; try{ cxCardsPintar([], list); }catch(e){} try{ tblBarPintar('conta'); }catch(e){} return; }
+  if(!list.length){ CTA_VISTA_IDS=[]; tbl.innerHTML=''; v23Lista([], list); try{ cxCardsPintar([], list); }catch(e){} try{ tblBarPintar('conta'); }catch(e){} return; }
   var _todas=list; list=ctaOrdenar(cxFiltrar(list));   // 🗂️ (§4nr, 33) con el orden elegido en esta compu
   CTA_VISTA_IDS=list.map(function(p){ return String(p.id); });   // ◀ ▶ (297) la ficha sigue la tabla como se ve
   var _abre=ctaNavVa() ? 'ctaAbrirDeLista' : 'showContaModal', _cpl=ctaProdVe();
   var _est=false; try{ _est=vdVa('CTA_ESTADO_PRUEBA'); }catch(e){}   // 🎨 (16/11, mejora 419) si pagó o debe, a la vista en cada fila
   try{ cxCardsPintar(list, _todas); }catch(e){}
+  if(v23Lista(list, _todas)){ tbl.innerHTML=''; tbl.style.display='none'; try{ tblBarPintar('conta'); twMasPintar('cx-tw'); }catch(e){} return; }   // 📋✨ (29/12) lista simple o fichas: la tabla de 14 columnas no hace falta
   var head='<thead><tr>'+ctaTh('ing','Ingresado')+ctaTh('ent','Entrega agendada')+ctaTh('nota','N° Nota')+ctaTh('vend','Vendedor')+ctaTh('cli','Cliente')+ctaTh('tipo','Entrega')+ctaTh('cel','Celular')+
            '<th>Productos</th>'+ctaTh('fact','Facturar a')+ctaTh('nit','NIT')+ctaTh('pago','Pago')+'<th>Pagos recibidos</th>'+ctaTh('env','Recargo entrega')+'<th>Observaciones</th></tr></thead>';
   tbl.innerHTML=head+'<tbody>'+trozosHtml('conta', list, function(p){
@@ -17949,6 +17985,7 @@ function cxChipDef(F){
   /* ✨ (§4mg) Dos filtros más que abre «Para hacer» (no tienen chip propio): cobradas de más y recargos por cobrar. */
   if(F.k==='exc') return { k:'exc', f:function(p){ return excesoCobro(p)>0.005; } };
   if(F.k==='envf') return { k:'envf', f:function(p){ return envioPorCobrar(p)>0.005; } };
+  if(F.k==='dia') return { k:'dia', v:F.v, f:function(p){ return String(contaFechaMesBase(p)||'').slice(0, F.v.length)===F.v; } };   // 📊 (29/12, diseño 23) las barritas por día
   if(F.k==='sdoc') return { k:'sdoc', f:function(p){ return docVentaFalta(p); } };   // 🧾 (06/11)
   return CX_CHIPS.filter(function(c){ return c.k===F.k; })[0]||null;
 }
@@ -17974,7 +18011,7 @@ function cxChipsPintar(list, porMet, tot){
   if(c2) h=m420Html(h, tot||{});   // 🎨 (16/11, mejora 420) «Estado» y «Cómo pagaron», cada uno en su renglón
   box.innerHTML='<div class="cx-chips'+(c2 ? ' m420' : '')+'">'+h+'</div>'+
     ((act || ang) ? ('<div class="cx-chips-pie">'+
-      (act ? ('Mostrando <b>'+vis+'</b> de '+list.length+' en la '+(cxModoTarjetas()?'lista':'tabla')+' · <a onclick="cxFiltro(null)">✕ ver todas</a>') : '')+
+      (act ? ('Mostrando <b>'+vis+'</b> de '+list.length+' en la '+((cxModoTarjetas() || (v23On() && V23.forma()!=='tabla'))?'lista':'tabla')+' · <a onclick="cxFiltro(null)">✕ ver todas</a>') : '')+
       (ang ? ('<button type="button" class="btn btn-ghost btn-sm cx-vista-btn" onclick="cxVistaCambiar()">'+(cxModoTarjetas()?'📋 Ver como tabla':'🃏 Ver en tarjetas')+'</button>') : '')+
      '</div>') : '');
 }
@@ -17986,7 +18023,7 @@ function cxFiltro(k, v){
 /* E · tarjetas en pantalla angosta (iPad parado y celular). En la ancha sigue la tabla. */
 var CX_ANGOSTO=900;
 function cxAngosto(){ try{ return window.matchMedia ? matchMedia('(max-width:'+(CX_ANGOSTO-1)+'px)').matches : (window.innerWidth<CX_ANGOSTO); }catch(e){ return false; } }
-function cxModoTarjetas(){ return cxAngosto() && cxLS('me_cx_tabla')!=='1'; }
+function cxModoTarjetas(){ if(v23On()) return false; return cxAngosto() && cxLS('me_cx_tabla')!=='1'; }
 function cxVistaCambiar(){ cxLS('me_cx_tabla', cxModoTarjetas() ? '1' : null); renderConta(); }
 (function(){
   try{
@@ -23624,6 +23661,43 @@ function c22Pintar(d){
   }catch(e){ c22Espera(false); if(window.console) console.warn('c22', e); }
 }
 window.addEventListener('load', function(){ setTimeout(function(){ try{ if(vdVa('CUA22_PRUEBA')) c22Bajar(); }catch(e){} }, 1500); });
+/* 📋✨ (29/12, diseño 23 de Jarvis) CONTABILIDAD → VENTAS CON OTRA ROPA. `ventas23/` (ventas23.js, .css y las ilustraciones) dibuja «Para hacer», el
+   resumen y la lista (simple, 14 columnas o fichas) con lo que `renderConta`, `renderContaMetrics` y `cxHacerDatos` ya calcularon: solo
+   presentación. Mayoristas sigue como estaba. Se baja sola al abrir el panel y, si Ventas se abre antes, espera con un cartel (`v23-viene`, tope
+   `V23_TOPE_MS`); si no baja, se ve lo de antes. ⚠️ Al cambiar algo de esa carpeta, subir `V23_V`. En Playwright apagado salvo `VTA23_PRUEBA`.
+   `tests/test_ventas23.js`. */
+var V23_V='20261229a', V23_PIDE=0, V23_TOPE_MS=4000, V23_MAL=false, _v23T=0;
+function v23Va(){ try{ return vdVa('VTA23_PRUEBA') && cxTopActivo(); }catch(e){ return false; } }
+function v23On(){ return !!window.V23 && v23Va(); }
+function v23Espera(si){
+  var p=document.getElementById('cta-pane-ventas'); clearTimeout(_v23T); if(!p) return;
+  p.classList.toggle('v23-viene', !!si);
+  if(si) _v23T=setTimeout(function(){ v23Espera(false); }, V23_TOPE_MS);
+}
+function v23Bajar(){
+  if(window.V23 || (V23_PIDE && Date.now()-V23_PIDE<60000)) return; V23_PIDE=Date.now();
+  [].slice.call(document.querySelectorAll('.v23-pide')).forEach(function(x){ x.remove(); });
+  V23_MAL=false; var mal=function(){ V23_MAL=true; l.remove(); v23Espera(false); };
+  var l=document.createElement('link'); l.className='v23-pide'; l.rel='stylesheet'; l.href='ventas23/ventas23.css?v='+V23_V;
+  l.onload=function(){ var s=document.createElement('script'); s.className='v23-pide'; s.src='ventas23/ventas23.js?v='+V23_V;
+    s.onload=function(){ try{ var p=document.getElementById('cta-pane-ventas'); if(p && p.offsetParent!==null) renderConta(); }catch(e){ if(window.console) console.warn('v23', e); } v23Espera(false); };
+    s.onerror=function(){ s.remove(); mal(); }; document.body.appendChild(s); };
+  l.onerror=mal;
+  document.head.appendChild(l);
+}
+/* La lista de abajo: devuelve true si ya la dibujó (simple o fichas) y la tabla de 14 columnas no hace falta. */
+function v23Lista(list, todas){
+  try{
+    if(v23On()) return V23.lista(list, todas);
+    var a=document.getElementById('v23-cab'), b=document.getElementById('v23-lista'); if(a) a.hidden=true; if(b){ b.hidden=true; b.innerHTML=''; b._h=''; }
+    if(!v23Va()){ v23Espera(false); return false; }
+    var primera=!V23_PIDE || (!V23_MAL && Date.now()-V23_PIDE<V23_TOPE_MS);
+    v23Bajar();
+    if(primera && !document.getElementById('cta-pane-ventas').classList.contains('v23-viene')) v23Espera(true);
+  }catch(e){ v23Espera(false); if(window.console) console.warn('v23', e); }
+  return false;
+}
+window.addEventListener('load', function(){ setTimeout(function(){ try{ if(v23Va()) v23Bajar(); }catch(e){} }, 1200); });
 /* 🔎 Qué se busca en cada renglón del detalle: todo lo que la persona ve en la fila.
    El monto se compara con y sin formato ("5500", "5.500,00" y "5500,00" encuentran lo
    mismo), porque nadie escribe los puntos de los miles. */
@@ -42921,12 +42995,12 @@ document.addEventListener('click', function(e){
   if(b && !b.contains(e.target)){ var k=TBL_ABIERTO; TBL_ABIERTO=''; tblBarPintar(k); }
 });
 /* Los títulos que ordenan, con sus nombres (los de la tabla de Administración que ya existían siguen con `sh`) */
-var TBL_ORDEN_TXT={ num:'N°', fecha:'Entrega', vendedor:'Vendedor', cliente:'Cliente', zona:'Zona', saldo:'Saldo', estado:'Estado', oc:'N° OC', turno:'Turno', vehiculo:'Vehículo',
+var TBL_ORDEN_TXT={ tot:'Importe', num:'N°', fecha:'Entrega', vendedor:'Vendedor', cliente:'Cliente', zona:'Zona', saldo:'Saldo', estado:'Estado', oc:'N° OC', turno:'Turno', vehiculo:'Vehículo',
   ing:'Ingresado', ent:'Entrega agendada', nota:'N° Nota', vend:'Vendedor', cli:'Cliente', tipo:'Entrega', cel:'Celular', fact:'Facturar a', nit:'NIT', pago:'Pago (lo que falta)', env:'Recargo entrega' };
 function tblBarPintar(k){
   var D=TBL_DEF[k], el=document.getElementById(D.bar); if(!el) return;
   var tabla=document.getElementById(D.tabla);
-  var ver=tblActivo() && tabla && tabla.style.display!=='none' && (k!=='admin' || admVista()==='tabla') && (k!=='conta' || !cxModoTarjetas());
+  var ver=tblActivo() && tabla && tabla.style.display!=='none' && (k!=='admin' || admVista()==='tabla') && (k!=='conta' || (!cxModoTarjetas() && !(v23On() && V23.forma()!=='tabla')));
   el.hidden=!ver; if(!ver){ el.innerHTML=''; return; }
   var P=tblPref(k), n=D.cols.length-P.ocultas.length, sk=k==='admin' ? SORT_KEY : CTA_SORT.k, sd=k==='admin' ? SORT_DIR : CTA_SORT.dir;
   var cambiado=P.ocultas.length || sk;
@@ -42967,6 +43041,7 @@ function ctaOrdenar(list){
     case 'nit':  return String(p.nit||'').replace(/\D/g,'');
     case 'pago': return contaFaltaCobrar(p);
     case 'env':  return envioTotal(p);
+    case 'tot':  return ventaTotal(p);   // 📋✨ (29/12, diseño 23) la columna «Importe» de la lista simple
     default:     return '';
   } };
   var d=CTA_SORT.dir;
@@ -47230,6 +47305,7 @@ function quienElegir(v, rol){
   var m=document.getElementById('mis-vendedor'); if(m) m.value=v;
   /* Contabilidad: el vendedor elegido (o «Todos» para logística y administración) */
   QUIEN_CONTA_PUESTO={};
+  try{ ctaVendFijar(); }catch(e){}   // 🔒 (29/12) saca (o pone) el nombre fijo de Ventas antes de elegir
   ['cta-vendedor','cua-vendedor'].forEach(function(id){ var s=document.getElementById(id); if(!s) return;
     if(!v){ s.value=''; return; }
     var L=[].map.call(s.options, function(o){ return o.value; }).filter(Boolean); s.value=''; quienContaPoner(s, L); });
@@ -48803,6 +48879,7 @@ function mostrarBotonesTodos(){
   try{ prmBotonPintar(); }catch(e){}      // 💵 (mejoras 462 y 466) «Precios del mes», solo con la contraseña
   try{ tr4CmpBotonPintar(); }catch(e){}   // ⬆️ (10/12) «Comparar con el TR4», solo con la contraseña (en prueba)
   if(!UNLOCKED && contaTab()==='proy'){ segSet('cta-tab','ventas'); setContaTab('ventas'); }
+  else if(ctaVendFijo()!==((document.getElementById('cta-vendedor')||document.body).getAttribute('data-fijo')||'')) try{ ctaVendFijar(); renderContaSiActiva(); }catch(e){}   // 🔒 (29/12)
   if(!UNLOCKED){ MIS_TODOS=false; CHO_TODOS=false; }
   pintarBotonTodos('mis-todos-btn', MIS_TODOS);
   pintarBotonTodos('cho-todos-btn', CHO_TODOS);
@@ -85793,8 +85870,8 @@ var ASIS_AYUDA=[
   { q:'¿Cómo corrijo un pedido que ya guardé?', k:'editar corregir cambiar pedido modificar', v:'mis', f:['#mis-q','#mis-lista','#mis-vendedor'], p:['En 📋 Mis pedidos tocá el pedido y después ✏️ Editar.','Cambiá lo que haga falta y guardá.','Si ya tiene pagos registrados, la plata se corrige en Contabilidad.'] },
   { q:'¿Cómo asigno un camión?', k:'camion vehiculo chofer asignar logistica carga', solo:'adm', v:'admin', f:['#carga-viva','#carga-viva-linea','#view-admin [onclick="abrirCarga()"]'], p:['En 🔒 Administración, mirá «Sin vehículo» en los camiones.','Tocá el pedido y elegí el vehículo: el chofer se pone solo.','Los tildes de la lista de carga dicen qué ya se cargó.'] },
   { q:'¿Cómo hago el cierre de entregas?', k:'cierre entregas entregado tildar 16:30', solo:'adm', v:'admin', f:['#view-admin [onclick="abrirCierreEntregas()"]'], p:['Desde las 16:30 tocá «✅ Cierre de entregas».','Tildá uno por uno lo que salió (nada viene tildado). Lo que no salió: «📅 No salió · reprogramar».','Confirmá: lo tildado queda marcado como entregado.'] },   // ✏️ (18/10, §4ls Cie-C6) desde el 12/10 nada viene tildado
-  { q:'¿Cómo registro un pago en Contabilidad?', k:'contabilidad registrar pago cobro ficha venta', v:'conta', f:'#cta-metrics', p:['En 🧾 Contabilidad tocá la venta (o «Ver quiénes» en las ventas con saldo).','En la ficha, «💵 Registrar un pago»: el monto, el N° de nota del recibo, el método y la foto del comprobante.','Cuando ya lo cargaste en el sistema, tocá «✅ Pago registrado en sistema».','🎬 Hay un video de cómo cobrar el saldo: «▶️ Ver el video».'], vid:'pago' },
-  { q:'¿Cómo anoto un retiro de efectivo?', k:'retiro efectivo plata caja rendir', v:'conta', f:'#cx-grupos', p:['En 🧾 Contabilidad tocá «💵 Retiro de efectivo».','Elegí quién entrega y quién retira, el monto y las notas.','En el Cuadre, «👛 Quién tiene el efectivo» te lo arma solo con «Retiro».'] },
+  { q:'¿Cómo registro un pago en Contabilidad?', k:'contabilidad registrar pago cobro ficha venta', v:'conta', f:['#v23-lista','#cta-metrics'], p:['En 🧾 Contabilidad tocá la venta (o «Ver quiénes» en las ventas con saldo).','En la ficha, «💵 Registrar un pago»: el monto, el N° de nota del recibo, el método y la foto del comprobante.','Cuando ya lo cargaste en el sistema, tocá «✅ Pago registrado en sistema».','🎬 Hay un video de cómo cobrar el saldo: «▶️ Ver el video».'], vid:'pago' },
+  { q:'¿Cómo anoto un retiro de efectivo?', k:'retiro efectivo plata caja rendir', v:'conta', f:['#v23-retiro','#cx-grupos'], p:['En 🧾 Contabilidad tocá «💵 Retiro de efectivo».','Elegí quién entrega y quién retira, el monto y las notas.','En el Cuadre, «👛 Quién tiene el efectivo» te lo arma solo con «Retiro».'] },
   /* ➕ (12/10, G) */
   { q:'¿Cómo cambio el día de entrega (reprogramar)?', k:'reprogramar cambiar dia fecha mover postergar adelantar entrega turno', v:'mis', vid:'repro', f:['#mis-q','#mis-lista','#mis-vendedor'], p:['En 📋 Mis pedidos tocá el pedido y después ✏️ Editar.','Cambiá el día y el turno: el cupo de cada turno se ve al lado.','Guardá y mandale al cliente el mensaje del día nuevo (sale armado).','Logística también puede moverlo desde Administración con «📅 Reprogramar».'] },
   { q:'¿Cómo cobro el flete (recargo por entrega)?', k:'flete recargo envio entrega delivery cobrar transporte', v:'form', f:['#wrap-envio','#f-envio'], p:['En el pedido, escribí el monto en «🚚 Recargo por entrega».','Si ya lo cobraste, marcá «¿ya lo cobraste? SÍ» y adjuntá el comprobante.','Si se cobra al entregar, queda «por cobrar» y lo registra Contabilidad.','El flete no baja el saldo de la venta: se cobra aparte.'] },
