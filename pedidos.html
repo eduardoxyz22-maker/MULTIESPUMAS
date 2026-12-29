@@ -195,26 +195,47 @@ input.err,textarea.err,select.err{border-color:var(--red);box-shadow:0 0 0 3px v
 .prod-card .prod-precio{text-align:right}
 /* 💵 (31/10) En una venta el precio c/u es obligatorio (`precioObligatorio`): el asterisco como el de los campos de arriba. */
 #view-form.precio-oblig .prod-precio-w .mini-lb::after{content:' *';color:var(--red,#dc2626);font-weight:800}
-/* 🏷️ La calculadora de descuento de cada producto (29/12). */
-.prod-dc{margin-top:8px}
-.dc-b{border:1px solid var(--teal-border,#99ddd9);background:#fff;color:var(--teal-dk);font:inherit;font-size:.8rem;font-weight:700;border-radius:999px;padding:7px 13px;min-height:36px;cursor:pointer}
+/* 🏷️ La calculadora de descuento de cada producto (29/12). Versión B «Ficha de precio»: abajo de los campos, una etiqueta partida: a la izquierda la lista tachada y el ahorro,
+   a la derecha la insignia «−45 %» y el precio final grande. Se acomoda por el ancho de la tarjeta (`@container`), no por el de la pantalla. */
+.prod-dc{margin-top:10px;container-type:inline-size}
+.dc-b{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--teal-border,#99ddd9);background:#fff;color:#0b6f68;font:inherit;font-size:.82rem;font-weight:700;border-radius:10px;padding:0 13px;min-height:38px;cursor:pointer;touch-action:manipulation}
+.dc-b svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dc-b .dc-v{width:14px;height:14px}.dc-b[aria-expanded=true] .dc-v{transform:rotate(180deg)}
 .dc-b[aria-expanded=true]{background:var(--teal-lt,#e6f7f6)}
-.dc-c{margin-top:8px;border:1px solid var(--teal-border,#99ddd9);border-radius:12px;background:#f5fcfb;padding:11px 12px}
+.dc-c{margin-top:8px;border:1px solid #d5e8e7;border-radius:14px;background:#fff;padding:12px;display:grid;gap:10px}
 .dc-c[hidden]{display:none!important}
-.dc-f{display:flex;flex-wrap:wrap;gap:9px 12px;align-items:flex-end}
-.dc-f label{display:grid;gap:3px;font-size:.74rem;font-weight:700;color:var(--muted)}
-.dc-f input{text-align:right;width:130px;max-width:100%}
-.dc-pc{display:flex;align-items:center;gap:5px}.dc-pc input{width:76px}.dc-pc i{font-style:normal;font-size:1rem;color:var(--text)}
-.dc-ch{display:flex;flex-wrap:wrap;gap:6px}
-.dc-ch button{border:1px solid var(--gray-md);background:#fff;color:var(--text);font:inherit;font-size:.8rem;font-weight:700;border-radius:9px;padding:0 11px;min-height:40px;cursor:pointer}
-.dc-ch button[aria-pressed=true]{background:var(--teal-dk);border-color:var(--teal-dk);color:#fff}
-.dc-r{margin-top:10px;font-size:.84rem;color:var(--muted)}.dc-r.mal{color:var(--red);font-weight:700}
-.dc-r.ok{display:flex;flex-wrap:wrap;gap:8px;color:var(--text)}
-.dc-r.ok>span{flex:1 1 140px;border-radius:10px;padding:8px 12px;display:grid;gap:1px}
-.dc-r small{font-size:.74rem;font-weight:700}.dc-r b{font-size:1.12rem;white-space:nowrap}
-.dc-r .dc-a{background:#fff4df;color:#7c4b00}.dc-r .dc-t{background:#0b7f77;color:#fff}
-.dc-r.ok>.dc-n{flex:1 1 100%;padding:0 2px;font-size:.8rem;color:#33505a}
-@media(pointer:coarse),(max-width:640px){.dc-b,.dc-ch button{min-height:44px}.dc-f input{font-size:16px}}
+.dc-f{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px}
+.dc-f label{display:grid;gap:4px;min-width:0;font-size:.76rem;font-weight:600;color:#55656c}
+.dc-pc{position:relative;display:block}.dc-pc i{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-style:normal;font-size:.9rem;font-weight:600;color:#55656c;pointer-events:none}
+.dc-bs i{right:auto;left:13px}
+.dc-f .dc-pc input{width:100%;min-width:0;height:44px;padding:0 34px 0 10px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.dc-f .dc-bs input{padding:0 13px 0 38px}
+.dc-ch{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.dc-ch button{border:1px solid #d5e0e1;background:#fff;color:#33505a;font:inherit;font-size:.8rem;font-weight:700;border-radius:9px;padding:0;min-height:36px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.dc-ch button[aria-pressed=true]{background:var(--teal-lt,#e6f7f6);border-color:#0b7f77;color:#0b6f68}
+.dc-b:focus-visible,.dc-ch button:focus-visible{outline:2px solid #0b7f77;outline-offset:2px}
+.dc-r{font-size:.84rem;line-height:1.35;color:#55656c}.dc-r.mal{color:#b42318;font-weight:700}
+.dc-r.ok{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);margin-top:2px;color:var(--text)}
+.dc-r.ok>span{min-width:0;display:flex;flex-direction:column;justify-content:flex-end;padding:11px 14px 10px}
+.dc-r small{font-size:.76rem;font-weight:600}
+.dc-r b{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.dc-r .dc-a{background:#fff6e5;color:#7c4b00;border-radius:12px 0 0 12px}.dc-r .dc-a b{font-size:1.06rem;line-height:1.35}
+.dc-r .dc-antes{margin-bottom:auto;padding-bottom:5px;color:#5f6b70;font-weight:500;white-space:nowrap}.dc-antes s{font-variant-numeric:tabular-nums;text-decoration-thickness:1.5px}
+.dc-r .dc-t{position:relative;background:#0b7f77;color:#fff;border-radius:0 12px 12px 0;border-left:2px dashed #fff}.dc-r .dc-t b{font-size:1.6rem;line-height:1.2}
+.dc-tl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 6px;margin-bottom:auto;padding-bottom:4px}
+.dc-i{font-style:normal;font-size:.8rem;font-weight:800;line-height:1.3;color:#5c3700;background:#ffdf9e;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.dc-t::before,.dc-t::after{content:'';position:absolute;left:-8px;width:14px;height:14px;border-radius:50%;background:#fff}
+.dc-t::before{top:-7px}.dc-t::after{bottom:-7px}
+.dc-r.ok>.dc-n{grid-column:1/-1;display:block;padding:9px 2px 0;font-size:.8rem;color:#33505a}
+@container (max-width:380px){.dc-c{padding:9px}.dc-li{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.dc-r.ok>span{padding:9px 10px 8px}.dc-r.ok>.dc-a{padding-right:4px}.dc-r .dc-a b{font-size:.98rem}.dc-r .dc-t b{font-size:1.24rem;line-height:1.3}.dc-ch{gap:3px}.dc-i{font-size:.75rem;padding:2px 5px}}
+@container (max-width:297px){.dc-ch{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}}
+@container (max-width:264px){.dc-r.ok{grid-template-columns:minmax(0,1fr)}.dc-r .dc-a{border-radius:12px 12px 0 0}.dc-r .dc-t{border-left:0;border-top:2px dashed #fff;border-radius:0 0 12px 12px}.dc-t::before,.dc-t::after{top:-8px;bottom:auto;left:-7px}.dc-t::after{left:auto;right:-7px}}
+@media(hover:hover){.dc-b:hover{background:var(--teal-lt,#e6f7f6)}.dc-ch button:hover{border-color:#0b7f77}}
+@media(pointer:coarse),(max-width:640px){.dc-b,.dc-ch button{min-height:44px}.dc-f .dc-pc input{font-size:16px}}
+.dc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.dc-c{position:relative}.dc-r{scroll-margin-bottom:24px}
+/* en el celular el resultado va antes de los botones rápidos: con el teclado abierto se ve cuánto queda */
+@media(max-width:640px){.dc-c:not([hidden]){display:flex;flex-direction:column}.dc-ch{order:2;margin-top:10px}.dc-r{scroll-margin-bottom:104px}}
+@media(prefers-reduced-motion:no-preference){.dc-b,.dc-ch button{transition:background-color .15s,border-color .15s,color .15s}.dc-v{transition:transform .15s}}
 /* Subtotal de la línea: se actualiza solo al escribir el precio o la cantidad. */
 .prod-rpt{display:grid;grid-template-columns:150px 1fr;gap:2px 8px;align-items:end;margin-top:8px;padding-top:8px;border-top:1px dashed var(--rpt-border)}
 .prod-rpt .mini-lb{margin-bottom:0}
@@ -14075,39 +14096,48 @@ function descNum(n){ return String(n).replace('.', ','); }
 function descFila(card, pIn, q){
   if(!vdVa('DESCUENTO_PRUEBA')) return null;
   var w=document.createElement('div'); w.className='prod-dc';
-  w.innerHTML='<button type="button" class="dc-b" aria-expanded="false">🏷️ Descuento %</button><div class="dc-c" hidden><div class="dc-f">'+
-    '<label><span>Precio de lista</span><input type="text" inputmode="decimal" class="dc-l" placeholder="Bs" autocomplete="off"></label>'+
-    '<label><span>Descuento</span><span class="dc-pc"><input type="text" inputmode="decimal" class="dc-p" placeholder="0" autocomplete="off"><i>%</i></span></label>'+
-    '<div class="dc-ch" role="group" aria-label="Descuentos rápidos">'+[10,20,30,40,45,50].map(function(n){ return '<button type="button" data-p="'+n+'">'+n+' %</button>'; }).join('')+'</div></div>'+
-    '<div class="dc-r" role="status"></div></div>';
-  var g=function(c){ return w.querySelector(c); }, b=g('.dc-b'), c=g('.dc-c'), l=g('.dc-l'), p=g('.dc-p'), r=g('.dc-r'), propio=false, ult=null;   // `ult` = el precio final que puso la calculadora
-  var poner=function(v){ ult=v; propio=true; pIn.value=v; pIn.dispatchEvent(new Event('input',{ bubbles:true })); propio=false; };
-  var pct=function(){ return parseMonto(String(p.value||'').replace('%','')); };
+  w.innerHTML='<button type="button" class="dc-b" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 13.2 13.2 20a2 2 0 0 1-2.8 0L3 12.6V4a1 1 0 0 1 1-1h8.6L20 10.4a2 2 0 0 1 0 2.8z"/><circle cx="7.8" cy="7.8" r="1.3"/></svg>Descuento %<svg class="dc-v" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button><div class="dc-c" hidden><div class="dc-f">'+
+    '<label><span>Precio de lista</span><span class="dc-pc dc-bs"><i>Bs</i><input type="text" inputmode="decimal" class="dc-l" placeholder="0" autocomplete="off"></span></label>'+
+    '<label><span>Descuento</span><span class="dc-pc"><input type="text" inputmode="decimal" class="dc-p" placeholder="0" autocomplete="off"><i>%</i></span></label></div>'+
+    '<div class="dc-ch" role="group" aria-label="Descuentos rápidos">'+[10,20,30,40,45,50].map(function(n){ return '<button type="button" data-p="'+n+'">'+n+'&nbsp;%</button>'; }).join('')+'</div>'+
+    '<div class="dc-r"></div><span class="dc-sr" role="status"></span></div>';
+  var g=function(c){ return w.querySelector(c); }, b=g('.dc-b'), c=g('.dc-c'), l=g('.dc-l'), p=g('.dc-p'), r=g('.dc-r'), propio=false, ult=null, aMano=false, dice=null;   // `ult` = el precio final que puso la calculadora · `aMano` = el final lo escribió ella y pasa la lista
+  var decir=function(){ clearTimeout(dice); dice=setTimeout(function(){ g('.dc-sr').textContent=r.innerText.replace(/\s+/g,' ').trim(); }, 700); };   // un solo aviso al lector de pantalla, no uno por tecla
+  var aLaVista=function(){ try{ r.scrollIntoView({ block:'nearest' }); }catch(e){} };
+  var poner=function(v){ ult=v; aMano=false; propio=true; pIn.value=v; pIn.dispatchEvent(new Event('input',{ bubbles:true })); propio=false; };
+  var ptxt=function(){ return String(p.value||'').replace('%','').trim().replace(/^[.,](?=\d)/,'0,').replace(/(\d)[.,]$/,'$1'); };
+  var pct=function(){ return parseMonto(ptxt()); };
   var chips=function(){ var v=pct(); [].forEach.call(w.querySelectorAll('.dc-ch button'), function(x){ x.setAttribute('aria-pressed', Number(x.dataset.p)===v ? 'true' : 'false'); }); };
   var mostrar=function(li, pc, D){ var n=parseInt(q.value,10)||1;
-    r.className='dc-r ok'; r.innerHTML='<span class="dc-a"><small>Ahorro ('+descNum(pc)+' %)</small><b>'+fmtBs(D.ahorro)+'</b></span><span class="dc-t"><small>Precio final</small><b>'+fmtBs(D.final)+'</b></span>'+
-      (n>1 ? '<span class="dc-n">En '+n+' unidades: ahorra '+fmtBs(r2(D.ahorro*n))+' y paga '+fmtBs(r2(D.final*n))+'</span>' : ''); };
+    r.className='dc-r ok'; r.innerHTML='<span class="dc-a">'+(pc>0 ? '<small class="dc-antes"><span class="dc-li">Lista </span><s>'+fmtBs(li)+'</s></small>' : '')+'<small>Ahorro</small><b>'+fmtBs(D.ahorro)+'</b></span>'+
+      '<span class="dc-t"><span class="dc-tl"><small>Precio final</small>'+(pc>0 ? '<em class="dc-i">−'+descNum(pc)+'&nbsp;%</em>' : '')+'</span><b>'+fmtBs(D.final)+'</b></span>'+
+      (n>1 ? '<span class="dc-n">En '+n+' unidades: ahorra '+fmtBs(r2(D.ahorro*n)).replace(' ','&nbsp;')+' y paga '+fmtBs(r2(D.final*n)).replace(' ','&nbsp;')+'</span>' : ''); };
   var aviso=function(x, mal){ r.className='dc-r'+(mal ? ' mal' : ''); r.textContent=x; };
-  var calc=function(){
-    chips();
+  var calc=function(deLista){ deLista=deLista===true;
+    chips(); decir();
     var li=montoForm(l), pc=pct(), tp=String(p.value||'').trim();
-    if(String(l.value||'').trim() && montoError(l.value)){ aviso('Revisá el precio de lista.', true); return; }
-    if(!(li>0)){ aviso('Poné el precio de lista y el descuento.'); return; }
-    if(!tp){ if(ult!=null){ poner(li); ult=null; } aviso('Poné el descuento (o tocá uno).'); return; }   // borró el %: vuelve el precio de lista
-    if(montoError(tp.replace('%','')) || !(pc>=0) || pc>=100){ aviso('El descuento va de 0 a 99 %.', true); return; }
+    if(String(l.value||'').trim() && montoError(l.value)){ if(ult!=null) poner(''); aviso('Revisá el precio de lista.', true); return; }
+    if(!(li>0)){ if(ult!=null) poner(''); aviso('Poné el precio de lista y el descuento.'); return; }
+    if(!tp && aMano && li>=montoForm(pIn)-0.005){ var fm=montoForm(pIn); ult=fm; aMano=false; p.value=descNum(descPct(li, fm)); chips(); mostrar(li, descPct(li, fm), { ahorro:r2(li-fm), final:fm }); return; }   // corrigió la lista: el final que escribió queda
+    if(!tp && aMano){ aviso('El precio final es mayor que el de lista.', true); return; }
+    if(!tp){ if(ult!=null || deLista || !(montoForm(pIn)>0)) poner(li); aviso('Poné el descuento (o tocá uno).'); return; }   // borró el %: vuelve el precio de lista
+    if(montoError(ptxt()) || !(pc>=0) || pc>=100){ if(ult!=null) poner(li); aviso('El descuento va de 0 a 99,99 %, con 2 decimales como mucho.', true); return; }
     var D=descCalc(li, pc); mostrar(li, pc, D);
     poner(D.final);
   };
   b.addEventListener('click', function(){ var ab=c.hidden; c.hidden=!ab; b.setAttribute('aria-expanded', ab ? 'true' : 'false');
     if(ab){ var pr=montoForm(pIn); if(pr>0 && (ult==null || Math.abs(pr-ult)>0.005)){ l.value=r2(pr); p.value=''; ult=null; }   // lo que hay puesto es el precio de lista
-      calc(); (montoForm(l)>0 ? p : l).focus(); } });
-  l.addEventListener('input', calc); p.addEventListener('input', calc);
-  w.querySelector('.dc-ch').addEventListener('click', function(ev){ var x=ev.target.closest('button'); if(!x) return; p.value=x.dataset.p; calc(); });
+      var li=montoForm(l); if(pr>0 && ult!=null && li>0 && Math.abs(descPct(li, pr)-pct())<0.02){ chips(); mostrar(li, pct(), { ahorro:r2(li-pr), final:pr }); } else calc();   // reabrir no recalcula: el % que se ve está redondeado
+      var f=montoForm(l)>0 ? p : l; f.focus(); f.select(); aLaVista(); } });
+  c.addEventListener('keydown', function(ev){ if(ev.key==='Escape'){ ev.stopPropagation(); b.click(); b.focus(); } });
+  l.addEventListener('input', function(){ calc(true); }); p.addEventListener('input', calc);
+  w.querySelector('.dc-ch').addEventListener('click', function(ev){ var x=ev.target.closest('button'); if(!x) return; p.value=x.dataset.p; if(totalAutoDePersona(ev)) TOT_AUTO.toc=true; calc(); aLaVista(); });
   q.addEventListener('input', function(){ if(!c.hidden && r.classList.contains('ok')){ var li=montoForm(l), pr=montoForm(pIn); mostrar(li, descPct(li, pr), { ahorro:r2(li-pr), final:pr }); } });
   /* el precio final escrito a mano: se dice qué descuento es, sin tocar lo que escribió */
-  pIn.addEventListener('input', function(){ if(propio || c.hidden) return; var li=montoForm(l), pr=montoForm(pIn);
-    if(!(li>0) || !(pr>0)) return;
-    if(pr>li+0.005){ aviso('El precio final es mayor que el de lista.', true); return; }
+  pIn.addEventListener('input', function(){ if(propio) return; aMano=false; if(c.hidden) return; decir(); var li=montoForm(l), pr=montoForm(pIn);
+    if(!(li>0)) return;
+    if(!(pr>0)){ ult=null; p.value=''; chips(); aviso('Poné el precio final o el descuento.'); return; }
+    if(pr>li+0.005){ ult=null; aMano=true; p.value=''; chips(); aviso('El precio final es mayor que el de lista.', true); return; }
     ult=pr; var pc=descPct(li, pr); p.value=descNum(pc); chips(); mostrar(li, pc, { ahorro:r2(li-pr), final:pr }); });
   return w;
 }
@@ -14270,7 +14300,7 @@ function formEtiquetar(raiz){
 function pintarProdRpt(){
   var rpt=(docTipoSel()==='RPT');
   var q=function(sel,ver){ var n=document.querySelectorAll('#f-productos '+sel); for(var i=0;i<n.length;i++) n[i].style.display=ver?'':'none'; };
-  q('.prod-rpt', rpt); q('.prod-precio-w', !rpt); q('.prod-sub-tot', !rpt); q('.prod-dc', !rpt);
+  q('.prod-rpt', rpt); q('.prod-precio-w', !rpt); q('.prod-sub-tot', !rpt); q('.prod-dc', !rpt && docTipoSel()!=='ATC');
   var hint=document.getElementById('f-prods-hint');
   if(hint) hint.textContent = rpt ? 'producto · medida · código · cantidad · tipo' : 'producto · medida · código · cantidad · precio';
   var caja=document.getElementById('f-prods-total'); if(caja && rpt) caja.style.display='none';
@@ -77481,7 +77511,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-29-i';
+var PANEL_V='2026-12-29-j';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
