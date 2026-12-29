@@ -257,3 +257,5 @@
   .c22 :is(.c22-caja, .c22-banco) .c22-arte{ width:24px; height:24px; top:11px; right:9px; } .c22 :is(.c22-caja, .c22-banco) h3{ font-size:.79rem; padding-right:20px; } .c22 .c22-c{ padding:13px; }
 }
 @media print{ .c22 .c22-nav{ display:none; } .c22 .c22-x{ display:table-row !important; } }
+
+.c22 .c22-nota .c22-b{ display:flex; width:max-content; margin-top:6px; }

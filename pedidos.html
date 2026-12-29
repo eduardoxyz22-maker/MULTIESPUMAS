@@ -1161,6 +1161,10 @@ button.fl-chip{cursor:pointer;font-family:inherit}
 .vis-r{color:#b42318 !important;font-weight:700;font-size:.76rem} .vis-am{color:#9a5b00 !important;font-weight:700} .vis-g{color:#7b8c8a;font-size:.76rem} .vis-tt{position:relative;min-width:90px} .vis-tt i{position:absolute;left:0;top:7px;bottom:7px;max-width:100%;border-radius:6px;background:#bfebe6} .vis-tt b{position:relative}
 .vis-b{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(50px,1fr) 34px;gap:10px;align-items:center;padding:6px 0;font-size:.84rem} .vis-b i{height:10px;border-radius:6px;background:#e6efee;overflow:hidden} .vis-b u{display:block;height:100%;border-radius:6px;background:#00a09a} .vis-b b{text-align:right}
 @media (max-width:760px){ .vis-2{grid-template-columns:1fr} } @media (prefers-reduced-motion:reduce){ .vis-pop{animation:none} }
+.flt-s{font-size:.82rem;color:var(--muted);margin-bottom:8px}
+.flt-t{display:flex;align-items:baseline;gap:9px;margin:14px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--c);color:var(--c)}.flt-t b{font-size:1rem}.flt-t span{font-size:.8rem;color:var(--muted)}.flt-t strong{margin-left:auto;font-size:1.08rem;white-space:nowrap}
+.flt-f{display:flex;align-items:center;gap:12px;width:100%;padding:10px 8px;border:0;border-bottom:1px solid #edf2f3;border-radius:9px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.flt-f:hover,.flt-f:focus-visible{background:#eefaf8}
+.flt-x{flex:1;min-width:0}.flt-x b{display:block;overflow-wrap:anywhere}.flt-x small{display:block;font-size:.78rem;color:var(--muted)}.flt-f strong{white-space:nowrap}.flt-f i{font-style:normal;font-size:1.3rem;color:#7c93a0}.flt-v{padding:10px 8px;font-size:.88rem;color:var(--muted)}
 #cta-pane-cuadre.c22-viene{position:relative;min-height:320px;max-height:calc(70vh / var(--vz,1));overflow:hidden}
 #cta-pane-cuadre.c22-viene > *{visibility:hidden}
 #cta-pane-cuadre.c22-viene::before{content:'🧮 Preparando el Cuadre…';position:absolute;inset:0 0 auto 0;display:grid;place-items:center;height:240px;border-radius:18px;background:linear-gradient(100deg,#e6f6f4 30%,#f7fdfc 50%,#e6f6f4 70%) 0 0/200% 100%;color:#00706b;font-weight:800;font-size:1rem;animation:c22viene 1.2s linear infinite}
@@ -22692,6 +22696,39 @@ function cuadreFletesPend(){
 function cuadreFletesPendTotal(){
   var t=0; cuadreFletesPend().forEach(function(p){ t=r2(t+envioPorCobrar(p)); }); return t;
 }
+/* 🚚 (29/12, dueño) DE QUÉ VENTAS ES EL TRANSPORTE del Cuadre: lo cobrado (los MISMOS pagos de «Transporte cobrado», por el día en que entraron) y lo
+   que falta (`cuadreFletesPend`, por la fecha de la venta), con el período y el vendedor de la pantalla. Un renglón abre su venta, con «← Volver a la
+   lista de fletes». Solo mira. `tests/test_cuadre_fletes.js`. */
+function fletesDatos(){
+  var C=cuadrePagos().filter(function(c){ return esEnvio(c); }), P=cuadreFletesPend().map(function(p){ return { p:p, bs:envioPorCobrar(p) }; }), a=0, b=0;
+  C.forEach(function(c){ a=r2(a+c.monto); }); P.forEach(function(x){ b=r2(b+x.bs); });
+  P.sort(function(x,y){ var f=String(x.p.fecha||'9'), g=String(y.p.fecha||'9'); return f<g?-1:(f>g?1:0); });
+  return { C:C, cob:a, P:P, falta:b, quien:cuadreVendedor()||'todo el equipo', per:cuadrePeriodoTxt() };
+}
+function abrirFletes(){
+  POR_COBRAR_VOLVER=null;
+  var D=fletesDatos(), solo=!!cuadreVendedor();
+  var fila=function(p, izq, bs, col){
+    var ref=[p.nota?('nota '+p.nota):'sin nota', ocEtiq(p.oc), solo?'':(p.vendedor||'—')].filter(Boolean).join(' · ');
+    return '<button type="button" class="flt-f" data-id="'+esc(String(p.id))+'" onclick="fletesVenta(this.getAttribute(\'data-id\'))" title="Abrir esta venta"><span class="flt-x"><b>'+esc(p.cliente||'—')+'</b><small>'+esc(ref)+'</small><small>'+izq+'</small></span><strong style="color:'+col+'">'+fmtBs(bs)+'</strong><i aria-hidden="true">›</i></button>'; };
+  var tit=function(t, bs, col, n){ return '<div class="flt-t" style="--c:'+col+'"><b>'+t+'</b><span>'+n+' '+(n===1?'venta':'ventas')+'</span><strong>'+fmtBs(bs)+'</strong></div>'; };
+  var nC={}; D.C.forEach(function(c){ nC[c.p.id]=1; });
+  openModal('<div class="modal-h" style="background:#0d9488"><h3>🚚 Transporte · de qué ventas es</h3><button class="modal-x" onclick="closeModal()">✕</button></div>'+
+    '<div class="modal-b flt" id="flt-lista"><div class="flt-s">'+esc(D.quien)+' · '+esc(D.per)+' · el flete va aparte de la venta</div>'+
+    tit('Cobrado', D.cob, '#0d9488', Object.keys(nC).length)+
+    (D.C.length ? D.C.map(function(c){ var q=limpiaRecibio(c.recibio);
+        return fila(c.p, esc('Entró el '+fmtFechaCorta(c.fecha)+' · '+cuadreForma(c)+(c.nota?(' · recibo '+c.nota):'')+(q?(' · lo recibió '+q):'')), c.monto, '#0b6b58'); }).join('') : '<div class="flt-v">No entró ningún flete en este período.</div>')+
+    tit('Por cobrar', D.falta, D.falta>0.005?'#c0392b':'#64748b', D.P.length)+
+    (D.P.length ? D.P.map(function(x){ var p=x.p; return fila(p, esc((p.fecha ? ('Se entrega el '+fmtFechaCorta(p.fecha)+(p.entregado?' · ya entregada':'')) : 'Sin fecha de entrega')+(envioCobrado(p)>0.005?(' · ya pagó '+fmtBs(envioCobrado(p))):'')), x.bs, '#b8372a'); }).join('') : '<div class="flt-v">✅ No queda flete sin cobrar.</div>')+
+    '<div style="display:flex;gap:8px;margin-top:12px">'+((D.C.length||D.P.length)?'<button type="button" class="btn btn-ghost btn-sm" style="width:auto" onclick="fletesCopiar()">📋 Copiar la lista</button>':'')+
+    '<button type="button" class="btn btn-ghost btn-sm" style="width:auto;margin-left:auto" onclick="closeModal()">Cerrar</button></div></div>');
+}
+function fletesVenta(id){ POR_COBRAR_VOLVER={ origen:'flete', id:String(id) }; showContaModal(id); }
+function fletesCopiar(){
+  var D=fletesDatos(), L=function(p){ return '• '+(p.cliente||'—')+(p.nota?(' · nota '+p.nota):'')+(p.vendedor?(' · '+p.vendedor):''); };
+  copyText('🚚 *Transporte* · '+D.quien+' · '+D.per+'\n*Cobrado: '+fmtBs(D.cob)+'*'+D.C.map(function(c){ return '\n'+L(c.p)+' · '+fmtFechaCorta(c.fecha)+' · '+cuadreForma(c)+' · '+fmtBs(c.monto); }).join('')+
+    '\n*Por cobrar: '+fmtBs(D.falta)+'*'+D.P.map(function(x){ return '\n'+L(x.p)+(x.p.fecha?(' · entrega '+fmtFechaCorta(x.p.fecha)):'')+' · '+fmtBs(x.bs); }).join(''));
+}
 /* ⏳ ANTIGÜEDAD DE LA DEUDA, en tramos. La lista de abajo ya va del más viejo al más
    nuevo, pero no dice CUÁNTA plata hay en cada tramo, que es lo que decide a quién se
    llama primero. Los +60 días son los que casi nunca se cobran solos. */
@@ -23241,9 +23278,10 @@ function renderCuadre(){
          (retSobra>0.005?('<br>⚠️ '+fmtBs(retSobra)+' de retiros sin cobro anotado que tapar'):'')+
          (retFaltAnt>0.005?('<br>⚠️ + '+fmtBs(retFaltAnt)+' faltante de '+esc(mesNombre(retFaltAntMes).replace(/ de \d{4}$/, ''))):'')))+
     chFicha+
-    mc(recargos>0?'#0d9488':'var(--muted)','🚚 Transporte cobrado',fmtBs(recargos),
+    /* 👆 (29/12, dueño: «acá si doy clic, ¿dónde sale a qué ventas le cobraron flete?») las dos abren la lista (`abrirFletes`) */
+    (recargos>0 ? function(c,l,v,s){ return mcToca(c,l,v,s,"abrirFletes()",'👆 Tocá para ver de qué ventas es'); } : mc)(recargos>0?'#0d9488':'var(--muted)','🚚 Transporte cobrado',fmtBs(recargos),
        recargos>0?'flete que ya entró — va aparte de la venta':'no entró nada de flete en el período')+
-    mc(fletePend>0.005?'var(--red)':'var(--green)','🚚 Transporte por cobrar',
+    (fletePend>0.005 ? function(c,l,v,s){ return mcToca(c,l,v,s,"abrirFletes()",'👆 Tocá para ver de qué ventas es'); } : mc)(fletePend>0.005?'var(--red)':'var(--green)','🚚 Transporte por cobrar',
        fletePend>0.005?fmtBs(fletePend):'✅ Nada',
        fletePend>0.005 ? (fletesN+' entrega'+(fletesN===1?'':'s')+' — se cobra al entregar y hay que reportarlo')
                       : 'no queda flete sin cobrar')+
@@ -23632,7 +23670,7 @@ function visExcel(ym){
 /* 🧮✨ (28/12, diseño 22 de Jarvis) EL CUADRE CON OTRA ROPA. `cuadre22/` (cuadre22.js, .css y las ilustraciones) se baja la primera vez que se
    abre el Cuadre y viste lo que `renderCuadre` ya dibujó: solo presentación, ninguna cuenta. Si no baja, se ve como antes. ⚠️ Al cambiar
    algo de esa carpeta, subir `C22_V`. En Playwright apagado salvo `CUA22_PRUEBA`. `tests/test_cuadre22.js`. */
-var C22_V='20261229a', C22_PIDE=0;
+var C22_V='20261229b', C22_PIDE=0;
 /* 🧮 (29/12, dueño: «al cargar esto primero sale la versión vieja y luego la nueva») El diseño se baja solo a los pocos segundos de abrir el panel, y si
    el Cuadre se abre antes de que llegue, se espera con un cartel (`c22-viene`, tope `C22_TOPE_MS`) en vez de mostrar el dibujo de antes y cambiarlo.
    Si no baja, al vencer el tope se ve el de siempre. */
@@ -27525,6 +27563,8 @@ function showContaModal(id){
       clfVolverHtml(p.id)+(POR_COBRAR_VOLVER ? (POR_COBRAR_VOLVER.origen==='mis' ? misCobrarVolverHtml()   // 💵 (295)
           : POR_COBRAR_VOLVER.origen==='efe'
           ? ('<button type="button" id="pc-volver" class="btn btn-ghost btn-sm" style="width:auto;margin-bottom:10px" onclick="abrirEfectivo(EFE_VER_QUIEN, EFE_VER_SOLO)">← Volver al '+(EFE_VER_SOLO?'efectivo por retirar':'efectivo cobrado')+'</button>')
+          : POR_COBRAR_VOLVER.origen==='flete'
+            ? '<button type="button" id="pc-volver" class="btn btn-ghost btn-sm" style="width:auto;margin-bottom:10px" onclick="abrirFletes()">← Volver a la lista de fletes</button>'
           : POR_COBRAR_VOLVER.origen==='bco'
           ? ('<button type="button" id="pc-volver" class="btn btn-ghost btn-sm" style="width:auto;margin-bottom:10px" onclick="abrirBancos(BCO_VER)">← Volver a '+(BCO_VER==='dev'?'lo devuelto':'bancos y tarjeta')+'</button>')
           : POR_COBRAR_VOLVER.origen==='cbz'

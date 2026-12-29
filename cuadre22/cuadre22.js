@@ -122,9 +122,10 @@ function bentoPintar(){
       '<div class="c22-av"><span>'+ico('ReceiptText')+(P.length ? (P.length+' venta'+(P.length===1?'':'s')+' de '+esc(cuadrePeriodoTxt())) : ('no queda saldo de '+esc(cuadrePeriodoTxt())))+'</span>'+
       (A.length ? '<span>'+ico('History')+esc(saldosAnterioresTxt(A))+'</span>' : '')+'</div></'+(BOT.cobrar?'button':'div')+'>';
   }catch(e){}
+  var fl=(O.fleteSi && O.fleteSi.toca) ? O.fleteSi : ((O.fleteNo && O.fleteNo.toca) ? O.fleteNo : null);   // 🚚 (29/12) abre la lista de fletes (`abrirFletes`)
   if(O.fleteSi || O.fleteNo) h+=carta('flete', 'c22-flete', CAMION+H2('Transporte')+
     '<div class="c22-con"><span><i></i>Cobrado</span><b>'+esc(O.fleteSi?O.fleteSi.v:'—')+'</b></div><div class="c22-con'+(num(O.fleteNo)>0.005?' c22-falta':'')+'"><span><i></i>Por cobrar</span><b>'+esc(O.fleteNo?O.fleteNo.v:'—')+'</b></div>'+
-    '<div class="c22-nota">'+(O.fleteNo?O.fleteNo.s:'')+'</div>', null, num(O.fleteNo)>0.005 ? 'cua-alertas' : '');
+    '<div class="c22-nota">'+(O.fleteNo?O.fleteNo.s:'')+(fl?'<b class="c22-b">Ver de qué ventas '+ico('ArrowRight')+'</b>':'')+'</div>', fl);
   if(O.marcas.length){
     var COL={ H:'#029f91', S:'#eaa11c', X:'#8293ae' }, off=0, ar='', nv=0;
     var L=O.marcas.map(function(m){ var bs=num(m), c=/Heaven/i.test(m.t)?COL.H:/Sueña/i.test(m.t)?COL.S:COL.X, n=+((/^(\d+) venta/.exec(m.st)||[])[1]||0); nv+=n; return { t:m.t.replace(/^[^\wáéíóúñÁÉÍÓÚÑ]+/,'').trim(), v:m.v, bs:bs, c:c, n:n, st:m.st }; });
