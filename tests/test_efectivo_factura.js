@@ -37,18 +37,18 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
     var L=[
       P('m2', 'Mirian Salazar', 'CLIENTE SARAVIA', [{ monto:2140, fecha:'2026-11-03' }], '2026-11-03'),
       R('m2', 'Mirian Salazar', 2140, '2026-11-03'),
-      P('d5', 'Mauricio Merida', 'CLIENTE SIN RETIRO', [{ monto:400, fecha:'2026-10-21' }]),          // octubre cerrado: no se le pide a nadie
-      P('d2', 'Mauricio Merida', 'CLIENTE ALGARANAZ', [{ monto:700, fecha:'2026-11-03' }], '2026-11-03'),
-      P('d3', 'Mauricio Merida', 'CLIENTE SALAS', [{ monto:2590, fecha:'2026-11-04' }], '2026-11-04'),
-      P('d4', 'Mauricio Merida', 'CLIENTE VELEZ', [{ monto:1480, fecha:'2026-11-07' }], '2026-11-07'),
-      R('d2', 'Mauricio Merida', 3290, '2026-11-07'),
+      P('d5', 'Jonathan Monje', 'CLIENTE SIN RETIRO', [{ monto:400, fecha:'2026-10-21' }]),          // octubre cerrado: no se le pide a nadie
+      P('d2', 'Jonathan Monje', 'CLIENTE ALGARANAZ', [{ monto:700, fecha:'2026-11-03' }], '2026-11-03'),
+      P('d3', 'Jonathan Monje', 'CLIENTE SALAS', [{ monto:2590, fecha:'2026-11-04' }], '2026-11-04'),
+      P('d4', 'Jonathan Monje', 'CLIENTE VELEZ', [{ monto:1480, fecha:'2026-11-07' }], '2026-11-07'),
+      R('d2', 'Jonathan Monje', 3290, '2026-11-07'),
       P('i2', 'Isabel Robledo', 'CLIENTE PARCIAL', [{ monto:1000, fecha:'2026-11-02' }], '2026-11-02'),
       R('i2', 'Isabel Robledo', 600, '2026-11-04'),
       P('f1', 'Fernando Peinado', 'CLIENTE PROPIO', [{ monto:800, fecha:'2026-11-05' }], '2026-11-05'),
       P('f2', 'Fernando Peinado', 'CLIENTE PUERTA', [{ monto:500, fecha:'2026-11-04', recibio:'Luis Pierre' }], '2026-11-04', 'Equipetrol')
     ];
     var doc=function(id, d, n, nit){ var p=L.filter(function(x){ return x.id===id; })[0]; if(d) p.productos[0].fdoc=d; if(n) p.productos[0].fdocn=n; if(nit) p.nit=nit; };
-    L.push(P('d6','Mauricio Merida','CLIENTE REMISION',[{ monto:300, fecha:'2026-11-08' }],'2026-11-08'), P('d7','Mauricio Merida','CLIENTE NIT',[{ monto:200, fecha:'2026-11-08' }],'2026-11-08'), P('d8','Mauricio Merida','CLIENTE SINDOC',[{ monto:100, fecha:'2026-11-08' }],'2026-11-08'));
+    L.push(P('d6','Jonathan Monje','CLIENTE REMISION',[{ monto:300, fecha:'2026-11-08' }],'2026-11-08'), P('d7','Jonathan Monje','CLIENTE NIT',[{ monto:200, fecha:'2026-11-08' }],'2026-11-08'), P('d8','Jonathan Monje','CLIENTE SINDOC',[{ monto:100, fecha:'2026-11-08' }],'2026-11-08'));
     doc('d4','F','F-55'); doc('d6','R','R-77'); doc('d7','','','1234567'); L.filter(function(x){ return x.id==='d8'; })[0].fecha='2026-11-08';
     apiList=function(){ return Promise.resolve({ ok:true, pedidos:JSON.parse(JSON.stringify(L)) }); };
     apiSave=function(x){ return Promise.resolve({ ok:true, pedido:x }); };
@@ -59,11 +59,11 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
     var ficha=function(){ var fs=[].slice.call(document.querySelectorAll('#cua-metrics .mc')).filter(function(f){ return /Efectivo por retirar|Se retiró de más/i.test(f.innerText); }); return fs[0]||null; };
     var modal=function(){ var m=document.getElementById('efe-mano'); return m ? m.innerText.replace(/\s+/g,' ') : ''; };
     var titulo=function(){ var h=document.querySelector('.modal-h h3'); return h ? h.innerText : ''; };
-    ver('Mauricio Merida'); await esperar(80);
+    ver('Jonathan Monje'); await esperar(80);
     out.mc=ficha() ? ficha().innerText.replace(/\s+/g,' ') : ''; ficha().click(); await esperar(150);
     out.gr=[].slice.call(document.querySelectorAll('#efe-mano tbody.efe-gr')).map(function(g){ return [g.getAttribute('data-doc'), g.innerText.replace(/\s+/g,' ')]; });
     out.chips=[].slice.call(document.querySelectorAll('#efe-mano .efe-doc')).map(function(g){ return g.innerText.replace(/\s+/g,' '); });
-    var cp=copyText; copyText=function(t){ out.copia=t; }; copiarEfectivoMano('Mauricio Merida'); copyText=cp;
+    var cp=copyText; copyText=function(t){ out.copia=t; }; copiarEfectivoMano('Jonathan Monje'); copyText=cp;
     var b=[].slice.call(document.querySelectorAll('#efe-mano .efe-anotar')); out.nBot=b.length; b[b.length-1].click(); await esperar(200);
     out.ficha={ doc:!!document.getElementById('cta-doc'), cli:document.getElementById('modal-box').innerText.indexOf('CLIENTE SINDOC')>=0 };
     closeModal(); await esperar(80);
@@ -78,10 +78,10 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
     var tot=efeManoDatos('').T.mano, nv=function(){ return [].slice.call(document.querySelectorAll('#efe-notas .ep-row')).map(function(g){ return g.innerText.replace(/\s+/g,' '); }); };
     out.nt={ n:nv().length, tot:document.querySelector('#efe-notas .ep-total').innerText.replace(/\s+/g,' '), esp:fmtBs(tot) };
     out.nt.cards=[].slice.call(document.querySelectorAll('#efe-notas .ep-card:not(.ep-total)')).map(function(x){ return x.innerText.replace(/\s+/g,' '); });
-    var sp=document.querySelector('#efe-notas [data-epfil=persona]'); sp.value='__ventas__'; sp.dispatchEvent(new Event('change',{ bubbles:true })); out.nt.seVe=sp.offsetWidth>40; out.nt.sinCh=!/Luis Pierre/.test(nv().join()); sp.value='Mauricio Merida'; sp.dispatchEvent(new Event('change',{ bubbles:true })); out.nt.mau=nv();
+    var sp=document.querySelector('#efe-notas [data-epfil=persona]'); sp.value='__ventas__'; sp.dispatchEvent(new Event('change',{ bubbles:true })); out.nt.seVe=sp.offsetWidth>40; out.nt.sinCh=!/Luis Pierre/.test(nv().join()); sp.value='Jonathan Monje'; sp.dispatchEvent(new Event('change',{ bubbles:true })); out.nt.mau=nv();
     document.querySelector('#efe-notas .ep-row').click(); await esperar(150); document.getElementById('pc-volver').click(); await esperar(150); out.nt.vuelve=nv().join()===out.nt.mau.join();
     efeManoVista('persona'); out.nt.persona=!!document.querySelector('#efe-mano .efe-mano-blq'); efeManoVista('notas'); closeModal(); window.EFE_NOTAS_PRUEBA=0; await esperar(60);
-    showView('mis'); MIS_TODOS=false; MIS_EF_ABIERTO=true; document.getElementById('mis-vendedor').value='Mauricio Merida'; renderMis(); await esperar(250);
+    showView('mis'); MIS_TODOS=false; MIS_EF_ABIERTO=true; document.getElementById('mis-vendedor').value='Jonathan Monje'; renderMis(); await esperar(250);
     out.cash=document.querySelector('#mis-top .td-cash').innerText.replace(/\s+/g,' ');
     out.docs=[].slice.call(document.querySelectorAll('#mis-efe-vista .ep-row')).map(function(g){ return g.innerText.replace(/\s+/g,' '); });
     var card=function(k){ return document.querySelector('#mis-efe-vista [data-ept="'+k+'"]'); }, vis=function(){ return [].slice.call(document.querySelectorAll('#mis-efe-vista .ep-row')).map(function(g){ return g.innerText.replace(/\s+/g,' '); }); };
@@ -90,7 +90,7 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
     bq=document.querySelector('#mis-efe-vista input'); bq.value=''; bq.dispatchEvent(new Event('input'));
     [].slice.call(document.querySelectorAll('#mis-efe-vista .ep-row')).filter(function(x){ return /SINDOC/.test(x.innerText); })[0].click(); await esperar(150); out.anota=!!document.getElementById('cta-doc'); closeModal(); await esperar(60);
     [].slice.call(document.querySelectorAll('#mis-efe-vista .ep-row')).filter(function(x){ return /VELEZ/.test(x.innerText); })[0].click(); await esperar(150); out.abre=document.getElementById('modal-box').innerText.indexOf('CLIENTE VELEZ')>=0 && !document.getElementById('cta-doc'); closeModal(); await esperar(60);
-    var E=misEfectivoDatos('Mauricio Merida'), s=0; E.pend.forEach(function(x){ s=r2(s+x.fa); }); out.suma=[E.tot, s];
+    var E=misEfectivoDatos('Jonathan Monje'), s=0; E.pend.forEach(function(x){ s=r2(s+x.fa); }); out.suma=[E.tot, s];
     out.todas=VENDEDORES.filter(function(v){ var e=misEfectivoDatos(v), z=0; (e.pend||[]).forEach(function(x){ z=r2(z+x.fa); }); return Math.abs(z-e.tot)>0.005; });
     return out;
   });
@@ -110,7 +110,7 @@ chk('4 · y al tocarlo, las ventas que siguen en la mano con nota, OC y document
   chk('4 · suman lo mismo que «Efectivo en tu mano», en todos los vendedores', r.suma[0]===2080 && r.suma[1]===2080 && !r.todas.length, [r.suma, r.todas]);
   chk('6 · en el Cuadre, «🧾 Notas y OC»: suma lo mismo que la ficha, filtra por persona y al volver de una venta sigue igual', r.nt.n>=6 && r.nt.tot.replace(/\s/g,'').indexOf(r.nt.esp.replace(/\s/g,''))>=0 && r.nt.seVe && r.nt.sinCh && r.nt.mau.length===4 && r.nt.vuelve && r.nt.persona, r.nt);
   chk('7 · (Fable) con un chofer que tiene efectivo, las partes de la ficha suman el titular', r.sumTodos.partes.length>=3 && Math.abs(r.sumTodos.partes.reduce((a,b)=>a+b,0)-r.sumTodos.tot)<0.005 && /con un chofer Bs 500,00/.test(r.sumTodos.txt), r.sumTodos);
-  chk('7b · …y en «Notas y OC» el chofer va en su ficha, no en «Sin anotar»', r.nt.cards.some(x=>/Con un chofer.*500,00.*rinde a Contabilidad/.test(x)) && r.nt.cards.some(x=>/Sin anotar/.test(x) && !/500,00/.test(x)), r.nt.cards);
+  chk('7b · …y en «Notas y OC» el chofer va en su ficha, no en «Sin anotar»', r.nt.cards.some(x=>/Con un chofer.*500,00.*rinde a Contabilidad/.test(x)) && r.nt.cards.some(x=>/Sin anotar.*500,00.*2 cobros/.test(x)), r.nt.cards);
   chk('8 · (Fable) con 0 en la mano y un retiro de Bs 300 que no tapa nada, la ficha NO dice «✅ Nada»: avisa los 300', !/✅ Nada/.test(r.nada) && /300,00 de retiros sin cobro anotado/.test(r.nada), r.nada);
   chk('5 · lo del chofer no se parte', r.chofer.length===1 && r.chofer[0]===0, r.chofer);
   chk('sin errores de la página', errores.length===0, errores);

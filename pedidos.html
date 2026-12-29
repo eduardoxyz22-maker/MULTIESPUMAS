@@ -24590,7 +24590,7 @@ function retCruzados(R){
   var D=retCobrosDatos(R), out=[]; if(!D) return out;
   D.sim.pend.forEach(function(c){
     if(!D.set[retTickClave(retTickDe(c))]) return;
-    var t=retDocCruzado(docVentaDe(c.p), R.tipo); if(t) out.push((c.p.cliente||'—')+' ('+fmtBs(r2(c.m-c.cub))+'): '+t);
+    var t=retDocCruzado(docEfeDe(c.p), R.tipo); if(t) out.push((c.p.cliente||'—')+' ('+fmtBs(r2(c.m-c.cub))+'): '+t);
   });
   return out;
 }
@@ -24624,9 +24624,9 @@ function retCobrosPintar0(){
     var k=retTickClave(retTickDe(c)), p=c.p, hora=(c.t!=null) ? (' · '+hhmmDeTs(c.t)) : '';
     var otro=(normNombre(p.vendedor)!==normNombre(quien)) ? (' · venta de '+(nombreCanonico(p.vendedor)||p.vendedor||'')) : '';
     // 🧾/📄 (13/11): de qué es cada venta, para elegir Facturado / No facturado (la anota la vendedora en Contabilidad, docVentaDe).
-    var dv=(typeof docVentaDe==='function') ? docVentaDe(p) : '';
+    var dv=docEfeDe(p);
     var doc=dv==='F' ? '<span class="ret-cob-doc" style="font-size:.7rem;font-weight:800;color:#0b5e59;background:#e3f6f4;border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap">🧾 con factura</span>'
-      : dv==='R' ? '<span class="ret-cob-doc" style="font-size:.7rem;font-weight:800;color:#5b3f99;background:#efe9fb;border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap">📄 con remisión</span>'
+      : dv==='R' ? '<span class="ret-cob-doc" style="font-size:.7rem;font-weight:800;color:#5b3f99;background:#efe9fb;border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap">'+(docVentaDe(p) ? '📄 con remisión' : '📄 sin factura')+'</span>'
       : '<span class="ret-cob-doc" style="font-size:.7rem;font-weight:700;color:var(--muted);background:var(--soft,#f1f4f6);border-radius:6px;padding:1px 6px;margin-left:6px;display:inline-block">sin factura ni remisión anotada</span>';
     /* 🧷 (27/11, dueño: «cómo podemos evitar que pasen estos errores al tildar») parte de esta venta YA está en otro recibo, y la venta con
        factura o remisión tildada en un recibo del otro tipo: se dice en el renglón (retCobroAvisos) */
@@ -24695,7 +24695,7 @@ function retTipoDocs(R){
   if(!D) return o;
   D.sim.pend.forEach(function(c){
     var t=retTickDe(c), key=retTickClave(t); if(!D.set[key]) return;
-    var d=docVentaDe(c.p), g=d==='F' ? o.F : d==='R' ? o.R : o.X;
+    var d=docEfeDe(c.p), g=d==='F' ? o.F : d==='R' ? o.R : o.X;
     g.n++; g.bs=r2(g.bs+r2(c.m-c.cub)); g.k.push(t);
   });
   return o;
@@ -25501,7 +25501,7 @@ function retDocDeRetiro(r, PAR){
   var px=PAR && PAR.porRet ? PAR.porRet[r.id] : null; if(!px) return null;
   var o={ r:r, F:0, R:0, X:0, sobra:r2(px.sobra||0), tapa:[], otras:[], tipo:r.tipo };
   px.tapa.forEach(function(t){
-    var p=t.c.p, d=docVentaDe(p), k=(d==='F' || d==='R') ? d : 'X';
+    var p=t.c.p, d=docEfeDe(p), k=(d==='F' || d==='R') ? d : 'X';
     o[k]=r2(o[k]+t.u); o.tapa.push({ c:t.c, u:r2(t.u), d:k, num:docNumDe(p) });
   });
   var otro = r.tipo==='Facturado' ? 'R' : 'F';
@@ -25887,7 +25887,12 @@ var EFE_DOCS=[
   { k:'F', ic:'🧾', t:'Con factura', r:'va en el recibo FACTURADO' },
   { k:'R', ic:'📄', t:'Sin factura (nota de remisión)', r:'va en el recibo NO FACTURADO' },
   { k:'X', ic:'❓', t:'Sin anotar', r:'falta anotar si es con factura o con remisión' } ];
-function efeDocDe(p){ var d=docVentaDe(p); return d || (ventaTieneNit(p) ? 'F' : 'X'); }
+/* 🛏️ (29/12, dueño, con el efectivo de Fernando en la mano: «las que llevan NIT son con factura en Sueña y las que no tienen NIT anotado son sin factura…
+   ¿por qué sale sin anotar? Debería salir directo sin factura») En SUEÑA el NIT ya lo dice: con NIT, factura; sin NIT, sin factura. Lo que alguien anotó
+   en la venta manda siempre. En Heaven sigue igual (sin NIT y sin documento = «Sin anotar»). `docEfeDe` = la misma regla para los retiros. */
+function docPorNit(p){ return marcaDe(p && p.vendedor)==='suena' ? (ventaTieneNit(p) ? 'F' : 'R') : ''; }
+function docEfeDe(p){ return docVentaDe(p) || docPorNit(p); }
+function efeDocDe(p){ return docEfeDe(p) || (ventaTieneNit(p) ? 'F' : 'X'); }
 function efeDocSuma(its){
   var o={ F:{n:0,bs:0}, R:{n:0,bs:0}, X:{n:0,bs:0} };
   (its||[]).forEach(function(it){ var g=o[efeDocDe(it.p)]; g.n++; g.bs=r2(g.bs+it.fa); });
@@ -25915,7 +25920,7 @@ function efeRefHtml(p, extra){
 /* Los renglones de la vista, en centavos enteros. `falta` = todavía hay que anotar la factura o la remisión (o su N°). */
 function efeVistaFila(x, it){
   var p=it.p||{}, d=docVentaDe(p), n=docNumDe(p), t=efeDocDe(p), g=marcaDe(p.vendedor), al=[];
-  if(t!=='X' && !n) al.push(d ? 'Falta el N°' : 'Tiene NIT · falta el N°');
+  if(t!=='X' && !n) al.push(d ? 'Falta el N°' : t==='R' ? 'Sin NIT · falta el N°' : 'Tiene NIT · falta el N°');
   if(d==='R' && ventaTieneNit(p)) al.push('Tiene NIT: va con factura, revisala');
   return { id:String(p.id), nota:String(p.nota||'').trim(), oc:p.oc?(ocEtiq(p.oc)||String(p.oc)):'', cliente:String(p.cliente||'').trim(), persona:x.nombre, chofer:!!x.chofer,
     marca:((MARCAS.filter(function(m){ return m.k===g; })[0]||{}).lbl)||'Sin marca', tipo:x.chofer?'T':t, numero:n, alerta:al.join(' · '),   /* (28/12, Fable) lo del chofer va aparte: rinde todo junto a Contabilidad */
@@ -26003,7 +26008,7 @@ function efeManoCuerpo(D, vista){
   var fila=function(it, chofer){
     var p=it.p||{}, d=diasEntre(it.f, D.hoy);
     var ref=[p.oc?(ocEtiq(p.oc)||''):'', p.nota?('nota '+p.nota):'', it.ref].filter(Boolean).join(' · ');
-    var dk=efeDocDe(p), dn=docNumDe(p), dt=(dk==='F' ? '🧾 '+(dn?('Fact. '+dn):(docVentaDe(p)?'Factura sin N°':'Tiene NIT · falta el N°')) : dk==='R' ? '📄 '+(dn?('Rem. '+dn):'Remisión sin N°') : '❓ Sin anotar');
+    var dk=efeDocDe(p), dn=docNumDe(p), dt=(dk==='F' ? '🧾 '+(dn?('Fact. '+dn):(docVentaDe(p)?'Factura sin N°':'Tiene NIT · falta el N°')) : dk==='R' ? '📄 '+(dn?('Rem. '+dn):(docVentaDe(p)?'Remisión sin N°':'Sin factura · falta el N° de remisión')) : '❓ Sin anotar');
     return '<tr class="efe-fila" data-id="'+esc(String(p.id))+'" onclick="efeAbrirVenta(this.getAttribute(\'data-id\'))" style="cursor:pointer" title="Abrir esta venta">'+
       '<td style="white-space:nowrap">'+esc(fmtFechaCorta(it.f))+'<br><span style="color:var(--muted);font-size:.84em">'+(d<=0?'hoy':(d===1?'ayer':('hace '+d+' días')))+'</span></td>'+
       '<td><b>'+esc(p.cliente||'—')+'</b>'+(ref?('<br><span class="efe-ref">'+esc(ref)+'</span>'):'')+'<br><span class="efe-dt efe-dt-'+dk+'">'+esc(dt)+'</span>'+efeAnotarHtml(p)+'</td>'+
@@ -77374,7 +77379,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-29-g';
+var PANEL_V='2026-12-29-h';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
