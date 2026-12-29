@@ -323,7 +323,7 @@ function pintar(d){
   var pe=cuadrePeriodo(), f=pe.modo+pe.val+'|'+cuadreVendedor()+'|', nueva=S.firma!==f;
   S.angosto=p.clientWidth<=640; if(nueva){ S.firma=f; S.lim=S.angosto?14:40; S.limRet=S.angosto?8:20; S.limE=S.limD=6; }
   p.classList.add('c22');
-  barra(p); bentoPintar();
+  barra(p); quien(); bentoPintar();
   Object.keys(HACER).forEach(vestir);
   var b=$('c22-bento'); if(nueva && b && !quieto()){ b.classList.add('c22-entra'); clearTimeout(S.tE); S.tE=setTimeout(function(){ b.classList.remove('c22-entra'); }, 1600); }
   if(!MO && window.MutationObserver){ MO=new MutationObserver(function(L){ var ids={}; L.forEach(function(m){ ids[m.target.id]=1; }); Object.keys(ids).forEach(function(id){ if(!HACER[id]) return; vestir(id); try{ if(plataActiva()) plataEnNodo($(id)); }catch(e){} }); });
@@ -335,7 +335,14 @@ function barra(p){
   var f=p.querySelector('.filters'); if(!f || f._c22) return; f._c22=1; f.classList.add('c22-bar');
   var V={ copiarCuadre:['ScrollText','Copiar'], exportCuadre:['FileSpreadsheet','Excel'], abrirRetiros:['Wallet','Retiro de efectivo'] };
   [].forEach.call(f.querySelectorAll('button[onclick]'), function(b){ var k=(b.getAttribute('onclick').match(/^\w+/)||[])[0]; if(V[k]){ b.innerHTML=ico(V[k][0])+'<span>'+V[k][1]+'</span>'; b.classList.add('c22-a', 'c22-a-'+k); b.setAttribute('aria-label', V[k][1]); } });
+  var q=$('cua-vendedor'); if(q) q.closest('.field').classList.add('c22-quien');
   var o=$('cua-resumen-btn'); if(o){ var w=o.parentNode; f.appendChild(w); w.removeAttribute('style'); w.className='c22-oc'; }
+}
+/* 👤 (29/12, dueño: «falta el mensaje de qué seleccionar donde dice todos o vendedor») La etiqueta va a la vista, y con alguien elegido el cuadro se prende. */
+function quien(){
+  var q=$('cua-vendedor'), f=q && q.closest('.c22-quien'); if(!f) return;
+  var l=f.querySelector('.lb'); f.classList.toggle('c22-uno', !!q.value);
+  if(l){ l.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-3.6 3.7-5.6 7.5-5.6s6.700 2 7.500 5.600"/></svg><span>'+(q.value ? 'Vendedor' : 'Elegir vendedor')+'</span>'; l.setAttribute('for','cua-vendedor'); }
 }
 /* Al esconder o mostrar el resumen cambia lo que hay para saltar. */
 document.addEventListener('click', function(ev){ if(ev.target.closest && ev.target.closest('#cua-resumen-btn')) setTimeout(navPintar, 0); });

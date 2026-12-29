@@ -27,6 +27,11 @@
 .c22 .c22-bar .seg button{ min-width:54px; min-height:36px; padding:0 11px; border:0; border-radius:9px; background:none !important; color:#dbe7f4 !important; font-weight:700; box-shadow:none; }
 .c22 .c22-bar .seg button.active{ background:linear-gradient(#fff,#e6faf8) !important; color:#02635a !important; box-shadow:0 2px 0 #8accc1, 0 4px 7px rgba(0,0,0,.25); }
 .c22 .c22-bar :is(select, input[type=month], input[type=date]){ height:44px; min-height:44px; margin:0; padding:0 12px; border:1px solid rgba(209,231,255,.3); border-radius:12px; background-color:#2b3a56; color:#fff; color-scheme:dark; font-size:.9rem; font-weight:600; }
+.c22 .c22-bar .c22-quien{ display:flex; align-items:center; height:44px; border:1px solid rgba(209,231,255,.3); border-radius:12px; background:#2b3a56; }
+.c22 .c22-bar .c22-quien > .lb{ position:static; display:inline-flex; align-items:center; gap:7px; width:auto; height:100%; margin:0; padding:0 11px 0 12px; overflow:visible; clip-path:none; border-right:1px solid rgba(209,231,255,.22); color:#8ff0df; font-size:.82rem; font-weight:650; letter-spacing:0; text-transform:none; white-space:nowrap; cursor:pointer; }
+.c22 .c22-bar .c22-quien select{ flex:1; width:auto; min-width:150px; height:42px; min-height:42px; border:0; background-color:transparent; outline:0; box-shadow:none; }
+.c22 .c22-bar .c22-quien:focus-within{ border-color:#5fe6d2; box-shadow:0 0 0 2px rgba(95,230,210,.35); }
+.c22 .c22-bar .c22-uno{ border-color:#5fe6d2; background:linear-gradient(170deg,#0f6b66,#0a4f55); }
 .c22 .c22-bar select option{ background:#fff; color:#172c46; }
 .c22 .c22-bar .c22-a{ display:inline-flex; align-items:center; justify-content:center; gap:7px; width:auto !important; min-height:44px; padding:0 14px; border:1px solid rgba(163,186,218,.35); border-radius:12px; background:linear-gradient(173deg,rgba(255,255,255,.12),transparent 82%),#263554 !important; color:#fff; font-size:.88rem; font-weight:700; box-shadow:inset 0 1px 0 rgba(255,255,255,.15), 0 2px 0 #09142b; }
 .c22 .c22-bar .c22-a-exportCuadre .c22-i{ color:#7cf0c4; }
@@ -220,6 +225,7 @@
 }
 @container c22 (max-width:640px){
   .c22 .c22-bar{ display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px !important; padding:10px !important; } .c22 .c22-bar > *{ grid-column:span 2; width:auto; order:0 !important; margin:0 !important; } .c22 .c22-bar > .field:first-child{ grid-column:1/-1; } .c22 .c22-bar .seg button{ flex:1; } .c22 .c22-bar :is(select, input){ width:100%; }
+  .c22 .c22-bar > :is(#cua-wrap-mes, #cua-wrap-dia, .c22-quien){ grid-column:1/-1; } .c22 .c22-bar .c22-quien select{ min-width:0; }
   .c22 .c22-bar > .field:nth-child(5), .c22 .c22-bar > .field:nth-child(6){ grid-column:span 1; order:2 !important; } .c22 .c22-bar > .field:nth-child(7){ grid-column:span 2; order:3 !important; } .c22 .c22-bar .c22-oc{ grid-column:1/-1; order:4 !important; } .c22 .c22-bar .c22-a{ width:100% !important; padding:0 6px; } .c22 .c22-bar .c22-a-copiarCuadre span, .c22 .c22-bar .c22-a-exportCuadre span{ display:none; } .c22 .c22-bar #cua-resumen-btn{ width:100% !important; min-height:36px; }
   .c22 #c22-bento{ gap:12px !important; grid-template-areas:"hero hero" "caja banco" "ret ret" "mano mano" "cobrar cobrar" "flete flete" "marca marca" "mas mas" !important; } .c22 .c22-c{ padding:15px; } .c22 .c22-c h3{ font-size:.94rem; }
   .c22 .c22-hero{ padding:18px !important; } .c22 .c22-hero .c22-m{ font-size:clamp(1.45rem,7.6cqw,2.2rem) !important; } .c22 .c22-hero .c22-sub{ max-width:none; } .c22 .c22-hero .c22-arte{ width:30%; top:5%; }

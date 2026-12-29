@@ -119,6 +119,9 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
       document.querySelectorAll('.c22-m').forEach(e=>{ const c=e.closest('.c22-c'); if(c && e.offsetParent && e.getBoundingClientRect().left+e.scrollWidth>c.getBoundingClientRect().right+1) o.push('monto cortado '+e.innerText); }); return { ancho:document.documentElement.scrollWidth<=W, o:o.slice(0,5) }; });
     chk('7 · en '+w+' px nada se sale ni se corta', o.ancho && !o.o.length, o);
   }
+  const v=await page.evaluate(()=>{ const q=document.getElementById('cua-vendedor'), f=q.closest('.field'), l=f.querySelector('.lb'), o=q.value, r=[]; const ver=()=>[l.innerText.trim(), l.getBoundingClientRect().width>40, f.classList.contains('c22-uno')];
+    q.value=''; renderCuadre(); r.push(ver()); q.value=q.options[1].value; renderCuadre(); r.push(ver()); q.value=o; renderCuadre(); return r; });
+  chk('8 · el cuadro del vendedor dice qué se elige, y con alguien elegido se prende', JSON.stringify(v)==='[["Elegir vendedor",true,false],["Vendedor",true,true]]', v);
   await page.emulateMedia({ reducedMotion:'reduce' }); const q0=await page.evaluate(()=>{ renderCuadre(); return [].filter.call(document.querySelectorAll('#cta-pane-cuadre *'), e=>getComputedStyle(e).animationName!=='none').length; });
   chk('con «reducir movimiento» nada se anima', q0===0, q0);
   chk('sin errores de la página', errores.length===0, errores);
