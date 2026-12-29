@@ -51,10 +51,12 @@ const FOTOS=process.env.FOTOS||'';
   r=await ev(p, async () => { showView('conta'); await new Promise(function(res){ setTimeout(res, 250); });
     var a=document.getElementById('cta-vendedor').value;
     var cu=document.getElementById('cua-vendedor'); llenarSelectContaVendedor();
-    document.getElementById('cta-vendedor').value=''; renderConta(); llenarSelectContaVendedor();
-    return { cta:a, cua:cu.value, despuesTodos:document.getElementById('cta-vendedor').value }; });
+    var c0=cu.value;
+    cu.value=''; document.getElementById('cta-vendedor').value=''; renderConta(); llenarSelectContaVendedor();
+    return { cta:a, cua:c0, despuesTodos:cu.value, fijo:document.getElementById('cta-vendedor').value }; });
   chk('Contabilidad (Ventas y Cuadre) arranca filtrada en Mirian Salazar', r.cta==='Mirian Salazar' && r.cua==='Mirian Salazar', r);
-  chk('si después elige «Todos» a mano, no se lo vuelve a poner', r.despuesTodos==='', r);
+  chk('en el Cuadre, si después elige «Todos» a mano, no se lo vuelve a poner', r.despuesTodos==='', r);
+  chk('en Ventas queda fija en su nombre (29/12, diseño 23)', r.fijo==='Mirian Salazar', r);
 
   console.log('\n── 4. Recargar y pestaña nueva ──');
   await p.reload({ waitUntil:'load' }); await p.waitForTimeout(1700);

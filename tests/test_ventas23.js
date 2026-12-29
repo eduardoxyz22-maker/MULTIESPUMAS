@@ -42,6 +42,10 @@ const FL={ VTA23_PRUEBA:1, CX_TOP_PRUEBA:1, TBL_PRUEBA:1 };
   p=await abrir({ soy:'Eduardo Añez' }); T(await p.evaluate(()=>!document.getElementById('cta-vendedor').disabled && document.getElementById('cta-vendedor').options[0].text==='Todos'),'1l Eduardo no queda fijo'); await p.context().close();
   p=await abrir({ soy:'logistica', rol:'logistica' }); T(await p.evaluate(()=>!document.getElementById('cta-vendedor').disabled),'1m Logística no queda fija'); await p.context().close();
 
+  p=await abrir({ soy:'Isabel Robledo' });
+  r=await p.evaluate(()=>{ sessionStorage.removeItem('me_quien_ok'); renderConta(); return [document.getElementById('cta-vendedor').value, contaLista().length]; });
+  T(r[0]==='Isabel Robledo' && r[1]===3,'1n sin decir quién es, vale el último nombre del aparato y nunca todos',r); await p.context().close();
+
   console.log('2. Los números y los botones');
   p=await abrir({ clave:1 }); let t=await top(p);
   T(/15\.500,50/.test(t) && /13\.700,50/.test(t) && /1\.800/.test(t),'2a vendido, cobrado y falta del equipo',t.slice(0,400));
@@ -77,6 +81,14 @@ const FL={ VTA23_PRUEBA:1, CX_TOP_PRUEBA:1, TBL_PRUEBA:1 };
   r=await p.evaluate(()=>{ STATE.find(x=>x.id==='p102').cliente='<img src=x onerror=window.XSS=1>'; renderConta(); V23.ver('fichas'); V23.ver('simple'); return document.getElementById('cta-pane-ventas').querySelectorAll('img[src="x"]').length; }); await p.waitForTimeout(100);
   T(r===0 && !(await p.evaluate(()=>window.XSS)),'3i lo escrito a mano no se mete en la página');
 
+  console.log('3b. Lo que pidió Fable');
+  await p.evaluate(()=>{ STATE.find(x=>x.id==='p102').cliente='Elena Roca'; renderConta(); document.querySelector('.v23-bm').focus(); document.activeElement.click(); });
+  T(await p.evaluate(()=>/Más acciones/.test(document.activeElement.innerText)),'3j el foco del teclado sigue en el botón que se tocó');
+  r=await p.evaluate(()=>{ const q=STATE.find(x=>x.id==='p101'); const m=q.metodoPago; q.metodoPago+=' ; ~QR BISA 100 @2026-12-03 #101'; q.id="a'1"; renderConta(); const el=[...document.querySelectorAll('#v23-lista .v23-r')].find(e=>e.getAttribute('data-id')==="a'1"); el.click(); const ok=document.getElementById('modal').classList.contains('on'); closeModal(); q.id='p101'; q.metodoPago=m; renderConta(); return ok; });
+  T(r,'3k un código con apóstrofo abre igual');
+  r=await p.evaluate(()=>{ const O=V23.lista; V23.lista=function(){ throw new Error('x'); }; renderConta(); const q=document.getElementById('cta-pane-ventas'), v=[q.classList.contains('v23-sint'), document.querySelectorAll('#tbl-conta tbody tr').length, document.getElementById('v23-lista').hidden]; V23.lista=O; renderConta(); return v; });
+  T(!r[0] && r[1]===5 && r[2],'3l si la lista nueva falla, queda la tabla de siempre',r);
+
   console.log('4. Mayoristas y el respaldo');
   r=await p.evaluate(()=>{ segSet('cta-tab','mayor'); setContaTab('mayor'); const q=document.getElementById('cta-pane-ventas'); return [q.classList.contains('v23-on'), document.getElementById('v23-cab').hidden, document.getElementById('v23-lista').hidden, document.querySelectorAll('#tbl-conta tbody tr').length, document.getElementById('cta-metrics').offsetHeight>0]; });
   T(!r[0] && r[1] && r[2] && r[3]===1 && r[4],'4a Mayoristas sigue como estaba',r); T(!p.er.length,'4b sin errores',p.er); await p.context().close();
@@ -88,6 +100,7 @@ const FL={ VTA23_PRUEBA:1, CX_TOP_PRUEBA:1, TBL_PRUEBA:1 };
   console.log('5. Pantallas');
   for(const [w,h] of [[1600,1120],[1366,768],[1180,820],[820,1180],[390,844],[320,700]]){ p=await abrir({ clave:1, w, h, quieto:w===320 });
     for(const f of ['', 'tabla', 'fichas']){ await p.evaluate(f=>{ if(f) V23.ver(f); },f); const x=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth); T(x<=0,'5 '+w+' px'+(f?' · '+f:'')+': nada se sale de la pantalla',x); }
+    if(w>=900){ await p.evaluate(()=>V23.ver('simple')); await p.waitForTimeout(120); const g=await p.evaluate(()=>{ const f=document.querySelector('#cta-pane-ventas .filters').offsetHeight, t=parseFloat(getComputedStyle(document.querySelector('.v23-tb th')).top), h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')); return [t-h-6, f]; }); T(g[0]>=g[1]-2,'5 '+w+' px: los títulos de la lista no quedan debajo de los filtros',g); }
     if(w===390){ T(await p.evaluate(()=>V23.forma())==='fichas','5b en el celular arranca en fichas'); T(await p.evaluate(()=>document.querySelector('.v23-izq').getBoundingClientRect().top<document.querySelector('.v23-der').getBoundingClientRect().top),'5c primero «Para hacer»');
       T(await p.evaluate(()=>getComputedStyle(document.querySelector('.v23-ok-l')||document.body).display)==='none','5d «Al día» plegado'); await p.evaluate(()=>V23.filtros()); T(await p.evaluate(()=>document.getElementById('cta-vendedor').offsetWidth>200 && document.getElementById('cta-base').offsetWidth>200),'5e el botón del mes abre los filtros'); }
     if(w===320) T(await p.evaluate(()=>getComputedStyle(document.querySelector('.v23-col img')).animationName)==='none','5f con «reducir movimiento», quieto');

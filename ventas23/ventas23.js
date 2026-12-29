@@ -17,7 +17,7 @@ var arte=function(n, c){ return '<img src="'+ARTE+n+'.webp'+VS+'" alt="" class="
 var quieto=function(){ try{ return (navigator.webdriver && !window.V23_ANIMA) || matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){ return false; } };
 var bs=function(n){ return iasBs(n); };                         // «Bs 1.250» o «Bs 1.250,50»
 var cnt=function(n, u, p){ return n+' '+(n===1 ? u : (p||u+'s')); };
-var ang=function(){ return cxAngosto(); };
+var ang=function(){ return cxAngosto(); }, cel=function(){ try{ return matchMedia('(max-width:700px)').matches; }catch(e){ return false; } };
 /* «Bs 1.234,50» en grande: la moneda y los centavos, chicos */
 var cifra=function(n){ var t=bs(n).replace(/^Bs\s*/, ''), k=t.split(','); return '<small>Bs</small> <span class="v23-num" data-n="'+r2(n)+'">'+esc(k[0])+(k[1] ? '<i>,'+esc(k[1])+'</i>' : '')+'</span>'; };
 var S={ mas:false, ok:false, fil:false, clave:'', num:{}, fr:0 };
@@ -62,14 +62,14 @@ function tarea(o, d, sola){
     sub=esc([p.cliente||'—', p.nota ? ('Nota '+p.nota) : '', ocEtiq(p.oc)].filter(Boolean).join(' · '));
     chico=debe ? ('Venta '+bs(ventaTotal(p))+' · Cobrado '+bs(contaCobrado(p))) : esc(o.s||'');
   } else { sub=debe && !ant ? esc(cnt(o.n, 'venta')+' · '+(o.s||'')) : esc(o.s||''); }
-  var fn=p ? ("showContaModal('"+esc(String(p.id).replace(/'/g, ''))+"')") : o.fn;
+  var fn=p ? ('showContaModal(this.getAttribute(\'data-id\'))" data-id="'+esc(String(p.id))) : o.fn;
   return '<button type="button" class="v23-t v23-s'+esc(o.sev)+(sola ? ' v23-sola' : '')+(debe ? ' v23-reloj' : '')+'" onclick="'+fn+'">'+
     '<span class="v23-t-i">'+ico(icoDe(o))+(o.n>1 ? '<b>'+esc(String(o.n))+'</b>' : '')+'</span>'+
     '<span class="v23-t-x"><strong>'+tit+'</strong>'+(sub ? '<span>'+sub+'</span>' : '')+(chico ? '<small>'+chico+'</small>' : '')+((d.av && !debe) ? m418Html(d.av, o) : '')+'</span>'+
     '<span class="v23-t-b">'+(p ? 'Abrir nota' : esc(o.b||'Ver'))+' '+ico('ArrowUpRight')+'</span></button>';
 }
 function hacerHtml(d){
-  var I=d.I, ab=S.mas ? I : d.V, resto=I.slice(d.V.length), n=d.list.length, sev=I.length ? I[0].sev : '';
+  var I=d.I, V=(cel() && I.length>4) ? I.slice(0, 3) : d.V, ab=S.mas ? I : V, resto=I.slice(V.length), n=d.list.length, sev=I.length ? I[0].sev : '';
   var pag=d.list.filter(function(p){ return !!p.pagado; }).length, av=n ? pag/n*100 : 0;
   var pct=(pag<n ? Math.min(99, Math.floor(av)) : 100);
   var h='<div class="v23-tit"><span class="v23-tit-i">'+ico('ClipboardList')+'</span><h4>Para hacer</h4>'+(I.length ? '<b class="v23-s'+sev+'">'+I.length+'</b>' : '')+'<small>'+(I.length ? 'antes del cierre del mes' : '')+'</small></div>';
@@ -78,8 +78,8 @@ function hacerHtml(d){
     (resto.length ? '<button type="button" class="v23-mas" onclick="V23.mas()">'+(S.mas ? 'Ver menos' : ('Ver '+resto.length+' más: '+esc(resto.map(function(o){ return o.t.split(' · ')[0].toLowerCase()+' ('+o.n+')'; }).join(' · '))))+'</button>' : '')+'</div>';
   /* con poco para hacer, el lugar que sobra muestra lo último que se cargó */
   if(I.length<3 && n>2) h+='<div class="v23-ult"><h5>Lo último que '+(d.vSel ? 'se cargó' : 'cargó el equipo')+'</h5>'+d.list.slice(0, I.length ? 3 : 2).map(function(p){ var E=estado(p);
-    return '<button type="button" class="v23-'+E.k+'" onclick="V23.abrir(\''+esc(String(p.id).replace(/'/g, ''))+'\')"><span><b>'+esc(p.cliente||'—')+'</b><small>'+esc([p.nota ? 'Nota '+p.nota : 'Sin nota', ocEtiq(p.oc), (fmtFechaCorta(contaFecha(p))+(p.ts ? ' '+hhmmDeTs(p.ts) : ''))].concat(d.vSel ? [] : [p.vendedor||'']).filter(Boolean).join(' · '))+'</small></span><span class="v23-ult-b"><b>'+bs(ventaTotal(p))+'</b><small>'+esc(E.t)+'</small></span></button>'; }).join('')+'</div>';
-  if(n) h+='<button type="button" class="v23-pro" onclick="V23.filtro(\'pag\')" title="Ver las pagadas"><span><b>'+pag+' de '+n+'</b> ventas pagadas</span><strong>'+pct+' %</strong>'+
+    return '<button type="button" class="v23-'+E.k+'" data-id="'+esc(String(p.id))+'" onclick="V23.abrir(this.getAttribute(\'data-id\'))"><span><b>'+esc(p.cliente||'—')+'</b><small>'+esc([p.nota ? 'Nota '+p.nota : 'Sin nota', ocEtiq(p.oc), (fmtFechaCorta(contaFecha(p))+(p.ts ? ' '+hhmmDeTs(p.ts) : ''))].concat(d.vSel ? [] : [p.vendedor||'']).filter(Boolean).join(' · '))+'</small></span><span class="v23-ult-b"><b>'+bs(ventaTotal(p))+'</b><small>'+esc(E.t)+'</small></span></button>'; }).join('')+'</div>';
+  if(n) h+='<button type="button" class="v23-pro" onclick="V23.filtro(\'pag\')" title="Ver las pagadas"'+(pag ? '' : ' disabled')+'><span><b>'+pag+' de '+n+'</b> ventas pagadas</span><strong>'+pct+' %</strong>'+
     '<span class="v23-pro-l'+(n<=40 ? ' v23-seg' : '')+'" style="--n:'+n+';--p:'+av.toFixed(2)+'%"><i></i></span></button>';
   if((I.ok||[]).length) h+='<div class="v23-ok'+(S.ok ? ' ab' : '')+'"><button type="button" class="v23-ok-t" onclick="V23.ok()" aria-expanded="'+S.ok+'">'+ico('CircleCheck')+' Al día <small>'+cnt(I.ok.length, 'control', 'controles')+'</small>'+ico('ChevronDown', 'v23-fl')+'</button>'+
     '<div class="v23-ok-l">'+I.ok.map(function(t){ return '<span>'+ico('Check')+esc(t)+'</span>'; }).join('')+'</div></div>';
@@ -109,7 +109,7 @@ function serieHtml(list){
   var et=s.modo==='dia' ? 'Ventas por hora' : (s.modo==='todo' ? 'Ventas por mes' : 'Ventas por día'), a=s.L[0], z=s.L[s.L.length-1], sel=(CX_FILTRO && CX_FILTRO.k==='dia') ? CX_FILTRO.v : '';
   return '<div class="v23-gr"><div class="v23-ba" role="group" aria-label="'+et+'">'+s.L.map(function(x, i){
       var t=serieTxt(s.modo, x.k)+' · '+bs(x.bs)+' · '+cnt(x.n, 'venta'), toca=s.modo!=='dia' && x.n;
-      return '<button type="button" class="'+(x.bs===s.max ? 'mas' : '')+(sel===x.k ? ' on' : '')+'" data-t="'+esc(t)+'" aria-label="'+esc(t)+'" style="--h:'+(x.n ? Math.max(5, Math.max(0, x.bs)/s.max*100).toFixed(1) : 0)+'%;--f:'+i*18+'ms"'+(toca ? ' onclick="V23.dia(\''+x.k+'\')"' : (x.n ? '' : ' disabled'))+'><i></i></button>';
+      return '<button type="button" class="'+(x.bs===s.max ? 'mas' : '')+(sel===x.k ? ' on' : '')+'" data-t="'+esc(t)+'" aria-label="'+esc(t)+'" style="--h:'+(x.n ? Math.max(5, Math.max(0, x.bs)/s.max*100).toFixed(1) : 0)+'%;--f:'+i*18+'ms"'+(toca ? ' onclick="V23.dia(this.getAttribute(\'data-k\'))" data-k="'+esc(x.k)+'"' : (x.n ? '' : ' disabled'))+'><i></i></button>';
     }).join('')+'</div><div class="v23-eje"><span>'+esc(serieTxt(s.modo, a.k))+'</span><b>'+et+'</b><span>'+esc(serieTxt(s.modo, z.k))+'</span></div><span class="v23-tip" hidden></span></div>';
 }
 function aroHtml(M){
@@ -167,10 +167,18 @@ function arriba(el, d){
   pane().classList.toggle('v23-sinres', !S.res);
   if(el._h!==h){
     el.classList.toggle('v23-entra', nueva && !quieto());
-    el.innerHTML=h; el._h=h;
-    contar(el, nueva);
+    conFoco(el, function(){ el.innerHTML=h; }); el._h=h;
+    contar(el, nueva); mirarHero(el);
   }
   barra(d);
+}
+/* el foco del teclado vuelve al mismo botón después de redibujar (por su lugar entre los botones, y si cambió, por su texto) */
+function conFoco(box, fn){
+  var a=document.activeElement, L=(a && a!==box && box.contains(a)) ? [].slice.call(box.querySelectorAll('button,[tabindex]')) : null;
+  if(!L){ fn(); return; }
+  var i=L.indexOf(a), k=(a.getAttribute('onclick')||'')+'|'+(a.getAttribute('data-id')||a.getAttribute('data-k')||''); fn();
+  var N=[].slice.call(box.querySelectorAll('button,[tabindex]')), b=N.filter(function(x){ return ((x.getAttribute('onclick')||'')+'|'+(x.getAttribute('data-id')||x.getAttribute('data-k')||''))===k; })[0]||N[i];
+  if(b) try{ b.focus({ preventScroll:true }); }catch(e){}
 }
 /* los números que cuentan: solo cuando cambian (al entrar, desde 0) */
 function contar(el, nueva){
@@ -201,12 +209,31 @@ function barra(d){
 }
 
 /* ---------- la lista: simple y fichas ---------- */
-function abrir(id){ if(ctaNavVa()) ctaAbrirDeLista(id); else showContaModal(id); }
+/* ✨ una venta que pasó de «Debe» a pagada: su renglón se ilumina una vez */
+function pagadas(box, list){
+  var A=S.est||{}, N={}, G=[]; (S.d ? S.d.list : list).forEach(function(p){ var d=contaFaltaCobrar(p)>0.005; N[p.id]=d ? 1 : 0; if(A[p.id]===1 && !d && p.pagado) G.push(String(p.id)); });
+  S.est=Object.assign(A, N); if(quieto() || !G.length) return;
+  [].slice.call(box.querySelectorAll('[data-id]')).forEach(function(e){ if(G.indexOf(e.getAttribute('data-id'))>=0) e.classList.add('v23-gano'); });
+}
+/* ✨ al cerrar la ficha, el renglón que se abrió se marca un momento: no se pierde el lugar */
+var ULT='';
+function volvio(){
+  if(!ULT) return; var id=ULT; ULT=''; if(quieto()) return;
+  setTimeout(function(){ [].slice.call(document.querySelectorAll('#v23-lista [data-id]')).forEach(function(e){ if(e.getAttribute('data-id')===id){ e.classList.remove('v23-vuelve'); void e.offsetWidth; e.classList.add('v23-vuelve'); setTimeout(function(){ e.classList.remove('v23-vuelve'); }, 1700); } }); }, 60);
+}
+/* el colchón y los brillos descansan cuando no se ven */
+var OJO=null;
+function mirarHero(el){
+  if(!('IntersectionObserver' in window)) return;
+  if(!OJO) OJO=new IntersectionObserver(function(E){ E.forEach(function(x){ x.target.classList.toggle('v23-duerme', !x.isIntersecting); }); });
+  OJO.disconnect(); var h=el.querySelector('.v23-hero'); if(h) OJO.observe(h);
+}
+function abrir(id){ ULT=String(id); if(ctaNavVa()) ctaAbrirDeLista(id); else showContaModal(id); }
 function estado(p){
   var E=cxEstadoVenta(p), c=p.pagado ? crsPend(p) : null, ex=excesoCobro(p);
   if(c) return { k:'rev', i:'BadgeAlert', t:'Sin respaldo', s:crsCorto(c) };
   if(E.cls==='st-sal') return { k:'debe', i:'CircleAlert', t:'Debe '+bs(contaFaltaCobrar(p)), s:'' };
-  if(ex>0.005) return { k:'debe', i:'CircleAlert', t:bs(ex)+' de más', s:'' };
+  if(ex>0.005) return { k:'rev', i:'CircleAlert', t:bs(ex)+' de más', s:'' };
   if(p.pagado) return { k:'pago', i:'CircleCheck', t:'Pagada', s:'' };
   return { k:'rev', i:'CircleDashed', t:E.txt.replace(/^\S+\s/, ''), s:'' };
 }
@@ -264,7 +291,7 @@ function lista(list, todas){
   var hay=!!(todas||[]).length, ks=ang() ? [['fichas', 'LayoutGrid', 'Fichas'], ['tabla', 'Table2', '14 columnas']] : [['simple', 'List', 'Simple'], ['tabla', 'Table2', '14 columnas'], ['fichas', 'LayoutGrid', 'Fichas']];
   var h='<div><h4>'+(fijo ? 'Mis ventas' : (v ? 'Ventas de '+esc(v) : 'Ventas del equipo'))+' <span>'+(todas||[]).length+'</span></h4><small>'+esc(cxTopPeriodo())+' · '+(contaBase()==='entrega' ? 'por entrega agendada / facturado' : 'por fecha de ingreso')+(((S.d||{}).q) ? ' · búsqueda activa' : '')+'</small></div>'+
     '<div class="v23-man"><div class="v23-tog" role="group" aria-label="Ver las ventas como">'+ks.map(function(k){ return '<button type="button" aria-pressed="'+(f===k[0])+'" onclick="V23.ver(\''+k[0]+'\')">'+ico(k[1])+'<span>'+k[2]+'</span></button>'; }).join('')+'</div><button type="button" class="v23-sub" onclick="V23.subir()" title="Subir al resumen" aria-label="Subir al resumen">'+ico('ArrowUp')+'</button></div>';
-  if(cab._h!==h){ cab.innerHTML=h; cab._h=h; } cab.hidden=false;
+  if(cab._h!==h){ conFoco(cab, function(){ cab.innerHTML=h; }); cab._h=h; } cab.hidden=false;
   pane().classList.toggle('v23-sint', f!=='tabla' || !hay);
   if(!hay || f==='tabla'){ box.hidden=true; box.innerHTML=''; box._h=''; return hay ? false : true; }
   box.hidden=false;
@@ -275,7 +302,7 @@ function lista(list, todas){
   if(box._h!==H){
     var k=[f, S.clave, JSON.stringify(CX_FILTRO||0), CTA_SORT.k, CTA_SORT.dir].join('|');
     box.classList.toggle('v23-entra', box._k!==k && !quieto()); box._k=k;
-    box.innerHTML=H; box._h=H;
+    conFoco(box, function(){ box.innerHTML=H; }); box._h=H; pagadas(box, list);
   }
   return true;
 }
@@ -311,6 +338,9 @@ window.V23={ arriba:arriba, lista:lista, forma:forma, ver:ver, cobros:cobros, fi
   subir:function(){ misIrA('cx-top'); }, sinBusqueda:function(){ var b=$('cta-search'); if(b) b.value=''; renderConta(); } };
 
 /* la luz y el colchón siguen al mouse; el globito de las barras (una vez, delegado en la caja de Ventas) */
+try{ var mo=$('modal'); if(mo && !mo._v23){ mo._v23=1; new MutationObserver(function(){ if(!mo.classList.contains('on')) volvio(); }).observe(mo, { attributes:true, attributeFilter:['class'] }); } }catch(e){}
+/* el alto real de la barra de filtros: los títulos de la lista quedan justo debajo, aunque la barra ocupe dos renglones */
+try{ var fb=pane().querySelector('.filters'); if(fb && window.ResizeObserver) new ResizeObserver(function(){ var h=fb.offsetHeight; if(h) pane().style.setProperty('--v23-fh', h+'px'); }).observe(fb); }catch(e){}
 var P0=pane(), raton=false; try{ raton=matchMedia('(hover:hover) and (pointer:fine)').matches; }catch(e){}
 function mover(ev){
   if(!raton || quieto()) return; var c=ev.target.closest && ev.target.closest('[data-lift]'); if(!c || S.fr) return;

@@ -15782,7 +15782,7 @@ function llenarSelectContaVendedor(){
 function ctaVendFijo(){
   try{
     if(UNLOCKED || !quienActivo() || quienRol()) return '';
-    var s=quienSesion(); if(!s || contaExcluido(s) || esVendedorLite(s)) return '';
+    var s=quienSesion()||getVendedorMem(); if(!s || contaExcluido(s) || esVendedorLite(s)) return '';
     for(var i=0;i<VENDEDORES.length;i++) if(mismoVendedor(VENDEDORES[i], s)) return VENDEDORES[i];
   }catch(e){}
   return '';
@@ -23694,7 +23694,9 @@ function v23Lista(list, todas){
     var primera=!V23_PIDE || (!V23_MAL && Date.now()-V23_PIDE<V23_TOPE_MS);
     v23Bajar();
     if(primera && !document.getElementById('cta-pane-ventas').classList.contains('v23-viene')) v23Espera(true);
-  }catch(e){ v23Espera(false); if(window.console) console.warn('v23', e); }
+  }catch(e){ v23Espera(false); if(window.console) console.warn('v23', e);
+    /* si el diseño falla, queda la tabla de siempre a la vista */
+    try{ document.getElementById('cta-pane-ventas').classList.remove('v23-sint'); var _b=document.getElementById('v23-lista'); _b.hidden=true; _b.innerHTML=''; _b._h=''; }catch(e2){} }
   return false;
 }
 window.addEventListener('load', function(){ setTimeout(function(){ try{ if(v23Va()) v23Bajar(); }catch(e){} }, 1200); });
@@ -47713,7 +47715,7 @@ function practicaColaReal(leer){
 function practicaColaEsperaTxt(n){ return 'Hay '+n+' guardado'+(n===1?'':'s')+' de VERDAD esperando para llegar a la planilla'; }
 function practicaEntrar(){
   if(window.PRACTICA){ practicaEjercicios(); return; }
-  if(!preguntaYa('🧪 ¿Prender el MODO PRÁCTICA en esta pestaña?\n\n'+
+  var _si=preguntaYa('🧪 ¿Prender el MODO PRÁCTICA en esta pestaña?\n\n'+
     '• Podés cargar ventas, cobros, ATC, reposiciones, reprogramar… de mentira: NADA va a la planilla y al cliente NO le llega nada (ni el bot, ni Kommo, ni WhatsApp).\n'+
     '• Ves el stock, los cupos y los clientes de verdad.\n'+
     '• Bloki te explica cada paso.\n'+
@@ -47722,7 +47724,8 @@ function practicaEntrar(){
     { titulo:'¿Prender el modo práctica en esta pestaña?', sub:'El panel se vuelve a abrir: si tenés algo a medio cargar, guardalo antes.',
       lineas:['Cargás ventas, cobros, ATC, reposiciones… de mentira: NADA va a la planilla y al cliente no le llega nada.',
               'Ves el stock, los cupos y los clientes de verdad.', 'Bloki te explica cada paso.', 'Al salir se borra todo lo que cargaste.'],
-      no:'No, seguir normal', si:'🧪 Prender la práctica' }, practicaEntrar)) return;
+      no:'No, seguir normal', si:'🧪 Prender la práctica' }, practicaEntrar);
+  if(!_si){ if(_si===false) try{ if(quienActivo() && !quienSesion()) quienAbrir(false); }catch(e){} return; }   // (29/12, Fable) sin decir quién es no se sigue: vuelve la ventana
   var ir=function(){
     try{ sessionStorage.setItem('me_practica', '1'); }catch(e){ toast('Este navegador no deja prender el modo práctica en esta pestaña.', 'err', 6000); return; }
     location.reload();
@@ -85870,8 +85873,8 @@ var ASIS_AYUDA=[
   { q:'¿Cómo corrijo un pedido que ya guardé?', k:'editar corregir cambiar pedido modificar', v:'mis', f:['#mis-q','#mis-lista','#mis-vendedor'], p:['En 📋 Mis pedidos tocá el pedido y después ✏️ Editar.','Cambiá lo que haga falta y guardá.','Si ya tiene pagos registrados, la plata se corrige en Contabilidad.'] },
   { q:'¿Cómo asigno un camión?', k:'camion vehiculo chofer asignar logistica carga', solo:'adm', v:'admin', f:['#carga-viva','#carga-viva-linea','#view-admin [onclick="abrirCarga()"]'], p:['En 🔒 Administración, mirá «Sin vehículo» en los camiones.','Tocá el pedido y elegí el vehículo: el chofer se pone solo.','Los tildes de la lista de carga dicen qué ya se cargó.'] },
   { q:'¿Cómo hago el cierre de entregas?', k:'cierre entregas entregado tildar 16:30', solo:'adm', v:'admin', f:['#view-admin [onclick="abrirCierreEntregas()"]'], p:['Desde las 16:30 tocá «✅ Cierre de entregas».','Tildá uno por uno lo que salió (nada viene tildado). Lo que no salió: «📅 No salió · reprogramar».','Confirmá: lo tildado queda marcado como entregado.'] },   // ✏️ (18/10, §4ls Cie-C6) desde el 12/10 nada viene tildado
-  { q:'¿Cómo registro un pago en Contabilidad?', k:'contabilidad registrar pago cobro ficha venta', v:'conta', f:['#v23-lista','#cta-metrics'], p:['En 🧾 Contabilidad tocá la venta (o «Ver quiénes» en las ventas con saldo).','En la ficha, «💵 Registrar un pago»: el monto, el N° de nota del recibo, el método y la foto del comprobante.','Cuando ya lo cargaste en el sistema, tocá «✅ Pago registrado en sistema».','🎬 Hay un video de cómo cobrar el saldo: «▶️ Ver el video».'], vid:'pago' },
-  { q:'¿Cómo anoto un retiro de efectivo?', k:'retiro efectivo plata caja rendir', v:'conta', f:['#v23-retiro','#cx-grupos'], p:['En 🧾 Contabilidad tocá «💵 Retiro de efectivo».','Elegí quién entrega y quién retira, el monto y las notas.','En el Cuadre, «👛 Quién tiene el efectivo» te lo arma solo con «Retiro».'] },
+  { q:'¿Cómo registro un pago en Contabilidad?', k:'contabilidad registrar pago cobro ficha venta', v:'conta', f:['#v23-lista','#cx-tw','#cta-metrics'], p:['En 🧾 Contabilidad tocá la venta (o «Ver quiénes» en las ventas con saldo).','En la ficha, «💵 Registrar un pago»: el monto, el N° de nota del recibo, el método y la foto del comprobante.','Cuando ya lo cargaste en el sistema, tocá «✅ Pago registrado en sistema».','🎬 Hay un video de cómo cobrar el saldo: «▶️ Ver el video».'], vid:'pago' },
+  { q:'¿Cómo anoto un retiro de efectivo?', k:'retiro efectivo plata caja rendir', v:'conta', f:['#v23-retiro','#v23-ojo','#cx-grupos'], p:['En 🧾 Contabilidad tocá «💵 Retiro de efectivo».','Elegí quién entrega y quién retira, el monto y las notas.','En el Cuadre, «👛 Quién tiene el efectivo» te lo arma solo con «Retiro».'] },
   /* ➕ (12/10, G) */
   { q:'¿Cómo cambio el día de entrega (reprogramar)?', k:'reprogramar cambiar dia fecha mover postergar adelantar entrega turno', v:'mis', vid:'repro', f:['#mis-q','#mis-lista','#mis-vendedor'], p:['En 📋 Mis pedidos tocá el pedido y después ✏️ Editar.','Cambiá el día y el turno: el cupo de cada turno se ve al lado.','Guardá y mandale al cliente el mensaje del día nuevo (sale armado).','Logística también puede moverlo desde Administración con «📅 Reprogramar».'] },
   { q:'¿Cómo cobro el flete (recargo por entrega)?', k:'flete recargo envio entrega delivery cobrar transporte', v:'form', f:['#wrap-envio','#f-envio'], p:['En el pedido, escribí el monto en «🚚 Recargo por entrega».','Si ya lo cobraste, marcá «¿ya lo cobraste? SÍ» y adjuntá el comprobante.','Si se cobra al entregar, queda «por cobrar» y lo registra Contabilidad.','El flete no baja el saldo de la venta: se cobra aparte.'] },
