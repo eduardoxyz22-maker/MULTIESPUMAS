@@ -27622,6 +27622,7 @@ function showContaModal(id){
     '</div>');
   openModal(html);
   if(_ancha) document.getElementById('modal-box').classList.add('cta-ancha');
+  try{ if(_ancha && v23On()) V23.ficha(p, falta); }catch(e){ if(window.console) console.warn('v23', e); }   // 📋✨ (diseño 23) la ficha, con otra ropa
   ctaRecalc();                      // pinta los subtotales y el aviso apenas abre
   try{ iasPintarConta(); }catch(e){}   // 🔎 (§78) lo que dice la foto del pago que se está por registrar
 }
@@ -66674,7 +66675,7 @@ function openModal(html, ancha){
   box.classList.toggle('ancha', !!ancha);
   box.classList.remove('fl-ficha');   // 🗂️ (23/10) la ficha de Administración la vuelve a poner; cualquier otra ventana, no
   box.classList.remove('clf-box');   // 👤 (§4nr) la ficha del cliente la vuelve a poner
-  box.classList.remove('cta-ancha');   // 🧾 (366) la ficha ancha de Contabilidad y de Mis pedidos la vuelven a poner
+  box.classList.remove('cta-ancha', 'v23-ficha');   // 🧾 (366) la ficha ancha de Contabilidad y de Mis pedidos la vuelven a poner
   box.classList.remove('p397');   // 🎨 (16/11, mejora 397) «Pedido guardado» ancho la vuelve a poner
   document.body.classList.remove('ficha-costado');   // (§4ni, 3) …y lo mismo el costado: cualquier otra ventana va al medio
   ov.classList.add('on');
