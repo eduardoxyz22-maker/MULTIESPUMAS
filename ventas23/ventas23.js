@@ -146,7 +146,7 @@ function resumenHtml(d){
   var caja=cajaBotonesHtml('v23-b').replace(/🏬\s*/g, '<span class="v23-emj" aria-hidden="true">🏬</span>');
   var mas=d.may ? (bT('')+bR+bC+bP) : (bZ('')+bX+bC+B('abrirProductosMes()', '📦', 'Productos del mes')+bP+b4+caja);
   h+='<div class="v23-bot lb-acc">'+(d.may ? (bZ(' v23-b1')+bX+bF+b4) : (bT(' v23-b1 v23-b0')+bR+B('nxCierreAbrir()', '🗓️', 'Cierre del mes')+bF))+
-    '<button type="button" class="v23-b v23-bm'+(S.acc ? ' ab' : '')+'" onclick="V23.acciones()" aria-expanded="'+!!S.acc+'">Más acciones '+ico('ChevronDown', 'v23-fl')+'</button>'+(S.acc ? '<div class="v23-extra">'+mas+'</div>' : '')+'</div>';
+    '<button type="button" class="v23-b v23-bm'+(S.acc ? ' ab' : '')+'" onclick="V23.acciones()" aria-expanded="'+!!S.acc+'" title="Más acciones">Más<span class="v23-bm-t"> acciones</span> '+ico('ChevronDown', 'v23-fl')+'</button>'+(S.acc ? '<div class="v23-extra">'+mas+'</div>' : '')+'</div>';
   return h;
 }
 function arriba(el, d){
@@ -160,8 +160,11 @@ function arriba(el, d){
     conFoco(el, function(){ el.innerHTML=h; }); el._h=h;
     contar(el, nueva); mirarHero(el);
   }
+  unaFila();
   barra(d);
 }
+/* con lo vendido y lo cobrado en una sola fila, la tarjeta de la derecha es más baja: «Lo último que se cargó» dejaría un hueco */
+function unaFila(){ var f=pane().querySelector('.v23-fila'); pane().classList.toggle('v23-una', !!f && getComputedStyle(f).display==='grid'); }
 /* el foco del teclado vuelve al mismo botón después de redibujar (por su lugar entre los botones, y si cambió, por su texto) */
 function conFoco(box, fn){
   var a=document.activeElement, L=(a && a!==box && box.contains(a)) ? [].slice.call(box.querySelectorAll('button,[tabindex]')) : null;
@@ -317,15 +320,15 @@ function fiesta(d){
 function lista(list, todas){
   var cab=$('v23-cab'), box=$('v23-lista'), f=forma(), v=((S.d||{}).vSel)||'', may=!!(S.d||{}).may, fijo=ctaVendFijo(), conV=!v && !may;
   var hay=!!(todas||[]).length, ks=ang() ? [['fichas', 'LayoutGrid', 'Fichas'], ['tabla', 'Table2', '14 columnas']] : [['simple', 'List', 'Simple'], ['tabla', 'Table2', '14 columnas'], ['fichas', 'LayoutGrid', 'Fichas']];
-  var h='<div><h4>'+(may ? 'Ventas a mayoristas' : fijo ? 'Mis ventas' : (v ? 'Ventas de '+esc(v) : 'Ventas del equipo'))+' <span>'+(todas||[]).length+'</span></h4><small>'+esc(cxTopPeriodo())+' · '+(contaBase()==='entrega' ? 'por entrega agendada / facturado' : 'por fecha de ingreso')+(((S.d||{}).q) ? ' · búsqueda activa' : '')+'</small></div>'+
+  var Q={}; list.forEach(function(p){ var c=color(p, estado(p)); Q[c]=(Q[c]||0)+1; });
+  var ley=(f==='tabla' || !hay) ? '' : '<div class="v23-ley">'+COLS.filter(function(c){ return Q[c[0]]; }).map(function(c){ return '<span class="v23-q-'+c[0]+'"><i></i>'+c[1]+' <b>'+Q[c[0]]+'</b></span>'; }).join('')+'</div>';
+  var h='<div><h4>'+(may ? 'Ventas a mayoristas' : fijo ? 'Mis ventas' : (v ? 'Ventas de '+esc(v) : 'Ventas del equipo'))+' <span>'+(todas||[]).length+'</span></h4><small>'+esc(cxTopPeriodo())+' · '+(contaBase()==='entrega' ? 'por entrega agendada / facturado' : 'por fecha de ingreso')+(((S.d||{}).q) ? ' · búsqueda activa' : '')+'</small></div>'+ley+
     '<div class="v23-man"><div class="v23-tog" role="group" aria-label="Ver las ventas como">'+ks.map(function(k){ return '<button type="button" aria-pressed="'+(f===k[0])+'" onclick="V23.ver(\''+k[0]+'\')">'+ico(k[1])+'<span>'+k[2]+'</span></button>'; }).join('')+'</div><button type="button" class="v23-sub" onclick="V23.subir()" title="Subir al resumen" aria-label="Subir al resumen">'+ico('ArrowUp')+'</button></div>';
   if(cab._h!==h){ conFoco(cab, function(){ cab.innerHTML=h; }); cab._h=h; } cab.hidden=false;
   pane().classList.toggle('v23-sint', f!=='tabla' || !hay);
   if(!hay || f==='tabla'){ box.hidden=true; box.innerHTML=''; box._h=''; return hay ? false : true; }
   box.hidden=false;
-  var Q={}; list.forEach(function(p){ var c=color(p, estado(p)); Q[c]=(Q[c]||0)+1; });
-  var ley='<div class="v23-ley">'+COLS.filter(function(c){ return Q[c[0]]; }).map(function(c){ return '<span class="v23-q-'+c[0]+'"><i></i>'+c[1]+' <b>'+Q[c[0]]+'</b></span>'; }).join('')+'</div>';
-  var H=ley+(f==='simple'
+  var H=(f==='simple'
     ? '<div class="v23-tw"><table class="v23-tb'+(conV ? ' v23-conv' : '')+'"><thead><tr><th scope="col" aria-sort="none"><span class="v23-dos">'+th('nota', 'Nota').replace(/^<th[^>]*>|<\/th>$/g, '')+'<i>·</i>'+th('ing', 'Ingreso').replace(/^<th[^>]*>|<\/th>$/g, '')+'</span></th>'+(conV ? th('vend', 'Vendedor') : '')+th('cli', 'Cliente')+th('', 'Productos')+th('ent', 'Entrega')+th('tot', 'Importe', 'v23-im')+th('pago', 'Cobro')+'<th scope="col" aria-label="Abrir"></th></tr></thead><tbody>'+
         trozosHtml('v23-lista', list, function(p, i){ return fila(p, i, conV); }, { tabla:true, cols:conV ? 8 : 7 })+'</tbody></table></div>'
     : '<div class="v23-fs">'+trozosHtml('v23-lista', list, function(p, i){ return ficha(p, i, conV); }, { primero:24 })+'</div>');
@@ -369,7 +372,7 @@ window.V23={ arriba:arriba, lista:lista, forma:forma, ver:ver, cobros:cobros, fi
 /* la luz y el colchón siguen al mouse (una vez, delegado en la caja de Ventas) */
 try{ var mo=$('modal'); if(mo && !mo._v23){ mo._v23=1; new MutationObserver(function(){ if(!mo.classList.contains('on')) volvio(); }).observe(mo, { attributes:true, attributeFilter:['class'] }); } }catch(e){}
 /* el alto real de la barra de filtros: los títulos de la lista quedan justo debajo, aunque la barra ocupe dos renglones */
-try{ var fb=pane().querySelector('.filters'); if(fb && window.ResizeObserver) new ResizeObserver(function(){ var h=fb.offsetHeight; if(h) pane().style.setProperty('--v23-fh', h+'px'); }).observe(fb); }catch(e){}
+try{ var fb=pane().querySelector('.filters'); if(fb && window.ResizeObserver) new ResizeObserver(function(){ var h=fb.offsetHeight; if(h) pane().style.setProperty('--v23-fh', h+'px'); unaFila(); }).observe(fb); }catch(e){}
 var P0=pane(), raton=false; try{ raton=matchMedia('(hover:hover) and (pointer:fine)').matches; }catch(e){}
 function mover(ev){
   if(!raton || quieto()) return; var c=ev.target.closest && ev.target.closest('[data-lift]'); if(!c || S.fr) return;

@@ -80,7 +80,7 @@ const FL={ VTA23_PRUEBA:1, CX_TOP_PRUEBA:1, TBL_PRUEBA:1 };
 
   console.log('3b. Lo que pidió Fable');
   await p.evaluate(()=>{ STATE.find(x=>x.id==='p102').cliente='Elena Roca'; renderConta(); document.querySelector('.v23-bm').focus(); document.activeElement.click(); });
-  T(await p.evaluate(()=>/Más acciones/.test(document.activeElement.innerText)),'3j el foco del teclado sigue en el botón que se tocó');
+  T(await p.evaluate(()=>/Más/.test(document.activeElement.innerText) && document.activeElement.classList.contains('v23-bm')),'3j el foco del teclado sigue en el botón que se tocó');
   r=await p.evaluate(()=>{ const q=STATE.find(x=>x.id==='p101'); const m=q.metodoPago; q.metodoPago+=' ; ~QR BISA 100 @2026-12-03 #101'; q.id="a'1"; renderConta(); const el=[...document.querySelectorAll('#v23-lista .v23-r')].find(e=>e.getAttribute('data-id')==="a'1"); el.click(); const ok=document.getElementById('modal').classList.contains('on'); closeModal(); q.id='p101'; q.metodoPago=m; renderConta(); return ok; });
   T(r,'3k un código con apóstrofo abre igual');
   r=await p.evaluate(()=>{ const O=V23.lista; V23.lista=function(){ throw new Error('x'); }; renderConta(); const q=document.getElementById('cta-pane-ventas'), v=[q.classList.contains('v23-sint'), document.querySelectorAll('#tbl-conta tbody tr').length, document.getElementById('v23-lista').hidden]; V23.lista=O; renderConta(); return v; });

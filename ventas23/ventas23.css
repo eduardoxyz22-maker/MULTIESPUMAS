@@ -241,9 +241,9 @@
 
 .v23-fila{display:contents}
 @container (min-width:740px){
-  .v23-fila{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:14px;flex:1 1 auto;max-height:290px;align-items:stretch}
+  .v23-fila{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:14px;flex:1 1 auto;max-height:390px;align-items:stretch}
   .v23-fila .v23-hero{max-height:none}.v23-fila .v23-ven{width:100%}.v23-fila .v23-ven .v23-cif{font-size:clamp(27px,4.7cqw,46px)}.v23-fila .v23-hero{justify-content:flex-end;min-height:205px}.v23-fila .v23-col{top:33%;width:52%;right:3%}
-  .v23-fila .v23-det{grid-template-columns:minmax(104px,39%) minmax(0,1fr);gap:12px}.v23-fila .v23-aro strong{font-size:clamp(22px,3.3cqw,32px)}.v23-fila .v23-cap .v23-cif{font-size:clamp(20px,2.9cqw,28px)}.v23-fila .v23-cap img,.v23-fila .v23-logro{width:42px;height:42px}
+  .v23-fila .v23-det{grid-template-columns:minmax(104px,31%) minmax(0,1fr);gap:12px}.v23-fila .v23-aro strong{font-size:clamp(22px,3.3cqw,32px)}.v23-fila .v23-cap .v23-cif{font-size:clamp(20px,2.9cqw,28px)}.v23-fila .v23-cap img,.v23-fila .v23-logro{width:42px;height:42px}
 }
 .v23-fie{position:relative;overflow:hidden;display:flex;align-items:center;gap:13px;padding:12px 16px;border-radius:16px;background:linear-gradient(110deg,#fff3c4,#ffe08a 60%,#ffd25e);border:1px solid #f0bf3c;color:#5b3b00;box-shadow:0 3px 0 #e2ac25}
 .v23-fie>div{position:relative;z-index:1}.v23-fie strong{display:block;font-size:1.12rem;letter-spacing:-.02em}.v23-fie div span{font-size:.84rem}.v23-fie-m{font-size:2rem;line-height:1}
@@ -275,7 +275,7 @@
 }
 @keyframes v23meda{0%,100%{rotate:0deg}25%{rotate:-16deg;scale:1.2}60%{rotate:14deg;scale:1.15}}
 @keyframes v23papel{0%{opacity:1;transform:translateY(0) rotate(var(--r))}85%{opacity:1}100%{opacity:0;transform:translateY(120px) rotate(calc(var(--r) + 540deg))}}
-@media(min-width:1600px){.v23-on .v23-ult{display:none}}
+.v23-una .v23-ult{display:none}
 
 /* ---------- 🏭 Mayoristas (29/12) ---------- */
 .v23-esmay #cta-banner{display:none!important}.v23-on .v23-pmay{--c:#3563c9;display:inline-flex;align-items:center;gap:6px}
@@ -289,7 +289,7 @@
 .v23-may-g>button>i{position:absolute;left:13px;right:13px;bottom:8px;height:3px;border-radius:3px;background:linear-gradient(90deg,#00958a,#3ad5a6) 0/var(--w) 100% no-repeat,#e7eff4}
 /* (29/12, el dueño: «le falta color») Venta de tienda, el que más usan */
 .v23-c .v23-b0{color:#fff;background:linear-gradient(146deg,#f9731a,#d9480f 78%);border-color:#c2410c;box-shadow:inset 0 1px #ffd9b8a8,0 3px 0 #9a3208,0 8px 16px -8px #d9480fb0;font-weight:800;text-shadow:0 1px 1px #7a250580}.v23-c .v23-b0:hover{filter:brightness(1.06)}
-@container (min-width:740px){.v23-fila .v23-cap small{white-space:nowrap;font-size:.76rem}.v23-fila .v23-cap img,.v23-fila .v23-logro{width:36px;height:36px}.v23-fila .v23-c .v23-cap,.v23-c .v23-fila .v23-cap{gap:8px;padding-inline:10px}}
+@container (min-width:740px){.v23-fila .v23-cap small{font-size:.76rem}.v23-fila .v23-cap img,.v23-fila .v23-logro{width:36px;height:36px}.v23-fila .v23-c .v23-cap,.v23-c .v23-fila .v23-cap{gap:8px;padding-inline:10px}}
 /* el dibujito a colores de los botones */
 .v23-emj{flex:none;display:inline-grid;place-items:center;width:1.62em;height:1.62em;font-size:1.02em;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;text-shadow:none;font-size:1.2em}
 .v23-c .v23-b{gap:4px}.v23-b1 .v23-emj{background:#fff;border-radius:8px;font-size:1.05em;box-shadow:0 1px 2px #0003;margin-right:3px}
@@ -305,3 +305,13 @@
 #v23-lista .v23-r td:first-child{box-shadow:inset 5px 0 var(--q),inset 0 -1px #dfe8ee}
 .v23-ley{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 2px 11px;font-size:.8rem;color:#40566b}.v23-ley span{display:inline-flex;align-items:center;gap:6px}.v23-ley i{width:13px;height:13px;border-radius:4px;background:linear-gradient(140deg,var(--q),var(--q2))}.v23-ley b{color:var(--q2)}
 @media(max-width:700px){.v23-f .v23-f-r{margin:0 -13px;padding:8px 13px}.v23-f .v23-f-t{margin-inline:-13px;padding-inline:13px}.v23-ley{gap:5px 12px;font-size:.76rem}}
+/* (29/12, captura del dueño) «Ya cobrado» y «Falta cobrar» se salían de la pantalla con «+ Bs … de meses anteriores»: nunca más anchas que su lugar */
+.v23-fila>*,.v23-det>*{min-width:0}.v23-caps{grid-template-columns:minmax(0,1fr)}.v23-c .v23-cap{min-width:0}.v23-cap small{overflow-wrap:anywhere}
+/* el espacio (29/12, el dueño: «y el espacio y la distribución y todo eso?») la referencia de colores al lado del título y los cinco botones en un renglón */
+#v23-cab .v23-ley{flex:1 1 auto;justify-content:center;margin:0 18px;padding:0}
+.v23-cap small{line-height:1.35}
+.v23-c .v23-b{white-space:nowrap}
+@container (min-width:560px) and (max-width:899.9px){.v23-bot.lb-acc{display:grid;grid-template-columns:repeat(4,auto) auto;gap:6px}.v23-bot>.v23-extra{grid-column:1/-1}.v23-c .v23-b{font-size:.8rem;padding:8px 6px;gap:2px}.v23-emj{font-size:1.1em}.v23-bm-t{display:none}.v23-bot>.v23-bm{grid-column:auto;padding-inline:10px}.v23-bm .v23-fl{margin-left:3px}}
+@container (min-width:560px) and (max-width:659.9px){.v23-c .v23-b{font-size:.755rem;padding:8px 4px}.v23-emj{width:1.45em}}
+@media(max-width:1100px){#v23-cab .v23-ley{order:3;flex:1 1 100%;justify-content:flex-start;margin:2px 2px 0}}
+@media(max-width:380px){.v23-c .v23-b{white-space:normal}.v23-emj{width:1.3em;font-size:1em}}
