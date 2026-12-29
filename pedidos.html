@@ -1144,6 +1144,11 @@ button.fl-chip{cursor:pointer;font-family:inherit}
 /* Sub-pestañas dentro de Contabilidad (Ventas / Cuadre) */
 .subtabs button{padding:10px 18px;font-size:.84rem}
 .cua-box{background:#fff;border:1px solid var(--gray-md);border-radius:var(--r-lg);box-shadow:var(--sh-card);padding:16px 18px;margin-bottom:18px}
+#cta-pane-cuadre.c22-viene{position:relative;min-height:320px;max-height:calc(70vh / var(--vz,1));overflow:hidden}
+#cta-pane-cuadre.c22-viene > *{visibility:hidden}
+#cta-pane-cuadre.c22-viene::before{content:'🧮 Preparando el Cuadre…';position:absolute;inset:0 0 auto 0;display:grid;place-items:center;height:240px;border-radius:18px;background:linear-gradient(100deg,#e6f6f4 30%,#f7fdfc 50%,#e6f6f4 70%) 0 0/200% 100%;color:#00706b;font-weight:800;font-size:1rem;animation:c22viene 1.2s linear infinite}
+@keyframes c22viene{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){#cta-pane-cuadre.c22-viene::before{animation:none}}
 .cua-t{font-size:.68rem;font-weight:800;color:var(--teal);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
 /* 🏁 (§4pj, 166) La carrera del mes */
 .pcar-ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
@@ -23380,18 +23385,34 @@ function renderCuadre(){
    abre el Cuadre y viste lo que `renderCuadre` ya dibujó: solo presentación, ninguna cuenta. Si no baja, se ve como antes. ⚠️ Al cambiar
    algo de esa carpeta, subir `C22_V`. En Playwright apagado salvo `CUA22_PRUEBA`. `tests/test_cuadre22.js`. */
 var C22_V='20261229a', C22_PIDE=0;
+/* 🧮 (29/12, dueño: «al cargar esto primero sale la versión vieja y luego la nueva») El diseño se baja solo a los pocos segundos de abrir el panel, y si
+   el Cuadre se abre antes de que llegue, se espera con un cartel (`c22-viene`, tope `C22_TOPE_MS`) en vez de mostrar el dibujo de antes y cambiarlo.
+   Si no baja, al vencer el tope se ve el de siempre. */
+var C22_TOPE_MS=4000, C22_MAL=false, _c22T=0;
+function c22Espera(si){
+  var p=document.getElementById('cta-pane-cuadre'); clearTimeout(_c22T); if(!p) return;
+  p.classList.toggle('c22-viene', !!si);
+  if(si) _c22T=setTimeout(function(){ c22Espera(false); }, C22_TOPE_MS);
+}
+function c22Bajar(){
+  if(window.C22 || (C22_PIDE && Date.now()-C22_PIDE<60000)) return; C22_PIDE=Date.now();   // si no baja, se vuelve a probar como mucho una vez por minuto
+  [].slice.call(document.querySelectorAll('.c22-pide')).forEach(function(x){ x.remove(); });
+  C22_MAL=false; var mal=function(){ C22_MAL=true; l.remove(); c22Espera(false); };
+  var l=document.createElement('link'); l.className='c22-pide'; l.rel='stylesheet'; l.href='cuadre22/cuadre22.css?v='+C22_V;
+  l.onload=function(){ var s=document.createElement('script'); s.className='c22-pide'; s.src='cuadre22/cuadre22.js?v='+C22_V; s.onload=function(){ var p=document.getElementById('cta-pane-cuadre'); if(p && p.offsetParent!==null) renderCuadre(); else c22Espera(false); }; s.onerror=function(){ s.remove(); mal(); }; document.body.appendChild(s); };
+  l.onerror=mal;
+  document.head.appendChild(l);
+}
 function c22Pintar(d){
   try{
     if(!vdVa('CUA22_PRUEBA')) return;
-    if(window.C22){ C22.pintar(d); return; }
-    if(C22_PIDE && Date.now()-C22_PIDE<60000) return; C22_PIDE=Date.now();   // si no baja, se vuelve a probar como mucho una vez por minuto
-    [].slice.call(document.querySelectorAll('.c22-pide')).forEach(function(x){ x.remove(); });
-    var l=document.createElement('link'); l.className='c22-pide'; l.rel='stylesheet'; l.href='cuadre22/cuadre22.css?v='+C22_V;
-    l.onload=function(){ var s=document.createElement('script'); s.className='c22-pide'; s.src='cuadre22/cuadre22.js?v='+C22_V; s.onload=function(){ var p=document.getElementById('cta-pane-cuadre'); if(p && p.offsetParent!==null) renderCuadre(); }; s.onerror=function(){ s.remove(); l.remove(); }; document.body.appendChild(s); };
-    l.onerror=function(){ l.remove(); };
-    document.head.appendChild(l);
-  }catch(e){ if(window.console) console.warn('c22', e); }
+    if(window.C22){ C22.pintar(d); c22Espera(false); return; }
+    var primera=!C22_PIDE || (!C22_MAL && Date.now()-C22_PIDE<C22_TOPE_MS);
+    c22Bajar();
+    if(primera && !document.getElementById('cta-pane-cuadre').classList.contains('c22-viene')) c22Espera(true);
+  }catch(e){ c22Espera(false); if(window.console) console.warn('c22', e); }
 }
+window.addEventListener('load', function(){ setTimeout(function(){ try{ if(vdVa('CUA22_PRUEBA')) c22Bajar(); }catch(e){} }, 1500); });
 /* 🔎 Qué se busca en cada renglón del detalle: todo lo que la persona ve en la fila.
    El monto se compara con y sin formato ("5500", "5.500,00" y "5500,00" encuentran lo
    mismo), porque nadie escribe los puntos de los miles. */
