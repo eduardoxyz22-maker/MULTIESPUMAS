@@ -45064,7 +45064,31 @@ function renderAtc(){
   try{ atcIaPintar(); }catch(e){ console.error(e); }       // 🧠 (16/11, mejora 359) lo que dicen las ATC
   try{ atcLaPintar(); }catch(e){ console.error(e); }      // 🎧 (16/11, mejora 375) la lista arriba, la calidad plegada
   try{ atcCalorChipPintar(); }catch(e){ console.error(e); }   // 🔥 (457) «Viendo las N de …», arriba de la lista
+  a24Pintar(list, mesSel);   // 🎧✨ (29/12) el diseño 24, con estos mismos números
 }
+/* 🎧✨ (29/12, diseño 24 de Jarvis) LA PESTAÑA ATC CON OTRA ROPA. `atc24/` (atc24.js, .css y una ilustración) dibuja el resumen, «Para revisar»,
+   el viaje, la lista (simple, fichas o las 14 columnas de siempre) y la ficha con lo que `renderAtc` y `verAtc` ya calcularon: solo
+   presentación, con los mismos filtros (los campos se mudan, no se copian) y los mismos botones. Quien ve todas las ATC ve además la
+   vendedora. Si la carpeta no baja o algo falla, queda la pestaña de antes. ⚠️ Al cambiar algo de esa carpeta, subir `A24_V`. En Playwright
+   apagado salvo `ATC24_PRUEBA`. `tests/test_atc24.js`. */
+var A24_V='20261229g', A24_PIDE=0, A24_MAL=false;
+function a24Va(){ try{ return vdVa('ATC24_PRUEBA') && !A24_MAL; }catch(e){ return false; } }
+function a24On(){ return !!window.A24 && a24Va(); }
+function a24Bajar(){
+  if(window.A24 || (A24_PIDE && Date.now()-A24_PIDE<60000)) return; A24_PIDE=Date.now();
+  [].slice.call(document.querySelectorAll('.a24-pide')).forEach(function(x){ x.remove(); });
+  var l=document.createElement('link'); l.className='a24-pide'; l.rel='stylesheet'; l.href='atc24/atc24.css?v='+A24_V;
+  l.onload=function(){ var s=document.createElement('script'); s.className='a24-pide'; s.src='atc24/atc24.js?v='+A24_V;
+    s.onload=function(){ var v=document.getElementById('view-atc'); if(v && v.classList.contains('active')) renderAtc(); };
+    s.onerror=function(){ s.remove(); l.remove(); }; document.body.appendChild(s); };
+  l.onerror=function(){ l.remove(); };
+  document.head.appendChild(l);
+}
+function a24Pintar(list, mesSel){
+  try{ if(a24On()) A24.pintar(list, mesSel); else if(a24Va()) a24Bajar(); }
+  catch(e){ if(window.console) console.error('a24', e); A24_MAL=true; try{ A24.desarmar(); }catch(e2){} }
+}
+window.addEventListener('load', function(){ setTimeout(function(){ try{ if(a24Va()) a24Bajar(); }catch(e){} }, 1600); });
 /* ==========================================================================
    🎧 ATC CON EL ESTILO NUEVO (12/10, dueño: «falta modernizar la pestaña de ATC al nuevo estilo»). Solo presentación: las cuentas
    son las de siempre (`atcLista`, `atcEstado`, `atcDias`, `atcMotivo`) y la tabla se sigue armando entera (las pruebas la leen).
@@ -48291,6 +48315,25 @@ function verAtc(id){
   };
 
   var piezas=atcRecibido(p);
+  /* las partes con botones se arman una sola vez: la ficha de siempre y la del diseño 24 usan las mismas */
+  var fotos=(atcFotos(p).length ? atcFotosTiraHtml(p) : '<div style="font-size:.8rem;color:var(--muted)">sin fotos — se pueden agregar con ✏️ Editar</div>'),
+      ia=(atfVa(p) ? ('<div class="atf-ficha">'+(atfDe(p) ? '' : '<button type="button" class="btn btn-sm atf-btn" onclick="this.hidden=true;atfPedir(\''+esc(String(p.id).replace(/\'/g,''))+'\', true)">🤖 Mirar las fotos</button>')+
+        atfBoxHtml(p, 'ficha')+'</div>') : ''),
+      trello=((atcDe(p)||{}).tre && /^https:\/\/trello\.com\//.test((atcDe(p)||{}).tre) ? ('<div style="margin-top:10px;font-size:.8rem"><a href="'+esc((atcDe(p)||{}).tre)+'" target="_blank" rel="noopener" style="color:#0079bf;font-weight:700">🗂️ Ver su tarjeta en Trello</a></div>') : ''),
+      hist=(UNLOCKED ? ('<div style="margin-top:12px">'+pedHistHtml(p)+'</div>') : '');
+  var botones='<div class="btn-row" style="margin-top:18px">'+
+        (UNLOCKED?('<button class="btn btn-primary btn-sm" style="width:auto" onclick="closeModal();abrirDevolucionAtc(\''+esc(p.id)+'\')">📦 Anotar avance</button>'+
+                   (atcEntregada(p) ? '' : (atcFueRecogida(p)
+                     ? '<button class="btn btn-sm" style="width:auto;background:#0369a1;color:#fff;font-weight:700" onclick="closeModal();abrirProgramarDevAtc(\''+esc(p.id)+'\')">🔁 '+(atcDevProg(p)?'Cambiar devolución':'Programar devolución')+'</button>'
+                     : '<button class="btn btn-sm" style="width:auto;background:#b0257a;color:#fff;font-weight:700" onclick="closeModal();atcRecogidoDesdeAtc(\''+esc(p.id)+'\')" title="Marcarlo recogido y programar la devolución">✓ Recogido</button>'))+
+                   '<button class="btn btn-ghost btn-sm" style="width:auto" onclick="closeModal();editarDesdeAtc(\''+esc(p.id)+'\')">✏️ Editar</button>'):'')+
+        (atcCobraCaja(p) ? ('<button class="btn btn-sm" id="atc-stc-pago" style="width:auto;background:#4338ca;color:#fff;font-weight:700" onclick="closeModal();showContaModal(\''+esc(p.id)+'\')" title="Contra costo: el cliente paga la reparación. Entra a la caja (Cuadre, efectivo por retirar), no suma a las ventas">💵 Registrar pago'+(atcCobrado(p)>0.005 ? (' · cobrado '+fmtBs(atcCobrado(p))) : '')+'</button>') : '')+   // 🔧 (20/11) ATC contra costo
+        '<button class="btn btn-sm" style="width:auto;background:#fff;border:1px solid var(--teal-border);color:#065f5b;font-weight:700" onclick="atcCorreoVer(\''+esc(p.id)+'\')">📧 Correo de la ATC</button>'+   // 📧 (§4li)
+        '<button class="btn btn-sm" style="width:auto;background:#1D9DB4;color:#fff;font-weight:700" onclick="bajarAtcExcel(\''+esc(p.id)+'\')">⬇️ Excel de la ATC</button>'+   // 📄 (06/11)
+        '<button class="btn btn-ghost btn-sm" id="atc-copiar-una" style="width:auto" onclick="copiarAtcUna(\''+esc(p.id)+'\')" title="Copia esta ATC en una fila, con las mismas columnas de siempre: se pega en el Excel">📋 Copiar</button>'+   // 🧹 (§4lm)
+        '<button class="btn btn-ghost btn-sm" style="width:auto;margin-left:auto" onclick="closeModal()">Cerrar</button>'+
+      '</div>';
+  if(a24On()){ try{ A24.abrir(p, { fotos:fotos, ia:ia, trello:trello, hist:hist, botones:botones, tipo:atcTipoFichaHtml(p), rep:atcRepChip(p, atcRepMapa()) }); return; }catch(e){ if(window.console) console.error('a24', e); } }
   openModal(
     '<div class="modal-h"><h3>🎧 '+esc(p.oc||'ATC')+' · '+esc(p.cliente||'')+'</h3>'+
       '<button class="modal-x" onclick="closeModal()">✕</button></div>'+
@@ -48325,13 +48368,12 @@ function verAtc(id){
       texto('Detalle del desperfecto — lo que dijo el cliente', atcDetalle(p)||p.observaciones)+
       /* 📷 (15/10, §4lh) las fotos del producto que subió la vendedora; tocar una abre el visor */
       '<div style="margin-top:12px"><div style="font-size:.66rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:5px">📷 Fotos del producto</div>'+
-        (atcFotos(p).length ? atcFotosTiraHtml(p) : '<div style="font-size:.8rem;color:var(--muted)">sin fotos — se pueden agregar con ✏️ Editar</div>')+'</div>'+
+        fotos+'</div>'+
       /* 🎧🤖 (16/11, mejora 347) Claude mira las fotos y propone el motivo y el párrafo para la fábrica (lo toca una persona) */
-      (atfVa(p) ? ('<div class="atf-ficha">'+(atfDe(p) ? '' : '<button type="button" class="btn btn-sm atf-btn" onclick="this.hidden=true;atfPedir(\''+esc(String(p.id).replace(/\'/g,''))+'\', true)">🤖 Mirar las fotos</button>')+
-        atfBoxHtml(p, 'ficha')+'</div>') : '')+
+      ia+
       texto('Qué se hizo', atcQueSeHizo(p))+
       /* 🔗 (15/10, §4lf) la tarjeta de Trello de donde se completaron datos */
-      ((atcDe(p)||{}).tre && /^https:\/\/trello\.com\//.test((atcDe(p)||{}).tre) ? ('<div style="margin-top:10px;font-size:.8rem"><a href="'+esc((atcDe(p)||{}).tre)+'" target="_blank" rel="noopener" style="color:#0079bf;font-weight:700">🗂️ Ver su tarjeta en Trello</a></div>') : '')+
+      trello+
 
       '<div style="margin-top:14px">'+
         '<div style="font-size:.66rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:5px">Cómo viene</div>'+
@@ -48347,20 +48389,9 @@ function verAtc(id){
             : paso('✅','Al cliente', atcEntregada(p), 'todavía no lo tiene'))+
         '</div>'+
       '</div>'+
-      (UNLOCKED ? ('<div style="margin-top:12px">'+pedHistHtml(p)+'</div>') : '')+   // 🕓 (14/12, dueño: «ATC con contraseña tb quiero ver el historial de cambios»)
+      hist+   // 🕓 (14/12, dueño: «ATC con contraseña tb quiero ver el historial de cambios»)
 
-      '<div class="btn-row" style="margin-top:18px">'+
-        (UNLOCKED?('<button class="btn btn-primary btn-sm" style="width:auto" onclick="closeModal();abrirDevolucionAtc(\''+esc(p.id)+'\')">📦 Anotar avance</button>'+
-                   (atcEntregada(p) ? '' : (atcFueRecogida(p)
-                     ? '<button class="btn btn-sm" style="width:auto;background:#0369a1;color:#fff;font-weight:700" onclick="closeModal();abrirProgramarDevAtc(\''+esc(p.id)+'\')">🔁 '+(atcDevProg(p)?'Cambiar devolución':'Programar devolución')+'</button>'
-                     : '<button class="btn btn-sm" style="width:auto;background:#b0257a;color:#fff;font-weight:700" onclick="closeModal();atcRecogidoDesdeAtc(\''+esc(p.id)+'\')" title="Marcarlo recogido y programar la devolución">✓ Recogido</button>'))+
-                   '<button class="btn btn-ghost btn-sm" style="width:auto" onclick="closeModal();editarDesdeAtc(\''+esc(p.id)+'\')">✏️ Editar</button>'):'')+
-        (atcCobraCaja(p) ? ('<button class="btn btn-sm" id="atc-stc-pago" style="width:auto;background:#4338ca;color:#fff;font-weight:700" onclick="closeModal();showContaModal(\''+esc(p.id)+'\')" title="Contra costo: el cliente paga la reparación. Entra a la caja (Cuadre, efectivo por retirar), no suma a las ventas">💵 Registrar pago'+(atcCobrado(p)>0.005 ? (' · cobrado '+fmtBs(atcCobrado(p))) : '')+'</button>') : '')+   // 🔧 (20/11) ATC contra costo
-        '<button class="btn btn-sm" style="width:auto;background:#fff;border:1px solid var(--teal-border);color:#065f5b;font-weight:700" onclick="atcCorreoVer(\''+esc(p.id)+'\')">📧 Correo de la ATC</button>'+   // 📧 (§4li)
-        '<button class="btn btn-sm" style="width:auto;background:#1D9DB4;color:#fff;font-weight:700" onclick="bajarAtcExcel(\''+esc(p.id)+'\')">⬇️ Excel de la ATC</button>'+   // 📄 (06/11)
-        '<button class="btn btn-ghost btn-sm" id="atc-copiar-una" style="width:auto" onclick="copiarAtcUna(\''+esc(p.id)+'\')" title="Copia esta ATC en una fila, con las mismas columnas de siempre: se pega en el Excel">📋 Copiar</button>'+   // 🧹 (§4lm)
-        '<button class="btn btn-ghost btn-sm" style="width:auto;margin-left:auto" onclick="closeModal()">Cerrar</button>'+
-      '</div>'+
+      botones+
     '</div>');
 }
 /* 🛡️🔧 (§4lj) En la ficha: la marca y, si todavía no tiene (las de antes) —o con la clave, para corregirla—, los dos botones para
@@ -66802,6 +66833,7 @@ function openModal(html, ancha){
   box.classList.toggle('ancha', !!ancha);
   box.classList.remove('fl-ficha');   // 🗂️ (23/10) la ficha de Administración la vuelve a poner; cualquier otra ventana, no
   box.classList.remove('clf-box');   // 👤 (§4nr) la ficha del cliente la vuelve a poner
+  box.classList.remove('a24-ficha', 'a24-av1');   // 🎧 (29/12) la ficha nueva de una ATC y sus avisos las vuelven a poner
   box.classList.remove('cta-ancha', 'v23-ficha');   // 🧾 (366) la ficha ancha de Contabilidad y de Mis pedidos la vuelven a poner
   box.classList.remove('p397');   // 🎨 (16/11, mejora 397) «Pedido guardado» ancho la vuelve a poner
   document.body.classList.remove('ficha-costado');   // (§4ni, 3) …y lo mismo el costado: cualquier otra ventana va al medio
@@ -77313,7 +77345,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-29-f';
+var PANEL_V='2026-12-29-g';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
