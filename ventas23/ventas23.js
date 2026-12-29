@@ -85,33 +85,6 @@ function hacerHtml(d){
     '<div class="v23-ok-l">'+I.ok.map(function(t){ return '<span>'+ico('Check')+esc(t)+'</span>'; }).join('')+'</div></div>';
   return h;
 }
-/* 📊 Lo vendido por día (o por mes en «Todo», por hora en «Día»): la MISMA fecha con la que `contaLista` metió cada venta en el período. */
-function serie(list){
-  var modo=segVal('cta-mode')||'mes', P={}, L=[], max=0;
-  if(modo==='dia' && contaBase()==='entrega') return null;
-  list.forEach(function(p){
-    var k=modo==='dia' ? hhmmDeTs(p.ts).slice(0, 2) : String(contaFechaMesBase(p)||'').slice(0, modo==='todo' ? 7 : 10);
-    var x=P[k]||(P[k]={ k:k, bs:0, n:0 }); x.bs=r2(x.bs+ventaTotal(p)); x.n++;
-  });
-  var ks=Object.keys(P).filter(Boolean).sort(); if(!ks.length) return null;
-  if(modo==='mes'){
-    var ym=($('cta-mes')||{}).value||diaNegocio().slice(0, 7), fin=pryFinDeMes(ym), hoy=diaNegocio(), hasta=ks[ks.length-1];
-    if(hoy.slice(0, 7)===ym && hoy>hasta) hasta=hoy; else if(hoy>fin) hasta=fin;
-    for(var f=ym+'-01'; f<=hasta && L.length<31; f=stockSumarDias(f, 1)) L.push(P[f]||{ k:f, bs:0, n:0 });
-  } else if(modo==='dia'){ for(var i=+ks[0]; i<=+ks[ks.length-1]; i++){ var h=('0'+i).slice(-2); L.push(P[h]||{ k:h, bs:0, n:0 }); } }
-  else L=ks.slice(-24).map(function(k){ return P[k]; });
-  L.forEach(function(x){ if(x.bs>max) max=x.bs; });
-  return { modo:modo, L:L, max:max };
-}
-function serieTxt(m, k){ return m==='dia' ? (k+':00') : (m==='todo' ? mesNombre(k).replace(' de ', ' ') : fmtFechaCorta(k)); }
-function serieHtml(list){
-  var s=serie(list); if(!s || !(s.max>0.005)) return '<span class="v23-sin">'+(list.length ? '' : 'Sin ventas en esta selección')+'</span>';
-  var et=s.modo==='dia' ? 'Ventas por hora' : (s.modo==='todo' ? 'Ventas por mes' : 'Ventas por día'), a=s.L[0], z=s.L[s.L.length-1], sel=(CX_FILTRO && CX_FILTRO.k==='dia') ? CX_FILTRO.v : '';
-  return '<div class="v23-gr"><div class="v23-ba" role="group" aria-label="'+et+'">'+s.L.map(function(x, i){
-      var t=serieTxt(s.modo, x.k)+' · '+bs(x.bs)+' · '+cnt(x.n, 'venta'), toca=s.modo!=='dia' && x.n;
-      return '<button type="button" class="'+(x.bs===s.max ? 'mas' : '')+(sel===x.k ? ' on' : '')+'" data-t="'+esc(t)+'" aria-label="'+esc(t)+'" style="--h:'+(x.n ? Math.max(5, Math.max(0, x.bs)/s.max*100).toFixed(1) : 0)+'%;--f:'+i*18+'ms"'+(toca ? ' onclick="V23.dia(this.getAttribute(\'data-k\'))" data-k="'+esc(x.k)+'"' : (x.n ? '' : ' disabled'))+'><i></i></button>';
-    }).join('')+'</div><div class="v23-eje"><span>'+esc(serieTxt(s.modo, a.k))+'</span><b>'+et+'</b><span>'+esc(serieTxt(s.modo, z.k))+'</span></div><span class="v23-tip" hidden></span></div>';
-}
 function aroHtml(M){
   var hay=M.vendido>0.005, cob=Math.max(0, Math.min(M.cobrado, M.vendido)), fal=Math.max(0, Math.min(M.falta, M.vendido-cob));
   var a=hay ? cob/M.vendido*100 : 0, b=hay ? fal/M.vendido*100 : 0;
@@ -141,7 +114,7 @@ function resumenHtml(d){
   h+='<div class="v23-hero" data-lift><span class="v23-br" aria-hidden="true"></span><span class="v23-cin" aria-hidden="true"><i></i><i></i><i></i></span>'+
     '<button type="button" class="v23-ven" onclick="V23.filtro(null)" title="Ver todas las ventas"><span class="v23-rot">Vendido</span><strong class="v23-cif">'+cifra(M.vendido)+'</strong>'+
       '<span class="v23-dat">'+cnt(n, 'venta')+' <i></i> '+cnt(u, 'unidad', 'unidades')+' '+ico('ChevronRight')+'</span></button>'+
-    '<span class="v23-col" aria-hidden="true">'+arte('colchon')+'<i></i><i></i></span>'+serieHtml(d.list)+'</div>';
+    '<span class="v23-col" aria-hidden="true">'+arte('colchon')+'<i></i><i></i></span></div>';
   h+='<div class="v23-det">'+aroHtml(M)+'<div class="v23-caps">'+
     '<button type="button" class="v23-cap v23-cob" data-lift onclick="V23.cobros()"'+(n ? '' : ' disabled')+'>'+arte('caja')+'<span><span class="v23-rot">Ya cobrado</span><strong class="v23-cif">'+cifra(M.cobrado)+'</strong><small'+(ex ? ' class="v23-ojo"' : '')+'>'+(ex ? bs(M.exceso)+' cobrado de más' : 'Ver cómo pagaron')+'</small></span>'+ico('ChevronRight')+'</button>'+
     '<button type="button" class="v23-cap '+(falta ? 'v23-fal' : (n ? 'v23-lis' : 'v23-nada'))+'" data-lift onclick="'+((falta || ant) ? "abrirPorCobrar('ventas')" : "V23.filtro('pag')")+'"'+((n || ant) ? '' : ' disabled')+'>'+(falta ? arte('pendiente', 'v23-pen') : '<span class="v23-logro">'+ico(n ? 'CircleCheck' : 'Wallet')+'</span>')+
@@ -330,14 +303,13 @@ function cobros(){
 /* ---------- lo que se toca ---------- */
 var irLista=function(){ misIrA('v23-libro'); };
 function filtro(k){ CX_FILTRO=k ? { k:k } : null; renderConta(); irLista(); }
-function dia(k){ CX_FILTRO=(CX_FILTRO && CX_FILTRO.k==='dia' && CX_FILTRO.v===k) ? null : { k:'dia', v:k }; renderConta(); if(CX_FILTRO) irLista(); }
 function metodo(m){ closeModal(); CX_FILTRO={ k:'met', v:m }; renderConta(); irLista(); }
-window.V23={ arriba:arriba, lista:lista, forma:forma, ver:ver, cobros:cobros, filtro:filtro, dia:dia, metodo:metodo, abrir:abrir, serie:serie,
+window.V23={ arriba:arriba, lista:lista, forma:forma, ver:ver, cobros:cobros, filtro:filtro, metodo:metodo, abrir:abrir,
   mas:function(){ S.mas=!S.mas; renderConta(); }, ok:function(){ S.ok=!S.ok; renderConta(); }, acciones:function(){ S.acc=!S.acc; renderConta(); }, filtros:function(){ S.fil=!S.fil; renderConta(); },
   resumen:function(){ cxLS('me_v23_res', cxLS('me_v23_res') ? null : '1'); renderConta(); if(!cxLS('me_v23_res')) misIrA('cx-top'); },
   subir:function(){ misIrA('cx-top'); }, sinBusqueda:function(){ var b=$('cta-search'); if(b) b.value=''; renderConta(); } };
 
-/* la luz y el colchón siguen al mouse; el globito de las barras (una vez, delegado en la caja de Ventas) */
+/* la luz y el colchón siguen al mouse (una vez, delegado en la caja de Ventas) */
 try{ var mo=$('modal'); if(mo && !mo._v23){ mo._v23=1; new MutationObserver(function(){ if(!mo.classList.contains('on')) volvio(); }).observe(mo, { attributes:true, attributeFilter:['class'] }); } }catch(e){}
 /* el alto real de la barra de filtros: los títulos de la lista quedan justo debajo, aunque la barra ocupe dos renglones */
 try{ var fb=pane().querySelector('.filters'); if(fb && window.ResizeObserver) new ResizeObserver(function(){ var h=fb.offsetHeight; if(h) pane().style.setProperty('--v23-fh', h+'px'); }).observe(fb); }catch(e){}
@@ -347,14 +319,9 @@ function mover(ev){
   var x0=ev.clientX, y0=ev.clientY; S.fr=requestAnimationFrame(function(){ S.fr=0; var r=c.getBoundingClientRect(), x=(x0-r.left)/r.width, y=(y0-r.top)/r.height;
     c.style.setProperty('--vx', (x-.5).toFixed(3)); c.style.setProperty('--vy', (y-.5).toFixed(3)); c.style.setProperty('--gx', (100*x).toFixed(1)+'%'); c.style.setProperty('--gy', (100*y).toFixed(1)+'%'); });
 }
-function tip(ev){
-  var b=ev.target.closest && ev.target.closest('.v23-ba button'); if(!b || !b.getAttribute('data-t')) return;
-  var g=b.closest('.v23-gr'), t=g.querySelector('.v23-tip'), z=(typeof zoomPag==='function' ? (zoomPag()||1) : 1), r=b.getBoundingClientRect(), m=g.getBoundingClientRect();
-  t.textContent=b.getAttribute('data-t'); t.hidden=false; t.style.left=Math.max(0, Math.min((r.left+r.width/2-m.left)/z-t.offsetWidth/2, m.width/z-t.offsetWidth))+'px';
-}
 if(P0 && !P0._v23){ P0._v23=1;
-  P0.addEventListener('pointermove', mover); P0.addEventListener('pointerover', tip); P0.addEventListener('focusin', tip);
+  P0.addEventListener('pointermove', mover);
   P0.addEventListener('pointerout', function(ev){ var c=ev.target.closest && ev.target.closest('[data-lift]'); if(c && !c.contains(ev.relatedTarget)){ c.style.setProperty('--vx', 0); c.style.setProperty('--vy', 0); }
-    var g=ev.target.closest && ev.target.closest('.v23-gr'); if(g && !g.contains(ev.relatedTarget)) g.querySelector('.v23-tip').hidden=true; });
+  });
 }
 })();

@@ -17989,7 +17989,6 @@ function cxChipDef(F){
   /* ✨ (§4mg) Dos filtros más que abre «Para hacer» (no tienen chip propio): cobradas de más y recargos por cobrar. */
   if(F.k==='exc') return { k:'exc', f:function(p){ return excesoCobro(p)>0.005; } };
   if(F.k==='envf') return { k:'envf', f:function(p){ return envioPorCobrar(p)>0.005; } };
-  if(F.k==='dia') return { k:'dia', v:F.v, f:function(p){ return String(contaFechaMesBase(p)||'').slice(0, F.v.length)===F.v; } };   // 📊 (29/12, diseño 23) las barritas por día
   if(F.k==='sdoc') return { k:'sdoc', f:function(p){ return docVentaFalta(p); } };   // 🧾 (06/11)
   return CX_CHIPS.filter(function(c){ return c.k===F.k; })[0]||null;
 }
