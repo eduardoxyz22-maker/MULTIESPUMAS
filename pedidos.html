@@ -1144,6 +1144,23 @@ button.fl-chip{cursor:pointer;font-family:inherit}
 /* Sub-pestañas dentro de Contabilidad (Ventas / Cuadre) */
 .subtabs button{padding:10px 18px;font-size:.84rem}
 .cua-box{background:#fff;border:1px solid var(--gray-md);border-radius:var(--r-lg);box-shadow:var(--sh-card);padding:16px 18px;margin-bottom:18px}
+/* 🚶 (29/12) Las visitas de Ventura: el contador de «Tu día», la ventana y las métricas */
+.vis-td{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:10px 0;padding:12px 14px;border:1.5px solid #9fe0da;border-radius:16px;background:linear-gradient(135deg,#effbfa,#fff)}
+.vis-ok{border-color:#bfe8c9;background:linear-gradient(135deg,#eefaf1,#fff)} .vis-ic{font-size:1.5rem} .vis-tx{flex:1 1 150px;min-width:0} .vis-tx b{display:block;color:#13302e;font-size:.95rem;font-weight:800} .vis-tx small{color:#55706d;font-size:.76rem}
+.vis-st{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:14px;background:#e3f2f0} .vis-st button{width:44px;height:44px;border:0;border-radius:11px;background:#fff;color:#00706b;font:inherit;font-size:1.4rem;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 1px 3px rgba(0,60,60,.18)} .vis-st .vis-mas{background:#00a09a;color:#fff}
+.vis-st b,.vis-st input{min-width:44px;width:44px;text-align:center;font:inherit;font-size:1.25rem;font-weight:900;color:#13302e;font-variant-numeric:tabular-nums} .vis-st input{border:0;background:none;padding:0;height:44px;min-height:0;margin:0} .vis-big button{width:52px;height:52px} .vis-big input{width:74px;font-size:1.8rem}
+.vis-go{flex:1 1 130px;min-height:46px;padding:0 16px;border:0;border-radius:13px;background:#0f766e;color:#fff;font:inherit;font-size:.9rem;font-weight:800;cursor:pointer} .vis-go.vis-sec{flex:0 0 auto;background:#fff;color:#0f766e;border:1.5px solid #9fd8d2}
+.vis-pop{animation:vispop .22s ease-out} @keyframes vispop{40%{transform:scale(1.28)}}
+.vis-q{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;padding:14px 0;border-bottom:1px solid #e6efee} .vis-q > div:first-child{flex:1 1 210px;min-width:0} .vis-q b{font-size:1.02rem} .vis-q small{display:block;margin-top:2px;color:#5b706e;font-size:.8rem}
+.vis-res{display:flex;gap:8px;margin:14px 0} .vis-res span{flex:1;padding:10px 6px;border-radius:14px;background:#f1f7f6;text-align:center;font-size:.76rem;color:#55706d} .vis-res b{display:block;font-size:1.35rem;font-weight:900;color:#13302e} .vis-res .vis-pc{background:#00a09a;color:#e5fffc} .vis-res .vis-pc b{color:#fff}
+.vis-m-t{margin:4px 0 6px;font-weight:800;font-size:.92rem} .vis-m-t small{font-weight:500;color:#5b706e} .vis-ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:8px} .vis-m{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 12px;border:1px solid #e1ebea;border-radius:14px;font-size:.88rem;font-weight:600}
+.vis-m .vis-st button{width:40px;height:40px;font-size:1.15rem} .vis-m .vis-st b{min-width:30px;width:30px;font-size:1.05rem} .vis-mal{margin-top:12px;padding:10px 12px;border-radius:12px;background:#fff1f1;color:#b42318;font-weight:700;font-size:.88rem} .vis-pie{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px} .vis-pie .btn{flex:1 1 170px;width:auto;margin:0;min-height:48px}
+.vis-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px} .vis-fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px} .vis-f{padding:12px 14px;border-radius:14px;background:#effaf9;border:1px solid #d4efec} .vis-f small{display:block;font-weight:700;color:#3f5f5c;font-size:.78rem} .vis-f b{display:block;font-size:1.6rem;font-weight:900;color:#0b4f4b;font-variant-numeric:tabular-nums} .vis-f span{font-size:.74rem;color:#5b706e}
+.vis-2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;margin-bottom:18px} .vis-sc{overflow-x:auto} .vis-h{margin:2px 0 8px;font-weight:800;font-size:.92rem;color:#13302e} .vis-nada{margin:8px 0 0;font-size:.8rem;color:#5b706e}
+.vis-t{width:100%;border-collapse:collapse;font-size:.86rem;color:#1b3331;font-variant-numeric:tabular-nums} .vis-t th{padding:8px 10px;background:#e6f4f2;color:#24514d;font-size:.74rem;font-weight:800;text-align:right;white-space:nowrap} .vis-t td{padding:9px 10px;border-bottom:1px solid #e8efee;text-align:right;white-space:nowrap} .vis-t :is(th,td):first-child{text-align:left} .vis-t small{color:#5b706e} .vis-t td > small.vis-r{display:block}
+.vis-r{color:#b42318 !important;font-weight:700;font-size:.76rem} .vis-g{color:#7b8c8a;font-size:.76rem} .vis-tt{position:relative;min-width:90px} .vis-tt i{position:absolute;left:0;top:7px;bottom:7px;max-width:100%;border-radius:6px;background:#bfebe6} .vis-tt b{position:relative}
+.vis-b{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(50px,1fr) 34px;gap:10px;align-items:center;padding:6px 0;font-size:.84rem} .vis-b i{height:10px;border-radius:6px;background:#e6efee;overflow:hidden} .vis-b u{display:block;height:100%;border-radius:6px;background:#00a09a} .vis-b b{text-align:right}
+@media (max-width:760px){ .vis-2{grid-template-columns:1fr} } @media (prefers-reduced-motion:reduce){ .vis-pop{animation:none} }
 #cta-pane-cuadre.c22-viene{position:relative;min-height:320px;max-height:calc(70vh / var(--vz,1));overflow:hidden}
 #cta-pane-cuadre.c22-viene > *{visibility:hidden}
 #cta-pane-cuadre.c22-viene::before{content:'🧮 Preparando el Cuadre…';position:absolute;inset:0 0 auto 0;display:grid;place-items:center;height:240px;border-radius:18px;background:linear-gradient(100deg,#e6f6f4 30%,#f7fdfc 50%,#e6f6f4 70%) 0 0/200% 100%;color:#00706b;font-weight:800;font-size:1rem;animation:c22viene 1.2s linear infinite}
@@ -5317,6 +5334,8 @@ function glSigue(){
         <!-- 🛍️ (13/11, mejora 177) Black Friday en números: solo mientras dura la campaña y 7 días después (`bfnPintar`). Solo mira. -->
         <div id="pry-bf"></div>
         <div id="pry-tiendas"></div>
+        <!-- 🚶 (29/12) Las personas atendidas en Ventura Mall que anota cada vendedora (`visPryPoner`). Solo con la contraseña. -->
+        <div id="pry-visitas"></div>
         <!-- ✨ (§4jw, K) Una ficha por marca con la curva del mes: lo vendido día a día, hasta dónde llegaría y la meta. -->
         <div id="cx-pry"></div>
         <!-- 📊 (29/09, §4gv) A esta altura: el mes contra otro mes al mismo día, en plata y en unidades. -->
@@ -21993,6 +22012,7 @@ function renderProyeccion(){
   try{ pubPintar(R); }catch(e){}         // 📣 (15/11, mejora 337) lo que vende cada Bs de publicidad
   try{ pryKpiPoner(R.ym); }catch(e){}    // 📥 (17/11) leads, conversión y respuesta de cada vendedor (del dashboard de Kommo)
   try{ PRY_LIN_R=R; pryLineasPoner(R); }catch(e){}   // 🛏️ (17/11) lo vendido por línea
+  try{ visPryPoner(R); }catch(e){}                   // 🚶 (29/12) las visitas de Ventura
   try{ anvPintar(R); }catch(e){}         // 📣 (23/12) de qué anuncio vino cada venta de Sueña
   var _pp=document.getElementById('pry-plata'); if(_pp) _pp.innerHTML=pryPlataHtml(R.ym);
   document.getElementById('pry-prueba').innerHTML=pryPruebaHtml(R);
@@ -23380,6 +23400,146 @@ function renderCuadre(){
     if(_ni){ if(_ni.value!==_focoArq.v) _ni.value=_focoArq.v; try{ _ni.focus(); _ni.setSelectionRange(_focoArq.s, _focoArq.e); }catch(e){} }
   }
   plataEnIds(['cta-pane-cuadre']);   // 💵 (15/11, mejora 291)
+}
+/* 🚶 LAS PERSONAS ATENDIDAS EN VENTURA MALL (29/12/2026; dueño: «necesito en el panel para Carola, Patricia y Fabián un contador o lugar donde
+   anoten sus visitas o personas atendidas en el Ventura Mall al finalizar su turno cada día para tener métricas»).
+   · QUIÉN: las vendedoras cuya tienda de HOY es Ventura Mall (`sucursalDeVendedor`): una nueva entra sola. En «☀️ Tu día», un contador (+ / −) para ir
+     sumando en el turno (vive en el aparato, `me_vis_cuenta`) y «Cerrar mi día»: personas atendidas, cuántas compraron (propone las ventas que
+     cargó ese día) y, si quiere, por qué no compraron los demás. También «Hoy no trabajé».
+   · RECORDATORIO: en «Para hacer», en rojo los días sin anotar (hasta `VIS_ATRAS` días para atrás) y desde las `VIS_HORA` el de hoy; y en «🌙 Me voy».
+     No cuenta para el «al día» ni para el bono.
+   · DÓNDE SE GUARDA: una fila del sistema por vendedora y mes, `__visitas__AAAA-MM__<nombre>` (`esFilaVisitas`): dos que cierran a la misma hora
+     nunca escriben la misma fila. JSON `{v:1, n:vendedora, d:{día:{p,c,m:{…},t,q} | {no:1,t,q}}}`.
+   · QUIÉN LO VE: Proyección → «🚶 Visitas» (con la contraseña): por vendedora, por día, por qué no compran, y Excel (`visMes`). Solo cuenta lo anotado.
+   En Playwright apagado salvo `VIS_PRUEBA`. `tests/test_visitas.js`. */
+var VIS_TIENDA='Ventura Mall', VIS_DESDE='2026-12-29', VIS_ATRAS=7, VIS_HORA=20, VIS_LS='me_vis_cuenta', VIS_LOC={}, VIS_FORM=null;
+var VIS_MOT=[['precio','💰','Le pareció caro'],['medida','📐','No había lo que buscaba'],['miro','👀','Solo estaba mirando'],['vuelve','🔁','Va a volver']];
+function visActivo(){ return vdVa('VIS_PRUEBA'); }
+function visEs(v, f){ return !!v && visActivo() && !contaExcluido(v) && sucursalDeVendedor(v, f||diaNegocio())===VIS_TIENDA; }
+function visId(v, ym){ return '__visitas__'+ym+'__'+sinTildes(String(v||'')).toLowerCase().replace(/[^a-z]+/g,'-'); }
+function visLeer(f){ try{ var t=String(f.observaciones||''), o=JSON.parse(t.slice(t.indexOf('{'))); return (o && o.d && typeof o.d==='object') ? o : null; }catch(e){ return null; } }
+/* Lo anotado de una vendedora en un mes: la planilla + lo que todavía viaja o espera señal en este aparato; por día manda lo más nuevo. */
+function visDias(v, ym){
+  var id=visId(v, ym), R={}, L=[];
+  (STATE||[]).forEach(function(p){ if(p && String(p.id)===id) L.push(p); });
+  try{ getPending().forEach(function(p){ if(p && String(p.id)===id) L.push(p); }); }catch(e){}
+  if(VIS_LOC[id]) L.push(VIS_LOC[id]);
+  L.forEach(function(f){ var o=visLeer(f); if(o) Object.keys(o.d).forEach(function(k){ var x=o.d[k]; if(x && (!R[k] || (Number(x.t)||0)>=(Number(R[k].t)||0))) R[k]=x; }); });
+  return R;
+}
+function visDia(v, f){ return visDias(v, String(f).slice(0,7))[f]||null; }
+function visVentas(v, f){ var n=0; pryVentas().forEach(function(x){ if(x.reg===f && mismoVendedor(x.v, v)) n++; }); return n; }
+function visFaltan(v){
+  var hoy=diaNegocio(), L=[]; for(var i=VIS_ATRAS;i>=1;i--){ var f=stockSumarDias(hoy, -i); if(f>=VIS_DESDE && visEs(v, f) && !visDia(v, f)) L.push(f); }
+  return L;
+}
+function visHoyToca(v){ var hoy=diaNegocio(); return hoy>=VIS_DESDE && horaBolivia().getHours()>=VIS_HORA && !visDia(v, hoy); }
+function visJs(v){ return esc(String(v||'').replace(/['\\]/g,'')); }
+function visHacerItem(v){
+  if(!visEs(v)) return null;
+  var F=visFaltan(v), hoy=diaNegocio();
+  if(F.length) return { sev:'r', ic:'🚶', n:F.length, t:F.length===1 ? 'Falta anotar tus visitas de un día' : 'Faltan anotar tus visitas de '+F.length+' días', s:F.map(function(f){ return visFecha(f); }).join(' · ')+' · si no trabajaste, también se marca', b:'Anotar', p:1, fn:"visAbrir('"+visJs(v)+"','"+F[0]+"')" };
+  if(visHoyToca(v)) return { sev:'a', ic:'🚶', n:1, t:'Anotá a cuántas personas atendiste hoy', s:'antes de irte, un minuto', b:'Anotar', p:1, fn:"visAbrir('"+visJs(v)+"','"+hoy+"')" };
+  return null;
+}
+function visFecha(f){ return ['dom','lun','mar','mié','jue','vie','sáb'][new Date(f+'T12:00:00').getDay()]+' '+f.slice(8,10)+'/'+f.slice(5,7); }
+/* El contador del turno: vive en el aparato hasta «Cerrar mi día». */
+function visCuenta(v, f, n){
+  var k=normNombre(v)+'|'+f, o={}; try{ o=JSON.parse(localStorage.getItem(VIS_LS)||'{}')||{}; }catch(e){ o={}; }
+  if(n!=null){ var lim=stockSumarDias(diaNegocio(), -VIS_ATRAS); Object.keys(o).forEach(function(x){ if(x.split('|')[1]<lim) delete o[x]; }); o[k]=Math.max(0, Math.min(500, n)); try{ localStorage.setItem(VIS_LS, JSON.stringify(o)); }catch(e){} }
+  return Number(o[k])||0;
+}
+function visSumar(v, d){ var f=diaNegocio(), n=visCuenta(v, f, visCuenta(v, f)+d), e=document.getElementById('vis-n'); if(e){ e.textContent=n; e.classList.remove('vis-pop'); void e.offsetWidth; e.classList.add('vis-pop'); } }
+function visPct(c, p){ return p>0 ? Math.round(c/p*100)+' %' : '—'; }
+function visTuDiaHtml(v){
+  if(!visEs(v)) return '';
+  var f=diaNegocio(), x=visDia(v, f), j=visJs(v);
+  if(x) return '<div class="vis-td vis-ok"><span class="vis-ic">🚶</span><div class="vis-tx"><b>'+(x.no ? 'Hoy no trabajaste' : (x.p+(x.p===1?' persona atendida':' personas atendidas')))+'</b><small>'+(x.no ? 'quedó anotado' : ('compraron '+x.c+' · '+visPct(x.c, x.p)+' · ✓ día cerrado'))+'</small></div><button type="button" class="vis-go vis-sec" onclick="visAbrir(\''+j+'\',\''+f+'\')">Corregir</button></div>';
+  return '<div class="vis-td"><span class="vis-ic">🚶</span><div class="vis-tx"><b>Personas que atendiste hoy</b><small>sumá una por cada persona que entra</small></div>'+
+    '<div class="vis-st"><button type="button" aria-label="Una menos" onclick="visSumar(\''+j+'\',-1)">−</button><b id="vis-n" aria-live="polite">'+visCuenta(v, f)+'</b><button type="button" class="vis-mas" aria-label="Una más" onclick="visSumar(\''+j+'\',1)">+</button></div>'+
+    '<button type="button" class="vis-go" onclick="visAbrir(\''+j+'\',\''+f+'\')">Cerrar mi día</button></div>';
+}
+function visAbrir(v, f){
+  var x=visDia(v, f)||{}, vt=visVentas(v, f), p=x.p!=null ? x.p : (visCuenta(v, f)||null);
+  VIS_FORM={ v:v, f:f, p:p, c:x.c!=null ? x.c : vt, vt:vt, m:Object.assign({}, x.m||{}) };
+  openModal('<div class="modal-h"><h3>🚶 Tus visitas del '+esc(visFecha(f))+'</h3><button class="modal-x" onclick="closeModal()" aria-label="Cerrar">✕</button></div><div class="modal-b" id="vis-form"></div>'); visForm();
+}
+function visPaso(k, d){
+  var F=VIS_FORM; if(!F) return;
+  if(k==='p') F.p=Math.max(0, Math.min(500, (Number(F.p)||0)+d)); else if(k==='c') F.c=Math.max(0, F.c+d); else F.m[k]=Math.max(0, (F.m[k]||0)+d);
+  visForm();
+}
+function visEscribir(e){ var n=parseInt(String(e.value).replace(/\D/g,''), 10); VIS_FORM.p=isNaN(n) ? null : Math.min(500, n); visForm(true); }
+function visMal(F){
+  var m=VIS_MOT.reduce(function(a, x){ return a+(Number(F.m[x[0]])||0); }, 0);
+  if(F.p==null) return 'Poné a cuántas personas atendiste.';
+  if(F.c>F.p) return 'Compraron '+F.c+' y atendiste '+F.p+': revisá los números.';
+  if(m>F.p-F.c) return 'Los que no compraron son '+(F.p-F.c)+' y anotaste '+m+' motivos.';
+  return '';
+}
+function visForm(foco){
+  var F=VIS_FORM, el=document.getElementById('vis-form'); if(!F || !el) return;
+  var st=function(k, n, big){ return '<div class="vis-st'+(big?' vis-big':'')+'"><button type="button" aria-label="Uno menos" onclick="visPaso(\''+k+'\',-1)">−</button>'+(k==='p' ? '<input id="vis-p" inputmode="numeric" aria-label="Personas atendidas" value="'+(F.p==null?'':F.p)+'" placeholder="0" oninput="visEscribir(this)">' : '<b>'+n+'</b>')+'<button type="button" class="vis-mas" aria-label="Uno más" onclick="visPaso(\''+k+'\',1)">+</button></div>'; };
+  var mal=visMal(F), no=Math.max(0, (F.p||0)-F.c);
+  el.innerHTML='<div class="vis-q"><div><b>¿A cuántas personas atendiste?</b><small>Todas las que entraron y atendiste vos, compren o no.</small></div>'+st('p', F.p, 1)+'</div>'+
+    '<div class="vis-q"><div><b>¿Cuántas compraron?</b><small>'+(F.vt ? ('El panel tiene '+F.vt+(F.vt===1?' venta tuya cargada':' ventas tuyas cargadas')+' ese día. Contá solo las de la tienda.') : 'No hay ventas tuyas cargadas ese día.')+'</small></div>'+st('c', F.c)+'</div>'+
+    '<div class="vis-res"><span><b>'+(F.p||0)+'</b>atendidas</span><span><b>'+F.c+'</b>compraron</span><span class="vis-pc"><b>'+visPct(F.c, F.p||0)+'</b>de cierre</span></div>'+
+    '<div class="vis-m-t">¿Por qué no compraron '+(no===1?'el otro':'los otros '+no)+'? <small>si te acordás, no es obligatorio</small></div>'+
+    '<div class="vis-ms">'+VIS_MOT.map(function(x){ return '<div class="vis-m"><span>'+x[1]+' '+x[2]+'</span>'+st(x[0], Number(F.m[x[0]])||0)+'</div>'; }).join('')+'</div>'+
+    '<div class="vis-mal" role="alert"'+(mal && F.p!=null ? '' : ' hidden')+'>⚠️ '+esc(mal)+'</div>'+
+    '<div class="vis-pie"><button type="button" class="btn btn-ghost" onclick="visGuardar(1)">🏖️ Ese día no trabajé</button><button type="button" class="btn btn-primary" onclick="visGuardar()">💾 Guardar mi día</button></div>';
+  if(foco){ var i=document.getElementById('vis-p'); i.focus(); try{ i.setSelectionRange(9, 9); }catch(e){} }
+}
+function visGuardar(no){
+  var F=VIS_FORM; if(!F) return;
+  var mal=no ? '' : visMal(F); if(mal){ toast('⚠️ '+mal, 'err'); var i=document.getElementById('vis-p'); if(i && F.p==null) i.focus(); return; }
+  var ym=F.f.slice(0,7), D=visDias(F.v, ym), m={}, x={ t:Date.now(), q:quienEdita() };
+  if(no) x.no=1; else { VIS_MOT.forEach(function(k){ if(F.m[k[0]]>0) m[k[0]]=F.m[k[0]]; }); x.p=F.p; x.c=F.c; if(Object.keys(m).length) x.m=m; }
+  D[F.f]=x;
+  var fila=filaSistema(visId(F.v, ym), '🚶 VISITAS '+F.v+' '+ym+' (no tocar: la lee el panel)', JSON.stringify({ v:1, n:F.v, d:D })); VIS_LOC[fila.id]=fila;
+  var v=F.v, f=F.f; VIS_FORM=null; closeModal(); try{ renderMis(); }catch(e){}
+  guardarDurable(fila).then(function(r){
+    if(r && r.ok) toast(no ? '✓ Anotado: el '+visFecha(f)+' no trabajaste.' : '✓ Tu día quedó guardado: '+x.p+' atendidas, '+x.c+' compraron.', 'ok');
+    var L=visFaltan(v); if(L.length) visAbrir(v, L[0]);   // si quedaban días de antes, sigue con el próximo
+  });
+}
+/* ---------- Las métricas (Proyección → 🚶 Visitas) ---------- */
+function visMes(ym){
+  var hoy=diaNegocio(), ini=ym+'-01'<VIS_DESDE ? VIS_DESDE : ym+'-01', V={}, dias=[], T={ p:0, c:0, d:0, falta:0, m:{} }, por={};
+  for(var f=ini; f.slice(0,7)===ym && f<=hoy; f=stockSumarDias(f, 1)) dias.push(f);
+  VENDEDORES.forEach(function(v){
+    if(contaExcluido(v)) return; var D=visDias(v, ym), o={ v:v, p:0, c:0, d:0, no:0, falta:0, dias:D, m:{} };
+    dias.forEach(function(f){ var x=D[f], S=por[f]||(por[f]={ p:0, c:0, n:0 });
+      if(x && x.no) o.no++; else if(x){ o.d++; o.p+=x.p; o.c+=x.c; S.p+=x.p; S.c+=x.c; S.n++; Object.keys(x.m||{}).forEach(function(k){ o.m[k]=(o.m[k]||0)+x.m[k]; T.m[k]=(T.m[k]||0)+x.m[k]; }); }
+      else if(f<hoy && sucursalDeVendedor(v, f)===VIS_TIENDA) o.falta++; });
+    if(o.d || o.no || sucursalDeVendedor(v, dias[dias.length-1]||ini)===VIS_TIENDA){ V[v]=o; T.p+=o.p; T.c+=o.c; T.d+=o.d; T.falta+=o.falta; }
+  });
+  return { ym:ym, dias:dias, L:Object.keys(V).map(function(k){ return V[k]; }).sort(function(a, b){ return b.p-a.p || a.v.localeCompare(b.v,'es'); }), T:T, por:por };
+}
+function visPryPoner(R){
+  var box=document.getElementById('pry-visitas'); if(!box) return;
+  if(!visActivo() || !UNLOCKED || R.ym<VIS_DESDE.slice(0,7)){ box.innerHTML=''; return; }
+  var M=visMes(R.ym), T=M.T, conD=M.dias.filter(function(f){ return M.por[f] && M.por[f].n; });
+  if(!M.dias.length){ box.innerHTML=''; return; }
+  var fi=function(t, n, s){ return '<div class="vis-f"><small>'+t+'</small><b>'+n+'</b><span>'+s+'</span></div>'; }, max=Math.max.apply(null, [1].concat(M.dias.map(function(f){ return (M.por[f]||{}).p||0; })));
+  var tm=VIS_MOT.reduce(function(a, x){ return a+(T.m[x[0]]||0); }, 0);
+  box.innerHTML='<div class="cua-box vis-box"><div class="vis-cab"><div class="cua-t">🚶 Visitas en Ventura Mall — '+esc(mesNombre(R.ym))+'</div>'+(T.d ? '<button type="button" class="btn btn-ghost btn-sm" onclick="visExcel(\''+R.ym+'\')">⬇️ Excel</button>' : '')+'</div>'+
+    '<div class="vis-fs">'+fi('Personas atendidas', T.p, conD.length ? 'en '+conD.length+(conD.length===1?' día':' días') : 'todavía nada')+fi('Por día', conD.length ? Math.round(T.p/conD.length) : '—', 'entre todos')+fi('Compraron', T.c, 'lo que anotó cada una')+fi('De cierre', visPct(T.c, T.p), 'compraron ÷ atendidas')+'</div>'+
+    '<div class="vis-2"><div class="vis-sc"><table class="vis-t"><thead><tr><th>Vendedor</th><th>Días</th><th>Atendidas</th><th>Por día</th><th>Compraron</th><th>Cierre</th></tr></thead><tbody>'+
+      M.L.map(function(o){ return '<tr><td><b>'+esc(o.v)+'</b>'+(o.falta ? '<small class="vis-r">'+o.falta+(o.falta===1?' día sin anotar':' días sin anotar')+'</small>' : '')+'</td><td>'+o.d+'</td><td><b>'+o.p+'</b></td><td>'+(o.d ? Math.round(o.p/o.d) : '—')+'</td><td>'+o.c+'</td><td><b>'+visPct(o.c, o.p)+'</b></td></tr>'; }).join('')+'</tbody></table></div>'+
+    '<div><div class="vis-h">Por qué no compraron</div>'+(tm ? VIS_MOT.map(function(x){ var n=T.m[x[0]]||0; return '<div class="vis-b"><span>'+x[1]+' '+x[2]+'</span><i><u style="width:'+Math.round(n/tm*100)+'%"></u></i><b>'+n+'</b></div>'; }).join('') : '<p class="vis-nada">Sin motivos anotados todavía.</p>')+'</div></div>'+
+    '<div class="vis-h">Día por día</div><div class="vis-sc"><table class="vis-t vis-dd"><thead><tr><th>Día</th>'+M.L.map(function(o){ return '<th>'+esc(o.v.split(' ')[0])+'</th>'; }).join('')+'<th>Total</th><th>Cierre</th></tr></thead><tbody>'+
+      M.dias.slice().reverse().map(function(f){ var S=M.por[f]||{ p:0, c:0, n:0 }; return '<tr><td>'+esc(visFecha(f))+'</td>'+M.L.map(function(o){ var x=o.dias[f]; return '<td>'+(!x ? (sucursalDeVendedor(o.v, f)!==VIS_TIENDA ? '' : f<diaNegocio() ? '<span class="vis-r">sin anotar</span>' : '<span class="vis-g">todavía no</span>') : x.no ? '<span class="vis-g">no trabajó</span>' : '<b>'+x.p+'</b> <small>('+x.c+')</small>')+'</td>'; }).join('')+
+        '<td class="vis-tt"><i style="width:'+Math.round(S.p/max*72)+'%"></i><b>'+(S.n ? S.p : '—')+'</b></td><td>'+visPct(S.c, S.p)+'</td></tr>'; }).join('')+'</tbody></table></div>'+
+    '<p class="vis-nada">Entre paréntesis, cuántas compraron. Los números son los que anota cada una al cerrar su día.</p></div>';
+}
+function visExcel(ym){
+  var M=visMes(ym), H=function(t){ return { v:t, s:1 }; }, n=function(v){ return { v:Number(v)||0, t:'n' }; }, A=[[H('VISITAS EN VENTURA MALL · '+mesNombre(ym).toUpperCase())], [], ['VENDEDOR','DÍAS','ATENDIDAS','COMPRARON','CIERRE %'].concat(VIS_MOT.map(function(x){ return x[2].toUpperCase(); }), ['DÍAS SIN ANOTAR']).map(H)];
+  var B=[['DÍA','VENDEDOR','ATENDIDAS','COMPRARON'].concat(VIS_MOT.map(function(x){ return x[2].toUpperCase(); }), ['ESTADO']).map(H)];
+  M.L.forEach(function(o){ A.push([o.v, n(o.d), n(o.p), n(o.c), n(o.p ? Math.round(o.c/o.p*100) : 0)].concat(VIS_MOT.map(function(x){ return n(o.m[x[0]]); }), [n(o.falta)])); });
+  M.dias.forEach(function(f){ M.L.forEach(function(o){ var x=o.dias[f]; if(!x && sucursalDeVendedor(o.v, f)!==VIS_TIENDA) return; var ok=x && !x.no; B.push([fmtFecha(f), o.v, ok ? n(x.p) : '', ok ? n(x.c) : ''].concat(VIS_MOT.map(function(k){ return ok ? n((x.m||{})[k[0]]) : ''; }), [x ? (x.no ? 'NO TRABAJÓ' : 'ANOTADO') : (f<diaNegocio() ? 'SIN ANOTAR' : 'TODAVÍA NO')])); }); });
+  var c=[{w:24},{w:20},{w:12},{w:12},{w:18},{w:24},{w:20},{w:14},{w:16},{w:16}];
+  downloadBlob(buildXlsx([{ name:'Resumen', cols:c, matrix:A }, { name:'Día por día', cols:c, matrix:B }]), 'visitas-ventura-'+ym+'.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); toast('🚶 Excel de visitas descargado ✓', 'ok');
 }
 /* 🧮✨ (28/12, diseño 22 de Jarvis) EL CUADRE CON OTRA ROPA. `cuadre22/` (cuadre22.js, .css y las ilustraciones) se baja la primera vez que se
    abre el Cuadre y viste lo que `renderCuadre` ya dibujó: solo presentación, ninguna cuenta. Si no baja, se ve como antes. ⚠️ Al cambiar
@@ -37165,7 +37325,7 @@ function esFilaCierre(p){ return !!p && String(p.id)===CIERRE_ID; }
 /* Los RETIROS DE EFECTIVO también viajan como filas del sistema, una por retiro
    (ver §RETIROS más abajo). Van con prefijo para que puedan ser muchas. */
 function esFilaRetiro(p){ return !!p && String((p&&p.id)||'').indexOf(RETIRO_PREF)===0; }
-function esFilaSistema(p){ return !!p && (String(p.id)===CIERRE_ID || String(p.id)===ARQUEO_ID || String(p.id)===CARGA_ID || String(p.id)===STOCK_ID || String(p.id)===ASIS_PREG_ID || String(p.id)===ANUNCIO_ID || String(p.id)===PRY_HIST_ID || String(p.id)===CTA_AV_ID || String(p.id)===TST_ID || String(p.id)===META_ID || String(p.id)===CCM_ID || String(p.id)===TAL_ID || String(p.id)===DEST_ID || String(p.id)===AL_DIA_SEM_ID || String(p.id)===ENSENA_ID || String(p.id)===RECLAMO_FAB_ID || String(p.id)===PLOG_ID || String(p.id)===CAJA_ID || String(p.id)===CUPX_ID || String(p.id)===PUB_ID || String(p.id)===VISTOS_ID || String(p.id)===CRUREV_ID || esFilaIag(p) || esFilaRetiro(p)); }   // §4ok-110 + §4ok-105 + 254 · ➕ (14/11, 266)
+function esFilaSistema(p){ return !!p && (String(p.id)===CIERRE_ID || String(p.id)===ARQUEO_ID || String(p.id)===CARGA_ID || String(p.id)===STOCK_ID || String(p.id)===ASIS_PREG_ID || String(p.id)===ANUNCIO_ID || String(p.id)===PRY_HIST_ID || String(p.id)===CTA_AV_ID || String(p.id)===TST_ID || String(p.id)===META_ID || String(p.id)===CCM_ID || String(p.id)===TAL_ID || String(p.id)===DEST_ID || String(p.id)===AL_DIA_SEM_ID || String(p.id)===ENSENA_ID || String(p.id)===RECLAMO_FAB_ID || String(p.id)===PLOG_ID || String(p.id)===CAJA_ID || String(p.id)===CUPX_ID || String(p.id)===PUB_ID || String(p.id)===VISTOS_ID || String(p.id)===CRUREV_ID || esFilaIag(p) || esFilaVisitas(p) || esFilaRetiro(p)); }   // §4ok-110 + §4ok-105 + 254 · ➕ (14/11, 266)
 var CUPX_ID='__cupos_extra__';           // ➕ (14/11, mejora 266) los cupos que administración abrió de más por día y turno: {v:1, d:{"AAAA-MM-DD|AM": n}}
 var TAL_ID='__talonario__';              // 🔢 (30/10, propuesta 82) N° de nota anulados / ya vistos y tiendas que se cargan al sistema en otro lado
 var CAJA_ID='__caja_tienda__';           // 🏬 (14/11, mejora 254) la caja de Ventura Sur: lo contado, los tildes del extracto y los cierres de cada día
@@ -37173,6 +37333,7 @@ var ENSENA_ID='__ensena__';              // 🎓 (mejora 381/382) lo que el due�
 var DEST_ID='__destinos__';              // §4ok-110 📌 el lugar de entrega guardado de un cliente fijo (por nombre + vendedor)
 var ASIS_PREG_ID='__asis_preguntas__';   // ❓ (12/10, K) lo que le preguntaron a Eduardo y no supo
 var CRUREV_ID='__cruces_rev__';       // 🔎 (23/11) lo que encontró la revisión de cruces de GitHub (herramientas/verificar_cruce_ventas.js): la escribe SOLO ella
+function esFilaVisitas(p){ return !!p && String(p.id).indexOf('__visitas__')===0; }   // 🚶 (29/12) las personas atendidas en Ventura: una fila por vendedora y mes
 var VISTOS_ID='__vistos__';             // 👁 (22/11, mejora 458) quién vio cada aviso de Contabilidad y el anuncio (ver «QUIÉN VIO CADA AVISO»)
 var ANUNCIO_ID='__anuncio__';            // 📢 (13/10) el anuncio que Eduardo les repite a los vendedores (ver «EL ANUNCIO DE ADMINISTRACIÓN»)
 /* Molde de las filas del sistema: SIEMPRE con fecha vacía (ver el comentario de arriba). */
@@ -42312,6 +42473,7 @@ var PFC_SECS=[
   { k:'com',     ix:'💰 Comisiones',    t:'💰 Comisiones',                  ids:['pry-com'] },
   { k:'bf',      ix:'🛍️ Black Friday',  t:'🛍️ Black Friday',                ids:['pry-bf'] },
   { k:'tiendas2',ix:'🏬 Tiendas',       t:'🏬 Cada tienda',                 ids:['pry-tiendas'] },
+  { k:'visitas', ix:'🚶 Visitas',       t:'🚶 Visitas en Ventura Mall',     ids:['pry-visitas'] },
   { k:'plata',   ix:'💵 De dónde sale', t:'💵 De dónde sale lo vendido',     ids:['pry-plata'] },
   { k:'carrera', ix:'🏁 Carrera',       t:'🏁 La carrera del mes',          ids:['pry-carrera'] },
   { k:'calor',   ix:'🟩 Calendario',    t:'🟩 Calendario de calor',         ids:['pry-calor'] },
@@ -49557,6 +49719,7 @@ function misHacerDatos(v, mine){
   try{ add(crdHacerItem(v)); }catch(e){}   // ⚖️ (12/12) Administración decidió una revisión que pidió o que era de su venta
   try{ add(crxHacer(v)); }catch(e){}   // 🔀 (20/11) otra vendedora le vendió a un cliente que atendía: puede pedir revisión
   try{ add(fcvHacerItem(v, mine)); }catch(e){}
+  try{ add(visHacerItem(v)); }catch(e){}   // 🚶 (29/12) las visitas de Ventura sin anotar
   try{ add(crsHacerItem(v)); }catch(e){}   // 🛑 (22/12) pagos sin comprobantes que los cubran
   try{ add(cpvHacerItem(mine, v)); }catch(e){}   // 💵 (14/12) el comprobante no coincide con su venta
   try{ add(tr4HacerItem(v)); }catch(e){}   // 📥 (07/12; 10/12 para todos los vendedores) lo que falta cargar al TR4   // 📅 (27/11) otra persona le cambió el día o el turno de una entrega suya
@@ -50273,6 +50436,7 @@ function misTopPintar(v, mine){
              (E.deMas ? (' · <em>'+fmtBs0(E.deMas)+' eran de lo cobrado el mes pasado</em>') : (E.tot ? '' : ' · todo rendido'))))+
       '</small>'+((E.pend && E.pend.length) ? ('<small class="td-docs">'+esc(efeDocTxt(E.pend))+' <u>'+(MIS_EF_ABIERTO?'▴ cerrar':'▾ ver de qué ventas')+'</u></small>') : '')+'</span><b>'+fmtBs0(E.tot)+'</b></div>'+
       (esVendedorLite(v) ? '' : misTiendaFila(misTiendaDatos(mine), false))+   // 🏪 (§4nn) sus ventas de tienda del mes
+      visTuDiaHtml(v)+                                 // 🚶 (29/12) las personas que atiende hoy en Ventura
       mallTuDiaHtml(v)+                                // 🎡 (14/11, 252) en el mall: a cuántos atendió hoy y cuántos compraron
     '</div>'+
     misRecoHtml(v)+                                    // 🏆 (14/11, 273) el vendedor del día y la mejor conversión
@@ -91137,6 +91301,7 @@ function antesIrteDatos(v){
     { k:'ef', ok:!(ef>0.005), t:ef>0.005 ? ('💵 '+fmtBs0(ef)+' en efectivo de hoy sin entregar') : '💵 Nada de efectivo de hoy sin entregar', b:'Ver', fn:"closeModal();MIS_EF_ABIERTO=true;renderMis();misIrA('mis-top')" },
     { k:'ko', ok:!br.length, t:br.length ? ('📥 '+br.length+(br.length===1?' venta de Kommo de hoy':' ventas de Kommo de hoy')+' sin completar') : '📥 Kommo de hoy completo', b:'Completar', fn:"closeModal();misIrA('mis-borradores')" }
   ];
+  try{ if(visEs(v) && hoy>=VIS_DESDE){ var _vis=visDia(v, hoy); I.push({ k:'vis', ok:!!_vis, t:_vis ? '🚶 Visitas de hoy anotadas' : '🚶 Falta anotar a cuántas personas atendiste hoy', b:'Anotar', fn:"closeModal();visAbrir('"+esc(String(v).replace(/'/g,''))+"','"+hoy+"')" }); } }catch(e){}   // 🚶 (29/12)
   return { v:v, hoy:hoy, cargadas:cargadas.length, I:I, listo:I.every(function(x){ return x.ok; }) };
 }
 function antesIrteAbrir(v){
