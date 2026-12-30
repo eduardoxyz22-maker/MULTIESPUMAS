@@ -218,3 +218,6 @@ html[class] #view-mis .m25-on #mis-borradores>div:not(.kx):not(#_){color:#33475c
 
 @container m25 (min-width:1150px) and (max-width:1440px){.m25-on #mis-chips{gap:6px}.m25-on #mis-chips .m25-f{padding:0 9px;gap:6px;font-size:.88rem}.m25-on #mis-chips .m25-f:not(.on) .m25-i{display:none}}
 @container m25 (max-width:560px){.m25-on #mis-tr4-wrap .tr4-sc{display:none}.m25-on #mis-tr4-wrap .btn{white-space:nowrap!important}.m25-r2 b{margin-right:6px}}
+
+/* 👤 el nombre abre la ficha del cliente, como hoy (la tarjeta entera sigue abriendo el pedido) */
+.m25-o .clf-lk{position:relative;z-index:2;display:inline-block;margin:-9px -8px;padding:9px 8px;border-radius:9px;color:inherit;text-decoration-color:#0e7974aa}.m25-o .clf-lk:hover,.m25-o .clf-lk:focus-visible{color:#046e53;background:#e6f7f1}.m25-o .clf-lk:focus-visible{outline:3px solid #0f62d6}
