@@ -233,6 +233,10 @@ input.err,textarea.err,select.err{border-color:var(--red);box-shadow:0 0 0 3px v
 @media(hover:hover){.dc-b:hover{background:var(--teal-lt,#e6f7f6)}.dc-ch button:hover{border-color:#0b7f77}}
 @media(pointer:coarse),(max-width:640px){.dc-b,.dc-ch button{min-height:44px}.dc-f .dc-pc input{font-size:16px}}
 .lp-n{margin:8px 2px 0;font-size:.8rem;font-weight:600;color:#0b5e59}.lp-n{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.lp-n[hidden]{display:none!important}.lp-v,.lp-cq{border:0;background:none;color:#0b5e59;font:inherit;font-size:.8rem;font-weight:800;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px;cursor:pointer}.lp-di{flex:1 1 260px;font-size:.84rem;font-weight:600;color:#6b4200}.lp-cp{flex-wrap:wrap}.lp-cp small{font-size:.78rem;color:#4d606b}.lp-ej{margin:0 0 8px!important}.lp-ej li{border:0!important;padding:0!important;color:#33505a}.lp-ej li:first-child{font-weight:700}
+.ret-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:4px 0 8px}.ret-lado{border:1px solid #bfe3df;border-radius:14px;background:#f4fbfa;padding:12px 14px;min-width:0}.ret-lado.r{border-color:#d9cdf3;background:#f9f6fe}.ret-lado h4{margin:0 0 8px;font-size:1rem;color:#0b5e59}.ret-lado.r h4{color:#5b3f99}.ret-lado .lb{display:block;margin-bottom:4px;font-size:.78rem;font-weight:700}.ret-lado .num-money{max-width:none}
+.ret-queda{min-height:50px;box-sizing:border-box;display:flex;align-items:center;font-size:1.3rem;font-weight:800;color:#3f2b73}.ret-queda small{font-size:.82rem;font-weight:600;color:#5a6b74}.ret-queda.mal{color:#b42318}.ret-queda .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ret-dif{font-size:.82rem;font-weight:700;color:#8a4b00;margin:4px 0}.ret-dif[hidden],.ret-suma2[hidden]{display:none!important}.ret-gente{list-style:none;margin:8px 0 12px;padding:0}.ret-gente li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid rgba(20,60,70,.12);font-size:.86rem;color:#22383f}.ret-gente li span{min-width:0;overflow-wrap:anywhere}.ret-gente small{color:#7a5200;font-size:.76rem}.ret-gente b{white-space:nowrap}.ret-gente0{margin:8px 0 12px;font-size:.84rem;color:#5a6b74}
+.ret-suma2{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:#eef4f5;color:#22383f;font-size:.88rem}.ret-usar{border:1px solid #b7791f;background:#fff;color:#7c4b00;border-radius:9px;font:inherit;font-size:.8rem;font-weight:800;padding:0 12px;min-height:38px;margin-left:6px;cursor:pointer}.ret-usar:focus-visible{outline:3px solid #0b7f77;outline-offset:2px}@media(pointer:coarse){.ret-usar{min-height:44px}}
 .lp-pq{display:inline-flex;align-items:center;gap:10px;margin-left:auto}.lp-co{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:2px 0 10px;padding:12px 14px;border:1px solid #0b7f77;border-radius:var(--r-md);background:#f1fbfa;color:#16302e}#lp-combo[hidden]{display:none!important}
 .lp-ct{display:grid;gap:1px;min-width:0}.lp-ct b{font-size:.92rem}.lp-ct small{font-size:.78rem;color:#4d606b}.lp-cp{display:flex;align-items:baseline;gap:8px;margin-left:auto;font-variant-numeric:tabular-nums}.lp-cp s{color:#4d606b;font-size:.84rem}.lp-cp b{font-size:1.15rem;color:#0b5e59}.lp-cp em{font-style:normal;font-weight:800;font-size:.78rem;padding:2px 7px;border-radius:7px;background:#ffd98a;color:#5c3300}
 .lp-cb{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#0b7f77;color:#fff;font:inherit;font-weight:800;font-size:.88rem;cursor:pointer}.lp-ok{font-weight:800;color:#0b6b3a}
@@ -24927,7 +24931,7 @@ function borrarRetiro(id){
 /* ---- La ventana ---- */
 function retFormVacio(){
   return { id:'', fecha:todayStr(), entrega:'', retira:RETIRA_DEFECTO, monto:'',
-           notas:[], tipo:'Facturado', fotos:[], obs:'', notasR:[], montoF:'', tipoMano:false };
+           notas:[], tipo:'Facturado', fotos:[], obs:'', notasR:[], montoF:'', tipoMano:false, montoAuto:'' };
 }
 function abrirRetiros(){
   RET_FORM=retFormVacio(); try{ fotoErrOlvidar('retAdjuntarFoto'); }catch(e){}
@@ -24981,6 +24985,8 @@ function retEntregaCambio(){
   if(retEsDeposito(RET_FORM.retira) && !retPuedeDepositar(RET_FORM.entrega)) RET_FORM.retira = esCh ? RETIRA_CHOFER : RETIRA_DEFECTO;   // 🏦 (21/12)
   var inp=document.getElementById('ret-retira'); if(inp) inp.value=RET_FORM.retira;
   retDepPintar();
+  if(RET_FORM.montoAuto!=null){ RET_FORM.monto=''; RET_FORM.montoAuto=''; var im=document.getElementById('ret-monto'); if(im) im.value=''; }   // el total era de lo tildado de la otra persona
+  RET_FORM.montoF=''; var mf0=document.getElementById('ret-monto-f'); if(mf0) mf0.value=mf0.getAttribute('data-p')||'';
   RET_FORM.tick=null; RET_FORM.tickMano=false;   // otra persona: sus cobros se tildan de nuevo
   retCobrosPintar();
 }
@@ -25031,7 +25037,13 @@ function retCobrosDatos(R){
   var suma=0; sim.pend.forEach(function(c){ if(set[retTickClave(retTickDe(c))]) suma=r2(suma+r2(c.m-c.cub)); });
   return { sim:sim, tick:tick, set:set, suma:suma, monto:monto>0 ? r2(monto) : 0 };
 }
-function retCobrosPintar(){ try{ if(RET_FORM){ retLeerForm(); retTipoPintar(); } }catch(e){} retCobrosPintar0(); try{ retTipoPintar(); }catch(e){} }   // 🧷 (27/11) el tipo primero: el ⛔ de cada renglón depende de él
+/* El total sigue a lo tildado mientras nadie lo haya escrito. */
+function retMontoSeguir(){
+  var R=RET_FORM, inp=document.getElementById('ret-monto'); if(!R || !inp || !R.tickMano || R.montoAuto==null) return;
+  var D=retCobrosDatos(R); if(!D) return; R.monto=D.suma>0.005 ? String(D.suma) : ''; R.montoAuto=R.monto; inp.value=R.monto; inp.classList.remove('err');
+}
+function retUsarTildado(){ retLeerForm(); RET_FORM.monto=''; RET_FORM.montoAuto=''; RET_FORM.montoF=''; var D=retCobrosDatos(RET_FORM); if(D && !RET_FORM.tickMano){ RET_FORM.tick=D.tick; RET_FORM.tickMano=true; } var i=document.getElementById('ret-monto'), f=document.getElementById('ret-monto-f'); if(i) i.value=''; if(f) f.value=f.getAttribute('data-p')||''; retCobrosPintar(); }
+function retCobrosPintar(){ try{ if(RET_FORM){ retLeerForm(); retMontoSeguir(); retTipoPintar(); } }catch(e){} retCobrosPintar0(); try{ retTipoPintar(); }catch(e){} }   // 🧷 (27/11) el tipo primero: el ⛔ de cada renglón depende de él
 function retCobrosPintar0(){
   var box=document.getElementById('ret-cobros'); if(!box || !RET_FORM) return;
   retLeerForm();
@@ -25061,9 +25073,9 @@ function retCobrosPintar0(){
       '<b style="white-space:nowrap">'+fmtBs(r2(c.m-c.cub))+'</b></label>';
   }).join('');
   var dif=r2(D.suma-D.monto), ok=D.monto>0 && Math.abs(dif)<0.005;
-  var est=!D.monto ? '<span style="color:var(--muted)">Poné el monto y se tildan solos los cobros que da justo.</span>'
+  var est=!D.monto ? '<span style="color:var(--muted)">Tildá lo que entrega y el monto se llena solo. O poné el monto y se tildan solos los cobros.</span>'
     : ok ? ('✅ Tildado '+fmtBs(D.suma)+' = el monto')
-    : ('Tildado '+fmtBs(D.suma)+' · el retiro es de '+fmtBs(D.monto)+': '+(dif<0 ? ('faltan '+fmtBs(-dif)+' por explicar') : ('sobran '+fmtBs(dif))));
+    : ('Tildado '+fmtBs(D.suma)+' · el retiro es de '+fmtBs(D.monto)+': '+(dif<0 ? ('faltan '+fmtBs(-dif)+' por explicar') : ('sobran '+fmtBs(dif)))+(D.suma>0.005 ? ' <button type="button" class="ret-usar" onclick="retUsarTildado()">Poner '+fmtBs(D.suma)+' como monto</button>' : ''));
   box.innerHTML='<div class="ret-cob-box" style="border:1px solid var(--teal-border,#99DDD9);background:#f7fdfc;border-radius:11px;padding:8px 11px">'+
     '<div style="font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--teal-dk)">Cobros en efectivo que entrega '+(RET_FORM.tickMano?'· elegidos a mano':(D.suma>0.005?'· ya tildados':''))+'</div>'+
     filas+
@@ -25075,6 +25087,8 @@ function retTickToggle(){
   var marc={}; [].forEach.call(box.querySelectorAll('input[type=checkbox][data-k]'), function(i){ if(i.checked) marc[i.getAttribute('data-k')]=1; });
   RET_FORM.tick=D.sim.pend.map(retTickDe).filter(function(k){ return marc[retTickClave(k)]; });
   RET_FORM.tickMano=true;
+  if(!String(RET_FORM.monto||'').trim()) RET_FORM.montoAuto='';                 // sin monto escrito: lo pone lo tildado
+  RET_FORM.montoF=''; var mf=document.getElementById('ret-monto-f'); if(mf) mf.value=mf.getAttribute('data-p')||'';   // lo facturado sale de lo tildado
   retCobrosPintar();
 }
 function hhmmDeTs(t){ var d=new Date(Number(t)-4*3600000); return ('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2); }
@@ -25084,8 +25098,12 @@ function retLeerForm(){
   RET_FORM.entrega=((document.getElementById('ret-entrega')||{}).value||'').trim();
   RET_FORM.retira =((document.getElementById('ret-retira')||{}).value||'').trim();
   RET_FORM.monto  =(document.getElementById('ret-monto')||{}).value||'';
+  /* 💵 (30/12, dueño: «esto debería llenarse solo los montos al marcar») `montoAuto` = el total que puso el panel con lo tildado; si el campo dice otra cosa, lo escribió la
+     persona y no se toca. Lo facturado, igual: vale lo escrito solo si es distinto de lo propuesto (`data-p`). Antes la primera propuesta se leía como escrita y quedaba clavada
+     (1.410 con 1.510 tildados). */
+  if(RET_FORM.montoAuto!=null && RET_FORM.monto!==RET_FORM.montoAuto) RET_FORM.montoAuto=null;
   RET_FORM.obs    =((document.getElementById('ret-obs')||{}).value||'').trim();
-  var _mf=document.getElementById('ret-monto-f'); if(_mf) RET_FORM.montoF=_mf.value||'';
+  var _mf=document.getElementById('ret-monto-f'); if(_mf) RET_FORM.montoF=(_mf.value===_mf.getAttribute('data-p')) ? '' : (_mf.value||'');
   var _n1=document.getElementById('ret-nota-nueva'); if(_n1) RET_FORM.notaTmp=_n1.value||'';
   var _n2=document.getElementById('ret-nota-nueva-r'); if(_n2) RET_FORM.notaTmpR=_n2.value||'';
   if(!RET_FORM.notasR) RET_FORM.notasR=[];
@@ -25120,7 +25138,7 @@ function retTipoDocs(R){
   D.sim.pend.forEach(function(c){
     var t=retTickDe(c), key=retTickClave(t); if(!D.set[key]) return;
     var d=docEfeDe(c.p), g=d==='F' ? o.F : d==='R' ? o.R : o.X;
-    g.n++; g.bs=r2(g.bs+r2(c.m-c.cub)); g.k.push(t);
+    g.n++; g.bs=r2(g.bs+r2(c.m-c.cub)); g.k.push(t); (g.q=g.q||[]).push({ n:c.p.cliente||'—', bs:r2(c.m-c.cub), x:g===o.X });
   });
   return o;
 }
@@ -25157,28 +25175,38 @@ function retTipoPintar(){
       '<div style="display:flex;gap:7px;flex-wrap:wrap">'+tipoBtn('Facturado','🧾 Facturado')+tipoBtn('No facturado','📄 No facturado')+(editando?'':tipoBtn('Ambos','🧾+📄 Las dos (dos recibos)'))+'</div>'+
       '<div class="ret-tipo-ay" style="font-size:.78rem;color:var(--muted);margin-top:6px;line-height:1.45">🧾 <b>Facturado</b> = plata de ventas con <b>factura</b> · 📄 <b>No facturado</b> = plata de ventas con <b>nota de remisión</b>. '+
         'Si entrega plata de las dos, firma <b>dos recibos</b>: elegí «Las dos» y se cargan dos retiros.</div>'+
-      (deTick ? '<div class="ret-tipo-tick" style="font-size:.8rem;margin-top:6px;background:var(--soft,#f5f8f9);border-radius:8px;padding:6px 9px">De lo tildado arriba: '+deTick+(R.tipoMano?'':' <span style="color:var(--muted)">(el tipo se eligió solo con eso)</span>')+'</div>' : '')+
+      (deTick && R.tipo!=='Ambos' ? '<div class="ret-tipo-tick" style="font-size:.8rem;margin-top:6px;background:var(--soft,#f5f8f9);border-radius:8px;padding:6px 9px">De lo tildado arriba: '+deTick+(R.tipoMano?'':' <span style="color:var(--muted)">(el tipo se eligió solo con eso)</span>')+'</div>' : '')+
     '</div>';
   if(R.tipo==='Ambos'){
-    var tot=parseMonto(R.monto||''), mf=String(R.montoF||'').trim() ? parseMonto(R.montoF) : (T.F.bs||0), mr=r2((tot>0?tot:0)-(mf>0?mf:0));
-    var dep=retEsDeposito(R.retira);   // 🏦 (22/12) un solo depósito puede cubrir las dos: el mismo N° va en los dos
-    h+=campo(dep?'N° del comprobante del depósito · lo FACTURADO':'N° del recibo de lo FACTURADO', dep?'si hizo UN solo depósito por las dos, poné el mismo N° en los dos':'el que firma por la plata de ventas con factura', R.notas, 'ret-nota-nueva', 'retAgregarNota', 'retQuitarNota', 'retNotaTecla', R.notaTmp)+
-       campo(dep?'N° del comprobante del depósito · lo NO FACTURADO':'N° del recibo de lo NO FACTURADO', dep?'el mismo N° si fue un solo depósito':'el que firma por la plata de ventas con nota de remisión', R.notasR, 'ret-nota-nueva-r', 'retAgregarNotaR', 'retQuitarNotaR', 'retNotaTeclaR', R.notaTmpR)+
-       '<div class="field" style="margin-bottom:10px;max-width:420px"><label class="lb">¿Cuánto es lo facturado? <span class="req">*</span> <span class="hint">el resto es lo no facturado</span></label>'+
-         '<div class="num-money"><input type="text" inputmode="decimal" autocomplete="off" id="ret-monto-f" value="'+esc(String(R.montoF||'').trim() ? R.montoF : (T.F.bs ? String(r2(T.F.bs)) : ''))+'" placeholder="Ej. 2000" oninput="retLeerForm();retTipoNoFact()"></div>'+
-         '<div id="ret-monto-r" style="font-size:.8rem;margin-top:5px;color:var(--muted)">'+(tot>0 ? ('📄 No facturado: <b>'+fmtBs(mr)+'</b>') : 'Poné arriba el monto total que entrega')+'</div></div>';
+    /* 🧾📄 (30/12, dueño: «¿el resto es lo no facturado? ¿y dónde saben cuánto quedó del resto?») Un cuadro por recibo: cuánto es, de qué clientes y su N°. */
+    var dep=retEsDeposito(R.retira), prop=T.F.bs ? String(r2(T.F.bs)) : '';   // 🏦 (22/12) un solo depósito puede cubrir las dos: el mismo N° va en los dos
+    var gente=function(L){ return L.length ? '<ul class="ret-gente">'+L.map(function(q){ return '<li><span>'+esc(q.n)+(q.x ? ' <small>sin factura ni remisión anotada</small>' : '')+'</span><b>'+fmtBs(q.bs)+'</b></li>'; }).join('')+'</ul>' : '<p class="ret-gente0">Nada tildado de este lado.</p>'; };
+    h+='<div class="ret-dos"><section class="ret-lado f"><h4>🧾 Facturado</h4>'+
+         '<label class="lb" for="ret-monto-f">¿Cuánto es lo facturado? <span class="req">*</span></label>'+
+         '<div class="num-money"><input type="text" inputmode="decimal" autocomplete="off" id="ret-monto-f" data-p="'+esc(prop)+'" value="'+esc(String(R.montoF||'').trim() ? R.montoF : prop)+'" placeholder="Ej. 2000" oninput="retLeerForm();retTipoNoFact()"></div>'+
+         '<div id="ret-dif-f" class="ret-dif"></div>'+gente(T.F.q||[])+
+         campo(dep?'N° del comprobante del depósito · lo FACTURADO':'N° del recibo de lo FACTURADO', dep?'si hizo UN solo depósito por las dos, poné el mismo N° en los dos':'el que firma por esta plata', R.notas, 'ret-nota-nueva', 'retAgregarNota', 'retQuitarNota', 'retNotaTecla', R.notaTmp)+
+       '</section><section class="ret-lado r"><h4>📄 No facturado</h4>'+
+         '<div class="lb">Queda para lo no facturado</div><div id="ret-monto-r" class="ret-queda"></div>'+
+         '<div id="ret-dif-r" class="ret-dif"></div>'+gente((T.R.q||[]).concat(T.X.q||[]))+
+         campo(dep?'N° del comprobante del depósito · lo NO FACTURADO':'N° del recibo de lo NO FACTURADO', dep?'el mismo N° si fue un solo depósito':'el que firma por esta plata', R.notasR, 'ret-nota-nueva-r', 'retAgregarNotaR', 'retQuitarNotaR', 'retNotaTeclaR', R.notaTmpR)+
+       '</section></div><div id="ret-suma2" class="ret-suma2"></div>';
   } else {
     h+=(retEsDeposito(R.retira)
       ? campo('N° del comprobante del depósito', 'el del comprobante del banco (el de la foto) · las ventas que cubre se tildan arriba', R.notas,
               'ret-nota-nueva', 'retAgregarNota', 'retQuitarNota', 'retNotaTecla', R.notaTmp)
       : campo('N° del recibo de entrega', 'el que firma el vendedor al entregar la plata (el de la foto) · las ventas que cubre se tildan arriba', R.notas, 'ret-nota-nueva', 'retAgregarNota', 'retQuitarNota', 'retNotaTecla', R.notaTmp));
   }
-  box.innerHTML=h;
+  box.innerHTML=h; retTipoNoFact();
 }
 function retTipoNoFact(){
   var R=RET_FORM, el=document.getElementById('ret-monto-r'); if(!el || !R) return;
-  var tot=parseMonto(R.monto||''), mf=parseMonto(R.montoF||'');
-  el.innerHTML= tot>0 ? ('📄 No facturado: <b>'+fmtBs(r2(tot-(mf>0?mf:0)))+'</b>') : 'Poné arriba el monto total que entrega';
+  var T=retTipoDocs(R), sF=T.F.bs, sR=r2(T.R.bs+T.X.bs), tot=parseMonto(R.monto||''), mf=String(R.montoF||'').trim() ? parseMonto(R.montoF) : sF; tot=tot>0 ? tot : 0; mf=mf>0 ? mf : 0;
+  var mr=r2(tot-mf), pon=function(id, x){ var e=document.getElementById(id); if(e){ e.innerHTML=x; e.hidden=!x; } }, dif=function(m, s, q){ var d=r2(s-m); return tot>0 && Math.abs(d)>0.005 ? '⚠️ Lo tildado '+q+' suma '+fmtBs(s)+': '+(d>0 ? 'sobran ' : 'faltan ')+fmtBs(Math.abs(d))+'.' : ''; };
+  el.innerHTML=tot>0 ? '<span class="sr">📄 No facturado: </span><b>'+fmtBs(mr)+'</b>' : '<small>Tildá los cobros o poné arriba el monto total que entrega</small>';
+  el.classList.toggle('mal', tot>0 && !(mr>0.005));
+  pon('ret-dif-f', dif(mf, sF, 'con factura')); pon('ret-dif-r', dif(mr, sR, 'con remisión o sin anotar'));
+  pon('ret-suma2', tot>0 ? 'Entrega <b>'+fmtBs(tot)+'</b> = facturado '+fmtBs(mf)+' + no facturado '+fmtBs(mr) : '');
 }
 function retAgregarNotaR(){
   retLeerForm();
