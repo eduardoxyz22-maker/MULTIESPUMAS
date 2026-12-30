@@ -53,8 +53,8 @@ const L=[ P('a1','MARCOS SUÁREZ',600,'2026-11-09','F'), P('a2','ELENA ROJAS',79
   await tildar('a2'); await ev(async()=>{ window._g=[]; }); await page.fill('#ret-nota-nueva','901'); await page.fill('#ret-nota-nueva-r','902');
   await ev(()=>{ RET_FORM.fotos=['FOTO1']; }); await ev(async()=>{ guardarRetiroForm(); await new Promise(x=>setTimeout(x,300)); });
   const g=await ev(()=>_g.map(x=>{ var y=retiroDe(x); return [y.tipo,y.monto,(y.notas||[]).join(),(y.tick||[]).map(t=>t.id).join()]; })); chk('9. guarda DOS retiros: 1.510 facturado con sus dos ventas y 1.660 no facturado con las suyas', JSON.stringify(g)===JSON.stringify([['Facturado',1510,'901','a1,a4'],['No facturado',1660,'902','a2,a3']]), g);
-  await ev(()=>{ abrirRetiros(); }); await page.selectOption('#ret-entrega','Carola Chavez'); await ev(()=>{ RETIROS=[]; EFE_MEMO=null; retCobrosPintar(); }); await page.fill('#ret-monto','1510'); r=await v(); chk('10. poniendo el monto primero, se tildan solos como siempre', r.tipo==='Facturado' && /✅/.test(r.est), r);
-  await page.selectOption('#ret-entrega','Isabel Robledo'); r=await v(); chk('11. cambiar de persona no borra un monto escrito', r.tot==='1510', r);
+  await ev(()=>{ abrirRetiros(); }); await page.selectOption('#ret-entrega','Carola Chavez'); await ev(()=>{ RETIROS=[]; EFE_MEMO=null; retCobrosPintar(); }); await page.fill('#ret-monto','1390'); r=await v(); chk('10. poniendo el monto primero, se tildan solos como siempre', r.tipo==='Ambos' && r.f==='600' && /✅/.test(r.est), r);
+  await page.selectOption('#ret-entrega','Isabel Robledo'); r=await v(); chk('11. cambiar de persona no borra un monto escrito', r.tot==='1390', r);
   chk('12. sin errores de página', !errores.length, errores);
   console.log('\n'+PASS+' bien · '+FAIL+' mal'); await browser.close(); process.exit(FAIL?1:0);
 })();
