@@ -14174,7 +14174,7 @@ function fcliMarcas(m){ var L=[]; if(/Heaven/.test(m)) L.push('heaven'); if(/Sue
 function fcliDibujar(D, F, G){
   var W=1080, P=56, uno=D.L.length===1, hay=D.ah>0.005, ctx=imgCanvas(10,10).getContext('2d'), TX='#16302e', GR='#5b6f7a', MK=fcliMarcas(D.marca), az=MK.length===1 && MK[0]==='suena';
   var K=az ? { a:'#2f86cf', b:'#1f66a8', c:'#173f73', te:'#1a5b99', fo:'#eef4fb', bo:'#d3e1f0', cu:'#1b5f9f', cl:'#dcecfb', am:'#ffee9e', at:'#5c4a00', ba:'#ffd93b' } : { a:'#00B5AD', b:'#0f766e', c:'#1e3a5f', te:'#0b5e59', fo:'#eef6f5', bo:'#d5e6e4', cu:'#0b7f77', cl:'#d6f7f3', am:'#fff3dc', at:'#8a4b00', ba:'#ffd98a' }, TE=K.te;
-  var foto1=uno && F[0], cab=236, nomL=uno ? imgRenglones(ctx, D.L[0].nom, W-4*P, 800, 50) : [], hP=uno ? ((foto1 ? 430 : 40)+nomL.length*58+76) : (D.L.length*176+24), hT=hay ? 268 : 170, H=cab+34+hP+30+hT+30+126;
+  var foto1=uno && F[0], cab=236, nomL=uno ? imgRenglones(ctx, D.L[0].nom, W-4*P, 800, 50) : [], hP=uno ? ((foto1 ? 430 : 40)+nomL.length*58+76) : (D.L.length*176+24), hT=hay ? 268 : 170, H=cab+34+hP+30+hT+24+84+116;
   var cv=imgCanvas(W, H), c=cv.getContext('2d'); c.fillStyle=K.fo; c.fillRect(0,0,W,H);
   var g=c.createLinearGradient(0, 0, W, cab); g.addColorStop(0, K.a); g.addColorStop(.5, K.b); g.addColorStop(1, K.c); c.fillStyle=g; c.fillRect(0, 0, W, cab);
   var x0=P, dos=MK.length>1; MK.forEach(function(k, i){ var im=(G||[])[i]; if(i){ c.fillStyle='rgba(255,255,255,.45)'; c.fillRect(x0+26, cab/2-46, 2, 92); x0+=54; }
@@ -14203,10 +14203,13 @@ function fcliDibujar(D, F, G){
     imgTexto(c, 'Tu precio', xd+42, y+72, 0, 700, 36, K.cl); var parejo=D.L.every(function(x){ return Math.abs(descPct(x.li, x.pr)-D.pct)<0.011; }), bt='−'+descNum(D.pct)+' %'; if(parejo){ c.font=imgFuente(900, 40); var bw=c.measureText(bt).width+44; caja(W-P-34-bw, y+28, bw, 64, 18, K.ba); imgTexto(c, bt, W-P-34-bw/2, y+74, 0, 900, 40, '#5c3300', 'center'); }
     imgTexto(c, cotBs(D.pr), xd+42, y+196, wd-76, 900, 98, '#fff');
   } else { caja(P, y, W-2*P, hT, 30, K.cu); imgTexto(c, 'Tu precio', P+42, y+102, 0, 700, 40, K.cl); imgTexto(c, cotBs(D.pr), W-P-42, y+112, 620, 900, 82, '#fff', 'right'); }
-  y+=hT+30;
-  imgTexto(c, 'Para confirmar, respondé a este WhatsApp.', W/2, y+44, W-2*P, 700, 31, TX, 'center'); imgTexto(c, 'Precio del '+fmtFecha(D.dia)+' · en bolivianos', W/2, y+86, W-2*P, 500, 25, GR, 'center');
+  y+=hT+24; caja(P, y, W-2*P, 84, 22, '#fff', K.cu); imgTexto(c, 'Precio válido hasta el '+fcliVenceTxt(D.dia), W/2, y+55, W-2*P-60, 800, 36, TE, 'center'); y+=84;
+  imgTexto(c, 'Para confirmar, respondé a este WhatsApp.', W/2, y+52, W-2*P, 700, 30, TX, 'center'); imgTexto(c, 'Precio en bolivianos', W/2, y+90, W-2*P, 500, 24, GR, 'center');
   return cv;
 }
+/* Vale SIEMPRE hasta el último día del mes (dueño, 30/12: «si no, vendrán con eso en otro mes y los precios cambiarían»). */
+function fcliVence(dia){ var y=+dia.slice(0,4), m=+dia.slice(5,7); return dia.slice(0,8)+new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+function fcliVenceTxt(dia){ var f=fcliVence(dia); return (+f.slice(8))+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][+f.slice(5,7)-1]+' de '+f.slice(0,4); }
 var FCLI=null;
 function fcliAbrir(){
   var D=fcliDatos(); if(!D.L.length){ toast('Poné el producto y su precio.', 'err'); return; }
