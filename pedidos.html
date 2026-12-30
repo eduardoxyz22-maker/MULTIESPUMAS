@@ -232,9 +232,10 @@ input.err,textarea.err,select.err{border-color:var(--red);box-shadow:0 0 0 3px v
 @container (max-width:264px){.dc-r.ok{grid-template-columns:minmax(0,1fr)}.dc-r .dc-a{border-radius:12px 12px 0 0}.dc-r .dc-t{border-left:0;border-top:2px dashed #fff;border-radius:0 0 12px 12px}.dc-t::before,.dc-t::after{top:-8px;bottom:auto;left:-7px}.dc-t::after{left:auto;right:-7px}}
 @media(hover:hover){.dc-b:hover{background:var(--teal-lt,#e6f7f6)}.dc-ch button:hover{border-color:#0b7f77}}
 @media(pointer:coarse),(max-width:640px){.dc-b,.dc-ch button{min-height:44px}.dc-f .dc-pc input{font-size:16px}}
+.dc-cli{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;min-height:44px;border:1px solid #0b7f77;border-radius:12px;background:#fff;color:#0b5e59;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}.dc-cli[hidden]{display:none!important}.dc-cli svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .dc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.dc-c{position:relative}.dc-r{scroll-margin-bottom:24px}
 /* en el celular el resultado va antes de los botones rápidos: con el teclado abierto se ve cuánto queda */
-@media(max-width:640px){.dc-c:not([hidden]){display:flex;flex-direction:column}.dc-ch{order:2;margin-top:10px}.dc-r{scroll-margin-bottom:104px}}
+@media(max-width:640px){.dc-c:not([hidden]){display:flex;flex-direction:column}.dc-ch{order:2;margin-top:10px}.dc-cli{order:3}.dc-r{scroll-margin-bottom:104px}}
 @media(prefers-reduced-motion:no-preference){.dc-b,.dc-ch button{transition:background-color .15s,border-color .15s,color .15s}.dc-v{transition:transform .15s}}
 /* Subtotal de la línea: se actualiza solo al escribir el precio o la cantidad. */
 .prod-rpt{display:grid;grid-template-columns:150px 1fr;gap:2px 8px;align-items:end;margin-top:8px;padding-top:8px;border-top:1px dashed var(--rpt-border)}
@@ -14100,7 +14101,7 @@ function descFila(card, pIn, q){
     '<label><span>Precio de lista</span><span class="dc-pc dc-bs"><i>Bs</i><input type="text" inputmode="decimal" class="dc-l" placeholder="0" autocomplete="off"></span></label>'+
     '<label><span>Descuento</span><span class="dc-pc"><input type="text" inputmode="decimal" class="dc-p" placeholder="0" autocomplete="off"><i>%</i></span></label></div>'+
     '<div class="dc-ch" role="group" aria-label="Descuentos rápidos">'+[10,20,30,40,45,50].map(function(n){ return '<button type="button" data-p="'+n+'">'+n+'&nbsp;%</button>'; }).join('')+'</div>'+
-    '<div class="dc-r"></div><span class="dc-sr" role="status"></span></div>';
+    '<div class="dc-r"></div><button type="button" class="dc-cli" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>Ficha para el cliente</button><span class="dc-sr" role="status"></span></div>';
   var g=function(c){ return w.querySelector(c); }, b=g('.dc-b'), c=g('.dc-c'), l=g('.dc-l'), p=g('.dc-p'), r=g('.dc-r'), propio=false, ult=null, aMano=false, dice=null;   // `ult` = el precio final que puso la calculadora · `aMano` = el final lo escribió ella y pasa la lista
   var decir=function(){ clearTimeout(dice); dice=setTimeout(function(){ g('.dc-sr').textContent=r.innerText.replace(/\s+/g,' ').trim(); }, 700); };   // un solo aviso al lector de pantalla, no uno por tecla
   var aLaVista=function(){ try{ r.scrollIntoView({ block:'nearest' }); }catch(e){} };
@@ -14108,11 +14109,13 @@ function descFila(card, pIn, q){
   var ptxt=function(){ return String(p.value||'').replace('%','').trim().replace(/^[.,](?=\d)/,'0,').replace(/(\d)[.,]$/,'$1'); };
   var pct=function(){ return parseMonto(ptxt()); };
   var chips=function(){ var v=pct(); [].forEach.call(w.querySelectorAll('.dc-ch button'), function(x){ x.setAttribute('aria-pressed', Number(x.dataset.p)===v ? 'true' : 'false'); }); };
-  var mostrar=function(li, pc, D){ var n=parseInt(q.value,10)||1;
+  var cli=g('.dc-cli'); cli.addEventListener('click', function(){ fcliAbrir(); });
+  card._lista=function(){ var li=montoForm(l), pr=montoForm(pIn); return (r.classList.contains('ok') && li>0 && pr>0 && li>pr+0.005) ? li : 0; };   // el precio de lista, mientras el descuento siga valiendo
+  var mostrar=function(li, pc, D){ cli.hidden=!(pc>0); var n=parseInt(q.value,10)||1;
     r.className='dc-r ok'; r.innerHTML='<span class="dc-a">'+(pc>0 ? '<small class="dc-antes"><span class="dc-li">Lista </span><s>'+fmtBs(li)+'</s></small>' : '')+'<small>Ahorro</small><b>'+fmtBs(D.ahorro)+'</b></span>'+
       '<span class="dc-t"><span class="dc-tl"><small>Precio final</small>'+(pc>0 ? '<em class="dc-i">−'+descNum(pc)+'&nbsp;%</em>' : '')+'</span><b>'+fmtBs(D.final)+'</b></span>'+
       (n>1 ? '<span class="dc-n">En '+n+' unidades: ahorra '+fmtBs(r2(D.ahorro*n)).replace(' ','&nbsp;')+' y paga '+fmtBs(r2(D.final*n)).replace(' ','&nbsp;')+'</span>' : ''); };
-  var aviso=function(x, mal){ r.className='dc-r'+(mal ? ' mal' : ''); r.textContent=x; };
+  var aviso=function(x, mal){ cli.hidden=true; r.className='dc-r'+(mal ? ' mal' : ''); r.textContent=x; };
   var calc=function(deLista){ deLista=deLista===true;
     chips(); decir();
     var li=montoForm(l), pc=pct(), tp=String(p.value||'').trim();
@@ -14140,6 +14143,74 @@ function descFila(card, pIn, q){
     if(pr>li+0.005){ ult=null; aMano=true; p.value=''; chips(); aviso('El precio final es mayor que el de lista.', true); return; }
     ult=pr; var pc=descPct(li, pr); p.value=descNum(pc); chips(); mostrar(li, pc, { ahorro:r2(li-pr), final:pr }); });
   return w;
+}
+/* ============================================================================
+   📤 LA FICHA DEL DESCUENTO PARA EL CLIENTE (30/12, dueño: «mostrame la ficha final, cómo se ve para enviar al cliente»). «Ficha para el cliente», en la
+   calculadora: una imagen de 1080 px con la foto del colchón, el precio de lista tachado, el descuento, cuánto ahorra y su precio final. Van todos los
+   productos del pedido que tengan precio (con uno solo, la foto grande). Se comparte, se copia o se baja (`imgVentana`): el panel no manda nada solo.
+   ⚠️ No calcula aparte: lo que hay en el formulario y la lista de cada calculadora (`card._lista`). Sin emojis adentro. `tests/test_ficha_cliente_desc.js`.
+   ========================================================================== */
+function fcliNombre(d){
+  var fijo={ COLCHON:'Colchón', SUENA:'Sueña', ORTOPEDICO:'Ortopédico', SEMIORTOPEDICO:'Semiortopédico', ANTIALERGICO:'Antialérgico', ANATOMICO:'Anatómico', VISCOELASTICO:'Viscoelástico', DE:'de', CON:'con', PARA:'para', Y:'y' };
+  return String(d||'').trim().split(/\s+/).map(function(w, i){ var k=w.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); if(fijo[k]) return i ? fijo[k] : ccmCap(fijo[k]);
+    return (/[\/\d]/.test(w) || w.length<=2) ? w.toUpperCase() : w.charAt(0).toUpperCase()+w.slice(1).toLowerCase(); }).join(' ');
+}
+function fcliDatos(){
+  var L=[], v=((document.getElementById('f-vendedor')||{}).value||'').trim();
+  [].forEach.call(document.querySelectorAll('#f-productos .prod-card'), function(c){
+    var d=c.querySelector('.prod-desc').value.trim(), pr=r2(montoForm(c.querySelector('.prod-precio'))), n=parseInt(c.querySelector('.prod-cant').value,10)||1, li=c._lista ? r2(c._lista()) : 0;
+    var ms=c.querySelector('.prod-medida'), m=ms.value==='Otros' ? c.querySelector('.prod-medida-otro').value.trim() : ms.value, co=c.querySelector('.prod-codigo').value.trim();
+    if(!d || !(pr>0)) return;
+    L.push({ d:d, nom:fcliNombre(d), med:m, n:n, pr:pr, li:li>pr ? li : pr, foto:prodFotoDe({ desc:d, medida:m, codigo:co }) });
+  });
+  var li=0, pr=0; L.forEach(function(x){ li=r2(li+x.li*x.n); pr=r2(pr+x.pr*x.n); });
+  return { L:L, li:li, pr:pr, ah:r2(li-pr), pct:descPct(li, pr), cliente:((document.getElementById('f-cliente')||{}).value||'').trim(), cel:((document.getElementById('f-celular')||{}).value||'').trim(), v:v, tienda:cotTiendaDe(v), marca:cotMarcaTxt({ vendedor:v, productos:L.map(function(x){ return { desc:x.d }; }) }), dia:diaNegocio() };
+}
+function fcliFotos(L){
+  return Promise.all(L.map(function(x){ return new Promise(function(res){ if(!x.foto){ res(null); return; } var i=new Image(), f=setTimeout(function(){ res(null); }, 6000); i.onload=function(){ clearTimeout(f); res(i); }; i.onerror=function(){ clearTimeout(f); res(null); }; i.src=prodFotoSrc(x.foto, true); }); }));
+}
+function fcliDibujar(D, F, logo){
+  var W=1080, P=56, uno=D.L.length===1, hay=D.ah>0.005, ctx=imgCanvas(10,10).getContext('2d'), TE='#0b5e59', TX='#16302e', GR='#5b6f7a';
+  var foto1=uno && F[0], cab=232, nomL=uno ? imgRenglones(ctx, D.L[0].nom, W-4*P, 800, 50) : [], hP=uno ? ((foto1 ? 430 : 40)+nomL.length*58+76) : (D.L.length*176+24), hT=hay ? 268 : 170, H=cab+34+hP+30+hT+30+172;
+  var cv=imgCanvas(W, H), c=cv.getContext('2d'); c.fillStyle='#eef6f5'; c.fillRect(0,0,W,H);
+  imgDegrade(c, 0, 0, W, cab); imgLogoPoner(c, logo, W-P, 46, 62);
+  imgTexto(c, hay ? 'PRECIO ESPECIAL' : 'PRECIO', P, 82, W-440, 700, 26, '#c9f5f0'); imgTexto(c, D.marca, P, 146, W-440, 900, 60, '#fff');
+  imgTexto(c, D.cliente ? 'Para '+fcliNombre(D.cliente) : fmtFecha(D.dia), P, 196, W-2*P, 600, 31, '#fff');
+  var caja=function(x, y, w, h, r, col, bor){ c.fillStyle=col; imgRedondo(c, x, y, w, h, r); c.fill(); if(bor){ c.strokeStyle=bor; c.lineWidth=2; c.stroke(); } };
+  var poner=function(im, x, y, w, h){ var k=Math.min(w/im.width, h/im.height), a=im.width*k, b=im.height*k; try{ c.drawImage(im, x+(w-a)/2, y+(h-b)/2, a, b); }catch(e){} };
+  var tacha=function(t, x, y, peso, px, col, al, max){ var q=imgTexto(c, t, x, y, max, peso, px, col, al), a=c.measureText(t).width, x0=al==='right' ? x-a : x; c.strokeStyle=col; c.lineWidth=Math.max(2, q/13); c.beginPath(); c.moveTo(x0-3, y-q*.34); c.lineTo(x0+a+3, y-q*.34); c.stroke(); return a; };
+  var y=cab+34; caja(P, y, W-2*P, hP, 30, '#fff', '#d5e6e4');
+  if(uno){ var x=D.L[0], yy=y+(foto1 ? 28 : 0); if(foto1){ poner(F[0], P+50, yy, W-2*P-100, 372); yy+=402; } else yy+=22;
+    nomL.forEach(function(l){ yy+=54; imgTexto(c, l, W/2, yy, W-3*P, 800, 50, TX, 'center'); });
+    imgTexto(c, [x.med, x.n>1 ? x.n+' unidades a '+cotBs(x.pr)+' c/u' : ''].filter(Boolean).join('  ·  '), W/2, yy+48, W-3*P, 600, 32, GR, 'center');
+  } else D.L.forEach(function(x, i){ var y0=y+12+i*176, tx=P+272; if(i){ c.fillStyle='#e3eeec'; c.fillRect(P+28, y0, W-2*P-56, 2); }
+    if(F[i]) poner(F[i], P+26, y0+20, 222, 136); else { caja(P+34, y0+30, 206, 116, 20, '#eef6f5'); imgTexto(c, x.nom.charAt(0), P+137, y0+108, 0, 800, 56, '#9cc9c4', 'center'); }
+    var ls=imgRenglones(c, x.nom, 400, 800, 31).slice(0, 2), b=y0+(ls.length>1 ? 58 : 76); ls.forEach(function(l, j){ imgTexto(c, l, tx, b+j*38, 400, 800, 31, TX); });
+    imgTexto(c, [x.med, x.n>1 ? x.n+' unidades' : ''].filter(Boolean).join(' · '), tx, b+ls.length*38+2, 400, 600, 26, GR);
+    var xr=W-P-32; if(x.li>x.pr+0.005){ tacha(cotBs(r2(x.li*x.n)), xr, y0+64, 600, 27, '#7c8d97', 'right', 250); imgTexto(c, cotBs(r2(x.pr*x.n)), xr, y0+112, 260, 800, 42, TE, 'right'); imgTexto(c, '−'+descNum(descPct(x.li, x.pr))+' %', xr, y0+146, 0, 700, 25, '#8a4b00', 'right'); }
+    else imgTexto(c, cotBs(r2(x.pr*x.n)), xr, y0+100, 260, 800, 40, TE, 'right'); });
+  y+=hP+30;
+  if(hay){ var iz=390, xd=P+iz, wd=W-2*P-iz; caja(P, y, W-2*P, hT, 30, '#0b7f77'); c.save(); imgRedondo(c, P, y, W-2*P, hT, 30); c.clip(); c.fillStyle='#fff3dc'; c.fillRect(P, y, iz, hT); c.restore();
+    c.fillStyle='#eef6f5'; [y, y+hT].forEach(function(q){ c.beginPath(); c.arc(xd, q, 20, 0, Math.PI*2); c.fill(); }); c.strokeStyle='rgba(255,255,255,.9)'; c.lineWidth=4; c.setLineDash([12,11]); c.beginPath(); c.moveTo(xd, y+30); c.lineTo(xd, y+hT-30); c.stroke(); c.setLineDash([]);
+    imgTexto(c, 'Precio de lista', P+34, y+58, 0, 600, 28, '#6a5a3f'); tacha(cotBs(D.li), P+34, y+102, 700, 38, '#6a5a3f', 'left', iz-70);
+    imgTexto(c, 'Ahorrás', P+34, y+166, 0, 700, 30, '#8a4b00'); imgTexto(c, cotBs(D.ah), P+34, y+222, iz-66, 900, 54, '#8a4b00');
+    imgTexto(c, 'Tu precio', xd+42, y+72, 0, 700, 36, '#d6f7f3'); var parejo=D.L.every(function(x){ return Math.abs(descPct(x.li, x.pr)-D.pct)<0.011; }), bt='−'+descNum(D.pct)+' %'; if(parejo){ c.font=imgFuente(900, 40); var bw=c.measureText(bt).width+44; caja(W-P-34-bw, y+28, bw, 64, 18, '#ffd98a'); imgTexto(c, bt, W-P-34-bw/2, y+74, 0, 900, 40, '#5c3300', 'center'); }
+    imgTexto(c, cotBs(D.pr), xd+42, y+196, wd-76, 900, 98, '#fff');
+  } else { caja(P, y, W-2*P, hT, 30, '#0b7f77'); imgTexto(c, 'Tu precio', P+42, y+102, 0, 700, 40, '#d6f7f3'); imgTexto(c, cotBs(D.pr), W-P-42, y+112, 620, 900, 82, '#fff', 'right'); }
+  y+=hT+30;
+  imgTexto(c, D.v ? 'Te atiende '+D.v+(D.tienda ? ' · '+D.tienda : '') : 'MultiEspumas', W/2, y+44, W-2*P, 700, 32, TX, 'center');
+  imgTexto(c, 'Para confirmar, respondé a este WhatsApp.', W/2, y+90, W-2*P, 600, 28, GR, 'center'); imgTexto(c, 'Precio del '+fmtFecha(D.dia)+' · en bolivianos', W/2, y+130, W-2*P, 500, 25, GR, 'center');
+  return cv;
+}
+var FCLI=null;
+function fcliAbrir(){
+  var D=fcliDatos(); if(!D.L.length){ toast('Poné el producto y su precio.', 'err'); return; }
+  FCLI=D;
+  Promise.all([imgPreparar(), fcliFotos(D.L)]).then(function(R){
+    if(FCLI!==D) return;
+    imgVentana(fcliDibujar(D, R[1], R[0]), { titulo:'Ficha para el cliente', nombre:'precio-'+(D.L[0].nom+(D.cliente ? '-'+D.cliente : '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60),
+      alt:'Ficha de precio: '+D.L.map(function(x){ return x.nom; }).join(', ')+', '+cotBs(D.pr), nota:'El pedido sigue como estaba. El panel no le manda nada solo al cliente: compartila, copiala o bajala y mandásela vos por WhatsApp.' });
+  });
 }
 function addProdRow(desc,medida,codigo,cant,precio,rtipo,robs){
   var box=document.getElementById('f-productos');
