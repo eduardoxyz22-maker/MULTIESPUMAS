@@ -199,6 +199,9 @@ seccion('1. cotGuardar: número, idempotencia, conflicto y validación', () => {
   poner('2026-12-01 09:00');
   chk('1n. en diciembre arranca de nuevo: COT 12-001', S.post({ action: 'cotGuardar', cot: COT() }).cot.num === 'COT 12-001');
   /* el vence que manda la página */
+  /* 🗓️ (30/12) la proforma de administración sale sin fecha */
+  const sv = S.post({ action: 'cotGuardar', cot: COT({ vence: '', sinVence: 1 }) }).cot, svL = (S.post({ action: 'cotLeer' }).cots || []).filter(x => x.id === sv.id)[0] || {};
+  chk('1o0. con `sinVence` queda sin fecha, también al releer; sin él, los 7 días de siempre', sv.vence === '' && svL.vence === '' && /^\d{4}-\d{2}-\d{2}$/.test(S.post({ action: 'cotGuardar', cot: COT({ vence: '' }) }).cot.vence), [sv.vence, svL.vence]);
   chk('1o. el vence de la página manda', S.post({ action: 'cotGuardar', cot: COT({ vence: '2026-12-15', entregaDesde: '2026-12-05' }) }).cot.vence === '2026-12-15');
   /* candado ocupado */
   const O = servidor({}, { docOcupado: true });

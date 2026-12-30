@@ -4772,8 +4772,8 @@ function glSigue(){
         <div class="cot-intro">🧾 <b>Cotización</b> — para el cliente que <b>pide precio</b> para pensarlo y deja su celular para recibirla. <b>No es una venta</b>: no ocupa cupo del camión, no aparta stock y no va a Contabilidad. Al guardar te armo la imagen para mandársela por WhatsApp.</div>
         <div class="grid2">
           <div class="field">
-            <label class="lb" for="f-cot-vence">🗓️ Vale hasta <span class="req">*</span></label>
-            <input type="date" id="f-cot-vence" onchange="cotFormPintar()">
+            <label class="lb" for="f-cot-vence">🗓️ Vale hasta <span class="req" id="f-cot-vence-req">*</span></label>
+            <input type="date" id="f-cot-vence" onchange="this._auto='';cotFormPintar()">
             <div id="f-cot-vence-bt" class="cot-vb"></div>
           </div>
           <div class="field">
@@ -14229,7 +14229,7 @@ function fcliDatos(){
      los productos van «Incluido» y solo se ve el total de lista contra el final. */
   var tp=function(re){ return L.some(function(x){ return re.test(prodIcoTipo({ desc:x.d, medida:x.med, codigo:x.cod })); }); }, cj=!!B || (tp(/^colchon$/) && tp(/^somier$/)), puro=Bs.length===1 && L.every(function(x){ return x.cb; }); if(cj) L.forEach(function(x){ x.cb=1; });
   var solo=cj, pcs=L.map(function(x){ return x.pc; }), pj=L.length && pcs.every(function(a){ return Math.abs(a-pcs[0])<0.011; });
-  return { ex:fcliExtras(L, montoForm(document.getElementById('f-envio'))>0), cn:puro ? B.n : 0, combo:cj, solo:solo, pj:solo || pj, L:L, li:li, pr:pr, ah:r2(li-pr), pct:solo ? (puro ? B.q[4] : lpPctRed(descPct(li, pr))) : (pj ? pcs[0] : descPct(li, pr)), cliente:((document.getElementById('f-cliente')||{}).value||'').trim(), cel:((document.getElementById('f-celular')||{}).value||'').trim(), marca:cotMarcaTxt({ vendedor:v, productos:L.filter(function(x){ return x.cama; }).map(function(x){ return { desc:x.d }; }) }), dia:diaNegocio() };
+  return { vig:fcliVig(), ex:fcliExtras(L, montoForm(document.getElementById('f-envio'))>0), cn:puro ? B.n : 0, combo:cj, solo:solo, pj:solo || pj, L:L, li:li, pr:pr, ah:r2(li-pr), pct:solo ? (puro ? B.q[4] : lpPctRed(descPct(li, pr))) : (pj ? pcs[0] : descPct(li, pr)), cliente:((document.getElementById('f-cliente')||{}).value||'').trim(), cel:((document.getElementById('f-celular')||{}).value||'').trim(), marca:cotMarcaTxt({ vendedor:v, productos:L.filter(function(x){ return x.cama; }).map(function(x){ return { desc:x.d }; }) }), dia:diaNegocio() };
 }
 function fcliImgs(S){
   return Promise.all(S.map(function(src){ return new Promise(function(res){ if(!src){ res(null); return; } var i=new Image(), f=setTimeout(function(){ res(null); }, 6000); i.onload=function(){ clearTimeout(f); res(i); }; i.onerror=function(){ clearTimeout(f); res(null); }; i.src=src; }); }));
@@ -14263,7 +14263,7 @@ function fcliDibujar(D, F, G){
      Ninguna letra baja de 31 px: en un celular de 390 son 11 px. */
   var K=az ? { h:['#FFE000','#FFE000','#FFE000'], ht:'#22303a', te:'#22303a', fo:'#fffbe3', bo:'#efe3a4', cu:'#FFE000', bp:'#d9b900', cl:'#22303a', px:'#22303a', am:'#dcf0fb', at:'#14507f', ba:'#22303a', bt:'#FFE000', ic:'#2f86cf', ln:'rgba(34,48,58,.55)' }
     : { h:['#00AEBE','#007E8F','#006F7F'], ht:'#fff', te:'#006877', fo:'#eff7f9', bo:'#d2e7eb', cu:'#007B8C', bp:'#00AEBE', cl:'#fff', px:'#fff', am:'#e9edef', at:'#b5000f', ba:'#E30613', bt:'#fff', ic:'#0093a3', ln:'rgba(255,255,255,.9)' }, TE=K.te;
-  var foto1=uno && F[0], cab=236, nomL=uno ? imgRenglones(ctx, D.L[0].nom, W-4*P, 800, 50) : [], hP=uno ? ((foto1 ? 430 : 40)+nomL.length*58+80) : (D.L.length*190+24), hT=hay ? 278 : 170, H=cab+32+hP+28+hT+28+84+96;
+  var foto1=uno && F[0], cab=236, nomL=uno ? imgRenglones(ctx, D.L[0].nom, W-4*P, 800, 50) : [], hP=uno ? ((foto1 ? 430 : 40)+nomL.length*58+80) : (D.L.length*190+24), hT=hay ? 278 : 170, H=cab+32+hP+28+hT+28+(D.vig ? 84 : 0)+96;
   var EX=D.ex||[], media=(W-2*P-24)/2, junto=EX.length<2 || EX.every(function(e){ ctx.font=imgFuente(600, 31); return ctx.measureText(e.b).width<=media-124; }), hE=EX.length ? (junto ? 112 : EX.length*112+(EX.length-1)*18)+24 : 0; H+=hE;
   var cv=imgCanvas(W, H), c=cv.getContext('2d'); c.fillStyle=K.fo; c.fillRect(0,0,W,H);
   var g=c.createLinearGradient(0, 0, W, cab); g.addColorStop(0, K.h[0]); g.addColorStop(.5, K.h[1]); g.addColorStop(1, K.h[2]); c.fillStyle=g; c.fillRect(0, 0, W, cab);
@@ -14307,13 +14307,15 @@ function fcliDibujar(D, F, G){
   EX.forEach(function(e, i){ var w=junto && EX.length>1 ? media : W-2*P, ex=junto ? P+i*(media+24) : P, ey=junto ? y : y+i*130, z=new Path2D(e.k==='g' ? 'M12 2.500 20 5.500v6c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10v-6zM8.300 12l2.600 2.600 4.900-5' : 'M2 6h12v10H2zM14 9.500h4.200L22 13v3h-8zM6.500 18.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17.500 18.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4z');
     caja(ex, ey, w, 112, 22, '#fff', K.bo); c.save(); c.translate(ex+26, ey+26); c.scale(2.5, 2.5); c.strokeStyle=K.ic; c.lineWidth=1.7; c.lineJoin='round'; c.lineCap='round'; c.stroke(z); c.restore();
     imgTexto(c, e.a, ex+106, ey+50, w-124, 800, 38, TE); imgTexto(c, e.b, ex+106, ey+90, w-124, 600, 31, GR); });
-  y+=hE; caja(P, y, W-2*P, 84, 22, '#fff', K.bp); imgTexto(c, 'Precio válido hasta el '+fcliVenceTxt(D.dia), W/2, y+55, W-2*P-60, 800, 37, TE, 'center'); y+=84;
+  y+=hE; if(D.vig){ caja(P, y, W-2*P, 84, 22, '#fff', K.bp); imgTexto(c, 'Precio válido hasta el '+D.vig, W/2, y+55, W-2*P-60, 800, 37, TE, 'center'); y+=84; }
   imgTexto(c, 'Para pedirlo, respondé a este WhatsApp.', W/2, y+60, W-2*P, 700, 38, TX, 'center');
   return cv;
 }
 /* Vale SIEMPRE hasta el último día del mes (dueño, 30/12: «si no, vendrán con eso en otro mes y los precios cambiarían»). */
 function fcliVence(dia){ var y=+dia.slice(0,4), m=+dia.slice(5,7); return dia.slice(0,8)+new Date(Date.UTC(y, m, 0)).getUTCDate(); }
-function fcliVenceTxt(dia){ var f=fcliVence(dia); return (+f.slice(8))+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][+f.slice(5,7)-1]+' de '+f.slice(0,4); }
+function fcliVig(){ if(!cotLibre()) return fcliVenceTxt(diaNegocio()); var v=String((document.getElementById('f-cot-vence')||{}).value||''); return v ? fcliFechaTxt(v) : ''; }   // 🗓️ con la contraseña, la fecha que él puso (o ninguna)
+function fcliVenceTxt(dia){ return fcliFechaTxt(fcliVence(dia)); }
+function fcliFechaTxt(f){ return (+f.slice(8))+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][+f.slice(5,7)-1]+' de '+f.slice(0,4); }
 var FCLI=null;
 /* «Ficha para el cliente»: UNO solo, debajo de los productos (es de todo el pedido, también sin descuento). */
 function fcliBoton(){
@@ -33207,7 +33209,11 @@ function cotBs(n){ n=r2(Number(n)||0); return Math.abs(n-Math.round(n))<0.005 ? 
 function cotDiaSem(iso){ iso=String(iso||'').slice(0,10); return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? ((DIAS_SEM[dowDe(iso)]||'')+' '+fmtFechaCorta(iso)) : ''; }
 function cotQuien(c){ var n=String((c&&c.cliente)||'').trim(); return n || (c && c.celular ? ('el '+c.celular) : 'el cliente'); }
 function cotTiendaDe(v){ try{ return sucursalDeVendedor(v, diaNegocio())||''; }catch(e){ return ''; } }
-function cotVenceDef(){ if(lpVa()) return fcliVence(diaNegocio());   // 🗓️ (30/12, dueño: «válido hasta fin de mes siempre… los precios cambiarían»)
+/* 🗓️ (30/12, dueño: «eduardo NO NECESITA FECHA si entra con clave. sale sin fecha, EL DEFINE FECHA») Con la contraseña puesta la proforma sale SIN «vale hasta»: arranca vacía,
+   puede poner la fecha que quiera (también después de fin de mes) o dejarla sin fecha. Sin fecha no aparece en la imagen, el texto ni la ficha, y nunca vence. Las vendedoras,
+   igual que siempre. ⚠️ El servidor de antes le inventaba una fecha a la que no traía: por eso pide el 2026-12-30-b (`sinVence`). */
+function cotLibre(){ return !!UNLOCKED && servidorTiene('2026-12-30-b'); }
+function cotVenceDef(){ if(cotLibre()) return ''; if(lpVa()) return fcliVence(diaNegocio());   // 🗓️ (30/12, dueño: «válido hasta fin de mes siempre… los precios cambiarían»)
   return stockSumarDias(diaNegocio(), COT_VALE_DIAS); }
 function cotProxDe(c){ return String((c&&c.prox)||'') || diaHabilMas(String((c&&c.dia)||diaNegocio()), COT_PROX_HABILES); }
 /* 🛍️ La campaña de Black Friday, si está corriendo hoy (la misma cuenta que prende el tema, `bfCampana` del <head>). */
@@ -33340,6 +33346,7 @@ function cotPayloadGuardar(c){
   var p={ id:c.id, ts:c.ts, tienda:c.tienda||'', vendedor:c.vendedor||'', cliente:c.cliente||'', celular:c.celular||'',
           productos:(c.productos||[]).map(function(x){ var o={ desc:x.desc||'', medida:x.medida||'', codigo:x.codigo||'', cant:Number(x.cant)||1, precio:r2(Number(x.precio)||0) }; return o; }),
           total:r2(Number(c.total)||0), vence:c.vence||'', entregaDesde:c.entregaDesde||'', prox:c.prox||'' };
+  if(!p.vence) p.sinVence=1;   // 🗓️ (30/12) sin fecha a propósito: que el servidor no le ponga una
   if(Number(c.rev)>0) p.rev=c.rev;   // corregir (renovar) va con el sello: si otro la cambió, vuelve `conflicto`
   return p;
 }
@@ -33473,20 +33480,21 @@ function cotFormPintar(limpiar){
   }
   if(!cot) return;
   var fv=document.getElementById('f-cot-vence');
-  if(fv){ fv.min=diaNegocio(); if(limpiar || !fv.value) fv.value=cotVenceDef(); }
+  if(fv){ fv.min=diaNegocio(); if(limpiar || !fv.value || (cotLibre() && fv._auto && fv._auto===fv.value)) fv._auto=fv.value=cotVenceDef(); var rq=document.getElementById('f-cot-vence-req'); if(rq){ rq.textContent=cotLibre() ? '(opcional)' : '*'; rq.style.cssText=cotLibre() ? 'color:var(--muted);font-weight:500' : ''; } }
   cotVenceBotones(); cotTiendaPintar(); cotDesdePintar();
 }
 function cotVenceBotones(){
   var el=document.getElementById('f-cot-vence-bt'); if(!el) return;
   var v=String((document.getElementById('f-cot-vence')||{}).value||''), hoy=diaNegocio(), bf=cotBf();
   var op=[[stockSumarDias(hoy,7),'7 días',''],[stockSumarDias(hoy,15),'15 días','']];
-  if(lpVa()){ var fm=fcliVence(hoy); op=[[fm,'Fin de mes','']].concat(op.filter(function(o){ return o[0]<fm; })); }
+  if(lpVa()){ var fm=fcliVence(hoy); op=[[fm,'Fin de mes','']].concat(op.filter(function(o){ return cotLibre() || o[0]<fm; })); }
+  if(cotLibre()) op.unshift(['','Sin fecha','']);
   if(bf && bf.hasta>hoy) op.push([bf.hasta,'🛍️ Hasta el fin de Black Friday ('+fmtFechaCorta(bf.hasta)+')','bf']);
   var h=op.map(function(o){ return '<button type="button" class="'+(o[2]?o[2]+' ':'')+(o[0]===v?'on':'')+'" data-f="'+o[0]+'" onclick="cotVencePoner(this.getAttribute(\'data-f\'))">'+esc(o[1])+'</button>'; }).join('')+
-        (v ? '<span style="font-size:.74rem;color:var(--muted);align-self:center">vale hasta el '+esc(cotDiaSem(v))+'</span>' : '');
+        '<span style="font-size:.74rem;color:var(--muted);align-self:center">'+(v ? 'vale hasta el '+esc(cotDiaSem(v)) : cotLibre() ? 'sale sin fecha' : '')+'</span>';
   if(el._h!==h){ el.innerHTML=h; el._h=h; }
 }
-function cotVencePoner(f){ var e=document.getElementById('f-cot-vence'); if(e){ e.value=f; e.classList.remove('err'); } cotVenceBotones(); try{ fxLadosProgramar(); }catch(x){} }
+function cotVencePoner(f){ var e=document.getElementById('f-cot-vence'); if(e){ e.value=f; e._auto=''; e.classList.remove('err'); } cotVenceBotones(); try{ fxLadosProgramar(); }catch(x){} }
 function cotTiendaPintar(){
   var el=document.getElementById('f-cot-tienda'); if(!el) return;
   var v=String((document.getElementById('f-vendedor')||{}).value||'').trim(), t=cotTiendaDe(v);
@@ -33559,7 +33567,7 @@ function cotSubmit(){
     return;
   }
   var hoy=diaNegocio(), vence=val('f-cot-vence');
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(vence) || vence<hoy){ markErr('f-cot-vence'); toast('🗓️ Poné hasta cuándo vale la cotización (de hoy en adelante).','err'); try{ document.getElementById('f-cot-vence').focus(); }catch(e){} return; }
+  if(!(cotLibre() && !vence) && (!/^\d{4}-\d{2}-\d{2}$/.test(vence) || vence<hoy)){ markErr('f-cot-vence'); toast('🗓️ Poné hasta cuándo vale la cotización (de hoy en adelante).','err'); try{ document.getElementById('f-cot-vence').focus(); }catch(e){} return; }
   var total=0; prods.forEach(function(x){ total=r2(total+(Number(x.precio)||0)*(Number(x.cant)||1)); });
   var ts=Date.now();
   var c={ id:cotUid(), ts:ts, dia:hoy, num:'', tienda:cotTiendaDe(vend), vendedor:nombreCanonico(vend)||vend, cliente:cli, celular:cel,
@@ -33659,7 +33667,7 @@ function cotImagenDibujar(c, cv){
   var anchoNom=W-2*PAD-2*IN-240;
   ctx.font=F(800,30);
   var filas=prods.map(function(x){ var L=cotEnvolver(ctx, String(x.desc||'').trim()+(x.medida?(' '+x.medida):''), anchoNom, 2); return { x:x, L:L, h:34+L.length*38+30+26 }; });
-  var hHead=250, hPara=146, hProds=filas.length ? filas.reduce(function(s,f){ return s+f.h; }, 0) : 90, hTot=124+(K.li ? 62 : 0), hInfo=152, hPie=118;
+  var hHead=250, hPara=146, hProds=filas.length ? filas.reduce(function(s,f){ return s+f.h; }, 0) : 90, hTot=124+(K.li ? 62 : 0), hInfo=c.vence ? 152 : 90, hPie=118;
   var H=hHead+hPara+hProds+36+hTot+34+hInfo+hPie;
   cv.width=W; cv.height=H; ctx=cv.getContext('2d');
   ctx.textBaseline='alphabetic'; ctx.textAlign='left';
@@ -33707,7 +33715,7 @@ function cotImagenDibujar(c, cv){
     var w=ctx.measureText(tit+' ').width; ctx.font=F(800,30); ctx.fillStyle='#16302e'; ctx.fillText(cotEnvolver(ctx, txt, W-2*PAD-36-w, 1)[0], PAD+36+w, yy);
   };
   linea('#00B5AD', 'Entrega:', c.entregaDesde ? ('desde el '+cotDiaSem(c.entregaDesde)) : 'a coordinar', y+30);
-  linea('#c2620a', 'Vale hasta:', c.vence ? ('el '+cotDiaSem(c.vence)) : '—', y+92);
+  if(c.vence) linea('#c2620a', 'Vale hasta:', 'el '+cotDiaSem(c.vence), y+92);
   y+=hInfo;
   ctx.fillStyle='#dbe7e6'; ctx.fillRect(PAD, y, W-2*PAD, 2);
   ctx.textAlign='center'; ctx.font=F(600,26); ctx.fillStyle='#475569';
@@ -33731,7 +33739,8 @@ function cotTexto(c){
   if(K.li) L.push('Precio de lista: ~'+cotBs(K.li)+'~ · ahorrás '+cotBs(r2(K.li-c.total)));
   L.push('*'+(K.cb ? 'Total combo' : 'Total')+': '+cotBs(c.total)+'*',
          '🚚 '+(c.entregaDesde ? ('Entrega desde el '+cotDiaSem(c.entregaDesde)) : 'Entrega: a coordinar'),
-         '🗓️ Vale hasta el '+cotDiaSem(c.vence), '', 'Para confirmar, respondé a este WhatsApp. Precios en bolivianos.');
+         c.vence ? '🗓️ Vale hasta el '+cotDiaSem(c.vence) : null, '', 'Para confirmar, respondé a este WhatsApp. Precios en bolivianos.');
+  L=L.filter(function(l){ return l!==null; });
   return L.join('\n');
 }
 function cotEsCelular(){ try{ return !!(window.matchMedia && matchMedia('(pointer:coarse)').matches); }catch(e){ return false; } }
@@ -34012,7 +34021,7 @@ function cotCardHtml(c){
   var h='<div class="cot-c'+(bot?' r':(dice||e==='vencida'?' a':''))+(abierta?'':' fin')+'" data-id="'+id+'"><div class="cot-c1"><b>'+esc(cotQuien(c))+'</b>'+
       (c.cliente && c.celular ? '<span class="cot-cel">'+esc(c.celular)+'</span>' : '')+'<span class="cot-num">'+esc(c.num||'COT sin número')+'</span>'+bt.join('')+'</div>'+
     '<div class="cot-c2">'+esc(prods)+'</div>'+
-    '<div class="cot-c3"><b>'+esc(cotBs(c.total))+'</b> · hecha el '+esc(cotDiaSem(c.dia))+(COT.filtro==='mis' && !COT.vend ? (' · '+esc(nombreCanonico(c.vendedor||'')||c.vendedor||'')) : '')+' · vale hasta el '+esc(cotDiaSem(c.vence))+(ll?(' · '+ll+(ll===1?' llamada':' llamadas')):'')+
+    '<div class="cot-c3"><b>'+esc(cotBs(c.total))+'</b> · hecha el '+esc(cotDiaSem(c.dia))+(COT.filtro==='mis' && !COT.vend ? (' · '+esc(nombreCanonico(c.vendedor||'')||c.vendedor||'')) : '')+(c.vence ? ' · vale hasta el '+esc(cotDiaSem(c.vence)) : ' · sin fecha de vencimiento')+(ll?(' · '+ll+(ll===1?' llamada':' llamadas')):'')+
       (e==='abierta' ? (' · llamar el '+esc(cotDiaSem(cotProxDe(c)))) : '')+'</div>';
   var enMis=(COT.filtro==='mis'), verB=enMis ? '<button type="button" class="ah-go" onclick="cotVerImagen(\''+id+'\')">🖼️ '+(e==='abierta' ? 'Ver y mandar de nuevo' : 'Ver')+'</button>' : '';
   if(!abierta && enMis){
@@ -36390,7 +36399,7 @@ function paraGuardarChk(){
   var prods={ length:[].filter.call(document.querySelectorAll('#f-productos .prod-card'), function(c){ return !!String((c.querySelector('.prod-desc')||{}).value||'').trim(); }).length };
   var chk=cotF ? [['Vendedor',!!v],['Celular',!!celPartes(cel).cel],['Productos',prods.length>0]] : [['Vendedor',!!v],['Cliente',!!cli],['Productos',prods.length>0]];
   if(prods.length && precioObligatorio(v)) chk.push(['Precios', !preciosFaltan(v).some(function(x){ return !(x.her && UNLOCKED); })]);   // 💵 (31/10)
-  if(cotF) chk.push(['Vale hasta', !!fxPasosEstado()[2]]);
+  if(cotF && !(cotLibre() && !val('f-cot-vence'))) chk.push(['Vale hasta', !!fxPasosEstado()[2]]);
   if(!tienda && !cotF){ chk.push(['Fecha',!!f]); if(tipo!=='RPT') chk.push(['Zona',!!zona]); }
   if(!tienda && !cotF && fxUbicMal()) chk.push(['Ubicación', false]);   // §4ok-E5: solo cuando Guardar la frena
   if(tipo==='OC' && !lite){ chk.push(['Celular',!!cel && !celFormFalta(v)]); chk.push(['Nota',!!val('f-nota')]); if(notaFotoPide()) chk.push(['Foto de la nota', notaFotoListo()]); if(!cliEsInterno(v)) chk.push(['Saldo o pagado', !!fxPasosEstado(true)[3]]); }
@@ -36427,7 +36436,7 @@ function fxDerPintar(){
   var avOn=avisaFormOn();   // 📦 (propuesta 76) la fecha es la de volver a llamar
   var cotF=(tipo==='COT');   // 🧾 (mejora 251) sin entrega ni cobro: hasta cuándo vale y desde cuándo se entrega
   if(cotF){ var _cv=val('f-cot-vence'), _cd=''; try{ _cd=cotEntregaDesde(); }catch(eC){}
-    h+='<div class="fx-fila"><span class="i">🗓️</span><span>'+(_cv?('vale hasta el <b>'+esc(cotDiaSem(_cv))+'</b>'):'<span class="vacio">sin «vale hasta»</span>')+'</span></div>'+
+    h+='<div class="fx-fila"><span class="i">🗓️</span><span>'+(_cv?('vale hasta el <b>'+esc(cotDiaSem(_cv))+'</b>'):(cotLibre() ? 'sin fecha de vencimiento' : '<span class="vacio">sin «vale hasta»</span>'))+'</span></div>'+
        '<div class="fx-fila"><span class="i">🚚</span><span>'+(_cd?('entrega desde el '+esc(cotDiaSem(_cd))):'<span class="vacio">entrega a confirmar</span>')+'</span></div>'; }
   if(!tienda && !cotF) h+='<div class="fx-fila"><span class="i">'+(avOn?'📦':'🚚')+'</span><span>'+(avOn?'Avisa cuándo · llamar ':'')+(f?('<b>'+esc(['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][dowDe(f)]+' '+f.slice(8,10)+'/'+f.slice(5,7))+'</b>'+((t && !avOn)?(' · turno '+esc(t)):'')):'<span class="vacio">sin fecha</span>')+'</span></div>'+
       '<div class="fx-fila"><span class="i">📍</span><span>'+(zona?esc(zona):'<span class="vacio">sin zona</span>')+'</span></div>';
@@ -37402,7 +37411,7 @@ function fxPasosEstado(sinRecibio){   // sinRecibio: el chip «Saldo o pagado» 
     })) prods=false;
   }catch(e){}
   /* 🧾 (mejora 251) La cotización: el vendedor y un celular de WhatsApp; los productos con precio; hasta cuándo vale. Sin entrega ni cobro. */
-  if(tipo==='COT') return [ !!val('f-vendedor') && !!celPartes(val('f-celular')).cel, prods, /^\d{4}-\d{2}-\d{2}$/.test(val('f-cot-vence')) && val('f-cot-vence')>=diaNegocio(), true ];
+  if(tipo==='COT') return [ !!val('f-vendedor') && !!celPartes(val('f-celular')).cel, prods, (cotLibre() && !val('f-cot-vence')) || (/^\d{4}-\d{2}-\d{2}$/.test(val('f-cot-vence')) && val('f-cot-vence')>=diaNegocio()), true ];
   var pag=segVal('f-pagado');
   /* ⚠️ (25/10, auditoría N-UI3) Lo mismo que exige `submitPedido`, ni más ni menos: sin la nota decía «4 de 4 ¡listo para guardar!»
      y Guardar la pedía. Celular: todo menos RPT (también la ATC); la zona, también en una RPT; ROHO, su N° de OC; la ATC, lo de `atcFaltan`. */
@@ -78170,7 +78179,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-30-g';
+var PANEL_V='2026-12-30-h';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
