@@ -104,7 +104,7 @@ const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'),
     return o;
   });
   chk('4a · la ficha de Contabilidad tiene «🧾 Factura» / «📄 Nota de remisión», el N° y dice que es obligatorio', r.hay && /Factura/.test(r.btns[0]) && /remisi/i.test(r.btns[1]) && r.aviso, r);
-  chk('4b · sin elegir el tipo no se guarda', r.sinTipo && !r.sinTipo.guardo && /FACTURA o con NOTA DE REMISI/.test(r.sinTipo.toast), r.sinTipo);
+  chk('4b · en Heaven el tipo ya viene en factura (dueño, 30/12) y sin el N° no se guarda', r.sinTipo && !r.sinTipo.guardo && /N° de la factura/.test(r.sinTipo.toast), r.sinTipo);
   chk('4c · sin el número no se guarda', r.sinNum && !r.sinNum.guardo && /N° de la nota de remisión/.test(r.sinNum.toast), r.sinNum);
   chk('4d · con tipo y número se guarda en los productos (fdoc R, fdocn 00451) y deja de faltar', r.guardo && r.prods.every(x => x.fdoc === 'R' && x.fdocn === '00451') && r.falta === false && r.despues === '00451', r);
 

@@ -25168,7 +25168,7 @@ function ret2Cobros(box, D){
   ['f','r','x'].forEach(function(g){ var L=P.filter(function(c){ return r2Doc(c.p)===g; }); if(!L.length) return; var su=0; L.forEach(function(c){ if(D.set[retTickClave(retTickDe(c))]) su=r2(su+r2(c.m-c.cub)); });
     h+='<section class="r2-gru '+g+'"><h5><span class="r2-t">'+r2Ico(R2_G[g][1])+'</span>'+R2_G[g][0]+'<b>'+fmtBs(su)+'</b></h5>'+L.map(function(c){
       var k=retTickClave(retTickDe(c)), p=c.p, on=!!D.set[k], av=retCobroAvisos(c, docEfeDe(p), on ? R.tipo : ''), Q=r2Prods(p, k), vt=ventaTotal(p), otro=(normNombre(p.vendedor)!==normNombre(R.entrega)) ? ' · venta de '+(nombreCanonico(p.vendedor)||p.vendedor||'') : '';
-      return '<label class="r2-co ret-cob'+(on ? ' on' : '')+(av.mal ? ' ret-cob-mal' : '')+'"><input type="checkbox" data-k="'+esc(k)+'"'+(on ? ' checked' : '')+' onchange="retTickToggle()">'+Q.img+'<span class="r2-cx"><b>'+esc(p.cliente||'—')+'</b><span class="r2-ln">'+Q.txt+Q.mas+'</span><small>'+esc(fmtFechaCorta(c.f))+(p.nota ? ' · nota '+esc(p.nota) : '')+esc(otro)+(vt-c.m>0.005 ? ' · pagó una parte' : '')+'</small>'+av.html+'</span><b class="r2-cm">'+fmtBs(r2(c.m-c.cub))+'</b></label>'; }).join('')+'</section>'; });
+      return '<label class="r2-co ret-cob'+(on ? ' on' : '')+(av.mal ? ' ret-cob-mal' : '')+'"><input type="checkbox" data-k="'+esc(k)+'"'+(on ? ' checked' : '')+' onchange="retTickToggle()">'+Q.img+'<span class="r2-cx"><b>'+esc(p.cliente||'—')+'</b><span class="r2-ln">'+Q.txt+Q.mas+'</span><small>'+esc(fmtFechaCorta(c.f))+(p.nota ? ' · nota '+esc(p.nota) : '')+esc(otro)+(vt-c.m>0.005 ? ' · pagó una parte' : '')+(!docVentaDe(p) && docEfeDe(p)==='F' ? ' · falta anotar el N° de factura' : '')+'</small>'+av.html+'</span><b class="r2-cm">'+fmtBs(r2(c.m-c.cub))+'</b></label>'; }).join('')+'</section>'; });
   box.innerHTML=h; if(!est || !D.monto) return; var dif=r2(D.suma-D.monto), qued=r2(tot-D.suma), nq=P.filter(function(c){ return !D.set[retTickClave(retTickDe(c))]; }).length;
   if(Math.abs(dif)>0.005){ est.className='ret-cob-suma no'; est.innerHTML='Lo tildado suma '+fmtBs(D.suma)+': '+(dif<0 ? 'faltan ' : 'sobran ')+fmtBs(Math.abs(dif))+'.'+(D.suma>0.005 ? ' <button type="button" class="ret-usar" onclick="retUsarTildado()">Usar '+fmtBs(D.suma)+'</button>' : ''); }
   else if(qued>0.005){ est.className='ret-cob-suma no'; est.innerHTML='⚠️ Le quedan <b>'+fmtBs(qued)+'</b> sin entregar, de '+(nq===1 ? '1 cliente' : nq+' clientes')+'.'; }
@@ -26546,10 +26546,13 @@ var EFE_DOCS=[
   { k:'X', ic:'❓', t:'Sin anotar', r:'falta anotar si es con factura o con remisión' } ];
 /* 🛏️ (29/12, dueño, con el efectivo de Fernando en la mano: «las que llevan NIT son con factura en Sueña y las que no tienen NIT anotado son sin factura…
    ¿por qué sale sin anotar? Debería salir directo sin factura») En SUEÑA el NIT ya lo dice: con NIT, factura; sin NIT, sin factura. Lo que alguien anotó
-   en la venta manda siempre. En Heaven sigue igual (sin NIT y sin documento = «Sin anotar»). `docEfeDe` = la misma regla para los retiros. */
-function docPorNit(p){ return marcaDe(p && p.vendedor)==='suena' ? (ventaTieneNit(p) ? 'F' : 'R') : ''; }
+   en la venta manda siempre. `docEfeDe` = la misma regla para los retiros.
+   🧾 (30/12, dueño, con el retiro de Carola: «¿por qué a los de Heaven al registrar retiro se les marca directo sin factura y es un retiro con factura?») HEAVEN vende con
+   factura: sin nada anotado también es con factura (en la planilla, 93 de 93 ventas en efectivo anotadas desde noviembre; ninguna con remisión). Antes la ficha del Cuadre
+   miraba el NIT y el retiro no: decían cosas distintas. Los demás (Eduardo, ROHO): con NIT, factura; sin NIT, «Sin anotar». Hoy las dos funciones dicen lo mismo. */
+function docPorNit(p){ var m=marcaDe(p && p.vendedor); return m==='suena' ? (ventaTieneNit(p) ? 'F' : 'R') : (m==='heaven' || ventaTieneNit(p)) ? 'F' : ''; }
 function docEfeDe(p){ return docVentaDe(p) || docPorNit(p); }
-function efeDocDe(p){ return docEfeDe(p) || (ventaTieneNit(p) ? 'F' : 'X'); }
+function efeDocDe(p){ return docEfeDe(p) || 'X'; }
 function efeDocSuma(its){
   var o={ F:{n:0,bs:0}, R:{n:0,bs:0}, X:{n:0,bs:0} };
   (its||[]).forEach(function(it){ var g=o[efeDocDe(it.p)]; g.n++; g.bs=r2(g.bs+it.fa); });
@@ -26665,7 +26668,7 @@ function efeManoCuerpo(D, vista){
   var fila=function(it, chofer){
     var p=it.p||{}, d=diasEntre(it.f, D.hoy);
     var ref=[p.oc?(ocEtiq(p.oc)||''):'', p.nota?('nota '+p.nota):'', it.ref].filter(Boolean).join(' · ');
-    var dk=efeDocDe(p), dn=docNumDe(p), dt=(dk==='F' ? '🧾 '+(dn?('Fact. '+dn):(docVentaDe(p)?'Factura sin N°':'Tiene NIT · falta el N°')) : dk==='R' ? '📄 '+(dn?('Rem. '+dn):(docVentaDe(p)?'Remisión sin N°':'Sin factura · falta el N° de remisión')) : '❓ Sin anotar');
+    var dk=efeDocDe(p), dn=docNumDe(p), dt=(dk==='F' ? '🧾 '+(dn?('Fact. '+dn):(docVentaDe(p)?'Factura sin N°':ventaTieneNit(p)?'Tiene NIT · falta el N°':'Falta el N° de factura')) : dk==='R' ? '📄 '+(dn?('Rem. '+dn):(docVentaDe(p)?'Remisión sin N°':'Sin factura · falta el N° de remisión')) : '❓ Sin anotar');
     return '<tr class="efe-fila" data-id="'+esc(String(p.id))+'" onclick="efeAbrirVenta(this.getAttribute(\'data-id\'))" style="cursor:pointer" title="Abrir esta venta">'+
       '<td style="white-space:nowrap">'+esc(fmtFechaCorta(it.f))+'<br><span style="color:var(--muted);font-size:.84em">'+(d<=0?'hoy':(d===1?'ayer':('hace '+d+' días')))+'</span></td>'+
       '<td><b>'+esc(p.cliente||'—')+'</b>'+(ref?('<br><span class="efe-ref">'+esc(ref)+'</span>'):'')+'<br><span class="efe-dt efe-dt-'+dk+'">'+esc(dt)+'</span>'+efeAnotarHtml(p)+'</td>'+

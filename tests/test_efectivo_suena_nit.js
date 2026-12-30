@@ -11,8 +11,8 @@ const r=await p.evaluate(()=>{const v=(id,ven,bs,nit,doc,num)=>({id,ts:Date.pars
  abrirRetiros();const e=document.getElementById('ret-entrega');e.value='Fernando Peinado';e.dispatchEvent(new Event('change',{bubbles:true}));const m=document.getElementById('ret-monto');m.value='990';m.dispatchEvent(new Event('input',{bubbles:true}));m.dispatchEvent(new Event('change',{bubbles:true}));
  return R;});await p.waitForTimeout(400);
 const q=await p.evaluate(()=>({c:document.getElementById('ret-cobros').innerText,t:RET_FORM.tipo,x:retDocCruzado(docEfeDe(STATE[0]),'Facturado')}));
-T(r.c==='RFFXF','Sueña sin NIT = sin factura, con NIT = con factura, lo anotado manda, Heaven sin NIT sigue sin anotar: '+r.c);
-T(r.r==='RFF--','en el retiro, solo Sueña se decide por el NIT: '+r.r);
+T(r.c==='RFFFF','Sueña sin NIT = sin factura, con NIT = con factura, lo anotado manda, Heaven siempre con factura (dueño, 30/12): '+r.c);
+T(r.r===r.c,'el retiro dice lo mismo que la ficha del Cuadre: '+r.r);
 T(!/Sin anotar[^]{0,40}990/i.test(r.t)&&!/❓/.test(r.t),'la lista de Fernando no tiene nada sin anotar');T(/Sin factura/i.test(r.t)&&/990/.test(r.t),'dice «Sin factura» con Bs 990');
 T(/sin factura/i.test(q.c)&&!/ni remisión anotada/.test(q.c),'al cargar el retiro cada cobro lo dice');T(q.t==='No facturado','tildado solo lo sin factura, el recibo va «No facturado»: '+q.t);T(/No facturado/.test(q.x),'si va en un recibo Facturado, avisa');
 T(!er.length,'sin errores '+er[0]);console.log(ok+' bien, '+mal+' mal');await b.close();process.exit(mal?1:0)})();

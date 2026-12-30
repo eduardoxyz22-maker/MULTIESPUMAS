@@ -37,6 +37,7 @@ const L=[ P('f1','CLIENTE FACTURA UNO',1000,'2026-11-10','F','55'), P('f2','CLIE
   const ev = async (fn, arg) => { try { return await page.evaluate(fn, arg); } catch(e){ return { __error:String((e&&e.message)||e).slice(0,300) }; } };
   await ev(async (L) => {
     var c0=document.getElementById('conn-form'); if(c0) c0.style.display='none';
+    docPorNit=p=>ventaTieneNit(p) ? 'F' : marcaDe(p.vendedor)==='suena' ? 'R' : '';   // (30/12) la regla de una venta SIN marca (Eduardo, ROHO): Heaven ya no deja nada «sin anotar» (test_efectivo_suena_nit) y acá se prueba esa parte
     CONNECTED=true; UNLOCKED=true; try{ localStorage.removeItem(LS_PEND); }catch(e){}
     CARGA_GEN++; CARGA_ESTADO='ok'; ULTIMO_ERROR=''; try{ clearTimeout(CARGA_TIMER); clearInterval(CARGA_TIC); }catch(e){}
     if(typeof AUTO_TIMER!=='undefined' && AUTO_TIMER) clearInterval(AUTO_TIMER);

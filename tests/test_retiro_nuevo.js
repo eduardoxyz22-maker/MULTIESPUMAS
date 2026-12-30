@@ -86,6 +86,9 @@ const L=[ P('a1','MARCOS SUÁREZ',600,'2026-11-09','F'), P('a2','ELENA ROJAS',79
   r=await ev(async()=>{ EFE_MEMO=null; abrirRetiros(); editarRetiro('__ret_x__'); guardarRetiroForm(); await new Promise(x=>setTimeout(x,300)); return _g.map(x=>retiroDe(x).monto); }); chk('F2b. corregirlo sin tocar la plata lo deja igual', JSON.stringify(r)==='[600]', r);
   await ev(()=>{ RETIROS=[]; EFE_MEMO=null; window._g=[]; window._av=''; abrirRetiros(); }); await page.selectOption('#ret-entrega','Carola Chavez'); await page.fill('#ret-nota-nueva','901'); await page.fill('#ret-nota-nueva-r','902');
   r=await ev(async()=>{ RET_FORM.fotos=['F']; document.getElementById('ret-monto').value='5000'; guardarRetiroForm(); await new Promise(x=>setTimeout(x,250)); return { m:_g.map(x=>retiroDe(x).monto), av:window._av }; }); chk('F8. con dos recibos tampoco se guarda más de lo tildado', !r.m.length || JSON.stringify(r.m)==='[1510,1660]', r);
+  /* 🧾 (30/12) Carola, venta de Heaven sin nada anotado: con factura en la ficha y en el retiro */
+  r=await ev(()=>{ RETIROS=[]; EFE_MEMO=null; const p=STATE.find(x=>x.id==='a3'); p.productos.forEach(q=>{ delete q.fdoc; delete q.fdocn; }); p.nit=''; const o={ c:efeDocDe(p), r:docEfeDe(p) }; abrirRetiros(); return o; }); await page.selectOption('#ret-entrega','Carola Chavez'); const h=await v();
+  chk('17. Heaven sin factura anotada va en FACTURADO, y lo dice', r.c==='F' && r.r==='F' && /Con factura Bs 2\.380,00/.test(h.grupos[0]) && /falta anotar el N° de factura/.test(await ev(()=>_txt('#ret-cobros'))), [r,h.grupos]);
   chk('16. sin errores de página', !errores.length, errores);
   console.log('\n'+PASS+' bien · '+FAIL+' mal'); await browser.close(); process.exit(FAIL?1:0);
 })();
