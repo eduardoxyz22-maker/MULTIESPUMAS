@@ -14161,10 +14161,10 @@ function fcliDatos(){
     var d=c.querySelector('.prod-desc').value.trim(), pr=r2(montoForm(c.querySelector('.prod-precio'))), n=parseInt(c.querySelector('.prod-cant').value,10)||1, li=c._lista ? r2(c._lista()) : 0;
     var ms=c.querySelector('.prod-medida'), m=ms.value==='Otros' ? c.querySelector('.prod-medida-otro').value.trim() : ms.value, co=c.querySelector('.prod-codigo').value.trim();
     if(!d || !(pr>0)) return;
-    L.push({ d:d, nom:fcliNombre(d), med:m, n:n, pr:pr, li:li>pr ? li : pr, foto:prodFotoDe({ desc:d, medida:m, codigo:co }) });
+    L.push({ d:d, cama:/^(?:colchon|somier|combo)$/.test(prodIcoTipo({ desc:d, medida:m, codigo:co })), nom:fcliNombre(d), med:m, n:n, pr:pr, li:li>pr ? li : pr, foto:prodFotoDe({ desc:d, medida:m, codigo:co }) });
   });
   var li=0, pr=0; L.forEach(function(x){ li=r2(li+x.li*x.n); pr=r2(pr+x.pr*x.n); });
-  return { L:L, li:li, pr:pr, ah:r2(li-pr), pct:descPct(li, pr), cliente:((document.getElementById('f-cliente')||{}).value||'').trim(), cel:((document.getElementById('f-celular')||{}).value||'').trim(), marca:cotMarcaTxt({ vendedor:v, productos:L.map(function(x){ return { desc:x.d }; }) }), dia:diaNegocio() };
+  return { L:L, li:li, pr:pr, ah:r2(li-pr), pct:descPct(li, pr), cliente:((document.getElementById('f-cliente')||{}).value||'').trim(), cel:((document.getElementById('f-celular')||{}).value||'').trim(), marca:cotMarcaTxt({ vendedor:v, productos:L.filter(function(x){ return x.cama; }).map(function(x){ return { desc:x.d }; }) }), dia:diaNegocio() };
 }
 function fcliImgs(S){
   return Promise.all(S.map(function(src){ return new Promise(function(res){ if(!src){ res(null); return; } var i=new Image(), f=setTimeout(function(){ res(null); }, 6000); i.onload=function(){ clearTimeout(f); res(i); }; i.onerror=function(){ clearTimeout(f); res(null); }; i.src=src; }); }));
