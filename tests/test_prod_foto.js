@@ -50,7 +50,7 @@ const PREPARAR = _src.slice(_src.indexOf('function PREPARAR(){'), _src.indexOf('
       [{ codigo:'CH2522', desc:'COLCHON SMART', medida:'140x190' }, 'suena-smart'],
       [{ codigo:'', desc:'COLCHON CONFORT ELITE 2,0 [140X190] T.A.', medida:'140x190' }, ''],
       /* sin foto: sin color, otra cosa con el mismo nombre, el combo, lo que el código dice que es otro, una línea sin foto */
-      [{ codigo:'CS1004', desc:'SOMIER SUEÑA', medida:'140x190' }, ''],
+      [{ codigo:'CS1004', desc:'SOMIER SUEÑA', medida:'140x190' }, 'suena-somier-plomo'],
       [{ codigo:'', desc:'CARIOCA PREMIER', medida:'140x190' }, ''],
       [{ codigo:'', desc:'PROTECTOR TITANIO LATEX', medida:'140x190' }, ''],
       [{ codigo:'CD1403', desc:'TITANIO LATEX', medida:'50x70' }, ''],
