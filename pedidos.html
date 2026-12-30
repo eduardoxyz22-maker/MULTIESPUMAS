@@ -457,6 +457,11 @@ tbody tr:hover{background:var(--teal-lt)}
 /* En pantalla ancha las fichas van en columnas. Estiradas a lo largo de toda la
    pantalla el nombre del cliente queda a un palmo de sus etiquetas y no se lee
    de un vistazo. En el celular sigue siendo una sola columna (el min(...,100%)) */
+.tr4-c{position:relative;display:inline-flex;align-items:center;gap:9px;min-height:40px;margin:6px 0;padding:4px 14px 4px 6px;border-radius:12px;font-size:.86rem;font-weight:700;cursor:pointer;border:1px solid;transition:background .2s,border-color .2s,transform .12s}
+.tr4-c input{position:absolute;opacity:0;width:1px;height:1px}.tr4-c:focus-within{outline:3px solid #0f62d6;outline-offset:2px}.tr4-c:active{transform:scale(.97)}
+.tr4-c i{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:9px;color:#fff;font-style:normal;font-size:1.05rem;font-weight:900;line-height:1}.tr4-c small{font-size:.92em;font-weight:560}
+.tr4-no{color:#a5162f;background:#fff1f3;border-color:#f3bac5}.tr4-no i{background:#c4203f}.tr4-si{color:#045c41;background:#e9f9f1;border-color:#9fd9bd}.tr4-si i{background:#04805a;animation:tr4bien .38s cubic-bezier(.3,1.7,.5,1)}
+@keyframes tr4bien{from{transform:scale(.3) rotate(-25deg)}}@media(prefers-reduced-motion:reduce){.tr4-si i{animation:none}}
 #mis-lista,#cho-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(520px,100%),1fr));gap:12px;align-items:start}
 #mis-lista .cho-card,#cho-lista .cho-card{margin-bottom:0}
 .cho-card.hecho{background:#eef2f4;border-color:#cfd8dc}
@@ -49539,6 +49544,7 @@ function verFichaGemela(id){ if(findById(id)) showMisModal(id); }
    después si ya la tenías. El orden natural (panel primero, Kommo después) sigue siendo
    el bueno; la bandeja es la red que agarra las que se le pasaron. */
 function borrPieHtml(){
+  if(m25Armado()) return '<div>📥 <b>Kommo</b> puede tardar unos minutos en mostrar una venta nueva. <b>Cargala sin esperar</b>: si ya la tenías, el panel te avisa.</div>';   // (diseño 25)
   return '<div style="font-size:.78rem;color:var(--muted);margin:2px 0 12px;line-height:1.45">'+
     '📥 <b>Kommo</b>: el panel revisa cada pocos minutos, así que una venta recién cerrada '+
     'puede tardar en aparecer. <b>No la esperes</b> — cargala como siempre; si después llega '+
@@ -51859,7 +51865,7 @@ function borrBandejaCompacta(lista, todos){
    ya calculan `misHacerDatos`, `misAnilloDatos`, `misComisionDatos`, `metaDiaDatos` y `alDiaDatos`: solo presentación, con los botones de siempre; los campos se
    mudan, no se copian. Mientras baja (hasta `M25_TOPE_MS`) se ve la forma de lo que viene y no la versión vieja; si no baja o falla, queda la de antes.
    ⚠️ Al cambiar algo de esa carpeta, subir `M25_V`. En Playwright apagado salvo `MIS25_PRUEBA`. `tests/test_mis25.js`. */
-var M25_V='20261230a', M25_PIDE=0, M25_TOPE_MS=4000, M25_MAL=false;
+var M25_V='20261230b', M25_PIDE=0, M25_TOPE_MS=4000, M25_MAL=false;
 function m25Va(){ try{ return !M25_MAL && vdVa('MIS25_PRUEBA'); }catch(e){ return false; } }
 function m25On(){ return !!window.M25 && m25Va(); }
 function m25Armado(){ return !!window.M25 && M25.armado(); }
@@ -52058,13 +52064,14 @@ function tr4Marcar(id, si){
   try{ document.querySelectorAll('.tr4-c[data-tr4-id]').forEach(function(el){ if(el.getAttribute('data-tr4-id')===String(p.id)){ var t=document.createElement('div'); t.innerHTML=tr4CasillaHtml(p); if(t.firstChild) el.replaceWith(t.firstChild); } }); }catch(e){}
   if(document.getElementById('tr4-lista')) tr4Abrir();
 }
+function tr4Cuando(t){ var x=/^\d{4}-(\d\d)-(\d\d)[ T]*(\d\d:\d\d)?/.exec(tsFmt(t)||''); return x ? x[2]+'/'+x[1]+(x[3]?' '+x[3]:'') : String(tsFmt(t)||''); }
 function tr4CasillaHtml(p){
   if(!tr4Entra(p)) return '';
   var m=tr4De(p), pid=esc(String(p.id));
-  return '<label class="tr4-c" data-tr4-id="'+pid+'" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;gap:6px;margin:6px 0;padding:5px 10px;border-radius:9px;font-size:.8rem;font-weight:800;cursor:pointer;'+
-    (m?'background:#e6f7ef;color:#0a6b47;border:1px solid #9fd9bd':'background:#fff4d6;color:#7c4b00;border:1px solid #f3cf7a')+'">'+
-    '<input type="checkbox" '+(m?'checked ':'')+'onchange="tr4Marcar(\''+pid+'\', this.checked)" style="width:16px;height:16px"> '+
-    (m ? ('📥 Cargado al TR4'+(m.t?(' <span style="font-weight:600">· '+esc(tsFmt(m.t))+'</span>'):' <span style="font-weight:600">· ✅ registrada</span>')) : '📥 Sin cargar al TR4')+'</label>';
+  /* ✗/✓ (30/12, dueño: «¿no debería decir cargado al TR4, una X, y un bien cuando tiqueen?») la frase no cambia; cambia la marca */
+  return '<label class="tr4-c '+(m?'tr4-si':'tr4-no')+'" data-tr4-id="'+pid+'" onclick="event.stopPropagation()" title="'+(m?'Ya está en el TR4: tocá para sacar la marca':'Todavía no está en el TR4: tocá cuando lo cargues')+'">'+
+    '<input type="checkbox" '+(m?'checked ':'')+'onchange="tr4Marcar(\''+pid+'\', this.checked)" aria-label="Cargado al TR4"><i aria-hidden="true">'+(m?'✓':'✗')+'</i>'+
+    '<span>Cargado al TR4'+(m && m.t ? ('<small> · '+esc(tr4Cuando(m.t))+'</small>') : (m ? '<small> · registrada</small>' : ''))+'</span></label>';
 }
 function tr4HacerItem(v){
   if(!tr4VeVend(v)) return null;
@@ -52078,7 +52085,7 @@ function tr4BotonPintar(){
   w.style.display=ve?'':'none'; if(!ve) return;
   try{ tr4CmpBotonPintar(); }catch(e){}
   var n=tr4Lista().sin.length;
-  b.innerHTML='📥 TR4'+(n?(' <span style="background:var(--red);color:#fff;border-radius:999px;padding:0 7px;margin-left:4px">'+n+' sin cargar</span>'):' ✓');
+  b.innerHTML='📥 TR4'+(n?(' <span style="background:var(--red);color:#fff;border-radius:999px;padding:0 7px;margin-left:4px">'+n+'<span class="tr4-sc"> sin cargar</span></span>'):' ✓');
 }
 function tr4Abrir(){
   var T=tr4Lista();
