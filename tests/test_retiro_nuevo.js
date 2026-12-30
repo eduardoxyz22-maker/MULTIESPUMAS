@@ -75,6 +75,8 @@ const L=[ P('a1','MARCOS SUÁREZ',600,'2026-11-09','F'), P('a2','ELENA ROJAS',79
   await ev(()=>{ UNLOCKED=false; window._g=[]; RETIROS=[filaDeRetiro({ id:'__ret_x__', fecha:'2026-11-12', entrega:'Carola Chavez', retira:'Eduardo Añez', monto:600, notas:['77'], tipo:'Facturado', fotos:['F'], obs:'', tick:[{id:'a1',f:'2026-11-09',m:600}] })]; EFE_MEMO=null; abrirRetiros(); editarRetiro('__ret_x__'); });
   await page.selectOption('#ret-entrega','Isabel Robledo'); r=await ev(async()=>{ window.avisoVentana=t=>{ window._av=t; }; guardarRetiroForm(); await new Promise(x=>setTimeout(x,200)); return { n:_g.length, av:window._av }; }); chk('F2. corregir uno viejo y cambiar la persona no guarda plata que no cobró', r.n===0 && /suma Bs 0,00/.test(r.av||''), r);
   r=await ev(async()=>{ EFE_MEMO=null; abrirRetiros(); editarRetiro('__ret_x__'); guardarRetiroForm(); await new Promise(x=>setTimeout(x,300)); return _g.map(x=>retiroDe(x).monto); }); chk('F2b. corregirlo sin tocar la plata lo deja igual', JSON.stringify(r)==='[600]', r);
+  await ev(()=>{ RETIROS=[]; EFE_MEMO=null; window._g=[]; window._av=''; abrirRetiros(); }); await page.selectOption('#ret-entrega','Carola Chavez'); await page.fill('#ret-nota-nueva','901'); await page.fill('#ret-nota-nueva-r','902');
+  r=await ev(async()=>{ RET_FORM.fotos=['F']; document.getElementById('ret-monto').value='5000'; guardarRetiroForm(); await new Promise(x=>setTimeout(x,250)); return { m:_g.map(x=>retiroDe(x).monto), av:window._av }; }); chk('F8. con dos recibos tampoco se guarda más de lo tildado', !r.m.length || JSON.stringify(r.m)==='[1510,1660]', r);
   chk('16. sin errores de página', !errores.length, errores);
   console.log('\n'+PASS+' bien · '+FAIL+' mal'); await browser.close(); process.exit(FAIL?1:0);
 })();

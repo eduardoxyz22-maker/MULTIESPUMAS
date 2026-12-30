@@ -25386,6 +25386,11 @@ function guardarRetiroAmbos(r){
                  'Así una venta quedaría partida entre los dos recibos. Corregí lo facturado o destildá lo que no entrega.' ] });
     return false;
   }
+  /* 🔒 (30/12) sin la contraseña, cada recibo es exactamente lo tildado de su lado */
+  if(ret2Va() && !UNLOCKED && (Math.abs(r2(sF-mf))>0.005 || Math.abs(r2(sR-mr))>0.005)){
+    avisoVentana('💵 Los recibos no dan justo con lo tildado.', { titulo:'El monto tiene que ser lo que cobró', icono:'🔒', aviso:true, lineas:[ 'Facturado: tildado '+fmtBs(sF)+' · recibo '+fmtBs(mf)+'.', 'No facturado: tildado '+fmtBs(sR)+' · recibo '+fmtBs(mr)+'.', 'Otro monto solo lo carga administración, con la contraseña.' ] });
+    return false;
+  }
   var _PF=Object.assign({}, r, { tipo:'Facturado', monto:mf, tick:tickF, rok:null }), _PR=Object.assign({}, r, { tipo:'No facturado', monto:mr, notas:r.notasR.slice(), tick:tickR, rok:null });
   var _fr2=retFreno(r, [_PF,_PR], r2(Math.max(0, mf-sF)+Math.max(0, mr-sR)), function(){ guardarRetiroForm(); }); if(_fr2!==true) return false;
   if(!(_PF.rok && _PF.rok.v>0) && (Math.abs(sF-mf)>0.005 || Math.abs(sR-mr)>0.005) && (!navigator.webdriver || window.RETIRO_TICK_PRUEBA) &&
@@ -78035,7 +78040,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-30-a';
+var PANEL_V='2026-12-30-b';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
