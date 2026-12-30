@@ -20732,6 +20732,10 @@ function pryPedazoTipo(s){
 function pryTipoProd(x){
   if(!x) return '';
   var cod=String(x.codigo||'').trim().toUpperCase(), enCat=!!(cod && CODIGOS[cod]);
+  /* (30/12, dueño: «sácalo») El pillow top que se vende SUELTO, el que va encima del colchón («PILOW TOP ORO ORTOPEDICO», «PILLOW OAV»), no es una unidad. PILLOW FLEX y
+     PILLOW PEDIC sí: son colchones. Y «GELATTO» a secas es el protector (el 12-388 contaba un colchón).
+     Va antes que el código: el 12-370 lleva el código de un colchón y es un pillow top. */
+  var pt=stockNorm(x.desc); if((/^PIL+OW\b/.test(pt) && !/\b(FLEX|PEDIC)\b/.test(pt+' '+(enCat ? CODIGOS[cod].d : ''))) || /^GELATTO\b/.test(pt)) return '';
   if(enCat) return (function(t){ return t==='no' ? '' : (t || 'colchon'); })(pryPedazoTipo(prodAlias(stockNorm(CODIGOS[cod].d))));
   /* (30/09, A3-1) «P/ SOMIER», «P/COLCHON» es «PARA»: lo que sigue es el USO, no el producto («PATAS P/SOMIER» por 4 contaba
      4 somieres). */
