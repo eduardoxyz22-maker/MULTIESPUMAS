@@ -183,7 +183,7 @@ function BASE(o) {
   v = await page.evaluate(() => Object.assign(_vista(), { stock: document.getElementById('stock-overlay').style.display }));
   chk('7b …abre Stock y la vista previa de siempre (PTF, 1 de 3)', v.alm === LOG && v.cola === 2 && v.modal && v.stock === 'flex', v);
   await page.evaluate(() => existCancelar());
-  s = await soltar(page, 'foto.png', 'image/png');
+  s = await soltar(page, 'informe.pdf', 'application/pdf');
   const t = await page.evaluate(() => _toasts.slice(-1)[0] || '');
   chk('7c un archivo que no es .xlsx: se avisa y no se lee', s.tomado && /Soltá el Excel/.test(t) && !(await page.evaluate(() => !!EXIST_IMP)), t);
   await ctx.close();
