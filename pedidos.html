@@ -4773,7 +4773,7 @@ function glSigue(){
         <div class="grid2">
           <div class="field">
             <label class="lb" for="f-cot-vence">🗓️ Vale hasta <span class="req" id="f-cot-vence-req">*</span></label>
-            <input type="date" id="f-cot-vence" onchange="this._auto='';cotFormPintar()">
+            <input type="date" id="f-cot-vence" onchange="this._auto='';cotVenceTope(this);cotFormPintar()">
             <div id="f-cot-vence-bt" class="cot-vb"></div>
           </div>
           <div class="field">
@@ -14313,7 +14313,8 @@ function fcliDibujar(D, F, G){
 }
 /* Vale SIEMPRE hasta el último día del mes (dueño, 30/12: «si no, vendrán con eso en otro mes y los precios cambiarían»). */
 function fcliVence(dia){ var y=+dia.slice(0,4), m=+dia.slice(5,7); return dia.slice(0,8)+new Date(Date.UTC(y, m, 0)).getUTCDate(); }
-function fcliVig(){ if(!cotLibre()) return fcliVenceTxt(diaNegocio()); var v=String((document.getElementById('f-cot-vence')||{}).value||''); return v ? fcliFechaTxt(v) : ''; }   // 🗓️ con la contraseña, la fecha que él puso (o ninguna)
+/* (30/12, dueño: «le puse válido hasta 7 de enero pero la imagen lo generó con fecha fin de mes») La ficha dice SIEMPRE la fecha del formulario. */
+function fcliVig(){ var v=String((document.getElementById('f-cot-vence')||{}).value||''); return v ? fcliFechaTxt(v) : cotLibre() ? '' : fcliVenceTxt(diaNegocio()); }
 function fcliVenceTxt(dia){ return fcliFechaTxt(fcliVence(dia)); }
 function fcliFechaTxt(f){ return (+f.slice(8))+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][+f.slice(5,7)-1]+' de '+f.slice(0,4); }
 var FCLI=null;
@@ -33213,6 +33214,11 @@ function cotTiendaDe(v){ try{ return sucursalDeVendedor(v, diaNegocio())||''; }c
    puede poner la fecha que quiera (también después de fin de mes) o dejarla sin fecha. Sin fecha no aparece en la imagen, el texto ni la ficha, y nunca vence. Las vendedoras,
    igual que siempre. ⚠️ El servidor de antes le inventaba una fecha a la que no traía: por eso pide el 2026-12-30-b (`sinVence`). */
 function cotLibre(){ return !!UNLOCKED && servidorTiene('2026-12-30-b'); }
+/* Sin la contraseña, hasta fin de mes (dueño, 30/12: «si no vendrán con eso en otro mes y los precios cambiarían»). Una fecha más lejana no se cambia callada: se dice. */
+function cotVenceTope(e){
+  if(!e || !lpVa() || cotLibre()) return true; var fm=fcliVence(diaNegocio()), bf=cotBf(); if(bf && bf.hasta>fm) fm=bf.hasta; if(!e.value || e.value<=fm) return true;
+  e.value=fm; toast('🗓️ Los precios valen hasta fin de mes: quedó el '+cotDiaSem(fm)+'. Para poner otra fecha, entrá con la contraseña de Administración.', 'err', 9000); return false;
+}
 function cotVenceDef(){ if(cotLibre()) return ''; if(lpVa()) return fcliVence(diaNegocio());   // 🗓️ (30/12, dueño: «válido hasta fin de mes siempre… los precios cambiarían»)
   return stockSumarDias(diaNegocio(), COT_VALE_DIAS); }
 function cotProxDe(c){ return String((c&&c.prox)||'') || diaHabilMas(String((c&&c.dia)||diaNegocio()), COT_PROX_HABILES); }
@@ -33549,6 +33555,7 @@ function cotSubmit(){
     try{ sinPre[0].e.focus(); sinPre[0].e.scrollIntoView({block:'center'}); }catch(e){}
     return;
   }
+  if(!cotVenceTope(document.getElementById('f-cot-vence'))){ cotVenceBotones(); return; }
   var hoy=diaNegocio(), vence=val('f-cot-vence');
   if(!(cotLibre() && !vence) && (!/^\d{4}-\d{2}-\d{2}$/.test(vence) || vence<hoy)){ markErr('f-cot-vence'); toast('🗓️ Poné hasta cuándo vale la cotización (de hoy en adelante).','err'); try{ document.getElementById('f-cot-vence').focus(); }catch(e){} return; }
   var total=0; prods.forEach(function(x){ total=r2(total+(Number(x.precio)||0)*(Number(x.cant)||1)); });
