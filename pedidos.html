@@ -71109,12 +71109,16 @@ function prodTrasCorte(x, R, alm){
    el cuadrito se la prometía «✅ DISPONIBLE» a otro cliente: la 10-162 (13/10) con la unidad de la 10-095 y la 10-207 (15/10) con la de
    la 10-173; las dos se terminaron fabricando. Devuelve cuántas unidades de la línea son eso (las que faltan sellar). NO sella, no marca
    ni da nada por llegado (§4hn: nada se cierra por fecha) y no toca `aFab` ni la proyección: solo se apartan. Una fecha que ya pasó
-   no (fecha pasada sin ✅ = salió, §4co), ni lo de hoy cuyo turno el Excel ya no trae (decisión 2: salió con el camión). */
+   no (fecha pasada sin ✅ = salió, §4co), ni lo de hoy cuyo turno el Excel ya no trae (decisión 2: salió con el camión).
+   🏭 (30/12, dueño, con el 12-514: «¿cómo pudo meterlo para el sábado?» … «pero ya estaban comprometidos esos colchones») Ya no se espera a las 48 h: alcanza con que el Excel
+   sea de un día DESPUÉS de haberlo mandado a fabricar. Si logística lo mandó a fabricar es porque no había para él; lo que aparece después es de esa cola. El 29/12 Banzer
+   pasó de 1 a 3 Titanio Ice 200x200: eran del 200443, el 12-361 y el 12-468 (mandados el 22 y el 28), y como a los del 28 les faltaba un día para las 48 h, se ofreció uno
+   «✅ disponible» a otro cliente. */
 function stockFabVencidoU(p, x){
   if(!p || !x || !enProduccionPendiente(x) || p.entregado || esVentaTienda(p) || esProdDeTienda(x) || recogeDeTienda(x)) return 0;
   var hoy=todayStr(), fs=entregaAConfirmar(p) ? AVISA_STOCK_F : fechaSalida(p), pf=String(x.prodF||'');   // 📦 (propuesta 76) sin día: «más adelante», no el día en que se cargó
   if(!fs || fs<hoy || !pf) return 0;
-  var ex=stockFabVencCorte(); if(!ex || saldoSaleDeFabrica(pf)>ex) return 0;
+  var ex=stockFabVencCorte(); if(!ex || pf>=ex) return 0;
   if(fs===hoy && stockFueraDelCorte(p, x, hoy, STOCK.c)) return 0;
   return Math.max(0, (Number(x.cant)||0)-prodUnidEnConteo(x));
 }
