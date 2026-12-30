@@ -233,7 +233,7 @@ input.err,textarea.err,select.err{border-color:var(--red);box-shadow:0 0 0 3px v
 @media(hover:hover){.dc-b:hover{background:var(--teal-lt,#e6f7f6)}.dc-ch button:hover{border-color:#0b7f77}}
 @media(pointer:coarse),(max-width:640px){.dc-b,.dc-ch button{min-height:44px}.dc-f .dc-pc input{font-size:16px}}
 .lp-n{margin:8px 2px 0;font-size:.8rem;font-weight:600;color:#0b5e59}.lp-n{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.lp-n[hidden]{display:none!important}.lp-v,.lp-cq{border:0;background:none;color:#0b5e59;font:inherit;font-size:.8rem;font-weight:800;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px;cursor:pointer}.lp-di{flex:1 1 260px;font-size:.84rem;font-weight:600;color:#6b4200}.lp-cp{flex-wrap:wrap}.lp-cp small{font-size:.78rem;color:#4d606b}.lp-ej{margin:0 0 8px!important}.lp-ej li{border:0!important;padding:0!important;color:#33505a}.lp-ej li:first-child{font-weight:700}
-#lp-combo{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:2px 0 10px;padding:12px 14px;border:1px solid #0b7f77;border-radius:var(--r-md);background:#f1fbfa;color:#16302e}#lp-combo[hidden]{display:none!important}
+.lp-pq{display:inline-flex;align-items:center;gap:10px;margin-left:auto}.lp-co{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:2px 0 10px;padding:12px 14px;border:1px solid #0b7f77;border-radius:var(--r-md);background:#f1fbfa;color:#16302e}#lp-combo[hidden]{display:none!important}
 .lp-ct{display:grid;gap:1px;min-width:0}.lp-ct b{font-size:.92rem}.lp-ct small{font-size:.78rem;color:#4d606b}.lp-cp{display:flex;align-items:baseline;gap:8px;margin-left:auto;font-variant-numeric:tabular-nums}.lp-cp s{color:#4d606b;font-size:.84rem}.lp-cp b{font-size:1.15rem;color:#0b5e59}.lp-cp em{font-style:normal;font-weight:800;font-size:.78rem;padding:2px 7px;border-radius:7px;background:#ffd98a;color:#5c3300}
 .lp-cb{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#0b7f77;color:#fff;font:inherit;font-weight:800;font-size:.88rem;cursor:pointer}.lp-ok{font-weight:800;color:#0b6b3a}
 .lp-in{margin:0 0 12px;color:#4d606b;font-size:.88rem}.lp-ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}.lp-m,.lp-pv{border:1px solid #d5e2e6;border-radius:14px;padding:14px 16px;background:#fff;border-top:5px solid #00A1B6}.lp-suena{border-top-color:#FFE000}.lp-pv{margin-top:12px;border-top:1px solid #d5e2e6}.lp-m h4,.lp-pv h4{margin:0 0 8px;font-size:.98rem;overflow-wrap:anywhere}.lp-m ul,.lp-pv ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:.86rem}.lp-m small{display:block;color:#5b6f7a;font-size:.78rem}.lp-falta{margin:8px 0 0;font-size:.86rem;font-weight:700;color:#8a4b00}
@@ -14181,10 +14181,10 @@ function fcliDatos(){
   });
   var li=0, pr=0; L.forEach(function(x){ li=r2(li+x.li*x.n); pr=r2(pr+x.pr*x.n); });
   /* con el precio de combo puesto, la ficha dice el combo: su precio de lista y su % son los del Excel, y los productos van sin precio suelto */
-  var B=null; try{ B=lpComboPuesto(); }catch(e){} if(B){ var su=0; L.forEach(function(x){ if(B.cards.indexOf(x.card)>=0){ x.cb=1; su=r2(su+x.li*x.n); } }); li=r2(li-su+B.q[2]*B.n); }
+  var Bs=[]; try{ Bs=lpCombos().filter(lpPuesto); }catch(e){} var B=Bs[0]||null; Bs.forEach(function(B){ var su=0; L.forEach(function(x){ if(B.cards.indexOf(x.card)>=0){ x.cb=1; su=r2(su+x.li*x.n); } }); li=r2(li-su+B.q[2]*B.n); });
   /* 🛏️ (30/12, dueño: «cuando es combo no podés precio por unidad, sino el total vs el final») Colchón y somier juntos = combo, con el precio del Excel o con otro:
      los productos van «Incluido» y solo se ve el total de lista contra el final. */
-  var tp=function(re){ return L.some(function(x){ return re.test(prodIcoTipo({ desc:x.d, medida:x.med, codigo:x.cod })); }); }, cj=!!B || (tp(/^colchon$/) && tp(/^somier$/)), puro=!!B && L.every(function(x){ return x.cb; }); if(cj) L.forEach(function(x){ x.cb=1; });
+  var tp=function(re){ return L.some(function(x){ return re.test(prodIcoTipo({ desc:x.d, medida:x.med, codigo:x.cod })); }); }, cj=!!B || (tp(/^colchon$/) && tp(/^somier$/)), puro=Bs.length===1 && L.every(function(x){ return x.cb; }); if(cj) L.forEach(function(x){ x.cb=1; });
   var solo=cj, pcs=L.map(function(x){ return x.pc; }), pj=L.length && pcs.every(function(a){ return Math.abs(a-pcs[0])<0.011; });
   return { ex:fcliExtras(L, montoForm(document.getElementById('f-envio'))>0), cn:puro ? B.n : 0, combo:cj, solo:solo, pj:solo || pj, L:L, li:li, pr:pr, ah:r2(li-pr), pct:solo ? (puro ? B.q[4] : lpPctRed(descPct(li, pr))) : (pj ? pcs[0] : descPct(li, pr)), cliente:((document.getElementById('f-cliente')||{}).value||'').trim(), cel:((document.getElementById('f-celular')||{}).value||'').trim(), marca:cotMarcaTxt({ vendedor:v, productos:L.filter(function(x){ return x.cama; }).map(function(x){ return { desc:x.d }; }) }), dia:diaNegocio() };
 }
@@ -14280,7 +14280,7 @@ function fcliBoton(){
 }
 function fcliAbrir(){
   try{ lpAutoTodo(); }catch(e){}   // con los precios de hoy: abierta desde el 31, el 1 los del mes pasado ya no valen
-  var B=null; try{ B=lpComboDe(); }catch(e){} if(B && !B.dif && !lpComboPuesto() && !B.cards.some(function(c){ return c._lp && c._lp.mano; })){ var si=preguntaYa('Estos productos tienen precio de combo: '+cotBs(r2(B.q[3]*B.n))+'. ¿Lo pongo antes de armar la ficha?', { si:'Poner el combo', no:'Seguir sin combo' }, function(){ fcliAbrir(); }); if(si===null) return; if(si===true) lpComboPoner(true); }
+  var P=[]; try{ P=lpCombos().filter(function(B){ return !B.dif && !lpPuesto(B) && !B.cards.some(function(c){ return c._lp && c._lp.mano; }); }); }catch(e){} if(P.length){ var si=preguntaYa('Estos productos tienen precio de combo: '+cotBs(r2(P.reduce(function(a, B){ return a+B.q[3]*B.n; }, 0)))+'. ¿Lo pongo antes de armar la ficha?', { si:'Poner el combo', no:'Seguir sin combo' }, function(){ fcliAbrir(); }); if(si===null) return; if(si===true) P.forEach(function(B){ lpComboPoner(true, B); }); }
   var D=fcliDatos(); if(!D.L.length){ toast('Poné el producto y su precio.', 'err'); return; }
   FCLI=D;
   Promise.all([imgPreparar(), fcliImgs(D.L.map(function(x){ return x.foto ? prodFotoSrc(x.foto, true) : ''; })), fcliImgs(fcliMarcas(D.marca).map(function(k){ return 'marcas/'+(k==='suena' ? 'suena-celeste' : 'heaven-blanco')+'.png'; }))]).then(function(R){
@@ -14362,7 +14362,9 @@ function lpDe(x){
   if(C && !h && !otraMed(lpMed(C.m)) && !otroNom([lpNorm(C.d)])) return null;   // es ese producto y no está en la lista
   return I.k[lpClave(x.desc, x.medida)]||null;
 }
-function lpAplica(){ var v=((document.getElementById('f-vendedor')||{}).value||'').trim(), t=docTipoSel(); return lpVa() && (t==='OC' || t==='COT') && !!v && !esVendedorLite(v) && !cliEsInterno(v); }
+/* 🧾 (30/12, dueño: «la cotización sí debe permitir elegir combo y salir con los precios de la lista… por algo te pasé las listas») En la cotización, para
+   todos (también Eduardo y ROHO). En el pedido, como siempre: ellos no, que tienen su precio. */
+function lpAplica(){ var v=((document.getElementById('f-vendedor')||{}).value||'').trim(), t=docTipoSel(); if(!lpVa()) return false; if(t==='COT') return true; return t==='OC' && !!v && !esVendedorLite(v) && !cliEsInterno(v); }
 /* ---- en el pedido ---- */
 function lpFila(card){ var ms=card.querySelector('.prod-medida'); return { desc:card.querySelector('.prod-desc').value.trim(), medida:ms.value==='Otros' ? card.querySelector('.prod-medida-otro').value.trim() : ms.value, codigo:card.querySelector('.prod-codigo').value.trim(), cant:parseInt(card.querySelector('.prod-cant').value,10)||1 }; }
 function lpNota(card, t, boton){ var n=card.querySelector('.lp-n'); if(!n){ if(!t) return; n=document.createElement('div'); n.className='lp-n'; n.setAttribute('role','status'); var w=card.querySelector('.prod-dc'); if(!w) return; w.parentNode.insertBefore(n, w); } var h=t ? '<span>'+esc(t)+'</span>'+(boton ? '<button type="button" class="lp-v">Usar el de la lista</button>' : '') : ''; if(n._h!==h){ n._h=h; n.innerHTML=h; var b=n.querySelector('.lp-v'); if(b) b.onclick=function(){ lpAuto(card, true); lpComboPintar(); }; } n.hidden=!t; }
@@ -14374,7 +14376,7 @@ function lpAuto(card, volver){
   var k=hit[0]||hit[1], par=hit[5]>0 && x.cant%2===0, li=hit[2], fi=par ? r2(hit[5]/2) : hit[3], pc=par ? descPct(li, fi) : hit[4], igual=!!V && V.k===k && Math.abs(V.lf-fi)<0.005;
   if(!volver && pr>0 && !mio && Math.abs(pr-fi)>0.005){ if(!igual) card._dcLista(li, pc, fi); card._lp={ k:k, fi:0, lf:fi, mano:1 }; lpNota(card, 'Precio puesto por vos. En la lista: '+cotBs(fi)+'.', true); return; }   // lo puso ella: no se toca
   if(!volver && !(pr>0) && igual){ card._lp={ k:k, fi:0, lf:fi, mano:1 }; lpNota(card, 'Sin precio. En la lista: '+cotBs(fi)+'.', true); return; }   // lo borró ella
-  if(!volver && mio && V.combo && V.k===k){ var B=lpComboDe(); if(B && !B.dif && B.q[0]===V.combo && B.cards.indexOf(card)>=0) return; }   // sigue armado el combo: queda su precio; si se desarma, vuelve el de lista
+  if(!volver && mio && V.combo && V.k===k){ if(lpCombos().some(function(B){ return !B.dif && B.q[0]===V.combo && B.cards.indexOf(card)>=0; })) return; }   // sigue armado el combo: queda su precio; si se desarma, vuelve el de lista
   if(volver || !(mio && igual && !V.combo)) card._dcPoner(li, pc, fi);
   card._lp={ k:k, fi:fi, lf:fi };
   lpNota(card, (pc>0 ? 'Lista de '+mes+': '+cotBs(li)+' con '+descNum(pc)+' % de descuento.' : 'Precio de lista de '+mes+', sin descuento.')+(par ? ' El par, '+cotBs(hit[5])+'.' : ''));
@@ -14382,28 +14384,50 @@ function lpAuto(card, volver){
 function lpAutoTodo(){ if(!lpVa()) return; [].forEach.call(document.querySelectorAll('#f-productos .prod-card'), function(c){ lpAuto(c); }); lpComboPintar(); }
 var LP_TIC=0; function lpProgramar(){ if(!lpVa()) return; clearTimeout(LP_TIC); LP_TIC=setTimeout(lpAutoTodo, 60); }
 /* El combo que arman los productos del pedido: todos sus códigos, con la MISMA cantidad; si hay dos posibles, el que junta más. */
-function lpComboDe(){
-  if(!lpAplica()) return null; var F={}; [].forEach.call(document.querySelectorAll('#f-productos .prod-card'), function(c){ if(c.getAttribute('data-orig') || c.getAttribute('data-de-pedido')) return; var x=lpFila(c), k=lpCod(x.codigo), h=k && x.desc ? lpDe(x) : null; if(!h || h[0]!==k) return; if(F[k]) F[k].rep=1; else F[k]={ c:c, n:x.cant }; });
-  var best=null; lpIndice().c.forEach(function(q){ var L=q[1].map(function(k){ return F[k]; }); if(L.some(function(a){ return !a; }) || (best && q[1].length<=best.q[1].length)) return; best={ q:q, cards:L.map(function(a){ return a.c; }), n:L[0].n, dif:L.some(function(a){ return a.rep || a.n!==L[0].n; }) }; });
-  return best;
+function lpComboDe(){ return lpCombos()[0]||null; }
+/* Todos los combos que arman los renglones, sin usar un renglón dos veces: primero los que ya cierran (misma cantidad de cada uno), los de más productos antes;
+   al final, los que tienen los productos pero no la cantidad (`dif`). */
+function lpCombos(){
+  if(!lpAplica()) return []; var F={}; [].forEach.call(document.querySelectorAll('#f-productos .prod-card'), function(c){ if(c.getAttribute('data-orig') || c.getAttribute('data-de-pedido')) return; var x=lpFila(c), k=lpCod(x.codigo), h=k && x.desc ? lpDe(x) : null; if(!h || h[0]!==k) return; (F[k]=F[k]||[]).push({ c:c, n:x.cant }); });
+  var Q=lpIndice().c.filter(function(q){ return q[1].every(function(k){ return F[k]; }); }).sort(function(a, b){ return b[1].length-a[1].length; }), R=[], lib=function(k){ return F[k].filter(function(a){ return !a.u; }); };
+  Q.forEach(function(q){ for(;;){ var L=null; lib(q[1][0]).some(function(a){ var M=q[1].map(function(k, i){ return i ? lib(k).filter(function(b){ return b.n===a.n; })[0] : a; }); if(M.every(Boolean)){ L=M; return true; } return false; }); if(!L) return; L.forEach(function(a){ a.u=1; }); R.push({ q:q, cards:L.map(function(a){ return a.c; }), n:L[0].n, dif:false }); } });
+  Q.forEach(function(q){ var L=q[1].map(function(k){ return lib(k)[0]; }); if(!L.every(Boolean)) return; L.forEach(function(a){ a.u=1; }); R.push({ q:q, cards:L.map(function(a){ return a.c; }), n:L[0].n, dif:true }); });
+  return R;
 }
 /* Cómo se reparte el precio del combo entre sus productos: en proporción a su precio con descuento y en Bs enteros; el último lleva la diferencia. */
 function lpReparto(q){ if(q[5] && q[5].length===q[1].length && Math.abs(r2(q[5].reduce(function(a, b){ return a+b; }, 0))-q[3])<0.005) return q[5];   // el reparto del Excel: el colchón con su descuento y el somier por el resto
   var I=lpIndice(), W=q[1].map(function(k){ var x=I.cod[k]; return x ? x[3] : 0; }), s=W.reduce(function(a,b){ return a+b; }, 0), van=0; if(W.some(function(w){ return !(w>0); })) return null; return W.map(function(w, i){ var v=i===W.length-1 ? r2(q[3]-van) : Math.round(q[3]*w/s); van=r2(van+v); return v; }); }
+function lpComboLibre(){ try{ return docTipoSel()==='COT' && lpAplica() && lpIndice().c.length>0; }catch(e){ return false; } }
+/* 🔎 El combo entero desde el buscador de productos, solo en la cotización: «combo titanio ice 160» y pone los renglones con el precio del combo. */
+/* Cada producto del combo: nombre y medida del catálogo o, si el catálogo no tiene ese código, los de la lista. */
+function lpComboProds(q){ var I=lpIndice(); return q[1].map(function(k){ var C=CODIGOS[k], L=String((I.cod[k]||[])[1]||'').replace('#','').split('|'), d=C ? C.d : (L[0]||k), m=C ? C.m : (L[1]||''); return { k:k, d:d, nom:nombreVenta(d, k), m:m, cat:!!C }; }); }
+function lpComboBusca(ws){
+  if(!lpComboLibre()) return []; var I=lpIndice(); if(!I.cb) I.cb=I.c.filter(function(q){ return lpReparto(q); }).map(function(q){ var N=lpComboProds(q), a=N[0]; return { q:q, m:a.m, nom:'COMBO '+a.d.replace(/^COLCHON /,''), mas:N.slice(1).map(function(x){ return x.nom; }), n:sinTildes('COMBO '+N.map(function(x){ return x.nom; }).join(' ')+' '+a.m+' '+q[0]).toUpperCase() }; });
+  return I.cb.filter(function(o){ return ws.every(function(w){ return o.n.indexOf(w)>=0; }); }).sort(function(a, b){ return a.q[1].length-b.q[1].length || a.nom.localeCompare(b.nom) || a.q[3]-b.q[3]; });
+}
+function lpComboElegir(q, card){
+  var n=parseInt(card.querySelector('.prod-cant').value,10)||1, sig=card.nextSibling, caja=card.parentNode, cs=lpComboProds(q).map(function(x){
+    addProdRow(x.nom, x.m, x.k, n, ''); var T=caja.querySelectorAll('.prod-card'), c=T[T.length-1]; caja.insertBefore(c, sig); return c; });
+  card.remove(); try{ refreshDelButtons(); }catch(e){}
+  lpComboPoner(true, { q:q, cards:cs, n:n, dif:false }); cs.forEach(function(c){ c.dispatchEvent(new Event('input', { bubbles:true })); }); try{ pintarTotalProds(); saldoAvisosProgramar(); }catch(e){}
+}
 function lpEsDeLista(prods, x, pr){ if(!lpVa()) return false; var I=lpIndice(), c=lpCod(x.codigo), h=lpDe(x); if(h && pr>=Math.min(h[3], (h[5]>0 && (Number(x.cant)||1)%2===0) ? r2(h[5]/2) : h[3])-0.005) return true; var S={}; (prods||[]).forEach(function(y){ var k=y && lpCod(y.codigo); if(k) S[k]=(S[k]||0)+(Number(y.cant)||1); });
   return I.c.some(function(q){ var i=q[1].indexOf(c); if(i<0 || q[1].some(function(k){ return !(S[k]>=S[c]); })) return false; var R=lpReparto(q); return !!R && pr>=R[i]-0.005; }); }
-function lpComboPuesto(){ var B=lpComboDe(); if(!B || B.dif) return null; var R=lpReparto(B.q); if(!R) return null; return B.cards.every(function(c, i){ return Math.abs(montoForm(c.querySelector('.prod-precio'))-R[i])<0.005; }) ? B : null; }
+function lpPuesto(B){ var R=!B.dif && lpReparto(B.q); return !!R && B.cards.every(function(c, i){ return Math.abs(montoForm(c.querySelector('.prod-precio'))-R[i])<0.005; }); }
+function lpComboPuesto(){ return lpCombos().filter(lpPuesto)[0]||null; }
 function lpComboPintar(){
   var box=document.getElementById('lp-combo'), pr=document.getElementById('f-prods-total'); if(!box){ if(!pr) return; box=document.createElement('div'); box.id='lp-combo'; box.hidden=true; pr.parentNode.insertBefore(box, pr); }
-  fcliBoton(); var B=lpComboDe(), R=B && lpReparto(B.q); if(!B || !R){ box.hidden=true; box.innerHTML=''; box._h=''; return; }
-  var q=B.q, ya=!B.dif && !!lpComboPuesto(), I=lpIndice(), nom=B.cards.map(function(c){ var t=prodIcoTipo(lpFila(c)); return t==='colchon' ? 'colchón' : (/^(?:somier|respaldar|almohada)$/.test(t) ? t : 'otro'); }).join(' + '), mas=r2(q[1].reduce(function(a, k){ return a+I.cod[k][3]; }, 0)*B.n-q[3]*B.n);
-  var h='<span class="lp-ct"><b>Combo: '+esc(nom)+'</b><small>'+esc(q[0])+(B.dif ? '' : (mas>0.005 ? ' · '+cotBs(mas)+' menos que por separado' : ''))+'</small></span>'+(B.dif ? '<span class="lp-di">Para el precio de combo ('+cotBs(q[3])+'), poné la misma cantidad de cada uno, en un renglón por producto.</span>' : '<span class="lp-cp"><s>'+cotBs(r2(q[2]*B.n))+'</s><b>'+cotBs(r2(q[3]*B.n))+'</b><em>−'+descNum(q[4])+'&nbsp;%</em>'+(B.n>1 ? '<small>por '+B.n+' combos</small>' : '')+'</span>'+(ya ? '<span class="lp-ok">✓ Puesto</span><button type="button" class="lp-cq">Quitar combo</button>' : '<button type="button" class="lp-cb">Poner precio de combo</button>'));
-  if(box._h!==h){ box._h=h; box.innerHTML=h; } box.classList.toggle('ya', ya); box.hidden=false;
-  var b=box.querySelector('.lp-cb'); if(b) b.onclick=function(){ lpComboPoner(); }; b=box.querySelector('.lp-cq'); if(b) b.onclick=function(){ B.cards.forEach(function(c){ lpAuto(c, true); }); lpComboPintar(); };
+  fcliBoton(); var N=[].slice.call(document.querySelectorAll('#f-productos .prod-card')), T=lpCombos().filter(function(B){ return lpReparto(B.q); }).sort(function(a, b){ return N.indexOf(a.cards[0])-N.indexOf(b.cards[0]); }), I=lpIndice(); if(!T.length){ box.hidden=true; box.innerHTML=''; box._h=''; return; }
+  var h=T.map(function(B, i){
+    var q=B.q, ya=lpPuesto(B), nom=B.cards.map(function(c){ var t=prodIcoTipo(lpFila(c)); return t==='colchon' ? 'colchón' : (/^(?:somier|respaldar|almohada)$/.test(t) ? t : 'otro'); }).join(' + '), mas=r2(q[1].reduce(function(a, k){ return a+I.cod[k][3]; }, 0)*B.n-q[3]*B.n), cl=T.length>1 && CODIGOS[q[1][0]] ? ' '+fcliNombre(CODIGOS[q[1][0]].d) : '';
+    return '<div class="lp-co'+(ya ? ' ya' : '')+'"><span class="lp-ct"><b>Combo'+esc(cl)+': '+esc(nom)+'</b><small>'+esc([q[0]==='COMBO' ? '' : q[0], !B.dif && mas>0.005 ? cotBs(mas)+' menos que por separado' : ''].filter(Boolean).join(' · '))+'</small></span>'+(B.dif ? '<span class="lp-di">Para el precio de combo ('+cotBs(q[3])+'), poné la misma cantidad de cada uno, en un renglón por producto.</span>' : '<span class="lp-cp"><s>'+cotBs(r2(q[2]*B.n))+'</s><b>'+cotBs(r2(q[3]*B.n))+'</b><em>−'+descNum(q[4])+'&nbsp;%</em>'+(B.n>1 ? '<small>por '+B.n+' combos</small>' : '')+'</span>'+(ya ? '<span class="lp-pq"><span class="lp-ok">✓ Puesto</span><button type="button" class="lp-cq" data-i="'+i+'">Quitar combo</button></span>' : '<button type="button" class="lp-cb" data-i="'+i+'">Poner precio de combo</button>'))+'</div>'; }).join('');
+  if(box._h!==h){ box._h=h; box.innerHTML=h; } box.hidden=false;
+  [].forEach.call(box.querySelectorAll('.lp-cb'), function(b){ b.onclick=function(){ lpComboPoner(false, T[+b.dataset.i]); }; });
+  [].forEach.call(box.querySelectorAll('.lp-cq'), function(b){ b.onclick=function(){ T[+b.dataset.i].cards.forEach(function(c){ lpAuto(c, true); }); lpComboPintar(); }; });
 }
-function lpComboPoner(sin){
-  var B=lpComboDe(), R=B && !B.dif && lpReparto(B.q), I=lpIndice(); if(!R) return false;
-  if(sin!==true && B.cards.some(function(c){ return c._lp && c._lp.mano && montoForm(c.querySelector('.prod-precio'))>0; })){ var si=preguntaYa('Hay un precio puesto a mano. ¿Lo cambio por el del combo ('+cotBs(B.q[3])+(B.n>1 ? ' cada uno' : '')+')?', { si:'Poner el combo', no:'Dejar mi precio' }, function(){ lpComboPoner(); }); if(si!==true) return false; }
+function lpComboPoner(sin, B){
+  if(!B) B=lpCombos().filter(function(b){ return !b.dif && !lpPuesto(b); })[0]; var R=B && !B.dif && lpReparto(B.q), I=lpIndice(); if(!R) return false;
+  if(sin!==true && B.cards.some(function(c){ return c._lp && c._lp.mano && montoForm(c.querySelector('.prod-precio'))>0; })){ var si=preguntaYa('Hay un precio puesto a mano. ¿Lo cambio por el del combo ('+cotBs(B.q[3])+(B.n>1 ? ' cada uno' : '')+')?', { si:'Poner el combo', no:'Dejar mi precio' }, function(){ lpComboPoner(false, B); }); if(si!==true) return false; }
   B.cards.forEach(function(c, i){ var x=I.cod[B.q[1][i]], li=x[2]; c._lp={ k:x[0]||x[1], fi:R[i], lf:x[3], combo:B.q[0] }; c._dcPoner(li, descPct(li, R[i]), R[i]); lpNota(c, 'Precio dentro del combo.'); }); lpComboPintar(); toast('Combo puesto: '+cotBs(r2(B.q[3]*B.n))+' ✓','ok'); return true;
 }
 /* ---- Administración: subir las listas ---- */
@@ -32308,6 +32332,8 @@ var COMO_CARGARLO='el colchón en una línea, el somier en otra, el respaldar en
 function rechazarCombo(txt, inputDesc, inputCod){
   var t=String(txt||'');
   if(!esCombo(t) && !esCodigoCombo(t)) return false;
+  /* 🧾 (30/12) En la cotización el combo SÍ se elige: del buscador, o escribiendo su código (CMBTI25). Los renglones van por separado igual. Suelto no se guarda (`cotSubmit`). */
+  if(lpComboLibre()){ var qc=lpIndice().c.filter(function(q){ return lpCod(q[0])===lpCod(t) && /^CMB/.test(lpCod(t)) && lpReparto(q); })[0], cc=inputDesc && inputDesc.closest('.prod-card'); if(!qc || !cc) return false; setTimeout(function(){ if(document.body.contains(cc)) lpComboElegir(qc, cc); }, 0); return true; }
   var vend=(document.getElementById('f-vendedor')||{}).value||'';
   if(inputDesc){ inputDesc.value=''; inputDesc.classList.remove('err'); }
   if(inputCod)  inputCod.value='';
@@ -32878,7 +32904,8 @@ function cotBs(n){ n=r2(Number(n)||0); return Math.abs(n-Math.round(n))<0.005 ? 
 function cotDiaSem(iso){ iso=String(iso||'').slice(0,10); return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? ((DIAS_SEM[dowDe(iso)]||'')+' '+fmtFechaCorta(iso)) : ''; }
 function cotQuien(c){ var n=String((c&&c.cliente)||'').trim(); return n || (c && c.celular ? ('el '+c.celular) : 'el cliente'); }
 function cotTiendaDe(v){ try{ return sucursalDeVendedor(v, diaNegocio())||''; }catch(e){ return ''; } }
-function cotVenceDef(){ return stockSumarDias(diaNegocio(), COT_VALE_DIAS); }
+function cotVenceDef(){ if(lpVa()) return fcliVence(diaNegocio());   // 🗓️ (30/12, dueño: «válido hasta fin de mes siempre… los precios cambiarían»)
+  return stockSumarDias(diaNegocio(), COT_VALE_DIAS); }
 function cotProxDe(c){ return String((c&&c.prox)||'') || diaHabilMas(String((c&&c.dia)||diaNegocio()), COT_PROX_HABILES); }
 /* 🛍️ La campaña de Black Friday, si está corriendo hoy (la misma cuenta que prende el tema, `bfCampana` del <head>). */
 function cotBf(){ try{ var hoy=diaNegocio(), C=(typeof window.bfCampana==='function') ? window.bfCampana(+hoy.slice(0,4)) : null; return (C && hoy>=C.desde && hoy<=C.hasta) ? C : null; }catch(e){ return null; } }
@@ -33150,6 +33177,7 @@ function cotVenceBotones(){
   var el=document.getElementById('f-cot-vence-bt'); if(!el) return;
   var v=String((document.getElementById('f-cot-vence')||{}).value||''), hoy=diaNegocio(), bf=cotBf();
   var op=[[stockSumarDias(hoy,7),'7 días',''],[stockSumarDias(hoy,15),'15 días','']];
+  if(lpVa()){ var fm=fcliVence(hoy); op=[[fm,'Fin de mes','']].concat(op.filter(function(o){ return o[0]<fm; })); }
   if(bf && bf.hasta>hoy) op.push([bf.hasta,'🛍️ Hasta el fin de Black Friday ('+fmtFechaCorta(bf.hasta)+')','bf']);
   var h=op.map(function(o){ return '<button type="button" class="'+(o[2]?o[2]+' ':'')+(o[0]===v?'on':'')+'" data-f="'+o[0]+'" onclick="cotVencePoner(this.getAttribute(\'data-f\'))">'+esc(o[1])+'</button>'; }).join('')+
         (v ? '<span style="font-size:.74rem;color:var(--muted);align-self:center">vale hasta el '+esc(cotDiaSem(v))+'</span>' : '');
@@ -33195,6 +33223,8 @@ function cotSubmit(){
     return d && !String(d.value||'').trim() && ((co && String(co.value||'').trim()) || (pr && String(pr.value||'').trim()));
   });
   sinNombre.forEach(function(c){ c.querySelector('.prod-desc').classList.add('err'); });
+  var cSuelto=Array.prototype.filter.call(document.querySelectorAll('#f-productos .prod-card'), function(c){ return esCombo(c.querySelector('.prod-desc').value) || esCodigoCombo(c.querySelector('.prod-codigo').value) || esCodigoCombo(c.querySelector('.prod-desc').value); });
+  if(cSuelto.length){ cSuelto.forEach(function(c){ c.querySelector('.prod-desc').classList.add('err'); }); toast('🧾 Elegí el combo de la lista que sale al escribir: pone el colchón, el somier y su precio.','err',8000); try{ formIrAlPrimerError(); }catch(e){} return; }
   var prods=getProductos();
   if(!prods.length){ var pd=document.querySelector('#f-productos .prod-desc'); if(pd) pd.classList.add('err'); faltan.push('al menos un producto'); }
   if(faltan.length || sinNombre.length){
@@ -33292,6 +33322,12 @@ function cotMarcaTxt(c){
   if(m.heaven) return 'Heaven Colchones';
   return 'Heaven Colchones · Sueña';
 }
+/* 🧾 (30/12) Combo = colchón y somier juntos: los productos van «Incluido», sin precio suelto (dueño). `li` = lo mismo a precio de lista, si la lista del mes está. */
+function cotCuenta(c){
+  var P=((c&&c.productos)||[]).filter(function(x){ return x && String(x.desc||'').trim(); }), t={}, li=0; if(!lpVa()) return { cb:false, li:0 };
+  P.forEach(function(x){ t[prodIcoTipo(x)]=1; var I=lpIndice(String(c.dia||diaNegocio()).slice(0,7)), k=lpCod(x.codigo), h=null; try{ h=(k && I.cod[k] && lpDe(x)===I.cod[k]) ? I.cod[k] : (String(c.dia||'').slice(0,7)===diaNegocio().slice(0,7) ? lpDe(x) : null); }catch(e){} li=r2(li+Math.max(h ? h[2] : 0, Number(x.precio)||0)*Math.max(1, Number(x.cant)||1)); });
+  return { cb:!!(t.colchon && t.somier), li:li>(Number(c.total)||0)+0.005 ? li : 0 };
+}
 function cotEnvolver(ctx, t, ancho, max){
   var pal=String(t||'').split(/\s+/).filter(Boolean), L=[], cur='';
   pal.forEach(function(w){ var p=cur ? cur+' '+w : w; if(!cur || ctx.measureText(p).width<=ancho) cur=p; else { L.push(cur); cur=w; } });
@@ -33312,11 +33348,11 @@ function cotImagenDibujar(c, cv){
   if(!cv || !cv.getContext) return null;
   var ctx=cv.getContext('2d'); if(!ctx) return null;
   var W=1080, PAD=60, IN=30, F=function(peso, px){ return peso+' '+px+'px '+COT_FONT; };
-  var marca=cotMarcaTxt(c), prods=((c&&c.productos)||[]).filter(function(x){ return x && String(x.desc||'').trim(); });
+  var marca=cotMarcaTxt(c), K=cotCuenta(c), prods=((c&&c.productos)||[]).filter(function(x){ return x && String(x.desc||'').trim(); });
   var anchoNom=W-2*PAD-2*IN-240;
   ctx.font=F(800,30);
   var filas=prods.map(function(x){ var L=cotEnvolver(ctx, String(x.desc||'').trim()+(x.medida?(' '+x.medida):''), anchoNom, 2); return { x:x, L:L, h:34+L.length*38+30+26 }; });
-  var hHead=250, hPara=146, hProds=filas.length ? filas.reduce(function(s,f){ return s+f.h; }, 0) : 90, hTot=124, hInfo=152, hPie=118;
+  var hHead=250, hPara=146, hProds=filas.length ? filas.reduce(function(s,f){ return s+f.h; }, 0) : 90, hTot=124+(K.li ? 62 : 0), hInfo=152, hPie=118;
   var H=hHead+hPara+hProds+36+hTot+34+hInfo+hPie;
   cv.width=W; cv.height=H; ctx=cv.getContext('2d');
   ctx.textBaseline='alphabetic'; ctx.textAlign='left';
@@ -33346,14 +33382,16 @@ function cotImagenDibujar(c, cv){
     ctx.font=F(800,30); ctx.fillStyle='#16302e';
     f.L.forEach(function(l,j){ ctx.fillText(l, PAD+IN, y+34+28+j*38); });
     ctx.font=F(600,24); ctx.fillStyle='#64748b';
-    ctx.fillText((cant>1 ? (cant+' × '+cotBs(pr)+' c/u') : '1 unidad')+(x.codigo?(' · cód. '+x.codigo):''), PAD+IN, y+34+28+f.L.length*38+4);
-    ctx.textAlign='right'; ctx.font=F(900,32); ctx.fillStyle='#008F88'; ctx.fillText(cotBs(sub), W-PAD-IN, y+34+28); ctx.textAlign='left';
+    ctx.fillText((cant>1 ? (K.cb ? cant+' unidades' : cant+' × '+cotBs(pr)+' c/u') : '1 unidad')+(x.codigo?(' · cód. '+x.codigo):''), PAD+IN, y+34+28+f.L.length*38+4);
+    ctx.textAlign='right'; ctx.font=F(900,32); ctx.fillStyle='#008F88'; ctx.fillText(K.cb ? 'Incluido' : cotBs(sub), W-PAD-IN, y+34+28); ctx.textAlign='left';
     y+=f.h;
   });
   y=top+hProds+36;
   var gt=ctx.createLinearGradient(PAD,0,W-PAD,0); gt.addColorStop(0,'#00B5AD'); gt.addColorStop(1,'#0d8f88');
   cotRect(ctx, PAD, y, W-2*PAD, hTot, 24, gt);
-  ctx.fillStyle='#ffffff'; ctx.font=F(800,32); ctx.fillText('Total', PAD+34, y+74);
+  if(K.li){ ctx.fillStyle='#ffffff'; ctx.font=F(600,29); var tl='Precio de lista '+cotBs(K.li), wl=ctx.measureText('Precio de lista ').width, wt=ctx.measureText(tl).width; ctx.fillText(tl, PAD+34, y+54); ctx.fillRect(PAD+34+wl, y+43, wt-wl, 3);
+    ctx.textAlign='right'; ctx.font=F(800,31); ctx.fillText('Ahorrás '+cotBs(r2(K.li-c.total)), W-PAD-34, y+54); ctx.textAlign='left'; y+=62; hTot-=62; }
+  ctx.fillStyle='#ffffff'; ctx.font=F(800,32); ctx.fillText(K.cb ? 'Total combo' : 'Total', PAD+34, y+74);
   ctx.textAlign='right'; ctx.font=F(900,54); ctx.fillText(cotBs(c.total), W-PAD-34, y+82); ctx.textAlign='left';
   y+=hTot+34;
   var linea=function(col, tit, txt, yy){
@@ -33376,13 +33414,15 @@ function cotImagenBlob(c){
   return new Promise(function(res){ var cv=document.createElement('canvas'); cotImagenDibujar(c, cv); try{ cv.toBlob(function(b){ res(b||null); }, 'image/png'); }catch(e){ res(null); } });
 }
 function cotTexto(c){
-  var L=['🧾 *Cotización'+(c.num?(' '+c.num):'')+'* · '+cotMarcaTxt(c),
+  var K=cotCuenta(c), L=['🧾 *Cotización'+(c.num?(' '+c.num):'')+'* · '+cotMarcaTxt(c),
          'Para '+(String(c.cliente||'').trim()||'vos')+' · te atendió '+(c.vendedor||'')+(c.tienda?(', '+c.tienda):''), ''];
   (c.productos||[]).forEach(function(x){
     var cant=Math.max(1, Number(x.cant)||1), pr=r2(Number(x.precio)||0);
-    L.push('• '+(cant>1?(cant+'× '):'')+String(x.desc||'')+(x.medida?(' '+x.medida):'')+' — '+(cant>1 ? (cotBs(pr)+' c/u = '+cotBs(r2(pr*cant))) : cotBs(pr)));
+    L.push('• '+(cant>1?(cant+'× '):'')+String(x.desc||'')+(x.medida?(' '+x.medida):'')+(K.cb ? '' : ' — ')+(K.cb ? '' : cant>1 ? (cotBs(pr)+' c/u = '+cotBs(r2(pr*cant))) : cotBs(pr)));
   });
-  L.push('', '*Total: '+cotBs(c.total)+'*',
+  L.push('');
+  if(K.li) L.push('Precio de lista: ~'+cotBs(K.li)+'~ · ahorrás '+cotBs(r2(K.li-c.total)));
+  L.push('*'+(K.cb ? 'Total combo' : 'Total')+': '+cotBs(c.total)+'*',
          '🚚 '+(c.entregaDesde ? ('Entrega desde el '+cotDiaSem(c.entregaDesde)) : 'Entrega: a coordinar'),
          '🗓️ Vale hasta el '+cotDiaSem(c.vence), '', 'Para confirmar, respondé a este WhatsApp. Precios en bolivianos.');
   return L.join('\n');
@@ -36762,11 +36802,12 @@ function fxBuscaAbrir(inp){
   if(q.length<2 || (NOMBRES[inp.value] && /·/.test(inp.value))){ fxBuscaCerrar(); return; }
   var ws=q.split(/\s+/).filter(Boolean), L=fxBuscaNorm().filter(function(o){ return ws.every(function(w){ return o.n.indexOf(w)>=0; }); });
   L.sort(function(a,b){ var A=a.n.indexOf(q)===0?0:1, B=b.n.indexOf(q)===0?0:1; return A-B || a.n.localeCompare(b.n); });
-  var tot=L.length; L=L.slice(0,8);
+  var cb=[]; try{ cb=lpComboBusca(ws); }catch(e){}
+  var tot=L.length+cb.length; cb=cb.slice(0, ws.some(function(w){ return 'COMBO'.indexOf(w)===0; }) ? 8 : 3); L=cb.concat(L.slice(0,8));
   if(!L.length){ fxBuscaCerrar(); return; }
   var el=FX_BUSCA.el; if(!el){ el=FX_BUSCA.el=document.createElement('div'); el.id='fx-busca'; el.className='fx-busca'; document.body.appendChild(el); }
   FX_BUSCA.inp=inp; FX_BUSCA.items=L; FX_BUSCA.sel=-1;
-  el.innerHTML=L.map(function(o,i){ var x=NOMBRES[o.lb]||{};
+  el.innerHTML=L.map(function(o,i){ if(o.q) return '<div class="fx-bo" data-i="'+i+'"><div class="t"><b>'+esc(o.nom)+'</b> '+esc(o.m)+'<div class="c">+ '+esc(o.mas.join(' + '))+(o.q[0]==='COMBO' ? '' : ' · '+esc(o.q[0]))+'</div></div><span class="fx-bc ok">'+cotBs(o.q[3])+'</span></div>'; var x=NOMBRES[o.lb]||{};
     return '<div class="fx-bo" data-i="'+i+'"><div class="t"><b>'+esc(x.d ? nombreVenta(x.d, x.code) : o.lb)+'</b> '+esc(x.m||'')+'<div class="c">'+esc(x.code||'')+'</div></div>'+fxBuscaChip(x)+'</div>'; }).join('')+
     (tot>L.length?('<div class="fx-bmas">… y '+(tot-L.length)+' más: escribí otra palabra para achicar</div>'):'');
   var r=inp.getBoundingClientRect();
@@ -36779,6 +36820,7 @@ function fxBuscaAbrir(inp){
 function fxBuscaElegir(i){
   var o=FX_BUSCA.items[i], inp=FX_BUSCA.inp; if(!o || !inp) return;
   fxBuscaCerrar();
+  if(o.q){ lpComboElegir(o.q, inp.closest('.prod-card')); return; }
   inp.value=o.lb; inp.dispatchEvent(new Event('input',{bubbles:true})); inp.dispatchEvent(new Event('change',{bubbles:true}));
   var q=inp.closest('.prod-card'); q=q&&q.querySelector('.prod-cant'); if(q){ try{ q.focus(); q.select(); }catch(e){} }
 }
