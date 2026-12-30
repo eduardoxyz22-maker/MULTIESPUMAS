@@ -94,6 +94,13 @@ const KOMMO = {
   },
   '/contacts/5502': { id:5502, name:SECRETOS.nombreErwin,
     custom_fields_values:[{field_id:1685346, values:[{value:'76317574'}]}] },
+  /* 📱 (30/12) sin contacto: el celular en un campo de la ficha del lead */
+  '/leads/44071?with=contacts,catalog_elements': { id:44071, name:'TIENDA- UNO', price:3500, responsible_user_id:14992463, status_id:103450711, pipeline_id:13349719,
+    custom_fields_values:[{field_id:9, field_name:'Número de seguimiento', values:[{value:'70000001'}]},{field_id:10, field_name:'Numero Celular', values:[{value:'70000002'}]}], _embedded:{ contacts:[], catalog_elements:[] } },
+  '/leads/44072?with=contacts,catalog_elements': { id:44072, name:'TIENDA- DOS', price:3500, responsible_user_id:14992463, status_id:103450711, pipeline_id:13349719,
+    custom_fields_values:[{field_id:9, field_name:'Número de seguimiento', values:[{value:'70000001'}]}], _embedded:{ contacts:[], catalog_elements:[] } },
+  '/leads/44073?with=contacts,catalog_elements': { id:44073, name:'TIENDA- TRES', price:3500, responsible_user_id:14992463, status_id:103450711, pipeline_id:13349719,
+    custom_fields_values:[{field_id:9, field_name:'Número de seguimiento', values:[{value:'GUIA 1234567890123'}]}], _embedded:{ contacts:[], catalog_elements:[] } },
   // Un lead de OTRA etapa: aunque el aviso llegue sin decir la etapa, no se importa.
   '/leads/44050?with=contacts,catalog_elements': {
     id:44050, name:'OTRA ETAPA', price:100, responsible_user_id:14992463,
@@ -536,6 +543,12 @@ const A_MANO = (id, json) => { const f = PEDIDO_REAL.slice(); f[0] = id; f[HDR.i
     chk('…y ❌ con el lead que la regla de antes no da por cargado', /^❌/.test(mal) && /lead 99999/.test(mal), mal);
   }
   chk('probarSnapshotKommo no escribió nada', a.sh._datos.length===5 && a.sh._datos[2][HDR.indexOf('Cliente')]==='Lead #44001');
+}
+
+{ // 📱 (30/12, dueño: «se añadió en Heaven NÚMERO DE CELULAR») el lead sin contacto
+  const a = cargar([HDR, PEDIDO_REAL], {KOMMO_HOOK_KEY:CLAVE, KOMMO_TOKEN:'tok'}), c=n=>(a.ctx.borradorDeLead_(n)||{}).celular;
+  chk('sin contacto, el celular sale de «Numero Celular»; si no está, de «Número de seguimiento»', String(c('44071'))==='70000002' && String(c('44072'))==='70000001', c('44071')+' '+c('44072'));
+  chk('…un N° de guía no entra como celular, y con contacto manda el del contacto', String(c('44073'))==='' && String(c('44001'))===SECRETOS.tel, c('44073')+'|'+c('44001'));
 }
 
 console.log('\n'+PASS+' bien · '+FAIL+' mal');

@@ -39333,6 +39333,19 @@ function borrCargadaDe(b){
   }
   return mejor ? { p:mejor, por:'celular' } : null;
 }
+/* 🔁 (30/12, Midori: cargó 4 ventas en el panel y al otro día creó a mano los leads «TIENDA- …» en Kommo; la bandeja se las ofrecía como nuevas y estaba por cargarlas dos veces)
+   La venta YA está unida a OTRO lead: misma vendedora, mismo monto (±1), cargada a ≤45 días, y el mismo celular o el mismo nombre (sin «TIENDA-», dos palabras o más). Una sola así.
+   Solo PREGUNTA: el cliente pudo comprar lo mismo otra vez. «Sí, es la misma» saca el lead repetido y NO le cambia a la venta el lead que ya tenía. */
+function borrNomPal(t){ return normNombre(t).replace(/^tienda\b[^a-z0-9]*/,'').split(/[^a-z0-9]+/).filter(function(w){ return w.length>2; }); }
+function borrRepetidaDe(b){
+  var v=vendedorDeBorrador(b), bs=borrMontoKommo(b), lead=leadDeBorrador(b), tel=telClave(b&&b.celular), W=borrNomPal((b&&b.cliente)||''), ts=Number(b&&b.ts)||Date.now(), c=[]; if(!v || !(bs>0) || !lead) return null;
+  STATE.forEach(function(p){
+    if(!p || esFilaSistema(p) || esBorrador(p) || String(p.id)===String(b.id) || esATC(p.oc) || esRPT(p.oc)) return; var k=kleadDe(p), pts=Number(p.ts)||0;
+    if(!k || k===lead || !mismoVendedor(p.vendedor, v) || Math.abs(ventaTotal(p)-bs)>1.005 || Math.abs(pts-ts)>BORR_VIVA_DIAS*86400000) return;
+    var P=borrNomPal(p.cliente||''); if((tel && telClave(p.celular)===tel) || (W.length>1 && P.length>1 && (W.every(function(w){ return P.indexOf(w)>=0; }) || P.every(function(w){ return W.indexOf(w)>=0; })))) c.push(p);
+  });
+  return c.length===1 ? { p:c[0], por:'repetida' } : null;
+}
 function borrMontoDe(b){
   var v=vendedorDeBorrador(b), bs=borrMontoKommo(b); if(!v || !(bs>0)) return null;
   var lead=leadDeBorrador(b), ts=Number(b.ts)||Date.now(), vent=BORR_MONTO_DIAS*86400000, c=[];
@@ -39356,7 +39369,7 @@ function borrGemelo(b){
   if(id && Object.prototype.hasOwnProperty.call(M.m, id)) return M.m[id];
   var r=null, c=borrCargadaDe(b);
   if(c) r={ p:c.p, cargada:true, por:c.por };
-  else { var g=gemeloDe(b); if(g) r={ p:g, cargada:false, por:'parece' }; else { var m=borrMontoDe(b); if(m) r={ p:m.p, cargada:false, por:'monto' }; } }
+  else { var g=null, rp=borrRepetidaDe(b); if(rp) r={ p:rp.p, cargada:false, por:'repetida' }; else if((g=gemeloDe(b))) r={ p:g, cargada:false, por:'parece' }; else { var m=borrMontoDe(b); if(m) r={ p:m.p, cargada:false, por:'monto' }; } }
   if(id) M.m[id]=r;
   return r;
 }
@@ -39421,8 +39434,7 @@ function borrUnirUna(idBorr, idPed, callado){
     avisa('Ese borrador ya es este pedido: no hay nada que unir.','ok', 4500);
     return Promise.resolve('mismo');
   }
-  setKlead(p, leadDeBorrador(b));
-  persistPedido(p);
+  if(!kleadDe(p) || kleadDe(p)===leadDeBorrador(b)){ setKlead(p, leadDeBorrador(b)); persistPedido(p); }   // 🔁 (30/12) la que ya tiene SU lead lo conserva: este era uno repetido
   var _copiaB=JSON.parse(JSON.stringify(b));
   BORRADORES=BORRADORES.filter(function(x){ return String(x.id)!==String(idBorr); });
   saveBorrMirror(); renderBorrSiActivo();
@@ -49461,6 +49473,7 @@ function borrCardHtml(p, conDuena){
       '<div class="borr-gem'+(G.cargada?' borr-gem-ok':'')+'" style="background:var(--teal-lt);border:1px solid var(--teal-border);border-radius:8px;'+
         'padding:8px 11px;margin-top:8px;font-size:.83rem;color:var(--teal-dk)">'+
         (G.cargada ? ('✅ <b>Ya está cargada como '+esc(borrOcDia(gem))+'.</b> No cuenta como pendiente.')
+         : G.por==='repetida' ? ('🔁 <b>Ya la cargaste como '+esc(borrOcDia(gem))+' ('+fmtBs(ventaTotal(gem))+').</b> Este lead de Kommo está repetido: no la cargues otra vez.')
          : G.por==='monto' ? ('✋ <b>Parece la '+esc(borrOcDia(gem))+' ('+fmtBs(ventaTotal(gem))+')</b>: el mismo monto que en Kommo.')
          : '✋ <b>Esto parece que ya lo cargaste.</b>')+
         '<div style="margin-top:3px">Tenés este pedido de <b>'+esc(gem.cliente||'—')+'</b>'+
@@ -51786,6 +51799,7 @@ function borrFilaHtml(p, conDuena){
   var d=diasDeBorrador(p), monto=Number(p.saldo)||Number(p.acuenta)||0, tags=[];
   /* ✅ (§81) ya cargada: lo dice seguro; ✋ parece (por el celular, el nombre o el monto): pregunta */
   if(G && G.cargada) tags.push('<span class="kx-t kx-ok">✅ ya está cargada como '+esc(borrOcDia(gem))+'</span>');
+  else if(G && G.por==='repetida') tags.push('<span class="kx-t kx-mal">🔁 repetida: ya la cargaste como '+esc(borrOcDia(gem))+' ('+fmtBs0(ventaTotal(gem))+')</span>');
   else if(G && G.por==='monto') tags.push('<span class="kx-t kx-gem">✋ parece la '+esc(borrOcDia(gem))+' ('+fmtBs0(ventaTotal(gem))+')</span>');
   else if(gem) tags.push('<span class="kx-t kx-gem">✋ parece la misma que '+esc(String(gem.cliente||'—').trim().split(/\s+/).slice(0,3).join(' '))+(gem.nota?(' · nota '+esc(gem.nota)):'')+'</span>');
   if(!(p.productos||[]).some(function(x){ return String(x.desc||x.codigo||'').trim(); })) tags.push('<span class="kx-t kx-am">sin productos</span>');
@@ -78166,7 +78180,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-30-j';
+var PANEL_V='2026-12-30-k';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

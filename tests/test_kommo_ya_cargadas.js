@@ -130,6 +130,20 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve('pedidos.html');
   chk('3d. cada pedido quedó con la marca de su lead (09-005 ← 1, 10-300 ← 6) y se guardó', r3.k59==='1' && r3.k3d==='6' && (r3.saves||[]).indexOf('p59')>=0 && (r3.saves||[]).indexOf('p3d')>=0, r3);
   chk('3e. en la bandeja quedan las 5 que cuentan; «Para hacer» sigue en 5 y el botón ya no está', JSON.stringify(r3.borr)==='["kommo-2","kommo-3","kommo-4","kommo-5","kommo-7"]' && r3.n===5 && r3.queda, r3);
 
+  /* 4 · (30/12, Midori) la venta ya está unida a SU lead y alguien creó otro a mano, «TIENDA- NOMBRE», sin celular */
+  const r4 = await ev(async () => {
+    var T=function(iso){ return Date.parse(iso+'T11:00:00-04:00'); }, P=function(id, c, cel, bs, o){ return Object.assign({ id:id, oc:'10-'+id, nota:id, cliente:c, celular:cel, fecha:'2026-11-03', turno:'AM', zona:'N', direccion:'', maps:'', vendedor:'Mirian Salazar', productos:[{ desc:'COLCHON SOFT', medida:'140x190', cant:1, precio:bs, klead:'L'+id }], saldo:0, acuenta:bs, pagado:true, metodoPago:'', ts:T('2026-10-29'), rev:1, estado:'' }, o||{}); };
+    var B=function(id, c, bs, cel){ return { id:'kommo-'+id, estado:BORRADOR_EST, vendedor:'Mirian Salazar', cliente:c, celular:cel||'', saldo:bs, productos:[], fecha:'', turno:'', zona:'', ts:T('2026-10-30'), rev:1 }; };
+    STATE=[ P('501','ROCIO INVENTADA PEREZ','70000001',6010), P('502','GISELA LILI EJEMPLO LARGO','70000002',2580), P('503','OTRA PERSONA','70000003',3500), P('504','ANA PRUEBA','70000004',4000), P('505','LUZ PRUEBA','70000005',7000,{ vendedor:'Maria Flores' }) ];
+    BORRADORES=[ B('81','TIENDA- ROCIO INVENTADA PEREZ',6010), B('82','TIENDA- GISELA LILI EJEMPLO',2580), B('83','TIENDA- X',3500,'70000003'), B('84','TIENDA- ANA PRUEBA',4500), B('85','TIENDA- LUZ PRUEBA',7000), B('86','TIENDA- ANA',4000) ]; SALDO_GEN++;
+    var o=BORRADORES.map(function(b){ var g=borrGemelo(b); return g ? (g.p.oc+':'+g.por+':'+g.cargada) : '-'; }), h=borrCardHtml(BORRADORES[0]).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+    window._pl=JSON.parse(JSON.stringify(STATE.concat(BORRADORES))); window._dels=[]; window._saves=[]; var e=await borrUnirUna('kommo-81','501',true); await _esp(150);
+    return { o:o, h:h, e:e, k:kleadDe(findById('501')), dels:window._dels.slice(), saves:window._saves.slice() }; });
+  chk('4a. mismo nombre (sin «TIENDA-»), vendedora y monto, o el mismo celular: repetida, y pregunta (nunca «ya cargada» sola)', r4.o && r4.o.slice(0,3).join()==='10-501:repetida:false,10-502:repetida:false,10-503:repetida:false', r4.o);
+  chk('4b. otro monto, otra vendedora o una sola palabra: no es «repetida»', r4.o && r4.o.slice(3).every(function(x){ return !/repetida/.test(x); }), r4.o);
+  chk('4c. la tarjeta lo dice: «Ya la cargaste como 10-501… no la cargues otra vez»', /Ya la cargaste como 10-501 del 29\/10 \(Bs 6\.010,00\)/.test(r4.h||'') && /no la cargues otra vez/.test(r4.h||''), (r4.h||'').slice(0,300));
+  chk('4d. «Sí, es la misma» saca el repetido y la venta conserva SU lead, sin guardarla de nuevo', r4.e==='ok' && r4.k==='L501' && JSON.stringify(r4.dels)==='["kommo-81"]' && !(r4.saves||[]).length, r4);
+
   chk('sin errores de la página', errores.length===0, errores.slice(0,3));
   await browser.close();
   console.log('\n'+PASS+' bien · '+FAIL+' mal');
