@@ -53,7 +53,7 @@ const L=[ P('a1','MARCOS SUÁREZ',600,'2026-11-09','F'), P('a2','ELENA ROJAS',79
   const f3=page.locator('.r2-co').nth(3); await f3.scrollIntoViewIfNeeded(); const tot0=(await v()).tot;
   if((process.env.ANCHO||1366)>700){ await f3.hover(); await page.waitForTimeout(350); const a=await pop(); chk('4c. al pasar el mouse sale el detalle con todos los productos y precios', a && a.dentro && /Premier Deluxe 140×190 Bs 1\.475,00 Somier.*Bs 1\.110,00 Total de la venta Bs 2\.585,00 Cobró en efectivo Bs 870,00 Le falta pagar al cliente Bs 1\.715,00/i.test(a.t), a);
     if(process.env.FOTO3) await page.screenshot({ path:process.env.FOTO3 }); await page.mouse.move(3,3); await page.waitForTimeout(120); chk('4d. al sacar el mouse se va', (await pop())===null, await pop()); }
-  await f3.locator('.r2-mas').click(); await page.waitForTimeout(80); const b=await pop(); chk('4e. tocando «＋1 más» queda abierto y no destilda', b && b.dentro && /1\.110,00/.test(b.t) && (await v()).tot===tot0, [b,(await v()).tot]);
+  await f3.locator('.r2-mas').click(); await page.waitForTimeout(400); const b=await pop(); chk('4e. tocando «＋1 más» queda abierto y no destilda', b && b.dentro && /✕/.test(b.t) && /1\.110,00/.test(b.t) && (await v()).tot===tot0, [b,(await v()).tot]);
   if(process.env.FOTO4) await page.screenshot({ path:process.env.FOTO4 });
   await page.keyboard.press('Escape'); chk('4f. Escape cierra solo la ventanita', (await pop())===null && await ev(()=>!!document.getElementById('ret-form')), 0);
   chk('5. dice cuánto tiene en la mano y desde cuándo', /3\.170,00 en la mano · 4 cobros, el más viejo de hace 3 días/.test(r.tiene), r);
