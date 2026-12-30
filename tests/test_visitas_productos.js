@@ -1,0 +1,25 @@
+/* 🛍️ (30/12, dueño: «¿y dónde veo cuántas almohadas compraron en el Ventura, o qué vendieron esos vendedores según los que anotaron que compraron?») «Qué se llevaron» en
+   Proyección → Visitas: sale de las ventas que cargó cada una ese día. Datos SINTÉTICOS. NODE_PATH=/opt/node22/lib/node_modules node tests/test_visitas_productos.js */
+const path=require('path'), { chromium }=require('playwright'), PEDIDOS=process.env.PEDIDOS||path.resolve(__dirname,'../pedidos.html'), ANCHO=+(process.env.ANCHO||1366);
+let ok=0, mal=0; const chk=(t,c,e)=>{ c?ok++:mal++; console.log((c?'✓ ':'✗ ')+t+' · '+JSON.stringify(e)); };
+(async()=>{ const b=await chromium.launch(), c=await b.newContext({ timezoneId:'America/La_Paz', viewport:{ width:ANCHO, height:1200 }, deviceScaleFactor:+(process.env.DPR||1) }), p=await c.newPage(), errs=[]; p.on('pageerror',e=>errs.push(e.message)); await c.route(/^https?:/, r=>r.abort());
+  await p.clock.setFixedTime(new Date('2027-01-14T18:30:00-04:00')); await p.addInitScript(()=>{ window.VIS_PRUEBA=1; window.FOTO_PRUEBA=1; }); await p.goto('file://'+PEDIDOS); await p.waitForTimeout(400);
+  await p.evaluate(()=>{ CONNECTED=true; CARGA_GEN++; CARGA_ESTADO='ok'; clearTimeout(CARGA_TIMER); clearInterval(AUTO_TIMER);
+    const v=(id,vend,cli,dia,pr,x)=>{ const t=pr.reduce((a,q)=>a+q[2]*q[3],0); return Object.assign({ id, oc:'01-'+id, nota:'9'+id.slice(1), fecha:'2027-01-20', turno:'AM', vendedor:vend, cliente:cli, productos:pr.map(q=>({ desc:q[0], medida:q[1], cant:q[2], precio:q[3], codigo:q[4]||'' })), saldo:t, ts:new Date('2027-01-'+dia+'T15:00:00-04:00').getTime() }, x||{}); };
+    STATE=[ v('a1','Carola Chavez','MARCOS SUÁREZ','14',[['ALMOHADA','50x70',2,25],['COLCHON TITANIO ICE','200x200',1,7000],['SOMIER TITANIO ICE','200x200',1,2590]]), v('a2','Carola Chavez','ELENA ROJAS','14',[['PROTECTOR IMPERMEABLE','140x190',1,410]]),
+      v('a3','Carola Chavez','PAOLA VACA','14',[['COLCHON TITANIO ICE','200x200',1,6730],['ALMOHADA','50x70',2,49.5]]), v('a4','Fabián Godoy','DIEGO PEÑA','14',[['NASA ALTO FREEZE','50x70',1,350]]), v('a5','Fabián Godoy','RUTH MELGAR','13',[['COLCHON SOFT','140x190',1,900]]),
+      v('a6','Isabel Robledo','OTRA TIENDA','14',[['ALMOHADA','50x70',9,50]]), v('a7','Carola Chavez','REPOSICION','14',[['ALMOHADA','50x70',30,0]],{ oc:'RPT 01-001' }) ];
+    const f=(n,d)=>filaSistema(visId(n,'2027-01'),'x',JSON.stringify({ v:1, n, d })); STATE.push(f('Carola Chavez',{ '2027-01-14':{ t:1, p:7, c:3 } }), f('Fabián Godoy',{ '2027-01-14':{ t:1, p:4, c:1 }, '2027-01-13':{ t:1, p:5, c:2 } }));
+    UNLOCKED=true; });
+  const lee=()=>p.evaluate(()=>{ const q=s=>[].map.call(document.querySelectorAll('#vis-co '+s),e=>e.innerText.replace(/\s+/g,' ').trim()); return { f:q('.vis-f'), av:q('.vis-co-av,.vis-nada').join(), p:q('.vis-pl li'), v:q('.vis-vl li') }; });
+  await p.evaluate(()=>{ showView('conta'); setContaTab('proy'); renderProyeccion(); const d=document.getElementById('pry-visitas'); if(!d.innerHTML) visPryPoner({ ym:'2027-01', estado:'curso' }); }); await p.waitForTimeout(300); let r=await lee();
+  chk('1. las cinco fichas: 3 colchones, 1 somier, 5 almohadas, 1 protector y la plata', r.f.join('|')==='🛏️ Colchones 3|🪵 Somieres 1|☁️ Almohadas 5|🛡️ Protectores y otros 1|💵 Vendido Bs 18.129', r.f);
+  chk('2. no entran otra tienda ni la reposición, y dice que falta una venta', r.v.length===5 && !/OTRA|REPOS/.test(r.v.join()) && /Anotaron 6 compras y hay 5 ventas cargadas: falta 1/.test(r.av), [r.v,r.av]);
+  chk('3. cada producto con cuántos y quién; la almohada junta las de las dos ventas', /Almohada 50×70 Carola 4 Bs 149/.test(r.p.join('|')) && /Colchón Titanio Ice 200×200 Carola 2 Bs 13\.730/.test(r.p[0]), r.p);
+  await p.selectOption('#vis-co select','2027-01-14'); r=await lee(); chk('4. un solo día: coincide 4 con 4', /Coincide: anotaron 4 compras y hay 4 ventas/.test(r.av) && r.v.length===4, r.av);
+  await p.click('#vis-co .vis-ch[data-v="Fabián Godoy"]'); r=await lee(); chk('5. solo Fabián: su almohada', r.v.length===1 && /Almohadas 1/.test(r.f[2]) && /Nasa Alto Freeze/i.test(r.p[0]), r);
+  await p.click('#vis-co .vis-ch[data-v=""]'); chk('6. entra en la pantalla sin barra de costado', await p.evaluate(()=>{ const e=document.getElementById('vis-co'); return e.scrollWidth<=e.clientWidth+1; }), 0);
+  if(process.env.FOTO) await p.locator('#pry-visitas').screenshot({ path:process.env.FOTO });
+  await p.click('#vis-co .vis-vl button'); chk('7. tocar una venta abre su ficha', /PAOLA VACA|MARCOS SUÁREZ|ELENA ROJAS|DIEGO PEÑA/.test(await p.evaluate(()=>(document.querySelector('.modal')||{}).innerText||'')), 0); await p.evaluate(()=>closeModal());
+  const x=await p.evaluate(()=>{ let h=null; downloadBlob=()=>{}; buildXlsx=a=>{ h=a; return ''; }; visExcel('2027-01'); const m=h[2]; return [m.name, m.matrix.length, m.matrix.slice(1).reduce((a,f)=>a+f[8].v,0)]; }); chk('8. el Excel lleva la hoja con cada producto y suma lo mismo', x.join()==='Qué se llevaron,9,18129', x);
+  chk('9. sin errores', !errs.length, errs); console.log(ok+' bien · '+mal+' mal'); await b.close(); process.exit(mal?1:0); })();
