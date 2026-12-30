@@ -25107,7 +25107,7 @@ function ret2Cobros(box, D){
       return '<label class="r2-co ret-cob'+(on ? ' on' : '')+(av.mal ? ' ret-cob-mal' : '')+'"><input type="checkbox" data-k="'+esc(k)+'"'+(on ? ' checked' : '')+' onchange="retTickToggle()"><span class="r2-cx"><b>'+esc(p.cliente||'—')+'</b><small>'+esc(fmtFechaCorta(c.f))+(p.nota ? ' · nota '+esc(p.nota) : '')+esc(otro)+'</small>'+av.html+'</span><b class="r2-cm">'+fmtBs(r2(c.m-c.cub))+'</b></label>'; }).join('')+'</section>'; });
   box.innerHTML=h; if(!est || !D.monto) return; var dif=r2(D.suma-D.monto), qued=r2(tot-D.suma), nq=P.filter(function(c){ return !D.set[retTickClave(retTickDe(c))]; }).length;
   if(Math.abs(dif)>0.005){ est.className='ret-cob-suma no'; est.innerHTML='Lo tildado suma '+fmtBs(D.suma)+': '+(dif<0 ? 'faltan ' : 'sobran ')+fmtBs(Math.abs(dif))+'.'+(D.suma>0.005 ? ' <button type="button" class="ret-usar" onclick="retUsarTildado()">Usar '+fmtBs(D.suma)+'</button>' : ''); }
-  else if(qued>0.005){ est.className='ret-cob-suma no'; est.innerHTML='✅ Es lo tildado. ⚠️ Le quedan <b>'+fmtBs(qued)+'</b> sin entregar, de '+(nq===1 ? '1 cliente' : nq+' clientes')+'.'; }
+  else if(qued>0.005){ est.className='ret-cob-suma no'; est.innerHTML='⚠️ Le quedan <b>'+fmtBs(qued)+'</b> sin entregar, de '+(nq===1 ? '1 cliente' : nq+' clientes')+'.'; }
   else { est.className='ret-cob-suma ok'; est.innerHTML='✅ Entrega todo lo que cobró'; }
 }
 function ret2Tipo(box, R, T, editando){
