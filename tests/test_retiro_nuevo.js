@@ -89,6 +89,11 @@ const L=[ P('a1','MARCOS SUÁREZ',600,'2026-11-09','F'), P('a2','ELENA ROJAS',79
   /* 🧾 (30/12) Carola, venta de Heaven sin nada anotado: con factura en la ficha y en el retiro */
   r=await ev(()=>{ RETIROS=[]; EFE_MEMO=null; const p=STATE.find(x=>x.id==='a3'); p.productos.forEach(q=>{ delete q.fdoc; delete q.fdocn; }); p.nit=''; const o={ c:efeDocDe(p), r:docEfeDe(p) }; abrirRetiros(); return o; }); await page.selectOption('#ret-entrega','Carola Chavez'); const h=await v();
   chk('17. Heaven sin factura anotada va en FACTURADO, y lo dice', r.c==='F' && r.r==='F' && /Con factura Bs 2\.380,00/.test(h.grupos[0]) && /falta anotar el N° de factura/.test(await ev(()=>_txt('#ret-cobros'))), [r,h.grupos]);
+  const antes18=(await v()).tot; for(const k of ['a1','a2','a4']) await tildar(k); const dsp18=(await v()).tot;
+  r=await ev(async()=>{ retSetTipo('No facturado'); const rojo=document.querySelectorAll('.ret-cob-cruz').length, cr=retCruzados(RET_FORM).length, g=[].map.call(document.querySelectorAll('.r2-gru.x h5'),e=>e.innerText).join(); STATE.find(x=>x.id==='a3').nit='1234567'; const con=retCruzados(RET_FORM).length; STATE.find(x=>x.id==='a3').nit=''; UNLOCKED=false; return { tipo:RET_FORM.tipo, rojo, cr, g, con }; });
+  chk('18. el 1 de cada 100: Heaven sin NIT marcado «No facturado» a mano no se discute; con NIT, sí avisa', r.tipo==='No facturado' && r.rojo===0 && r.cr===0 && /870,00/.test(r.g) && r.con===1, [antes18,dsp18,r]);
+  await ev(()=>{ UNLOCKED=true; EFE_MEMO=null; abrirRetiros(); }); await page.selectOption('#ret-entrega','Carola Chavez'); const w0=(await v()).tot; await tildar('a1'); const w1=(await v()).tot; await tildar('a4'); const w2=(await v()).tot; await tildar('a1'); const w3=(await v()).tot; await ev(()=>{ UNLOCKED=false; });
+  chk('19. con la contraseña, tildar y destildar también mueve el total', [w0,w1,w2,w3].join()==='3170,2570,1660,2260', [w0,w1,w2,w3]);
   chk('16. sin errores de página', !errores.length, errores);
   console.log('\n'+PASS+' bien · '+FAIL+' mal'); await browser.close(); process.exit(FAIL?1:0);
 })();

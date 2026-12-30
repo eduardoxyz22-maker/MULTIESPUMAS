@@ -25081,7 +25081,7 @@ function retCruzados(R){
   var D=retCobrosDatos(R), out=[]; if(!D) return out;
   D.sim.pend.forEach(function(c){
     if(!D.set[retTickClave(retTickDe(c))]) return;
-    var t=retDocCruzado(docEfeDe(c.p), R.tipo); if(t) out.push((c.p.cliente||'—')+' ('+fmtBs(r2(c.m-c.cub))+'): '+t);
+    var t=retDocCruzado(docFirmeDe(c.p), R.tipo); if(t) out.push((c.p.cliente||'—')+' ('+fmtBs(r2(c.m-c.cub))+'): '+t);
   });
   return out;
 }
@@ -25154,7 +25154,7 @@ function r2PopAbrir(fila, k, fijo){
   document.addEventListener('keydown', function(e){ if(e.key==='Escape' && R2_POP.k){ r2PopCerrar(); e.stopPropagation(); } }, true);
   document.addEventListener('scroll', function(){ if(R2_POP.k) r2PopCerrar(); }, true);
 })();
-function r2Doc(p){ return docEfeDe(p)==='F' ? 'f' : docEfeDe(p)==='R' ? 'r' : 'x'; }
+function r2Doc(p){ var R=RET_FORM; if(R && R.tipoMano && R.tipo==='No facturado' && !docFirmeDe(p)) return 'x'; return docEfeDe(p)==='F' ? 'f' : docEfeDe(p)==='R' ? 'r' : 'x'; }
 var R2_G={ f:['Con factura','rec'], r:['Con nota de remisión','doc'], x:['Falta anotar factura o remisión','que'] };
 function ret2Todos(){ var L=document.querySelectorAll('#ret-cobros input[data-k]'), faltan=[].some.call(L, function(i){ return !i.checked; }); [].forEach.call(L, function(i){ i.checked=faltan; }); retTickToggle(); }
 function ret2Cobros(box, D){
@@ -25167,8 +25167,8 @@ function ret2Cobros(box, D){
   var todos=P.every(function(c){ return D.set[retTickClave(retTickDe(c))]; }), h='<div class="r2-lh"><span>'+(todos ? 'Todos tildados' : P.length+' por entregar')+'</span><button type="button" class="r2-todos" onclick="ret2Todos()">'+(todos ? 'Destildar todos' : 'Tildar todos')+'</button></div>';
   ['f','r','x'].forEach(function(g){ var L=P.filter(function(c){ return r2Doc(c.p)===g; }); if(!L.length) return; var su=0; L.forEach(function(c){ if(D.set[retTickClave(retTickDe(c))]) su=r2(su+r2(c.m-c.cub)); });
     h+='<section class="r2-gru '+g+'"><h5><span class="r2-t">'+r2Ico(R2_G[g][1])+'</span>'+R2_G[g][0]+'<b>'+fmtBs(su)+'</b></h5>'+L.map(function(c){
-      var k=retTickClave(retTickDe(c)), p=c.p, on=!!D.set[k], av=retCobroAvisos(c, docEfeDe(p), on ? R.tipo : ''), Q=r2Prods(p, k), vt=ventaTotal(p), otro=(normNombre(p.vendedor)!==normNombre(R.entrega)) ? ' · venta de '+(nombreCanonico(p.vendedor)||p.vendedor||'') : '';
-      return '<label class="r2-co ret-cob'+(on ? ' on' : '')+(av.mal ? ' ret-cob-mal' : '')+'"><input type="checkbox" data-k="'+esc(k)+'"'+(on ? ' checked' : '')+' onchange="retTickToggle()">'+Q.img+'<span class="r2-cx"><b>'+esc(p.cliente||'—')+'</b><span class="r2-ln">'+Q.txt+Q.mas+'</span><small>'+esc(fmtFechaCorta(c.f))+(p.nota ? ' · nota '+esc(p.nota) : '')+esc(otro)+(vt-c.m>0.005 ? ' · pagó una parte' : '')+(!docVentaDe(p) && docEfeDe(p)==='F' ? ' · falta anotar el N° de factura' : '')+'</small>'+av.html+'</span><b class="r2-cm">'+fmtBs(r2(c.m-c.cub))+'</b></label>'; }).join('')+'</section>'; });
+      var k=retTickClave(retTickDe(c)), p=c.p, on=!!D.set[k], av=retCobroAvisos(c, docFirmeDe(p), on ? R.tipo : ''), Q=r2Prods(p, k), vt=ventaTotal(p), otro=(normNombre(p.vendedor)!==normNombre(R.entrega)) ? ' · venta de '+(nombreCanonico(p.vendedor)||p.vendedor||'') : '';
+      return '<label class="r2-co ret-cob'+(on ? ' on' : '')+(av.mal ? ' ret-cob-mal' : '')+'"><input type="checkbox" data-k="'+esc(k)+'"'+(on ? ' checked' : '')+' onchange="retTickToggle()">'+Q.img+'<span class="r2-cx"><b>'+esc(p.cliente||'—')+'</b><span class="r2-ln">'+Q.txt+Q.mas+'</span><small>'+esc(fmtFechaCorta(c.f))+(p.nota ? ' · nota '+esc(p.nota) : '')+esc(otro)+(vt-c.m>0.005 ? ' · pagó una parte' : '')+(!docVentaDe(p) && r2Doc(p)==='f' ? ' · falta anotar el N° de factura' : '')+'</small>'+av.html+'</span><b class="r2-cm">'+fmtBs(r2(c.m-c.cub))+'</b></label>'; }).join('')+'</section>'; });
   box.innerHTML=h; if(!est || !D.monto) return; var dif=r2(D.suma-D.monto), qued=r2(tot-D.suma), nq=P.filter(function(c){ return !D.set[retTickClave(retTickDe(c))]; }).length;
   if(Math.abs(dif)>0.005){ est.className='ret-cob-suma no'; est.innerHTML='Lo tildado suma '+fmtBs(D.suma)+': '+(dif<0 ? 'faltan ' : 'sobran ')+fmtBs(Math.abs(dif))+'.'+(D.suma>0.005 ? ' <button type="button" class="ret-usar" onclick="retUsarTildado()">Usar '+fmtBs(D.suma)+'</button>' : ''); }
   else if(qued>0.005){ est.className='ret-cob-suma no'; est.innerHTML='⚠️ Le quedan <b>'+fmtBs(qued)+'</b> sin entregar, de '+(nq===1 ? '1 cliente' : nq+' clientes')+'.'; }
@@ -25250,7 +25250,7 @@ function retCobrosPintar0(){
       : '<span class="ret-cob-doc" style="font-size:.7rem;font-weight:700;color:var(--muted);background:var(--soft,#f1f4f6);border-radius:6px;padding:1px 6px;margin-left:6px;display:inline-block">sin factura ni remisión anotada</span>';
     /* 🧷 (27/11, dueño: «cómo podemos evitar que pasen estos errores al tildar») parte de esta venta YA está en otro recibo, y la venta con
        factura o remisión tildada en un recibo del otro tipo: se dice en el renglón (retCobroAvisos) */
-    var avR=retCobroAvisos(c, dv, D.set[k] ? RET_FORM.tipo : '');
+    var avR=retCobroAvisos(c, docFirmeDe(p), D.set[k] ? RET_FORM.tipo : '');
     return '<label class="ret-cob'+(avR.mal?' ret-cob-mal':'')+'" style="display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:start;padding:6px 0;border-top:1px dashed #d6e9e7;cursor:pointer'+(avR.mal?';background:#fff4f2':'')+'">'+
       '<input type="checkbox" data-k="'+esc(k)+'"'+(D.set[k]?' checked':'')+' onchange="retTickToggle()" style="width:18px;height:18px;margin-top:2px">'+
       '<span><b>'+esc(p.cliente||'—')+'</b>'+doc+'<br><span style="font-size:.76rem;color:var(--muted)">'+esc(fmtFechaCorta(c.f))+esc(hora)+(p.nota?(' · nota '+esc(p.nota)):'')+esc(otro)+'</span>'+avR.html+'</span>'+
@@ -26157,8 +26157,9 @@ function retDocDeRetiro(r, PAR){
   PAR=PAR||efePareo();
   var px=PAR && PAR.porRet ? PAR.porRet[r.id] : null; if(!px) return null;
   var o={ r:r, F:0, R:0, X:0, sobra:r2(px.sobra||0), tapa:[], otras:[], tipo:r.tipo };
+  var hayF=px.tapa.some(function(t){ return docFirmeDe(t.c.p)==='F'; });
   px.tapa.forEach(function(t){
-    var p=t.c.p, d=docEfeDe(p), k=(d==='F' || d==='R') ? d : 'X';
+    var p=t.c.p, d=hayF ? docEfeDe(p) : docFirmeDe(p), k=(d==='F' || d==='R') ? d : 'X';   // lo que solo se supone no acusa a un retiro ya cargado, salvo que al lado haya una con factura segura
     o[k]=r2(o[k]+t.u); o.tapa.push({ c:t.c, u:r2(t.u), d:k, num:docNumDe(p) });
   });
   var otro = r.tipo==='Facturado' ? 'R' : 'F';
@@ -26553,6 +26554,9 @@ var EFE_DOCS=[
 function docPorNit(p){ var m=marcaDe(p && p.vendedor); return m==='suena' ? (ventaTieneNit(p) ? 'F' : 'R') : (m==='heaven' || ventaTieneNit(p)) ? 'F' : ''; }
 function docEfeDe(p){ return docVentaDe(p) || docPorNit(p); }
 function efeDocDe(p){ return docEfeDe(p) || 'X'; }
+/* (30/12, dueño: «Heaven, 1 de cada 100 puede ser no facturado, por eso les dejé la opción de marcar») Lo que se SUPONE con factura (Heaven, sin documento anotado y sin NIT)
+   se propone como Facturado, pero si la persona marca «No facturado» no se le discute: '' = no se sabe. */
+function docFirmeDe(p){ return (!docVentaDe(p) && !ventaTieneNit(p) && marcaDe(p && p.vendedor)==='heaven') ? '' : docEfeDe(p); }
 function efeDocSuma(its){
   var o={ F:{n:0,bs:0}, R:{n:0,bs:0}, X:{n:0,bs:0} };
   (its||[]).forEach(function(it){ var g=o[efeDocDe(it.p)]; g.n++; g.bs=r2(g.bs+it.fa); });
