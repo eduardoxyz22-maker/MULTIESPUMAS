@@ -6,7 +6,7 @@
    0. Sin `COT_PRUEBA` (las demás pruebas) nada cambia: el selector sigue «OC, ATC, RPT», sin «🧾 Cotizar» ni el botón de Proyección.
    1. Con un servidor anterior a 2026-11-14-b, «🧾» dice que falta implementarlo y el formulario sigue en 📄 OC.
    2. El tipo 🧾 esconde lo de una venta y una entrega (fecha, turno, zona, ubicación, dirección, nota, cobro, factura, garantía, observaciones,
-      N° de OC) y muestra «Vale hasta» (7 días; «hasta el fin de Black Friday» mientras dura) y «Entrega desde».
+      N° de OC) y muestra «Vale hasta» (7 días; «hasta el fin de Black Friday» mientras dura). Sin día de entrega (30/12).
    3. Celular de WhatsApp y precio OBLIGATORIOS; el nombre no. «Vale hasta» de hoy en adelante.
    4. Guardar: la cola DURABLE de este aparato tiene la cotización ANTES de mandarla; la confirmación la saca; el número que pone el servidor
       llega a la ventana y a la imagen (canvas 1080 de ancho, dibujado); el texto para copiar; WhatsApp baja la imagen y abre el chat del
@@ -149,21 +149,9 @@ function PREPARAR(){
   chk('2d · «Vale hasta» arranca en 7 días (21/11) y con Black Friday corriendo ofrece «hasta el fin de Black Friday» (30/11)',
       r.vence==='2026-11-21' && r.bts.length===3 && /Black Friday \(30\/11\)/.test(r.bts[2]) && r.venceBf==='2026-11-30' && r.vence7==='2026-11-21', r);
 
-  r = await ev(page, async () => {
-    _llenar({}); var orig=saldoVeredictoFila, o={};
-    saldoVeredictoFila=function(f){ return /ALMOHADA/.test((f.x||{}).desc||'') ? { tipo:'moreno', desde:'2026-11-19' } : { tipo:'hay', desde:'2026-11-17' }; };
-    try{ o.filas=saldoFilasForm().filter(function(f){ return f.completo; }).length; o.d=cotEntregaDesde(); cotDesdePintar(); o.txt=document.getElementById('f-cot-desde').innerText.replace(/\s+/g,' ');
-      fxDerPintar(); o.der=(document.getElementById('fx-der')||{}).innerText||'';
-      saldoVeredictoFila=function(f){ return /ALMOHADA/.test((f.x||{}).desc||'') ? { tipo:'pedir', sinCupo:true } : { tipo:'hay', desde:'2026-11-17' }; };
-      o.d2=cotEntregaDesde(); cotDesdePintar(); o.txt2=document.getElementById('f-cot-desde').innerText.replace(/\s+/g,' ');
-      saldoVeredictoFila=function(){ return { tipo:'sin' }; }; o.d3=cotEntregaDesde();
-    } finally { saldoVeredictoFila=orig; }
-    o.fecha=saldoFechaForm();
-    return o; });
-  chk('2e · «Entrega desde» = el día más tarde de los cuadritos de cada producto (la misma cuenta: `saldoVeredictoFila`), solo para mostrar',
-      r.filas===2 && r.d==='2026-11-19' && /desde el jueves 19\/11/.test(r.txt) && /vale hasta el sábado 21\/11/.test(r.der) && /entrega desde el jueves 19\/11/.test(r.der), r);
-  chk('2f · sin cupo para algún producto, o sin saldo cargado, dice «a confirmar» (no promete ningún día); el cuadrito no mira ninguna fecha de entrega',
-      r.d2==='' && /a confirmar/.test(r.txt2) && r.d3==='' && r.fecha==='', r);
+  /* (30/12, dueño: «elimina elegir fecha de la cotización así no nos comprometemos a nada») sin día de entrega, para nadie */
+  r = await ev(page, () => { _llenar({}); fxDerPintar(); return { txt:document.getElementById('f-cot-desde').innerText.replace(/\s+/g,' '), der:(document.getElementById('fx-der')||{}).innerText||'', campos:document.querySelectorAll('#wrap-cot input[type=date]').length, fecha:saldoFechaForm() }; });
+  chk('2e · la cotización no lleva día de entrega: ni se elige ni sale del stock; el costado dice «a coordinar»', /sin fecha/.test(r.txt) && !/\d\/\d/.test(r.txt) && r.campos===1 && /vale hasta el sábado 21\/11/.test(r.der) && /entrega a coordinar/.test(r.der) && r.fecha==='', r);
 
   // ── 3. Lo obligatorio ──
   r = await ev(page, async () => {
@@ -219,7 +207,7 @@ function PREPARAR(){
       r.cv[0]===1080 && r.cv[1]>700 && r.px[0]<60 && r.px[1]>150 && r.px[2]>150, { cv:r.cv, px:r.px, blanco:r.blanco });
   chk('4e · el texto para copiar: número, marca, para quién, renglones, total, entrega, vale hasta y el pie',
       /Cotización COT 11-014\* · Heaven Colchones/.test(r.texto) && /Para ANA PRUEBA · te atendió Carola Chavez, Tienda Banzer/.test(r.texto) && /2× ALMOHADA 50x70 — Bs 150 c\/u = Bs 300/.test(r.texto) &&
-      /\*Total: Bs 3\.800\*/.test(r.texto) && /Entrega: a coordinar/.test(r.texto) && /Vale hasta el sábado 21\/11/.test(r.texto) && /Para confirmar, respondé a este WhatsApp\. Precios en bolivianos\./.test(r.texto), r.texto);
+      /\*Total: Bs 3\.800\*/.test(r.texto) && /La entrega se coordina al confirmar la compra\./.test(r.texto) && !/Entrega desde|🚚/.test(r.texto) && /Vale hasta el sábado 21\/11/.test(r.texto) && /Para confirmar, respondé a este WhatsApp\. Precios en bolivianos\./.test(r.texto), r.texto);
   chk('4f · NO es una venta: ni un pedido más en la lista (Administración, Contabilidad, Proyección, stock y cupos salen de ahí), ni la cola de pedidos, ni un «save»',
       r.n===0 && r.cupo===0 && r.pend===0 && !r.enState && r.acciones.join()==='cotGuardar', r);
   r = await ev(page, async () => { document.querySelector('#cotv .cotv-acc button:nth-child(3)').click(); var cop=_copiado;

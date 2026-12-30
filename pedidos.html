@@ -4777,9 +4777,8 @@ function glSigue(){
             <div id="f-cot-vence-bt" class="cot-vb"></div>
           </div>
           <div class="field">
-            <label class="lb">🚚 Entrega desde <span class="hint" id="f-cot-desde-h">(lo dice el cuadrito del stock: solo para mostrar)</span></label>
-            <div id="f-cot-desde" class="cot-desde">—</div>
-            <div id="cot-ent-w" hidden><input type="date" id="f-cot-ent" aria-label="Entrega desde (opcional)" onchange="cotEntBotones();fxLadosProgramar()"><div id="f-cot-ent-bt" class="cot-vb"></div></div>
+            <label class="lb">🚚 Entrega</label>
+            <div id="f-cot-desde" class="cot-desde"><span>🚚</span><span><b>sin fecha</b><br><small>al cliente le sale «se coordina al confirmar la compra»: el stock y el camión de hoy pueden cambiar</small></span></div>
           </div>
         </div>
         <div id="f-cot-tienda" class="cot-tienda"></div>
@@ -33481,8 +33480,8 @@ function cotFormPintar(limpiar){
   }
   if(!cot) return;
   var fv=document.getElementById('f-cot-vence');
-  if(fv){ fv.min=diaNegocio(); if(limpiar || !fv.value || (cotLibre() && fv._auto && fv._auto===fv.value)) fv._auto=fv.value=cotVenceDef(); var rq=document.getElementById('f-cot-vence-req'); if(limpiar && document.getElementById('f-cot-ent')) document.getElementById('f-cot-ent').value=''; if(rq){ rq.textContent=cotLibre() ? '(opcional)' : '*'; rq.style.cssText=cotLibre() ? 'color:var(--muted);font-weight:500' : ''; } }
-  cotVenceBotones(); cotTiendaPintar(); cotDesdePintar();
+  if(fv){ fv.min=diaNegocio(); if(limpiar || !fv.value || (cotLibre() && fv._auto && fv._auto===fv.value)) fv._auto=fv.value=cotVenceDef(); var rq=document.getElementById('f-cot-vence-req'); if(rq){ rq.textContent=cotLibre() ? '(opcional)' : '*'; rq.style.cssText=cotLibre() ? 'color:var(--muted);font-weight:500' : ''; } }
+  cotVenceBotones(); cotTiendaPintar();
 }
 function cotVenceBotones(){
   var el=document.getElementById('f-cot-vence-bt'); if(!el) return;
@@ -33502,35 +33501,9 @@ function cotTiendaPintar(){
   var h=v ? ('🏪 Te atiende <b>'+esc(nombreCanonico(v)||v)+'</b>'+(t?(' · <b>'+esc(t)+'</b>'):' · <span>sin tienda conocida</span>')+' — así sale en la imagen.') : '🏪 Elegí tu nombre (Vendedor) arriba: sale en la imagen.';
   if(el._h!==h){ el.innerHTML=h; el._h=h; }
 }
-/* 🚚 El primer día con camión Y stock para TODOS los productos: la cuenta del cuadrito de cada renglón (`v.desde`), el más tarde de todos.
-   Sin saldo cargado, con algo que no se reconoce o sin cupo en los próximos días: '' (a confirmar). Solo para mostrar. */
-function cotEntregaDesde(){
-  var filas; try{ filas=saldoFilasForm().filter(function(f){ return f.completo; }); }catch(e){ return ''; }
-  if(!filas.length) return '';
-  var max='';
-  for(var i=0;i<filas.length;i++){
-    var v=null; try{ v=saldoVeredictoFila(filas[i], '', ''); }catch(e){ v=null; }
-    if(!v || v.sinCupo || !v.desde) return '';
-    if(v.desde>max) max=v.desde;
-  }
-  return max;
-}
-/* 🚚 (30/12, dueño: «la entrega también opcional») Con la contraseña la entrega la pone él: arranca sin fecha, con un botón para usar la que da el stock. */
-function cotEntregaPara(){ return cotLibre() ? String((document.getElementById('f-cot-ent')||{}).value||'') : cotEntregaDesde(); }
-function cotEntPoner(f){ var e=document.getElementById('f-cot-ent'); if(e) e.value=f; cotEntBotones(); try{ fxLadosProgramar(); }catch(x){} }
-function cotEntBotones(){
-  var el=document.getElementById('f-cot-ent-bt'), v=String((document.getElementById('f-cot-ent')||{}).value||''), d=cotEntregaDesde(); if(!el) return;
-  var h=[['','Sin fecha']].concat(d ? [[d,'La que da el stock: '+cotDiaSem(d)]] : []).map(function(o){ return '<button type="button" class="'+(o[0]===v ? 'on' : '')+'" data-f="'+o[0]+'" onclick="cotEntPoner(this.getAttribute(\'data-f\'))">'+esc(o[1])+'</button>'; }).join('')+'<span style="font-size:.74rem;color:var(--muted);align-self:center">'+(v ? 'entrega desde el '+esc(cotDiaSem(v)) : 'sale sin fecha')+'</span>';
-  if(el._h!==h){ el.innerHTML=h; el._h=h; }
-}
-function cotDesdePintar(){
-  var el=document.getElementById('f-cot-desde'); if(!el || docTipoSel()!=='COT') return;
-  var w=document.getElementById('cot-ent-w'), li=cotLibre(); if(w) w.hidden=!li; el.style.display=li ? 'none' : ''; var hi=document.getElementById('f-cot-desde-h'); if(hi) hi.textContent=li ? '(opcional)' : '(lo dice el cuadrito del stock: solo para mostrar)'; if(li){ var fe=document.getElementById('f-cot-ent'); if(fe) fe.min=diaNegocio(); cotEntBotones(); return; }
-  var d=cotEntregaDesde();
-  var h=d ? ('<span>🚚</span><span>desde el <b>'+esc(cotDiaSem(d))+'</b><br><small>el primer día con camión y stock para todo, como dice el cuadrito</small></span>')
-          : '<span>🚚</span><span><b>a confirmar</b><br><small>sale cuando el cuadrito de cada producto dice el día (saldo cargado y cupo en el camión)</small></span>';
-  if(el._h!==h){ el.innerHTML=h; el._h=h; }
-}
+/* 🚚 (30/12, dueño: «elimina elegir fecha de la cotización, así no nos comprometemos a nada… ¿qué pasa si el cliente decide el sábado y va a querer para ese sábado?») La cotización
+   NO lleva día de entrega, para nadie: ni en el formulario, la imagen, el texto ni al reabrir una de antes. Dice que se coordina al confirmar. No volver a poner una fecha acá. */
+var COT_ENTREGA_TXT='La entrega se coordina al confirmar la compra.';
 /* Guardar (desde `submitPedido`, que con 🧾 viene derecho acá). Valida lo de una cotización, la deja en la cola y abre la imagen. */
 function cotSubmit(){
   clearErr();
@@ -33576,14 +33549,13 @@ function cotSubmit(){
     try{ sinPre[0].e.focus(); sinPre[0].e.scrollIntoView({block:'center'}); }catch(e){}
     return;
   }
-  var hoy=diaNegocio(), vence=val('f-cot-vence'), entF=cotLibre() ? val('f-cot-ent') : '';
-  if(entF && entF<hoy){ markErr('f-cot-ent'); toast('🚚 La entrega no puede ser antes de hoy. Cambiala o dejala sin fecha.','err'); return; }
+  var hoy=diaNegocio(), vence=val('f-cot-vence');
   if(!(cotLibre() && !vence) && (!/^\d{4}-\d{2}-\d{2}$/.test(vence) || vence<hoy)){ markErr('f-cot-vence'); toast('🗓️ Poné hasta cuándo vale la cotización (de hoy en adelante).','err'); try{ document.getElementById('f-cot-vence').focus(); }catch(e){} return; }
   var total=0; prods.forEach(function(x){ total=r2(total+(Number(x.precio)||0)*(Number(x.cant)||1)); });
   var ts=Date.now();
   var c={ id:cotUid(), ts:ts, dia:hoy, num:'', tienda:cotTiendaDe(vend), vendedor:nombreCanonico(vend)||vend, cliente:cli, celular:cel,
           productos:prods.map(function(x){ return { desc:x.desc, medida:x.medida||'', codigo:x.codigo||'', cant:Number(x.cant)||1, precio:r2(Number(x.precio)||0) }; }),
-          total:total, vence:vence, entregaDesde:cotEntregaPara(), estado:'abierta', motivo:'', pedido:'', prox:diaHabilMas(hoy, COT_PROX_HABILES),
+          total:total, vence:vence, entregaDesde:'', estado:'abierta', motivo:'', pedido:'', prox:diaHabilMas(hoy, COT_PROX_HABILES),
           llamadas:[], bot:'', botT:0, rev:0 };
   var r=cotGuardarDurable(c);
   if(!r){ toast('No se pudo guardar una copia segura en este aparato: la cotización NO se guardó y sigue en el formulario. Liberá espacio del navegador y volvé a tocar Guardar.','err',12000); return; }
@@ -33678,9 +33650,9 @@ function cotImagenDibujar(c, cv){
   var anchoNom=W-2*PAD-2*IN-240;
   ctx.font=F(800,30);
   var filas=prods.map(function(x){ var L=cotEnvolver(ctx, String(x.desc||'').trim()+(x.medida?(' '+x.medida):''), anchoNom, 2); return { x:x, L:L, h:34+L.length*38+30+26 }; });
-  var hHead=250, hPara=146, hProds=filas.length ? filas.reduce(function(s,f){ return s+f.h; }, 0) : 90, hTot=124+(K.li ? 62 : 0), hInfo=c.vence ? 152 : c.entregaDesde ? 90 : 6,   // 🗓️ (30/12) sin ninguna de las dos fechas, ni un renglón
+  var hHead=250, hPara=146, hProds=filas.length ? filas.reduce(function(s,f){ return s+f.h; }, 0) : 90, hTot=124+(K.li ? 62 : 0), hInfo=c.vence ? 90 : 6,   // 🗓️ (30/12) sin fecha, ni un renglón
       hPie=118;
-  var H=hHead+hPara+hProds+36+hTot+34+hInfo+hPie;
+  var H=hHead+hPara+hProds+36+hTot+34+hInfo+hPie+28;
   cv.width=W; cv.height=H; ctx=cv.getContext('2d');
   ctx.textBaseline='alphabetic'; ctx.textAlign='left';
   ctx.fillStyle='#f4f8fb'; ctx.fillRect(0,0,W,H);
@@ -33726,12 +33698,11 @@ function cotImagenDibujar(c, cv){
     ctx.font=F(700,28); ctx.fillStyle='#64748b'; ctx.fillText(tit, PAD+36, yy);
     var w=ctx.measureText(tit+' ').width; ctx.font=F(800,30); ctx.fillStyle='#16302e'; ctx.fillText(cotEnvolver(ctx, txt, W-2*PAD-36-w, 1)[0], PAD+36+w, yy);
   };
-  if(c.vence || c.entregaDesde) linea('#00B5AD', 'Entrega:', c.entregaDesde ? ('desde el '+cotDiaSem(c.entregaDesde)) : 'a coordinar', y+30);
-  if(c.vence) linea('#c2620a', 'Vale hasta:', 'el '+cotDiaSem(c.vence), y+92);
+  if(c.vence) linea('#c2620a', 'Vale hasta:', 'el '+cotDiaSem(c.vence), y+30);
   y+=hInfo;
   ctx.fillStyle='#dbe7e6'; ctx.fillRect(PAD, y, W-2*PAD, 2);
   ctx.textAlign='center'; ctx.font=F(600,26); ctx.fillStyle='#475569';
-  ctx.fillText('Para confirmar, respondé a este WhatsApp. Precios en bolivianos.', W/2, y+62);
+  ctx.fillText('Para confirmar, respondé a este WhatsApp. Precios en bolivianos.', W/2, y+58); ctx.fillText(COT_ENTREGA_TXT, W/2, y+98);
   ctx.textAlign='left';
   return cv;
 }
@@ -33750,8 +33721,7 @@ function cotTexto(c){
   L.push('');
   if(K.li) L.push('Precio de lista: ~'+cotBs(K.li)+'~ · ahorrás '+cotBs(r2(K.li-c.total)));
   L.push('*'+(K.cb ? 'Total combo' : 'Total')+': '+cotBs(c.total)+'*',
-         c.vence || c.entregaDesde ? '🚚 '+(c.entregaDesde ? ('Entrega desde el '+cotDiaSem(c.entregaDesde)) : 'Entrega: a coordinar') : null,
-         c.vence ? '🗓️ Vale hasta el '+cotDiaSem(c.vence) : null, '', 'Para confirmar, respondé a este WhatsApp. Precios en bolivianos.');
+         c.vence ? '🗓️ Vale hasta el '+cotDiaSem(c.vence) : null, '', COT_ENTREGA_TXT+' Para confirmar, respondé a este WhatsApp. Precios en bolivianos.');
   L=L.filter(function(l){ return l!==null; });
   return L.join('\n');
 }
@@ -36447,9 +36417,9 @@ function fxDerPintar(){
       '<div class="sb">'+(_DC ? ('<b>'+esc(_DC.sb)+'</b>') : esc(tipo==='OC'?'Pedido':(tipo==='ATC'?'🎧 ATC':(tipo==='COT'?'🧾 Cotización':'🏪 Reposición'))))+(v?(' · '+esc(v)):'')+'</div></div></div>';
   var avOn=avisaFormOn();   // 📦 (propuesta 76) la fecha es la de volver a llamar
   var cotF=(tipo==='COT');   // 🧾 (mejora 251) sin entrega ni cobro: hasta cuándo vale y desde cuándo se entrega
-  if(cotF){ var _cv=val('f-cot-vence'), _cd=''; try{ _cd=cotEntregaPara(); }catch(eC){}
+  if(cotF){ var _cv=val('f-cot-vence');
     h+='<div class="fx-fila"><span class="i">🗓️</span><span>'+(_cv?('vale hasta el <b>'+esc(cotDiaSem(_cv))+'</b>'):(cotLibre() ? 'sin fecha de vencimiento' : '<span class="vacio">sin «vale hasta»</span>'))+'</span></div>'+
-       '<div class="fx-fila"><span class="i">🚚</span><span>'+(_cd?('entrega desde el '+esc(cotDiaSem(_cd))):(cotLibre() ? 'sin fecha de entrega' : '<span class="vacio">entrega a confirmar</span>'))+'</span></div>'; }
+       '<div class="fx-fila"><span class="i">🚚</span><span>entrega a coordinar</span></div>'; }
   if(!tienda && !cotF) h+='<div class="fx-fila"><span class="i">'+(avOn?'📦':'🚚')+'</span><span>'+(avOn?'Avisa cuándo · llamar ':'')+(f?('<b>'+esc(['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][dowDe(f)]+' '+f.slice(8,10)+'/'+f.slice(5,7))+'</b>'+((t && !avOn)?(' · turno '+esc(t)):'')):'<span class="vacio">sin fecha</span>')+'</span></div>'+
       '<div class="fx-fila"><span class="i">📍</span><span>'+(zona?esc(zona):'<span class="vacio">sin zona</span>')+'</span></div>';
   if(cel) h+='<div class="fx-fila"><span class="i">📞</span><span>'+esc(cel)+'</span></div>';
@@ -60296,7 +60266,6 @@ function saldoAvisosPintarYa(filas){
       saldoCajaPintar(f.box, saldoVeredictoFila(f, sinId, fecha));
       f.box._firma=f.g+'|'+f.total;
     });
-    try{ cotDesdePintar(); }catch(e){}   // 🧾 (mejora 251) «Entrega desde» de la cotización = la misma cuenta
     try{ psFranjaPintar(); }catch(e){}   // 🎨 (16/11, mejora 390) la franja de los saldos, una vez
     fxLadosProgramar();   // 🖥️ (§4ig) los íconos del pedido en vivo
   }catch(e){ /* el cuadrito nunca rompe el formulario */ }
@@ -78191,7 +78160,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-30-h';
+var PANEL_V='2026-12-30-i';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
