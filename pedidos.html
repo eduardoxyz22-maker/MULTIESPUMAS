@@ -6463,7 +6463,7 @@ tr.stk-late td{ animation:stkLate 1.1s ease-in-out 4; }
 .mdd-bar i{display:block;height:100%;background:#fde68a;border-radius:9px;transition:width .4s}
 .mdd small{display:block;margin-top:5px;font-size:.78rem;opacity:.95;line-height:1.35}
 .mdd small b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.mdd .mdd-otro{opacity:.85;font-size:.72rem}
+.mdd .mdd-otro{opacity:1;font-size:.76rem}.mdd-2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.mdd-2 span{padding:5px 11px;border-radius:10px;background:#ffffff2b;font-size:.8rem;font-weight:650;white-space:nowrap}.mdd-2 b{font-weight:900}.mdd-cab.mdd-m{margin-top:10px;padding-top:10px;border-top:1px solid #ffffff4d}
 .mdd-como{margin-top:6px;font-size:.78rem}
 .mdd-como summary{cursor:pointer;font-weight:700;color:#e0fffb;width:max-content;max-width:100%}
 .mdd-como[open] summary{margin-bottom:6px}
@@ -51422,13 +51422,13 @@ function metaDiaDatos(v, dia){
   dia=dia||diaNegocio(); var ym=dia.slice(0,7);
   var mt=ccmMetas(ym); if(!mt.ok) return null;
   var mm=ccmMetaDe(mt.vd, v), mi=mm[0], pr=mm[1]; if(!(mi>0 || pr>0)) return null;
-  var K=misComisionCuenta(ym), k=normNombre(v), antes=0, hoy=0, nHoy=0, otro=0, nOtro=0, otroYm='';
+  var K=misComisionCuenta(ym), k=normNombre(v), antes=0, hoy=0, nHoy=0, otro=0, nOtro=0, otroYm='', otroMas=0;
   (K.ventas||[]).forEach(function(x){
     if(normNombre(x.v)!==k || x.est!=='cuenta') return;
     var b=Number(x.bs)||0;
     if(x.reg<dia) antes=r2(antes+b); else if(x.reg===dia){ hoy=r2(hoy+b); nHoy++; }
   });
-  ((K.T && K.T.lista)||[]).forEach(function(x){ if(normNombre(x.v)===k && x.reg===dia && x.ym!==ym){ otro=r2(otro+(Number(x.bs)||0)); nOtro++; if(!otroYm || x.ym<otroYm) otroYm=x.ym; } });
+  ((K.T && K.T.lista)||[]).forEach(function(x){ if(normNombre(x.v)===k && x.reg===dia && x.ym!==ym){ otro=r2(otro+(Number(x.bs)||0)); nOtro++; if(otroYm && x.ym!==otroYm) otroMas=1; if(!otroYm || x.ym<otroYm) otroYm=x.ym; } });
   var tienda=sucursalDeVendedor(v, dia), dom=TIENDAS_DOMINGO.indexOf(tienda)>=0, fin=pryFinDeMes(ym);
   var W=metaDiaPesos(dom, ym), dias=[], suma=0;
   for(var f=dia, i=0; f<=fin && i<40; f=stockSumarDias(f,1), i++) if(metaDiaHabil(f, dom)){ var w=W.w[dowDe(f)]; dias.push({ f:f, w:w }); suma+=w; }
@@ -51441,7 +51441,7 @@ function metaDiaDatos(v, dia){
     var par=(falta>0.005 && dias.length) ? Math.ceil(falta/dias.length-1e-9) : 0;
     return { meta:meta, falta:falta, dia:md, parejo:par, queda:Math.max(0, r2(md-hoy)), llego:falta<=0.005, cubrio:md>0 && hoy>=md-0.005 };
   };
-  var o={ v:nombreCanonico(v)||v, dia:dia, ym:ym, tienda:tienda, dom:dom, mi:mi, pr:pr, antes:antes, hoy:hoy, nHoy:nHoy, otro:otro, nOtro:nOtro, otroYm:otroYm,
+  var o={ v:nombreCanonico(v)||v, dia:dia, ym:ym, tienda:tienda, dom:dom, mi:mi, pr:pr, antes:antes, hoy:hoy, nHoy:nHoy, otro:otro, nOtro:nOtro, otroYm:otroYm, otroMas:otroMas,
           hoyHabil:hoyHabil, peso:peso, suma:suma, dias:dias, W:W, cerrado:!!K.cerrado, pres:una(pr), min:una(mi) };
   o.rel = (peso>0 && suma>0 && dias.length) ? Math.round(peso*dias.length/suma*100)/100 : 0;   // el peso de hoy contra el promedio de los días que quedan
   o.prin = o.pres || o.min;                                                                      // la que se muestra grande: el presupuesto, si tiene
@@ -51458,6 +51458,9 @@ function metaDiaHtml(v){
   var B=function(n){ return fmtBs0(n).replace(' ', ' '); }, P=D.prin, nom=D.prinQue==='pres' ? 'el presupuesto' : 'la mínima';
   var dow=META_DIA_DOW[dowDe(D.dia)], mes=metaDiaMesTxt(D.ym);
   var h='<div class="mdd" id="mis-meta" data-meta="'+(P ? P.dia : 0)+'" data-hoy="'+D.hoy+'">';
+  /* 🛒 (30/12, Midori: «hoy llevo vendiendo 20580, no 2580»; dueño: «sí») Con algo que se entrega en otro mes, primero TODO lo que vendió hoy y a qué mes va cada parte;
+     la meta de este mes, debajo. Las cuentas no cambian. */
+  if(D.otro>0.005) h+='<div class="mdd-cab">🛒 Hoy vendiste <b>'+B(r2(D.hoy+D.otro))+'</b></div><div class="mdd-2"><span><b>'+B(D.hoy)+'</b> para '+esc(mes)+'</span><span><b>'+B(D.otro)+'</b> para '+esc(metaDiaMesTxt(D.otroYm))+(D.otroMas ? ' y después' : '')+'</span></div><small class="mdd-otro">Cada venta cuenta en el mes en que se entrega.</small>';
   if(!D.hoyHabil){
     h+='<div class="mdd-cab">🎯 Hoy ('+esc(dow)+') no es día hábil en tu tienda</div>'+
        '<small>Lo que vendas igual suma al mes'+(D.hoy>0.005 ? (': hoy llevás <b>'+B(D.hoy)+'</b>') : '')+'. '+
@@ -51474,11 +51477,10 @@ function metaDiaHtml(v){
       return 'para '+q+' faltan <b>'+B(o.queda)+'</b>';
     };
     var l2=[linea(D.pres, 'el presupuesto'), linea(D.min, 'la mínima')].filter(Boolean).join(' · ');
-    h+='<div class="mdd-cab">🎯 Hoy: llevás <b>'+B(D.hoy)+'</b> de <b>'+B(P.dia)+'</b></div>'+
+    h+='<div class="mdd-cab'+(D.otro>0.005 ? ' mdd-m' : '')+'">🎯 '+(D.otro>0.005 ? 'Meta de '+esc(mes)+' para hoy: ' : 'Hoy: llevás ')+'<b>'+B(D.hoy)+'</b> de <b>'+B(P.dia)+'</b></div>'+
        '<div class="mdd-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct*100)+'" aria-label="Lo vendido hoy contra la meta del día"><i style="width:'+Math.round(pct*100)+'%"></i></div>'+
        '<small>'+ccmCap(l2)+'</small>';
   }
-  if(D.otro>0.005) h+='<small class="mdd-otro">+ '+B(D.otro)+' cargado hoy que se entrega en '+esc(metaDiaMesTxt(D.otroYm))+': cuenta para ese mes.</small>';
   h+='<details class="mdd-como"><summary>¿cómo se calcula?</summary>'+metaDiaCuentaHtml(D)+'</details>';
   return h+'</div>';
 }
@@ -78180,7 +78182,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-30-k';
+var PANEL_V='2026-12-30-l';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

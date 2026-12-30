@@ -115,9 +115,9 @@ function PREPARAR(){
   console.log('── 5. En «Tu día» ──');
   r = await ev(async () => { await _ver('Isabel Robledo'); var d=document.querySelector('#mis-meta details'); var antes=_txt('mis-meta'); if(d) d.open=true; await _esperar(30);
     return { txt:antes, abierto:_txt('mis-meta'), top:_txt('mis-top'), com:_txt('mis-com') }; });
-  chk('5a · «🎯 Hoy: llevás Bs 1.500 de Bs 4.000», con la barra, debajo de «💰 Tu comisión»', /🎯 Hoy: llevás Bs 1\.500 de Bs 4\.000/.test(r.txt) && (r.top||'').indexOf(r.com)>=0 && (r.top||'').indexOf(r.com) < (r.top||'').indexOf('🎯 Hoy'), r.txt);
+  chk('5a · «🎯 Meta de noviembre para hoy: Bs 1.500 de Bs 4.000», con la barra, debajo de «💰 Tu comisión»', /🎯 Meta de noviembre para hoy: Bs 1\.500 de Bs 4\.000/.test(r.txt) && (r.top||'').indexOf(r.com)>=0 && (r.top||'').indexOf(r.com) < (r.top||'').indexOf('🎯 Hoy'), r.txt);
   chk('5b · «Para el presupuesto faltan Bs 2.500 · para la mínima faltan Bs 167»', /Para el presupuesto faltan Bs 2\.500 · para la mínima faltan Bs 167/.test(r.txt), r.txt);
-  chk('5c · lo de diciembre se dice: «+ Bs 3.000 cargado hoy que se entrega en diciembre: cuenta para ese mes»', /\+ Bs 3\.000 cargado hoy que se entrega en diciembre: cuenta para ese mes/.test(r.txt), r.txt);
+  chk('5c · primero TODO lo vendido hoy, y a qué mes va cada parte (30/12, Midori: «hoy llevo 20580 no 2580»)', /Hoy vendiste Bs 4\.500 Bs 1\.500 para noviembre Bs 3\.000 para diciembre Cada venta cuenta en el mes en que se entrega/.test(r.txt.replace(/[\s\u00a0]+/g,' ')) && /Meta de noviembre para hoy: Bs 1\.500 de Bs/.test(r.txt.replace(/[\s\u00a0]+/g,' ')), r.txt);
   chk('5d · «¿cómo se calcula?»: presupuesto 160.000 − vendido hasta ayer 100.000 = falta 60.000 ÷ 15 días = Bs 4.000; la mínima igual',
     /Presupuesto de noviembre Bs 160\.000 − Vendido hasta ayer Bs 100\.000 = Falta para fin de mes Bs 60\.000 ÷ Días hábiles que quedan \(con hoy\) 15 = Parejo por día Bs 4\.000 = Meta de hoy Bs 4\.000/.test(r.abierto)
     && /Mínima de noviembre Bs 125\.000/.test(r.abierto) && /Todos los días pesan lo mismo/.test(r.abierto), r.abierto);
