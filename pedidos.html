@@ -14164,51 +14164,56 @@ function fcliDatos(){
     L.push({ d:d, nom:fcliNombre(d), med:m, n:n, pr:pr, li:li>pr ? li : pr, foto:prodFotoDe({ desc:d, medida:m, codigo:co }) });
   });
   var li=0, pr=0; L.forEach(function(x){ li=r2(li+x.li*x.n); pr=r2(pr+x.pr*x.n); });
-  return { L:L, li:li, pr:pr, ah:r2(li-pr), pct:descPct(li, pr), cliente:((document.getElementById('f-cliente')||{}).value||'').trim(), cel:((document.getElementById('f-celular')||{}).value||'').trim(), v:v, tienda:cotTiendaDe(v), marca:cotMarcaTxt({ vendedor:v, productos:L.map(function(x){ return { desc:x.d }; }) }), dia:diaNegocio() };
+  return { L:L, li:li, pr:pr, ah:r2(li-pr), pct:descPct(li, pr), cliente:((document.getElementById('f-cliente')||{}).value||'').trim(), cel:((document.getElementById('f-celular')||{}).value||'').trim(), marca:cotMarcaTxt({ vendedor:v, productos:L.map(function(x){ return { desc:x.d }; }) }), dia:diaNegocio() };
 }
-function fcliFotos(L){
-  return Promise.all(L.map(function(x){ return new Promise(function(res){ if(!x.foto){ res(null); return; } var i=new Image(), f=setTimeout(function(){ res(null); }, 6000); i.onload=function(){ clearTimeout(f); res(i); }; i.onerror=function(){ clearTimeout(f); res(null); }; i.src=prodFotoSrc(x.foto, true); }); }));
+function fcliImgs(S){
+  return Promise.all(S.map(function(src){ return new Promise(function(res){ if(!src){ res(null); return; } var i=new Image(), f=setTimeout(function(){ res(null); }, 6000); i.onload=function(){ clearTimeout(f); res(i); }; i.onerror=function(){ clearTimeout(f); res(null); }; i.src=src; }); }));
 }
-function fcliDibujar(D, F, logo){
-  var W=1080, P=56, uno=D.L.length===1, hay=D.ah>0.005, ctx=imgCanvas(10,10).getContext('2d'), TE='#0b5e59', TX='#16302e', GR='#5b6f7a';
-  var foto1=uno && F[0], cab=232, nomL=uno ? imgRenglones(ctx, D.L[0].nom, W-4*P, 800, 50) : [], hP=uno ? ((foto1 ? 430 : 40)+nomL.length*58+76) : (D.L.length*176+24), hT=hay ? 268 : 170, H=cab+34+hP+30+hT+30+172;
-  var cv=imgCanvas(W, H), c=cv.getContext('2d'); c.fillStyle='#eef6f5'; c.fillRect(0,0,W,H);
-  imgDegrade(c, 0, 0, W, cab); imgLogoPoner(c, logo, W-P, 46, 62);
-  imgTexto(c, hay ? 'PRECIO ESPECIAL' : 'PRECIO', P, 82, W-440, 700, 26, '#c9f5f0'); imgTexto(c, D.marca, P, 146, W-440, 900, 60, '#fff');
-  imgTexto(c, D.cliente ? 'Para '+fcliNombre(D.cliente) : fmtFecha(D.dia), P, 196, W-2*P, 600, 31, '#fff');
+/* La marca que ve el cliente: el logo de Heaven, el de Sueña, o los dos si el pedido mezcla (dueño, 30/12: «¿por qué logo multiespumas?»). */
+function fcliMarcas(m){ var L=[]; if(/Heaven/.test(m)) L.push('heaven'); if(/Sueña/.test(m)) L.push('suena'); return L; }
+function fcliDibujar(D, F, G){
+  var W=1080, P=56, uno=D.L.length===1, hay=D.ah>0.005, ctx=imgCanvas(10,10).getContext('2d'), TX='#16302e', GR='#5b6f7a', MK=fcliMarcas(D.marca), az=MK.length===1 && MK[0]==='suena';
+  var K=az ? { a:'#2f86cf', b:'#1f66a8', c:'#173f73', te:'#1a5b99', fo:'#eef4fb', bo:'#d3e1f0', cu:'#1b5f9f', cl:'#dcecfb', am:'#ffee9e', at:'#5c4a00', ba:'#ffd93b' } : { a:'#00B5AD', b:'#0f766e', c:'#1e3a5f', te:'#0b5e59', fo:'#eef6f5', bo:'#d5e6e4', cu:'#0b7f77', cl:'#d6f7f3', am:'#fff3dc', at:'#8a4b00', ba:'#ffd98a' }, TE=K.te;
+  var foto1=uno && F[0], cab=236, nomL=uno ? imgRenglones(ctx, D.L[0].nom, W-4*P, 800, 50) : [], hP=uno ? ((foto1 ? 430 : 40)+nomL.length*58+76) : (D.L.length*176+24), hT=hay ? 268 : 170, H=cab+34+hP+30+hT+30+126;
+  var cv=imgCanvas(W, H), c=cv.getContext('2d'); c.fillStyle=K.fo; c.fillRect(0,0,W,H);
+  var g=c.createLinearGradient(0, 0, W, cab); g.addColorStop(0, K.a); g.addColorStop(.5, K.b); g.addColorStop(1, K.c); c.fillStyle=g; c.fillRect(0, 0, W, cab);
+  var x0=P, dos=MK.length>1; MK.forEach(function(k, i){ var im=(G||[])[i]; if(i){ c.fillStyle='rgba(255,255,255,.45)'; c.fillRect(x0+26, cab/2-46, 2, 92); x0+=54; }
+    if(im){ var al=k==='heaven' ? (dos ? 116 : 152) : (dos ? 78 : 112), an=im.width*al/im.height; try{ c.drawImage(im, x0, (cab-al)/2, an, al); }catch(e){} x0+=an; }
+    else { c.font=imgFuente(900, 54); var tm=k==='heaven' ? 'Heaven' : 'Sueña'; imgTexto(c, tm, x0, cab/2+20, 0, 900, 54, '#fff'); x0+=c.measureText(tm).width; } });
+  var aR=W-P-x0-36; var nc=D.cliente ? imgRenglones(c, 'para '+fcliNombre(D.cliente), aR, 600, 29) : []; if(nc.length>2) nc=[nc[0], nc[1]+'…'];   // un nombre largo va en dos renglones
+  imgTexto(c, hay ? 'Precio especial' : 'Precio', W-P, [134, 112, 94][nc.length], aR, 800, 44, '#fff', 'right'); nc.forEach(function(l, i){ imgTexto(c, l, W-P, (nc.length>1 ? 138 : 158)+i*36, aR, 600, 29, '#fff', 'right'); });
   var caja=function(x, y, w, h, r, col, bor){ c.fillStyle=col; imgRedondo(c, x, y, w, h, r); c.fill(); if(bor){ c.strokeStyle=bor; c.lineWidth=2; c.stroke(); } };
   var poner=function(im, x, y, w, h){ var k=Math.min(w/im.width, h/im.height), a=im.width*k, b=im.height*k; try{ c.drawImage(im, x+(w-a)/2, y+(h-b)/2, a, b); }catch(e){} };
   var tacha=function(t, x, y, peso, px, col, al, max){ var q=imgTexto(c, t, x, y, max, peso, px, col, al), a=c.measureText(t).width, x0=al==='right' ? x-a : x; c.strokeStyle=col; c.lineWidth=Math.max(2, q/13); c.beginPath(); c.moveTo(x0-3, y-q*.34); c.lineTo(x0+a+3, y-q*.34); c.stroke(); return a; };
-  var y=cab+34; caja(P, y, W-2*P, hP, 30, '#fff', '#d5e6e4');
+  var y=cab+34; caja(P, y, W-2*P, hP, 30, '#fff', K.bo);
   if(uno){ var x=D.L[0], yy=y+(foto1 ? 28 : 0); if(foto1){ poner(F[0], P+50, yy, W-2*P-100, 372); yy+=402; } else yy+=22;
     nomL.forEach(function(l){ yy+=54; imgTexto(c, l, W/2, yy, W-3*P, 800, 50, TX, 'center'); });
     imgTexto(c, [x.med, x.n>1 ? x.n+' unidades a '+cotBs(x.pr)+' c/u' : ''].filter(Boolean).join('  ·  '), W/2, yy+48, W-3*P, 600, 32, GR, 'center');
   } else D.L.forEach(function(x, i){ var y0=y+12+i*176, tx=P+272; if(i){ c.fillStyle='#e3eeec'; c.fillRect(P+28, y0, W-2*P-56, 2); }
-    if(F[i]) poner(F[i], P+26, y0+20, 222, 136); else { caja(P+34, y0+30, 206, 116, 20, '#eef6f5'); imgTexto(c, x.nom.charAt(0), P+137, y0+108, 0, 800, 56, '#9cc9c4', 'center'); }
+    if(F[i]) poner(F[i], P+26, y0+20, 222, 136); else { caja(P+34, y0+30, 206, 116, 20, K.fo); imgTexto(c, x.nom.charAt(0), P+137, y0+108, 0, 800, 56, K.te, 'center'); }
     var ls=imgRenglones(c, x.nom, 400, 800, 31).slice(0, 2), b=y0+(ls.length>1 ? 58 : 76); ls.forEach(function(l, j){ imgTexto(c, l, tx, b+j*38, 400, 800, 31, TX); });
     imgTexto(c, [x.med, x.n>1 ? x.n+' unidades' : ''].filter(Boolean).join(' · '), tx, b+ls.length*38+2, 400, 600, 26, GR);
-    var xr=W-P-32; if(x.li>x.pr+0.005){ tacha(cotBs(r2(x.li*x.n)), xr, y0+64, 600, 27, '#7c8d97', 'right', 250); imgTexto(c, cotBs(r2(x.pr*x.n)), xr, y0+112, 260, 800, 42, TE, 'right'); imgTexto(c, '−'+descNum(descPct(x.li, x.pr))+' %', xr, y0+146, 0, 700, 25, '#8a4b00', 'right'); }
+    var xr=W-P-32; if(x.li>x.pr+0.005){ tacha(cotBs(r2(x.li*x.n)), xr, y0+64, 600, 27, '#7c8d97', 'right', 250); imgTexto(c, cotBs(r2(x.pr*x.n)), xr, y0+112, 260, 800, 42, TE, 'right'); imgTexto(c, '−'+descNum(descPct(x.li, x.pr))+' %', xr, y0+146, 0, 700, 25, K.at, 'right'); }
     else imgTexto(c, cotBs(r2(x.pr*x.n)), xr, y0+100, 260, 800, 40, TE, 'right'); });
   y+=hP+30;
-  if(hay){ var iz=390, xd=P+iz, wd=W-2*P-iz; caja(P, y, W-2*P, hT, 30, '#0b7f77'); c.save(); imgRedondo(c, P, y, W-2*P, hT, 30); c.clip(); c.fillStyle='#fff3dc'; c.fillRect(P, y, iz, hT); c.restore();
-    c.fillStyle='#eef6f5'; [y, y+hT].forEach(function(q){ c.beginPath(); c.arc(xd, q, 20, 0, Math.PI*2); c.fill(); }); c.strokeStyle='rgba(255,255,255,.9)'; c.lineWidth=4; c.setLineDash([12,11]); c.beginPath(); c.moveTo(xd, y+30); c.lineTo(xd, y+hT-30); c.stroke(); c.setLineDash([]);
+  if(hay){ var iz=390, xd=P+iz, wd=W-2*P-iz; caja(P, y, W-2*P, hT, 30, K.cu); c.save(); imgRedondo(c, P, y, W-2*P, hT, 30); c.clip(); c.fillStyle=K.am; c.fillRect(P, y, iz, hT); c.restore();
+    c.fillStyle=K.fo; [y, y+hT].forEach(function(q){ c.beginPath(); c.arc(xd, q, 20, 0, Math.PI*2); c.fill(); }); c.strokeStyle='rgba(255,255,255,.9)'; c.lineWidth=4; c.setLineDash([12,11]); c.beginPath(); c.moveTo(xd, y+30); c.lineTo(xd, y+hT-30); c.stroke(); c.setLineDash([]);
     imgTexto(c, 'Precio de lista', P+34, y+58, 0, 600, 28, '#6a5a3f'); tacha(cotBs(D.li), P+34, y+102, 700, 38, '#6a5a3f', 'left', iz-70);
-    imgTexto(c, 'Ahorrás', P+34, y+166, 0, 700, 30, '#8a4b00'); imgTexto(c, cotBs(D.ah), P+34, y+222, iz-66, 900, 54, '#8a4b00');
-    imgTexto(c, 'Tu precio', xd+42, y+72, 0, 700, 36, '#d6f7f3'); var parejo=D.L.every(function(x){ return Math.abs(descPct(x.li, x.pr)-D.pct)<0.011; }), bt='−'+descNum(D.pct)+' %'; if(parejo){ c.font=imgFuente(900, 40); var bw=c.measureText(bt).width+44; caja(W-P-34-bw, y+28, bw, 64, 18, '#ffd98a'); imgTexto(c, bt, W-P-34-bw/2, y+74, 0, 900, 40, '#5c3300', 'center'); }
+    imgTexto(c, 'Ahorrás', P+34, y+166, 0, 700, 30, K.at); imgTexto(c, cotBs(D.ah), P+34, y+222, iz-66, 900, 54, K.at);
+    imgTexto(c, 'Tu precio', xd+42, y+72, 0, 700, 36, K.cl); var parejo=D.L.every(function(x){ return Math.abs(descPct(x.li, x.pr)-D.pct)<0.011; }), bt='−'+descNum(D.pct)+' %'; if(parejo){ c.font=imgFuente(900, 40); var bw=c.measureText(bt).width+44; caja(W-P-34-bw, y+28, bw, 64, 18, K.ba); imgTexto(c, bt, W-P-34-bw/2, y+74, 0, 900, 40, '#5c3300', 'center'); }
     imgTexto(c, cotBs(D.pr), xd+42, y+196, wd-76, 900, 98, '#fff');
-  } else { caja(P, y, W-2*P, hT, 30, '#0b7f77'); imgTexto(c, 'Tu precio', P+42, y+102, 0, 700, 40, '#d6f7f3'); imgTexto(c, cotBs(D.pr), W-P-42, y+112, 620, 900, 82, '#fff', 'right'); }
+  } else { caja(P, y, W-2*P, hT, 30, K.cu); imgTexto(c, 'Tu precio', P+42, y+102, 0, 700, 40, K.cl); imgTexto(c, cotBs(D.pr), W-P-42, y+112, 620, 900, 82, '#fff', 'right'); }
   y+=hT+30;
-  imgTexto(c, D.v ? 'Te atiende '+D.v+(D.tienda ? ' · '+D.tienda : '') : 'MultiEspumas', W/2, y+44, W-2*P, 700, 32, TX, 'center');
-  imgTexto(c, 'Para confirmar, respondé a este WhatsApp.', W/2, y+90, W-2*P, 600, 28, GR, 'center'); imgTexto(c, 'Precio del '+fmtFecha(D.dia)+' · en bolivianos', W/2, y+130, W-2*P, 500, 25, GR, 'center');
+  imgTexto(c, 'Para confirmar, respondé a este WhatsApp.', W/2, y+44, W-2*P, 700, 31, TX, 'center'); imgTexto(c, 'Precio del '+fmtFecha(D.dia)+' · en bolivianos', W/2, y+86, W-2*P, 500, 25, GR, 'center');
   return cv;
 }
 var FCLI=null;
 function fcliAbrir(){
   var D=fcliDatos(); if(!D.L.length){ toast('Poné el producto y su precio.', 'err'); return; }
   FCLI=D;
-  Promise.all([imgPreparar(), fcliFotos(D.L)]).then(function(R){
+  Promise.all([imgPreparar(), fcliImgs(D.L.map(function(x){ return x.foto ? prodFotoSrc(x.foto, true) : ''; })), fcliImgs(fcliMarcas(D.marca).map(function(k){ return 'marcas/'+k+'-blanco.png'; }))]).then(function(R){
     if(FCLI!==D) return;
-    imgVentana(fcliDibujar(D, R[1], R[0]), { titulo:'Ficha para el cliente', nombre:'precio-'+(D.L[0].nom+(D.cliente ? '-'+D.cliente : '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60),
+    imgVentana(fcliDibujar(D, R[1], R[2]), { titulo:'Ficha para el cliente', nombre:'precio-'+(D.L[0].nom+(D.cliente ? '-'+D.cliente : '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60),
       alt:'Ficha de precio: '+D.L.map(function(x){ return x.nom; }).join(', ')+', '+cotBs(D.pr), nota:'El pedido sigue como estaba. El panel no le manda nada solo al cliente: compartila, copiala o bajala y mandásela vos por WhatsApp.' });
   });
 }
