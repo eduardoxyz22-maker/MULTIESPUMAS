@@ -11,6 +11,7 @@ const P=(id, cli, m, f, doc)=>({ id:id, oc:'11-'+id.replace(/\D/g,'').padStart(3
   nota:'8'+id.replace(/\D/g,'').padStart(3,'0'), fecha:'2026-12-20', productos:[{ desc:'COLCHON TITANIO ICE', medida:'160x190', codigo:'CH1201', cant:1, precio:9000, fdoc:doc||'', fdocn:doc?'55':'' }],
   saldo:9000-m, acuenta:0, pagado:false, ts:TSB(f), metodoPago:'Efectivo '+m+' @'+f+' #70'+id.replace(/\D/g,'') });
 const L=[ P('a1','MARCOS SUÁREZ',600,'2026-11-09','F'), P('a2','ELENA ROJAS',790,'2026-11-10','R'), P('a3','PAOLA VACA',870,'2026-11-11','R'), P('a4','DIEGO PEÑA',910,'2026-11-12','F') ];
+[[['COLCHON TITANIO ICE','160x190','CH1201',1,600]],[['COLCHON SOFT','140x190','',1,790]],[['COLCHON SUEÑA PREMIER DELUXE','140x190','CS1029',1,1475],['SOMIER BAHIA','140x190','CH1506',1,1110]],[['ALMOHADA','50x70','CD1403',2,455]]].forEach((q,i)=>{ const d=L[i].productos[0]; L[i].productos=q.map(a=>({ desc:a[0], medida:a[1], codigo:a[2], cant:a[3], precio:a[4], fdoc:d.fdoc, fdocn:d.fdocn })); const t=q.reduce((a,b)=>a+b[3]*b[4],0), m=[600,790,870,910][i]; L[i].saldo=t-m; L[i].pagado=t===m; });
 
 (async () => {
   const browser = await chromium.launch({ executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args:['--no-sandbox'] });
@@ -18,7 +19,7 @@ const L=[ P('a1','MARCOS SUÁREZ',600,'2026-11-09','F'), P('a2','ELENA ROJAS',79
   const page = await ctx.newPage();
   const errores=[]; page.on('pageerror', e => errores.push(e.message)); let ACEPTAR=true; page.on('dialog', d => ACEPTAR ? d.accept() : d.dismiss());
   await ctx.route(/^https?:\/\//, r => r.abort());
-  await page.addInitScript(()=>{ window.RET2_PRUEBA=1; });
+  await page.addInitScript(()=>{ window.RET2_PRUEBA=1; window.FOTO_PRUEBA=1; });
   await page.clock.setFixedTime(new Date('2026-11-12T19:00:00-04:00'));
   await page.goto('file://' + PEDIDOS, { waitUntil:'load' });
   await page.waitForTimeout(300);
@@ -47,6 +48,7 @@ const L=[ P('a1','MARCOS SUÁREZ',600,'2026-11-09','F'), P('a2','ELENA ROJAS',79
   chk('2. al elegir la persona van todos tildados y el total sale solo', r.tot==='3170' && /3\.170,00/.test(r.num) && /3\.170,00/.test(r.boton) && /todo lo que cobró/.test(r.est) && r.listo==='true,true,false', r);
   chk('3. ⚠️ sin la contraseña no hay dónde escribir el monto ni lo facturado', r.tipoM==='hidden' && await ev(()=>document.getElementById('ret-monto-f').type)==='hidden', r);
   chk('4. separado: con factura 1.510 y con remisión 1.660, en la lista y en los recibos', /Con factura Bs 1\.510,00/.test(r.grupos[0]) && /Con nota de remisión Bs 1\.660,00/.test(r.grupos[1]) && /Facturado Bs 1\.510,00 MARCOS SUÁREZ.*DIEGO PEÑA.*No facturado.*1\.660,00 ELENA ROJAS.*PAOLA VACA/.test(r.caja), r);
+  const pr=await ev(()=>[].map.call(document.querySelectorAll('.r2-co'),e=>e.innerText.replace(/\s+/g,' ').trim())); chk('4b. cada cobro dice qué vendió y el precio de la venta', /Titanio Ice 160×190 Bs 600,00/i.test(pr[0]) && /venta completa/.test(pr[0]) && /2 × Almohada 50×70 Bs 910,00/i.test(pr[1]) && /Premier Deluxe 140×190 Bs 1\.475,00 Somier.*Bs 1\.110,00/i.test(pr[3]) && /de una venta de Bs 2\.585,00/.test(pr[3]), pr);
   chk('5. dice cuánto tiene en la mano y desde cuándo', /3\.170,00 en la mano · 4 cobros, el más viejo de hace 3 días/.test(r.tiene), r);
   if(process.env.FOTO){ await page.locator('#ret-form').screenshot({ path:process.env.FOTO }); }
   await tildar('a3'); r=await v(); chk('6. al destildar baja el total y avisa lo que queda sin entregar', r.tot==='2300' && /quedan Bs 870,00 sin entregar, de 1 cliente/.test(r.est), r);
