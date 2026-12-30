@@ -39923,12 +39923,12 @@ function semanaLlega(x){ var f=String((x&&x.prodF)||'').slice(0,10); return /^\d
 function semanaEntregaDesde(sale){ return sale ? sigDiaHabil(sale) : ''; }
 /* lo que se pide ahora (A) y lo que se pide en la próxima ocasión: hasta cuándo se puede esperar para pedir */
 function semanaPlazos(){
-  var A=diaArranque(), A2=sigDiaHabil(A), s1=saldoSaleDeFabrica(A), s2=saldoSaleDeFabrica(A2);
+  var A=diaArranque(), A2=sigDiaProd(A), s1=saldoSaleDeFabrica(A), s2=saldoSaleDeFabrica(A2);
   return { A:A, sale:s1, E1:semanaEntregaDesde(s1), A2:A2, E2:semanaEntregaDesde(s2) };
 }
 function semanaPlazoTxt(){
   var P=semanaPlazos(), hoy=todayStr(), h=horaCorteTxt(diaSabado(hoy) ? HORA_CORTE_SABADO : HORA_CORTE);
-  return (P.A===hoy ? ('Lo que se pide hoy antes de las '+h) : ((diaHabil(hoy) ? ('Ya pasaron las '+h+': lo que se pide ahora') : 'Lo que se pide ahora')+' arranca el '+nxDiaTxt(P.A)+',') )+
+  return (P.A===hoy ? ('Lo que se pide hoy antes de las '+h) : ((prodHabil(hoy) ? ('Ya pasaron las '+h+': lo que se pide ahora') : 'Lo que se pide ahora')+' arranca el '+nxDiaTxt(P.A)+',') )+
     ' sale de fábrica el '+nxDiaTxt(P.sale)+' ('+(DIAS_PRODUCCION*24)+' h, ese día se recoge) y se entrega desde el '+nxDiaTxt(P.E1)+'.';
 }
 function semanaLinea(p, x){
@@ -40091,7 +40091,7 @@ var SEMANA_GRITO_A='Ernesto', SEMANA_GRITO_CADA_MS=15*60000, SEMANA_GRITO_LS='me
 function semanaGritoHora(f){ return (dowDe(f)===6 ? HORA_CORTE_SABADO : HORA_CORTE)-0.5; }
 function semanaHoraTxt(h){ var m=Math.round((h%1)*60); return Math.floor(h)+':'+(m<10?'0':'')+m; }
 function semanaUrgentes(){
-  var hoy=todayStr(); if(!diaHabil(hoy)) return [];
+  var hoy=todayStr(); if(!prodHabil(hoy)) return [];
   var E2=semanaPlazos().E2;
   return semanaDatos().tot.lineas.filter(function(l){ return SEMANA_ALERTA[l.e] && String(l.p.fecha||'')<E2; });
 }
@@ -40938,7 +40938,7 @@ function admNombres(L, n){ n=n||3; var t=L.slice(0,n).map(function(p){ return St
 var LMP_MEMO={ k:'', s:null, d:null };
 function lmpUltimoDia(x, fecha, esp){
   var A=diaArranque(), ult='';
-  for(var i=0; i<160; i++){ var s=prodSaleDeFabrica(x, A, esp); if(sigDiaHabil(s)<=fecha) ult=A; else break; A=sigDiaHabil(A); }
+  for(var i=0; i<160; i++){ var s=prodSaleDeFabrica(x, A, esp); if(sigDiaHabil(s)<=fecha) ult=A; else break; A=sigDiaProd(A); }
   return ult;
 }
 function lmpDatos(){
@@ -59318,13 +59318,20 @@ function diaHabilMas(f, n){ for(var i=0; i<n; i++) f=sigDiaHabil(f); return f; }
 /* 📥 El día en que logística recoge en Moreno lo que se pide hoy: el día hábil siguiente, a cualquier hora. */
 function saldoDiaRecoge(){ return diaHabilMas(todayStr(), STOCK_DIAS_RECOGIDA); }
 /* 🏭 El día en que sale de la fábrica (y se recoge) lo que arrancó `desde`. */
-function saldoSaleDeFabrica(desde){ return diaHabilMas(desde, DIAS_PRODUCCION); }
+/* 🏭🚫 (30/12, dueño: «toma en cuenta que producción no trabaja sábado… todo pedido de ahora o mañana debe tomar en cuenta que producción recién trabaja desde el lunes»)
+   Los días de PRODUCCIÓN no son los del camión: el sábado se reparte pero no se fabrica (desde `PROD_SIN_SABADO_DESDE`: lo de antes sigue como se calculó) y `PROD_CERRADA` son los
+   días sueltos sin producción. El corte, las 48 h y la medida especial cuentan solo estos días; recoger y entregar siguen con `diaHabil`. ⚠️ El mismo cálculo en el `.gs` (`waPhProd_`). */
+var PROD_SIN_SABADO_DESDE='2026-12-30', PROD_CERRADA={ '2026-12-31':'fin de año' };
+function prodHabil(f){ return diaHabil(f) && !PROD_CERRADA[f] && !(diaSabado(f) && f>=PROD_SIN_SABADO_DESDE); }
+function sigDiaProd(f){ var d=stockSumarDias(f,1); for(var n=0; n<30 && !prodHabil(d); n++) d=stockSumarDias(d,1); return d; }
+function prodHabilMas(f, n){ for(var i=0; i<n; i++) f=sigDiaProd(f); return f; }
+function saldoSaleDeFabrica(desde){ return prodHabilMas(desde, DIAS_PRODUCCION); }
 /* 📐 (29/11, Jarvis #31) Lo que ya se mandó a fabricar para un renglón: una MEDIDA ESPECIAL tarda lo de la temporada (`espDiasProduccion`,
    como en `saldoVeredictoEspecial`), lo demás las 48 h. `esp` (opcional): ya se sabe si es especial. Lo usan el cuadrito del renglón
    🏭 (`saldoVeredictoFab`), «Lo que nos debe la fábrica» (`fdItemsCalc`) y «Semana» (`semanaLlega`). */
 function prodSaleDeFabrica(x, desde, esp){
   if(esp==null){ try{ esp=saldoMedidaEspecial(x); }catch(e){ esp=false; } }
-  return esp ? diaHabilMas(desde, espDiasProduccion(desde)) : saldoSaleDeFabrica(desde);
+  return esp ? prodHabilMas(desde, espDiasProduccion(desde)) : saldoSaleDeFabrica(desde);
 }
 /* 📐 (18/11, el dueño: «cambia las medidas especiales a 5 días, este mes y diciembre») Hasta `ESP_TEMPORADA.hasta` la medida especial
    tarda más: `ESP_TEMPORADA.dias` días hábiles de producción, así el plazo al cliente es ~5 días (sale de fábrica, ese día se recoge y
@@ -59342,7 +59349,7 @@ function diaArranque(cuando){
   var ms=cuando ? new Date(cuando).getTime() : Date.now(), b=new Date(ms-4*3600000);
   var hoy=isoDeTsBolivia(ms), h=b.getUTCHours()+b.getUTCMinutes()/60;
   var corte=diaSabado(hoy) ? HORA_CORTE_SABADO : HORA_CORTE;
-  return (diaHabil(hoy) && h<corte) ? hoy : sigDiaHabil(hoy);
+  return (prodHabil(hoy) && h<corte) ? hoy : sigDiaProd(hoy);
 }
 /* Cómo se cuenta lo que hay que fabricar, para el cuadrito y la pregunta al guardar: qué día se manda a producir (y por qué,
    si no es hoy) y qué día sale de fábrica. (28/09) El dueño preguntó «¿por qué 5 días?»: la cuenta queda a la vista. */
@@ -59353,6 +59360,8 @@ function saldoArrancaTxt(v){
   if(v.arranca===hoy) return fab ? ('🏭 Se manda a producir hoy'+fab+'.') : '';
   var por = FERIADOS[hoy] ? ('Hoy es feriado ('+FERIADOS[hoy]+')')
           : diaDomingo(hoy) ? 'Hoy es domingo'
+          : PROD_CERRADA[hoy] ? ('Hoy producción no trabaja ('+PROD_CERRADA[hoy]+')')
+          : (diaSabado(hoy) && !prodHabil(hoy)) ? 'Producción no trabaja los sábados'
           : diaSabado(hoy) ? ('El sábado se trabaja hasta las '+horaCorteTxt(HORA_CORTE_SABADO))
           : ('Ya pasaron las '+horaCorteTxt(HORA_CORTE));
   return '🕔 '+por+': se manda a producir el '+saldoDiaTxt(v.arranca)+fab+'.';
@@ -59912,7 +59921,7 @@ function saldoVeredictoEspecial(f, sinId, fecha){
   var hoy=todayStr(), v={ k:f.k, cant:f.total, tipo:'especial', color:'azul', sinLibre:true, sinId:sinId||'', cod:f.codOtro||null, x:f.x };
   v.arranca=diaArranque();                     // 🕔 (28/09) la fábrica empieza el día hábil en que trabaja producción
   v.prodDias=espDiasProduccion(v.arranca);      // 📐 (18/11) noviembre y diciembre: más días de producción (ESP_TEMPORADA)
-  v.sale=diaHabilMas(v.arranca, v.prodDias);    // …y sale después: ese día se recoge
+  v.sale=prodHabilMas(v.arranca, v.prodDias);    // …y sale después: ese día se recoge
   var min=saldoMax(proximoDiaEntrega(), stockSumarDias(v.sale, 1));
   saldoPonerDia(v, min, sinId);                // (28/09) sin cupo en 60 días no promete ninguno
   if(fecha && fecha<min) v.fechaCorta=fecha;
