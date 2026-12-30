@@ -14263,7 +14263,7 @@ function fcliDibujar(D, F, G){
      Ninguna letra baja de 31 px: en un celular de 390 son 11 px. */
   var K=az ? { h:['#FFE000','#FFE000','#FFE000'], ht:'#22303a', te:'#22303a', fo:'#fffbe3', bo:'#efe3a4', cu:'#FFE000', bp:'#d9b900', cl:'#22303a', px:'#22303a', am:'#dcf0fb', at:'#14507f', ba:'#22303a', bt:'#FFE000', ic:'#2f86cf', ln:'rgba(34,48,58,.55)' }
     : { h:['#00AEBE','#007E8F','#006F7F'], ht:'#fff', te:'#006877', fo:'#eff7f9', bo:'#d2e7eb', cu:'#007B8C', bp:'#00AEBE', cl:'#fff', px:'#fff', am:'#e9edef', at:'#b5000f', ba:'#E30613', bt:'#fff', ic:'#0093a3', ln:'rgba(255,255,255,.9)' }, TE=K.te;
-  var foto1=uno && F[0], cab=236, nomL=uno ? imgRenglones(ctx, D.L[0].nom, W-4*P, 800, 50) : [], hP=uno ? ((foto1 ? 430 : 40)+nomL.length*58+80) : (D.L.length*190+24), hT=hay ? 278 : 170, H=cab+32+hP+28+hT+28+(D.vig ? 84 : 0)+96;
+  var foto1=uno && F[0], cab=236, nomL=uno ? imgRenglones(ctx, D.L[0].nom, W-4*P, 800, 50) : [], hP=uno ? ((foto1 ? 430 : 40)+nomL.length*58+80) : (D.L.length*190+24), hT=hay ? 278 : 170, H=cab+32+hP+28+hT+28+(D.vig ? 84 : 0)+(D.vig ? 44 : 20);
   var EX=D.ex||[], media=(W-2*P-24)/2, junto=EX.length<2 || EX.every(function(e){ ctx.font=imgFuente(600, 31); return ctx.measureText(e.b).width<=media-124; }), hE=EX.length ? (junto ? 112 : EX.length*112+(EX.length-1)*18)+24 : 0; H+=hE;
   var cv=imgCanvas(W, H), c=cv.getContext('2d'); c.fillStyle=K.fo; c.fillRect(0,0,W,H);
   var g=c.createLinearGradient(0, 0, W, cab); g.addColorStop(0, K.h[0]); g.addColorStop(.5, K.h[1]); g.addColorStop(1, K.h[2]); c.fillStyle=g; c.fillRect(0, 0, W, cab);
@@ -14297,7 +14297,7 @@ function fcliDibujar(D, F, G){
     /* la punteada entera del lado de color (blanca sobre el gris no se veía) y sin un pedacito al final */
     var nd=Math.floor((hT-60-12)/23), ld=12+nd*23, yd=y+(hT-ld)/2; c.fillStyle=K.ln; for(var q=0;q<=nd;q++) c.fillRect(xd, yd+q*23, 4, 12);
     imgTexto(c, 'Precio de lista', P+34, y+62, 0, 600, 33, '#4a5a63'); tacha(cotBs(D.li), P+34, y+108, 700, 40, '#4a5a63', 'left', iz-70);
-    imgTexto(c, 'Ahorrás', P+34, y+182, 0, 700, 34, K.at); imgTexto(c, cotBs(D.ah), P+34, y+242, iz-66, 900, 50, K.at);
+    imgTexto(c, 'Ahorro de', P+34, y+182, 0, 700, 34, K.at); imgTexto(c, cotBs(D.ah), P+34, y+242, iz-66, 900, 50, K.at);
     var bw=0, parejo=D.pj, bt='−'+descNum(D.pct)+' %'; if(parejo){ c.font=imgFuente(900, 42); bw=c.measureText(bt).width+44; caja(W-P-34-bw, y+32, bw, 68, 18, K.ba); imgTexto(c, bt, W-P-34-bw/2, y+80, 0, 900, 42, K.bt, 'center'); }
     imgTexto(c, D.solo ? (D.cn>1 ? 'Total '+D.cn+' combos' : 'Total combo') : (uno ? (D.L[0].n>1 ? 'Total por '+(D.L[0].n===2 ? 'los 2' : D.L[0].n) : 'Tu precio') : 'Total por todo'), xd+42, y+80, wd-76-(bw ? bw+20 : 0), 700, 40, K.cl);
     imgTexto(c, cotBs(D.pr), xd+42, y+242, wd-76, 900, 112, K.px);
@@ -14308,7 +14308,6 @@ function fcliDibujar(D, F, G){
     caja(ex, ey, w, 112, 22, '#fff', K.bo); c.save(); c.translate(ex+26, ey+26); c.scale(2.5, 2.5); c.strokeStyle=K.ic; c.lineWidth=1.7; c.lineJoin='round'; c.lineCap='round'; c.stroke(z); c.restore();
     imgTexto(c, e.a, ex+106, ey+50, w-124, 800, 38, TE); imgTexto(c, e.b, ex+106, ey+90, w-124, 600, 31, GR); });
   y+=hE; if(D.vig){ caja(P, y, W-2*P, 84, 22, '#fff', K.bp); imgTexto(c, 'Precio válido hasta el '+D.vig, W/2, y+55, W-2*P-60, 800, 37, TE, 'center'); y+=84; }
-  imgTexto(c, 'Para pedirlo, respondé a este WhatsApp.', W/2, y+60, W-2*P, 700, 38, TX, 'center');
   return cv;
 }
 /* Vale SIEMPRE hasta el último día del mes (dueño, 30/12: «si no, vendrán con eso en otro mes y los precios cambiarían»). */
@@ -33696,7 +33695,7 @@ function cotImagenDibujar(c, cv){
   var gt=ctx.createLinearGradient(PAD,0,W-PAD,0); gt.addColorStop(0,'#00B5AD'); gt.addColorStop(1,'#0d8f88');
   cotRect(ctx, PAD, y, W-2*PAD, hTot, 24, gt);
   if(K.li){ ctx.fillStyle='#ffffff'; ctx.font=F(600,29); var tl='Precio de lista '+cotBs(K.li), wl=ctx.measureText('Precio de lista ').width, wt=ctx.measureText(tl).width; ctx.fillText(tl, PAD+34, y+54); ctx.fillRect(PAD+34+wl, y+43, wt-wl, 3);
-    ctx.textAlign='right'; ctx.font=F(800,31); ctx.fillText('Ahorrás '+cotBs(r2(K.li-c.total)), W-PAD-34, y+54); ctx.textAlign='left'; y+=62; hTot-=62; }
+    ctx.textAlign='right'; ctx.font=F(800,31); ctx.fillText('Ahorro de '+cotBs(r2(K.li-c.total)), W-PAD-34, y+54); ctx.textAlign='left'; y+=62; hTot-=62; }
   ctx.fillStyle='#ffffff'; ctx.font=F(800,32); ctx.fillText(K.cb ? 'Total combo' : 'Total', PAD+34, y+74);
   ctx.textAlign='right'; ctx.font=F(900,54); ctx.fillText(cotBs(c.total), W-PAD-34, y+82); ctx.textAlign='left';
   y+=hTot+34;
@@ -33709,7 +33708,7 @@ function cotImagenDibujar(c, cv){
   y+=hInfo;
   ctx.fillStyle='#dbe7e6'; ctx.fillRect(PAD, y, W-2*PAD, 2);
   ctx.textAlign='center'; ctx.font=F(600,26); ctx.fillStyle='#475569';
-  ctx.fillText('Para confirmar, respondé a este WhatsApp. Precios en bolivianos.', W/2, y+58); ctx.fillText(COT_ENTREGA_TXT, W/2, y+98);
+  ctx.fillText('Precios en bolivianos.', W/2, y+58); ctx.fillText(COT_ENTREGA_TXT, W/2, y+98);
   ctx.textAlign='left';
   return cv;
 }
@@ -33726,9 +33725,9 @@ function cotTexto(c){
     L.push('• '+(cant>1?(cant+'× '):'')+String(x.desc||'')+(x.medida?(' '+x.medida):'')+(K.cb ? '' : ' — ')+(K.cb ? '' : cant>1 ? (cotBs(pr)+' c/u = '+cotBs(r2(pr*cant))) : cotBs(pr)));
   });
   L.push('');
-  if(K.li) L.push('Precio de lista: ~'+cotBs(K.li)+'~ · ahorrás '+cotBs(r2(K.li-c.total)));
+  if(K.li) L.push('Precio de lista: ~'+cotBs(K.li)+'~ · ahorro de '+cotBs(r2(K.li-c.total)));
   L.push('*'+(K.cb ? 'Total combo' : 'Total')+': '+cotBs(c.total)+'*',
-         c.vence ? '🗓️ Vale hasta el '+cotDiaSem(c.vence) : null, '', COT_ENTREGA_TXT+' Para confirmar, respondé a este WhatsApp. Precios en bolivianos.');
+         c.vence ? '🗓️ Vale hasta el '+cotDiaSem(c.vence) : null, '', 'Precios en bolivianos. '+COT_ENTREGA_TXT);
   L=L.filter(function(l){ return l!==null; });
   return L.join('\n');
 }
@@ -78167,7 +78166,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-30-i';
+var PANEL_V='2026-12-30-j';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

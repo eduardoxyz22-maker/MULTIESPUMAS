@@ -207,7 +207,7 @@ function PREPARAR(){
       r.cv[0]===1080 && r.cv[1]>700 && r.px[0]<60 && r.px[1]>150 && r.px[2]>150, { cv:r.cv, px:r.px, blanco:r.blanco });
   chk('4e · el texto para copiar: número, marca, para quién, renglones, total, entrega, vale hasta y el pie',
       /Cotización COT 11-014\* · Heaven Colchones/.test(r.texto) && /Para ANA PRUEBA · te atendió Carola Chavez, Tienda Banzer/.test(r.texto) && /2× ALMOHADA 50x70 — Bs 150 c\/u = Bs 300/.test(r.texto) &&
-      /\*Total: Bs 3\.800\*/.test(r.texto) && /La entrega se coordina al confirmar la compra\./.test(r.texto) && !/Entrega desde|🚚/.test(r.texto) && /Vale hasta el sábado 21\/11/.test(r.texto) && /Para confirmar, respondé a este WhatsApp\. Precios en bolivianos\./.test(r.texto), r.texto);
+      /\*Total: Bs 3\.800\*/.test(r.texto) && /La entrega se coordina al confirmar la compra\./.test(r.texto) && !/Entrega desde|🚚/.test(r.texto) && /Vale hasta el sábado 21\/11/.test(r.texto) && /Precios en bolivianos\./.test(r.texto) && !/respondé/.test(r.texto), r.texto);
   chk('4f · NO es una venta: ni un pedido más en la lista (Administración, Contabilidad, Proyección, stock y cupos salen de ahí), ni la cola de pedidos, ni un «save»',
       r.n===0 && r.cupo===0 && r.pend===0 && !r.enState && r.acciones.join()==='cotGuardar', r);
   r = await ev(page, async () => { document.querySelector('#cotv .cotv-acc button:nth-child(3)').click(); var cop=_copiado;

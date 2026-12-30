@@ -88,7 +88,7 @@ function PREPARAR(){
   chk('3. al poner la contraseña, la fecha que se había puesto sola se va: opcional, «Sin fecha» marcado y listo para guardar', r.v==='' && r.rq==='(opcional)' && r.on==='Sin fecha' && /sale sin fecha/.test(r.b) && r.paso===true, r);
   r=await ev(page, async () => { _llenar({ vend:'Eduardo Añez' }); cotFormPintar(); submitPedido(); await _esperar(250); const c=_cot()[0]; return { n:_cot().length, vence:c && c.cot.vence, sv:c && c.cot.sinVence, txt:cotTexto(COT.ultima), h:document.getElementById('cotv-canvas').height, est:cotEstado(COT.ultima) }; });
   chk('4. se guarda sin fecha y lo pide así al servidor', r.n===1 && r.vence==='' && r.sv===1 && r.est==='abierta', r);
-  chk('5. el texto para WhatsApp no dice «Vale hasta» ni un día de entrega, ni deja un renglón suelto', !/Vale hasta|Entrega desde|\d\/\d|null|undefined/.test(r.txt) && /se coordina al confirmar/.test(r.txt) && /Para confirmar/.test(r.txt), r.txt);
+  chk('5. el texto para WhatsApp no dice «Vale hasta» ni un día de entrega, ni deja un renglón suelto', !/Vale hasta|Entrega desde|\d\/\d|null|undefined/.test(r.txt) && /se coordina al confirmar/.test(r.txt) && /Precios en bolivianos/.test(r.txt) && !/respondé/.test(r.txt), r.txt);
   if(FOTO){ const d=await page.evaluate(()=>document.getElementById('cotv-canvas').toDataURL('image/png')); require('fs').writeFileSync(FOTO+'-img.png', Buffer.from(d.split(',')[1],'base64')); }
   const h0=r.h;
   r=await ev(page, () => { closeModal(); COT.filtro='mis'; COT.vend=''; return cotVerImagen ? (cotTodas().map(function(c){ return cotEstado(c); }).join()) : ''; });
