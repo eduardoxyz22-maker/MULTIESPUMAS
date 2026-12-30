@@ -460,7 +460,7 @@ tbody tr:hover{background:var(--teal-lt)}
 .tr4-c{position:relative;display:inline-flex;align-items:center;gap:9px;min-height:40px;margin:6px 0;padding:4px 14px 4px 6px;border-radius:12px;font-size:.86rem;font-weight:700;cursor:pointer;border:1px solid;transition:background .2s,border-color .2s,transform .12s}
 .tr4-c input{position:absolute;opacity:0;width:1px;height:1px}.tr4-c:focus-within{outline:3px solid #0f62d6;outline-offset:2px}.tr4-c:active{transform:scale(.97)}
 .tr4-c i{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:9px;color:#fff;font-style:normal;font-size:1.05rem;font-weight:900;line-height:1}.tr4-c small{font-size:.92em;font-weight:560}
-.tr4-no{color:#a5162f;background:#fff1f3;border-color:#f3bac5}.tr4-no i{background:#c4203f}.tr4-si{color:#045c41;background:#e9f9f1;border-color:#9fd9bd}.tr4-si i{background:#04805a;animation:tr4bien .38s cubic-bezier(.3,1.7,.5,1)}
+.tr4-no{color:#a5162f;background:#fff1f3;border-color:#f3bac5}.tr4-no i{background:#c4203f}.tr4-c em{padding:7px 13px;border-radius:9px;color:#fff;background:#a5162f;font-style:normal;font-weight:750;white-space:nowrap;box-shadow:0 2px 0 #6d0d1f}.tr4-c:hover em{background:#8a1127}.tr4-no{padding-right:5px}.tr4-no b{font-weight:900}.tr4-si{color:#045c41;background:#e9f9f1;border-color:#9fd9bd}.tr4-si i{background:#04805a;animation:tr4bien .38s cubic-bezier(.3,1.7,.5,1)}
 @keyframes tr4bien{from{transform:scale(.3) rotate(-25deg)}}@media(prefers-reduced-motion:reduce){.tr4-si i{animation:none}}
 #mis-lista,#cho-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(520px,100%),1fr));gap:12px;align-items:start}
 #mis-lista .cho-card,#cho-lista .cho-card{margin-bottom:0}
@@ -52068,10 +52068,10 @@ function tr4Cuando(t){ var x=/^\d{4}-(\d\d)-(\d\d)[ T]*(\d\d:\d\d)?/.exec(tsFmt(
 function tr4CasillaHtml(p){
   if(!tr4Entra(p)) return '';
   var m=tr4De(p), pid=esc(String(p.id));
-  /* ✗/✓ (30/12, dueño: «¿no debería decir cargado al TR4, una X, y un bien cuando tiqueen?») la frase no cambia; cambia la marca */
-  return '<label class="tr4-c '+(m?'tr4-si':'tr4-no')+'" data-tr4-id="'+pid+'" onclick="event.stopPropagation()" title="'+(m?'Ya está en el TR4: tocá para sacar la marca':'Todavía no está en el TR4: tocá cuando lo cargues')+'">'+
-    '<input type="checkbox" '+(m?'checked ':'')+'onchange="tr4Marcar(\''+pid+'\', this.checked)" aria-label="Cargado al TR4"><i aria-hidden="true">'+(m?'✓':'✗')+'</i>'+
-    '<span>Cargado al TR4'+(m && m.t ? ('<small> · '+esc(tr4Cuando(m.t))+'</small>') : (m ? '<small> · registrada</small>' : ''))+'</span></label>';
+  /* ✗/✓ (30/12, dueño: «si no está cargada al TR4, que diga no cargado al TR4… que lo entiendan y lo tiqueen»): la frase dice el estado y el botón, qué hacer */
+  return '<label class="tr4-c '+(m?'tr4-si':'tr4-no')+'" data-tr4-id="'+pid+'" onclick="event.stopPropagation()" title="'+(m?'Ya está en el TR4: tocá para sacar la marca':'Todavía no está en el TR4: tocá «Ya lo cargué» cuando lo cargues')+'">'+
+    '<input type="checkbox" '+(m?'checked ':'')+'onchange="tr4Marcar(\''+pid+'\', this.checked)" aria-label="'+(m?'Cargado al TR4':'Ya lo cargué al TR4')+'"><i aria-hidden="true">'+(m?'✓':'✗')+'</i>'+
+    '<span>'+(m?'Cargado al TR4':'<b>NO</b> cargado al TR4')+(m && m.t ? ('<small> · '+esc(tr4Cuando(m.t))+'</small>') : (m ? '<small> · registrada</small>' : ''))+'</span>'+(m?'':'<em>Ya lo cargué</em>')+'</label>';
 }
 function tr4HacerItem(v){
   if(!tr4VeVend(v)) return null;

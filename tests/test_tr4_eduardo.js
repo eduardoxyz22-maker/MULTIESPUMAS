@@ -45,7 +45,7 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve(__dirname, '..', 'pedidos.ht
     var p=findById('e1'); var nuevos=heredarMarcas([{ desc:'ESPECIAL SEMIORTOPEDICO', medida:'140x190', codigo:'CH1107', cant:1, precio:1641.5 }], p.productos);
     out.hereda=!!(nuevos[0] && nuevos[0].tr4c);
     tr4Marcar('e1', false); await esperar(80);
-    showMisModal('e1'); await esperar(80); var fc=document.querySelector('#modal-box .tr4-c'); out.fichaCas=!!fc && /✗\s*Cargado al TR4/.test(fc.innerText);
+    showMisModal('e1'); await esperar(80); var fc=document.querySelector('#modal-box .tr4-c'); out.fichaCas=!!fc && /✗\s*NO cargado al TR4\s*Ya lo cargué/.test(fc.innerText);
     if(fc){ var cb=fc.querySelector('input'); cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true})); await esperar(80); }
     var fc2=document.querySelector('#modal-box .tr4-c'); out.fichaCas2=!!fc2 && /✓\s*Cargado al TR4/.test(fc2.innerText); closeModal();
     tr4Marcar('e1', false); await esperar(80); out.sin3=tr4Lista().sin.map(function(p){ return p.id; }).sort();
