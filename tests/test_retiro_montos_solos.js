@@ -18,6 +18,7 @@ const L=[ P('a1','MARCOS SUÁREZ',600,'2026-11-09','F'), P('a2','ELENA ROJAS',79
   const page = await ctx.newPage();
   const errores=[]; page.on('pageerror', e => errores.push(e.message)); let ACEPTAR=true; page.on('dialog', d => ACEPTAR ? d.accept() : d.dismiss());
   await ctx.route(/^https?:\/\//, r => r.abort());
+  if(process.env.NUEVO) await page.addInitScript(()=>{ window.RET2_PRUEBA=1; });
   await page.clock.setFixedTime(new Date('2026-11-12T19:00:00-04:00'));
   await page.goto('file://' + PEDIDOS, { waitUntil:'load' });
   await page.waitForTimeout(300);
@@ -33,7 +34,7 @@ const L=[ P('a1','MARCOS SUÁREZ',600,'2026-11-09','F'), P('a2','ELENA ROJAS',79
     await refrescarEstado(); await new Promise(function(r){ setTimeout(r, 150); });
     showView('conta'); await new Promise(function(r){ setTimeout(r, 150); });
     window._txt=function(sel){ var e=document.querySelector(sel); return e ? e.innerText.replace(/\s+/g,' ').trim() : ''; };
-    window._tipoOn=function(){ var b=[].slice.call(document.querySelectorAll('#ret-tipo-box [data-tipo]')).filter(function(x){ return /var\(--teal\)/.test(x.getAttribute('style')||''); })[0]; return b ? b.getAttribute('data-tipo') : ''; };
+    window._tipoOn=function(){ var b=[].slice.call(document.querySelectorAll('#ret-tipo-box [data-tipo]')).filter(function(x){ return /var\(--teal\)/.test(x.getAttribute('style')||'') || x.getAttribute('aria-pressed')==='true'; })[0]; return b ? b.getAttribute('data-tipo') : ''; };
     window._fijar=function(monto){ var s=document.getElementById('ret-entrega'); s.value='Carola Chavez'; retEntregaCambio(); var m=document.getElementById('ret-monto'); m.value=String(monto); retCobrosPintar(); };
   }, L);
 
@@ -55,6 +56,12 @@ const L=[ P('a1','MARCOS SUÁREZ',600,'2026-11-09','F'), P('a2','ELENA ROJAS',79
   const g=await ev(()=>_g.map(x=>{ var y=retiroDe(x); return [y.tipo,y.monto,(y.notas||[]).join(),(y.tick||[]).map(t=>t.id).join()]; })); chk('9. guarda DOS retiros: 1.510 facturado con sus dos ventas y 1.660 no facturado con las suyas', JSON.stringify(g)===JSON.stringify([['Facturado',1510,'901','a1,a4'],['No facturado',1660,'902','a2,a3']]), g);
   await ev(()=>{ abrirRetiros(); }); await page.selectOption('#ret-entrega','Carola Chavez'); await ev(()=>{ RETIROS=[]; EFE_MEMO=null; retCobrosPintar(); }); await page.fill('#ret-monto','1390'); r=await v(); chk('10. poniendo el monto primero, se tildan solos como siempre', r.tipo==='Ambos' && r.f==='600' && /✅/.test(r.est), r);
   await page.selectOption('#ret-entrega','Isabel Robledo'); r=await v(); chk('11. cambiar de persona no borra un monto escrito', r.tot==='1390', r);
+  if(process.env.NUEVO){ r=await ev(()=>{ abrirRetiros(); return { b:_txt('#r2-ir'), f:_txt('#r2-falta'), vac:_txt('#ret-cobros'), ab:document.querySelector('.r2-tipo').open }; });
+    chk('N1. vacío: dice qué falta y no abre «Cambiar»', /Registrar retiro/.test(r.b) && /quién entrega/.test(r.f) && /Elegí primero/.test(r.vac) && !r.ab, r);
+    await page.selectOption('#ret-entrega','Carola Chavez'); await page.click('.r2-todos'); r=await ev(()=>({ b:_txt('#r2-ir'), t:document.querySelector('.r2-todos').textContent, ab:document.querySelector('.r2-tipo').open }));
+    chk('N2. «Tildar todos» y el botón dice el total', /3\.170,00/.test(r.b) && r.t==='Destildar todos' && !r.ab, r);
+    await page.fill('#ret-nota-nueva','1'); await page.fill('#ret-nota-nueva-r','2'); await ev(()=>{ retLeerForm(); RET_FORM.fotos=['X']; ret2Pie(); }); r=await ev(()=>_txt('#r2-falta')); chk('N3. con todo cargado dice que está listo', /Todo listo/.test(r), r);
+    if(process.env.FOTO2){ await ev(()=>{ RETIROS=[]; [['FERNANDO PEINADO','Facturado',1250],['Carola Chavez','No facturado',860]].forEach(function(a,i){ RETIROS.push(filaDeRetiro({ id:'__ret_'+i+'__', fecha:'2026-11-1'+i, entrega:a[0], retira:'Eduardo Añez', monto:a[2], notas:['88'+i], tipo:a[1], fotos:[], obs:'', tick:[] })); }); abrirRetiros(); }); await page.selectOption('#ret-entrega','Carola Chavez'); await page.screenshot({ path:process.env.FOTO2, fullPage:false }); } }
   chk('12. sin errores de página', !errores.length, errores);
   console.log('\n'+PASS+' bien · '+FAIL+' mal'); await browser.close(); process.exit(FAIL?1:0);
 })();

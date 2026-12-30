@@ -237,6 +237,27 @@ input.err,textarea.err,select.err{border-color:var(--red);box-shadow:0 0 0 3px v
 .ret-queda{min-height:50px;box-sizing:border-box;display:flex;align-items:center;font-size:1.3rem;font-weight:800;color:#3f2b73}.ret-queda small{font-size:.82rem;font-weight:600;color:#5a6b74}.ret-queda.mal{color:#b42318}.ret-queda .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .ret-dif{font-size:.82rem;font-weight:700;color:#8a4b00;margin:4px 0}.ret-dif[hidden],.ret-suma2[hidden]{display:none!important}.ret-gente{list-style:none;margin:8px 0 12px;padding:0}.ret-gente li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid rgba(20,60,70,.12);font-size:.86rem;color:#22383f}.ret-gente li span{min-width:0;overflow-wrap:anywhere}.ret-gente small{color:#7a5200;font-size:.76rem}.ret-gente b{white-space:nowrap}.ret-gente0{margin:8px 0 12px;font-size:.84rem;color:#5a6b74}
 .ret-suma2{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:#eef4f5;color:#22383f;font-size:.88rem}.ret-usar{border:1px solid #b7791f;background:#fff;color:#7c4b00;border-radius:9px;font:inherit;font-size:.8rem;font-weight:800;padding:0 12px;min-height:38px;margin-left:6px;cursor:pointer}.ret-usar:focus-visible{outline:3px solid #0b7f77;outline-offset:2px}@media(pointer:coarse){.ret-usar{min-height:44px}}
+/* 💵✨ el retiro en tres pasos (`.r2`) */
+#retiros-overlay.r2{--ti:#172c46;--gr:#4d6076;--li:#dfe8ef;--te:#00746c;background:#e6edf2!important;color:var(--ti)}#retiros-overlay.r2>.no-print:first-child{background:linear-gradient(135deg,#1c2b4a,#101c36)!important}#retiros-overlay.r2>.no-print:first-child :is(select,input){color:#0b5e59!important}#retiros-overlay.r2>.no-print:first-child .btn[onclick*="copiar" i]{color:#0b5e59!important}
+.r2 .r2-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px;max-width:1280px;margin:0 auto 18px;align-items:start;font-variant-numeric:tabular-nums}.r2-ed{grid-column:1/-1;margin:0;font-weight:700;color:#8a4b00}.r2-col{display:grid;gap:16px;min-width:0}
+.r2-c,.r2 #ret-lista .cua-box{background:#fff;border:0;border-radius:20px;padding:18px;box-shadow:0 3px 0 #c9d6e0,0 12px 23px -12px #04081740,0 0 0 1px #0000000d;min-width:0;box-sizing:border-box}
+.r2-c>header{display:flex;align-items:center;gap:12px;margin-bottom:14px}.r2-n{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:13px;background:#dff7f4;color:#00776f}.r2-i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.r2-c h4{margin:0;font-size:1.18rem;font-weight:800;letter-spacing:-.025em;color:#102f40}.r2-c header p{margin:2px 0 0;font-size:.84rem;color:var(--gr)}
+.r2 .r2-c .lb{display:block;margin:0 0 5px;font-size:.82rem;font-weight:700;color:#33505f}.r2-c .field{margin:0;min-width:0!important}.r2 .r2-c :is(input:not([type=checkbox]),select){width:100%;box-sizing:border-box;min-height:48px;border:1px solid #cbd8e1;border-radius:12px;background:#fff;color:var(--ti);font-size:1rem}.r2 .r2-c :is(input,select,button,summary):focus-visible,.r2-pie button:focus-visible{outline:3px solid #0aa596;outline-offset:2px}
+.r2-quien{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}.r2 #ret-dep .btn{min-height:44px;border-radius:11px}
+.r2-vac{margin:0 0 12px;padding:14px;border-radius:13px;background:#f1f6f8;color:#3b5361;font-size:.9rem;line-height:1.45}.r2-lh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:.86rem;color:var(--gr)}
+.r2-todos,.r2-otro,.r2-can{border:1px solid #abded6;border-radius:11px;background:linear-gradient(147deg,#faffff,#daf6f0);color:#006058;font:inherit;font-size:.86rem;font-weight:700;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap}
+.r2-l{display:grid;gap:8px}.r2-co{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--li);border-radius:14px;background:#fbfdfe;cursor:pointer;transition:background .15s,border-color .15s}.r2-co.on{background:#ecfaf6;border-color:#7fcfc2}.r2-co.ret-cob-mal{background:#fff4f2;border-color:#f0b4ab}.r2-co input{width:24px;height:24px;margin:0;accent-color:#00857a}
+.r2-cx{min-width:0;line-height:1.35}.r2-cx>b{display:block;font-size:.95rem;font-weight:750;overflow-wrap:anywhere}.r2-cx>small{font-size:.82rem;color:var(--gr)}.r2-cx>br{display:none}.r2-cx>span{display:block;margin-top:3px}.r2-cm{text-align:right;white-space:nowrap}.r2-cm>b{display:block;font-size:1rem;font-weight:800}
+.r2 .ret-cob-doc{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:99px;font-size:.76rem;font-weight:700;background:#eef2f5;color:#4d6076}.r2 .ret-cob-doc.f{background:#d9f3ee;color:#00594f}.r2 .ret-cob-doc.r{background:#ece4fa;color:#4f3690}
+.r2-tot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:14px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#0c6f68,#0a4f5c);color:#fff}.r2-tot label{flex:1 1 170px;font-size:1.02rem;font-weight:750}.r2 .r2-tot .num-money{flex:1 1 170px}.r2 .r2-tot .num-money input{font-size:1.35rem;font-weight:800;text-align:right;color:#0b3d3a}.r2 .r2-c .r2-tot .num-money{max-width:none}
+.r2-tot #r2-est:empty{display:none}.r2-tot #r2-est{flex:1 1 100%;font-size:.88rem;font-weight:700}.r2-tot #r2-est.no{padding:9px 12px;border-radius:11px;background:#fff3dc;color:#6b4200}
+.r2-tipo{margin-bottom:12px;border:1px solid var(--li);border-radius:13px;background:#f7fafc}.r2-tipo>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:4px 14px;box-sizing:border-box;cursor:pointer;list-style:none;font-size:.92rem}.r2-tipo>summary::-webkit-details-marker{display:none}.r2-tipo>summary i{font-style:normal;font-weight:700;color:var(--te);text-decoration:underline;text-underline-offset:3px;font-size:.86rem}.r2-tipo>p,.r2-ay{margin:0 14px 12px;font-size:.84rem;color:var(--gr)}.r2-ay{margin-inline:0}
+.r2-seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:7px;padding:4px 14px 10px}.r2-seg button{min-height:44px;border:1px solid #cbd8e1;border-radius:11px;background:#fff;color:#33505f;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}.r2-seg button[aria-pressed=true]{background:#00786f;border-color:#00786f;color:#fff}
+.r2 .ret-dos{gap:12px;margin:0 0 10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}.r2 .ret-lado{padding:14px;border-radius:16px}.r2 .ret-lado h4{display:flex;align-items:center;gap:8px;font-size:1rem}.r2 .ret-lado h4 .r2-i{width:20px;height:20px}.r2 .ret-lado h4{margin-bottom:10px}.r2 .r2-gr input{font-size:1.3rem;font-weight:800;color:#0b5e59}.r2 .ret-queda{min-height:48px;font-size:1.35rem}
+.r2-nro{margin-bottom:12px}.r2 .ret-lado .r2-nro{margin-bottom:0}.r2-nf{display:flex;gap:8px}.r2-nf input{flex:1;min-width:0}.r2-nf input:placeholder-shown+.r2-otro{display:none}.r2-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px}.r2-chips span{display:inline-flex;align-items:center;gap:2px;padding-left:12px;border-radius:99px;background:#e2ecf3;font-weight:750;font-size:.9rem}.r2-chips button{border:0;background:none;color:#a5263c;font:inherit;font-weight:800;min-width:36px;min-height:36px;cursor:pointer}
+.r2-foto{margin:4px 0 10px}.r2-foto .fotos>.btn{min-height:52px;width:100%!important;border:2px dashed #9fc9c4!important;border-radius:14px;background:#f4fbfa!important;color:#0b5e59!important;font-size:.95rem;font-weight:750}.r2-obs>summary{min-height:44px;display:flex;align-items:center;font-size:.88rem;font-weight:700;color:var(--te);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.r2-pie{display:grid;gap:8px}.r2-ir{display:flex;align-items:center;justify-content:center;gap:12px;min-height:58px;border:0;border-radius:16px;background:linear-gradient(160deg,#10897d,#006a63);color:#fff;font:inherit;font-size:1.05rem;font-weight:750;cursor:pointer;box-shadow:inset 0 1px 0 #60d4bf,0 3px 0 #00594f,0 8px 16px rgba(0,100,92,.25)}.r2-ir:not(.listo){background:linear-gradient(160deg,#3f7f7a,#2f6664);box-shadow:0 3px 0 #264f4e}.r2-ir b{font-size:1.15rem}.r2-ir:active{transform:translateY(1px)}#r2-falta{margin:0;text-align:center;font-size:.88rem;font-weight:650;color:#7a4300}#r2-falta.ok{color:#00694f}
+.r2 #ret-lista{max-width:1280px;margin:0 auto}.r2 #ret-lista .cua-box{margin-bottom:16px}.r2 #ret-lista .cua-t{font-size:1.1rem;font-weight:800;letter-spacing:-.02em;color:#102f40;text-transform:none}.r2 #ret-lista :is(th,td){padding:12px 10px;border-bottom:1px solid var(--li);vertical-align:middle}.r2 #ret-lista th{background:#f1f6f8;color:#33505f;font-size:.78rem}.r2 #ret-lista tbody tr:hover{background:#f6fbfb}.r2 #ret-lista .rowbtn{min-width:44px;min-height:44px;border:1px solid #cbd8e1;border-radius:11px;background:#fff}@media(prefers-reduced-motion:reduce){.r2-co{transition:none}}
 .lp-pq{display:inline-flex;align-items:center;gap:10px;margin-left:auto}.lp-co{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:2px 0 10px;padding:12px 14px;border:1px solid #0b7f77;border-radius:var(--r-md);background:#f1fbfa;color:#16302e}#lp-combo[hidden]{display:none!important}
 .lp-ct{display:grid;gap:1px;min-width:0}.lp-ct b{font-size:.92rem}.lp-ct small{font-size:.78rem;color:#4d606b}.lp-cp{display:flex;align-items:baseline;gap:8px;margin-left:auto;font-variant-numeric:tabular-nums}.lp-cp s{color:#4d606b;font-size:.84rem}.lp-cp b{font-size:1.15rem;color:#0b5e59}.lp-cp em{font-style:normal;font-weight:800;font-size:.78rem;padding:2px 7px;border-radius:7px;background:#ffd98a;color:#5c3300}
 .lp-cb{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#0b7f77;color:#fff;font:inherit;font-weight:800;font-size:.88rem;cursor:pointer}.lp-ok{font-weight:800;color:#0b6b3a}
@@ -24935,6 +24956,7 @@ function retFormVacio(){
 }
 function abrirRetiros(){
   RET_FORM=retFormVacio(); try{ fotoErrOlvidar('retAdjuntarFoto'); }catch(e){}
+  if(ret2Va()){ var yo=retAlcance(); if(yo && !esVendedorLite(yo)) RET_FORM.entrega=nombreCanonico(yo)||yo; }   // la vendedora entrega lo suyo
   var m=document.getElementById('ret-mes'); if(m && !m.value) m.value=diaNegocio().slice(0,7);
   document.getElementById('retiros-overlay').style.display='flex';
   llenarSelectRetVendedor();
@@ -25037,17 +25059,75 @@ function retCobrosDatos(R){
   var suma=0; sim.pend.forEach(function(c){ if(set[retTickClave(retTickDe(c))]) suma=r2(suma+r2(c.m-c.cub)); });
   return { sim:sim, tick:tick, set:set, suma:suma, monto:monto>0 ? r2(monto) : 0 };
 }
+/* 💵✨ (30/12, dueño: «no me gusta la interfaz, no se ve simple para llenar a los vendedores… no tiene el nuevo diseño») EL RETIRO EN TRES PASOS: quién entrega,
+   qué cobros, el recibo. SOLO presentación: los mismos campos (ids), las mismas cuentas y el mismo guardado. El tipo (facturado / no facturado / los dos) sale de lo
+   tildado y se cambia en «Cambiar». Los colores y las tarjetas son los del Cuadre nuevo (carpeta 22). */
+function ret2Va(){ return vdVa('RET2_PRUEBA'); }
+var R2_ICO={ per:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.600-6.500 8-6.500s8 2.500 8 6.500', bil:'M3 7h18v11H3zM3 10.500h18M7 15h3', rec:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', doc:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4', cam:'M4 8h3.500L9 5.500h6L16.500 8H20v11H4zM12 16.500a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', ok:'M5 12.500l4.500 4.500L19 7.500' };
+function r2Ico(k){ return '<svg class="r2-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+R2_ICO[k]+'"/></svg>'; }
+function r2Paso(n, ico, tit, ayuda, cuerpo, cls){ return '<section class="r2-c '+(cls||'')+'"><header><span class="r2-n">'+r2Ico(ico)+'</span><div><h4>'+tit+'</h4>'+(ayuda ? '<p>'+ayuda+'</p>' : '')+'</div></header>'+cuerpo+'</section>'; }
+function ret2Form(R, editando){
+  var fs=compsArr(R.fotos);
+  return '<div class="r2-f">'+(editando ? '<p class="r2-ed">✏️ Estás corrigiendo un retiro ya registrado.</p>' : '')+'<div class="r2-col">'+
+    r2Paso(1, 'per', '¿Quién entrega?', '', '<div class="r2-quien"><div class="field"><label class="lb" for="ret-entrega">Entrega</label><select id="ret-entrega" onchange="retEntregaCambio()"></select></div>'+
+      '<div class="field"><label class="lb" for="ret-retira">Recibe</label><input type="text" id="ret-retira" value="'+esc(R.retira)+'" autocomplete="off" oninput="retLeerForm();retDepPintar();ret2Pie()"></div>'+
+      '<div class="field"><label class="lb" for="ret-fecha">Fecha</label><input type="date" id="ret-fecha" value="'+esc(R.fecha)+'" onchange="retCobrosPintar()"></div></div><div id="ret-dep"></div>')+
+    r2Paso(2, 'bil', '¿Qué cobros entrega?', 'Tildá los clientes. El total se suma solo.', '<div id="ret-cobros"></div>'+
+      '<div class="r2-tot"><label for="ret-monto">Total que entrega</label><div class="num-money"><input type="text" inputmode="decimal" autocomplete="off" id="ret-monto" value="'+esc(R.monto)+'" placeholder="0" oninput="retCobrosPintar()"></div><div id="r2-est"></div></div>')+
+    '</div><div class="r2-col">'+
+    r2Paso(3, 'rec', 'El recibo', 'El que firma quien entrega la plata.', '<div id="ret-tipo-box"></div>'+
+      '<div class="r2-foto"><b class="lb">Foto del recibo</b>'+compTiraHtml(R.fotos, 'retQuitarFoto', 'retAdjuntarFoto()', '')+riaFormHtml(R)+'</div>'+
+      '<details class="r2-obs"'+(R.obs ? ' open' : '')+'><summary>Agregar una observación</summary><input type="text" id="ret-obs" aria-label="Observación" value="'+esc(R.obs)+'" placeholder="Ej. faltó el recibo 730, lo trae mañana" autocomplete="off"></details>')+
+    '<div class="r2-pie"><button type="button" class="r2-ir" id="r2-ir" onclick="guardarRetiroForm()"></button><p id="r2-falta" role="status"></p>'+(editando ? '<button type="button" class="r2-can" onclick="cancelarEdicionRetiro()">Cancelar</button>' : '')+'</div>'+
+    '</div></div>';
+}
+function ret2Todos(){ var L=document.querySelectorAll('#ret-cobros input[data-k]'), faltan=[].some.call(L, function(i){ return !i.checked; }); [].forEach.call(L, function(i){ i.checked=faltan; }); retTickToggle(); }
+function ret2Cobros(box, D){
+  var est=document.getElementById('r2-est'), R=RET_FORM; if(est){ est.innerHTML=''; est.className=''; }
+  if(!D){ box.innerHTML='<p class="r2-vac">Elegí primero quién entrega.</p>'; return; }
+  if(!D.sim.pend.length){ box.innerHTML='<p class="r2-vac ret-cob-vacio">'+esc(R.entrega)+' no tiene cobros en efectivo sin entregar hasta el '+esc(fmtFecha(R.fecha))+'. Si es plata de un mes anterior, poné la <b>fecha del día en que se entregó</b>.</p>'; return; }
+  var todos=D.sim.pend.every(function(c){ return D.set[retTickClave(retTickDe(c))]; });
+  box.innerHTML='<div class="r2-lh"><span>'+D.sim.pend.length+' sin entregar</span><button type="button" class="r2-todos" onclick="ret2Todos()">'+(todos ? 'Destildar todos' : 'Tildar todos')+'</button></div><div class="r2-l">'+D.sim.pend.map(function(c){
+    var k=retTickClave(retTickDe(c)), p=c.p, on=!!D.set[k], dv=docEfeDe(p), av=retCobroAvisos(c, dv, on ? R.tipo : ''), otro=(normNombre(p.vendedor)!==normNombre(R.entrega)) ? ' · venta de '+(nombreCanonico(p.vendedor)||p.vendedor||'') : '';
+    return '<label class="r2-co ret-cob'+(on ? ' on' : '')+(av.mal ? ' ret-cob-mal' : '')+'"><input type="checkbox" data-k="'+esc(k)+'"'+(on ? ' checked' : '')+' onchange="retTickToggle()"><span class="r2-cx"><b>'+esc(p.cliente||'—')+'</b><small>'+esc(fmtFechaCorta(c.f))+(p.nota ? ' · nota '+esc(p.nota) : '')+esc(otro)+'</small>'+av.html+'</span>'+
+      '<span class="r2-cm"><b>'+fmtBs(r2(c.m-c.cub))+'</b><span class="ret-cob-doc '+(dv==='F' ? 'f' : dv==='R' ? 'r' : 'x')+'">'+(dv==='F' ? 'con factura' : dv==='R' ? (docVentaDe(p) ? 'con remisión' : 'sin factura') : 'factura sin anotar')+'</span></span></label>'; }).join('')+'</div>';
+  if(!est) return; var dif=r2(D.suma-D.monto);
+  if(!D.monto) return; est.className='ret-cob-suma '+(Math.abs(dif)<0.005 ? 'ok' : 'no');
+  est.innerHTML=Math.abs(dif)<0.005 ? '✅ Coincide con lo tildado' : 'Lo tildado suma '+fmtBs(D.suma)+': '+(dif<0 ? 'faltan ' : 'sobran ')+fmtBs(Math.abs(dif))+'.'+(D.suma>0.005 ? ' <button type="button" class="ret-usar" onclick="retUsarTildado()">Usar '+fmtBs(D.suma)+'</button>' : '');
+}
+function ret2Tipo(box, R, T, editando){
+  var dep=retEsDeposito(R.retira), que=dep ? 'N° del comprobante' : 'N° de recibo', nada=!(T.F.n || T.R.n), prop=T.F.bs ? String(r2(T.F.bs)) : '', hayM=parseMonto(R.monto||'')>0, abierto=!!R.tipoMano || (nada && hayM);   // sale solo; se abre si la persona lo cambia o si lo tildado no alcanza para saberlo
+  var campo=function(L, r){ return '<div class="r2-nro"><label class="lb" for="ret-nota-nueva'+(r ? '-r' : '')+'">'+que+'</label>'+(L.length ? '<div class="r2-chips">'+L.map(function(n, i){ return '<span>'+esc(n)+'<button type="button" onclick="retQuitarNota'+(r ? 'R' : '')+'('+i+')" aria-label="Quitar el '+esc(n)+'">✕</button></span>'; }).join('')+'</div>' : '')+
+    '<div class="r2-nf">'+(r ? '<input type="text" inputmode="numeric" id="ret-nota-nueva-r"' : '<input type="text" inputmode="numeric" id="ret-nota-nueva"')+' value="'+esc((r ? R.notaTmpR : R.notaTmp)||'')+'" placeholder="Ej. 732" autocomplete="off" oninput="ret2Pie()" onkeydown="retNotaTecla'+(r ? 'R' : '')+'(event)"><button type="button" class="r2-otro" onclick="retAgregarNota'+(r ? 'R' : '')+'()">＋ Otro</button></div></div>'; };
+  var gente=function(L){ return L.length ? '<ul class="ret-gente">'+L.map(function(q){ return '<li><span>'+esc(q.n)+(q.x ? ' <small>factura sin anotar</small>' : '')+'</span><b>'+fmtBs(q.bs)+'</b></li>'; }).join('')+'</ul>' : ''; };
+  var bt=function(v, l){ return '<button type="button" data-tipo="'+v+'" aria-pressed="'+(R.tipo===v)+'" onclick="retSetTipo(\''+v+'\')">'+l+'</button>'; };
+  var dos=R.tipo==='Ambos', h='<details class="r2-tipo"'+(abierto ? ' open' : '')+'><summary><span>'+(nada && !hayM && !R.tipoMano ? 'Facturado o no facturado: sale solo al tildar los cobros' : dos ? '<b>Dos '+(dep ? 'partes' : 'recibos')+'</b>: uno facturado y otro no facturado' : (dep ? '<b>Un comprobante</b>' : '<b>Un recibo</b>')+' · '+(R.tipo==='Facturado' ? 'Facturado' : 'No facturado'))+'</span><i>Cambiar</i></summary><div class="r2-seg">'+bt('Facturado', 'Facturado')+bt('No facturado', 'No facturado')+(editando ? '' : bt('Ambos', 'Los dos'))+'</div>'+
+    '<p>Facturado: ventas con factura. No facturado: ventas con nota de remisión.</p></details>';
+  if(dos) h+='<div class="ret-dos"><section class="ret-lado f"><h4>'+r2Ico('rec')+'Facturado</h4><div class="num-money r2-gr"><input type="text" inputmode="decimal" autocomplete="off" id="ret-monto-f" aria-label="Cuánto es lo facturado" data-p="'+esc(prop)+'" value="'+esc(String(R.montoF||'').trim() ? R.montoF : prop)+'" placeholder="0" oninput="retLeerForm();retTipoNoFact()"></div><div id="ret-dif-f" class="ret-dif"></div>'+gente(T.F.q||[])+campo(R.notas, false)+'</section>'+
+    '<section class="ret-lado r"><h4>'+r2Ico('doc')+'No facturado</h4><div id="ret-monto-r" class="ret-queda"></div><div id="ret-dif-r" class="ret-dif"></div>'+gente((T.R.q||[]).concat(T.X.q||[]))+campo(R.notasR, true)+'</section></div><div id="ret-suma2" class="ret-suma2"></div>'+(dep ? '<p class="r2-ay">Si hizo un solo depósito por las dos, poné el mismo N° en los dos.</p>' : '');
+  else h+=campo(R.notas, false);
+  box.innerHTML=h; if(dos) retTipoNoFact();
+}
+/* El botón dice cuánto y, abajo, lo que falta. No frena nada: valida `guardarRetiroForm`, como siempre. */
+function ret2Pie(){
+  var b=document.getElementById('r2-ir'), f=document.getElementById('r2-falta'), R=RET_FORM; if(!b || !f || !R) return;
+  var v=function(id){ return String((document.getElementById(id)||{}).value||'').trim(); }, m=parseMonto(v('ret-monto')), dos=R.tipo==='Ambos', dep=retEsDeposito(v('ret-retira')), nro=dep ? 'N° del comprobante' : 'N° de recibo', L=[];
+  if(!v('ret-entrega')) L.push('quién entrega'); if(!v('ret-retira')) L.push('quién recibe'); if(!(m>0)) L.push('los cobros o el total');
+  if(!(R.notas.length || v('ret-nota-nueva'))) L.push(dos ? nro+' de lo facturado' : nro); if(dos && !((R.notasR||[]).length || v('ret-nota-nueva-r'))) L.push(nro+' de lo no facturado'); if(!compsArr(R.fotos).length && !esChoferNombre(v('ret-entrega'))) L.push('la foto');   // a un chofer no se le exige (`retFreno`)
+  b.innerHTML=(R.id ? 'Guardar cambios' : 'Registrar retiro')+(m>0 ? ' <b>'+fmtBs(m)+'</b>' : ''); b.classList.toggle('listo', !L.length); f.innerHTML=L.length ? 'Falta: '+L.map(esc).join(' · ') : '✅ Todo listo'; f.classList.toggle('ok', !L.length);
+}
 /* El total sigue a lo tildado mientras nadie lo haya escrito. */
 function retMontoSeguir(){
   var R=RET_FORM, inp=document.getElementById('ret-monto'); if(!R || !inp || !R.tickMano || R.montoAuto==null) return;
   var D=retCobrosDatos(R); if(!D) return; R.monto=D.suma>0.005 ? String(D.suma) : ''; R.montoAuto=R.monto; inp.value=R.monto; inp.classList.remove('err');
 }
 function retUsarTildado(){ retLeerForm(); RET_FORM.monto=''; RET_FORM.montoAuto=''; RET_FORM.montoF=''; var D=retCobrosDatos(RET_FORM); if(D && !RET_FORM.tickMano){ RET_FORM.tick=D.tick; RET_FORM.tickMano=true; } var i=document.getElementById('ret-monto'), f=document.getElementById('ret-monto-f'); if(i) i.value=''; if(f) f.value=f.getAttribute('data-p')||''; retCobrosPintar(); }
-function retCobrosPintar(){ try{ if(RET_FORM){ retLeerForm(); retMontoSeguir(); retTipoPintar(); } }catch(e){} retCobrosPintar0(); try{ retTipoPintar(); }catch(e){} }   // 🧷 (27/11) el tipo primero: el ⛔ de cada renglón depende de él
+function retCobrosPintar(){ try{ if(RET_FORM){ retLeerForm(); retMontoSeguir(); retTipoPintar(); } }catch(e){} retCobrosPintar0(); try{ retTipoPintar(); }catch(e){} ret2Pie(); }   // 🧷 (27/11) el tipo primero: el ⛔ de cada renglón depende de él
 function retCobrosPintar0(){
   var box=document.getElementById('ret-cobros'); if(!box || !RET_FORM) return;
   retLeerForm();
   var D=retCobrosDatos(RET_FORM);
+  if(ret2Va()){ ret2Cobros(box, D); return; }
   if(!D){ box.innerHTML=''; return; }
   var quien=RET_FORM.entrega;
   if(!D.sim.pend.length){
@@ -25150,6 +25230,7 @@ function retTipoPintar(){
     R.tipo = (T.F.n && T.R.n && !editando) ? 'Ambos' : (T.F.n && !T.R.n) ? 'Facturado' : (!T.F.n && T.R.n) ? 'No facturado' : R.tipo;
   }
   if(editando && R.tipo==='Ambos') R.tipo='Facturado';
+  if(ret2Va()){ ret2Tipo(box, R, T, editando); return; }
   var tipoBtn=function(t, lbl){
     var on=(R.tipo===t);
     return '<button type="button" class="btn btn-sm" data-tipo="'+esc(t)+'" style="'+(on?'background:var(--teal);color:#fff':'background:#fff;border:1px solid var(--gray-md);color:var(--muted)')+
@@ -25207,6 +25288,7 @@ function retTipoNoFact(){
   el.classList.toggle('mal', tot>0 && !(mr>0.005));
   pon('ret-dif-f', dif(mf, sF, 'con factura')); pon('ret-dif-r', dif(mr, sR, 'con remisión o sin anotar'));
   pon('ret-suma2', tot>0 ? 'Entrega <b>'+fmtBs(tot)+'</b> = facturado '+fmtBs(mf)+' + no facturado '+fmtBs(mr) : '');
+  ret2Pie();
 }
 function retAgregarNotaR(){
   retLeerForm();
@@ -25551,7 +25633,8 @@ function renderRetiros(){
   var fotoBox = compTiraHtml(R.fotos, 'retQuitarFoto', 'retAdjuntarFoto()',
     'Hasta '+COMP_MAX+': la <b>foto del recibo</b> y, si hace falta, el <b>comprobante</b> del depósito.');
 
-  document.getElementById('ret-form').innerHTML=
+  document.getElementById('retiros-overlay').classList.toggle('r2', ret2Va());
+  document.getElementById('ret-form').innerHTML=ret2Va() ? ret2Form(R, editando) :
     '<div class="cua-box">'+
       '<div class="cua-t">'+(editando?'✏️ Editando un retiro':'➕ Registrar un retiro de efectivo')+'</div>'+
       '<div class="filters" style="margin-bottom:10px">'+
