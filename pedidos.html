@@ -14164,7 +14164,7 @@ function descFila(card, pIn, q){
    ⚠️ No calcula aparte: lo que hay en el formulario y la lista de cada calculadora (`card._lista`). Sin emojis adentro. `tests/test_ficha_cliente_desc.js`.
    ========================================================================== */
 function fcliNombre(d){
-  var fijo={ COLCHON:'Colchón', SUENA:'Sueña', ORTOPEDICO:'Ortopédico', SEMIORTOPEDICO:'Semiortopédico', ANTIALERGICO:'Antialérgico', CAFE:'Café', 'PRAG.':'', ANATOMICO:'Anatómico', VISCOLASTICO:'Viscoelástico', VISCOELASTICO:'Viscoelástico', DE:'de', CON:'con', PARA:'para', Y:'y' };
+  var fijo={ COLCHON:'Colchón', SUENA:'Sueña', SABANA:'Sábana', SABANAS:'Sábanas', EDREDON:'Edredón', ORTOPEDICO:'Ortopédico', SEMIORTOPEDICO:'Semiortopédico', ANTIALERGICO:'Antialérgico', CAFE:'Café', 'PRAG.':'', ANATOMICO:'Anatómico', VISCOLASTICO:'Viscoelástico', VISCOELASTICO:'Viscoelástico', DE:'de', CON:'con', PARA:'para', Y:'y' };
   return String(d||'').trim().split(/\s+/).map(function(w, i){ var k=w.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); if(fijo[k]!=null) return i ? fijo[k] : ccmCap(fijo[k]);
     return (/[\/\d]/.test(w) || w.length<=2) ? w.toUpperCase() : w.charAt(0).toUpperCase()+w.slice(1).toLowerCase(); }).filter(Boolean).join(' ');
 }
@@ -14180,50 +14180,64 @@ function fcliDatos(){
   /* con el precio de combo puesto, la ficha dice el combo: su precio de lista y su % son los del Excel, y los productos van sin precio suelto */
   var B=null; try{ B=lpComboPuesto(); }catch(e){} if(B){ var su=0; L.forEach(function(x){ if(B.cards.indexOf(x.card)>=0){ x.cb=1; su=r2(su+x.li*x.n); } }); li=r2(li-su+B.q[2]*B.n); }
   var solo=!!B && L.every(function(x){ return x.cb; }), pcs=L.map(function(x){ return x.pc; }), pj=L.length && pcs.every(function(a){ return Math.abs(a-pcs[0])<0.011; });
-  return { combo:!!B, solo:solo, pj:solo || pj, L:L, li:li, pr:pr, ah:r2(li-pr), pct:solo ? B.q[4] : (pj ? pcs[0] : descPct(li, pr)), cliente:((document.getElementById('f-cliente')||{}).value||'').trim(), cel:((document.getElementById('f-celular')||{}).value||'').trim(), marca:cotMarcaTxt({ vendedor:v, productos:L.filter(function(x){ return x.cama; }).map(function(x){ return { desc:x.d }; }) }), dia:diaNegocio() };
+  return { cn:B ? B.n : 0, combo:!!B, solo:solo, pj:solo || pj, L:L, li:li, pr:pr, ah:r2(li-pr), pct:solo ? B.q[4] : (pj ? pcs[0] : descPct(li, pr)), cliente:((document.getElementById('f-cliente')||{}).value||'').trim(), cel:((document.getElementById('f-celular')||{}).value||'').trim(), marca:cotMarcaTxt({ vendedor:v, productos:L.filter(function(x){ return x.cama; }).map(function(x){ return { desc:x.d }; }) }), dia:diaNegocio() };
 }
 function fcliImgs(S){
   return Promise.all(S.map(function(src){ return new Promise(function(res){ if(!src){ res(null); return; } var i=new Image(), f=setTimeout(function(){ res(null); }, 6000); i.onload=function(){ clearTimeout(f); res(i); }; i.onerror=function(){ clearTimeout(f); res(null); }; i.src=src; }); }));
 }
 /* La marca que ve el cliente: el logo de Heaven, el de Sueña, o los dos si el pedido mezcla (dueño, 30/12: «¿por qué logo multiespumas?»). */
 function fcliMarcas(m){ var L=[]; if(/Heaven/.test(m)) L.push('heaven'); if(/Sueña/.test(m)) L.push('suena'); return L; }
+/* El nombre del cliente, como se escribe: «María de la Torre». */
+function fcliCliente(t){ return String(t||'').trim().split(/\s+/).map(function(w, i){ return i && /^(?:de|del|la|las|los|y|e)$/i.test(w) ? w.toLowerCase() : (/^(?:S\.?R\.?L|S\.?A|LTDA)\.?$/i.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()); }).join(' '); }
+/* La medida como la dice el cliente: «2 plazas · 140×190» (dueño, 30/12: «fácil de entender»). Un respaldar no mide 190 de largo: «para cama de 2 plazas». */
+function fcliMedida(x){ var m=String(saldoMedidaCanon(x.med)||'').match(/^(\d{2,3})x(1[89]\d|200)$/), t=prodIcoTipo({ desc:x.d, medida:x.med }), P=m ? { 90:'1 plaza', 105:'1½ plazas', 110:'1½ plazas', 140:'2 plazas', 160:'2½ plazas', 180:'3 plazas', 200:'3½ plazas' }[m[1]] : '';
+  if(!P || !/^(?:colchon|somier|combo|respaldar)$/.test(t)) return String(x.med||'').replace(/(\d)x(\d)/g,'$1×$2'); return t==='respaldar' ? 'para cama de '+P : P+' · '+m[1]+'×'+m[2]; }
 function fcliDibujar(D, F, G){
-  var W=1080, P=56, uno=D.L.length===1, hay=D.ah>0.005, ctx=imgCanvas(10,10).getContext('2d'), TX='#16302e', GR='#4d606b', MK=fcliMarcas(D.marca), az=MK.length===1 && MK[0]==='suena';
+  var W=1080, P=56, uno=D.L.length===1, hay=D.ah>0.005, ctx=imgCanvas(10,10).getContext('2d'), GR='#4d606b', MK=fcliMarcas(D.marca), az=MK.length===1 && MK[0]==='suena', TX=az ? '#22303a' : '#16302e';
   /* Sueña es AMARILLA con el logo celeste, como la etiqueta del colchón (dueño, 30/12: «sueña no es azul, es amarillo»). Heaven, los de SU logo: turquesa #00A1B6, gris y el rojo del escudo (no el verde del panel). El dueño descartó una versión con escena, tela y sello: «perdiste la identidad, el manual de marca».
      Ninguna letra baja de 31 px: en un celular de 390 son 11 px. */
   var K=az ? { h:['#FFE000','#FFE000','#FFE000'], ht:'#22303a', te:'#22303a', fo:'#fffbe3', bo:'#efe3a4', cu:'#FFE000', bp:'#d9b900', cl:'#22303a', px:'#22303a', am:'#fff4a8', at:'#6b4a00', ba:'#22303a', bt:'#FFE000', ln:'rgba(34,48,58,.55)' }
     : { h:['#00A1B6','#007E8F','#006F7F'], ht:'#fff', te:'#006877', fo:'#eff7f9', bo:'#d2e7eb', cu:'#007B8C', bp:'#00A1B6', cl:'#fff', px:'#fff', am:'#e9edef', at:'#b5000f', ba:'#E30613', bt:'#fff', ln:'rgba(255,255,255,.9)' }, TE=K.te;
-  var foto1=uno && F[0], cab=236, nomL=uno ? imgRenglones(ctx, D.L[0].nom, W-4*P, 800, 50) : [], hP=uno ? ((foto1 ? 430 : 40)+nomL.length*58+80) : (D.L.length*190+24), hT=hay ? 292 : 170, H=cab+34+hP+30+hT+24+84+96;
+  var foto1=uno && F[0], cab=236, nomL=uno ? imgRenglones(ctx, D.L[0].nom, W-4*P, 800, 50) : [], hP=uno ? ((foto1 ? 430 : 40)+nomL.length*58+80) : (D.L.length*190+24), hT=hay ? 278 : 170, H=cab+32+hP+28+hT+28+84+96;
   var cv=imgCanvas(W, H), c=cv.getContext('2d'); c.fillStyle=K.fo; c.fillRect(0,0,W,H);
   var g=c.createLinearGradient(0, 0, W, cab); g.addColorStop(0, K.h[0]); g.addColorStop(.5, K.h[1]); g.addColorStop(1, K.h[2]); c.fillStyle=g; c.fillRect(0, 0, W, cab);
-  var x0=P, dos=MK.length>1; MK.forEach(function(k, i){ var im=(G||[])[i]; if(i){ c.fillStyle='rgba(255,255,255,.45)'; c.fillRect(x0+26, cab/2-46, 2, 92); x0+=54; }
-    if(im){ var al=k==='heaven' ? (dos ? 116 : 152) : (dos ? 60 : 108), an=im.width*al/im.height; if(dos && k==='suena'){ c.fillStyle='#FFE000'; imgRedondo(c, x0, cab/2-52, an+44, 104, 24); c.fill(); x0+=22; } try{ c.drawImage(im, x0, (cab-al)/2, an, al); }catch(e){} x0+=an+(dos && k==='suena' ? 22 : 0); }
+  var x0=P, dos=MK.length>1; MK.forEach(function(k, i){ var im=(G||[])[i]; if(i){ c.fillStyle='rgba(255,255,255,.45)'; c.fillRect(x0+22, cab/2-46, 2, 92); x0+=46; }
+    if(im){ var al=k==='heaven' ? (dos ? 108 : 152) : (dos ? 56 : 108), an=im.width*al/im.height; if(dos && k==='suena'){ c.fillStyle='#FFE000'; imgRedondo(c, x0, cab/2-48, an+40, 96, 22); c.fill(); x0+=20; } try{ c.drawImage(im, x0, (cab-al)/2, an, al); }catch(e){} x0+=an+(dos && k==='suena' ? 20 : 0); }
     else { c.font=imgFuente(900, 54); var tm=k==='heaven' ? 'Heaven' : 'Sueña'; imgTexto(c, tm, x0, cab/2+20, 0, 900, 54, K.ht); x0+=c.measureText(tm).width; } });
-  var aR=W-P-x0-32; var nc=D.cliente ? imgRenglones(c, 'para '+fcliNombre(D.cliente), aR, 600, 33) : []; if(nc.length>2) nc=[nc[0], nc[1]+'…'];   // un nombre largo va en dos renglones
+  var aR=W-P-x0-32; var nc=D.cliente ? imgRenglones(c, 'para '+fcliCliente(D.cliente), aR, 600, 33) : []; if(nc.length>2) nc=[nc[0], nc[1]+'…'];   // un nombre largo va en dos renglones
   imgTexto(c, D.combo ? 'Combo especial' : (hay ? 'Precio especial' : 'Precio'), W-P, [134, 110, 86][nc.length], aR, 800, 46, K.ht, 'right'); nc.forEach(function(l, i){ imgTexto(c, l, W-P, (nc.length>1 ? 134 : 160)+i*41, aR, 600, 33, K.ht, 'right'); });
-  var caja=function(x, y, w, h, r, col, bor){ c.fillStyle=col; imgRedondo(c, x, y, w, h, r); if(w>W*.8 && col==='#fff'){ c.shadowColor='rgba(30,50,60,.16)'; c.shadowBlur=26; c.shadowOffsetY=10; } c.fill(); c.shadowColor='rgba(0,0,0,0)'; c.shadowBlur=0; c.shadowOffsetY=0; if(bor){ c.strokeStyle=bor; c.lineWidth=2; c.stroke(); } };
+  var caja=function(x, y, w, h, r, col, bor){ c.fillStyle=col; imgRedondo(c, x, y, w, h, r); if(w>W*.8 && col==='#fff'){ c.shadowColor='rgba(30,50,60,.10)'; c.shadowBlur=14; c.shadowOffsetY=4; } c.fill(); c.shadowColor='rgba(0,0,0,0)'; c.shadowBlur=0; c.shadowOffsetY=0; if(bor){ c.strokeStyle=bor; c.lineWidth=2; c.stroke(); } };
   var poner=function(im, x, y, w, h){ var k=Math.min(w/im.width, h/im.height), a=im.width*k, b=im.height*k; try{ c.drawImage(im, x+(w-a)/2, y+(h-b)/2, a, b); }catch(e){} };
   var tacha=function(t, x, y, peso, px, col, al, max){ var q=imgTexto(c, t, x, y, max, peso, px, col, al), a=c.measureText(t).width, x0=al==='right' ? x-a : x; c.strokeStyle=col; c.lineWidth=Math.max(2, q/13); c.beginPath(); c.moveTo(x0-3, y-q*.34); c.lineTo(x0+a+3, y-q*.34); c.stroke(); return a; };
-  var y=cab+34; caja(P, y, W-2*P, hP, 30, '#fff', K.bo);
+  /* sin foto: el dibujo del producto (los mismos trazos de `PICO_SVG`) en un solo color de la marca, no una inicial */
+  var dib=function(x, cx, cy){ var t=prodIcoTipo({ desc:x.d, medida:x.med }), T={ almohada:['M8 10q15-6 30 0q4 6 0 12q-15 6-30 0q-4-6 0-12z'], respaldar:['M9 3h28q3 0 3 3v19h-34v-19q0-3 3-3z','M12 9h22M12 15h22'], textil:['M5 17h36v9h-36z','M5 6h36v9h-36z'], colchon:['M7 9h32q4 0 4 4v7q0 4-4 4h-32q-4 0-4-4v-7q0-4 4-4z','M6 16.500h34'], somier:['M3 8h40v11h-40z','M8 19v7M38 19v7'] }[t] || ['M13 10l10-5 10 5v13l-10 5-10-5z','M13 10l10 5 10-5M23 15v13'];
+    c.save(); c.translate(cx-23*2.6, cy-16*2.6); c.scale(2.6, 2.6); c.lineWidth=1.8; c.lineJoin='round'; c.lineCap='round'; c.strokeStyle=K.te; c.fillStyle='#fff'; T.forEach(function(d, i){ var z=new Path2D(d); if(!i || t==='textil') c.fill(z); c.stroke(z); }); c.restore(); };
+  var y=cab+32; caja(P, y, W-2*P, hP, 30, '#fff', K.bo);
   if(uno){ var x=D.L[0], yy=y+(foto1 ? 28 : 0); if(foto1){ poner(F[0], P+50, yy, W-2*P-100, 372); yy+=402; } else yy+=22;
     nomL.forEach(function(l){ yy+=54; imgTexto(c, l, W/2, yy, W-3*P, 800, 50, TX, 'center'); });
-    imgTexto(c, [x.med, x.n>1 ? x.n+' unidades a '+cotBs(x.pr)+' c/u' : ''].filter(Boolean).join('  ·  '), W/2, yy+52, W-3*P, 600, 36, GR, 'center');
-  } else D.L.forEach(function(x, i){ var y0=y+12+i*190, tx=P+272; if(i){ c.fillStyle='#e3eeec'; c.fillRect(P+28, y0, W-2*P-56, 2); }
-    if(F[i]) poner(F[i], P+26, y0+27, 222, 136); else { caja(P+34, y0+37, 206, 116, 20, K.fo); imgTexto(c, x.nom.charAt(0), P+137, y0+115, 0, 800, 56, K.te, 'center'); }
-    var ls=imgRenglones(c, x.nom, 400, 800, 36).slice(0, 2), b=y0+(ls.length>1 ? 56 : 90); ls.forEach(function(l, j){ imgTexto(c, l, tx, b+j*42, 400, 800, 36, TX); });
-    imgTexto(c, [x.med, x.n>1 ? x.n+' unidades' : ''].filter(Boolean).join(' · '), tx, b+ls.length*42+2, 400, 600, 31, GR);
-    var xr=W-P-32; if(x.cb){ imgTexto(c, 'en el combo', xr, y0+106, 0, 700, 32, TE, 'right'); } else if(x.li>x.pr+0.005){ tacha(cotBs(r2(x.li*x.n)), xr, y0+58, 600, 31, GR, 'right', 250); imgTexto(c, cotBs(r2(x.pr*x.n)), xr, y0+110, 260, 800, 46, TE, 'right'); imgTexto(c, '−'+descNum(x.pc)+' %', xr, y0+152, 0, 700, 32, K.at, 'right'); }
+    imgTexto(c, [fcliMedida(x), x.n>1 ? x.n+' a '+cotBs(x.pr)+' c/u' : ''].filter(Boolean).join('  ·  '), W/2, yy+54, W-2.6*P, 700, 42, GR, 'center');
+  } else D.L.forEach(function(x, i){ var y0=y+12+i*190, tx=P+272; if(i){ c.fillStyle=K.bo; c.fillRect(P+28, y0, W-2*P-56, 2); }
+    if(F[i]) poner(F[i], P+26, y0+27, 222, 136); else { caja(P+34, y0+37, 206, 116, 20, K.fo); dib(x, P+137, y0+95); }
+    var pn=36, sn=42, ls=imgRenglones(c, x.nom, 400, 800, pn); if(ls.length>2){ pn=31; sn=36; ls=imgRenglones(c, x.nom, 400, 800, pn); if(ls.length>3) ls=[ls[0], ls[1], ls[2]+'…']; }
+    var b=y0+[90, 66, 52][ls.length-1];
+    var md=fcliMedida(x), un=x.n>1 ? (x.cb ? x.n+' unidades' : x.n+' a '+cotBs(x.pr)+' c/u') : '', de=[md, un].filter(Boolean).join(' · '), dos2=0; c.font=imgFuente(600, 33); if(un && c.measureText(de).width>420){ de=md; dos2=1; }
+    if(dos2 && ls.length>1) b-=23; else if(dos2) b-=22; ls.forEach(function(l, j){ imgTexto(c, l, tx, b+j*sn, 400, 800, pn, TX); });
+    imgTexto(c, de, tx, b+ls.length*sn+1, 420, 600, 33, GR); if(dos2) imgTexto(c, un, tx, b+ls.length*sn+40, 420, 600, 33, GR);
+    var xr=W-P-32; if(x.cb){ imgTexto(c, 'Incluido', xr, y0+107, 0, 700, 34, TE, 'right'); c.strokeStyle=TE; c.lineWidth=5; c.lineCap='round'; c.lineJoin='round'; var xk=xr-c.measureText('Incluido').width-34; c.beginPath(); c.moveTo(xk, y0+95); c.lineTo(xk+8, y0+104); c.lineTo(xk+23, y0+84); c.stroke(); c.lineCap='butt'; } else if(x.li>x.pr+0.005){ tacha(cotBs(r2(x.li*x.n)), xr, y0+58, 600, 31, GR, 'right', 250); imgTexto(c, cotBs(r2(x.pr*x.n)), xr, y0+110, 260, 800, 46, TE, 'right'); imgTexto(c, '−'+descNum(x.pc)+' %', xr, y0+152, 0, 700, 32, K.at, 'right'); }
     else imgTexto(c, cotBs(r2(x.pr*x.n)), xr, y0+110, 260, 800, 46, TE, 'right'); });
-  y+=hP+30;
-  if(hay){ var iz=390, xd=P+iz, wd=W-2*P-iz; caja(P, y, W-2*P, hT, 30, K.cu); c.save(); imgRedondo(c, P, y, W-2*P, hT, 30); c.clip(); c.fillStyle=K.am; c.fillRect(P, y, iz, hT); c.restore();
-    c.save(); c.beginPath(); c.rect(P, y, W-2*P, hT); c.clip(); c.fillStyle=K.fo; [y, y+hT].forEach(function(q){ c.beginPath(); c.arc(xd, q, 20, 0, Math.PI*2); c.fill(); }); c.restore(); c.strokeStyle=K.ln; c.lineWidth=4; c.setLineDash([12,11]); c.beginPath(); c.moveTo(xd, y+30); c.lineTo(xd, y+hT-30); c.stroke(); c.setLineDash([]);
+  y+=hP+28;
+  if(hay){ var iz=390, xd=P+iz, wd=W-2*P-iz; c.save(); imgRedondo(c, P, y, W-2*P, hT, 30); c.clip(); c.fillStyle=K.am; c.fillRect(P, y, iz, hT); c.fillStyle=K.cu; c.fillRect(xd, y, wd, hT);
+    c.fillStyle=K.fo; [y, y+hT].forEach(function(q){ c.beginPath(); c.arc(xd, q, 20, 0, Math.PI*2); c.fill(); }); c.restore();
+    /* la punteada entera del lado de color (blanca sobre el gris no se veía) y sin un pedacito al final */
+    var nd=Math.floor((hT-60-12)/23), ld=12+nd*23, yd=y+(hT-ld)/2; c.fillStyle=K.ln; for(var q=0;q<=nd;q++) c.fillRect(xd, yd+q*23, 4, 12);
     imgTexto(c, 'Precio de lista', P+34, y+62, 0, 600, 33, (az ? '#5e4f35' : '#4d5a61')); tacha(cotBs(D.li), P+34, y+108, 700, 40, (az ? '#5e4f35' : '#4d5a61'), 'left', iz-70);
-    imgTexto(c, 'Ahorrás', P+34, y+182, 0, 700, 34, K.at); imgTexto(c, cotBs(D.ah), P+34, y+242, iz-66, 900, 58, K.at);
-    imgTexto(c, D.solo ? 'Precio combo' : 'Tu precio', xd+42, y+80, 0, 700, 40, K.cl); var parejo=D.pj, bt='−'+descNum(D.pct)+' %'; if(parejo){ c.font=imgFuente(900, 42); var bw=c.measureText(bt).width+44; caja(W-P-34-bw, y+32, bw, 68, 18, K.ba); imgTexto(c, bt, W-P-34-bw/2, y+80, 0, 900, 42, K.bt, 'center'); }
-    imgTexto(c, cotBs(D.pr), xd+42, y+214, wd-76, 900, 100, K.px);
+    imgTexto(c, 'Ahorrás', P+34, y+182, 0, 700, 34, K.at); imgTexto(c, cotBs(D.ah), P+34, y+242, iz-66, 900, 50, K.at);
+    var bw=0, parejo=D.pj, bt='−'+descNum(D.pct)+' %'; if(parejo){ c.font=imgFuente(900, 42); bw=c.measureText(bt).width+44; caja(W-P-34-bw, y+32, bw, 68, 18, K.ba); imgTexto(c, bt, W-P-34-bw/2, y+80, 0, 900, 42, K.bt, 'center'); }
+    imgTexto(c, D.solo ? (D.cn>1 ? 'Total '+D.cn+' combos' : 'Total combo') : (uno ? (D.L[0].n>1 ? 'Total por '+(D.L[0].n===2 ? 'los 2' : D.L[0].n) : 'Tu precio') : 'Total por todo'), xd+42, y+80, wd-76-(bw ? bw+20 : 0), 700, 40, K.cl);
+    imgTexto(c, cotBs(D.pr), xd+42, y+242, wd-76, 900, 112, K.px);
   } else { caja(P, y, W-2*P, hT, 30, K.cu); imgTexto(c, 'Tu precio', P+42, y+102, 0, 700, 40, K.cl); imgTexto(c, cotBs(D.pr), W-P-42, y+112, 620, 900, 82, K.px, 'right'); }
-  y+=hT+24; caja(P, y, W-2*P, 84, 22, '#fff', K.bp); imgTexto(c, 'Precio válido hasta el '+fcliVenceTxt(D.dia), W/2, y+55, W-2*P-60, 800, 37, TE, 'center'); y+=84;
-  imgTexto(c, 'Para confirmar, respondé a este WhatsApp.', W/2, y+58, W-2*P, 700, 34, TX, 'center');
+  y+=hT+28; caja(P, y, W-2*P, 84, 22, '#fff', K.bp); imgTexto(c, 'Precio válido hasta el '+fcliVenceTxt(D.dia), W/2, y+55, W-2*P-60, 800, 37, TE, 'center'); y+=84;
+  imgTexto(c, 'Para pedirlo, respondé a este WhatsApp.', W/2, y+60, W-2*P, 700, 38, TX, 'center');
   return cv;
 }
 /* Vale SIEMPRE hasta el último día del mes (dueño, 30/12: «si no, vendrán con eso en otro mes y los precios cambiarían»). */
