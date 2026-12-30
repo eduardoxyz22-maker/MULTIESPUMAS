@@ -50769,6 +50769,7 @@ function misBuscaLugar(nuevo){
      mientras se baja por la lista (`.mis-busca-pega`), y con Eduardo el botón «📥 TR4» va al lado. Antes, con el diseño nuevo, subía a la
      barra de «Tu nombre». Sigue FUERA de la lista que se redibuja (§4jf: escribir no le saca el foco). */
   var b=document.getElementById('mis-busca'), mv=document.getElementById('mis-vendedor'); if(!b || !mv) return;
+  if(m25Armado()) return;   // (diseño 25) el buscador vive en su barra
   var info=document.getElementById('mis-q-info');
   if(info && b.parentNode!==info.parentNode) info.parentNode.insertBefore(b, info);
   b.classList.toggle('mis-busca-pega', !!nuevo);
@@ -51616,7 +51617,7 @@ function misTopPintar(v, mine){
       E.nuevos.slice().reverse().map(function(c){ return '<div class="t2-f" onclick="showMisModal(\''+esc(String(c.p.id))+'\')"><span>'+esc(fmtFechaCorta(c.f))+'</span><b>'+esc(c.p.cliente||'—')+(c.envio?' · 🚚 flete':'')+'</b><span class="t2-m">'+fmtBs(c.m)+'</span></div>'; }).join('')+
       E.retiros.slice().reverse().map(function(r){ return '<div class="t2-f"><span>'+esc(fmtFechaCorta(r.fecha))+'</span><b>'+(retEsDeposito(r.retira) ? '🏦 Depositaste al banco' : ('↩ Rendiste'+(r.retira?(' a '+esc(r.retira)):'')))+'</b><span class="t2-m">− '+fmtBs(r.monto)+'</span></div>'; }).join('')+'</details>'+
       '<div class="t2-pie">Recibiste '+fmtBs0(E.cobrado)+' − rendiste '+fmtBs0(E.retirado)+' = '+fmtBs0(r2(E.cobrado-E.retirado))+'. Es lo mismo que «Le queda en la mano» del Cuadre de '+esc(mesN(E.mes))+'.</div></div>') : '';
-  var h=izq+der+det;
+  var h=(m25On() ? '' : izq+der)+det;   // 📋✨ (diseño 25) lo de arriba lo dibuja `M25`; acá queda solo el detalle del efectivo
   if(el._h!==h){ el.innerHTML=h; el._h=h; plataEnNodo(el); }   // 💵 (15/11, mejora 291)
   try{ misEfeVista(v, E); }catch(e){}   // 🧾📄 (28/12)
   /* 👁 (22/11, 458) los avisos de Contabilidad que quedaron A LA VISTA en «Para hacer» (los primeros cinco, o todos con «Ver más»): ella los vio */
@@ -51854,6 +51855,27 @@ function borrBandejaCompacta(lista, todos){
     (misPlegado('kommo') ? '' : (grupo('car','✅','Ya están cargadas','no cuentan como pendientes', car, ' '+borrUnirBtnHtml(car.length, todos))+
       grupo('gem','✋','Parecen ya cargadas','confirmá y se van de acá', gem)+grupo('nue','🆕','Nuevas','falta ponerles la fecha de entrega', nue)))+'</div>';
 }
+/* 📋✨ (30/12, diseño 25 de Jarvis) MIS PEDIDOS CON OTRA ROPA, con una vendedora elegida («👑 Ver todos» y sin nombre siguen como estaban). `mis25/` dibuja con lo que
+   ya calculan `misHacerDatos`, `misAnilloDatos`, `misComisionDatos`, `metaDiaDatos` y `alDiaDatos`: solo presentación, con los botones de siempre; los campos se
+   mudan, no se copian. Mientras baja (hasta `M25_TOPE_MS`) se ve la forma de lo que viene y no la versión vieja; si no baja o falla, queda la de antes.
+   ⚠️ Al cambiar algo de esa carpeta, subir `M25_V`. En Playwright apagado salvo `MIS25_PRUEBA`. `tests/test_mis25.js`. */
+var M25_V='20261230a', M25_PIDE=0, M25_TOPE_MS=4000, M25_MAL=false;
+function m25Va(){ try{ return !M25_MAL && vdVa('MIS25_PRUEBA'); }catch(e){ return false; } }
+function m25On(){ return !!window.M25 && m25Va(); }
+function m25Armado(){ return !!window.M25 && M25.armado(); }
+function m25Bajar(){
+  if(window.M25 || (M25_PIDE && Date.now()-M25_PIDE<60000)) return; M25_PIDE=Date.now();
+  [].slice.call(document.querySelectorAll('.m25-pide')).forEach(function(x){ x.remove(); });
+  var ya=function(){ try{ if(document.getElementById('view-mis').classList.contains('active')) renderMis(); }catch(e){} };
+  var l=document.createElement('link'); l.className='m25-pide'; l.rel='stylesheet'; l.href='mis25/mis25.css?v='+M25_V;
+  l.onload=function(){ var s=document.createElement('script'); s.className='m25-pide'; s.src='mis25/mis25.js?v='+M25_V; s.onload=ya; s.onerror=function(){ s.remove(); l.remove(); M25_PIDE=1; ya(); }; document.body.appendChild(s); };
+  l.onerror=function(){ l.remove(); M25_PIDE=1; ya(); };
+  document.head.appendChild(l); setTimeout(function(){ if(!window.M25) ya(); }, M25_TOPE_MS+50);
+}
+/* ¿todavía está bajando? (mientras, la forma de lo que viene) */
+function m25Viene(){ if(window.M25 || !m25Va()) return false; m25Bajar(); return Date.now()-M25_PIDE<M25_TOPE_MS; }
+function m25Falla(e){ if(window.console) console.error('m25', e); M25_MAL=true; try{ M25.apagar(); }catch(e2){} }
+window.addEventListener('load', function(){ setTimeout(function(){ try{ if(m25Va()) m25Bajar(); }catch(e){} }, 300); });
 function renderMis(){
   try{ cotMisBoton(); }catch(eC){}   // 🧾 (26/12) «Mis cotizaciones»
   try{ tr4BotonPintar(); }catch(eT){}   // 📥 (07/12; 10/12 todos los vendedores) el botón del TR4
@@ -51878,12 +51900,13 @@ function renderMis(){
   if(bi && !MIS_Q.trim()){ bi.style.display='none'; bi.textContent=''; }
   /* ✨ (§4mf) arriba: «Para hacer» + «Tu día», con un vendedor elegido */
   var _nuevo=misTopActivo() && !!v && !todos, _card=mv.closest('.card'), _top=document.getElementById('mis-top');
+  var _m25=_nuevo && m25On(); if(!_m25 && m25Armado()) M25.apagar();   // 📋✨ (diseño 25)
   var _eq=misTopActivo() && todos;                  // 👑 (§4nn) «Ver todos» con el diseño nuevo
-  if(_card){ _card.classList.toggle('mis-nuevo', _nuevo || _eq); _card.classList.toggle('mis-eq', _eq); _card.classList.toggle('mis-ancha', _nuevo && misAnchaVe()); }   // 🖥️ (371)
+  if(_card){ _card.classList.toggle('mis-nuevo', _nuevo || _eq); _card.classList.toggle('mis-eq', _eq); _card.classList.toggle('mis-ancha', _nuevo && !_m25 && misAnchaVe()); }   // 🖥️ (371)
   if(_top) _top.hidden=!(_nuevo || _eq);
   misBuscaLugar(_nuevo || _eq);
   /* ⏳ (§4mg, V6) En una compu nueva, mientras llega la planilla: la forma de lo que viene, no «todo en 0». */
-  if((_nuevo || _eq) && esqCargando()){ if(_top){ _top.innerHTML=esqMisHtml(); _top._h=''; } if(chips) chips.innerHTML=''; tbl.style.display='none'; empty.style.display='none'; return; }
+  if((_nuevo || _eq) && (esqCargando() || (_nuevo && m25Viene()))){ if(m25Armado()) M25.apagar(); if(_top){ _top.innerHTML=esqMisHtml(); _top._h=''; } if(chips) chips.innerHTML=''; tbl.style.display='none'; empty.style.display='none'; return; }
   if(!v && !todos){ box.innerHTML=''; nxM1Desp('', false); var _a0=document.getElementById('mis-anillo'); if(_a0) _a0.innerHTML=''; if(av) av.innerHTML=''; if(chips) chips.innerHTML=''; misDepPintar([], '', false); tbl.style.display='none'; empty.style.display='block'; empty.className='empty'; empty.textContent='Elegí tu nombre para ver tus pedidos.'; return; }
   var mine=todos ? STATE.slice() : STATE.filter(function(p){ return mismoVendedor(p.vendedor, v); });
   /* (26/09) Por `fechaSalida` y no por `p.fecha`: la venta de TIENDA no tiene fecha de entrega y se
@@ -51909,6 +51932,7 @@ function renderMis(){
   nxM1Ficha(box, v, todos);                         // 🔔 (§4js, M1) la 5ª ficha: avisar a los clientes de mañana
   if(_nuevo) try{ cotRefrescar(false); }catch(e){}                           // 🧾 (mejora 251) las cotizaciones, una vez cada COT_LEER_MS
   if(_nuevo) try{ misTopPintar(v, mine); }catch(e){ console.error(e); }   // ✨ (§4mf)
+  if(_m25) try{ _m25=M25.pintar(v, mine); if(!_m25) M25.apagar(); }catch(e){ m25Falla(e); return renderMis(); }   // 📋✨ (diseño 25)
   if(_eq) try{ misEqPintar(mine); }catch(e){ console.error(e); }          // 👑 (§4nn)
   var _ani=document.getElementById('mis-anillo'); if(_ani) _ani.innerHTML=misAnilloHtml(mine, todos);   // ⭕ (§4ik)
   nxM3(mine, v, todos);                             // 🏅 (§4js, M3) pasó lo del mes anterior
@@ -51917,7 +51941,7 @@ function renderMis(){
   // 🔎 (§4jf) la búsqueda achica la lista y lo que cuentan los chips; los números de arriba quedan enteros
   var hayQ=!!MIS_Q.trim(), hall=hayQ ? mine.filter(misBuscaTest(MIS_Q)) : mine;
   if(bi && hayQ){ bi.style.display='block'; bi.textContent=hall.length ? ('🔎 '+hall.length+' pedido'+(hall.length===1?'':'s')+' con «'+MIS_Q.trim()+'»') : ''; }
-  renderMisChips(hall); acomodarFichas();
+  if(_m25) M25.chips(hall); else renderMisChips(hall); acomodarFichas(); if(_m25) M25.dock(hall.filter(misTest(MIS_FILTER)).length);
   if(!mine.length){ tbl.innerHTML=''; tbl.style.display='none'; empty.style.display='block'; vacioPoner(empty, 'nada', 'Todavía no tenés pedidos cargados con ese nombre.'); return; }
   var lista=hall.filter(misTest(MIS_FILTER));
   if(hayQ && !lista.length){
@@ -51941,6 +51965,7 @@ function renderMis(){
   }
   /* '' y no 'block': el contenedor es una grilla y un display en línea la pisaría */
   empty.style.display='none'; tbl.style.display='';
+  if(_m25){ try{ M25.lista(lista); return; }catch(e){ m25Falla(e); return renderMis(); } }   // 📋✨ (diseño 25)
   /* (26/09) El corte en 120 era callado: el chip decía «📋 Todos 300» y abajo no había nada que
      dijera que faltaban 180. Ahora lo dice y deja ver más. */
   var verNota=misVeNota(v);                         // (07/10) la nota de venta, solo a Eduardo
@@ -80846,7 +80871,7 @@ function waRespPintar(){
   botTabPintar();
   var m=document.getElementById('wa-resp-mis'), a=document.getElementById('wa-resp-adm');
   if(m){ var v=(document.getElementById('mis-vendedor')||{}).value||''; var todos=MIS_TODOS && UNLOCKED;
-    m.innerHTML = todos ? waRespHtml(waRespPend(), 'todos', 'wa-mis', waRespIaHechas('')) : (v ? waRespHtml(waRespDeVend(v.trim()), '', 'wa-mis', waRespIaHechas(v.trim())) : ''); }
+    m.innerHTML = todos ? waRespHtml(waRespPend(), 'todos', 'wa-mis', waRespIaHechas('')) : (v ? waRespHtml(waRespDeVend(v.trim()), '', 'wa-mis', m25Armado() ? [] : waRespIaHechas(v.trim())) : ''); if(m25Armado()) try{ M25.bot(); }catch(e){} }
   if(a) a.innerHTML = botVe() ? waRespHtml(waRespPend(), '', 'wa-adm', waRespIaHechas('')) : '';
   var bv=document.getElementById('bot-vacio'); if(bv) bv.hidden=!!(a && a.innerHTML);
   try{ rdBotPintar(); }catch(e){}   // 📅 (14/11, mejora 217) los clientes que pidieron otro día
