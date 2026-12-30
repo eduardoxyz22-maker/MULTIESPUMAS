@@ -88,18 +88,24 @@ function PREPARAR(){
   chk('3. al poner la contraseña, la fecha que se había puesto sola se va: opcional, «Sin fecha» marcado y listo para guardar', r.v==='' && r.rq==='(opcional)' && r.on==='Sin fecha' && /sale sin fecha/.test(r.b) && r.paso===true, r);
   r=await ev(page, async () => { _llenar({ vend:'Eduardo Añez' }); cotFormPintar(); submitPedido(); await _esperar(250); const c=_cot()[0]; return { n:_cot().length, vence:c && c.cot.vence, sv:c && c.cot.sinVence, txt:cotTexto(COT.ultima), h:document.getElementById('cotv-canvas').height, est:cotEstado(COT.ultima) }; });
   chk('4. se guarda sin fecha y lo pide así al servidor', r.n===1 && r.vence==='' && r.sv===1 && r.est==='abierta', r);
-  chk('5. el texto para WhatsApp no dice «Vale hasta» ni deja un renglón suelto', !/Vale hasta|null|undefined/.test(r.txt) && /Entrega/.test(r.txt) && /Para confirmar/.test(r.txt), r.txt);
+  chk('5. el texto para WhatsApp no dice «Vale hasta» ni «Entrega», ni deja un renglón suelto', !/Vale hasta|Entrega|null|undefined/.test(r.txt) && /Para confirmar/.test(r.txt), r.txt);
   if(FOTO){ const d=await page.evaluate(()=>document.getElementById('cotv-canvas').toDataURL('image/png')); require('fs').writeFileSync(FOTO+'-img.png', Buffer.from(d.split(',')[1],'base64')); }
   const h0=r.h;
   r=await ev(page, () => { closeModal(); COT.filtro='mis'; COT.vend=''; return cotVerImagen ? (cotTodas().map(function(c){ return cotEstado(c); }).join()) : ''; });
   chk('6. nunca queda «vencida»', r==='abierta', r);
   r=await ev(page, async () => { closeModal(); _calls=[]; resetForm(); cotEmpezar(); _llenar({ vend:'Eduardo Añez' }); const e=document.getElementById('f-cot-vence'); const vac=e.value; e.value='2027-02-15'; e.dispatchEvent(new Event('change',{bubbles:true})); cotFormPintar(); const q=e.value; submitPedido(); await _esperar(250); return { vac, q, v:_cot()[0].cot.vence, sv:_cot()[0].cot.sinVence, txt:/Vale hasta el lunes 15\/02/.test(cotTexto(COT.ultima)), h:document.getElementById('cotv-canvas').height }; });
-  chk('7. si él pone una fecha, vale esa (también después de fin de mes) y sale en la imagen', r.vac==='' && r.q==='2027-02-15' && r.v==='2027-02-15' && !r.sv && r.txt && r.h-h0===62, r);
+  chk('7. si él pone una fecha, vale esa (también después de fin de mes) y sale en la imagen', r.vac==='' && r.q==='2027-02-15' && r.v==='2027-02-15' && !r.sv && r.txt && r.h-h0===146, r);
   r=await ev(page, () => { closeModal(); resetForm(); cotEmpezar(); SERVER_VER='2026-12-30-a'; cotFormPintar(); const a=document.getElementById('f-cot-vence').value; SERVER_VER='2026-12-30-b'; return a; });
   chk('8. con el servidor de antes sigue pidiendo fecha (ese le inventaba una)', /^\d{4}-/.test(r), r);
   r=await ev(page, () => { cotFormPintar(); const a=fcliVig(); document.getElementById('f-cot-vence').value='2027-02-15'; const b=fcliVig(); UNLOCKED=false; const c=fcliVig(); UNLOCKED=true; return [a,b,c]; });
   chk('9. la ficha para el cliente: sin fecha, la que puso él, y fin de mes para una vendedora', r[0]==='' && r[1]==='15 de febrero de 2027' && r[2]==='30 de noviembre de 2026', r);
   if(FOTO){ await ev(page, () => { document.getElementById('f-cot-vence').value=''; cotFormPintar(); _llenar({ vend:'Eduardo Añez' }); cotFormPintar(); }); await page.waitForTimeout(300); await page.locator('#wrap-cot').screenshot({ path:FOTO+'-form.png' }); }
+  r=await ev(page, async () => { closeModal(); _calls=[]; saldoVeredictoFila=function(){ return { tipo:'hay', desde:'2026-11-17' }; }; resetForm(); cotEmpezar(); _llenar({ vend:'Eduardo Añez' }); cotFormPintar();
+    const vis=[_vis('f-cot-ent'), _vis('f-cot-desde')], b=document.getElementById('f-cot-ent-bt').innerText.replace(/\s+/g,' '), v0=cotEntregaPara(); document.querySelectorAll('#f-cot-ent-bt button')[1].click(); const v1=document.getElementById('f-cot-ent').value; submitPedido(); await _esperar(250);
+    return { vis, b, v0, v1, m:_cot()[0].cot.entregaDesde, txt:/Entrega desde el martes 17\/11/.test(cotTexto(COT.ultima)) && !/Vale hasta/.test(cotTexto(COT.ultima)) }; });
+  chk('11. la entrega también: arranca sin fecha, un botón pone la que da el stock, y sale sola en la imagen', r.vis.join()==='true,false' && /Sin fecha La que da el stock: martes 17\/11 sale sin fecha/.test(r.b) && r.v0==='' && r.v1==='2026-11-17' && r.m==='2026-11-17' && r.txt, r);
+  r=await ev(page, async () => { closeModal(); _calls=[]; resetForm(); cotEmpezar(); const lim=document.getElementById('f-cot-ent').value; UNLOCKED=false; cotFormPintar(); const v=[_vis('f-cot-ent'), _vis('f-cot-desde')]; _llenar({}); submitPedido(); await _esperar(250); const c=_cot()[0].cot; UNLOCKED=true; return { lim, v, e:c.entregaDesde, ve:c.vence, sv:c.sinVence }; });
+  chk('12. la próxima arranca limpia, y una vendedora sigue con la entrega del stock y su fecha', r.lim==='' && r.v.join()==='false,true' && r.e==='2026-11-17' && r.ve>'2026' && !r.sv, r);
   chk('10. sin errores', !errores.length, errores);
   console.log(PASS+' bien · '+FAIL+' mal'); await browser.close(); process.exit(FAIL?1:0);
 })();
