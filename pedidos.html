@@ -51865,7 +51865,7 @@ function borrBandejaCompacta(lista, todos){
    ya calculan `misHacerDatos`, `misAnilloDatos`, `misComisionDatos`, `metaDiaDatos` y `alDiaDatos`: solo presentación, con los botones de siempre; los campos se
    mudan, no se copian. Mientras baja (hasta `M25_TOPE_MS`) se ve la forma de lo que viene y no la versión vieja; si no baja o falla, queda la de antes.
    ⚠️ Al cambiar algo de esa carpeta, subir `M25_V`. En Playwright apagado salvo `MIS25_PRUEBA`. `tests/test_mis25.js`. */
-var M25_V='20261230b', M25_PIDE=0, M25_TOPE_MS=4000, M25_MAL=false;
+var M25_V='20261230c', M25_PIDE=0, M25_TOPE_MS=4000, M25_MAL=false;
 function m25Va(){ try{ return !M25_MAL && vdVa('MIS25_PRUEBA'); }catch(e){ return false; } }
 function m25On(){ return !!window.M25 && m25Va(); }
 function m25Armado(){ return !!window.M25 && M25.armado(); }
@@ -51912,7 +51912,7 @@ function renderMis(){
   if(_top) _top.hidden=!(_nuevo || _eq);
   misBuscaLugar(_nuevo || _eq);
   /* ⏳ (§4mg, V6) En una compu nueva, mientras llega la planilla: la forma de lo que viene, no «todo en 0». */
-  if((_nuevo || _eq) && (esqCargando() || (_nuevo && m25Viene()))){ if(m25Armado()) M25.apagar(); if(_top){ _top.innerHTML=esqMisHtml(); _top._h=''; } if(chips) chips.innerHTML=''; tbl.style.display='none'; empty.style.display='none'; return; }
+  if((_nuevo || _eq) && (esqCargando() || (_nuevo && m25Viene()))){ if(m25Armado()) M25.apagar(); if(_top){ _top.innerHTML=esqMisHtml(); _top._h=null; /* null y no '': con el diseño 25 lo que sigue puede ser '' y la forma gris quedaba pegada */ } if(chips) chips.innerHTML=''; tbl.style.display='none'; empty.style.display='none'; return; }
   if(!v && !todos){ box.innerHTML=''; nxM1Desp('', false); var _a0=document.getElementById('mis-anillo'); if(_a0) _a0.innerHTML=''; if(av) av.innerHTML=''; if(chips) chips.innerHTML=''; misDepPintar([], '', false); tbl.style.display='none'; empty.style.display='block'; empty.className='empty'; empty.textContent='Elegí tu nombre para ver tus pedidos.'; return; }
   var mine=todos ? STATE.slice() : STATE.filter(function(p){ return mismoVendedor(p.vendedor, v); });
   /* (26/09) Por `fechaSalida` y no por `p.fecha`: la venta de TIENDA no tiene fecha de entrega y se

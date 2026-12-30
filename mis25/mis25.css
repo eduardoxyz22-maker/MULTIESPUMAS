@@ -221,3 +221,16 @@ html[class] #view-mis .m25-on #mis-borradores>div:not(.kx):not(#_){color:#33475c
 
 /* 👤 el nombre abre la ficha del cliente, como hoy (la tarjeta entera sigue abriendo el pedido) */
 .m25-o .clf-lk{position:relative;z-index:2;display:inline-block;margin:-9px -8px;padding:9px 8px;border-radius:9px;color:inherit;text-decoration-color:#0e7974aa}.m25-o .clf-lk:hover,.m25-o .clf-lk:focus-visible{color:#046e53;background:#e6f7f1}.m25-o .clf-lk:focus-visible{outline:3px solid #0f62d6}
+
+/* 🎨 (30/12, dueño: «¿color… como Contabilidad?») los mismos dibujos y tintes: cada dato con su color, y el ícono lleno */
+.m25-ar{position:relative;display:grid;place-items:center;flex:none;width:42px;height:42px}.m25-ar img{width:46px;height:46px;max-width:none;object-fit:contain;filter:drop-shadow(0 3px 3px #0d30451f)}.m25-ar>.m25-i{display:none}.m25-ar-no img{display:none}.m25-ar-no>.m25-i{display:block;color:var(--k)}
+.m25-on .m25-ks{gap:9px;padding:13px 0;border-bottom:0}
+.m25-on .m25-ks .m25-k{padding:9px 11px;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--k) 11%,#fff),color-mix(in srgb,var(--k) 3%,#fff));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k) 20%,#fff)}
+.m25-on .m25-k>.m25-i,.m25-on .m25-l>.m25-i:first-child{color:#fff;background:linear-gradient(145deg,color-mix(in srgb,var(--k) 78%,#fff),var(--k));box-shadow:0 3px 7px color-mix(in srgb,var(--k) 32%,transparent)}
+.m25-on .m25-l>.m25-i:first-child{width:38px;height:38px;padding:9px;border-radius:12px}
+.m25-on .m25-lg .m25-l{background:linear-gradient(100deg,#dff6ee,#f4fcf9);box-shadow:inset 0 0 0 1px #bfe6d8}.m25-on .m25-lg .m25-l-t{background:linear-gradient(100deg,#deebff,#f5f9ff);box-shadow:inset 0 0 0 1px #c5d9f8}
+.m25-on .m25-ph>.m25-rd,.m25-on .m25-ct>.m25-rd{color:#fff;background:linear-gradient(145deg,#3f86ea,#1d56bb);box-shadow:0 3px 8px #1d56bb4d}.m25-on .m25-ct>.m25-rd-t{background:linear-gradient(145deg,#17a78d,#007064);box-shadow:0 3px 8px #0070644d}
+@container m25 (max-width:360px){.m25-on .m25-ks .m25-k{padding:8px;gap:7px}.m25-ar{width:34px;height:34px}.m25-ar img{width:38px;height:38px}}
+@media(prefers-reduced-motion:no-preference){.m25-ar img{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}:is(.m25-k,.m25-l):hover .m25-ar img{transform:scale(1.1) rotate(-4deg)}.m25-entra .m25-k{animation:m25-su .42s .55s cubic-bezier(.2,.8,.3,1) both}.m25-entra .m25-k:nth-child(2){animation-delay:.63s}.m25-entra .m25-k:nth-child(3){animation-delay:.71s}.m25-entra .m25-k:nth-child(4){animation-delay:.79s}}
+.m25-on .m25-l>.m25-ar{flex:none}
+@container m25 (max-width:760px){.m25-on .m25-ks{margin:0;padding:13px 14px}}
