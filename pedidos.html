@@ -44657,8 +44657,9 @@ function reproStockConfirmar(p, f, t, otraVez){
   if(fabFrenoActivo() && p && !fabFrenoLibre(p.vendedor)){
     var _fr=fabFrenoPedido(p, f);
     if(_fr.length){
-      avisoVentana('⛔ Para el '+saldoDiaTxt(f)+' no llega a fabricarse:\n\n   • '+fabFrenoLineas(_fr, f).join('\n   • '),
-        { icono:'🏭', titulo:'Para el '+saldoDiaTxt(f)+' no llega a fabricarse', sub:(ocEtiq(p.oc)||'El pedido')+' no se movió: elegí otro día', lineas:fabFrenoLineas(_fr, f), si:'Entendido' });
+      var _fa=fabFrenoAviso(_fr, f);
+      avisoVentana(_fa.viejo+'\n\n   • '+fabFrenoLineas(_fr, f).join('\n   • '),
+        { icono:_fa.icono, titulo:_fa.titulo, sub:(ocEtiq(p.oc)||'El pedido')+' no se movió: elegí otro día', lineas:fabFrenoLineas(_fr, f), si:'Entendido' });
       return false;
     }
   }
@@ -60364,12 +60365,34 @@ function saldoDiaConCupo(desde, sinId){
   return { f:'', turnos:[], sinCupo:true };
 }
 /* El veredicto de UN renglón (rev8): 📐 · 🏷️ · 🏭 no salen del saldo del almacén; lo demás, `saldoVeredicto`. */
+/* 🕗⛔ (31/12; dueño, con el 12-564 —un TITANIO ICE 160x190 cargado a las 15:01 para el sábado con los Excel del día anterior: decía «✅ DISPONIBLE», 1 en
+   Banzer, y a las 15:24 el Excel del día dijo 0—: «si el Excel no está actualizado… y queda un solo ítem y no tenés certeza de que está disponible, no
+   debería permitirle al vendedor y debería salirle una alerta de confirmar con logística si este producto está disponible ya que el saldo no está
+   actualizado»). LA ÚLTIMA UNIDAD CON EL EXCEL VIEJO NO SE PROMETE. Hay duda cuando: el pedido se lleva lo último que queda libre
+   (`SALDO_DUDA_QUEDAN`) Y lo que hay está en un almacén con el Excel sin actualizar (`stockCortesViejos`, la regla del último día hábil) Y la fecha es
+   antes de lo que tardaría en fabricarse (después da igual: si no está, se fabrica; lo discontinuado, siempre). Lo que logística ya marcó «✔ hay»
+   está confirmado. Se ve en el cuadrito y FRENA donde frena lo que se fabrica (`fabFrenoForm`, `fabFrenoPedido`): se libera solo cuando logística
+   sube el Excel del día, o con la contraseña de Administración. Libres: Eduardo y ROHO. `tests/test_saldo_duda.js`. */
+var SALDO_DUDA_QUEDAN=1;   // tienen que quedar al menos estas unidades DESPUÉS del pedido para no dudar
+function saldoFabricableDesde(){ return saldoMax(proximoDiaEntrega(), stockSumarDias(saldoSaleDeFabrica(diaArranque()), 1)); }
+function saldoDuda(v, fecha){
+  if(!fabFrenoActivo()) return null;   // en Playwright, con `FAB_FRENO_PRUEBA`
+  if(!v || ['hay','moreno','recogida'].indexOf(v.tipo)<0 || !(Number(v.libres)-v.cant<SALDO_DUDA_QUEDAN)) return null;
+  var V=stockCortesViejos(), viejo=function(q){ return V.some(q); }; if(!V.length) return null;
+  var ptf=viejo(function(x){ return !x.nm; }), bz=viejo(function(x){ return x.nm && almEsSalida(x.nm); }), im=viejo(function(x){ return x.nm && !almEsSalida(x.nm); });
+  var n=function(q){ return Math.max(0, Number(q)||0); }, cierto=(ptf?0:n(v.aca))+(bz?0:n(v.banzer))+(im?0:n(v.moreno)+n(v.recogida));
+  if(cierto-n(v.pendFecha)>=v.cant) return null;   // con lo de los almacenes al día alcanza
+  if(!v.descont && fecha && String(fecha)>=saldoFabricableDesde()) return null;
+  var f=V.reduce(function(m,x){ return x.f<m ? x.f : m; }, V[0].f);
+  return { quedan:n(v.libres), f:f, desde:v.descont ? '' : (saldoDiaConCupo(saldoFabricableDesde(), v.sinId).f || '') };
+}
 function saldoVeredictoFila(f, sinId, fecha){
   var v;
   if(f.fab) v=saldoVeredictoFab(f, sinId, fecha);
   else if(f.esp) v=saldoVeredictoEspecial(f, sinId, fecha);
   else if(f.codOtro) v={ k:f.k, cant:f.total, tipo:'codigo', color:'ambar', sinLibre:false, sinId:sinId||'', cod:f.codOtro, x:f.x };
-  else v=saldoVeredicto(f.k, f.total, sinId, fecha, f.cat, f.x && f.x.codigo);   // ❓ (§4ls VI-1) el código del renglón también
+  else { v=saldoVeredicto(f.k, f.total, sinId, fecha, f.cat, f.x && f.x.codigo);   // ❓ (§4ls VI-1) el código del renglón también
+    if(!(f.x && f.x.chk==='ok')){ v.duda=saldoDuda(v, fecha); if(v.duda) v.color='ambar'; } }   // 🕗 (31/12) la última, con el Excel sin actualizar
   v.nRen=f.nRen;
   return v;
 }
@@ -60609,8 +60632,10 @@ function saldoNoRecHtml(v){
            ' — hay <b>'+stockUnid(e.hay)+'</b> en los almacenes';
   }).join(' o ')+'? Escribí su código o elegilo de la lista: así sale el saldo de verdad.';
 }
+function saldoDudaTit(d){ return '⚠️ '+(d.quedan===1 ? 'QUEDA 1' : 'QUEDAN '+d.quedan)+' SEGÚN EL EXCEL DEL '+fmtFechaCorta(d.f)+' · confirmá con logística si está disponible'; }
 function saldoCajaHtml(v){
-  var h='<div class="ps-t">'+esc(saldoTitulo(v))+'</div>';
+  var h='<div class="ps-t">'+esc(v.duda ? saldoDudaTit(v.duda) : saldoTitulo(v))+'</div>';
+  if(v.duda) h+='<div class="ps-f">El saldo no está actualizado: puede haberse vendido o salido. No se puede cargar así'+(v.duda.desde ? (' para antes del '+esc(saldoDiaTxt(v.duda.desde))) : '')+'.</div>';
   if(v.tipo==='cargando' || v.tipo==='leyendo') return h;
   var ar=saldoArrancaTxt(v); if(ar) h+='<div class="ps-n">'+esc(ar)+'</div>';   // 🕔 (28/09) por qué empieza otro día
   /* 📐 🏷️ 🏭 (rev8) No salen del saldo del almacén: sin números de almacén, ni «libres», ni corte. */
@@ -60902,7 +60927,13 @@ function fabFrenoForm(prev, isEdit, deBorrador){
   var filas; try{ filas=saldoFilasAGuardar(prev, isEdit, deBorrador); }catch(e){ return out; }
   var sinId=saldoSinId();
   filas.forEach(function(r){ var v; try{ v=saldoVeredictoFila(r.f, sinId, fecha); }catch(e){ return; }
-    if(v && v.fechaCorta && FAB_FRENO_TIPOS[v.tipo]) out.push({ txt:fabFrenoTxt(saldoNombre(r.f.x), r.f.total, v), box:r.f.box, desde:v.desde||'' }); });
+    if(v && v.fechaCorta && FAB_FRENO_TIPOS[v.tipo]) out.push({ txt:fabFrenoTxt(saldoNombre(r.f.x), r.f.total, v), box:r.f.box, desde:v.desde||'' });
+    else if(v && v.duda){
+      /* lo que ya estaba en este pedido y logística marcó «✔ hay», o que no se adelanta, no promete nada nuevo */
+      var ya=prev ? (prev.productos||[]).filter(function(y){ return prodClave(y)===prodClave(r.f.x) && (Number(y.cant)||0)>=r.f.total; })[0] : null;
+      if(ya && (ya.chk==='ok' || (prev.fecha && fecha>=prev.fecha))) return;
+      out.push({ duda:v.duda, txt:saldoDudaTxt(saldoNombre(r.f.x), r.f.total, v.duda), box:r.f.box, desde:v.duda.desde });
+    } });
   return out;
 }
 /* Los productos de un pedido ya guardado que no llegan a la fecha `f` (para 📅 Reprogramar). */
@@ -60922,10 +60953,26 @@ function fabFrenoPedido(p, f){
   });
   Object.keys(por).forEach(function(g){ var o=por[g], v; o.f.total=o.total;
     try{ v=saldoVeredictoFila(o.f, String(p.id), f); }catch(e){ return; }
-    if(v && v.fechaCorta && FAB_FRENO_TIPOS[v.tipo]) out.push({ txt:fabFrenoTxt(o.nom, o.total, v), desde:v.desde||'' }); });
+    if(v && v.fechaCorta && FAB_FRENO_TIPOS[v.tipo]) out.push({ txt:fabFrenoTxt(o.nom, o.total, v), desde:v.desde||'' });
+    else if(v && v.duda && (!p.fecha || f<p.fecha)) out.push({ duda:v.duda, txt:saldoDudaTxt(o.nom, o.total, v.duda), desde:v.duda.desde }); });   // 🕗 (31/12) solo si se ADELANTA: atrasarlo no promete nada nuevo
   return out;
 }
+/* 🕗 (31/12) La última unidad con el Excel sin actualizar (`saldoDuda`): el mismo freno, con su propio aviso. */
+function saldoDudaTxt(nom, cant, d){ return nom+(cant>1?(' ×'+cant):'')+' — según el Excel del '+fmtFechaCorta(d.f)+' '+(d.quedan===1 ? 'queda 1' : ('quedan '+d.quedan))+' y este pedido se '+(d.quedan===1 ? 'lo' : 'los')+' lleva.'; }
+function fabFrenoAviso(L, f){
+  var D=L.filter(function(x){ return x.duda; }), solo=D.length===L.length;
+  if(!D.length) return { icono:'🏭', titulo:'Para el '+saldoDiaTxt(f)+' no llega a fabricarse', viejo:'⛔ Para el '+saldoDiaTxt(f)+' no llega a fabricarse:' };
+  return { icono:'📞', titulo:'Confirmá con logística si '+(D.length===1 ? 'este producto está disponible' : 'estos productos están disponibles'),
+           viejo:'⛔ Confirmá con logística si está disponible: el saldo no está actualizado.', mixto:!solo };
+}
 function fabFrenoLineas(L, f){
+  var D=L.filter(function(x){ return x.duda; });
+  if(D.length){
+    var desde=D.map(function(x){ return x.desde; }).sort().pop();
+    return L.map(function(x){ return x.txt; }).concat(['El saldo no está actualizado: puede haberse vendido o salido del almacén.',
+      'Pedile a logística que lo confirme y suba el Excel de hoy: si está, se libera solo. Si ya lo confirmaron, lo guarda Administración con la contraseña.'])
+      .concat(desde && D.length===L.length ? ['Si puede esperar, elegí entrega desde el '+saldoDiaTxt(desde)+': para ese día se llega a fabricar.'] : []);
+  }
   return L.map(function(x){ return x.txt; }).concat(['Elegí ese día o uno después. Si de verdad se puede antes, lo cambia Administración con la contraseña.']);
 }
 /* Al guardar el formulario: true = sigue (no hay nada o está libre); false = frenado (ya se dijo). */
@@ -60933,8 +60980,9 @@ function fabFrenoGuardar(vend, prev, isEdit, deBorrador){
   if(!fabFrenoActivo() || fabFrenoLibre(vend)) return true;
   var L=fabFrenoForm(prev, isEdit, deBorrador); if(!L.length) return true;
   var f=saldoFechaForm();
-  avisoVentana('⛔ Para el '+saldoDiaTxt(f)+' no llega a fabricarse:\n\n   • '+fabFrenoLineas(L, f).join('\n   • '),
-    { icono:'🏭', titulo:'Para el '+saldoDiaTxt(f)+' no llega a fabricarse', sub:'No se guardó: cambiá la fecha de entrega', lineas:fabFrenoLineas(L, f), si:'✏️ Cambiar la fecha' });
+  var A=fabFrenoAviso(L, f);
+  avisoVentana(A.viejo+'\n\n   • '+fabFrenoLineas(L, f).join('\n   • '),
+    { icono:A.icono, titulo:A.titulo, sub:A.icono==='📞' ? 'No se guardó: el saldo no está actualizado' : 'No se guardó: cambiá la fecha de entrega', lineas:fabFrenoLineas(L, f), si:A.icono==='📞' ? 'Entendido' : '✏️ Cambiar la fecha' });
   try{ var fe=document.getElementById('f-fecha'); if(fe){ fe.scrollIntoView({block:'center'}); fe.focus(); } }catch(e){}
   return false;
 }
@@ -78681,7 +78729,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-31-e';
+var PANEL_V='2026-12-31-f';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
