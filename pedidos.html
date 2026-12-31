@@ -51138,7 +51138,8 @@ function misEfeVista(v, E){
 /* 📈 11 · «TU MES» EN TU DÍA (§4ni): la barrita de «Vendido para <mes>» pasa a ser la línea del mes, día por día de carga, contra el mes
    pasado (punteado). Las mismas ventas que el número grande (`misAnilloDatos`: las del vendedor, por el mes de la entrega). Abajo, cómo
    va contra el mes pasado A ESTA ALTURA (mismo día y hora, como Proyección: §4nl). Sin nada del mes pasado ni de este, la barrita de siempre. */
-function misMesLineaHtml(mine, R, pct){
+/* Las dos curvas del mes (este y el anterior), día por día de carga, y lo del anterior a esta altura: la usan la línea de «Tu día» y «Comparar» (30/12) */
+function misMesSerie(mine, R){
   var hoy=diaNegocio(), dia=+hoy.slice(8,10), dias=function(ym){ return +pryFinDeMes(ym).slice(8,10); };   // (§4nl, 27/10, Astra A08) el día de Bolivia, como `misAnilloDatos`
   var xs=[];
   mine.forEach(function(p){
@@ -51150,14 +51151,18 @@ function misMesLineaHtml(mine, R, pct){
     var ts=Number(p.ts)||0;
     xs.push({ ym:m, reg:(contaFecha(p)||p.fecha), m:(ts ? pryMinBo(ts) : 1440), bs:ventaTotal(p)||0, st:(sucursalDeVentaMes(p.vendedor, m, contaFecha(p))||'') });   // `m` = la hora de carga, como `pryVentas`
   });
-  if(!(R.bs>0.009 || R.bsAnt>0.009)) return '<div class="td-prog"><i style="width:'+Math.round(pct*100)+'%"></i></div>';
-  var cur=pryMomSerie(xs, R.mes, dia), prev=pryMomSerie(xs, R.ant, 0), D=Math.max(cur.fin, prev.fin);
+  var cur=pryMomSerie(xs, R.mes, dia), prev=pryMomSerie(xs, R.ant, 0);
   /* (§4nl, 27/10, Astra A07) El mes pasado «a esta altura» con el MISMO corte que el MoM de Proyección (`pryMomDe`): el mismo día Y la
      misma hora de Bolivia (`pryCargadaAl`); si el mes pasado era más corto, entero. Antes entraba el día entero: a las 15:00 contaba lo
      cargado ese día a las 19:00, y con los mismos pedidos Proyección decía «▲ 100%» y acá «▼ 33%». */
   /* (08/11, P1) …y desde el 08/11 a los mismos DÍAS HÁBILES (`pryCorteAltura`, la cuenta de Proyección y del bot de los lunes). */
   var C=pryCorteAltura(hoy, R.ant, pryMinBo(Date.now())), alt=0;
   xs.forEach(function(x){ if(x.ym===R.ant && pryEnAltura(x, C)) alt+=x.bs; });
+  return { cur:cur, prev:prev, alt:alt, dia:dia };
+}
+function misMesLineaHtml(mine, R, pct){
+  if(!(R.bs>0.009 || R.bsAnt>0.009)) return '<div class="td-prog"><i style="width:'+Math.round(pct*100)+'%"></i></div>';
+  var Z=misMesSerie(mine, R), cur=Z.cur, prev=Z.prev, alt=Z.alt, D=Math.max(cur.fin, prev.fin);
   var W=300, H=64, max=Math.max(1, R.bs, R.bsAnt)*1.06;
   var pts=function(a){ return a.map(function(v,i){ return ((D>1?i/(D-1):0)*W).toFixed(1)+','+(H-3-v/max*(H-8)).toFixed(1); }).join(' '); };
   var c=cur.v, ux=c.length ? ((D>1?(c.length-1)/(D-1):0)*W).toFixed(1) : '0', uy=c.length ? (H-3-c[c.length-1]/max*(H-8)).toFixed(1) : String(H-3);
@@ -51865,7 +51870,7 @@ function borrBandejaCompacta(lista, todos){
    ya calculan `misHacerDatos`, `misAnilloDatos`, `misComisionDatos`, `metaDiaDatos` y `alDiaDatos`: solo presentación, con los botones de siempre; los campos se
    mudan, no se copian. Mientras baja (hasta `M25_TOPE_MS`) se ve la forma de lo que viene y no la versión vieja; si no baja o falla, queda la de antes.
    ⚠️ Al cambiar algo de esa carpeta, subir `M25_V`. En Playwright apagado salvo `MIS25_PRUEBA`. `tests/test_mis25.js`. */
-var M25_V='20261230c', M25_PIDE=0, M25_TOPE_MS=4000, M25_MAL=false;
+var M25_V='20261230e', M25_PIDE=0, M25_TOPE_MS=4000, M25_MAL=false;
 function m25Va(){ try{ return !M25_MAL && vdVa('MIS25_PRUEBA'); }catch(e){ return false; } }
 function m25On(){ return !!window.M25 && m25Va(); }
 function m25Armado(){ return !!window.M25 && M25.armado(); }
@@ -67702,6 +67707,7 @@ function openModal(html, ancha){
   var ov=document.getElementById('modal'), box=document.getElementById('modal-box');
   var antes=ov.classList.contains('on') ? modalTitulo() : null;
   if(antes===null){ var a=document.activeElement; MODAL_FOCO_ANTES=(a && a!==document.body && !box.contains(a)) ? a : null; }
+  try{ if(window.M25) M25.antes(); }catch(e){}   // 📋✨ (diseño 25) dónde estaba la lista del costado, para «← Volver»
   try{ mpieAntes(box, antes!==null); }catch(e){}   // 🎨 (16/11, mejora 430) la ventana larga con los botones abajo
   box.innerHTML=html;
   box.classList.toggle('ancha', !!ancha);
@@ -67718,7 +67724,8 @@ function openModal(html, ancha){
   if(antes===null || antes!==modalTitulo()){ ov.scrollTop=0; box.scrollTop=0; }
   if(!box.contains(document.activeElement)){ try{ box.focus({ preventScroll:true }); }catch(e){} }
   acomodarFichas();                        // el reporte y los productos traen sus fichas
-  if(antes===null) try{ naceAbrir(box); }catch(e){}   // 🪄 (§4pj, 168) la ventana nace de lo que se tocó
+  var lado=false; try{ lado=!!window.M25 && M25.abre(ov, box); }catch(e){}   // 📋✨ (diseño 25) en Mis pedidos las ventanas entran por el costado
+  if(lado) NACE.de=null; else if(antes===null) try{ naceAbrir(box); }catch(e){}   // 🪄 (§4pj, 168) la ventana nace de lo que se tocó
   try{ mpieAgendar(); }catch(e){}   // 🎨 (16/11, mejora 430) si no entra en la pantalla, los botones del final van pegados abajo
 }
 /* 🪄 (§4pj, 10/11, idea 168; dueño: «me gustan todas para publicar…») LAS VENTANAS NACEN DE LO QUE TOCÁS: la ventana crece desde la ficha,
@@ -67793,6 +67800,7 @@ function closeModal(){
   try{ fotoErrOlvidar('ctaAdjuntar'); }catch(e){}   // 📷 (14/12) el error de una foto no queda para otra venta
   try{ ctaDocOlvidar(); }catch(e){}   // 🧾 (06/11) la factura o remisión elegida y sin guardar no queda para la próxima vez
   CTA_REG_DOC=null;                   // 🧾 (mejora 379) …ni la cajita del N° al marcarla cargada
+  try{ if(estaba && window.M25) M25.cierra(ov); }catch(e){}   // 📋✨ (diseño 25)
   ov.classList.remove('on');
   if(document.body.classList.contains('ficha-costado')){ document.body.classList.remove('ficha-costado'); [].forEach.call(document.querySelectorAll('.af-f.af-sel'), function(x){ x.classList.remove('af-sel'); }); }
   try{ [].forEach.call(ov.querySelectorAll('video'), function(x){ x.pause(); }); }catch(e){}   // 🎬 (§4mv) el video no sigue andando escondido
