@@ -13,7 +13,7 @@
 /* ── la página ── */
 .np26 #view-form .form-card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important;color:var(--ink)}
 .np26 #view-form .form-card::before,.np26 #view-form .form-card::after{display:none!important}
-.np26 #view-form #fh{background:none;border:0;box-shadow:none;padding:0;margin:0}
+.np26 #view-form #fh{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}.np26 #view-form #fh:not(:has(.fh-alerta,.fh-cerrado)){display:none!important}
 .np26 #view-form #fh .fh-alerta{margin:0 0 10px;border-radius:14px}
 @media(min-width:1120px){.np26 #view-form.active{grid-template-columns:minmax(250px,1fr) minmax(0,1.95fr) minmax(262px,1fr)!important;gap:14px!important;justify-content:stretch!important}
  .np26 #view-form.active:is(.venta-tienda,.cotizando){grid-template-columns:minmax(0,2.3fr) minmax(280px,1fr)!important;max-width:1180px;margin-inline:auto}
@@ -146,7 +146,7 @@
 .np-d{min-height:50px;border-radius:13px;border-bottom:1px solid #e8eef4;font-size:.88rem}.np-df{padding-left:6px;white-space:nowrap;font-weight:560}.np-df b{font-weight:730}
 .np-d.sel{background:#e4f8f4;border-color:transparent;box-shadow:inset 0 0 0 1.5px #00a391;color:#00564f}
 .np-d.off .np-df{color:#5d6f84}.np-dc{grid-column:2/-1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border-radius:9px;background:#f1f5f9;color:#50627a;font-size:.84rem;font-weight:580}
-.np-dn{text-align:center;color:#7a8a9d}
+.np-dn{text-align:center;color:#5d6f84}
 .np26 #fx-izq .np-t{--c:#006958;--b:#009b80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 2px;border:0;border-radius:10px;background:none;color:var(--c);font:700 .87rem/1.1 var(--ui);cursor:pointer;transition:transform .16s,box-shadow .16s,background .16s}
 .np26 #fx-izq .np-t.a{--c:#934400;--b:#cb6a04}.np26 #fx-izq .np-t.r{--c:#b11a36;--b:#d12341;background:#fff1f3}
 .np-t span{display:flex;align-items:center;gap:3px;white-space:nowrap}.np-t>i{display:block;width:78%;height:4.5px;border-radius:8px;background:#e0e9ef;overflow:hidden}.np-t i i{display:block;height:100%;border-radius:8px;background:var(--b)}
@@ -231,3 +231,10 @@ html.np-abierta{overflow:hidden}
 @media(max-width:480px){.np26 #view-form #f-doc-tipo:not([style*="display: none"]){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .np26 #view-form #ffi-igual{min-height:30px;padding:4px 11px;border:1px solid #cfae7d;border-radius:20px;background:#fff!important;color:#7c3c08!important;font-weight:660}
 .np26 #view-form #ffi-igual.on,.np26 #view-form #ffi-igual[aria-pressed=true]{background:#7c3c08!important;color:#fff!important;border-color:#7c3c08}
+.np26 #view-form.p398-on :is(.form-card,#fx-der){border-top:0!important}
+.np26 #view-form.p398-on .np-hero{background:linear-gradient(115deg,var(--doc-dk),color-mix(in srgb,var(--doc-dk) 72%,#10234c))}
+.np26 #view-form.p398-on .fp-paso:not(.fp-ok) .fp-n{background:none!important}
+.np-cam-t b{white-space:nowrap}
+.np26 #view-form .tienda-banner{border-radius:16px;margin:0 0 12px}
+.np26 #view-form .tienda-banner+.fl-hint:not(.fl-ojo),.np26 #view-form .form-card>.fl-hint:not(.fl-ojo){margin:0 4px 10px;color:#dbe8f5}
+@media(min-width:701px) and (max-width:1119px){.np26 body.con-pasos .asis{bottom:calc(78px + env(safe-area-inset-bottom))}}
