@@ -10749,13 +10749,13 @@ function pryEntCerrada(p){
 }
 function pryEntDatos(ym){
   try{ if(!vdVa('PRY_ENT_PRUEBA')) return null; }catch(e){ return null; }
-  var hoy=diaNegocio(), M={};
+  var hoy=diaNegocio(), M={}, ap={}, hayAp=0; metaApartes(ym).forEach(function(a){ ap[a.st]=1; hayAp=1; });
   pryVentas().forEach(function(x){
     if(x.ym!==ym || x.amb==='roho') return;
     var p=findById(x.id); if(!p) return;
     /* (17/11, dueño: «no me mostrás separado lo entregado/facturado vs lo que falta… como en la ficha de los vendedores») la misma cuenta
        también por marca (`g|<marca>`, como `m.tot`), por tienda (`st|<tienda>`, como `cxPryTiendas`) y del equipo (`eq`). */
-    var ks=[x.vk, 'g|'+x.g]; if(x.amb==='tienda'){ ks.push('st|'+(x.st||'')); ks.push('eq'); }
+    var ks=[x.vk, 'g|'+x.g]; if(x.amb==='tienda'){ ks.push('st|'+(x.st||'')); ks.push('eq'); if(hayAp && !ap[x.st||'']) ks.push('gx|'+x.g); }   // `gx|`: la marca sin las tiendas con meta aparte
     var cer=pryEntCerrada(p);
     ks.forEach(function(k){
       var o=M[k]||(M[k]={ ok:{ n:0, bs:0 }, pen:{ n:0, bs:0, tarde:0 } });
@@ -10840,13 +10840,13 @@ function m416Html(R){
       (cerr ? '' : '<i class="p" style="width:'+W(proy)+'"></i>')+'<i class="v" style="width:'+W(E.vendido)+'"></i><u style="left:'+W(meta)+'"></u><em style="left:'+W(meta)+'">🎯 meta</em></div>'+
     (EN ? pryEntMini(EN.eq, 'pent-eq') : '')+'<div class="m416-lb"><span>■ <b style="color:#00A09A">vendido</b>'+(cerr ? '' : ' · ▨ <b style="color:#7c3aed">si sigue así</b>')+'</span><span>'+R.dt+' de '+(R.dt+R.dr)+' días hábiles</span></div></div>';
   var fs=[];
-  R.marcas.forEach(function(m){
-    var mt=metaDe(R.ym, m.g.k), py=cerr ? m.tot.vendido : m.tot.proy, t2=Math.max(mt*1.08, py*1.03, m.tot.vendido, 1);
+  metaPartes(R).forEach(function(m){
+    var mt=metaParteM(R, m), py=cerr ? m.tot.vendido : m.tot.proy, t2=Math.max(mt*1.08, py*1.03, m.tot.vendido, 1);
     var W2=function(v){ return (Math.min(t2, Math.max(0, v))/t2*100).toFixed(1)+'%'; };
     fs.push('<div class="m416-f" style="--c:'+m.g.col+'"><div class="n"><span>'+m.g.ico+' '+esc(m.g.lbl)+'</span><small>'+(mt>0 ? (cerr ? ('cerró en el '+metaPct(py, mt)+' % de su meta') : ('vendido '+metaPct(m.tot.vendido, mt)+' % · llegaría al '+metaPct(py, mt)+' %')) : 'sin meta')+'</small></div>'+
       '<div class="v">'+fmtBs0(m.tot.vendido)+'</div><div class="s">'+(cerr ? '' : ('📈 <b>'+fmtBs0(m.tot.proy)+'</b> · '))+esc(nV(m.tot.n)+' · '+m.tot.u+' u.')+'</div>'+
       (mt>0 ? ('<div class="mb"><i class="p" style="width:'+W2(py)+'"></i><i class="v" style="width:'+W2(m.tot.vendido)+'"></i><u style="left:'+W2(mt)+'"></u></div>') : '')+
-      (EN ? pryEntMini(EN['g|'+m.g.k]) : '')+'</div>');
+      (EN ? pryEntMini(metaParteEnt(EN, R, m)) : '')+'</div>');
   });
   if(R.sinMarca.filas.length) fs.push('<div class="m416-f" style="--c:var(--amber)"><div class="n"><span>⚠️ Sin marca</span><small>de nadie</small></div><div class="v">'+fmtBs0(R.sinMarca.tot.vendido)+'</div>'+
     '<div class="s">'+esc(nV(R.sinMarca.tot.n)+' · '+R.sinMarca.tot.u+' u.')+'</div></div>');
@@ -19168,7 +19168,8 @@ function cxTiempoVer(i){
    llegaría (punteada, la proyección de siempre) y la meta, cuando haya dónde cargarla. */
 function cxPryPintar(R){
   var box=document.getElementById('cx-pry'); if(!box) return;
-  var ms=(R.marcas||[]).filter(function(m){ return m.tot.n; }), T=cxPryTiendas(R);
+  var apSt={}; metaApartes(R.ym).forEach(function(a){ apSt[a.st]=1; });   // 🏬 (31/12) la tienda con meta aparte no va en la curva de su marca (tiene su ficha abajo)
+  var ms=metaPartes(R).filter(function(m){ return !m.st && m.tot.n; }), T=cxPryTiendas(R);
   if(!ms.length && !T.length){ box.innerHTML=''; return; }
   var V=pryVentas(), y=+R.ym.slice(0,4), mo=+R.ym.slice(5,7), N=new Date(y, mo, 0).getDate(), ini=R.ym+'-01';
   var conProy=(R.estado!=='cerrado'), hoyD=(R.estado==='cerrado') ? N : (R.estado==='curso' ? Math.min(N, +String(todayStr()).slice(8,10)) : 0);
@@ -19207,7 +19208,7 @@ function cxPryPintar(R){
   };
   var cards=ms.map(function(m){
     return ficha({ ico:m.g.ico, lbl:m.g.lbl, col:m.g.col, txt:m.g.txt, n:m.tot.n, u:m.tot.u, vendido:m.tot.vendido, proy:m.tot.proy,
-                   entra:function(x){ return x.g===m.g.k; }, pie:metaPieTxt(R.ym, m), ent:(EN ? EN['g|'+m.g.k] : null), meta:(cM ? metaDe(R.ym, m.g.k) : 0) }, anima);
+                   entra:function(x){ return x.g===m.g.k && !apSt[x.st||'']; }, pie:metaPieTxt(R.ym, m), ent:metaParteEnt(EN, R, m), meta:(cM ? metaParteM(R, m) : 0) }, anima);
   }).join('');
   /* 🏬 Por tienda (§4pb, 08/11; dueño: «¿y también por tienda, cómo quedaría?» → la ficha de marca, «esa»). La tienda NO entra en ninguna
      cuenta: solo REPARTE lo que ya está. Cada venta trae su tienda (`x.st`, de `pryVentas`: la de quien vendió en ESE mes; dueño: «están mal
@@ -19351,6 +19352,7 @@ function pryTMetaDatos(R, T){
   Object.keys(porV).forEach(function(k){ if(vistos[k]) return; var pv=porV[k], r=filas[k];
     Object.keys(pv.st).forEach(function(st){ var pr = pv.bs>0.009 ? pv.st[st]/pv.bs : pv.stn[st]/pv.n, e=tienda(st);
       e.vends.push({ v:pv.v, meta:0, parte:pr<0.999, vendido:r2(pv.st[st]), proy:r2(r ? ((R.estado==='cerrado' ? r.vendido : r.proy)*pr) : pv.st[st]) }); }); });
+  metaApartes(R.ym).forEach(function(a){ tienda(a.st).meta=a.M; });   // 🏬 (31/12) su meta propia manda sobre la suma de su gente
   out.filas=orden.map(function(st){
     var e=TT[st];
     e.vends.sort(function(a,b){ return (b.meta>0)-(a.meta>0) || b.proy-a.proy || a.v.localeCompare(b.v,'es'); });
@@ -19746,21 +19748,65 @@ function metasLeer(fila){
   return { v:1, m:(o.m && typeof o.m==='object') ? o.m : {} };
 }
 function metaDe(ym, k){ var e=metasLeer().m[ym]; var v=e ? Number(e[k]) : 0; return v>0 ? v : 0; }
-function metaEquipo(ym){ return MARCAS.reduce(function(s,g){ return s+metaDe(ym, g.k); }, 0); }
+/* 🏬🎯 (31/12, dueño: «1060 es sin ventura… ventura aparte es 150 k» → «con ventura aparte en 150 mil, lo mismo en el panel») UNA TIENDA CON SU META
+   APARTE. `m[ym].ap = {'Ventura Mall':150000}` (se carga en «🎯 Metas»). Con esa meta puesta, lo que se compara contra la meta de la marca NO trae
+   lo de esa tienda, y la tienda sale como un renglón más con la suya; el equipo = marcas + tiendas aparte. Sin `ap`, todo queda como siempre.
+   · `metaPartes(R)` es LA lista de «contra la meta»: las marcas (sin lo de la tienda aparte) y, detrás de la suya, la tienda ({g, tot, meta}). Un
+     lugar NUEVO que compare contra la meta recorre `metaPartes(R)` y pide la meta con `metaParteM(R, m)`, nunca `R.marcas` + `metaDe`.
+   · Solo las metas: «Por vendedor», las comisiones y los totales no cambian. La proyección de la tienda = la de cada vendedor × su parte en esa
+     tienda (la regla de `cxPryTiendas`). `tests/test_meta_aparte.js`. */
+var META_APARTE_TIENDAS=['Ventura Mall'], META_APARTE_DESDE='2026-12';   // la tienda abrió el 19/12/2026: los meses de antes no muestran el campo
+function metaApartesDe(e){ var o=(e && e.ap && typeof e.ap==='object') ? e.ap : {}; return Object.keys(o).filter(function(st){ return Number(o[st])>0; }).map(function(st){ return { st:st, M:r2(Number(o[st])) }; }); }
+function metaApartes(ym){ return metaApartesDe(metasLeer().m[ym]); }
+function metaPartes(R){
+  var A=metaApartes(R.ym); if(!A.length) return R.marcas;
+  var es={}, porV={}; A.forEach(function(a){ es[a.st]=1; });
+  (R.V||[]).forEach(function(x){
+    if(x.amb!=='tienda' || x.ym!==R.ym) return;
+    var pv=porV[x.vk]||(porV[x.vk]={ bs:0, n:0, st:{} }); pv.bs=r2(pv.bs+x.bs); pv.n++;
+    if(es[x.st]){ var e=pv.st[x.st]||(pv.st[x.st]={ bs:0, n:0, u:0 }); e.bs=r2(e.bs+x.bs); e.n++; e.u+=Number(x.u)||0; }
+  });
+  var T={}, out=[];
+  R.marcas.forEach(function(m){
+    var q={ bs:0, proy:0, n:0, u:0 };
+    m.filas.forEach(function(r){
+      var pv=porV[r.amb+'|'+(normNombre(r.vendedor)||r.vendedor)]; if(r.amb!=='tienda' || !pv) return;
+      Object.keys(pv.st).forEach(function(st){
+        var e=pv.st[st], pr=pv.bs>0.009 ? e.bs/pv.bs : e.n/pv.n, py=(R.estado==='cerrado' ? r.vendido : r.proy)*pr;
+        var t=T[st]||(T[st]={ bs:0, proy:0, n:0, u:0, m:{} }); t.bs=r2(t.bs+e.bs); t.proy=r2(t.proy+py); t.n+=e.n; t.u+=e.u; t.m[m.g.k]=(t.m[m.g.k]||0)+e.n;
+        q.bs=r2(q.bs+e.bs); q.proy=r2(q.proy+py); q.n+=e.n; q.u+=e.u;
+      });
+    });
+    var tot={}; Object.keys(m.tot).forEach(function(k){ tot[k]=m.tot[k]; });
+    tot.vendido=r2(tot.vendido-q.bs); tot.proy=r2(tot.proy-q.proy); tot.n-=q.n; tot.u-=q.u;
+    out.push({ g:m.g, tot:tot, filas:m.filas, sin:q.n ? A.map(function(a){ return a.st; }).join(', ') : '' });
+  });
+  A.forEach(function(a){
+    var t=T[a.st]||{ bs:0, proy:0, n:0, u:0, m:{} }, gk='heaven', gn=0; Object.keys(t.m).forEach(function(k){ if(t.m[k]>gn){ gn=t.m[k]; gk=k; } });
+    var i=0, mk=null; out.forEach(function(o, j){ if(o.g.k===gk || String(o.de)===gk){ i=j; if(o.g.k===gk) mk=o.g; } });
+    out.splice(i+1, 0, { g:{ k:'st|'+a.st, lbl:a.st, ico:'🏬', col:'#7c3aed', txt:'#6d28d9' }, de:gk, st:a.st, meta:a.M, filas:[], tot:{ vendido:t.bs, proy:t.proy, n:t.n, u:t.u } });
+  });
+  return out;
+}
+function metaParteM(R, m){ return m.meta!=null ? m.meta : metaDe(R.ym, m.g.k); }
+/* lo entregado y lo pendiente (`pryEntDatos`) de un renglón de `metaPartes` */
+function metaParteEnt(EN, R, m){ return !EN ? null : EN[m.st ? m.g.k : ((metaApartes(R.ym).length ? 'gx|' : 'g|')+m.g.k)]; }
+function metaEquipo(ym){ return r2(MARCAS.reduce(function(s,g){ return s+metaDe(ym, g.k); }, 0)+metaApartes(ym).reduce(function(s,a){ return s+a.M; }, 0)); }
 /* Lo vendido de cada marca en un mes, con la MISMA lista que la proyección (`pryVentas`, el equipo de tiendas). */
 function metaVendidoMes(ym){
-  var o={}; MARCAS.forEach(function(g){ o[g.k]=0; });
-  pryVentas().forEach(function(x){ if(x.amb==='tienda' && x.ym===ym && o[x.g]!=null) o[x.g]=r2(o[x.g]+x.bs); });
+  var o={}, ap={}; MARCAS.forEach(function(g){ o[g.k]=0; });
+  metaApartes(ym).forEach(function(a){ ap[a.st]=1; o['st|'+a.st]=0; });   // 🏬 (31/12) una tienda con su meta aparte no suma en su marca
+  pryVentas().forEach(function(x){ if(x.amb!=='tienda' || x.ym!==ym) return; var k=ap[x.st] ? 'st|'+x.st : x.g; if(o[k]!=null) o[k]=r2(o[k]+x.bs); });
   return o;
 }
 function metaPct(v, M){ return M>0 ? Math.round(v/M*100) : 0; }
 function metaPieTxt(ym, m){
-  var M=metaDe(ym, m.g.k);
-  return M ? ('🎯 Meta '+fmtBs0(M)+' · va el '+metaPct(m.tot.vendido, M)+'%') : '🎯 Meta: sin cargar (botón «🎯 Metas» arriba)';
+  var M=m.meta!=null ? m.meta : metaDe(ym, m.g.k);
+  return (m.sin ? ('Sin '+m.sin+' (va aparte) · ') : '')+(M ? ('🎯 Meta '+fmtBs0(M)+' · va el '+metaPct(m.tot.vendido, M)+'%') : '🎯 Meta: sin cargar (botón «🎯 Metas» arriba)');
 }
 /* Una marca contra su meta: cuánto va, cuánto se proyecta y cuánto falta por día hábil. */
 function metaMarcaDatos(R, m){
-  var M=metaDe(R.ym, m.g.k); if(!M) return null;
+  var M=metaParteM(R, m); if(!M) return null;
   var v=m.tot.vendido, p=(R.estado==='cerrado') ? v : m.tot.proy, hoy=R.hoy;
   /* (29/11, Jarvis #16) las jornadas que quedan son las del pronóstico (`drPronostico`): pasadas las 21:00 hoy ya no cuenta, como en el bot */
   var dq=(R.estado==='curso') ? (R.drPronostico!=null ? R.drPronostico : (R.dr+(diaHabil(hoy)?1:0))) : (R.estado==='futuro' ? R.dr : 0);
@@ -19770,7 +19816,7 @@ function metaMarcaDatos(R, m){
 }
 function metasHtml(R){
   var MEN=null; try{ MEN=pryEntDatos(R.ym); }catch(e){}
-  var ms=R.marcas.map(function(m){ return { m:m, d:metaMarcaDatos(R, m) }; }), con=ms.filter(function(x){ return x.d; });
+  var ms=metaPartes(R).map(function(m){ return { m:m, d:metaMarcaDatos(R, m) }; }), con=ms.filter(function(x){ return x.d; });
   var mes=mesNombre(R.ym);
   if(!con.length) return '<div class="mt-box mt-vacio" id="pry-metas-box"><span>🎯 Todavía no hay metas para '+esc(mes)+'.</span><button type="button" class="btn btn-sm mt-btn" onclick="metasAbrir()">🎯 Cargar las metas</button></div>';
   var h='<div class="mt-box" id="pry-metas-box"><div class="mt-cab"><b>🎯 Cómo van contra la meta — '+esc(mes)+'</b><button type="button" class="btn btn-ghost btn-sm" onclick="metasAbrir()">✏️ Cambiar las metas</button></div><div class="mt-grid">';
@@ -19786,12 +19832,12 @@ function metasHtml(R){
              : ('<div class="mt-nota mt-mal"><b>⚠️ Así no llega:</b> si sigue este ritmo cierra en el '+d.pp+'% y le faltarían '+fmtBs0(d.faltaP)+'.</div>');
     var dia=(d.porDia>0) ? ('<div class="mt-dia">Para llegar faltan <b>'+fmtBs0(d.falta)+'</b> (lo ya agendado está contado): <b>'+fmtBs0(d.porDia)+' por día hábil</b> en los '+d.dq+' que quedan'+(R.estado==='curso' && diaHabil(R.hoy)?' contando hoy':'')+'.</div>') : '';
     h+='<div class="mt-card" data-marca="'+esc(g.k)+'" style="--c:'+g.col+';--t:'+(g.txt||g.col)+'">'+
-      '<div class="mt-h"><b class="mt-n">'+g.ico+' '+esc(g.lbl)+'</b><span class="mt-sub">meta <b>'+fmtBs0(d.M)+'</b></span></div>'+
+      '<div class="mt-h"><b class="mt-n">'+g.ico+' '+esc(g.lbl)+'</b><span class="mt-sub">'+(x.m.sin ? 'sin '+esc(x.m.sin)+' · ' : '')+'meta <b>'+fmtBs0(d.M)+'</b></span></div>'+
       '<div class="mt-pcts"><span class="mt-pv">'+d.pv+'%</span><span class="mt-sub">vendido</span>'+(conP?('<span class="mt-pp">📈 '+d.pp+'%</span><span class="mt-sub">si sigue así</span>'):'')+'</div>'+
       '<div class="mt-barra" role="img" aria-label="'+esc(g.lbl)+': vendido '+d.pv+' por ciento de la meta'+(conP?(', proyección '+d.pp+' por ciento'):'')+'">'+
         (conP?('<i class="mt-bp" style="width:'+w2+'%"></i>'):'')+'<i class="mt-bv" style="width:'+w1+'%"></i></div>'+
       '<div class="mt-tres"><span>Vendido <b>'+fmtBs0(d.v)+'</b></span>'+(conP?('<span>📈 Proyección <b class="mt-ppx">'+fmtBs0(d.p)+'</b></span>'):'')+'<span>🎯 Meta <b>'+fmtBs0(d.M)+'</b></span></div>'+
-      (MEN ? pryEntMini(MEN['g|'+g.k]) : '')+nota+dia+'</div>';
+      (MEN ? pryEntMini(metaParteEnt(MEN, R, x.m)) : '')+nota+dia+'</div>';
   });
   return h+'</div>'+ayudaComo('pry-metas', '<div class="mt-ley">La barra entera es la meta: lo pintado es lo vendido'+(R.estado!=='cerrado'?'; lo claro, hasta dónde llegaría con la proyección':'')+'. Se mide como la proyección: lo vendido con entrega agendada en el mes, no lo cobrado.</div>')+'</div>';
 }
@@ -19801,14 +19847,18 @@ function metasAbrir(ym){
   var inp=document.getElementById('pry-mes');
   ym=ym || (inp && inp.value) || diaNegocio().slice(0,7);
   var e=metasLeer().m[ym]||{};
-  META_ED={ ym:ym, v:{} }; MARCAS.forEach(function(g){ META_ED.v[g.k]=Number(e[g.k])||0; });
+  META_ED={ ym:ym, v:{}, ap:metasApDe(e, ym) }; MARCAS.forEach(function(g){ META_ED.v[g.k]=Number(e[g.k])||0; });
   metasVdCargar(META_ED);
   metasModal();
 }
 function metasMesMas(ym, n){ var y=+ym.slice(0,4), m=+ym.slice(5,7)-1+n; y+=Math.floor(m/12); m=((m%12)+12)%12; return y+'-'+(m+1<10?'0':'')+(m+1); }
-function metasMover(n){ metasRecordar(); var ym=metasMesMas(META_ED.ym, n), e=metasLeer().m[ym]||{}; META_ED={ ym:ym, v:{} }; MARCAS.forEach(function(g){ META_ED.v[g.k]=Number(e[g.k])||0; }); metasVdCargar(META_ED); metasModal(); }
+function metasMover(n){ metasRecordar(); var ym=metasMesMas(META_ED.ym, n), e=metasLeer().m[ym]||{}; META_ED={ ym:ym, v:{}, ap:metasApDe(e, ym) }; MARCAS.forEach(function(g){ META_ED.v[g.k]=Number(e[g.k])||0; }); metasVdCargar(META_ED); metasModal(); }
+function metasApDe(e, ym){ var o={}; (ym>=META_APARTE_DESDE ? META_APARTE_TIENDAS : []).concat(metaApartesDe(e).map(function(a){ return a.st; })).forEach(function(st){ if(o[st]==null) o[st]=(e && e.ap && Number(e.ap[st])>0) ? r2(Number(e.ap[st])) : 0; }); return o; }
+/* La tienda con meta aparte de una vendedora en ese mes (la que tiene al terminar), o '' si su meta va en la de la marca. */
+function metasVdAparte(E, v){ var st=sucursalDeVendedor(v, E.ym+'-28'); return (st && E.ap && E.ap[st]>0) ? st : ''; }
 function metasRecordar(){
   if(!META_ED) return;
+  Object.keys(META_ED.ap||{}).forEach(function(st, i){ var el=document.getElementById('mt-ap-'+i); if(el && !montoError(el.value)) META_ED.ap[st]=parseMonto(el.value)||0; });
   MARCAS.forEach(function(g){ var el=document.getElementById('mt-in-'+g.k); if(el && !montoError(el.value)) META_ED.v[g.k]=parseMonto(el.value)||0; });
   (META_ED.vs||[]).forEach(function(o, i){ var a=document.getElementById('mt-vd-mi-'+i), b=document.getElementById('mt-vd-pr-'+i); if(a) META_ED.vd[i][0]=a.value; if(b) META_ED.vd[i][1]=b.value; });
 }
@@ -19816,6 +19866,7 @@ function metasRecordar(){
 function metasFormato(el){ if(!el) return; var t=String(el.value||'').trim(); if(!t || montoError(t)) return; var v=parseMonto(t)||0; if(v>0) el.value=Math.round(v).toLocaleString('es-BO'); }
 function metasSuma(){
   var t=0; MARCAS.forEach(function(g){ var el=document.getElementById('mt-in-'+g.k); if(el && !montoError(el.value)) t+=parseMonto(el.value)||0; });
+  Object.keys((META_ED && META_ED.ap)||{}).forEach(function(st, i){ var el=document.getElementById('mt-ap-'+i); if(el && !montoError(el.value)){ META_ED.ap[st]=parseMonto(el.value)||0; t+=META_ED.ap[st]; } });
   var s=document.getElementById('mt-suma'); if(s) s.textContent=fmtBs0(t);
   try{ metasVdRefrescar(); }catch(e){}   // 👥 (174) la suma de los presupuestos de cada marca contra su meta
 }
@@ -19824,6 +19875,7 @@ function metasCopiarAnterior(){
   if(!e){ toast('No hay metas cargadas para '+mesNombre(ant)+'.','err',5000); return; }
   metasRecordar();
   MARCAS.forEach(function(g){ META_ED.v[g.k]=Number(e[g.k])||0; });
+  META_ED.ap=metasApDe(e, META_ED.ym);
   /* 👥 (174) …y las de cada vendedora, si ese mes las tiene guardadas (quedan sin guardar hasta «Guardar metas») */
   if(vd){ META_ED.vs.forEach(function(o, i){ var a=ccmMetaDe(vd, o.v); META_ED.vd[i]=metasVdTxt(a); if(META_ED.vtr) META_ED.vtr[i]=a[2]; }); META_ED.vdDe=ant; META_ED.vdOk=false; }
   metasModal();
@@ -19888,8 +19940,8 @@ function metasVdHtml(E, g, R, N){
   E.vs.forEach(function(o, i){
     if(o.g!==g.k) return;
     var mi=metasVdNum(E.vd[i][0])||0, pr=metasVdNum(E.vd[i][1])||0, n=N[normNombre(o.v)]||{ vendido:0, proy:0 }, d=metaVdDatos(R, n.vendido, n.proy, mi, pr);
-    suma=r2(suma+d.M); if(d.M>0 && d.de==='min') conMin=true;
-    filas+='<tr data-vd="'+esc(o.v)+'"><td><b>'+esc(o.v)+'</b></td>'+
+    var apt=metasVdAparte(E, o.v); if(!apt){ suma=r2(suma+d.M); if(d.M>0 && d.de==='min') conMin=true; }
+    filas+='<tr data-vd="'+esc(o.v)+'"><td><b>'+esc(o.v)+'</b><small class="mt-vd-ap" id="mt-vd-ap-'+i+'">'+(apt ? '🏬 '+esc(apt) : '')+'</small></td>'+
       '<td><input id="mt-vd-mi-'+i+'" type="text" inputmode="decimal" autocomplete="off" aria-label="Mínima de '+esc(o.v)+'" value="'+esc(E.vd[i][0]||'')+'" placeholder="0" oninput="metasVdRefrescar()" onblur="metasFormato(this)"></td>'+
       '<td><input id="mt-vd-pr-'+i+'" type="text" inputmode="decimal" autocomplete="off" aria-label="Presupuesto de '+esc(o.v)+'" value="'+esc(E.vd[i][1]||'')+'" placeholder="0" oninput="metasVdRefrescar()" onblur="metasFormato(this)"></td>'+
       '<td class="mt-vd-v">'+fmtBs(n.vendido)+'</td>'+(conP ? ('<td class="mt-vd-p">'+fmtBs0(n.proy)+'</td>') : '')+
@@ -19909,7 +19961,8 @@ function metasVdRefrescar(){
     var mi=metasVdNum(a.value), pr=metasVdNum(b.value), n=N[normNombre(o.v)]||{ vendido:0, proy:0 };
     a.classList.toggle('mt-mal-in', mi===null); b.classList.toggle('mt-mal-in', pr===null);
     var d=metaVdDatos(R, n.vendido, n.proy, mi||0, pr||0);
-    S[o.g]=r2((S[o.g]||0)+d.M); if(d.M>0 && d.de==='min') conMin[o.g]=true;
+    var apt=metasVdAparte(E, o.v), ea=document.getElementById('mt-vd-ap-'+i); if(ea) ea.textContent=apt ? ('🏬 '+apt) : '';
+    if(!apt){ S[o.g]=r2((S[o.g]||0)+d.M); if(d.M>0 && d.de==='min') conMin[o.g]=true; }
     var pc=document.getElementById('mt-vd-pc-'+i), es=document.getElementById('mt-vd-es-'+i);
     if(pc) pc.textContent = d.M>0 ? (d.pv+'%') : '—';
     if(es) es.innerHTML=metaVdEstadoHtml(d);
@@ -19951,6 +20004,12 @@ function metasModal(){
       '<small>'+esc(mesNombre(ant))+': '+(mAnt?('meta '+fmtBs0(mAnt)+' · '):'')+'vendió '+fmtBs0(vAnt)+(mAnt?(' ('+metaPct(vAnt,mAnt)+'%)'):'')+'</small>'+
       metasVdHtml(E, g, E.R, NV)+'</div>';
   }).join('');
+  /* 🏬 (31/12) la tienda con su meta aparte */
+  campos+=Object.keys(E.ap||{}).map(function(st, i){
+    return '<div class="mt-campo" style="--c:#7c3aed;--t:#6d28d9"><label for="mt-ap-'+i+'">🏬 '+esc(st)+' (aparte)</label>'+
+      '<div class="mt-in"><span>Bs</span><input id="mt-ap-'+i+'" type="text" inputmode="decimal" autocomplete="off" value="'+(E.ap[st]?Math.round(E.ap[st]).toLocaleString('es-BO'):'')+'" placeholder="0" oninput="metasSuma()" onblur="metasFormato(this)"></div>'+
+      '<small>Con un monto, lo que vende esta tienda se mide contra esta meta y no cuenta en la de su marca. Vacío: suma en su marca, como siempre.</small></div>';
+  }).join('');
   var hist='<table class="mt-tab"><thead><tr><th>Mes</th>'+MARCAS.map(function(g){ return '<th>'+g.ico+' Meta</th><th>Vendido</th><th>Llegó</th>'; }).join('')+'</tr></thead><tbody>'+
     meses.map(function(m){
       var e=metasLeer().m[m]||{};
@@ -19964,7 +20023,7 @@ function metasModal(){
       '<p class="mt-exp">Cuánto tiene que vender cada marca en el mes, y debajo cada vendedora con su mínima y su presupuesto (las mismas del cierre comercial y del dashboard de ventas). Se mide igual que la proyección: lo <b>vendido</b> (el total de cada venta, en el mes de su entrega agendada), no lo cobrado.</p>'+
       '<div class="mt-mes"><button type="button" class="btn btn-ghost" aria-label="Mes anterior" onclick="metasMover(-1)">‹</button><b id="mt-mes-n">'+esc(mesNombre(ym))+'</b><button type="button" class="btn btn-ghost" aria-label="Mes siguiente" onclick="metasMover(1)">›</button></div>'+
       vdAviso+'<div class="mt-campos mt-campos-vd">'+campos+'</div>'+
-      '<div class="mt-eq"><span>Equipo (la suma de las marcas)</span><b id="mt-suma">'+fmtBs0(MARCAS.reduce(function(s,g){ return s+(E.v[g.k]||0); },0))+'</b></div>'+
+      '<div class="mt-eq"><span>Equipo (la suma de las marcas'+(Object.keys(E.ap||{}).length ? ' y la tienda aparte' : '')+')</span><b id="mt-suma">'+fmtBs0(MARCAS.reduce(function(s,g){ return s+(E.v[g.k]||0); },0)+Object.keys(E.ap||{}).reduce(function(s,st){ return s+(E.ap[st]||0); },0))+'</b></div>'+
       '<div class="mt-acc"><button type="button" class="btn btn-ghost" onclick="metasCopiarAnterior()">📋 Copiar las de '+esc(mesNombre(ant))+'</button><span style="flex:1"></span>'+
         '<button type="button" class="btn btn-ghost" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-primary" id="mt-guardar" onclick="metasGuardar()"'+(META_ENV?' disabled':'')+'>'+(META_ENV?'⏳ Guardando…':'Guardar metas')+'</button></div>'+
       '<div class="mt-hist"><b>Cómo les fue</b><div class="mt-scroll">'+hist+'</div><small>Solo con la contraseña de Administración. Se guarda en la planilla: la ven todas las compus con la contraseña y se puede corregir cuando quieras.</small></div>'+
@@ -19978,6 +20037,12 @@ function metasGuardar(){
     if(!t){ nuevo[g.k]=0; return; }
     var er=montoError(t); if(er && !mal){ mal=g.lbl+': '+er; return; }
     nuevo[g.k]=r2(parseMonto(t)||0);
+  });
+  var nap={};
+  Object.keys(META_ED.ap||{}).forEach(function(st, i){
+    var el=document.getElementById('mt-ap-'+i), t=el ? String(el.value||'').trim() : ''; if(!t) return;
+    var er=montoError(t); if(er){ if(!mal) mal=st+': '+er; return; }
+    var v=r2(parseMonto(t)||0); if(v>0) nap[st]=v;
   });
   metasRecordar();
   var VD=META_ED.vs ? metasVdLeer() : null;   // 👥 (174) las de cada vendedora, como se ven (también las sugeridas: «guardá para confirmarlas»)
@@ -20000,6 +20065,7 @@ function metasGuardar(){
       Object.keys(VD.vd).forEach(function(n){ vd[n]=VD.vd[n]; });
       if(Object.keys(vd).length) e.vd=vd; else delete e.vd;
     }
+    if(Object.keys(nap).length) e.ap=nap; else delete e.ap;   // 🏬 (31/12) la tienda con meta aparte
     MARCAS.forEach(function(g){ if(nuevo[g.k]>0){ e[g.k]=nuevo[g.k]; alguna=true; } });
     if(alguna || Object.keys(e).length>1) D.m[ym]=e; else delete D.m[ym];
     var fila=filaSistema(META_ID, '🎯 METAS POR MARCA (no tocar: las lee el panel)', JSON.stringify(D));
@@ -22868,7 +22934,7 @@ function renderProyeccion(){
           ' · sin plata: Ernesto no carga el precio');
   /* 🎯 (27/10, §4nb) La meta del equipo, solo si hay metas cargadas para el mes. */
   var MEq=metaEquipo(R.ym);
-  if(MEq) h+=mc('#0f766e','🎯 Meta del equipo', fmtBs0(MEq), 'va el '+metaPct(E.vendido, MEq)+'%'+(conProy ? (' · se proyecta el '+metaPct(E.proy, MEq)+'%') : '')+' ('+MARCAS.filter(function(g){ return metaDe(R.ym, g.k); }).map(function(g){ return g.lbl; }).join(' + ')+')');
+  if(MEq) h+=mc('#0f766e','🎯 Meta del equipo', fmtBs0(MEq), 'va el '+metaPct(E.vendido, MEq)+'%'+(conProy ? (' · se proyecta el '+metaPct(E.proy, MEq)+'%') : '')+' ('+metaPartes(R).filter(function(m){ return metaParteM(R, m); }).map(function(m){ return m.g.lbl; }).join(' + ')+')');
   box.innerHTML=h;
   try{ cxFichasVivas(box, 'cxPryF'); }catch(e){}
   try{ pryMovPintar(R); }catch(e){}  // 📈 (15/11, mejora 340) por qué se movió la proyección desde ayer
@@ -35478,7 +35544,7 @@ var HDR_META={ t:0, ym:'', D:null }, HDR_META_CADA=10*60000;
 function hdrMetaVe(){ return !!UNLOCKED && !(navigator.webdriver && !window.HDR_META_PRUEBA); }
 function hdrMetaDatos(ym){
   var R=proyeccionMes(ym), o={ ym:ym, M:0, v:0, p:0, dq:0, n:0, estado:R.estado, marcas:[] };
-  R.marcas.forEach(function(m){ var d=metaMarcaDatos(R, m); if(!d) return; o.n++; o.M=r2(o.M+d.M); o.v=r2(o.v+d.v); o.p=r2(o.p+d.p); o.dq=d.dq; o.marcas.push(m.g.lbl); });
+  metaPartes(R).forEach(function(m){ var d=metaMarcaDatos(R, m); if(!d) return; o.n++; o.M=r2(o.M+d.M); o.v=r2(o.v+d.v); o.p=r2(o.p+d.p); o.dq=d.dq; o.marcas.push(m.g.lbl); });
   if(!o.n) return o;
   o.falta=r2(o.M-o.v); o.porDia=(o.falta>0.009 && o.dq>0) ? o.falta/o.dq : 0;
   o.pv=metaPct(o.v, o.M); o.pp=metaPct(o.p, o.M);
@@ -43846,7 +43912,7 @@ function pixScroll(){
 function pixClave(k, R, A){
   var E=R.equipo, curso=(R.estado==='curso'), conProy=(R.estado!=='cerrado'), q=function(sel){ var e=document.querySelector(sel); return e ? e.textContent.trim() : ''; };
   if(k==='resumen') return 'vendido '+fmtBs0(E.vendido)+(conProy ? (' · 📈 '+fmtBs0(E.proy)) : ' · el mes cerró');
-  if(k==='metas'){ var P=[]; R.marcas.forEach(function(m){ var mt=metaDe(R.ym, m.g.k); if(mt) P.push(m.g.lbl+' '+metaPct(m.tot.vendido, mt)+' %'+(conProy ? (' → '+metaPct(m.tot.proy, mt)+' %') : '')); });
+  if(k==='metas'){ var P=[]; metaPartes(R).forEach(function(m){ var mt=metaParteM(R, m); if(mt) P.push(m.g.lbl+' '+metaPct(m.tot.vendido, mt)+' %'+(conProy ? (' → '+metaPct(m.tot.proy, mt)+' %') : '')); });
     return P.length ? P.join(' · ') : 'sin metas cargadas para el mes'; }
   if(k==='com'){ var hoy=q('#pry-com .csg-k > div:first-child b'), sig=q('#pry-com .csg-k .csg-p b'), bo=q('#pry-com .csg-k > div:nth-child(3) b');
     return hoy ? ('hoy '+hoy+(sig ? (' → si siguen así '+sig) : '')+(bo && bo!=='0' ? (' · '+bo+' al borde de un escalón') : '')) : ''; }
@@ -43854,7 +43920,7 @@ function pixClave(k, R, A){
     return (D.curso ? 'campaña hasta ahora ' : 'campaña ')+fmtBs0(D.camp.bs)+' · '+bfnPctTxt(D.camp.bs, D.antes.bs)+' contra los días de antes'; }
   if(k==='tiendas'){ var T=[]; R.marcas.forEach(function(m){ if(m.tot.n) T.push(m.g.lbl+(conProy ? (' 📈 '+fmtBs0(m.tot.proy)) : (' '+fmtBs0(m.tot.vendido)))); });
     var nt=document.querySelectorAll('#cx-pry .cx-kf-t').length; return T.join(' · ')+(nt ? (' · '+nt+' tienda'+(nt===1?'':'s')) : ''); }
-  if(k==='marcas'){ var Pm=[]; R.marcas.forEach(function(m){ var mt=metaDe(R.ym, m.g.k); if(mt) Pm.push(m.g.lbl+' '+metaPct(m.tot.vendido, mt)+' %'+(conProy ? (' → '+metaPct(m.tot.proy, mt)+' %') : '')); });
+  if(k==='marcas'){ var Pm=[]; metaPartes(R).forEach(function(m){ var mt=metaParteM(R, m); if(mt) Pm.push(m.g.lbl+' '+metaPct(m.tot.vendido, mt)+' %'+(conProy ? (' → '+metaPct(m.tot.proy, mt)+' %') : '')); });
     return Pm.length ? 'meta: '+Pm.join(' · ') : (A && A.cmp ? 'el equipo '+pryVaTxt(A.act.equipo.bs, A.ant.equipo.bs)+' contra '+pryMesCorto(A.cmp) : ''); }
   if(k==='tiendas2'){ var nt2=document.querySelectorAll('#pry-tiendas .cx-kf-t').length; return nt2 ? (nt2+' tienda'+(nt2===1?'':'s')+' · la tienda de quien vendió en el mes') : ''; }
   if(k==='altura'){ if(!A || !A.cmp) return ''; return 'el equipo '+pryVaTxt(A.act.equipo.bs, A.ant.equipo.bs)+' en plata · '+pryVaTxt(A.act.equipo.u, A.ant.equipo.u)+' en unidades, contra '+pryMesCorto(A.cmp); }
@@ -78607,7 +78673,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-31-d';
+var PANEL_V='2026-12-31-e';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -88499,7 +88565,7 @@ function blokiVentas(o){
       if(mm[1]>0) metas.push('🏁 Presupuesto: '+fmtBs0(mm[1])+(bsV>=mm[1] ? ' · ✅ ya lo pasó' : (' · faltan '+fmtBs0(r2(mm[1]-bsV))))); }
     var gs=v ? [marcaDe(v)].filter(Boolean) : MARCAS.map(function(g){ return g.k; }), VM=null;
     gs.forEach(function(g){ var mt=metaDe(ym, g); if(!(mt>0)) return; VM=VM||metaVendidoMes(ym); var lv=Number(VM[g])||0;
-      metas.push('🏷️ Meta de '+blokiMarcaNom(g)+' (todo el equipo): '+fmtBs0(mt)+' · lleva '+fmtBs0(lv)+' ('+Math.round(lv*100/mt)+' %)'+(lv<mt ? (' · faltan '+fmtBs0(r2(mt-lv))) : ' · ✅')); });
+      metas.push('🏷️ Meta de '+blokiMarcaNom(g)+' ('+(g==='heaven' && metaApartes(ym).length ? ('sin '+metaApartes(ym).map(function(a){ return a.st; }).join(', ')) : 'todo el equipo')+'): '+fmtBs0(mt)+' · lleva '+fmtBs0(lv)+' ('+Math.round(lv*100/mt)+' %)'+(lv<mt ? (' · faltan '+fmtBs0(r2(mt-lv))) : ' · ✅')); });
     metas.forEach(function(m){ a.sub.push(esc(m)); });
     if(pideMeta && !metas.length) a.warn.push('Todavía no hay meta cargada para '+blokiMesN(ym)+': la carga Administración en Proyección → 🎯 Metas.');
   } else if(pideMeta) a.warn.push('La meta es del mes: preguntame «¿cuánto me falta para la meta de este mes?».');
