@@ -258,6 +258,7 @@ function montar(nodo,o={}){
  if(instancias.has(nodo))return instancias.get(nodo);
  const cv=doc.createElement('canvas'),c=cv.getContext('2d'),bt=doc.createElement('button');
  const media=matchMedia('(prefers-reduced-motion: reduce)');
+ const calma=()=>media.matches||doc.documentElement.classList.contains('liviano');   // 🐢 una compu lenta: quieto
  const anio=2027;let fecha=calendario(o.fecha);
  cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
  cv.setAttribute('aria-hidden','true');cv.className='me27-cielo';
@@ -349,7 +350,7 @@ function montar(nodo,o={}){
   const salto=brio*.21*Math.sin(min(1,(m-3)*1.6)*PI);
   let h=year,w=anchoY,y=floorY-h-2,x=ax-w/2;
   let alfa=limite<54||w<77?0:1;
-  if(hover&&!(pausa||media.matches))halo(c,ax,y+h*.5,w*.84,h*1.8,'#ffb93e',.28);
+  if(hover&&!(pausa||calma()))halo(c,ax,y+h*.5,w*.84,h*1.8,'#ffb93e',.28);
   halo(c,ax,y+h*.67,w*.888,h*1.27,'#080d32',.83);
   halo(c,ax,y+h*.21,w*.78,h*1.47,'#ffaf52',.23+brio*.22);
   const tam=lim(w*.067,8,13);
@@ -420,7 +421,7 @@ function montar(nodo,o={}){
   camion(c,art,v.x,H-road*.24,tw,t,v.avance,false,v.freno);
  }
  function tick(now){
-  raf=0;if(muerto||pausa||!enVista||manual||doc.hidden||media.matches)return;
+  raf=0;if(muerto||pausa||!enVista||manual||doc.hidden||calma())return;
   if(!ultimo||now-ultimo>=1000/30-1){
    if(ultimo)t+=min(.12,(now-ultimo)/1000);
    ultimo=now;dibuja()
@@ -429,11 +430,11 @@ function montar(nodo,o={}){
  }
  function estado(){
   cancelAnimationFrame(raf);ultimo=0;
-  if(media.matches){t=5.52;ini=-60;dibuja()}
-  if(!muerto&&!pausa&&!manual&&enVista&&!media.matches&&!doc.hidden)raf=requestAnimationFrame(tick)
+  if(calma()){t=5.52;ini=-60;dibuja()}
+  if(!muerto&&!pausa&&!manual&&enVista&&!calma()&&!doc.hidden)raf=requestAnimationFrame(tick)
  }
  function celebrar(){
-  if(media.matches||pausa||manual){dibuja();return}
+  if(calma()||pausa||manual){dibuja();return}
   if(t-ini>4.2){ini=t-3;dibuja()}
  }
  function cerrar(){
@@ -456,7 +457,7 @@ function montar(nodo,o={}){
    bt.onclick=()=>{celebrar();o.alTocar?.({...fecha})};bt.onpointerenter=()=>{hover=true};bt.onpointerleave=()=>{hover=false};
    if(typeof ResizeObserver==='function'){ro=new ResizeObserver(ajustar);ro.observe(nodo)}
    if(typeof IntersectionObserver==='function'){io=new IntersectionObserver(([entry])=>{enVista=entry.isIntersecting;estado()});io.observe(nodo)}
-   media.addEventListener?.('change',estado);doc.addEventListener('visibilitychange',estado);
+   media.addEventListener?.('change',estado);doc.addEventListener('liviano',estado);doc.addEventListener('visibilitychange',estado);
    window.addEventListener('resize',ajustar);estado();return api
  }).catch(e=>{cerrar();throw e});
  instancias.set(nodo,api);return api

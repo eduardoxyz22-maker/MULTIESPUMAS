@@ -21,6 +21,26 @@
 <meta name="theme-color" content="#0f4c5c">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+/* 👆 (31/12, dueño: «he visto varios botones que paso el mouse y no es como que se agrande el botón o haga una animación») TODO LO QUE SE TOCA RESPONDE: se levanta
+   apenas al pasar el mouse, se hunde al apretarlo y se marca al llegar con el teclado. Va con `:where()` (no pesa): cada diseño que ya tiene lo suyo manda. */
+:where(button,summary,a.btn,a[class],[role="button"],.btn,.mc-toca,.t2-f){transition:transform .16s cubic-bezier(.2,.8,.3,1),box-shadow .16s,background-color .16s,border-color .16s,filter .16s}
+@media(hover:hover) and (pointer:fine){
+ :where(button,summary,a.btn,[role="button"],.btn,.t2-f):where(:not(:disabled,[aria-disabled="true"])):hover{transform:translateY(-1px);box-shadow:0 5px 13px -7px #0b2a4470;filter:brightness(1.035)}
+ :where(.fl-btn,.pcn-w,#modal a[href]):hover{transform:translateY(-1px);filter:brightness(1.035)}
+ :where(.btn,.qchip,.ah-go,.seg button,.modal-x,.rowbtn,.cua-chip,.tramo-b,.fp-b,.ffi-chip,.preg-a button,.desh button):where(:not(:disabled)):hover{transform:translateY(-1px) scale(1.025)}
+ :where(tr[onclick]):hover :where(td){background-color:#f0faf8}
+}
+:where(button,summary,a.btn,[role="button"],.btn,.t2-f):where(:not(:disabled,[aria-disabled="true"])):active{transform:translateY(0) scale(.975);filter:brightness(.97)}
+:where(button,summary,a,[role="button"],input,select,textarea,[tabindex="0"]):focus-visible{outline:3px solid #0aa596;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){:where(button,summary,a.btn,[role="button"],.btn,.t2-f):is(:hover,:active){transform:none}}
+/* 🐢 (31/12, dueño: «que en las computadoras lentas no se quede colgado») MODO LIVIANO (`html.liviano`, lo prende solo `livMirar`): lo que se mueve sin parar corre una
+   vez y queda quieto, y el fondo de las ventanas no se empaña (lo que más le cuesta a una compu vieja). Todo lo demás igual. */
+html.liviano *,html.liviano *::before,html.liviano *::after{animation-iteration-count:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.liviano .header,html.liviano .header::before,html.liviano .header::after,html.liviano body::before,html.liviano body::after{animation:none!important}
+html.liviano #modal,html.liviano .adm-ov{background-color:rgba(8,24,44,.62)}
+</style>
+<script>try{ var _lv=JSON.parse(localStorage.getItem('me_liviano')||'0'); if(_lv===1 || (_lv && Date.now()-_lv<12096e5)) document.documentElement.classList.add('liviano'); }catch(e){}</script>
+<style>
 :root{
   --teal:#00B5AD; --teal-mid:#00A09A; --teal-dk:#008F88; --teal-lt:#E6F7F6; --teal-border:#99DDD9;
   --black:#1A1A1A; --text:#2D2D2D; --muted:#6B6B6B; --gray:#808080; --gray-md:#E2E2E2; --gray-lt:#F5F6F7; --white:#fff;
@@ -3322,6 +3342,8 @@ body.bkg-tiembla > .header, body.bkg-tiembla > .nav, body.bkg-tiembla > .wrap{an
 #modal-box.vn31>.modal-h h3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 11px;min-width:0;margin:0 auto 0 0;color:#112645!important;text-shadow:none!important;font:700 1.16rem/1.25 SoraCab,Sora,Inter,sans-serif;letter-spacing:-.03em}
 .vn31 .vn-i{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:#e6f4f2;font:400 1.15rem/1 Inter,"Apple Color Emoji","Segoe UI Emoji",sans-serif}.vn31 .vn-t{overflow-wrap:anywhere}.vn31 .vn-s{padding:4px 11px;border-radius:9px;background:#eaf1f7;color:#35506a!important;font:650 .86rem/1.35 Inter,sans-serif;letter-spacing:0;overflow-wrap:anywhere}.vn31 .vn-s>span{display:none}
 #modal-box.vn31>.modal-h :is(.modal-x,.v23-wv,.m25-vol){color:#234468!important;background:#eef4fb!important;box-shadow:inset 0 0 0 1px #cfdceb;border:0}#modal-box.vn31>.modal-h .modal-x{width:40px;height:40px;min-width:40px;border-radius:12px}#modal-box.vn31>.modal-h .modal-x:hover{background:#dfeaf5!important}
+.vn31>.modal-h.vn-av .vn-i{background:#fde6e1}
+#modal-box.vn31>.modal-h :is(small,p,span):not(.vn-s,.vn-s *,.vn-t){color:#4b6075!important}#modal-box.vn31>.modal-h h3 small:not(.vn-s){color:#4b6075!important;font:600 .84rem Inter,sans-serif}
 #modal-box.vn31>.modal-b{background:#edf3f7;color:#12303f;font-variant-numeric:tabular-nums}
 .vn31 .tw{max-height:none!important;overflow:visible!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0}
 .vn31 table.mini{width:100%;border-collapse:separate!important;border-spacing:0 7px;background:none!important}.vn31 table.mini thead th{padding:0 13px 1px!important;border:0!important;background:none!important;color:#526a7f!important;font-size:.8rem!important;font-weight:680;letter-spacing:0;text-transform:none;position:static}
@@ -3693,6 +3715,14 @@ html:is(#_,.cab3d) .hdr-cuenta.nav .hc-t small{ color:#ffe3ab; opacity:1; } html
 html:is(#_,.cab3d) .hdr-cuenta.nav .hc-f{ white-space:normal; width:min-content; text-align:center; line-height:1.2; text-transform:uppercase; font-size:.78rem; } html:is(#_,.cab3d) .hdr-cuenta.nav .hc-f::first-line{ font-size:.58rem; letter-spacing:.14em; }
 html:is(#_,.cab3d) .hdr-cuenta.nav .hc-n{ color:#b61220; background:linear-gradient(180deg,#fff,#fff6df 48%,#ffe4bc 52%,#fff8eb); box-shadow:0 2px #cc8e68, 0 3px 7px #6b0d1f77; }
 @media(prefers-reduced-motion:reduce){ html:is(#_,.cab3d) :is(.nav button[id], .nav .t-ic::before, .header-in > button, .header-in > button::before, .header-in > button > span){ transition:none; animation:none; } }
+
+/* 🪟 (31/12, dueño: «fijate si queda algo con el diseño antiguo») LAS PANTALLAS COMPLETAS TENÍAN 12 COLORES DISTINTOS ARRIBA (violeta, marrón, naranja, fucsia…):
+   ahora todas llevan el mismo azul del panel, el título con su letra y los botones iguales. */
+:is([id$="-overlay"],.adm-ov)>div.no-print:first-child{background:linear-gradient(118deg,#0f2b4d,#1d4677)!important;box-shadow:0 8px 22px -14px #0b2540;color:#fff!important;padding-block:12px!important}
+:is([id$="-overlay"],.adm-ov)>div.no-print:first-child>b:first-child{font:750 1.08rem 'Bricolage Grotesque',Inter,sans-serif!important;letter-spacing:-.015em}
+#busca-overlay .btn-primary{background:var(--teal-dk,#008e85)!important;box-shadow:none}
+#modal-box .modal-pie .modal-actions>span:empty{display:none}   /* un solo botón abajo ocupa el ancho (quedaba corrido a la derecha) */
+#anu .anu-h,.anu .anu-h{background:linear-gradient(118deg,#0f2b4d,#1d4677)!important}
 </style>
 <script>try{ if(!(navigator.webdriver && !window.CAB3D_PRUEBA)) document.documentElement.classList.add('cab3d'); }catch(e){}</script>
 </head>
@@ -3857,6 +3887,7 @@ try{ hdrCieloPintar(); setInterval(function(){ if(!document.hidden) hdrCieloPint
   }
   var ultimo=0;
   function bucle(ts){
+    if(document.documentElement.classList.contains('liviano')){ cuadro(false); return; }   // 🐢 un cuadro y quieto
     if(!document.hidden && ts-ultimo>=32){ ultimo=ts; cuadro(true); cuadros++; }
     requestAnimationFrame(bucle);
   }
@@ -10141,7 +10172,7 @@ html.con-pasos{ scroll-padding-bottom:84px; }
 <div id="atct-ov" class="adm-ov" style="display:none;position:fixed;inset:0;z-index:3000;background:#f4f6f7;flex-direction:column"><div class="no-print" style="padding:9px 12px;background:#0079bf;color:#fff;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:.95rem">🔗 Completar las ATC con Trello</b><span id="atct-info" style="font-size:.78rem;opacity:.92"></span><button class="btn btn-sm" id="atct-guardar" style="margin-left:auto;background:#fff;color:#0079bf;font-weight:800" onclick="atctGuardar()">💾 Guardar lo tildado</button><button class="btn btn-sm" style="background:rgba(255,255,255,.22);color:#fff;font-weight:700" onclick="atctCerrar()">✕ Cerrar</button></div>
 <div id="atct-body" style="flex:1;overflow:auto;padding:14px"></div></div>
 <div id="prods-overlay" class="adm-ov" style="display:none;position:fixed;inset:0;z-index:3000;background:#f4f6f7;flex-direction:column"><div class="no-print" style="padding:9px 12px;background:#155e75;color:#fff;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:.95rem">🛏️ Productos más entregados</b><div style="display:flex;background:rgba(255,255,255,.18);border-radius:7px;overflow:hidden;font-size:12px" id="prod-mode"><button type="button" data-val="dia" onclick="setProdModo('dia')" style="border:none;background:transparent;color:#fff;padding:5px 11px;cursor:pointer;font-weight:700">Día</button><button type="button" data-val="semana" onclick="setProdModo('semana')" style="border:none;background:transparent;color:#fff;padding:5px 11px;cursor:pointer;font-weight:700">Semana</button><button type="button" data-val="mes" class="active" onclick="setProdModo('mes')" style="border:none;background:#fff;color:#155e75;padding:5px 11px;cursor:pointer;font-weight:700">Mes</button></div><input type="date" id="prod-dia" onchange="renderProds()" style="flex:0 0 auto;width:132px;display:none;border:none;border-radius:7px;padding:4px 8px;font-size:12px;font-weight:700;color:#155e75"><input type="month" id="prod-mes" onchange="renderProds()" style="flex:0 0 auto;width:140px;border:none;border-radius:7px;padding:4px 8px;font-size:12px;font-weight:700;color:#155e75"><span id="prod-info" style="font-size:.78rem;opacity:.92"></span><button class="btn btn-sm" style="margin-left:auto;background:#fff;color:#155e75;font-weight:700" onclick="copiarProds()">📋 Copiar para WhatsApp</button><button class="btn btn-sm" style="background:rgba(255,255,255,.22);color:#fff;font-weight:700" onclick="printProds()">🖨 Imprimir</button><button class="btn btn-sm" style="background:rgba(255,255,255,.22);color:#fff;font-weight:700" onclick="closeProds()">✕ Cerrar</button></div><div id="prods-body" style="flex:1;overflow:auto;padding:14px"></div></div>
-<div id="stock-overlay" style="display:none;position:fixed;inset:0;z-index:3000;background:#f4f6f7;flex-direction:column"><div class="no-print" style="padding:9px 12px;background:#7c2d12;color:#fff;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:.95rem">📦 Stock y reposición</b><span id="stock-info" style="font-size:.78rem;opacity:.92"></span><input id="stk-q" type="search" placeholder="🔎 buscar producto o código" autocomplete="off" oninput="stockBuscar(this.value)" title="Filtra la tabla por nombre o código (05/10: el dueño no lo encontraba abajo de los cuadros)" style="margin-left:auto;min-width:200px;max-width:300px;padding:5px 9px;border:1px solid rgba(255,255,255,.45);border-radius:7px;font:inherit;font-size:.82rem"><span class="stk-acc"><button class="btn btn-sm" id="stk-pap-btn" style="background:#fff;color:#007C76;font-weight:800" onclick="abrirPap()" title="Qué pedir a cada fábrica y qué va a dónde (PTF, Banzer y cada tienda), para 7, 15 y 30 días y el mes que viene.">🏭 Pedido a producción</button><button class="btn btn-sm" style="background:#0f766e;color:#fff;font-weight:700" onclick="abrirStockRevisar()" title="Recorre los pedidos pendientes y marca solo ✔ hay / 📥 recoger de IM / ✗ no hay, repartiendo el stock por fecha de entrega.">🤖 Revisión automática</button><button class="btn btn-sm" style="background:#fff;color:#7c2d12;font-weight:700" onclick="abrirImportExist()" title="Subí el reporte «EXISTENCIAS ALMACEN» que sacás del sistema de Moreno, de un almacén o de los tres juntos (se revisan uno detrás del otro). Reemplaza el conteo de cada almacén.">📥 Subir existencias (Excel)</button><button class="btn btn-sm" style="background:rgba(255,255,255,.22);color:#fff;font-weight:700" onclick="abrirStockConteo()">📋 Conté a mano</button><button class="btn btn-sm" style="background:#e0f2fe;color:#075985;font-weight:700" onclick="abrirStockRecogida()" title="Anotar que se va a buscar algo a Moreno.">🚚 Programar recogida</button><button class="btn btn-sm" style="background:#f59e0b;color:#3b2000;font-weight:700" onclick="abrirStockEntrada()">📥 Llegó de fábrica</button><button class="btn btn-sm" style="background:#fde68a;color:#78350f;font-weight:700" onclick="abrirStockSalida()" title="Algo salió del depósito sin un pedido cargado en el panel (un pedido grande de Multicenter, por ejemplo).">📤 Salió sin pedido</button><button class="btn btn-sm" style="background:rgba(255,255,255,.22);color:#fff;font-weight:700" onclick="abrirStockHistorial()" title="Cuándo se subió cada inventario y cuánto trajo.">📜 Historial de cortes</button><button class="btn btn-sm" style="background:#e0e7ff;color:#1e3a5f;font-weight:700" onclick="abrirAlm()" title="Qué productos conviene tener en Banzer y cuáles en PTF, según dónde se entregan (los últimos 60 días) y cuánto rotan.">📍 Banzer o PTF</button><button class="btn btn-sm" id="stk-tst-btn" style="background:#cffafe;color:#155e75;font-weight:700" onclick="abrirTst()" title="Cuánto tiene cada tienda: el conteo del último día hábil del mes más lo que le llegó, menos lo que vendió y lo que se recogió para pedidos.">🏬 Stock de las tiendas</button><button class="btn btn-sm" style="background:rgba(255,255,255,.22);color:#fff;font-weight:700" onclick="copiarStock()">📋 Copiar pedido a fábrica</button></span><button class="btn btn-sm stk-cerrar" style="background:rgba(255,255,255,.22);color:#fff;font-weight:700" onclick="closeStock()">✕ Cerrar</button><div id="stk-top" class="s3" hidden></div></div><div id="stock-body" style="flex:1;overflow:auto;padding:14px"></div></div>
+<div id="stock-overlay" style="display:none;position:fixed;inset:0;z-index:3000;background:#f4f6f7;flex-direction:column"><div class="no-print" style="padding:9px 12px;background:linear-gradient(118deg,#0f2b4d,#1d4677);color:#fff;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:.95rem">📦 Stock y reposición</b><span id="stock-info" style="font-size:.78rem;opacity:.92"></span><input id="stk-q" type="search" placeholder="🔎 buscar producto o código" autocomplete="off" oninput="stockBuscar(this.value)" title="Filtra la tabla por nombre o código (05/10: el dueño no lo encontraba abajo de los cuadros)" style="margin-left:auto;min-width:200px;max-width:300px;padding:5px 9px;border:1px solid rgba(255,255,255,.45);border-radius:7px;font:inherit;font-size:.82rem"><span class="stk-acc"><button class="btn btn-sm" id="stk-pap-btn" style="background:#fff;color:#007C76;font-weight:800" onclick="abrirPap()" title="Qué pedir a cada fábrica y qué va a dónde (PTF, Banzer y cada tienda), para 7, 15 y 30 días y el mes que viene.">🏭 Pedido a producción</button><button class="btn btn-sm" style="background:#0f766e;color:#fff;font-weight:700" onclick="abrirStockRevisar()" title="Recorre los pedidos pendientes y marca solo ✔ hay / 📥 recoger de IM / ✗ no hay, repartiendo el stock por fecha de entrega.">🤖 Revisión automática</button><button class="btn btn-sm" style="background:#fff;color:#7c2d12;font-weight:700" onclick="abrirImportExist()" title="Subí el reporte «EXISTENCIAS ALMACEN» que sacás del sistema de Moreno, de un almacén o de los tres juntos (se revisan uno detrás del otro). Reemplaza el conteo de cada almacén.">📥 Subir existencias (Excel)</button><button class="btn btn-sm" style="background:rgba(255,255,255,.22);color:#fff;font-weight:700" onclick="abrirStockConteo()">📋 Conté a mano</button><button class="btn btn-sm" style="background:#e0f2fe;color:#075985;font-weight:700" onclick="abrirStockRecogida()" title="Anotar que se va a buscar algo a Moreno.">🚚 Programar recogida</button><button class="btn btn-sm" style="background:#f59e0b;color:#3b2000;font-weight:700" onclick="abrirStockEntrada()">📥 Llegó de fábrica</button><button class="btn btn-sm" style="background:#fde68a;color:#78350f;font-weight:700" onclick="abrirStockSalida()" title="Algo salió del depósito sin un pedido cargado en el panel (un pedido grande de Multicenter, por ejemplo).">📤 Salió sin pedido</button><button class="btn btn-sm" style="background:rgba(255,255,255,.22);color:#fff;font-weight:700" onclick="abrirStockHistorial()" title="Cuándo se subió cada inventario y cuánto trajo.">📜 Historial de cortes</button><button class="btn btn-sm" style="background:#e0e7ff;color:#1e3a5f;font-weight:700" onclick="abrirAlm()" title="Qué productos conviene tener en Banzer y cuáles en PTF, según dónde se entregan (los últimos 60 días) y cuánto rotan.">📍 Banzer o PTF</button><button class="btn btn-sm" id="stk-tst-btn" style="background:#cffafe;color:#155e75;font-weight:700" onclick="abrirTst()" title="Cuánto tiene cada tienda: el conteo del último día hábil del mes más lo que le llegó, menos lo que vendió y lo que se recogió para pedidos.">🏬 Stock de las tiendas</button><button class="btn btn-sm" style="background:rgba(255,255,255,.22);color:#fff;font-weight:700" onclick="copiarStock()">📋 Copiar pedido a fábrica</button></span><button class="btn btn-sm stk-cerrar" style="background:rgba(255,255,255,.22);color:#fff;font-weight:700" onclick="closeStock()">✕ Cerrar</button><div id="stk-top" class="s3" hidden></div></div><div id="stock-body" style="flex:1;overflow:auto;padding:14px"></div></div>
 <!-- 🏭 (20/10) «Pedido a producción»: qué pedir a cada fábrica y qué va a dónde (PTF, Banzer, cada tienda), para 7, 15 y 30 días y el mes que viene. Se abre desde Stock. -->
 <div id="pap-overlay" role="dialog" aria-modal="true" aria-labelledby="pap-tit"><div class="pap-cab no-print"><div class="pap-cab-tx"><b id="pap-tit">🏭 Pedido a producción</b><span id="pap-sub">Se abre desde Stock</span></div><button type="button" class="pap-cab-btn" data-pap="actualizar" aria-label="Actualizar" title="Vuelve a calcular con lo último de la planilla y del stock.">🔄<span class="pap-cab-txt"> Actualizar</span></button><button type="button" class="pap-cab-btn" data-pap="cerrar" aria-label="Cerrar">✕<span class="pap-cab-txt"> Cerrar</span></button></div><div id="pap-cuerpo" class="pap-cuerpo"><div class="pap-pag"><div class="pap-ctrl" id="pap-ctrl"><div class="pap-pestanas" role="tablist" aria-label="Qué querés ver"><button type="button" class="pap-pestana" role="tab" id="pap-tab-pedir" aria-controls="pap-pedir" aria-selected="true" data-pap-tab="pedir">📦 Qué pedir a producción</button><button type="button" class="pap-pestana" role="tab" id="pap-tab-donde" aria-controls="pap-donde" aria-selected="false" data-pap-tab="donde">🗺️ Qué va a dónde</button></div><div class="pap-plazos" id="pap-plazos" role="group" aria-label="¿Para cuánto tiempo?"></div></div><p class="pap-nota">Cada plazo ya trae al anterior (15 días incluye los 7): no se suman.</p><div id="pap-pedir" class="pap-panel" role="tabpanel" aria-labelledby="pap-tab-pedir"></div><div id="pap-donde" class="pap-panel" role="tabpanel" aria-labelledby="pap-tab-donde" hidden></div></div></div><div class="pap-hoja-fondo" id="pap-hoja" hidden><div class="pap-hoja" role="dialog" aria-modal="true" aria-labelledby="pap-hoja-tit"><b id="pap-hoja-tit">Copiá este texto</b><p>No se pudo copiar solo. Mantené apretado el texto y elegí «Copiar».</p><textarea id="pap-hoja-tx" readonly></textarea><button type="button" class="pap-btn" data-pap="hoja-ok">Listo</button></div></div></div>
 <div id="tst-overlay" class="adm-ov" role="dialog" aria-modal="true" aria-labelledby="tst-tit" style="display:none;position:fixed;inset:0;z-index:3100;background:#f4f6f7;flex-direction:column"><div class="no-print" style="padding:9px 12px;background:#155e75;color:#fff;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b id="tst-tit" style="font-size:.95rem">🏬 Stock de las tiendas</b><span id="tst-info" style="font-size:.78rem;opacity:.92"></span><button class="btn btn-sm" style="margin-left:auto;background:rgba(255,255,255,.22);color:#fff;font-weight:700" onclick="cerrarTst()">✕ Cerrar</button></div><div id="tst-body"></div></div>
@@ -18457,6 +18488,12 @@ function envioCelda(p){
 /* TODOS los pagos de la venta para contabilidad: el anticipo primero (que para el
    resto del panel no es un "cobro") y después lo que se fue cobrando. */
 function contaPagos(p){
+  if(!DIB || !p) return contaPagosLee(p);
+  var g=DIB.pg.get(p), f=[p.metodoPago, p.acuenta, p.pagado, p.cobradoBs, p.nota, p.fecha, p.ts].join('|');
+  if(!g || g.f!==f) DIB.pg.set(p, g={ f:f, L:contaPagosLee(p) });
+  return g.L.map(pcoCopia);
+}
+function contaPagosLee(p){
   var ant=anticipoDe(p);
   /* El recargo por entrega va AL FINAL: es plata que entró (tiene que verse en la ficha,
      en la tabla y en el cuadre) pero no es de la venta, así que no se mezcla con sus pagos. */
@@ -21121,6 +21158,11 @@ function pryAlmohadasSolas(p){
   return n;
 }
 function pryVentas(){
+  if(!DIB) return pryVentasLee();
+  if(!DIB.pv || DIB.pvS!==STATE || DIB.pvN!==STATE.length){ DIB.pv=pryVentasLee(); DIB.pvS=STATE; DIB.pvN=STATE.length; }
+  return DIB.pv.map(function(x){ return Object.assign({}, x); });
+}
+function pryVentasLee(){
   var out=[];
   STATE.forEach(function(p){
     var amb = !fueraDeConta(p,'tienda') ? 'tienda' : (!fueraDeConta(p,'mayor') ? 'mayor' : (pryRohoCuenta(p) ? 'roho' : ''));
@@ -38571,7 +38613,7 @@ function esFilaCierre(p){ return !!p && String(p.id)===CIERRE_ID; }
 /* Los RETIROS DE EFECTIVO también viajan como filas del sistema, una por retiro
    (ver §RETIROS más abajo). Van con prefijo para que puedan ser muchas. */
 function esFilaRetiro(p){ return !!p && String((p&&p.id)||'').indexOf(RETIRO_PREF)===0; }
-function esFilaSistema(p){ return !!p && (String(p.id)===CIERRE_ID || String(p.id)===ARQUEO_ID || String(p.id)===CARGA_ID || String(p.id)===STOCK_ID || String(p.id)===ASIS_PREG_ID || String(p.id)===ANUNCIO_ID || String(p.id)===PRY_HIST_ID || String(p.id)===CTA_AV_ID || String(p.id)===TST_ID || String(p.id)===META_ID || String(p.id)===LP_ID || String(p.id)===CCM_ID || String(p.id)===TAL_ID || String(p.id)===DEST_ID || String(p.id)===AL_DIA_SEM_ID || String(p.id)===ENSENA_ID || String(p.id)===RECLAMO_FAB_ID || String(p.id)===PLOG_ID || String(p.id)===CAJA_ID || String(p.id)===CUPX_ID || String(p.id)===PUB_ID || String(p.id)===VISTOS_ID || String(p.id)===CRUREV_ID || esFilaIag(p) || esFilaVisitas(p) || esFilaRetiro(p)); }   // §4ok-110 + §4ok-105 + 254 · ➕ (14/11, 266)
+function esFilaSistema(p){ if(!p || String(p.id).charCodeAt(0)!==95) return false; return !!p && (String(p.id)===CIERRE_ID || String(p.id)===ARQUEO_ID || String(p.id)===CARGA_ID || String(p.id)===STOCK_ID || String(p.id)===ASIS_PREG_ID || String(p.id)===ANUNCIO_ID || String(p.id)===PRY_HIST_ID || String(p.id)===CTA_AV_ID || String(p.id)===TST_ID || String(p.id)===META_ID || String(p.id)===LP_ID || String(p.id)===CCM_ID || String(p.id)===TAL_ID || String(p.id)===DEST_ID || String(p.id)===AL_DIA_SEM_ID || String(p.id)===ENSENA_ID || String(p.id)===RECLAMO_FAB_ID || String(p.id)===PLOG_ID || String(p.id)===CAJA_ID || String(p.id)===CUPX_ID || String(p.id)===PUB_ID || String(p.id)===VISTOS_ID || String(p.id)===CRUREV_ID || esFilaIag(p) || esFilaVisitas(p) || esFilaRetiro(p)); }   // §4ok-110 + §4ok-105 + 254 · ➕ (14/11, 266)
 var CUPX_ID='__cupos_extra__';           // ➕ (14/11, mejora 266) los cupos que administración abrió de más por día y turno: {v:1, d:{"AAAA-MM-DD|AM": n}}
 var TAL_ID='__talonario__';              // 🔢 (30/10, propuesta 82) N° de nota anulados / ya vistos y tiendas que se cargan al sistema en otro lado
 var CAJA_ID='__caja_tienda__';           // 🏬 (14/11, mejora 254) la caja de Ventura Sur: lo contado, los tildes del extracto y los cierres de cada día
@@ -43389,7 +43431,7 @@ function flVuelta(v, venta){
 function flSalta(inp){
   if(!inp || inp.type!=='date' || inp.disabled || inp.hasAttribute('data-sin-letras')) return true;
   if(FL_SIN.indexOf(inp.id)>=0) return true;
-  if(inp.closest && inp.closest('.filters')) return true;
+  if(inp.closest && inp.closest('.filters,.adm-ov>.no-print:first-child')) return true;   // (31/12) la barra de una pantalla completa: es un filtro, y el letrero empujaba todo «🚚 Entregado» al fondo
   return false;
 }
 /* Debajo del campo; si el campo está en un renglón (flex, grid) o adentro de una etiqueta en línea, debajo de eso. */
@@ -54905,12 +54947,12 @@ function compTiraHtml(arr, quitarFn, agregarFn, hint){
 var COMP_HINT='Se pueden subir hasta '+COMP_MAX+': la <b>captura del pago</b> y el <b>recibo</b> que le diste al cliente.';
 
 var MARCA_REG='REGISTRADO';
-function sinMarcaReg(t){ return String(t||'').replace(/\s*·\s*REGISTRADO\s*$/i,''); }
+function sinMarcaReg(t){ t=String(t||''); var c=t.charCodeAt(t.length-1); if(c>32 && c<127 && c!==79 && c!==111) return t; return t.replace(/\s*·\s*REGISTRADO\s*$/i,''); }
 function regEnSistema(p){ return /·\s*REGISTRADO\s*$/i.test(String((p&&p.metodoPago)||'')); }
 function conMarcaReg(txt, on){ var base=sinMarcaReg(txt); return on ? (base+(base?' ':'')+'· '+MARCA_REG) : base; }
 /* El n° de nota/recibo viaja dentro del mismo texto, así que no puede traer los
    caracteres que separan el formato. Se limpian en vez de rechazar el pago. */
-function limpiaNota(n){ return String(n==null?'':n).replace(/[+·#@~%>]/g,' ').replace(/\s+/g,' ').trim(); }
+function limpiaNota(n){ var k=String(n==null?'':n), r=LNO_M.get(k); if(r===undefined){ r=k.replace(/[+·#@~%>]/g,' ').replace(/\s+/g,' ').trim(); if(LNO_M.size>20000) LNO_M.clear(); LNO_M.set(k, r); } return r; }
 /* 🚚 QUIÉN RECIBIÓ LA PLATA (§4eq). Un cobro en efectivo lo recibe la vendedora (lo normal) o
    el CHOFER en la puerta del cliente, y el que la tiene es el que después la rinde. Viaja
    pegado a la nota, después de un `>`: "Efectivo 500 @2026-09-18 #1004 >Luis Pierre %IMG".
@@ -54918,7 +54960,21 @@ function limpiaNota(n){ return String(n==null?'':n).replace(/[+·#@~%>]/g,' ').r
    parte de la nota y sigue viendo el pago; con un separador nuevo delante del `#` el pago
    entero le desaparecía. Sin `>` = lo recibió la vendedora (todo lo de antes). */
 function limpiaRecibio(s){ return String(s==null?'':s).replace(/[+·#@~%>]/g,' ').replace(/\s+/g,' ').trim(); }
+/* ⚡ (31/12, dueño: «que en las computadoras lentas no se quede colgado») LO QUE YA SE LEYÓ NO SE LEE OTRA VEZ. Con la planilla real y una compu 6 veces más
+   lenta, entrar a Mis pedidos trababa la pantalla 10 segundos: cada aviso volvía a leer los pagos de las 3.400 filas. Ningún resultado cambia:
+   · `parseCobros` recuerda por el TEXTO exacto (el mismo texto da siempre los mismos pagos) y entrega copias nuevas, como antes;
+   · `dibujando(fn)`: mientras dura UN dibujo de pantalla (que no cambia pedidos), `contaPagos` y los choferes conocidos se cuentan una vez. Al
+     terminar, o si algo se guarda en el medio (`dibOlvidar`), se olvida todo. La misma idea de `STOCK_DIBUJO`. `tests/test_velocidad_31.js`. */
+var DIB=null, PCO_M=new Map(), LNO_M=new Map();
+function dibujando(fn){ if(DIB) return fn(); DIB={ pg:new Map(), ch:null }; try{ return fn(); } finally{ DIB=null; } }
+function dibOlvidar(){ if(DIB) DIB={ pg:new Map(), ch:null }; }
+function pcoCopia(c){ var o=Object.assign({}, c); if(o.comps) o.comps=o.comps.slice(); return o; }
 function parseCobros(txt){
+  var k=typeof txt==='string' ? txt : String(txt||''), r=PCO_M.get(k);
+  if(!r){ r=parseCobrosLee(k); if(PCO_M.size>20000) PCO_M.clear(); PCO_M.set(k, r); }
+  return r.map(pcoCopia);
+}
+function parseCobrosLee(txt){
   var out=[];
   sinMarcaReg(txt).split('+').forEach(function(s){
     var t=s.trim(), ant=false, env=false;
@@ -57462,9 +57518,11 @@ function prodAliasMedida(x){
     if(r.de.test(d) && m===r.med && CODIGOS[r.cod]) return Object.assign({}, x, { codigo:r.cod }); }
   return x;
 }
+var PAL_M=new Map();   // ⚡ (31/12) pura: el mismo nombre da siempre lo mismo
 function prodAlias(t){
-  var s=String(t==null?'':t);
-  for(var i=0;i<PROD_ALIAS.length;i++) s=s.replace(PROD_ALIAS[i].de, PROD_ALIAS[i].a);
+  var k=String(t==null?'':t), s=PAL_M.get(k); if(s!==undefined) return s;
+  s=k; for(var i=0;i<PROD_ALIAS.length;i++) s=s.replace(PROD_ALIAS[i].de, PROD_ALIAS[i].a);
+  if(PAL_M.size>20000) PAL_M.clear(); PAL_M.set(k, s);
   return s;
 }
 /* \u26a1 (26/09, noche) Pura y muy llamada (cada rengl\u00f3n de cada pedido pasa por ac\u00e1 para saber qu\u00e9 producto es):
@@ -67895,12 +67953,12 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
    UNA regla para todas: las LISTAS (quién debe, bancos, efectivo, cobranza, comprobantes, TR4…) van con el encabezado blanco, el dibujo en su
    cuadrito, el título y el dato al lado, y los renglones en tarjetas; la FICHA de una venta, una ATC o un cliente, con el encabezado verde. Antes cada una
    traía su color (verde, naranja, violeta, azul). Solo presentación: el texto del título no cambia. En Playwright con `VN31_PRUEBA`. */
-var VN31_SEL='#pc-lista,#flt-lista,#bco-lista,#efe-lista,#efe-mano,#efd,#cbz,#tr4-lista,#tal-cuerpo,.cp2,.v23-md,.imgc';
+var VN31_NO='.fl-ficha,.clf-box,.v23-ficha,.a24-ficha,.cta-ancha,.p397', VN31_AV=/^\s*(?:⚠|🚫|⛔|🔴|🗑|📎 Falta)/;   // las fichas llevan lo suyo · los avisos, su cuadrito rojo
 function vn31Va(){ try{ return vdVa('VN31_PRUEBA'); }catch(e){ return false; } }
 function vn31Vestir(box){
-  box.classList.remove('vn31'); if(!vn31Va()) return;
-  var hd=box.querySelector(':scope > .modal-h'), h=hd && hd.querySelector('h3'), b=box.querySelector(':scope > .modal-b'); if(!h || !b || !(b.matches(VN31_SEL) || b.querySelector(VN31_SEL))) return;
-  box.classList.add('vn31'); hd.style.background='';
+  if(box.classList.contains('vn31') || box.matches(VN31_NO)) return;
+  var hd=box.querySelector(':scope > .modal-h'), h=hd && hd.querySelector('h3'), b=box.querySelector(':scope > .modal-b'); if(!h || !b || hd.matches('.m25-lh,[class*="c22"]')) return;
+  box.classList.add('vn31'); hd.style.background=''; hd.style.color=''; hd.classList.toggle('vn-av', VN31_AV.test(h.textContent));
   if(h.children.length) return;
   var tx=h.textContent, m=tx.match(/^\s*((?:\p{Extended_Pictographic}|\u200d|\ufe0f)+)\s*/u), r=m ? tx.slice(m[0].length) : tx, i=r.indexOf(' · ');
   h.innerHTML=(m ? '<i class="vn-i" aria-hidden="true">'+esc(m[1])+'</i> ' : '')+'<span class="vn-t">'+esc(i<0 ? r : r.slice(0, i))+'</span>'+(i<0 ? '' : '<small class="vn-s"><span> · </span>'+esc(r.slice(i+3))+'</small>');
@@ -67912,7 +67970,7 @@ function openModal(html, ancha){
   try{ if(window.M25) M25.antes(); }catch(e){}   // 📋✨ (diseño 25) dónde estaba la lista del costado, para «← Volver»
   try{ mpieAntes(box, antes!==null); }catch(e){}   // 🎨 (16/11, mejora 430) la ventana larga con los botones abajo
   box.innerHTML=html;
-  try{ vn31Vestir(box); }catch(e){}   // 🪟 (31/12) todas las ventanas de listas, con el mismo diseño
+  box.classList.remove('vn31'); if(vn31Va()) Promise.resolve().then(function(){ try{ vn31Vestir(box); }catch(e){} });   // 🪟 (31/12) apenas termina quien la abrió (las fichas ponen su clase después) y antes de verse
   box.classList.toggle('ancha', !!ancha);
   box.classList.remove('fl-ficha');   // 🗂️ (23/10) la ficha de Administración la vuelve a poner; cualquier otra ventana, no
   box.classList.remove('clf-box');   // 👤 (§4nr) la ficha del cliente la vuelve a poner
@@ -71971,7 +72029,8 @@ function choferesConocidos(){
   STATE.forEach(function(p){ meter(p.chofer); parseCobros(p&&p.metodoPago).forEach(function(c){ meter(c.recibio); }); });
   return out;
 }
-function choferesConocidosSet(){ var s={}; choferesConocidos().forEach(function(c){ s[normNombre(c)]=c; }); return s; }
+function choferesConocidosSet(){ if(DIB){ if(!DIB.ch) DIB.ch=choferesConocidosLee(); return DIB.ch; } return choferesConocidosLee(); }
+function choferesConocidosLee(){ var s={}; choferesConocidos().forEach(function(c){ s[normNombre(c)]=c; }); return s; }
 function esChoferNombre(n){ return !!choferesConocidosSet()[normNombre(n)]; }
 function vehiculoSelect(p){
   var opts='<option value="">Vehículo…</option>';
@@ -72002,7 +72061,7 @@ function setChofer(id,c){ var p=findById(id); if(!p)return; p.chofer=c; choferCa
    puede pasar es que un guardado se quede en el camino sin que nadie se entere: si el
    servidor no lo aceptó o no contestó, cartel rojo con el cliente y qué pasó (§4eo). */
 function persistPedido(p, opts){
-  CRS_MEMO=null;   // (23/12) lo de los comprobantes se cuenta de nuevo con lo que se acaba de cambiar
+  CRS_MEMO=null; dibOlvidar();   // (23/12) lo de los comprobantes se cuenta de nuevo con lo que se acaba de cambiar
   upsert(p); saveMirror(); updateStats(); renderAdmin(); refreshCarga(); renderChoferSiActivo(); renderEntregasSiActivo(); renderContaSiActiva();
   return guardarDurable(p, opts);
 }
@@ -84161,6 +84220,10 @@ function crsCalc(P){
   return out;
 }
 function crsTodos(sinId){
+  if(DIB && sinId==null){ if(!DIB.crs) DIB.crs=crsTodosLee(); return DIB.crs.slice(); }
+  return crsTodosLee(sinId);
+}
+function crsTodosLee(sinId){
   /* (23/12, M3) desde CRS_DESDE (o 45 días, lo que sea más atrás; 200 días como mucho): con 45 días justos lo que seguía sin respaldo se iba solo del rojo */
   var desde=isoDeTsBolivia(Date.now()-IAS_REFS_DIAS*86400000), tope=isoDeTsBolivia(Date.now()-200*86400000), out=[];
   if(CRS_DESDE<desde) desde=CRS_DESDE>tope ? CRS_DESDE : tope;
@@ -94039,7 +94102,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
    cargar ni otra ventana; se relee tocando el 2027. Solo dibuja: nada va a la red ni a la planilla. Si algo no carga, queda la calle de siempre.
    Cambiar los archivos = subir `ANIO27_V`. Playwright: solo con `ANIO27_PRUEBA`. `tests/test_anio2027.js`. */
 (function(){
-  var ANIO27_V='20261230a', F=null, quien=null;
+  var ANIO27_V='20261231a', F=null, quien=null;
   function va(){ try{ if(navigator.webdriver && !window.ANIO27_PRUEBA) return false; }catch(e){} return document.documentElement.classList.contains('tema-anio-nuevo'); }
   function sabe(){   // la persona, cuando ya dijo quién es
     try{ if(quienActivo() && !quienSesion()) return null; }catch(e){}
@@ -94061,6 +94124,29 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', cargar); else cargar();
 })();
+
+/* 🐢 (31/12) ¿ES UNA COMPU LENTA? Con la pantalla quieta (nadie toca, ninguna ventana abriéndose) se cuentan los cuadros de un segundo. Si dos veces seguidas no
+   llega a LIV_FPS, este aparato pasa solo al modo liviano por 14 días (después se vuelve a medir). Nadie tiene que tocar nada. `me_liviano`: 1 = siempre, 0 = nunca. */
+var LIV_FPS=24, LIV={ mal:0, n:0, toque:0 };
+function livVa(){ try{ return !navigator.webdriver || !!window.LIV_PRUEBA; }catch(e){ return false; } }
+function livPoner(){ document.documentElement.classList.add('liviano'); try{ localStorage.setItem('me_liviano', String(Date.now())); }catch(e){} try{ document.dispatchEvent(new Event('liviano')); }catch(e){} }
+function livMirar(){
+  if(!livVa() || LIV.n>=8 || document.documentElement.classList.contains('liviano')) return;
+  try{ if(localStorage.getItem('me_liviano')==='0') return; }catch(e){}
+  if(document.hidden || Date.now()-LIV.toque<2500){ setTimeout(livMirar, 4000); return; }
+  LIV.n++; var q=0, t0=performance.now(), tq=LIV.toque;
+  requestAnimationFrame(function f(){ var d=performance.now()-t0; q++; if(d<1200){ requestAnimationFrame(f); return; }
+    if(document.hidden || LIV.toque!==tq){ LIV.n--; setTimeout(livMirar, 4000); return; }
+    LIV.fps=Math.round(q/d*1000); LIV.mal=LIV.fps<LIV_FPS ? LIV.mal+1 : 0;
+    if(LIV.mal>=2) livPoner(); else setTimeout(livMirar, LIV.mal ? 5000 : 45000); });
+}
+['pointerdown','keydown','wheel','scroll'].forEach(function(e){ document.addEventListener(e, function(){ LIV.toque=Date.now(); }, { capture:true, passive:true }); });
+if(livVa()) setTimeout(livMirar, 9000);
+/* ⚡ (31/12) los dibujos de pantalla, cada uno con su memoria (ver `dibujando`) */
+['renderMis','renderConta','contaRepintar','renderCuadre','renderProyeccion','renderAdmin','showContaModal','showMisModal','showPedidoModal','abrirPorCobrar','nxBadges','asisRefrescar','misBuscar'].forEach(function(n){
+  var f=window[n]; if(typeof f!=='function') return;
+  window[n]=function(){ var T=this, a=arguments; return dibujando(function(){ return f.apply(T, a); }); };
+});
 </script>
 </body>
 </html>
