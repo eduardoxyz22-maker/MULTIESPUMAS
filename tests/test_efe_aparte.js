@@ -27,7 +27,7 @@ const R11 = ctx.waEfeResumen_(L.slice(0, 1), '2026-11-20', '2026-11-20', '2026-1
 chk('5 en noviembre (antes de cerrar el mes) se contaba como siempre', R11[0] && R11[0].bs === 980 && !(R11.aparte || []).length, R11[0]);
 const muchos = []; for (let i = 0; i < 25; i++) muchos.push(ped('m' + i, 'Vendedor Numero ' + i, 'Efectivo 100 @2026-12-14 #' + (200 + i), Date.UTC(2026, 11, 13, 16)));
 const P2 = ctx.waEfeParams_(ctx.waEfeDe_(ctx.waEfeResumen_(muchos.concat(L), B.hoy, T.de, T.a), false), B, false, T);
-chk('6 con la lista larga el renglón aparte entra igual y todo cabe en 250', /📌 Aparte, a ver con Contabilidad: Isabel Robledo Bs 980 \(nov\.\)$/.test(P2[4]) && P2[4].length <= 250 && /y \d+ más/.test(P2[4]), P2[4].length);
+chk('6 con la lista larga el renglón aparte entra igual y todo cabe', /📌 Aparte, a ver con Contabilidad: Isabel Robledo Bs 980 \(nov\.\)$/.test(P2[4]) && P2[4].length <= 540 && /y \d+ más/.test(P2[4]), P2[4].length);
 
 /* (Fable) Un CHOFER con noviembre sin retiro: «Ya lo recibí» (waErPend_) no lo cuenta, igual que el aviso a Contabilidad. */
 const pc = (id, mp, ts) => Object.assign(ped(id, 'Isabel Robledo', mp, ts), {});
@@ -40,5 +40,12 @@ const solo = ctx.waEfeParams_(ctx.waEfeDe_(ctx.waEfeResumen_(L.slice(0, 1), '202
 chk('9 solo con algo aparte: «Bs 0» (no «todo recogido») y el renglón aparte', solo[3] === 'Bs 0' && /📌 Aparte/.test(solo[4]), solo);
 const varios = []; for (let i = 0; i < 9; i++) varios.push(ped('n' + i, 'Persona Con Nombre Largo ' + i, 'Efectivo 100 @2026-11-1' + (i % 9) + ' #' + (400 + i)));
 const Pv = ctx.waEfeParams_(ctx.waEfeDe_(ctx.waEfeResumen_(varios.concat(muchos), B.hoy, T.de, T.a), false), B, false, T);
-chk('10 con muchos aparte: el dato entra en 250 y el aparte termina en «y N más» sin cortar un nombre', Pv[4].length <= 250 && /📌 Aparte, a ver con Contabilidad: .* y \d+ más$/.test(Pv[4]), [Pv[4].length, Pv[4].slice(-80)]);
+chk('10 con muchos aparte: el dato entra y el aparte termina en «y N más» sin cortar un nombre', Pv[4].length <= 540 && /📌 Aparte, a ver con Contabilidad: .* y \d+ más$/.test(Pv[4]), [Pv[4].length, Pv[4].slice(-80)]);
+/* 📋 (31/12, dueño: «¿quiénes son esos 5 más?») */
+const D = Date.UTC(2026, 11, 13, 16), sies = ['Andrea Orias', 'Mauricio Merida', 'Juan Pablo Paredes', 'Fernando Peinado', 'Carola Chavez', 'Valeria Barboza'].map((v, i) => ped('s' + i, v, 'Efectivo ' + (17300 - i * 3000) + ' @2026-12-14 #' + (500 + i), D));
+const Rs = ctx.waEfeDe_(ctx.waEfeResumen_(sies.concat(L.slice(0, 1)), B.hoy, '2026-12-14', '2026-12-14'), false); Rs.push({ nombre: 'Patricia Landivar', bs: 0, n: 0, desde: '', atr: false, ing: 99, ingN: 1, ocs: [] });
+const Ps = ctx.waEfeParams_(Rs, B, false, { txt: 'ayer' });
+chk('11 con seis que deben: los seis nombres, sin «y N más», y no aparece quien ya entregó', sies.every(p => Ps[4].includes(p.vendedor)) && !/ más/.test(Ps[4]) && !/Patricia/.test(Ps[4]) && /de 6 vendedores/.test(Ps[3]), Ps);
+chk('12 lo que ingresó sigue contando a quien ya entregó, y el mensaje entero no pasa el tope', /\(7 cobros\)/.test(Ps[2]) && ctx.waCuerpoTopeTodas_([['efectivo_del_dia', 5]], Ps).join('|') === Ps.join('|') && ctx.waPlantillaFijo_('efectivo_del_dia') + Ps.join('').length <= 1000, [Ps[2], Ps.join('').length]);
+chk('13 si todos entregaron: «nada pendiente»', ctx.waEfeParams_([{ nombre: 'Patricia Landivar', bs: 0, ing: 99, ingN: 1 }], B, false, { txt: 'ayer' })[4] === 'nada pendiente');
 console.log('\n' + PASS + ' bien · ' + FAIL + ' mal'); process.exit(FAIL ? 1 : 0);

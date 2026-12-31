@@ -247,9 +247,9 @@ const FIX = [
   S.limpiar(); poner('2026-11-06 18:05'); S.repaso(); e = aDue();
   chk('3g a las 18:05 sale el de la tarde: lo que ingresó HOY y lo acumulado con la planilla de ahora (el retiro de Maria ya no la nombra)',
       e.length === 1 && e[0].p[1] === 'hoy, viernes 06/11' && e[0].p[2] === 'Bs 250 (1 cobro)' && e[0].p[3] === 'Bs 8.767 de 6 vendedores' && !/Maria Flores/.test(e[0].p[4]) &&
-      / y 1 más$/.test(e[0].p[4]) && aCon().length === 1, e[0] && e[0].p);
+      !/ y \d+ más/.test(e[0].p[4]) && /Jonathan Monje/.test(e[0].p[4]) && aCon().length === 1, e[0] && e[0].p);
   const Ri = S.ctx.waEfeResumen_(S.lista(), '2026-11-06', '2026-11-06', '2026-11-06').find(o => o.nombre === 'Isabel Robledo');
-  chk('3g2 Isabel (la que no entró en los 250 de Meta: «y 1 más»): Bs 1.327 sin recoger desde 03/11 (300 + 777 + 250), de los que Bs 250 ingresaron hoy', Ri && Ri.bs === 1327 && Ri.ing === 250 && Ri.desde === '2026-11-03' && Ri.atr === true, Ri);
+  chk('3g2 Isabel (31/12: ahora entran todos los nombres): Bs 1.327 sin recoger desde 03/11 (300 + 777 + 250), de los que Bs 250 ingresaron hoy', Ri && Ri.bs === 1327 && Ri.ing === 250 && Ri.desde === '2026-11-03' && Ri.atr === true, Ri);
   S.limpiar(); poner('2026-11-07 09:05'); S.repaso();
   chk('3h2 el sábado 07/11 sí sale (lo de ayer viernes)', aDue().length === 1 && aCon().length === 1 && aDue()[0].p[1] === 'ayer, viernes 06/11', S.salen());
   S.limpiar(); poner('2026-11-08 09:05'); S.repaso();
