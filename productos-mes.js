@@ -84,7 +84,7 @@ function abrirProductosMes(){
     toast('Elegí «Mes» y seleccioná el mes que querés consultar.','err',6000);return Promise.resolve();
   }
   var cfg={mes:mes,base:contaBase(),vendedor:((document.getElementById('cta-vendedor')||{}).value||'').trim()};
-  var turno=++PM_TURNO;PM_REPORTE=null;PM_PESTANA='consolidado';pmMarco('<p role="status">Cargando todas las ventas del mes…</p>');
+  var turno=++PM_TURNO;PM_REPORTE=null;PM_PESTANA='consolidado';PM_BUSCA='';pmMarco('<p role="status">Cargando todas las ventas del mes…</p>');
   var consulta=CONNECTED?apiList():Promise.reject(Error('El panel está sin conexión. Conectalo para consultar el mes completo.'));
   return consulta.then(function(res){
     if(turno!==PM_TURNO)return;
@@ -99,6 +99,26 @@ function abrirProductosMes(){
   }).catch(function(e){if(turno!==PM_TURNO)return;pmMarco('<p role="alert">'+esc(e.message)+'</p><button class="btn btn-primary" onclick="abrirProductosMes()">Reintentar</button>');});
 }
 function pmCambiar(tab){PM_PESTANA=tab==='detalle'?'detalle':'consolidado';pmRender();}
+/* 🔎👆 (31/12, diseño de Jarvis) Buscar un producto, desplegar sus ventas y abrir cada una. Solo mira: filtra las filas ya dibujadas; el total de
+   abajo y el Excel siguen siendo los del mes entero (y se dice). La venta se abre en Contabilidad, encima; al cerrarla se vuelve acá. */
+var PM_BUSCA='';
+function pmClave(l){return JSON.stringify([l.codigo?'codigo':'nombre',pmNorm(l.codigo||l.nombre),pmNorm(l.variante)]);}
+function pmBuscar(v){
+  PM_BUSCA=String(v||'');var b=document.getElementById('pm-body');if(!b)return;
+  var q=pmNorm(sinTildes(PM_BUSCA)).split(' ').filter(Boolean),n=0,T=0,tb=b.querySelector('.pm-lista tbody');if(!tb)return;
+  [].slice.call(tb.rows).forEach(function(r){if(r.classList.contains('pm-sub')){r.remove();return;}T++;var x=pmNorm(sinTildes(r.textContent)),va=q.every(function(w){return x.indexOf(w)>=0;});r.hidden=!va;r.removeAttribute('aria-expanded');if(va)n++;});
+  var s=document.getElementById('pm-cuantos');if(s)s.textContent=q.length?(n+' de '+T+(PM_PESTANA==='detalle'?' líneas':' productos')+' · el total de abajo es de todo el mes'):(PM_PESTANA==='detalle'?'Tocá una línea para abrir la venta':'Tocá un producto para ver sus ventas');
+}
+function pmAbrirVenta(id){if(typeof findById==='function'&&findById(id)){POR_COBRAR_VOLVER=null;showContaModal(id);}else toast('Esa venta ya no está en el panel','warn');}
+function pmTocar(tr){
+  var r=PM_REPORTE;if(!r||!tr)return;
+  if(PM_PESTANA==='detalle'){var l=r.detalle[+tr.getAttribute('data-i')];if(l)pmAbrirVenta(l.id);return;}
+  var g=r.consolidado[+tr.getAttribute('data-i')],sub=tr.nextElementSibling;if(!g)return;
+  if(sub&&sub.classList.contains('pm-sub')){sub.remove();tr.setAttribute('aria-expanded','false');return;}
+  var k=pmClave(g),L=r.detalle.filter(function(l){return pmClave(l)===k;}),x=document.createElement('tr');x.className='pm-sub';
+  x.innerHTML='<td colspan="'+PM_HC.length+'"><div class="pm-ventas">'+L.map(function(l){return '<button type="button" data-id="'+esc(l.id)+'" onclick="pmAbrirVenta(this.getAttribute(\'data-id\'))"><span><b>'+esc(l.cliente||'—')+'</b><small>'+esc([l.fecha?fmtFechaCorta(l.fecha):'',l.nota?('nota '+l.nota):'',l.vendedor].filter(Boolean).join(' · '))+'</small></span><em>'+(l.cantidad==null?'':pmCantidad(l.cantidad)+' u.')+'</em><strong>'+(l.importe==null?'sin precio':pmMonto(l.importe))+'</strong><i aria-hidden="true">›</i></button>';}).join('')+'</div></td>';
+  tr.parentNode.insertBefore(x,tr.nextSibling);tr.setAttribute('aria-expanded','true');
+}
 function pmTabla(headers,rows,footer){
   var celda=function(v){return '<td>'+esc(v)+'</td>';};
   return '<div class="pm-tabla"><table class="roho-tabla stk-tabla"><thead><tr>'+headers.map(function(h){return '<th>'+esc(h)+'</th>';}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(celda).join('')+'</tr>';}).join('')+'</tbody>'+(footer?'<tfoot><tr>'+footer.map(celda).join('')+'</tr></tfoot>':'')+'</table></div>';
@@ -114,13 +134,17 @@ function pmRender(){
   var r=PM_REPORTE;if(!r)return;
   var cards=[['Pedidos',r.pedidos],['Productos distintos',r.productos],['Unidades vendidas',r.sinCantidad?'Incompleto · '+pmCantidad(r.unidades)+' conocidas':pmCantidad(r.unidades)],['Importe total vendido',r.total==null?('Incompleto · '+pmMonto(r.totalConocido)+' conocidos'):pmMonto(r.total)]];
   var html='<h2>'+esc(r.titulo)+'</h2><p>'+esc(r.criterio)+' · Emitido: '+esc(r.emitido)+'</p><div class="pm-resumen">'+cards.map(function(c){return '<div><small>'+esc(c[0])+'</small><strong>'+esc(c[1])+'</strong></div>';}).join('')+'</div>';
-  html+='<div class="pm-avisos">'+r.avisos.map(function(a){return '<p>'+esc(a)+'</p>';}).join('')+'</div>';
+  html+='<details class="pm-avisos"'+((r.sinPrecio||r.sinCantidad||r.sinTotal||r.sinProductos)?'':'')+'><summary>📌 Antes de usar estos números · '+r.avisos.length+' aclaraciones</summary>'+r.avisos.map(function(a){return '<p>'+esc(a)+'</p>';}).join('')+'</details>';
   if(!r.detalle.length)html+='<p role="status"><b>No hay productos vendidos para este mes y vendedor.</b></p>';
   html+='<div class="pm-acciones"><div class="seg"><button class="'+(PM_PESTANA==='consolidado'?'active':'')+'" onclick="pmCambiar(\'consolidado\')">Consolidado por producto</button><button class="'+(PM_PESTANA==='detalle'?'active':'')+'" onclick="pmCambiar(\'detalle\')">Detalle de ventas</button></div><button class="btn btn-primary btn-sm" onclick="exportProductosMes()">Exportar Excel</button></div>';
-  html+=pmTabla(PM_PESTANA==='detalle'?PM_HD:PM_HC,pmFilas(r,PM_PESTANA,false),PM_PESTANA==='detalle'?['TOTAL','','','','','','',r.sinCantidad?'Sin dato':pmCantidad(r.unidades),'',r.sinPrecio?'Sin dato':pmMonto(r.conocido),'']:['TOTAL','','',r.sinCantidad?'Sin dato':pmCantidad(r.unidades),r.pedidos+' pedidos únicos',r.sinPrecio?'Sin dato':pmMonto(r.conocido)]);
+  html+='<div class="pm-bus"><input type="search" id="pm-q" placeholder="🔎 Buscar un producto, código, medida o cliente…" aria-label="Buscar en los productos del mes" value="'+esc(PM_BUSCA)+'" oninput="pmBuscar(this.value)"><small id="pm-cuantos" role="status"></small></div><div class="pm-lista">';
+  html+=pmTabla(PM_PESTANA==='detalle'?PM_HD:PM_HC,pmFilas(r,PM_PESTANA,false),PM_PESTANA==='detalle'?['TOTAL','','','','','','',r.sinCantidad?'Sin dato':pmCantidad(r.unidades),'',r.sinPrecio?'Sin dato':pmMonto(r.conocido),'']:['TOTAL','','',r.sinCantidad?'Sin dato':pmCantidad(r.unidades),r.pedidos+' pedidos únicos',r.sinPrecio?'Sin dato':pmMonto(r.conocido)])+'</div>';
   html+='<p>Subtotal de líneas con importe conocido: <b>'+pmMonto(r.conocido)+'</b>. El total de pedidos cuenta cada venta una sola vez; no se suman los conteos de pedidos por producto.</p>';
   if(r.ajustes.length)html+='<h3>Conciliación con el total de ventas</h3>'+pmTabla(['Nota / pedido','Vendedor','Total venta (Bs)','Líneas conocidas (Bs)','Diferencia (Bs)','Tratamiento'],r.ajustes.map(function(a){return [a.nota,a.vendedor,pmMonto(a.total),pmMonto(a.detalle),pmMonto(a.diferencia),a.motivo];}));
-  document.getElementById('pm-body').innerHTML=html;
+  var caja=document.getElementById('pm-body');caja.innerHTML=html;
+  [].forEach.call(caja.querySelectorAll('.pm-lista tbody tr'),function(tr,i){tr.setAttribute('data-i',i);tr.className='pm-toca';tr.tabIndex=0;tr.setAttribute('role','button');
+    tr.onclick=function(){pmTocar(tr);};tr.onkeydown=function(ev){if(ev.target===tr&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pmTocar(tr);}};});
+  pmBuscar(PM_BUSCA);
 }
 function pmHojas(r){
   var n=function(v){return v==null?'Sin dato':{v:v,t:'n',s:2};};

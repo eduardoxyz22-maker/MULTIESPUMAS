@@ -5588,7 +5588,7 @@ function glSigue(){
         </div>
         <div class="field" style="flex:1;min-width:150px">
           <label class="lb">Buscar</label>
-          <input type="text" id="cta-search" placeholder="Cliente, nota, NIT, producto…" oninput="buscarLuego('cta', this, renderConta)">
+          <input type="text" id="cta-search" placeholder="Cliente, nota, NIT, producto…" enterkeyhint="search" oninput="buscarLuego('cta', this, renderConta)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); ctaBuscarEnter(); }">
         </div>
         <div class="field">
           <button class="btn btn-ghost btn-sm" onclick="refreshConta()">🔄 Actualizar</button>
@@ -10116,6 +10116,12 @@ html.con-pasos{ scroll-padding-bottom:84px; }
 .pm-resumen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.pm-resumen>div{padding:16px;background:#fff;border:1px solid #dce3e6;border-left:4px solid #00b5ad;border-radius:10px}
 .pm-resumen small{display:block;color:#687780}.pm-resumen strong{display:block;font-size:1.4rem;margin-top:8px;color:#0f766e}
 .pm-avisos{background:#fff8e8;border:1px solid #f0d6a4;padding:8px 14px;border-radius:9px}.pm-avisos p{font-size:.78rem}
+.pm-avisos summary{min-height:34px;display:flex;align-items:center;cursor:pointer;font-size:.86rem;font-weight:700;color:#6b4a00}
+.pm-bus{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:0 0 10px}.pm-bus input{flex:1 1 280px;height:46px;margin:0;padding:0 14px;border:1px solid #bccbda;border-radius:12px;font-size:16px;background:#fff}.pm-bus small{color:#4d6076;font-size:.84rem}
+.pm-toca{cursor:pointer;transition:background .15s}.pm-toca:hover td{background:#edf9f7!important}.pm-toca:hover td:first-child{box-shadow:inset 4px 0 0 #00a392}.pm-toca:focus-visible{outline:3px solid #0f62d6;outline-offset:-2px}.pm-toca[aria-expanded=true] td{background:#e2f5f1!important;font-weight:700}.pm-lista tr[hidden]{display:none!important}
+.pm-sub>td{padding:0 10px 12px!important;background:#f3faf9!important}.pm-ventas{overflow:hidden;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #d5e6e6}.pm-ventas button{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:8px 13px;border:0;border-top:1px solid #e3ecee;background:none;color:#17324d;font:inherit;font-size:.9rem;text-align:left;cursor:pointer}.pm-ventas button:first-child{border-top:0}.pm-ventas button:hover{background:#eaf6f4}.pm-ventas span{flex:1;min-width:0}.pm-ventas small{display:block;color:#52667d;font-size:.82rem}.pm-ventas em{font-style:normal;color:#52667d}.pm-ventas strong{white-space:nowrap}.pm-ventas i{color:#7a92ad;font-style:normal;font-size:1.2rem}
+@media(prefers-reduced-motion:no-preference){.pm-ventas{animation:pmabre .22s ease-out}@keyframes pmabre{from{opacity:0;transform:translateY(-6px)}}}
+@media(max-width:700px){.pm-lista .pm-tabla table{min-width:0}.pm-lista thead{display:none}.pm-lista :is(tbody,tfoot) tr:not(.pm-sub){display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border-bottom:1px solid #e3eaee}.pm-lista :is(tbody,tfoot) tr:not(.pm-sub) td{padding:0!important;border:0!important;text-align:left!important}.pm-sub{display:block}.pm-sub>td{display:block}}
 .pm-acciones{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:16px 0}.pm-acciones>.btn{width:auto}.pm-tabla{overflow:auto;background:#fff;border:1px solid #dce3e6;border-radius:9px}
 .pm-tabla table{width:100%;min-width:850px}.pm-tabla th,.pm-tabla td{padding:10px;white-space:normal!important}.pm-tabla tfoot{font-weight:bold;background:#e8f5f2}
 @media(max-width:650px){.pm-resumen{grid-template-columns:repeat(2,minmax(0,1fr))}.pm-body{padding:12px}.pm-resumen strong{font-size:1.1rem}}
@@ -11553,7 +11559,7 @@ html.tema-black-friday .cam-ley b{color:#fde68a}
   .rtl-ck{border-color:#000}
 }
 </style>
-<script src="productos-mes.js?v=20261129a"></script>
+<script src="productos-mes.js?v=20261231a"></script>
 <!-- 🖥️🔔 (§4ns, 25 y 26) instalar el panel y los avisos de Windows. `defer`: corre cuando ya está todo el panel. Al cambiarlo, subir el ?v=. -->
 <script src="escritorio.js?v=20261116a" defer></script>
 <!-- 💬 (16/11, mejora 344) el chat del equipo: el botón «💬 Chat» de arriba y su panel a la derecha. `defer`, después de escritorio.js. Al cambiarlo, subir el ?v=. -->
@@ -17163,7 +17169,7 @@ function abrirPorCobrar(origen){
 }
 function porCobrarAbrirVenta(origen, id){
   POR_COBRAR_VOLVER={ origen:(origen==='cuadre'?'cuadre':'ventas'), id:String(id) };
-  showContaModal(id);
+  ctaDesdeVentana(id, 'por cobrar');
 }
 function copiarPorCobrar(origen){
   var D=porCobrarDatos(origen), it=D.items, ant=D.ant||[];
@@ -17389,7 +17395,7 @@ function cbzVieneHtml(D){
      '<button type="button" class="btn btn-ghost btn-sm" style="width:auto;margin-left:auto" onclick="closeModal()">Cerrar</button></div>';
   return h;
 }
-function cbzAbrirVenta(id){ POR_COBRAR_VOLVER={ origen:'cbz', id:String(id) }; showContaModal(id); }
+function cbzAbrirVenta(id){ POR_COBRAR_VOLVER={ origen:'cbz', id:String(id) }; ctaDesdeVentana(id, 'de la cobranza'); }
 function cbzVolver(){ var t=CBZ.tab, c=CBZ.cli, tr=CBZ.tramo, s=CBZ.sel;
   openModal('<div class="modal-h" style="background:#0f766e"><h3>⏳ Cobranza · '+(contaAmbito()==='mayor'?('🏭 '+esc(mayoristasTxt())):'📋 el equipo')+'</h3><button class="modal-x" onclick="closeModal()">✕</button></div><div class="modal-b cbz" id="cbz"></div>', true);
   CBZ.tab=t; CBZ.cli=c; CBZ.tramo=tr; CBZ.sel=s||{}; POR_COBRAR_VOLVER=null; cbzPintar(); }
@@ -18226,6 +18232,7 @@ function renderConta(){
       : vSel  ? (vSel+' no tiene pedidos cargados en este período.')
       : qTxt  ? ('Sin resultados para "'+qTxt+'" en este período.')
       : 'No hay pedidos en este período.';
+    if(v23On() && qTxt) vac.insertAdjacentHTML('beforeend', '<div><button type="button" class="btn btn-ghost btn-sm" style="width:auto;margin-top:12px" onclick="V23.sinBusqueda()">✕ Quitar la búsqueda</button></div>');
   }
   tbl.style.display=list.length?'table':'none';
   if(!list.length){ CTA_VISTA_IDS=[]; tbl.innerHTML=''; v23Lista([], list); try{ cxCardsPintar([], list); }catch(e){} try{ tblBarPintar('conta'); }catch(e){} return; }
@@ -18566,10 +18573,22 @@ function cxChipDef(F){
   if(F.k==='met') return { k:'met', v:F.v, f:function(p){ return contaPagos(p).some(function(c){ return cobroMetodoTxt(c)===F.v; }); } };
   /* ✨ (§4mg) Dos filtros más que abre «Para hacer» (no tienen chip propio): cobradas de más y recargos por cobrar. */
   if(F.k==='cli') return { k:'cli', v:F.v, f:function(p){ return cbzMayCliente(p)===F.v; } };   // 🏭 (29/12) un mayorista
+  /* 🎛️ (31/12) los del botón «Filtros» y la marca (tocar «Heaven» o «Sueña») */
+  if(F.k==='marca') return { k:'marca', v:F.v, f:function(p){ return (marcaDe(p.vendedor)||'sin')===F.v; } };
+  if(F.k==='dF') return { k:'dF', f:function(p){ return docVentaDe(p)==='F'; } };
+  if(F.k==='dR') return { k:'dR', f:function(p){ return docVentaDe(p)==='R'; } };
+  if(F.k==='rev') return { k:'rev', f:function(p){ return !!(p.pagado && crsPend(p)); } };
   if(F.k==='exc') return { k:'exc', f:function(p){ return excesoCobro(p)>0.005; } };
   if(F.k==='envf') return { k:'envf', f:function(p){ return envioPorCobrar(p)>0.005; } };
   if(F.k==='sdoc') return { k:'sdoc', f:function(p){ return docVentaFalta(p); } };   // 🧾 (06/11)
   return CX_CHIPS.filter(function(c){ return c.k===F.k; })[0]||null;
+}
+/* Cómo se llama el filtro puesto: se dice arriba de la lista. */
+function cxFiltroNom(F){
+  if(!F) return ''; if(F.k==='met' || F.k==='cli') return String(F.v||'');
+  if(F.k==='marca') return ((MARCAS.filter(function(m){ return m.k===F.v; })[0]||{}).lbl)||'Sin marca';
+  var N={ exc:'Cobradas de más', envf:'Flete por cobrar', sdoc:'Falta factura o remisión', dF:'Con factura', dR:'Con nota de remisión', rev:'Sin comprobante que las cubra' };
+  return N[F.k] || ((CX_CHIPS.filter(function(c){ return c.k===F.k; })[0]||{}).lbl) || '';
 }
 function cxFiltrar(list){ var d=cxChipDef(CX_FILTRO); return d ? (list||[]).filter(d.f) : (list||[]); }
 /* ---------------------------------------------------------------------------
@@ -18630,7 +18649,7 @@ function cxChipsPintar(list, porMet, tot){
   if(c2) h=m420Html(h, tot||{});   // 🎨 (16/11, mejora 420) «Estado» y «Cómo pagaron», cada uno en su renglón
   box.innerHTML='<div class="cx-chips'+(c2 ? ' m420' : '')+'">'+h+'</div>'+
     ((act || ang) ? ('<div class="cx-chips-pie">'+
-      (act ? ((CX_FILTRO && CX_FILTRO.k==='cli' ? 'Solo <b>'+esc(CX_FILTRO.v)+'</b> · ' : '')+'Mostrando <b>'+vis+'</b> de '+list.length+' en la '+((cxModoTarjetas() || (v23On() && V23.forma()!=='tabla'))?'lista':'tabla')+' · <a onclick="cxFiltro(null)">✕ ver todas</a>') : '')+
+      (act ? ((CX_FILTRO ? 'Solo <b>'+esc(cxFiltroNom(CX_FILTRO))+'</b> · ' : '')+'Mostrando <b>'+vis+'</b> de '+list.length+' en la '+((cxModoTarjetas() || (v23On() && V23.forma()!=='tabla'))?'lista':'tabla')+' · <a onclick="cxFiltro(null)">✕ ver todas</a>'+(v23On() ? ' <span class="cx-pie-n">El resumen y el Excel siguen con las '+list.length+'.</span>' : '')) : '')+
       (ang ? ('<button type="button" class="btn btn-ghost btn-sm cx-vista-btn" onclick="cxVistaCambiar()">'+(cxModoTarjetas()?'📋 Ver como tabla':'🃏 Ver en tarjetas')+'</button>') : '')+
      '</div>') : '');
   ctaIconos();
@@ -23400,7 +23419,7 @@ function abrirFletes(){
     '<div style="display:flex;gap:8px;margin-top:12px">'+((D.C.length||D.P.length)?'<button type="button" class="btn btn-ghost btn-sm" style="width:auto" onclick="fletesCopiar()">📋 Copiar la lista</button>':'')+
     '<button type="button" class="btn btn-ghost btn-sm" style="width:auto;margin-left:auto" onclick="closeModal()">Cerrar</button></div></div>');
 }
-function fletesVenta(id){ POR_COBRAR_VOLVER={ origen:'flete', id:String(id) }; showContaModal(id); }
+function fletesVenta(id){ POR_COBRAR_VOLVER={ origen:'flete', id:String(id) }; ctaDesdeVentana(id, 'con flete'); }
 function fletesCopiar(){
   var D=fletesDatos(), L=function(p){ return '• '+(p.cliente||'—')+(p.nota?(' · nota '+p.nota):'')+(p.vendedor?(' · '+p.vendedor):''); };
   copyText('🚚 *Transporte* · '+D.quien+' · '+D.per+'\n*Cobrado: '+fmtBs(D.cob)+'*'+D.C.map(function(c){ return '\n'+L(c.p)+' · '+fmtFechaCorta(c.fecha)+' · '+cuadreForma(c)+' · '+fmtBs(c.monto); }).join('')+
@@ -23814,7 +23833,7 @@ function abrirBancos(solo){
     '</div>';
   openModal(html, true);
 }
-function bcoAbrirVenta(id){ POR_COBRAR_VOLVER={ origen:'bco', id:String(id) }; showContaModal(id); }
+function bcoAbrirVenta(id){ POR_COBRAR_VOLVER={ origen:'bco', id:String(id) }; ctaDesdeVentana(id, 'de bancos y tarjeta'); }
 function renderCuadre(){
   var box=document.getElementById('cua-metrics'); if(!box) return;
   ctaCandado(); ctaVendFijar();   // 🔒 (29/12)
@@ -24429,7 +24448,7 @@ window.addEventListener('load', function(){ setTimeout(function(){ try{ if(vdVa(
    presentación. Mayoristas sigue como estaba. Se baja sola al abrir el panel y, si Ventas se abre antes, espera con un cartel (`v23-viene`, tope
    `V23_TOPE_MS`); si no baja, se ve lo de antes. ⚠️ Al cambiar algo de esa carpeta, subir `V23_V`. En Playwright apagado salvo `VTA23_PRUEBA`.
    `tests/test_ventas23.js`. */
-var V23_V='20261229g', V23_PIDE=0, V23_TOPE_MS=4000, V23_MAL=false, _v23T=0;
+var V23_V='20261231a', V23_PIDE=0, V23_TOPE_MS=4000, V23_MAL=false, _v23T=0;
 function v23Va(){ try{ return vdVa('VTA23_PRUEBA') && cxTopActivo(); }catch(e){ return false; } }
 function v23On(){ return !!window.V23 && v23Va(); }
 function v23Espera(si){
@@ -27353,6 +27372,11 @@ function copiarRetiros(){ copyText(retirosTexto()); }
 function printRetiros(){ document.body.classList.add('printing-retiros'); window.print(); setTimeout(function(){ document.body.classList.remove('printing-retiros'); },600); }
 
 /* Los pagos de un pedido, listos para mostrar: fecha · método (y banco) · monto. */
+/* 🖼️ (31/12) El comprobante de un pago se ve ENCIMA de la ficha (el visor de siempre): antes abría otra pestaña y se perdía el lugar. */
+function pagoFotoVer(p, fid){
+  var k=-1; try{ k=pagosFotosIds(p).indexOf(fid); }catch(e){}
+  return k>=0 ? "abrirVisor('"+String(p.id).replace(/[^\w-]/g,'')+"',"+k+",'pagos')" : "window.open('"+fotoVer(fidLimpio(fid))+"','_blank')";
+}
 function contaPagosHtml(p){
   var cob=contaPagos(p);
   if(!cob.length) return '<span style="color:var(--muted)">— sin pagos registrados —</span>';
@@ -27367,7 +27391,7 @@ function contaPagosHtml(p){
            cs.map(function(fid,k){
              return '<span class="foto">'+
                fotoImgHtml(fid,{alt:'Imagen '+(k+1)+' del pago', title:'Ver en grande',
-                 onclick:"window.open('"+fotoVer(fidLimpio(fid))+"','_blank')"})+
+                 onclick:pagoFotoVer(p, fid)})+
                (idx>=0?('<button type="button" title="Quitar esta imagen" onclick="ctaQuitarComp(\''+pid+'\','+idx+','+k+')">✕</button>')
                 : (esEnvio(c)?('<button type="button" title="Quitar esta imagen" onclick="ctaEnvioQuitarComp(\''+pid+'\','+ctaIdxEnvio(p,i)+','+k+')">✕</button>'):''))+
              '</span>';
@@ -28479,6 +28503,8 @@ function showContaModal(id){
           ? ('<button type="button" id="pc-volver" class="btn btn-ghost btn-sm" style="width:auto;margin-bottom:10px" onclick="cbzVolver()">← Volver a la cobranza</button>')
           : POR_COBRAR_VOLVER.origen==='efd'
           ? ('<button type="button" id="pc-volver" class="btn btn-ghost btn-sm" style="width:auto;margin-bottom:10px" onclick="abrirEfectivoFecha()">← Volver al mayor y saldos</button>')
+          : POR_COBRAR_VOLVER.origen==='v23'
+          ? ('<button type="button" id="pc-volver" class="btn btn-ghost btn-sm" style="width:auto;margin-bottom:10px" onclick="V23.volver()">← Volver a la lista</button>')
           : POR_COBRAR_VOLVER.origen==='c22'
           ? ('<button type="button" id="pc-volver" class="btn btn-ghost btn-sm" style="width:auto;margin-bottom:10px" onclick="C22.volver()">← Volver a la lista</button>')
           : POR_COBRAR_VOLVER.origen==='caja'
@@ -44040,7 +44066,7 @@ function tblBarPintar(k){
   var D=TBL_DEF[k], el=document.getElementById(D.bar); if(!el) return;
   var tabla=document.getElementById(D.tabla);
   var ver=tblActivo() && tabla && tabla.style.display!=='none' && (k!=='admin' || admVista()==='tabla') && (k!=='conta' || (!cxModoTarjetas() && !(v23On() && V23.forma()!=='tabla')));
-  el.hidden=!ver; if(!ver){ el.innerHTML=''; return; }
+  el.hidden=!ver; if(!ver){ el.innerHTML=''; el._h=''; return; }   // (31/12) sin borrar la marca, al volver a la tabla creía que ya estaba dibujada y «Columnas» no aparecía
   var P=tblPref(k), n=D.cols.length-P.ocultas.length, sk=k==='admin' ? SORT_KEY : CTA_SORT.k, sd=k==='admin' ? SORT_DIR : CTA_SORT.dir;
   var cambiado=P.ocultas.length || sk;
   var h='<button type="button" class="tcol-b'+(TBL_ABIERTO===k?' on':'')+'" onclick="event.stopPropagation();tblAbrir(\''+k+'\')" aria-expanded="'+(TBL_ABIERTO===k)+'">☰ Columnas <i>'+n+' de '+D.cols.length+'</i></button>'+
@@ -78603,6 +78629,14 @@ function pesAdmEntrar(){
 var CTA_NAV=null;          // { ids:[…], t:'de qué lista', id:'la que se ve', abrir:1 (recién pedida) }
 var CTA_VISTA_IDS=[];      // la tabla de Ventas, en el orden en que se ve
 function ctaNavVa(){ try{ return !navigator.webdriver || !!window.CTA_NAV_PRUEBA; }catch(e){ return true; } }
+/* ◀ ▶ (31/12) Abrir una venta desde la lista de una ventana (falta cobrar, cobranza, bancos, fletes, cuadre): las flechas recorren esa lista,
+   en el orden en que se ve, y «← Volver» sigue. Los renglones llevan la venta en `data-id` o `data-v`. */
+function ctaDesdeVentana(id, t){
+  id=String(id); var ids=[], ya={};
+  try{ [].forEach.call(document.querySelectorAll('#modal-box .modal-b [data-id], #modal-box .modal-b [data-v]'), function(e){
+    var x=e.getAttribute('data-v')||e.getAttribute('data-id'); if(!x || ya[x] || !e.getClientRects().length || !findById(x)) return; ya[x]=1; ids.push(x); }); }catch(e){}
+  if(ids.length<2 || !ya[id]) showContaModal(id); else ctaNavAbrir(id, ids, t||'en esta lista');
+}
 function ctaNavAbrir(id, ids, t){
   if(!ctaNavVa()){ showContaModal(String(id)); return; }
   CTA_NAV={ ids:(ids||[]).map(String), t:t||'', abrir:1 };
@@ -78643,7 +78677,7 @@ function ctaNavIr(d){
   if(!CTA_NAV) return false;
   var sig=ctaNavVecino(CTA_NAV.id, d);
   if(!sig){ toast(d>0?'Era la última de la lista ✓':'Es la primera de la lista','ok'); return false; }
-  if(POR_COBRAR_VOLVER && POR_COBRAR_VOLVER.origen==='mis'){ POR_COBRAR_VOLVER.id=String(sig); POR_COBRAR_VOLVER.nuevo=1; }   // «← Volver» sigue
+  if(POR_COBRAR_VOLVER){ POR_COBRAR_VOLVER.id=String(sig); if(POR_COBRAR_VOLVER.origen==='mis') POR_COBRAR_VOLVER.nuevo=1; }   // «← Volver» sigue (31/12: desde cualquier lista)
   CTA_NAV.abrir=1;
   showContaModal(String(sig));
   return true;
@@ -78682,6 +78716,14 @@ function ctaOtrosMeses(enLista){
   var L=STATE.filter(function(p){ return !ya[String(p.id)] && deEsta(p); })
              .sort(function(a,b){ return (Number(b.ts)||0)-(Number(a.ts)||0); });
   return { q:q, modo:modo, L:L, n:(enLista||[]).length };
+}
+/* ⏎ (31/12) Enter en el buscador: si quedó UNA venta, la abre; si no hay ninguna en el período pero sí una sola en otro mes, esa. */
+function ctaBuscarEnter(){
+  var i=document.getElementById('cta-search'); if(!i || !i.value.trim()) return;
+  renderConta();
+  if(CTA_VISTA_IDS.length===1){ i.blur(); if(window.V23 && v23On()) V23.abrir(CTA_VISTA_IDS[0]); else showContaModal(CTA_VISTA_IDS[0]); return; }
+  if(!CTA_VISTA_IDS.length){ var R=null; try{ R=ctaOtrosMeses([]); }catch(e){} if(R && R.L.length===1){ i.blur(); showContaModal(String(R.L[0].id)); return; } }
+  toast(CTA_VISTA_IDS.length ? ('Hay '+CTA_VISTA_IDS.length+' ventas: seguí escribiendo o tocá una') : 'No hay ninguna venta con eso','ok');
 }
 function ctaOtrosPintar(enLista){
   var el=document.getElementById('cta-om');
