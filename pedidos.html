@@ -3295,6 +3295,42 @@ body.bkg-tiembla > .header, body.bkg-tiembla > .nav, body.bkg-tiembla > .wrap{an
 @media (prefers-reduced-motion: reduce){ .bkg-yo{display:none} .bkg-caja{opacity:1;transform:none;animation:none!important} .bkg-grietas{opacity:.6} .bkg-grietas path{stroke-dashoffset:0;animation:none!important} body.bkg-tiembla > *{animation:none!important} }
 .qa-instr{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:10px 0 2px; } .qa-instr span{ font-size:.76rem; color:var(--muted); } .qa-instr a{ display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:10px; background:#00B5AD; color:#fff !important; font-weight:700; font-size:.84rem; text-decoration:none; box-shadow:0 4px 12px -6px #00B5AD; } .qa-instr a:hover{ background:#00A09A; }
 .pry-alm{ padding:9px 12px; font-size:.82rem; color:var(--text,#263238); border-top:1px solid #e5e7eb; } .pry-alm span{ color:var(--muted); }
+/* ✨ (31/12) «Falta cobrar» con el diseño nuevo (`pcnAbrir`) */
+.pcn{--t:#12303f;--s:#52667d;display:grid;gap:13px;color:var(--t);font-variant-numeric:tabular-nums;}
+.pcn-cq{container-type:inline-size}.pcn>*{min-width:0;margin:0!important}.pcn svg,.pcn-ic svg{width:18px;height:18px;flex:none}.pcn-ic{display:inline-flex;align-items:center;gap:8px}
+.pcn button,.pcn-w{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.pcn :is(button,a,input):focus-visible{outline:3px solid #0aa596;outline-offset:2px}
+.pcn-h{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 22px;border-radius:18px;color:#fff;background:radial-gradient(ellipse at 88% -20%,#ff7a5c,transparent 62%),linear-gradient(118deg,#a51f33,#7d1430);box-shadow:0 3px 0 #5c0e24}.pcn-h.cero{background:radial-gradient(ellipse at 88% -20%,#1fc3a4,transparent 62%),linear-gradient(118deg,#00766c,#00524d);box-shadow:0 3px 0 #003d39}
+.pcn-h span{font-size:.93rem;font-weight:600;color:#ffe3de}.pcn-h strong{display:block;margin:2px 0 4px;font:750 clamp(1.7rem,5vw,2.5rem)/1.1 SoraCab,Inter,sans-serif;letter-spacing:-.05em;overflow-wrap:anywhere}.pcn-h small{font-size:.88rem;color:#ffe9e5}.pcn-h.cero :is(span,small){color:#d9fff6}.pcn-h i{display:grid;place-items:center;flex:none;width:62px;height:62px;border-radius:20px;background:#ffffff22}.pcn-h i svg{width:32px;height:32px}
+.pcn-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.pcn-q{display:flex;align-items:center;gap:13px;min-height:84px;padding:13px 15px;border:1px solid #d6e1ea;border-radius:16px;background:#fff;text-align:left;box-shadow:0 2px 0 #cbd9e3;transition:transform .16s,box-shadow .16s,border-color .16s}.pcn-q>i{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px}.pcn-q small{display:block;font-size:.88rem;font-weight:650;color:var(--s)}.pcn-q b{display:block;font-size:1.28rem;font-weight:800;letter-spacing:-.03em;overflow-wrap:anywhere}.pcn-q em{display:block;font-style:normal;font-size:.82rem;color:var(--s)}
+.pcn-ya.pcn-q>i{background:#fde4df;color:#b32a1f}.pcn-ya.pcn-q b{color:#a5261d}.pcn-va.pcn-q>i{background:#e0edfb;color:#1d5fa8}.pcn-q:disabled{opacity:.62;cursor:default;box-shadow:none}.pcn-q:disabled b{color:#0a6b58}.pcn-q[aria-pressed=true]{border-color:#007a73;box-shadow:0 0 0 2px #007a73}
+.pcn-t{display:flex;flex-wrap:wrap;gap:8px}.pcn-t button{display:flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border:1px solid #d3dfe9;border-radius:12px;background:#fff;font-size:.87rem;font-weight:650;--c:#64809a}.pcn-t i{width:9px;height:9px;border-radius:50%;background:var(--c)}.pcn-t small{color:var(--s);font-weight:600}.pcn-t .t1{--c:#d9a300}.pcn-t .t2{--c:#e07a1f}.pcn-t .t3{--c:#d13b2c}.pcn-t button[aria-pressed=true]{border-color:#007a73;background:#e2f6f2;box-shadow:0 0 0 1px #007a73}
+.pcn-m{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.pcn-m label{display:flex;align-items:center;gap:9px;flex:1 1 230px;min-width:0;min-height:46px;padding:0 14px;border:1px solid #cfdbe5;border-radius:13px;background:#fff;color:var(--s)}.pcn-m label:focus-within{border-color:#0aa596;box-shadow:0 0 0 3px #0aa59633}.pcn-m input{flex:1;min-width:0;height:44px;padding:0;border:0!important;background:none!important;box-shadow:none!important;outline:0!important;font-size:16px;color:var(--t)}
+.pcn-or{display:flex;gap:3px;padding:4px;margin-left:auto;border:1px solid #d3dfe9;border-radius:13px;background:#e3ebf1}.pcn-or button{min-height:38px;padding:0 13px;border:0;border-radius:10px;background:none;font-size:.86rem;font-weight:650;color:#3f5872}.pcn-or button[aria-pressed=true]{background:#fff;color:#00655f;box-shadow:0 2px 5px #00283726}
+#pcn-l{display:grid;gap:9px}.pcn-hay{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px;font-size:.9rem;color:var(--s)}.pcn-hay b{color:var(--t)}.pcn-hay button{min-height:40px;padding:0 6px;border:0;background:none;font-weight:700;color:#00716a}
+.pcn-f{display:flex;align-items:center;gap:12px;padding:0 13px 0 0;border:1px solid #d9e3eb;border-left:4px solid #7ba4d0;border-radius:15px;background:#fff;box-shadow:0 2px 0 #d2dde6;transition:transform .16s,box-shadow .16s}.pcn-f.ya{border-left-color:#e4754b}.pcn-f.ya.viejo{border-left-color:#c62f28;background:linear-gradient(100deg,#fff1ee,#fff 34%)}
+.pcn-a{display:grid;grid-template-columns:auto minmax(0,1.5fr) minmax(110px,1fr) auto;align-items:center;gap:13px;flex:1;min-width:0;padding:12px 0 12px 13px;border:0;border-radius:12px;background:none;text-align:left}.pcn-av{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#e4eef6;color:#23547f;font-size:.9rem;font-weight:800}.pcn-f.ya .pcn-av{background:#fde7e0;color:#a33a1c}
+.pcn-n b{display:block;font-size:1rem;font-weight:720;line-height:1.25;overflow-wrap:anywhere}.pcn-n small{display:block;font-size:.83rem;color:var(--s)}.pcn-c{display:flex;flex-wrap:wrap;gap:5px 9px;margin-top:4px;font-size:.81rem;font-weight:650}.pcn-c>span{display:inline-flex;align-items:center;gap:5px}.pcn-c svg{width:14px;height:14px}span.pcn-ya{color:#a5361d}span.pcn-va{color:#1d5fa8}.pcn-d{color:var(--s);font-weight:600}.pcn-f.viejo .pcn-d{color:#b32a1f;font-weight:750}
+.pcn-b{display:block;height:7px;border-radius:7px;background:#e6edf2;overflow:hidden}.pcn-b i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#00a294,#3ccfb6);transform-origin:left}.pcn-p small{display:block;margin-top:4px;font-size:.79rem;color:var(--s)}.pcn-s{text-align:right;white-space:nowrap}.pcn-s small{display:block;font-size:.79rem;color:var(--s)}.pcn-s strong{font-size:1.14rem;font-weight:800;letter-spacing:-.02em;color:#a5261d}
+.pcn-o{display:flex;justify-content:flex-end;gap:8px;flex:none;min-width:154px}.pcn-k,.pcn-w{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 14px;border-radius:12px;font-size:.89rem!important;font-weight:750!important;text-decoration:none;transition:transform .16s,filter .16s}.pcn-k{border:0;color:#fff!important;background:linear-gradient(150deg,#0a8579,#006159);box-shadow:0 2px 0 #004b45}.pcn-w{width:44px;padding:0;border:1px solid #a9dcc0;color:#0b7a3f!important;background:#e9f9f0}.pcn-w span{display:none}
+.pcn-nada{display:grid;justify-items:center;gap:8px;padding:26px 14px;border-radius:16px;background:#fff;color:var(--s)}.pcn-nada svg{width:34px;height:34px;color:#00958a}.pcn .pc-ant{display:grid;gap:9px;margin-top:8px}.pcn .pc-ant h4{display:flex;align-items:center;gap:8px;margin:0;font-size:1rem;color:#6b4300}.pcn .pc-ant h4 strong{margin-left:auto}.pcn .pc-ant p{margin:-5px 0 0;font-size:.84rem;color:var(--s)}
+@keyframes pcnSube{from{opacity:0;transform:translateY(10px)}}@keyframes pcnBarra{from{transform:scaleX(0)}}.pcn-entra :is(.pcn-h,.pcn-q){animation:pcnSube .34s cubic-bezier(.2,.8,.3,1) both}.pcn-entra .pcn-f{animation:pcnSube .32s cubic-bezier(.2,.8,.3,1) calc(var(--n)*35ms + 90ms) both}.pcn-entra .pcn-b i{animation:pcnBarra .6s ease-out calc(var(--n)*35ms + 220ms) both}
+@media(hover:hover) and (pointer:fine){.pcn-f:hover{transform:translateY(-2px);box-shadow:0 3px 0 #c5d4df,0 10px 18px -8px #16385445}.pcn-q:enabled:hover{transform:translateY(-2px)}.pcn :is(.pcn-k,.pcn-w):hover{filter:brightness(1.06);transform:translateY(-1px)}}
+@container (max-width:700px){.pcn-f{flex-wrap:wrap;gap:0;padding:0 12px 12px}.pcn-a{flex:1 1 100%;grid-template-columns:minmax(0,1fr) auto;gap:9px 10px;padding:12px 0 10px}.pcn-av{display:none}.pcn-p{grid-column:1/-1;order:3}.pcn-o{flex:1 1 100%}.pcn-o>*{flex:1;width:auto}.pcn-w span{display:inline}.pcn-2{gap:9px}.pcn-q{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.pcn-q>i{width:36px;height:36px;border-radius:12px}.pcn-q b{font-size:1.1rem}.pcn-or{flex:1;margin:0}.pcn-or button{flex:1}.pcn-t{flex-wrap:nowrap;overflow-x:auto;min-height:52px;scrollbar-width:none;margin-inline:-4px!important;padding:3px 4px}.pcn-t button{flex:none;min-height:44px}.pcn{gap:10px}.pcn-h{padding:14px 16px}.pcn-h i{width:44px;height:44px;border-radius:14px}.pcn-h i svg{width:24px;height:24px}.pcn-h :is(span,small){font-size:.83rem}.pcn-q{flex-direction:row;align-items:center;min-height:0;gap:10px}.pcn-q em{font-size:.78rem}}@container (max-width:480px){.pcn-q>i,.pcn-t{display:none}}@media(pointer:coarse){.pcn-or button,.pcn-hay button{min-height:44px}}@media(max-width:560px){#modal-box.vn31>.modal-b{padding:12px}}
+@media(prefers-reduced-motion:reduce){.pcn *{animation:none!important;transition:none!important}}
+/* 🪟 (31/12) una sola forma para las ventanas de listas (`vn31Vestir`) */
+#modal-box.vn31{background:#edf3f7}#modal-box.vn31>.modal-h{padding:13px 18px;color:#112645!important;background:#fff!important;border-bottom:1px solid #dbe5ee;box-shadow:0 3px 9px #16204b0f;z-index:2}
+#modal-box.vn31>.modal-h h3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 11px;min-width:0;margin:0 auto 0 0;color:#112645!important;text-shadow:none!important;font:700 1.16rem/1.25 SoraCab,Sora,Inter,sans-serif;letter-spacing:-.03em}
+.vn31 .vn-i{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:#e6f4f2;font:400 1.15rem/1 Inter,"Apple Color Emoji","Segoe UI Emoji",sans-serif}.vn31 .vn-t{overflow-wrap:anywhere}.vn31 .vn-s{padding:4px 11px;border-radius:9px;background:#eaf1f7;color:#35506a!important;font:650 .86rem/1.35 Inter,sans-serif;letter-spacing:0;overflow-wrap:anywhere}.vn31 .vn-s>span{display:none}
+#modal-box.vn31>.modal-h :is(.modal-x,.v23-wv,.m25-vol){color:#234468!important;background:#eef4fb!important;box-shadow:inset 0 0 0 1px #cfdceb;border:0}#modal-box.vn31>.modal-h .modal-x{width:40px;height:40px;min-width:40px;border-radius:12px}#modal-box.vn31>.modal-h .modal-x:hover{background:#dfeaf5!important}
+#modal-box.vn31>.modal-b{background:#edf3f7;color:#12303f;font-variant-numeric:tabular-nums}
+.vn31 .tw{max-height:none!important;overflow:visible!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0}
+.vn31 table.mini{width:100%;border-collapse:separate!important;border-spacing:0 7px;background:none!important}.vn31 table.mini thead th{padding:0 13px 1px!important;border:0!important;background:none!important;color:#526a7f!important;font-size:.8rem!important;font-weight:680;letter-spacing:0;text-transform:none;position:static}
+.vn31 table.mini tbody td{padding:11px 13px!important;border:solid #d9e4ec!important;border-width:1px 0!important;background:#fff!important;font-size:.92rem;line-height:1.4;vertical-align:middle}.vn31 table.mini tbody td:first-child{border-left-width:1px!important;border-radius:13px 0 0 13px}.vn31 table.mini tbody td:last-child{border-right-width:1px!important;border-radius:0 13px 13px 0}.vn31 table.mini tbody td:only-child{border-radius:13px}
+.vn31 table.mini tbody tr[onclick]{cursor:pointer}.vn31 table.mini tbody tr[onclick]:focus-visible{outline:3px solid #0aa596;outline-offset:2px;border-radius:13px}@media(hover:hover) and (pointer:fine){.vn31 table.mini tbody tr[onclick]:hover td{background:#f0faf8!important;border-color:#a9dcd3!important}}
+.vn31 table.mini :is(tfoot td,tr.tot td,tbody tr:last-child.total td){font-weight:800;background:#e2f2ef!important}
+.vn31 :is(.flt-f,.t2-f){border:1px solid #d9e4ec!important;border-radius:14px;background:#fff;margin-bottom:8px;padding:11px 14px;min-height:56px}
+.vn31 .modal-actions .btn,.vn31>.modal-pie .btn{min-height:44px}
+@media(max-width:560px){#modal-box.vn31>.modal-h{padding:11px 13px}#modal-box.vn31>.modal-h h3{font-size:1.04rem}.vn31 .vn-i{width:34px;height:34px}.vn31 table.mini tbody td{padding:10px 9px!important}.vn31 table.mini thead th{padding-inline:9px!important}}
 </style>
 <script>
 /* 🧪 MODO PRÁCTICA (271, 14/11; el dueño abre una tienda en el mall con 4 vendedores nuevos y aprobó «modo práctica para los
@@ -17134,8 +17170,9 @@ function porCobrarDatos(origen){
 function abrirPorCobrar(origen){
   origen=(origen==='cuadre') ? 'cuadre' : 'ventas';
   if(ctaFrena(origen==='cuadre' ? 'cuadre' : '')) return;   // 🔒 (29/12)
-  POR_COBRAR_VOLVER=null;
+  var _vuelve=!!POR_COBRAR_VOLVER; POR_COBRAR_VOLVER=null;
   var D=porCobrarDatos(origen), it=D.items, tot=cuadreSuma(it), n=it.length, ant=D.ant||[], antTot=cuadreSuma(ant);   // §4ok-E7: `ant` aparte
+  if(pcnVa()){ pcnAbrir(origen, D, tot, ant, antTot, _vuelve); return; }   // ✨ (31/12) la ventana con el diseño nuevo
   var b3=m423Va();   // 🎨 (16/11, mejora 423) la barrita de lo que ya pagó
   var fila=function(x){
     var p=x.p, col=x.dias>=30?'var(--red)':x.dias>=8?'var(--amber)':'var(--muted)';
@@ -17170,12 +17207,83 @@ function abrirPorCobrar(origen){
     '</div>';
   openModal(html, true);
 }
+/* ✨ (31/12, dueño: «la ventana emergente que se abre de falta cobrar no tiene el nuevo diseño UX, facilidad») LA MISMA LISTA, fácil: el total, los que ya
+   recibieron y deben / los que pagan al recibir (`docVentaEntregada`), la antigüedad y cada cliente con «Cobrar» (abre su venta, como siempre) y su
+   WhatsApp (lo abre: el panel no manda nada). Nada se calcula aparte: sale de `porCobrarDatos`. Al volver de una venta queda como estaba.
+   En Playwright con `PC31_PRUEBA`. `tests/test_falta_cobrar_31.js`. */
+var PCN={ q:'', ord:'dias', de:'', tr:'', D:null };
+function pcnBs(n){ n=r2(Number(n)||0); return Math.abs(n-Math.round(n))<0.005 ? fmtBs0(n) : fmtBs(n); }   // los centavos, solo cuando hay
+function pcnVa(){ try{ return vdVa('PC31_PRUEBA'); }catch(e){ return false; } }
+var PCN_I={ reloj:'<path d="M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/>', casa:'<path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  camion:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.7a1 1 0 0 0-.2-.6l-3.5-4.3a1 1 0 0 0-.8-.4H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>', wa:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>', plata:'<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+  lupa:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', copia:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>', bien:'<path d="M20 6 9 17l-5-5"/>', cal:'<path d="M8 2v4M16 2v4M3 10h18"/><rect width="18" height="18" x="3" y="4" rx="2"/>' };
+function pcnI(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+PCN_I[k]+'</svg>'; }
+function pcnYa(p){ try{ return docVentaEntregada(p); }catch(e){ return !!p.entregado; } }
+var PCN_T=[['0','Hasta 15 días'],['1','16 a 30'],['2','31 a 60'],['3','Más de 60'],['sf','Sin fecha'],['fu','Fecha futura']];
+/* Desde Mis pedidos (la tarea «Saldo por cobrar», la tarjeta «Falta cobrar» y «👑 Ver todos») es la MISMA ventana: las ventas son las que ya contó esa
+   tarea; «Cobrar» es `misCobrar` (vuelve a esta lista) y tocar al cliente abre su pedido. */
+function pcnMis(k, L){
+  var o=function(z){ return ((MIS_LISTAS[z]||{}).L)||[]; }, hoy=todayStr(), eq=k==='eqSaldo', m=L || o(eq ? 'eqSaldo' : 'saldo'), a=eq ? [] : o('saldoAnt'), v=(document.getElementById('mis-vendedor')||{}).value||'';
+  var X=function(p){ return Object.assign(deudaEdad(contaFecha(p), hoy), { p:p, saldo:r2(contaFaltaCobrar(p)) }); }, ok=function(x){ return x.saldo>0.005; };
+  var D={ items:m.map(X).filter(ok), ant:a.map(X).filter(ok), quien:eq ? 'todo el equipo' : (nombreCanonico(v)||v||'todo el equipo'), periodo:mesNombre(diaNegocio().slice(0,7)), corte:'', k:eq ? 'eqSaldo' : (m.length ? 'saldo' : 'saldoAnt') };
+  pcnAbrir('mis', D, cuadreSuma(D.items), D.ant, cuadreSuma(D.ant), PCN.volver==='mis'); PCN.volver='';
+}
+function pcnVenta(b, cobrar){
+  var id=b.closest('.pcn-f').getAttribute('data-id'), D=PCN.D; if(D.origen!=='mis'){ porCobrarAbrirVenta(D.origen, id); return; }
+  if(cobrar){ PCN.volver='mis'; misCobrar(id, 'lista', D.k); } else showMisModal(id);
+}
+function pcnFila(x, i, D){
+  var p=x.p, ya=pcnYa(p), v=ventaTotal(p), pa=Math.max(0, r2(v-x.saldo)), pc=v>0.005 ? Math.max(0, Math.min(100, Math.round(pa/v*100))) : 0, d=misWaCliente(p.celular||''), id=esc(String(p.id)), nom=String(p.cliente||'—');
+  var ini=nom.trim().split(/\s+/).slice(0,2).map(function(w){ return w.charAt(0); }).join('').toUpperCase(), solo=(D.origen!=='cuadre' && contaAmbito()==='mayor') || D.uno;
+  var cuando=ya ? '<span class="pcn-ya">'+pcnI('casa')+'Ya entregado</span>' : '<span class="pcn-va">'+pcnI('camion')+(p.fecha ? 'Se entrega el '+esc(fmtFechaCorta(p.fecha)) : 'Sin fecha de entrega')+'</span>';
+  var ed=x.sinF ? 'Sin fecha' : x.fut ? 'Fecha futura' : !x.dias ? 'Desde hoy' : (/entrega/.test(D.corte) ? 'Hace ' : 'Vendido hace ')+x.dias+(x.dias===1 ? ' día' : ' días');
+  var hola='Hola'+(nom!=='—' ? ' '+nom.trim().split(/\s+/)[0] : '')+', le escribimos por el saldo de '+pcnBs(x.saldo)+' de su compra'+(p.nota ? ' (nota '+p.nota+')' : '')+'. ¿Cómo le queda mejor pagarlo?';
+  return '<article class="pc-fila pcn-f'+(ya ? ' ya' : '')+(x.dias>30 ? ' viejo' : '')+'" data-tr="'+tramoDe(x)+'" data-id="'+id+'" style="--n:'+Math.min(i,10)+'">'+
+    '<button type="button" class="pcn-a" onclick="pcnVenta(this)" aria-label="Abrir la venta de '+esc(nom)+', debe '+pcnBs(x.saldo)+'">'+
+      '<span class="pcn-av" aria-hidden="true">'+esc(ini)+'</span>'+
+      '<span class="pcn-n"><b>'+esc(nom)+'</b><small>'+esc([p.nota ? 'Nota '+p.nota : '', ocEtiq(p.oc)||'', solo ? '' : (nombreCanonico(p.vendedor)||p.vendedor||'')].filter(Boolean).join(' · '))+'</small><span class="pcn-c">'+cuando+'<span class="pcn-d">'+ed+'</span></span></span>'+
+      '<span class="pcn-p"><span class="pcn-b"><i style="width:'+pc+'%"></i></span><small>'+(pa>0.005 ? 'Pagó '+pcnBs(pa)+' de '+pcnBs(v) : 'No pagó nada de '+pcnBs(v))+'</small></span>'+
+      '<span class="pcn-s"><small>Debe</small><strong>'+pcnBs(x.saldo)+'</strong></span></button>'+
+    '<span class="pcn-o">'+(d ? '<a class="pcn-w" href="https://wa.me/'+d+'?text='+encodeURIComponent(hola)+'" target="_blank" rel="noopener" title="Abrir su WhatsApp con el mensaje escrito" aria-label="WhatsApp de '+esc(nom)+'">'+pcnI('wa')+'<span>WhatsApp</span></a>' : '')+
+      '<button type="button" class="pcn-k" onclick="pcnVenta(this, 1)" aria-label="Cobrar a '+esc(nom)+'">'+pcnI('plata')+'Cobrar</button></span></article>';
+}
+function pcnLista(){
+  var D=PCN.D, q=sinTildes(PCN.q).trim().split(/\s+/).filter(Boolean), ok=function(x){ var p=x.p, h=sinTildes([p.cliente,p.nota,p.oc,p.celular,p.vendedor,prodText(p.productos)].join(' ')); return q.every(function(w){ return h.indexOf(w)>=0; }); };
+  var L=D.items.filter(function(x){ return ok(x) && (!PCN.de || pcnYa(x.p)===(PCN.de==='ya')) && (!PCN.tr || tramoDe(x)===PCN.tr); }), A=(PCN.de==='va' || PCN.tr) ? [] : (D.ant||[]).filter(ok);
+  var o=PCN.ord==='bs' ? function(a,b){ return b.saldo-a.saldo; } : function(a,b){ return (b.dias-a.dias) || (b.saldo-a.saldo); }; L.sort(o); A=A.slice().sort(o);
+  var c=document.getElementById('pcn-l'); if(!c) return; var filtra=PCN.q.trim() || PCN.de || PCN.tr;
+  c.innerHTML=(filtra ? '<div class="pcn-hay"><span><b>'+(L.length+A.length)+'</b> '+(L.length+A.length===1 ? 'cliente' : 'clientes')+' · '+pcnBs(r2(cuadreSuma(L)+cuadreSuma(A)))+'</span><button type="button" onclick="pcnPone(\'\')">Ver todos</button></div>' : '')+
+    L.map(function(x, i){ return pcnFila(x, i, D); }).join('')+
+    (!L.length && !A.length ? '<div class="pcn-nada">'+pcnI(filtra ? 'lupa' : 'bien')+'<b>'+(filtra ? 'Nadie con ese filtro' : 'No queda nada por cobrar')+'</b></div>' : (!L.length && !filtra ? '<div class="pcn-nada ok">'+pcnI('bien')+'<b>Nada por cobrar de este período</b></div>' : ''))+
+    (A.length ? '<section class="pc-ant"><h4>'+pcnI('cal')+'De meses anteriores<strong>'+pcnBs(cuadreSuma(A))+'</strong></h4><p>Ya entregadas. Van aparte: no suman en el total de arriba.</p>'+A.map(function(x, i){ return pcnFila(x, i, D); }).join('')+'</section>' : '');
+  [].forEach.call(document.querySelectorAll('#pc-lista [data-de]'), function(b){ b.setAttribute('aria-pressed', PCN.de===b.getAttribute('data-de') ? 'true' : 'false'); });
+  [].forEach.call(document.querySelectorAll('#pc-lista [data-ta]'), function(b){ b.setAttribute('aria-pressed', PCN.tr===b.getAttribute('data-ta') ? 'true' : 'false'); });
+  [].forEach.call(document.querySelectorAll('#pc-lista [data-or]'), function(b){ b.setAttribute('aria-pressed', PCN.ord===b.getAttribute('data-or') ? 'true' : 'false'); });
+}
+function pcnPone(k, v){ if(!k){ PCN.q=PCN.de=PCN.tr=''; var i=document.getElementById('pcn-q'); if(i) i.value=''; } else if(k==='ord') PCN.ord=v; else PCN[k]=(PCN[k]===v ? '' : v); pcnLista(); }
+function pcnAbrir(origen, D, tot, ant, antTot, vuelve){
+  if(!vuelve) PCN={ q:'', ord:PCN.ord, de:'', tr:'', D:null, volver:'' };
+  D.origen=origen; D.uno=false; try{ var vs={}; D.items.concat(ant).forEach(function(x){ vs[normNombre(x.p.vendedor||'')]=1; }); D.uno=Object.keys(vs).length===1 && !/todo el equipo/.test(D.quien); }catch(e){} PCN.D=D;
+  var mio=false; try{ mio=(origen==='mis' && D.k!=='eqSaldo') || (!UNLOCKED && D.uno && mismoVendedor(D.quien.split(' · ')[0], getVendedorMem()||'')); }catch(e){}   // la vendedora en lo suyo: se le habla a ella
+  var it=D.items, n=it.length, Y=it.filter(function(x){ return pcnYa(x.p); }), N=it.filter(function(x){ return !pcnYa(x.p); }), sY=cuadreSuma(Y), sN=cuadreSuma(N), T={};
+  it.forEach(function(x){ var k=tramoDe(x); (T[k]||(T[k]=[])).push(x); }); var tk=PCN_T.filter(function(z){ return T[z[0]]; });
+  var caj=function(k, ic, t, L, bs, sub){ return '<button type="button" class="pcn-q pcn-'+k+'" data-de="'+k+'" aria-pressed="false"'+(L.length ? '' : ' disabled')+' onclick="pcnPone(\'de\',\''+k+'\')"><i>'+pcnI(ic)+'</i><span><small>'+t+'</small><b>'+(L.length ? pcnBs(bs) : 'Nada')+'</b><em>'+(L.length ? L.length+(L.length===1 ? ' cliente' : ' clientes')+' · '+sub : 'al día')+'</em></span></button>'; };
+  openModal('<div class="modal-h"><h3>⏳ Falta cobrar'+(mio ? ' · '+esc(D.quien.split(' ')[0]) : '')+'</h3><button class="modal-x" onclick="closeModal()" aria-label="Cerrar">✕</button></div>'+
+    '<div class="modal-b" id="pc-lista"><div class="pcn-cq"><div class="pcn'+(vuelve ? '' : ' pcn-entra')+'">'+
+      '<section class="pcn-h'+(n ? '' : ' cero')+'"><div><span>'+(mio ? 'Lo que te deben tus clientes' : esc(D.quien.charAt(0).toUpperCase()+D.quien.slice(1)))+' · '+esc(D.periodo)+'</span><strong>'+(n ? pcnBs(tot) : 'Nada por cobrar')+'</strong><small>'+(n ? n+(n===1 ? ' venta' : ' ventas')+' con saldo' : 'Todo lo de este período está pagado')+(ant.length ? ' · + '+pcnBs(antTot)+' de meses anteriores' : '')+'</small></div><i>'+pcnI(n ? 'reloj' : 'bien')+'</i></section>'+
+      (n ? '<div class="pcn-2">'+caj('ya','casa','Ya entregado', Y, sY, 'para cobrar ya')+caj('va','camion','Por entregar', N, sN, 'pagan al recibir')+'</div>' : '')+
+      (tk.length>1 ? '<div class="pcn-t" role="group" aria-label="Por antigüedad">'+tk.map(function(z){ return '<button type="button" data-ta="'+z[0]+'" aria-pressed="false" class="t'+z[0]+'" onclick="pcnPone(\'tr\',\''+z[0]+'\')"><i></i>'+z[1]+' <b>'+T[z[0]].length+'</b><small>'+pcnBs(cuadreSuma(T[z[0]]))+'</small></button>'; }).join('')+'</div>' : '')+
+      (n+ant.length>1 ? '<div class="pcn-m">'+(n+ant.length>5 ? '<label>'+pcnI('lupa')+'<input type="search" id="pcn-q" placeholder="Cliente, nota, celular o producto" aria-label="Buscar quién debe" value="'+esc(PCN.q)+'" oninput="PCN.q=this.value;pcnLista()"></label>' : '')+'<span class="pcn-or" role="group" aria-label="Ordenar"><button type="button" data-or="dias" aria-pressed="true" onclick="pcnPone(\'ord\',\'dias\')">Más viejas</button><button type="button" data-or="bs" aria-pressed="false" onclick="pcnPone(\'ord\',\'bs\')">Más plata</button></span></div>' : '')+
+      '<div id="pcn-l" aria-live="polite"></div></div></div>'+
+      '<div class="modal-actions pcn-pie">'+((n||ant.length) ? '<button type="button" class="btn btn-ghost" onclick="copiarPorCobrar(\''+origen+'\')"><span class="pcn-ic">'+pcnI('copia')+'Copiar la lista</span></button>' : '')+'<button type="button" class="btn btn-ghost" onclick="closeModal()">Cerrar</button></div></div>', true);
+  pcnLista();
+}
 function porCobrarAbrirVenta(origen, id){
   POR_COBRAR_VOLVER={ origen:(origen==='cuadre'?'cuadre':'ventas'), id:String(id) };
   ctaDesdeVentana(id, 'por cobrar');
 }
 function copiarPorCobrar(origen){
-  var D=porCobrarDatos(origen), it=D.items, ant=D.ant||[];
+  var D=(origen==='mis' && PCN.D) ? PCN.D : porCobrarDatos(origen), it=D.items, ant=D.ant||[];
   var lin=function(x){ var p=x.p;
       return '• '+(p.cliente||'—')+(p.nota?(' · nota '+p.nota):'')+' · '+fmtBs(x.saldo)+
         (x.sinF ? ' · sin fecha' : (' · desde el '+fmtFechaCorta(x.desde)+' ('+deudaEdadTxt(x, true)+')'))+(p.vendedor?(' · '+p.vendedor):''); };
@@ -50910,6 +51018,7 @@ function misNom2(L, n){ n=n||3; return L.slice(0,n).map(function(p){ return Stri
 var MIS_LISTAS={};
 function misVerLista(k){
   var o=MIS_LISTAS[k]; if(!o) return;
+  if(/^(saldo|saldoAnt|eqSaldo)$/.test(k) && pcnVa()){ pcnMis(k); return; }   // ⏳ (31/12) la misma «Falta cobrar» de Contabilidad
   openModal('<div class="modal-h"><h3>'+esc(o.t)+'</h3><button class="modal-x" onclick="closeModal()">✕</button></div><div class="modal-b">'+
     (o.s?('<div style="font-size:.84rem;color:var(--muted);margin-bottom:10px">'+esc(o.s)+'</div>'):'')+
     o.L.map(function(p){
@@ -51004,6 +51113,7 @@ function misHacerDatos(v, mine){
   _cot.resto.forEach(add); if(_cot.ok) OK.push(_cot.ok);   // 🧾 (251) «📞 Llamar a N cotizaciones», las vencidas y «dice que ya compró»
   /* el saldo del mes: lo MISMO que la ficha «Por cobrar» de siempre (fecha de entrega de este mes, sin pagar); (§4nl, Astra A08) con el
      mes de Bolivia, como Tu día */
+  delete MIS_LISTAS.saldo; delete MIS_LISTAS.saldoAnt;   // (31/12) que no quede la de otra vendedora
   var mes=diaNegocio().slice(0,7), deben=mine.filter(function(p){ return misDebeDelMes(p, mes); });   // 💵 (29/11, Jarvis #15) la regla de «Falta cobrar» de Tu día
   var dBs=0; deben.forEach(function(p){ dBs=r2(dBs+(Number(p.saldo)||0)); });
   MIS_LISTAS.saldo={ t:'💵 Saldo por cobrar de este mes · '+fmtBs(dBs), L:deben, m:function(p){ return fmtBs(Number(p.saldo)||0); } };
@@ -67781,6 +67891,20 @@ function fondoIniciar(){
 }
 function fondoVer(e){ if(e!==document.body) FONDO.ob.observe(e, { attributes:true, attributeFilter:['class','style','hidden'] }); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', fondoIniciar); else setTimeout(fondoIniciar, 0);
+/* 🪟 (31/12, dueño: «revisa las ventanas emergentes. Deben ser sencillas de entender, prácticas… tener la correlación UX, formato, diseño, todo»)
+   UNA regla para todas: las LISTAS (quién debe, bancos, efectivo, cobranza, comprobantes, TR4…) van con el encabezado blanco, el dibujo en su
+   cuadrito, el título y el dato al lado, y los renglones en tarjetas; la FICHA de una venta, una ATC o un cliente, con el encabezado verde. Antes cada una
+   traía su color (verde, naranja, violeta, azul). Solo presentación: el texto del título no cambia. En Playwright con `VN31_PRUEBA`. */
+var VN31_SEL='#pc-lista,#flt-lista,#bco-lista,#efe-lista,#efe-mano,#efd,#cbz,#tr4-lista,#tal-cuerpo,.cp2,.v23-md,.imgc';
+function vn31Va(){ try{ return vdVa('VN31_PRUEBA'); }catch(e){ return false; } }
+function vn31Vestir(box){
+  box.classList.remove('vn31'); if(!vn31Va()) return;
+  var hd=box.querySelector(':scope > .modal-h'), h=hd && hd.querySelector('h3'), b=box.querySelector(':scope > .modal-b'); if(!h || !b || !(b.matches(VN31_SEL) || b.querySelector(VN31_SEL))) return;
+  box.classList.add('vn31'); hd.style.background='';
+  if(h.children.length) return;
+  var tx=h.textContent, m=tx.match(/^\s*((?:\p{Extended_Pictographic}|\u200d|\ufe0f)+)\s*/u), r=m ? tx.slice(m[0].length) : tx, i=r.indexOf(' · ');
+  h.innerHTML=(m ? '<i class="vn-i" aria-hidden="true">'+esc(m[1])+'</i> ' : '')+'<span class="vn-t">'+esc(i<0 ? r : r.slice(0, i))+'</span>'+(i<0 ? '' : '<small class="vn-s"><span> · </span>'+esc(r.slice(i+3))+'</small>');
+}
 function openModal(html, ancha){
   var ov=document.getElementById('modal'), box=document.getElementById('modal-box');
   var antes=ov.classList.contains('on') ? modalTitulo() : null;
@@ -67788,6 +67912,7 @@ function openModal(html, ancha){
   try{ if(window.M25) M25.antes(); }catch(e){}   // 📋✨ (diseño 25) dónde estaba la lista del costado, para «← Volver»
   try{ mpieAntes(box, antes!==null); }catch(e){}   // 🎨 (16/11, mejora 430) la ventana larga con los botones abajo
   box.innerHTML=html;
+  try{ vn31Vestir(box); }catch(e){}   // 🪟 (31/12) todas las ventanas de listas, con el mismo diseño
   box.classList.toggle('ancha', !!ancha);
   box.classList.remove('fl-ficha');   // 🗂️ (23/10) la ficha de Administración la vuelve a poner; cualquier otra ventana, no
   box.classList.remove('clf-box');   // 👤 (§4nr) la ficha del cliente la vuelve a poner

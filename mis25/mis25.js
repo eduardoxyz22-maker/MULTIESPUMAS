@@ -369,6 +369,7 @@ var VER={
     else if(k==='pen'){ L=L.filter(function(p){ return !pryEntCerrada(p); }); var de=suma(L,function(p){ return p.pagado?0:Number(p.saldo)||0; }); t='Sin entrega ni documento'; tono='a'; s='Falta entregarlas o anotar su documento.'+(de>0.005?' Te quedan '+bs(de,1)+' por cobrar de estas.':' Ya están todas cobradas.'); }
     else if(k==='ent'){ L=L.filter(function(p){ return !esVentaTienda(p); }); t='Entregas de '+m; i='Truck'; s='Todos tus envíos del mes, también los que esperan confirmación.'; }
     else if(k==='tie'){ L=L.filter(esVentaTienda); t='Tienda · '+cap(m); i='Store'; s='Lo que el cliente se llevó de la tienda.'; }
+    else if(k==='debe' && typeof pcnVa==='function' && pcnVa()){ pcnMis('saldo', L.filter(function(p){ return !p.pagado && (Number(p.saldo)||0)>0.005; })); return; }   // la misma «Falta cobrar» de todo el panel
     else if(k==='debe'){ i='HandCoins'; t='Saldo por cobrar'; tono='r'; L=L.filter(function(p){ return !p.pagado && (Number(p.saldo)||0)>0.005; }); val=function(p){ return p.saldo; }; col=true; s='Lo que todavía deben tus clientes de '+esc(m)+'.'; }
     else { var dia=diaNegocio(), K=misComisionCuenta(dia.slice(0,7)), kv=normNombre(S.v), ids; try{ D=metaDiaDatos(S.v); }catch(e){}
       if(k==='hoyA'){ ids=(K.ventas||[]).filter(function(y){ return normNombre(y.v)===kv && y.est==='cuenta' && y.reg===dia; }); t='Hoy · suma a '+m; s='Las cargaste hoy y se entregan en '+esc(m)+'.'; }
