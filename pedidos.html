@@ -39516,7 +39516,8 @@ function ctaVentaMesHtml(p){
     '<span>Esta venta cuenta en las ventas de <b>'+esc(mesNombre(mm))+'</b>'+
     '<span style="display:block;font-size:.76rem;color:var(--muted)">Se cargó el '+esc(fmtFecha(contaFecha(p)))+' y se entrega el '+esc(fmtFecha(p.fecha))+'. '+
     (vale ? ('Proyección, comisiones y «Entrega agendada» la cuentan en '+esc(mesNombre(m))+'; la entrega no cambia.')
-          : (m ? ('Ahora se entrega en '+esc(mesNombre(e))+': la marca no cambia nada.') : ('Sin marcar, cuenta en '+esc(mesNombre(e))+', el mes de su entrega.')))+
+          : (ventaMes(p)<e ? ('<b>Ya cuenta en '+esc(mesNombre(ventaMes(p)))+'</b>, porque su '+(docVentaDe(p)==='R'?'nota de remisión':'factura')+' N° '+esc(docNumDe(p))+' se anotó el '+esc(fmtFecha(factDia(p)))+'.'+(mm<ventaMes(p)?'':' No hace falta marcar nada.'))
+          : (m ? ('Ahora se entrega en '+esc(mesNombre(e))+': la marca no cambia nada.') : ('Hoy cuenta en '+esc(mesNombre(e))+', el mes de su entrega. Si ya se facturó, anotá el N° en «Factura o remisión» y pasa a contar en el mes en que lo anotás.'))))+
     '</span></span></label>';
   if(!UNLOCKED) h+='<div style="font-size:.74rem;color:var(--muted);margin-top:3px">🔒 Se marca con la contraseña de Administración.</div>';
   return h;
@@ -78729,7 +78730,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-31-f';
+var PANEL_V='2026-12-31-g';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

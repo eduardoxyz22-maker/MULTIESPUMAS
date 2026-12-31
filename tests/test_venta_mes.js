@@ -137,7 +137,7 @@ const PEDIDOS = process.env.PEDIDOS || path.resolve('pedidos.html');
   });
   chk('mk (marcada): la casilla está tildada y dice «Esta venta cuenta en las ventas de octubre de 2026», cuándo se cargó y se entrega',
       r.mk && r.mk.on && /^Esta venta cuenta en las ventas de octubre de 2026 Se cargó el 29\/10\/2026 y se entrega el 05\/11\/2026\. Proyección, comisiones y «Entrega agendada» la cuentan en octubre de 2026; la entrega no cambia\./.test(r.mk.txt), r.mk && r.mk.txt);
-  chk('nm (sin marcar): destildada, «Sin marcar, cuenta en noviembre de 2026, el mes de su entrega»', r.nm && !r.nm.on && /Sin marcar, cuenta en noviembre de 2026, el mes de su entrega/.test(r.nm.txt), r.nm && r.nm.txt);
+  chk('nm (sin marcar): destildada, «Hoy cuenta en noviembre de 2026, el mes de su entrega»', r.nm && !r.nm.on && /Hoy cuenta en noviembre de 2026, el mes de su entrega/.test(r.nm.txt), r.nm && r.nm.txt);
   chk('sin la contraseña, la casilla está apagada y dice que se marca con la contraseña de Administración', r.mk.dis && r.nm.dis && /🔒 Se marca con la contraseña de Administración/.test(r.nm.modal), [r.mk.dis, r.nm.dis]);
   chk('no aparece en una venta que se carga y se entrega en el mismo mes (n1, o1) ni en la venta de tienda', r.n1 === null && r.o1 === null && r.tv === null, [r.n1, r.o1, r.tv]);
   chk('sin la contraseña, tocarla no guarda nada', r.sinClave && !r.sinClave.guardo && /contraseña de Administración/.test(r.sinClave.toast) && r.sinClave.vm === '', r.sinClave);
