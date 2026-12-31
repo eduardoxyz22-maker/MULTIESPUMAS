@@ -20,7 +20,7 @@
    `chat:{v, n, t}` (cuántos sin leer y la hora del último). Si llegó algo nuevo, UNA lectura del chat (para el texto del aviso). Con el chat
    ABIERTO y a la vista, `chatLeer` cada 10 s (20 s si no hubo movimiento en 2 minutos). Todo con el servidor 2026-11-16-a o más nuevo:
    con uno anterior el botón no aparece.
-   Lo escrito sin señal queda en la cola del aparato (`me_chat_cola`) y sale solo; el servidor no lo duplica (mismo id).
+   Lo escrito sin señal queda en la cola del aparato (`me_chat_cola:<id>`) y sale solo; el servidor no lo duplica (mismo id).
    En Playwright (navigator.webdriver) no hace nada salvo `window.CHAT_PRUEBA`. `tests/test_chat.js`, `tests/test_servidor_chat.js`.
    ============================================================================================================================ */
 (function(){
@@ -32,7 +32,7 @@ var LS_YO='me_chat_yo', LS_COLA='me_chat_cola', LS_GRUPO='me_chat_grupo';
 var EDU_N='Eduardo Añez';
 var COLORES=['#2d6fd6','#7c3aed','#e9609a','#f08a24','#16a34a','#0369a1','#b45309','#c0392b','#0f766e','#9333ea','#ca8a04','#475569'];
 var C={ montado:false, abierto:false, cur:null, uno:false, msgs:{}, vistos:{}, vistoPend:{}, yoK:'', datos:false, leyendo:false, ultLeer:0, ultAhora:0,
-  ultMov:0, vSrv:'', srvN:0, srvNT:0, frio:false, necesitaLeer:false, cola:[], colaFuera:{}, enviando:false, reintentoEn:0, resp:null, urg:false, ac:null, acI:0,
+  ultMov:0, vSrv:'', srvN:0, srvNT:0, frio:false, necesitaLeer:false, cola:[], colaFuera:{}, colaDeOtra:{}, enviando:false, reintentoEn:0, resp:null, urg:false, ac:null, acI:0,
   fotos:[], corte:{}, gen:0, pintadoGen:-1, timer:null, desdeSrv:0, mas:{}, sinMas:{}, fichaDesdeChat:false, ultAviso:0 };
 window.CHAT=C;
 
@@ -215,22 +215,48 @@ function reset(Y){
   C.mas={}; C.sinMas={}; C.gen++;
   if(C.abierto){ C.cur=null; pintarTodo(); }
 }
-function colaLeer(){ try{ var a=JSON.parse(lsGet(LS_COLA)||'[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
-/* (29/11, Jarvis #41) dos pestañas comparten la cola del aparato: antes de escribirla se suma lo que dejó la OTRA pestaña (por id),
-   menos lo que esta ya mandó o sacó (C.colaFuera). Si las dos lo mandan, el servidor no lo duplica (mismo id) y contesta su hora. */
-function colaQuitar(id){ C.colaFuera[id]=1; C.cola=C.cola.filter(function(y){ return y.id!==id; }); }
-function colaJuntar(){
-  var ya={}; C.cola.forEach(function(x){ ya[x.id]=1; });
-  colaLeer().forEach(function(x){
-    if(!x || !x.id || ya[x.id] || C.colaFuera[x.id]) return;
-    ya[x.id]=1; C.cola.push(x);
+/* 📮 (31/12, dueño: «arregla lo del chat que pierde mensajes sin señal») CADA MENSAJE SIN ENVIAR TIENE SU PROPIO LUGAR en el aparato (`me_chat_cola:<id>`).
+   Antes era UNA lista para todas las pestañas: cada una la leía, le sumaba lo suyo y la escribía entera, y si la otra acababa de escribir (el
+   navegador tarda un instante en mostrárselo) le pisaba el mensaje: se perdía de verdad. Ahora ninguna escribe encima de otra.
+   · Un mensaje se guarda una vez y se borra solo cuando el servidor lo aceptó, lo rechazó o la persona lo borró.
+   · Si las dos pestañas mandan el mismo, el servidor no lo duplica (mismo id) y contesta su hora.
+   · Lo que dejó una pestaña que se cerró lo manda cualquiera que siga abierta (`COLA_HUERFANO_MS`), sin esperar a reabrir.
+   · La lista de antes (`me_chat_cola`) se pasa sola a esta forma. */
+var COLA_HUERFANO_MS=20000;
+function colaClave(id){ return LS_COLA+':'+id; }
+function colaPoner(x, t){ var k=colaClave(x.id), v=JSON.stringify({ t:t||Date.now(), m:x }); return (typeof lsPoner==='function') ? lsPoner(k, v) : lsSet(k, v); }
+function colaLeer(minMs){
+  var L=[], n=Date.now();
+  try{
+    for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(!k || k.indexOf(LS_COLA+':')!==0) continue;
+      var o=null; try{ o=JSON.parse(localStorage.getItem(k)||'null'); }catch(e){} if(o && o.m && o.m.id && !(minMs && n-(Number(o.t)||0)<minMs)) L.push(o); }
+  }catch(e2){}
+  return L.sort(function(a,b){ return (Number(a.t)||0)-(Number(b.t)||0); }).map(function(o){ return o.m; });
+}
+/** Lo que quedó en la lista de antes pasa a tener su lugar; la lista se borra recién cuando entró todo. */
+function colaMigrar(){
+  var a=null; try{ a=JSON.parse(lsGet(LS_COLA)||'null'); }catch(e){} if(!Array.isArray(a)) return;
+  var t=Date.now()-60000, ok=true; a.forEach(function(x, i){ if(x && x.id && !C.colaFuera[x.id] && !lsGet(colaClave(x.id)) && !colaPoner(x, t+i)) ok=false; });
+  if(ok) lsSet(LS_COLA, null);
+}
+function colaQuitar(id){ C.colaFuera[id]=1; lsSet(colaClave(id), null); C.cola=C.cola.filter(function(y){ return y.id!==id; }); }
+/** Suma lo de las otras pestañas; lo que era de otra y ya no está en el aparato (lo mandó o lo borró ella), sale de acá. */
+function colaJuntar(minMs){
+  colaMigrar();
+  var ya={}, van=C.cola.length;
+  C.cola=C.cola.filter(function(x){ if(C.colaDeOtra[x.id] && !lsGet(colaClave(x.id))){ delete C.colaDeOtra[x.id]; if(C.msgs[x.id] && C.msgs[x.id].pend) delete C.msgs[x.id]; C.necesitaLeer=true; return false; } ya[x.id]=1; return true; });
+  var cambio=C.cola.length!==van;
+  colaLeer(minMs).forEach(function(x){
+    if(ya[x.id] || C.colaFuera[x.id]) return;
+    ya[x.id]=1; C.colaDeOtra[x.id]=1; C.cola.push(x); cambio=true;
     if(!C.msgs[x.id]) C.msgs[x.id]={ i:x.id, t:Date.now(), c:x.conv, d:x.de, r:x.rol, n:x.dn, x:x.txt, f:(x.fotos||[]).slice(), p:(x.ped||[]).slice(), q:x.resp||'', u:x.u?1:0, b:x.por||'', pend:1 };
   });
+  return cambio;
 }
 function colaGuardar(){
-  colaJuntar();
-  var txt=JSON.stringify(C.cola);
-  var ok=(typeof lsPoner==='function') ? lsPoner(LS_COLA, txt) : lsSet(LS_COLA, txt);
+  var ok=true;
+  C.cola.forEach(function(x){ if(!C.colaDeOtra[x.id] && !lsGet(colaClave(x.id)) && !colaPoner(x)) ok=false; });
+  colaJuntar(COLA_HUERFANO_MS);
   return ok;
 }
 /** Una lectura del chat. Lleva el «visto» de lo que esta persona tuvo a la vista. */
@@ -979,6 +1005,7 @@ function tic(){
   var Y=yo(); if(!Y) return;
   if(C.yoK!==Y.k) reset(Y);
   var ahora=Date.now(), vis=!document.hidden;
+  if(!C.enviando && colaJuntar(COLA_HUERFANO_MS)){ C.gen++; if(C.abierto) pintarMensajes(false); }   // 📮 lo que dejó una pestaña cerrada
   if(C.cola.length && !C.enviando && ahora>=C.reintentoEn) enviar();
   if(C.leyendo) return;
   if(C.abierto && vis){
@@ -1090,7 +1117,7 @@ function engancharPanel(){
 
 /* ---------- arranque ---------- */
 if(!activo()) return;
-C.cola=colaLeer();
+colaMigrar(); C.cola=colaLeer();
 function empezar(){
   montar(); engancharPanel();
   if(C.timer) clearInterval(C.timer);

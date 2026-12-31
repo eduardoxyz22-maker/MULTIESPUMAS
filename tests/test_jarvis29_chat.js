@@ -183,14 +183,18 @@ function INIT(o) {
 
   /* ══ #41 ══ */
   {
+    /* (31/12) Por web, como la usan: abierta como archivo suelto, a veces Chromium le da a cada pestaña su propio almacenamiento y la prueba fallaba sola. */
+    const http = require('http'), fs0 = require('fs'), RAIZ = path.dirname(PEDIDOS), TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+    const srv = http.createServer((q, r) => fs0.readFile(path.join(RAIZ, decodeURIComponent(q.url.split('?')[0])), (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TIPO[path.extname(q.url.split('?')[0])] || 'application/octet-stream' }); r.end(e ? '' : d); }));
+    await new Promise(z => srv.listen(0, '127.0.0.1', z)); const BASE = 'http://127.0.0.1:' + srv.address().port + '/' + path.basename(PEDIDOS);
     const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, timezoneId: 'America/La_Paz' });
     await context.exposeFunction('__gs', (body) => S.post(body));
     await context.addInitScript(INIT, { vend: 'Mirian Salazar', chat: 1 });
-    await context.route(/^https?:/, r => r.abort());
+    await context.route(u => u.hostname !== '127.0.0.1', r => r.abort());
     const pag = async () => {
       const p = await context.newPage(); p.setDefaultTimeout(10000);
       p.on('pageerror', e => errores.push('41: ' + e.message)); p.on('dialog', d => d.accept());
-      await p.goto('file://' + PEDIDOS, { waitUntil: 'load' }); await p.waitForTimeout(500);
+      await p.goto(BASE, { waitUntil: 'load' }); await p.waitForTimeout(500);
       await p.evaluate(async () => { CONNECTED = true; if (typeof AUTO_TIMER !== 'undefined' && AUTO_TIMER) clearInterval(AUTO_TIMER); CARGA_GEN++; CARGA_ESTADO = 'ok';
         if (CARGA_TIMER) { clearTimeout(CARGA_TIMER); CARGA_TIMER = null; } if (CARGA_TIC) { clearInterval(CARGA_TIC); CARGA_TIC = null; } await refrescarEstado(); });
       return p;
@@ -199,7 +203,7 @@ function INIT(o) {
     for (const P of [A, B]) { await P.evaluate(() => { __ctl.caido = true; }); await P.click('#cht-btn'); await P.waitForTimeout(300); await P.evaluate(() => chatAbrir('b:log|mirian salazar')); }
     await A.fill('#cht-tx', 'mensaje A sin señal'); await A.press('#cht-tx', 'Enter'); await A.waitForTimeout(500);
     await B.fill('#cht-tx', 'mensaje B sin señal'); await B.press('#cht-tx', 'Enter'); await B.waitForTimeout(500);
-    const cola = await B.evaluate(() => JSON.parse(localStorage.getItem('me_chat_cola') || '[]').map(m => m.txt));
+    const cola = await B.evaluate(() => Object.keys(localStorage).filter(k => k.indexOf('me_chat_cola:') === 0).map(k => JSON.parse(localStorage[k]).m).map(m => m.txt));
     chk('41a. los dos mensajes quedan en la cola del aparato', cola.indexOf('mensaje A sin señal') >= 0 && cola.indexOf('mensaje B sin señal') >= 0, cola);
     const n0 = S.hojas.Chat._datos.length;
     await A.close(); await B.close();
@@ -207,9 +211,29 @@ function INIT(o) {
     await C2.evaluate(async () => { __ctl.caido = false; CHAT.reintentoEn = 0; await chatEnviarYa(); });
     const llegaron = S.hojas.Chat._datos.slice(n0).map(x => x[8]);
     chk('41b. al reabrir con señal salen los dos, una vez cada uno', llegaron.length === 2 && llegaron.indexOf('mensaje A sin señal') >= 0 && llegaron.indexOf('mensaje B sin señal') >= 0, llegaron);
-    const cola2 = await C2.evaluate(() => JSON.parse(localStorage.getItem('me_chat_cola') || '[]').length);
+    const cola2 = await C2.evaluate(() => Object.keys(localStorage).filter(k => k.indexOf('me_chat_cola:') === 0).map(k => JSON.parse(localStorage[k]).m).length);
     chk('41c. y la cola queda vacía', cola2 === 0, cola2);
-    await context.close();
+    /* 📮 (31/12) Las dos a la vez, cinco mensajes cada una */
+    await C2.close();   // con señal: si queda abierta, manda ella lo de las otras
+    const D = await pag(), E = await pag(), n1 = S.hojas.Chat._datos.length;
+    const muchos = (P, q) => P.evaluate(async q => { __ctl.caido = true; chatAbrir('b:log|mirian salazar'); await new Promise(r => setTimeout(r, 100)); for (let i = 0; i < 5; i++) { const x = document.getElementById('cht-tx'); x.value = q + i; document.getElementById('cht-env').click(); await new Promise(r => setTimeout(r, 25)); } }, q);
+    await Promise.all([muchos(D, 'D'), muchos(E, 'E')]); await D.waitForTimeout(500);
+    const COLA = () => Object.keys(localStorage).filter(k => k.indexOf('me_chat_cola:') === 0).map(k => JSON.parse(localStorage[k])).sort((a, b) => a.t - b.t).map(o => o.m.txt);
+    let q = await E.evaluate(COLA); chk('41d. escribiendo las dos a la vez sin señal, quedan los diez', q.length === 10, q);
+    /* borrar uno sin enviar en una pestaña: no sale nunca, tampoco desde la otra */
+    const idb = await D.evaluate(() => CHAT.cola[0].id); await E.evaluate(() => { Object.keys(localStorage).filter(k => k.indexOf('me_chat_cola:') === 0).forEach(k => { const o = JSON.parse(localStorage[k]); o.t -= 60000; localStorage[k] = JSON.stringify(o); }); });
+    await E.waitForTimeout(2600); const sumo = await E.evaluate(() => CHAT.cola.length);
+    await D.evaluate(id => { CHAT.colaFuera[id] = 1; CHAT.cola = CHAT.cola.filter(x => x.id !== id); localStorage.removeItem('me_chat_cola:' + id); }, idb); await E.waitForTimeout(2600);
+    const enE = await E.evaluate(id => [CHAT.cola.length, CHAT.cola.some(x => x.id === id), !!(CHAT.msgs[id] && CHAT.msgs[id].pend)], idb);
+    chk('41e. la otra pestaña toma lo que quedó sin mandar, y si se borró de un lado sale también del otro', sumo === 10 && enE[0] === 9 && !enE[1] && !enE[2], [sumo, enE]);
+    await D.close(); await E.evaluate(async () => { __ctl.caido = false; CHAT.reintentoEn = 0; await chatEnviarYa(); await new Promise(r => setTimeout(r, 300)); });
+    const l2 = S.hojas.Chat._datos.slice(n1).map(x => x[8]); q = await E.evaluate(COLA);
+    chk('41f. al volver la señal, la pestaña que quedó abierta manda también lo de la que se cerró, una vez cada uno', l2.length === 9 && new Set(l2).size === 9 && q.length === 0 && l2.some(x => /^D/.test(x)) && l2.some(x => /^E/.test(x)), [l2, q]);
+    /* la lista de antes */
+    await E.evaluate(() => localStorage.setItem('me_chat_cola', JSON.stringify([{ id: 'viejo-1', conv: 'b:log|mirian salazar', de: 'v:mirian salazar', rol: 'v', dn: 'Mirian Salazar', txt: 'de la lista vieja', fotos: [], ped: [] }])));
+    const G = await pag(); const g = await G.evaluate(() => [localStorage.getItem('me_chat_cola'), CHAT.cola.map(x => x.txt).concat(Object.values(CHAT.msgs).map(m => m.x)).indexOf('de la lista vieja') >= 0 || !!CHAT.colaFuera['viejo-1']]);
+    chk('41g. lo que quedó en la lista de antes no se pierde: pasa a la forma nueva', g[0] === null && g[1] === true, g);
+    await context.close(); srv.close();
   }
 
   chk('sin errores de página', errores.length === 0, errores);

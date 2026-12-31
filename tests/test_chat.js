@@ -331,11 +331,11 @@ function INIT(o) {
     await M.p.evaluate(() => { __ctl.caido = true; });
     await M.p.fill('#cht-tx', 'mensaje sin señal'); await M.p.press('#cht-tx', 'Enter');
     await M.p.waitForTimeout(500);
-    let r = await M.p.evaluate(() => ({ cola: JSON.parse(localStorage.getItem('me_chat_cola') || '[]').length, pend: Object.keys(CHAT.msgs).map(k => CHAT.msgs[k]).filter(m => m.pend).length, txt: [].slice.call(document.querySelectorAll('.cht-m.yo')).pop().textContent }));
+    let r = await M.p.evaluate(() => ({ cola: Object.keys(localStorage).filter(k => k.indexOf('me_chat_cola:') === 0).map(k => JSON.parse(localStorage[k]).m).length, pend: Object.keys(CHAT.msgs).map(k => CHAT.msgs[k]).filter(m => m.pend).length, txt: [].slice.call(document.querySelectorAll('.cht-m.yo')).pop().textContent }));
     chk('8a. sin señal queda en la cola del aparato, a la vista con «sin enviar · reintentar»', r.cola === 1 && r.pend === 1 && /sin enviar/.test(r.txt), r);
     const n0 = S.hojas.Chat._datos.length;
     await M.p.evaluate(async () => { __ctl.caido = false; CHAT.reintentoEn = 0; await chatEnviarYa(); });
-    r = await M.p.evaluate(() => ({ cola: JSON.parse(localStorage.getItem('me_chat_cola') || '[]').length, pend: Object.keys(CHAT.msgs).map(k => CHAT.msgs[k]).filter(m => m.pend).length }));
+    r = await M.p.evaluate(() => ({ cola: Object.keys(localStorage).filter(k => k.indexOf('me_chat_cola:') === 0).map(k => JSON.parse(localStorage[k]).m).length, pend: Object.keys(CHAT.msgs).map(k => CHAT.msgs[k]).filter(m => m.pend).length }));
     chk('8b. con señal sale solo y la cola queda vacía', r.cola === 0 && r.pend === 0 && S.hojas.Chat._datos.length === n0 + 1, r);
     const m = S.hojas.Chat._datos[S.hojas.Chat._datos.length - 1];
     const otra = JSON.parse(S.post(JSON.stringify({ action: 'chatEnviar', msgs: [{ id: m[0], conv: m[4], de: m[5], rol: m[6], dn: 'x', txt: m[8] }] })));
