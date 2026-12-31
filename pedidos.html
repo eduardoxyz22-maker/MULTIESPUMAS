@@ -7426,6 +7426,8 @@ html.cc-on .ci-carril:hover .ci-van{ animation-play-state:paused; }
 .dep-cab{ display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; justify-content:space-between; margin-bottom:10px; }
 .dep-cab h3{ margin:0; font-size:1.02rem; font-weight:900; } .dep-cab small{ display:block; color:var(--muted); font-weight:600; font-size:.78rem; }
 .dep-chips{ display:flex; gap:6px; flex-wrap:wrap; }
+.dep-oc{ margin-left:auto; min-height:40px; padding:0 15px; border:1.5px solid #c3d6de; border-radius:11px; background:#fff; color:#12324a; font:750 .84rem Inter,sans-serif; cursor:pointer; white-space:nowrap; } .dep-cab .dep-chips+.dep-oc{ margin-left:0; }
+.dep-chips[hidden]{ display:none; } .dep-cerrada .dep-cab{ margin-bottom:0; } .dep-cerrada :is(.dep-esc,.dep-ley,.dep-cab small){ display:none; } .dep-res{ display:inline-block; margin-left:10px; padding:4px 11px; border-radius:20px; background:#fff1d6; color:#7a4a00; font:700 .82rem Inter,sans-serif; vertical-align:middle; }
 .dep-chip{ font:inherit; font-size:.8rem; font-weight:800; border:1.5px solid var(--gray-md); background:#fff; color:var(--text); border-radius:999px; padding:6px 11px; cursor:pointer; }
 .dep-chip.on{ background:#14232a; border-color:#14232a; color:#fff; }
 .dep-chip .n{ opacity:.7; margin-left:3px; }
@@ -52169,7 +52171,7 @@ function borrBandejaCompacta(lista, todos){
    ya calculan `misHacerDatos`, `misAnilloDatos`, `misComisionDatos`, `metaDiaDatos` y `alDiaDatos`: solo presentación, con los botones de siempre; los campos se
    mudan, no se copian. Mientras baja (hasta `M25_TOPE_MS`) se ve la forma de lo que viene y no la versión vieja; si no baja o falla, queda la de antes.
    ⚠️ Al cambiar algo de esa carpeta, subir `M25_V`. En Playwright apagado salvo `MIS25_PRUEBA`. `tests/test_mis25.js`. */
-var M25_V='20261230e', M25_PIDE=0, M25_TOPE_MS=4000, M25_MAL=false;
+var M25_V='20261231b', M25_PIDE=0, M25_TOPE_MS=4000, M25_MAL=false;
 function m25Va(){ try{ return !M25_MAL && vdVa('MIS25_PRUEBA'); }catch(e){ return false; } }
 function m25On(){ return !!window.M25 && m25Va(); }
 function m25Armado(){ return !!window.M25 && M25.armado(); }
@@ -74776,7 +74778,7 @@ function misDepPintar(mine, v, todos){
   if(met && izq && met.parentNode!==izq) izq.appendChild(met);
   if(!ver){ DEP.firma=''; if(cols) cols.innerHTML=''; return; }
   if(!box.firstChild){
-    box.innerHTML='<div class="dep"><div class="dep-cab"><div><h3>🏭 Lo que falta entregar</h3><small>Adelante, en los montacargas: lo que falta cargar. Al fondo, en cada camión: lo que ya se cargó.</small></div><div class="dep-chips" id="dep-chips"></div></div>'+
+    box.innerHTML='<div class="dep"><div class="dep-cab"><div><h3>🏭 Lo que falta entregar</h3><small>Adelante, en los montacargas: lo que falta cargar. Al fondo, en cada camión: lo que ya se cargó.</small></div><div class="dep-chips" id="dep-chips"></div><button type="button" class="dep-oc" id="dep-oc" onclick="depOcultar()"></button></div>'+
       '<div class="dep-esc" id="dep-esc"><div class="dep-ayuda">Arrastrá para girar · tocá un montacargas o un camión</div><button class="dep-todo" type="button" onclick="depVerTodo(true)">↺ Ver todo</button></div>'+
       '<div class="dep-ley" id="dep-ley"></div></div>';
   }
@@ -74787,10 +74789,22 @@ function misDepPintar(mine, v, todos){
   var defs=[['sem','📅 Esta semana'],['prox','➡️ Próxima'],['atras','⏰ Atrasados'],['todo','📋 Todo']];
   document.getElementById('dep-chips').innerHTML=defs.map(function(d){ return '<button type="button" class="dep-chip'+(DEP.per===d[0]?' on':'')+'" onclick="depPer(\''+d[0]+'\')">'+d[1]+'<span class="n">'+D.cuenta[d[0]]+'</span></button>'; }).join('');
   var firma=DEP.per+'§'+todayStr()+'§'+D.C.map(function(c){ return c.c+':'+c.peds.map(function(p){ return p.id+'@'+vehiculoDe(p); }).join(',')+':'+Object.keys(c.prod).map(function(k){ var q=c.prod[k]; return k+'='+q.u+'/'+q.car+JSON.stringify(q.st)+JSON.stringify(q.cam); }).join(';'); }).join('#');
+  /* 🙈 (31/12, dueño: «poneme un botón para ocultar eso… me da paja a veces tener que bajar tanto» · «igual mi fábrica») la fábrica y las fichas de los clientes se guardan
+     en un renglón que dice cuánto falta; queda así en este aparato y, escondida, el 3D ni se carga (`me_mis_dep_oculta`). */
+  var oc=depOculta(), bo=document.getElementById('dep-oc'), ch=document.getElementById('dep-chips'), uT=D.C.reduce(function(s,c){ return s+(Number(c.u)||0); }, 0), h3=box.querySelector('.dep-cab h3');
+  box.classList.toggle('dep-cerrada', oc); cols.hidden=oc; ch.hidden=oc;
+  h3.innerHTML='🏭 Lo que falta entregar'+(oc ? '<span class="dep-res">'+(D.C.length ? uT+' producto'+(uT===1?'':'s')+' · '+D.C.length+' cliente'+(D.C.length===1?'':'s') : 'nada pendiente')+' · '+({ sem:'esta semana', prox:'la próxima', atras:'atrasados', todo:'todo' })[DEP.per]+'</span>' : '');
+  bo.textContent=oc ? '👁️ Mostrar' : '🙈 Ocultar'; bo.setAttribute('aria-expanded', String(!oc)); bo.title=oc ? 'Mostrar la fábrica y las fichas de tus clientes' : 'Ocultar la fábrica y las fichas de tus clientes';
+  if(oc){ DEP.firma=''; return; }
   if(firma===DEP.firma){ if(VIDA) depVidaPizarraPintar(); return; }
   DEP.firma=firma;
   depColsPintar(); depLeyPintar();
   depLibs(function(ok){ if(!ok){ depSin3D(); return; } fabMasCargar(function(){ if(depIniciar3D()) depConstruir(DEP.C); }); });
+}
+function depOculta(){ try{ return localStorage.getItem('me_mis_dep_oculta')==='1'; }catch(e){ return !!DEP.oc; } }
+function depOcultar(){
+  var a=!depOculta(); DEP.oc=a; try{ if(a) localStorage.setItem('me_mis_dep_oculta', '1'); else localStorage.removeItem('me_mis_dep_oculta'); }catch(e){}
+  DEP.firma=''; renderMis(); var b=document.getElementById('dep-oc'); if(b) try{ b.focus({ preventScroll:true }); }catch(e){}
 }
 function depPer(k){ DEP.per=k; DEP.perTocado=true; DEP.sel=null; DEP.firma=''; renderMis(); }
 /* Abajo, una columna por cliente (todo lo que la escena dice, en letras) */

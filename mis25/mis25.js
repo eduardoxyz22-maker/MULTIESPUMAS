@@ -78,7 +78,7 @@ function cabeza(v){
       (nc!==null ? '<button type="button" class="m25-g" data-f="cot" onclick="cotMisAbrir()" aria-label="Mis cotizaciones">'+ico('FileText')+'<span>Mis cotizaciones</span>'+(nc?'<i>'+esc(nc)+'</i>':'')+'</button>' : '')+
       '<button type="button" class="m25-g m25-q" data-f="act" onclick="refreshMis()" aria-label="Actualizar" title="Actualizar">'+ico('RefreshCw')+'</button>'+
       '<button type="button" class="m25-g m25-q" data-f="ojo" onclick="M25.tapar()" aria-pressed="'+tapa+'" aria-label="'+(tapa?'Mostrar':'Ocultar')+' los montos" title="'+(tapa?'Mostrar':'Ocultar')+' los montos">'+ico(tapa?'EyeOff':'Eye')+'</button>'+
-      '<button type="button" class="m25-g m25-q" data-f="pleg" onclick="M25.plegar()" aria-expanded="'+(!S.pleg)+'" aria-controls="m25-res" aria-label="'+(S.pleg?'Mostrar':'Ocultar')+' el resumen" title="'+(S.pleg?'Mostrar':'Ocultar')+' el resumen">'+ico(S.pleg?'ChevronsDown':'ChevronsUp')+(S.pleg && S.nt ? '<i>'+S.nt+'</i>' : '')+'</button>'+
+      '<button type="button" class="m25-g m25-pl" data-f="pleg" onclick="M25.plegar()" aria-expanded="'+(!S.pleg)+'" aria-controls="m25-res" aria-label="'+(S.pleg?'Mostrar':'Ocultar')+' el resumen" title="'+(S.pleg?'Mostrar':'Ocultar')+' el resumen">'+ico(S.pleg?'ChevronsDown':'ChevronsUp')+'<span>'+(S.pleg?'Mostrar':'Ocultar')+'</span>'+(S.pleg && S.nt ? '<i>'+S.nt+'</i>' : '')+'</button>'+
       '<button type="button" class="m25-ir" data-f="ir" onclick="M25.irLista()">Ver pedidos '+ico('ArrowDown')+'</button></div>');
 }
 
@@ -273,7 +273,7 @@ function lista(L){
   el.classList.add('m25-li'); if(poner('mis-lista', h)) try{ plataEnNodo(el); }catch(e){}
 }
 function pintar(v, mine){
-  if(!armar()) return false; S.v=v; S.mine=mine.filter(function(p){ return !esFilaSistema(p); }); var card=$('m25').parentNode; document.body.classList.toggle('m25-tapa', ls('me_mis25_tapa')==='1'); card.classList.toggle('m25-fil', S.fil); card.classList.toggle('m25-pleg', S.pleg);
+  if(!armar()) return false; S.v=v; S.pleg=ls('me_mis25_pleg')===diaNegocio();   /* 🙈 (31/12) queda oculto lo que resta del día; mañana «Para hacer» vuelve a la vista */ S.mine=mine.filter(function(p){ return !esFilaSistema(p); }); var card=$('m25').parentNode; document.body.classList.toggle('m25-tapa', ls('me_mis25_tapa')==='1'); card.classList.toggle('m25-fil', S.fil); card.classList.toggle('m25-pleg', S.pleg);
   if(S.ent!==v){ S.ent=v; try{ waRespPintar(); }catch(e){} card.classList.add('m25-entra'); clearTimeout(S.tE); S.tE=setTimeout(function(){ card.classList.remove('m25-entra'); }, 2600); S.sube=true; }
   bot(); tareas(v, mine); dia(v, mine); plata(v); rapidos(v, mine); cabeza(v); dock(); if(S.sube){ S.sube=false; contar($('m25-dia').querySelector('.m25-big .m25-bs')); alVer($('m25-com'), function(e){ e.classList.add('m25-ve'); contar(e.querySelector('#mis-com .m25-bs')); setTimeout(function(){ e.classList.remove('m25-ve'); }, 2400); }); } return true;
 }
@@ -431,7 +431,7 @@ window.M25={ ver:ver, abre:abre, cierra:cierra, antes:function(){ if(P.on) P.y=p
   modo:function(m){ ls('me_mis25_modo', m); cambia(); lista(S.L); dock(); },
   filtro:function(k, ir){ var d=$('m25-dock'), pega=d && d.getBoundingClientRect().top<=((parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h'))||0)+2); setMisFiltro(k); if(ir || pega) setTimeout(irLista, 30); },
   verOk:function(){ S.okab=!S.okab; renderMis(); }, grupo:function(k, ab){ S.abre[k]=ab; lista(S.L); }, verMas:function(k, n){ S.tope[k]=n; lista(S.L); },
-  campos:function(){ S.fil=!S.fil; renderMis(); if(S.fil){ var i=$('mis-vendedor'); if(i && innerWidth>=900) i.focus(); } }, plegar:function(){ S.pleg=!S.pleg; renderMis(); },
+  campos:function(){ S.fil=!S.fil; renderMis(); if(S.fil){ var i=$('mis-vendedor'); if(i && innerWidth>=900) i.focus(); } }, plegar:function(){ S.pleg=!S.pleg; ls('me_mis25_pleg', S.pleg ? diaNegocio() : ''); renderMis(); var b=document.querySelector('.m25-pl'); if(b) try{ b.focus({ preventScroll:true }); }catch(e){} },
   tapar:function(){ ls('me_mis25_tapa', ls('me_mis25_tapa')==='1' ? '0' : '1'); renderMis(); },
   efectivo:function(){ ver('efe'); },
   subir:function(){ try{ scrollTo({ top:0, behavior:quieto()?'auto':'smooth' }); }catch(e){} } };
