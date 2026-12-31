@@ -238,3 +238,5 @@ html.np-abierta{overflow:hidden}
 .np26 #view-form .tienda-banner{border-radius:16px;margin:0 0 12px}
 .np26 #view-form .tienda-banner+.fl-hint:not(.fl-ojo),.np26 #view-form .form-card>.fl-hint:not(.fl-ojo){margin:0 4px 10px;color:#dbe8f5}
 @media(min-width:701px) and (max-width:1119px){.np26 body.con-pasos .asis{bottom:calc(78px + env(safe-area-inset-bottom))}}
+/* Con todo listo, Bloki se asoma chico y sin globito: no tapa «Revisar pedido» */
+@media(min-width:1120px){.np26 body:has(#view-form.active #fx-der .np-g.ok) .asis-globo{display:none!important}.np26 body:has(#view-form.active #fx-der .np-g.ok) .asis-yo:not(:hover):not(:focus-visible){transform:translate(24px,20px) scale(.5)}}

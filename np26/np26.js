@@ -84,9 +84,16 @@ function botones(){
 function pagoAhora(){ return segVal('f-pagado')==='SI' ? 2 : ((montoForm('f-acuenta')>0 || ADEL) ? 1 : 0); }
 function poner(id, v){ var e=$(id); e.value=v; e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true})); }
 function clic(q, v){ var b=document.querySelector('#'+q+' button[data-val="'+v+'"]'); if(b && !b.classList.contains('active')) b.click(); }
+/* «Nada todavía» pone el adelanto en 0: se guarda lo que había para que «Dejó un adelanto» lo reponga (también al editar una venta con pagos). */
+var ANT=null;
 function pagoElegir(q){
   if(q===2){ ADEL=false; clic('f-pagado','SI'); }
-  else { clic('f-pagado','NO'); ADEL=(q===1); if(q===0 && montoForm('f-acuenta')>0) poner('f-acuenta','0'); }
+  else {
+    clic('f-pagado','NO');
+    if(q===0 && montoForm('f-acuenta')>0){ var s0=V('f-saldo'); ANT={ de:EDIT_ID||'', a:V('f-acuenta'), s:s0 }; poner('f-acuenta','0'); ANT.d=V('f-saldo');
+      if(FORM_COMPS.length){ renderCompForm(true); toast('Subiste un comprobante y ahora no hay ningún pago: si todavía no pagó, quitá la imagen.','err',7000); } }
+    else if(q===1 && ANT && ANT.de===(EDIT_ID||'') && !(montoForm('f-acuenta')>0)){ var igual=V('f-saldo')===ANT.d; poner('f-acuenta', ANT.a); if(igual && V('f-saldo')!==ANT.s) poner('f-saldo', ANT.s); ANT=null; }
+    ADEL=(q===1); }
   pintar(); if(q===1){ var a=$('f-acuenta'); if(a && a.offsetParent){ a.focus({preventScroll:true}); if(!(montoForm(a)>0)) a.select(); } }
 }
 
@@ -210,9 +217,16 @@ function pie(el, on){
 
 /* ───────── LA FICHA «REVISAR PEDIDO» ─────────
    `revisar(rec, prev, cambios, seguir)`: true = se abrió la ficha y hay que esperar; false = seguir (ya se confirmó ESTE formulario tal como está). */
-function huella(){ return (EDIT_ID||'nuevo')+'|'+formNuevoHuella(); }
+/* Lo confirmado es TODO el formulario: campos, vendedor, casillas y botones elegidos (método, banco, quién recibió, cómo paga) y las imágenes. */
+function huella(){
+  var c=document.querySelector('#view-form .form-card');
+  return (EDIT_ID||'nuevo')+'|'+formNuevoHuella()+'|'+[].map.call(c.querySelectorAll('input:not([type=file]),select,textarea'), function(e){ return e.type==='checkbox'||e.type==='radio' ? (e.checked?1:0) : e.value; }).join('\u0001')+
+    '|'+[].map.call(c.querySelectorAll('button.active[data-val]'), function(b){ return (b.parentNode.id||'')+'='+b.getAttribute('data-val'); }).join(',');
+}
+var ABIERTA=null;
 function revisar(rec, prev, cambios, seguir){
   if(!np26On() || !armar()) return false;
+  if(ABIERTA) ABIERTA();   // nunca dos fichas a la vez
   var h0=huella(); if(OK===h0) return false;
   var memo=PREG_MEMO, b=ficha(rec, prev, cambios||[], function(){
     if(huella()!==h0){ toast('Cambió algo en el formulario: revisalo de nuevo.','err',5000); return; }
@@ -232,13 +246,13 @@ function ficha(p, prev, cambios, si){
   var ent=tie ? bl(3, 'Store', 'Se lo lleva de la tienda', 'np-tienda', ln('Tienda', V('f-tienda-suc'))+ln('Fecha de la venta', V('f-fecha-venta')?fmtFecha(V('f-fecha-venta')):'')) :
     bl(3, 'Truck', atc?'Recojo':'Entrega', 'Fecha', '<p class="np-cu">'+ic(avisa?'PhoneCall':'CalendarDays')+(avisa ? 'El cliente avisa cuándo' : (p.fecha ? esc(dia(p.fecha)+(p.turno?(' · '+turnoTxt(p.turno)):'')) : 'Sin fecha'))+'</p>'+(avisa?ln('Volver a llamar', fmtFecha(avisaDe(p))):'')+ln('Zona', p.zona)+ln('Dirección', p.direccion)+
       (p.maps ? '<div class="np-l"><span>Ubicación</span><b class="ok">'+ic('MapPinned')+'Con mapa</b></div>' : '<div class="np-l"><span>Ubicación</span><b class="am">'+ic('TriangleAlert')+'Sin mapa</b></div>')+(fl ? '<p class="np-bus">'+ic('BusFront')+'Va por flota al interior</p>'+ln('Empresa', fl.e)+ln('Ciudad', fl.c)+ln('Lo recibe', fl.r)+ln('Flete de la flota', fl.p==='P'?'Pagado':'Por pagar') : ''));
-  var falta=0, cob='';
+  var falta=0, cob='', sinm=venta && sinMontoAnotado(p);
   if(venta){
     var pg=contaPagos(p), de=function(c){ return Number(c.monto)||0; }, flp=envioPorCobrar(p), sal=contaFaltaCobrar(p), pc=pcobDe(p), rec=contaCobrado(p); falta=r2(sal+flp);
     cob=bl(4, 'Wallet', 'Cobro', 'Saldo o pagado', (pg.length ? pg.map(function(c){ var n=compsArr(c.comps||c.comp).length, q=c.metodo==='Efectivo'?pagoRecibio(c,p):''; return '<div class="np-pg"><p>'+ic(/^QR/.test(c.metodo)?'QrCode':(/^Tarj/.test(c.metodo)?'CreditCard':'Banknote'))+'<span>'+esc(cobroMetodoTxt(c)+(c.envio?' · flete':''))+'</span><b>'+(de(c)>0?bs(de(c)):'sin monto')+'</b></p><small>'+esc([q?('lo recibió '+q):'', c.fecha&&c.fecha!==todayStr()?('el '+fmtFechaCorta(c.fecha)):'', n?(n===1?'1 comprobante':n+' comprobantes'):'sin comprobante'].filter(Boolean).join(' · '))+'</small></div>'; }).join('') : '<p class="np-na">Todavía no pagó nada.</p>')+
       '<div class="np-l ok"><span>Ya pagó de los productos</span><b>'+bs(rec)+'</b></div><div class="np-l"><span>Falta de los productos</span><b>'+bs(sal)+'</b></div>'+(envioTotal(p)>0.005?'<div class="np-l"><span>Flete '+(flp>0.005?'por cobrar':'ya cobrado')+'</span><b>'+bs(flp>0.005?flp:envioTotal(p))+'</b></div>':'')+
       (Math.abs(r2(tot-ventaTotal(p)))>0.005 && tot>0 ? '<div class="np-ojo">'+ic('TriangleAlert')+'<span>Los productos suman '+bs(tot)+' y la venta queda en '+bs(ventaTotal(p))+'.</span></div>' : '')+
-      '<div class="np-tc'+(falta>0.005?'':' cero')+'"><div><b>'+(falta>0.005?(tie?'Falta cobrar':'A cobrar al entregar'):'Todo pagado')+'</b>'+(falta>0.005&&pc?'<small>'+({E:'En efectivo',Q:'Con QR',T:'Con tarjeta'}[pc]||'')+'</small>':'')+'</div>'+(falta>0.005?'<strong>'+bs(falta)+'</strong>':ic('CircleCheck'))+'</div>');
+      '<div class="np-tc'+(falta>0.005||sinm?'':' cero')+'"><div><b>'+(falta>0.005?(tie?'Falta cobrar':'A cobrar al entregar'):sinm?'Sin monto anotado':'Todo pagado')+'</b>'+(falta>0.005&&pc?'<small>'+({E:'En efectivo',Q:'Con QR',T:'Con tarjeta'}[pc]||'')+'</small>':'')+'</div>'+(falta>0.005?'<strong>'+bs(falta)+'</strong>':ic(sinm?'TriangleAlert':'CircleCheck'))+'</div>');
   }
   var cam=(prev && cambios.length) ? '<section class="np-camb"><h3>'+ic('PencilLine')+(cambios.length===1?'Cambia una cosa':'Cambian '+cambios.length+' cosas')+'</h3><ul>'+cambios.map(function(c){ if(typeof c==='string'){ var m=c.match(/^(\S+)\s+([\s\S]*)$/), t=m?m[2]:c, g=m?{'➕':'Se agrega: ','➖':'Se saca: '}[m[1]]||'':''; return '<li><b>'+esc(g+t.charAt(0).toUpperCase()+t.slice(1))+'</b></li>'; } return '<li><b>'+esc(c.t)+'</b>'+(c.b!=null?' <del>'+esc(c.a)+'</del> <i>→</i> <ins>'+esc(c.b)+'</ins>':'')+'</li>'; }).join('')+'</ul></section>' :
     (prev ? '<section class="np-camb nada"><h3>'+ic('Info')+'No cambiaste nada de este pedido</h3></section>' : '');
@@ -247,8 +261,9 @@ function ficha(p, prev, cambios, si){
   var ov=document.createElement('div'); ov.className='preg-ov np-ov no-print'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-labelledby','np-ov-t');
   ov.innerHTML='<div class="np-f"><header class="np-fh">'+ic('ClipboardCheck')+'<h2 id="np-ov-t" tabindex="-1">'+(prev?'Revisar los cambios':'Revisar '+(que==='pedido'?'el pedido':'la '+que))+'</h2><small>'+esc(num)+'</small><button type="button" class="np-x" aria-label="Volver al formulario">'+ic('X','')+'</button></header>'+
     '<div class="np-fc" tabindex="0" role="region" aria-label="Todo lo que se va a guardar">'+cam+'<div class="np-cols"><div>'+cli+prods+gf+'</div><div>'+ent+cob+'</div></div>'+obs+'</div>'+
-    '<footer class="np-ff">'+(venta?'<div class="np-fp'+(falta>0.005?'':' cero')+'"><span>'+(falta>0.005?(tie?'Falta cobrar':'A cobrar al entregar'):'Todo pagado')+'</span><b>'+(falta>0.005?bs(falta):'✓')+'</b></div>':'')+'<p>Todavía no se guardó nada.</p><button type="button" class="np-vo">'+ic('ArrowLeft')+'Volver</button><button type="button" class="np-si">'+ic('Check')+(prev?'Confirmar los cambios':'Confirmar y guardar')+'</button></footer></div>';
-  var foco=document.activeElement, listo=false, cerrar=function(k){ if(listo) return; listo=true; document.removeEventListener('keydown', tec, true); ov.remove(); document.documentElement.classList.remove('np-abierta'); if(k) ir(k); else if(k!==false && foco && foco.isConnected && foco.offsetParent) foco.focus({preventScroll:true}); };
+    '<footer class="np-ff">'+(venta?'<div class="np-fp'+(falta>0.005||sinm?'':' cero')+'"><span>'+(falta>0.005?(tie?'Falta cobrar':'A cobrar al entregar'):sinm?'Cobro':'Todo pagado')+'</span><b>'+(falta>0.005?bs(falta):sinm?'Sin monto':'✓')+'</b></div>':'')+'<p>Todavía no se guardó nada.</p><button type="button" class="np-vo">'+ic('ArrowLeft')+'Volver</button><button type="button" class="np-si">'+ic('Check')+(prev?'Confirmar los cambios':'Confirmar y guardar')+'</button></footer></div>';
+  var foco=document.activeElement, listo=false, cerrar=function(k){ if(listo) return; listo=true; if(ABIERTA===soltar) ABIERTA=null; document.removeEventListener('keydown', tec, true); ov.remove(); document.documentElement.classList.remove('np-abierta'); if(k) ir(k); else if(k!==false && foco && foco.isConnected && foco.offsetParent) foco.focus({preventScroll:true}); };
+  var soltar=ABIERTA=function(){ cerrar(false); };
   var tec=function(e){ if([].slice.call(document.querySelectorAll('.preg-ov')).pop()!==ov) return; if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); cerrar(); return; }
     if(e.key==='Tab'){ var L=[].slice.call(ov.querySelectorAll('button,[tabindex="0"]')).filter(function(x){ return x.offsetParent; }), i=L.indexOf(document.activeElement); if(e.shiftKey && i<=0){ e.preventDefault(); L[L.length-1].focus(); } else if(!e.shiftKey && i===L.length-1){ e.preventDefault(); L[0].focus(); } } };
   ov.addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b){ return; } if(b.classList.contains('np-si')){ if(listo) return; cerrar(false); si(); } else if(b.dataset.ir) cerrar(b.dataset.ir); else if(b.matches('.np-x,.np-vo')) cerrar(); });
@@ -263,6 +278,6 @@ function cero(){
   var r=confirmarReemplazoForm(function(){ cero(); }); if(r!==true) return; resetForm(); OK=''; ADEL=false; pintar(); window.scrollTo({ top:0, behavior:'smooth' });
 }
 /* lo que `resetForm` no sabe: un pedido nuevo arranca sin adelanto elegido, con garantía y factura cerradas y sin nada confirmado */
-function nuevo(){ ADEL=false; OK=''; if(ARMADO) ['np-gar','np-fac'].forEach(function(i){ $(i)._mano=null; }); }
+function nuevo(){ ADEL=false; ANT=null; OK=''; if(ARMADO) ['np-gar','np-fac'].forEach(function(i){ $(i)._mano=null; }); }
 window.NP26={ nuevo:nuevo, armar:armar, pintar:pintar, izq:izq, der:der, pie:pie, dia:elegirDia, revisar:revisar, cero:cero, armado:function(){ return ARMADO; }, apagar:function(){ document.documentElement.classList.remove('np26'); } };
 })();

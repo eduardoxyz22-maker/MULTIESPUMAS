@@ -30989,6 +30989,7 @@ function obsIaTarde(J, rec){
   J.prom.then(function(R){
     if(!R) return;
     var intento=function(){
+      if(document.querySelector('.np-ov')){ setTimeout(intento, OBS_IA_TARDE_CADA_MS); return; }   // (diseño 26) la persona todavía está revisando la ficha: ese rato no cuenta
       if(R.usado) return;                       // otro «Guardar» con esta misma nota ya lo mostró
       var p=findById(id);
       if(!p || String(p.observaciones||'').trim()!==obs || enColaLocal(id)){ if(++n<OBS_IA_TARDE_INTENTOS) setTimeout(intento, OBS_IA_TARDE_CADA_MS); return; }
@@ -32260,7 +32261,7 @@ function submitPedido(){
     var lim=limTurno(fechaSel, turnoSel);
     toast('Turno '+turnoSel+' lleno para el '+fmtFecha(fechaSel)+' ('+cuposUsadosTurno(fechaSel, turnoSel)+'/'+lim+'). '+(diaSabado(fechaSel)?'Elegí otra fecha.':'Probá el otro turno u otra fecha.'),'err');   // §4fh (25/09): lo que hay, no el límite dos veces
     renderCupoForm();
-    var cf=document.getElementById(fhVa() ? 'fh' : 'cupo-form'); if(cf) cf.scrollIntoView({block:'center'});
+    var cf=document.getElementById(np26Listo() ? 'f-turno' : (fhVa() ? 'fh' : 'cupo-form')); if(cf) cf.scrollIntoView({block:'center'});
     var ft=document.getElementById('f-turno'); if(ft){ ft.classList.add('seg-err'); setTimeout(function(){ ft.classList.remove('seg-err'); },1600); }
     return;
   }
@@ -32835,7 +32836,7 @@ function submitPedido(){
         var _cxV=''; try{ _cxV=cupxServidorViejoTxt(rec.fecha, res.turno||rec.turno); }catch(eX){}   // ➕ (14/11, 266) el extra abierto que el servidor de antes no conoce
         toast('❌ '+tmsg+' para el '+fmtFecha(rec.fecha)+(_cxV ? (' — '+_cxV) : ' — otro cargó al mismo tiempo. Cambiá turno/fecha y guardá de nuevo.'),'err',_cxV?12000:undefined);
         renderCupoForm();
-        var cf=document.getElementById(fhVa() ? 'fh' : 'cupo-form'); if(cf) cf.scrollIntoView({block:'center'});
+        var cf=document.getElementById(np26Listo() ? 'f-turno' : (fhVa() ? 'fh' : 'cupo-form')); if(cf) cf.scrollIntoView({block:'center'});
         var ft=document.getElementById('f-turno'); if(ft){ ft.classList.add('seg-err'); setTimeout(function(){ ft.classList.remove('seg-err'); },1600); }
         return;
       }
@@ -39546,7 +39547,7 @@ function ctaVentaMesHtml(p){
     '<span>Esta venta cuenta en las ventas de <b>'+esc(mesNombre(mm))+'</b>'+
     '<span style="display:block;font-size:.76rem;color:var(--muted)">Se cargó el '+esc(fmtFecha(contaFecha(p)))+' y se entrega el '+esc(fmtFecha(p.fecha))+'. '+
     (vale ? ('Proyección, comisiones y «Entrega agendada» la cuentan en '+esc(mesNombre(m))+'; la entrega no cambia.')
-          : (ventaMes(p)<e ? ('<b>Ya cuenta en '+esc(mesNombre(ventaMes(p)))+'</b>, porque su '+(docVentaDe(p)==='R'?'nota de remisión':'factura')+' N° '+esc(docNumDe(p))+' se anotó el '+esc(fmtFecha(factDia(p)))+'. No hace falta marcar nada.')
+          : (ventaMes(p)<e ? ('<b>Ya cuenta en '+esc(mesNombre(ventaMes(p)))+'</b>, porque su '+(docVentaDe(p)==='R'?'nota de remisión':'factura')+' N° '+esc(docNumDe(p))+' se anotó el '+esc(fmtFecha(factDia(p)))+'.'+(mm<ventaMes(p)?'':' No hace falta marcar nada.'))
           : (m ? ('Ahora se entrega en '+esc(mesNombre(e))+': la marca no cambia nada.') : ('Hoy cuenta en '+esc(mesNombre(e))+', el mes de su entrega. Si ya se facturó, anotá el N° en «Factura o remisión» y pasa a contar en el mes en que lo anotás.'))))+
     '</span></span></label>';
   if(!UNLOCKED) h+='<div style="font-size:.74rem;color:var(--muted);margin-top:3px">🔒 Se marca con la contraseña de Administración.</div>';
