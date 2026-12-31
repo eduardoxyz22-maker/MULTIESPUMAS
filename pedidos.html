@@ -17131,7 +17131,7 @@ function abrirPorCobrar(origen){
   var fila=function(x){
     var p=x.p, col=x.dias>=30?'var(--red)':x.dias>=8?'var(--amber)':'var(--muted)';
     var ref=[p.nota?('nota '+p.nota):'', p.oc?(ocEtiq(p.oc)||''):'', p.celular||''].filter(Boolean).join(' · ');
-    return '<tr class="pc-fila" data-id="'+esc(String(p.id))+'" onclick="porCobrarAbrirVenta(\''+origen+'\', this.getAttribute(\'data-id\'))" style="cursor:pointer" title="Abrir esta venta para registrar el pago">'+
+    return '<tr class="pc-fila" data-tr="'+tramoDe(x)+'" data-id="'+esc(String(p.id))+'" onclick="porCobrarAbrirVenta(\''+origen+'\', this.getAttribute(\'data-id\'))" style="cursor:pointer" title="Abrir esta venta para registrar el pago">'+
       '<td><b>'+esc(p.cliente||'—')+'</b>'+(ref?('<br><span style="color:var(--muted);font-size:.86em">'+esc(ref)+'</span>'):'')+((origen!=='cuadre' && contaAmbito()==='mayor') ? '' : '<span class="cel-v"> · '+esc(nombreCanonico(p.vendedor)||p.vendedor||'—')+'</span>')+'</td>'+
       '<td>'+esc(p.vendedor||'—')+'</td>'+
       '<td><span style="color:'+col+'">'+esc(x.sinF ? 'sin fecha' : (fmtFechaCorta(x.desde)+' · '+deudaEdadTxt(x)))+'</span></td>'+
@@ -18785,14 +18785,14 @@ function cxManoPintar(){
   /* (12/10, revisión) con una vendedora elegida, lo que cobró un CHOFER de sus ventas va a `fuera`: antes decía «todo recogido» */
   var fueraHtml=fuera.length ? ('<div class="cx-nota" style="color:#7c4b00">🚚 De estas ventas, '+fuera.map(function(o){ return '<b>'+esc(o.nombre)+'</b> cobró '+fmtBs(o.monto); }).join(' · ')+
     ' en efectivo: lo que tiene en la mano se ve eligiendo «Todos».</div>') : '';
-  var con=filas.filter(function(o){ return Math.abs(o.falta)>0.005; });
+  var con=filas.filter(function(o){ return Math.abs(o.falta)>0.005 || o.sobra>0.005; });   // (31/12) en Día y en Mes el retiro de más viene en `sobra`: esa persona no tenía tarjeta
   var cards=con.map(function(o, i){
-    var debe=o.falta>0.005;
+    var debe=o.falta>0.005, mas=o.falta<-0.005 ? Math.abs(o.falta) : (o.sobra||0);
     return '<div class="cx-mano'+(debe?'':' cx-demas')+(o.chofer?' cx-chofer':'')+'" style="animation-delay:'+Math.min(i,8)*60+'ms">'+
       (debe?'<span class="cx-billete" aria-hidden="true"></span>':'')+
       '<div class="cx-mano-q"><b>'+esc(o.nombre)+'</b>'+(o.chofer?' <span class="badge b-amber" style="font-size:.6rem">🚚 chofer</span>':'')+'</div>'+
-      '<div class="cx-mano-n">'+(debe?fmtBs(o.falta):('⚠️ '+fmtBs(Math.abs(o.falta))+' de más'))+'</div>'+
-      '<div class="cx-mano-s">'+(debe?'tiene en la mano':'se retiró más de lo cobrado')+' · cobró '+fmtBs0(o.cobrado)+' · retirado '+fmtBs0(o.ret)+'</div>'+
+      '<div class="cx-mano-n">'+(debe?fmtBs(o.falta):('⚠️ '+fmtBs(mas)+' de más'))+'</div>'+
+      '<div class="cx-mano-s">'+(debe?'tiene en la mano':'se retiró más de lo cobrado')+' · cobró '+fmtBs0(o.cobrado)+' · retirado '+fmtBs0(o.ret)+(debe && mas>0.005 ? (' · <b class="cx-mano-x">⚠️ '+fmtBs(mas)+' retirado de más</b>') : '')+'</div>'+
       (debe?('<button type="button" class="btn btn-sm cx-mano-btn" data-n="'+esc(o.nombre)+'" data-m="'+r2(o.falta)+'" onclick="cxRetiro(this.getAttribute(\'data-n\'), this.getAttribute(\'data-m\'))">💵 Retiro</button>'):'')+
     '</div>';
   }).join('');
@@ -23318,6 +23318,10 @@ function setCuadreArqueo(forma, valor){
 }
 function limpiarArqueo(){
   var pe=cuadrePeriodo(), pref=pe.modo+'|'+pe.val+'|', n=0;
+  /* (31/12) Es de todos los aparatos y no se puede deshacer: antes se borraba con un solo toque. */
+  var _hay=Object.keys(ARQUEO).filter(function(k){ return k.indexOf(pref)===0; }).length;
+  if(!_hay){ toast('No había nada anotado','ok'); return; }
+  if(preguntaYa('¿Borrar lo contado de '+cuadrePeriodoTxt()+'?\n\nSe borran '+_hay+' monto'+(_hay===1?'':'s')+' anotado'+(_hay===1?'':'s')+' en el cierre, para todos los aparatos. No se puede deshacer.', { titulo:'¿Borrar lo contado?', si:'Borrar lo contado', no:'Dejarlo como está', peligro:true }, limpiarArqueo)!==true) return;
   Object.keys(ARQUEO).forEach(function(k){ if(k.indexOf(pref)===0){ delete ARQUEO[k]; n++; } });
   toast(n?('Arqueo borrado ('+n+')'):'No había nada anotado','ok');
   guardarArqueo();
@@ -23405,6 +23409,13 @@ function fletesCopiar(){
 /* ⏳ ANTIGÜEDAD DE LA DEUDA, en tramos. La lista de abajo ya va del más viejo al más
    nuevo, pero no dice CUÁNTA plata hay en cada tramo, que es lo que decide a quién se
    llama primero. Los +60 días son los que casi nunca se cobran solos. */
+/* 👆 (31/12) Cada tramo se toca y deja a la vista solo los de esa antigüedad (los renglones llevan `data-tr`); tocarlo otra vez, todos. */
+function tramoDe(x){ var d=Number(x.dias)||0; return x.sinF ? 'sf' : x.fut ? 'fu' : d<=15 ? '0' : d<=30 ? '1' : d<=60 ? '2' : '3'; }
+function tramoTocar(b){
+  var caja=b.closest('#pc-lista, #cua-pendientes'), on=b.getAttribute('aria-pressed')!=='true', k=b.getAttribute('data-tr'); if(!caja) return;
+  [].forEach.call(caja.querySelectorAll('.tramo-b'), function(x){ x.setAttribute('aria-pressed', on && x===b ? 'true' : 'false'); });
+  [].forEach.call(caja.querySelectorAll('tr[data-tr]'), function(r){ if(!r.closest('.pc-ant')) r.hidden=on && r.getAttribute('data-tr')!==k; });
+}
 function tramosDeudaHtml(pend){
   var T=[{lbl:'0 a 15 días', max:15,       col:'var(--muted)'},
          {lbl:'16 a 30',     max:30,       col:'#a67c00'},
@@ -23412,7 +23423,7 @@ function tramosDeudaHtml(pend){
          {lbl:'más de 60',   max:1e9,      col:'var(--red)'}];
   /* (§4ml) lo sin fecha y lo de fecha futura van en su propio tramo, no en «0 a 15 días» */
   var SF={lbl:'sin fecha', col:'var(--muted)'}, FU={lbl:'fecha futura', col:'var(--muted)'};
-  T.forEach(function(t){ t.n=0; t.bs=0; }); SF.n=SF.bs=FU.n=FU.bs=0;
+  T.forEach(function(t, i){ t.n=0; t.bs=0; t.k=String(i); }); SF.n=SF.bs=FU.n=FU.bs=0; SF.k='sf'; FU.k='fu';
   (pend||[]).forEach(function(x){
     var d=Number(x.dias)||0, sal=Number(x.saldo)||0;
     if(x.sinF || x.fut){ var e=x.sinF ? SF : FU; e.n++; e.bs=r2(e.bs+sal); return; }
@@ -23423,7 +23434,7 @@ function tramosDeudaHtml(pend){
   if(hay.length<2) return '';                       // con un solo tramo no aporta nada
   return '<div style="display:flex;gap:7px;flex-wrap:wrap;margin:-2px 0 10px">'+
     hay.map(function(t){
-      return '<div style="flex:1;min-width:110px;background:#fff;border:1px solid var(--gray-lt);'+
+      return '<div class="tramo-b" role="button" tabindex="0" data-tr="'+t.k+'" aria-pressed="false" onclick="tramoTocar(this)" title="Ver solo estas" style="cursor:pointer;flex:1;min-width:110px;background:#fff;border:1px solid var(--gray-lt);'+
         'border-left:3px solid '+t.col+';border-radius:8px;padding:6px 10px">'+
         '<div style="font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em">'+t.lbl+'</div>'+
         '<div style="font-weight:800;color:'+t.col+'">'+fmtBs(t.bs)+'</div>'+
@@ -23541,7 +23552,7 @@ function cuadreAlertas(pagos){
      poder compararlas de un toque. */
   var _rm=retirosMal(vend);
   if(_rm.length) A.push({k:'retmal', sev:'plata', ico:'🛑', txt:'<b>'+_rm.length+'</b> retiro'+(_rm.length===1?'':'s')+' de efectivo que <b>no coincide'+(_rm.length===1?'':'n')+'</b> con su recibo o sus ventas',
-    det:_rm.map(function(x){ return { txt:x.r.entrega+' · '+fmtBs(x.r.monto)+' · '+fmtFecha(x.r.fecha)+' — '+x.txt.join(' ') }; }) });
+    det:_rm.map(function(x){ return { txt:x.r.entrega+' · '+fmtBs(x.r.monto)+' · '+fmtFecha(x.r.fecha)+' — '+x.txt.join(' '), ret:x.r.id }; }) });
   var _rr=retirosRepetidos(vend);
   if(_rr.length) A.push({k:'retdup', sev:'plata', ico:'👯', txt:'<b>'+_rr.length+'</b> retiro'+(_rr.length===1?'':'s')+' de efectivo que puede'+(_rr.length===1?'':'n')+' estar <b>cargado'+(_rr.length===1?'':'s')+' dos veces</b> — ese efectivo figura entregado dos veces',
     det:_rr.map(function(g){ return { txt:retirosRepetidosTxt(g) }; }) });
@@ -23722,9 +23733,17 @@ function numerosSubHtml(d){
     (d.vendedor ? talSubHtml(d) : '')+   // 🔢 (30/10, propuesta 82) cada número con «Anulado / ya lo vi», y lo ya marcado con «Deshacer»
   '</div>';
 }
+/* 👆 (31/12) «… y 59 más» no se tocaba. Con el diseño nuevo abre la lista entera en una ventana; sin él, la muestra ahí mismo. */
+var ALERTA_DET_TODO={}, ALERTA_DET_ENTERA={};
+function alertaDetTodo(k){
+  var det=ALERTA_DET_TODO[k]||[];
+  if(window.C22 && C22.ven && !det.some(function(d){ return d && d.numeros && d.numeros.length; })) return C22.ven('aviso', k);
+  ALERTA_DET_ENTERA[k]=1; renderCuadre();
+}
 function alertaDetHtml(det, k){
   det=det||[];
-  var html=det.slice(0,ALERTA_DET_MAX).map(function(d, i){
+  var _max=ALERTA_DET_ENTERA[k] ? det.length : ALERTA_DET_MAX;
+  var html=det.slice(0,_max).map(function(d, i){
     var t=esc(typeof d==='string' ? d : (d&&d.txt)||'');
     var tip=(d&&d.tip)?(' title="'+esc(d.tip)+'"'):'';
     if(d && d.numeros && d.numeros.length){
@@ -23733,15 +23752,16 @@ function alertaDetHtml(det, k){
         (tip||' title="Tocá para ver cuáles faltan"')+'>'+t+' '+(on?'▾':'▸')+'</span>'+
         (on?numerosSubHtml(d):'');
     }
+    if(d && d.ret) return '<span class="cua-chip" role="button" tabindex="0" onclick="event.stopPropagation();verRetiro('+JSON.stringify(String(d.ret)).replace(/"/g,'&quot;')+')" title="Abrir este retiro">'+t+'</span>';   // (31/12) cada retiro del aviso abre el suyo
     if(!d || !d.id) return '<span class="cua-chip plano"'+(tip||' title="'+t+'"')+'>'+t+'</span>';
     return '<span class="cua-chip" onclick="event.stopPropagation();showContaModal('+
       JSON.stringify(String(d.id)).replace(/"/g,'&quot;')+')"'+
       (tip||' title="Abrir esta venta para corregirla"')+'>'+t+'</span>';
   }).join('');
-  if(det.length>ALERTA_DET_MAX){
+  if(det.length>_max){
     // ⏳ (06/10, §4hr) Lo que falta cobrar se abre entero: es la lista con la que se sale a cobrar.
     if(k==='cobrar') html+='<span class="cua-chip" onclick="event.stopPropagation();abrirPorCobrar(\'cuadre\')" title="Ver la lista entera">… y '+(det.length-ALERTA_DET_MAX)+' más ›</span>';
-    else html+='<span class="cua-chip plano" title="Se muestran los primeros '+ALERTA_DET_MAX+'">… y '+(det.length-ALERTA_DET_MAX)+' más</span>';
+    else { ALERTA_DET_TODO[k]=det; html+='<span class="cua-chip cua-chip-mas" role="button" tabindex="0" onclick="event.stopPropagation();alertaDetTodo('+JSON.stringify(String(k)).replace(/"/g,'&quot;')+')" title="Ver los '+det.length+'">… y '+(det.length-ALERTA_DET_MAX)+' más ›</span>'; }
   }
   return html;
 }
@@ -24056,14 +24076,14 @@ function renderCuadre(){
       ' <span style="font-weight:400;color:var(--muted);font-size:.8rem">de lo vendido en '+esc(cuadrePeriodoTxt())+'</span></div>'+
     (otroPeriodo>0.005
       ? ('<div style="font-size:.76rem;color:var(--muted);margin:-4px 0 8px">💡 Fuera de este período queda '+fmtBs(otroPeriodo)+
-         ' más por cobrar ('+(pendAll.length-pend.length)+' venta'+((pendAll.length-pend.length)===1?'':'s')+'). Elegí <b>Todo</b> para verlas.</div>')
+         ' más por cobrar ('+(pendAll.length-pend.length)+' venta'+((pendAll.length-pend.length)===1?'':'s')+'). <a role="button" tabindex="0" style="cursor:pointer;color:#8a4b00;font-weight:700;text-decoration:underline" onclick="abrirPorCobrar(\'cuadre\')">Verlas ›</a></div>')
       : '')+
     (pend.length ? tramosDeudaHtml(pend) : '')+
     (pend.length
       ? '<div class="tw" style="max-height:320px;overflow:auto"><table class="mini"><thead><tr><th>Cliente</th><th>Desde</th><th style="text-align:right">Saldo</th></tr></thead><tbody>'+
         pend.slice(0,60).map(function(x){
           var col=x.dias>=30?'var(--red)':x.dias>=8?'var(--amber)':'var(--muted)';
-          return '<tr onclick="showContaModal(\''+x.p.id+'\')" style="cursor:pointer"><td><b>'+esc(x.p.cliente||'—')+'</b>'+
+          return '<tr data-tr="'+tramoDe(x)+'" onclick="showContaModal(\''+x.p.id+'\')" style="cursor:pointer"><td><b>'+esc(x.p.cliente||'—')+'</b>'+
             (x.p.nota?('<br><span style="color:var(--muted);font-size:.9em">nota '+esc(x.p.nota)+'</span>'):'')+'</td>'+
             '<td><span style="color:'+col+'">'+esc(x.sinF ? 'sin fecha' : (fmtFechaCorta(x.desde)+' · '+deudaEdadTxt(x)))+'</span></td>'+
             '<td style="text-align:right"><b>'+fmtBs(x.saldo)+'</b></td></tr>';
@@ -24375,7 +24395,7 @@ function visExcel(ym){
 /* 🧮✨ (28/12, diseño 22 de Jarvis) EL CUADRE CON OTRA ROPA. `cuadre22/` (cuadre22.js, .css y las ilustraciones) se baja la primera vez que se
    abre el Cuadre y viste lo que `renderCuadre` ya dibujó: solo presentación, ninguna cuenta. Si no baja, se ve como antes. ⚠️ Al cambiar
    algo de esa carpeta, subir `C22_V`. En Playwright apagado salvo `CUA22_PRUEBA`. `tests/test_cuadre22.js`. */
-var C22_V='20261229g', C22_PIDE=0;
+var C22_V='20261231a', C22_PIDE=0;
 /* 🧮 (29/12, dueño: «al cargar esto primero sale la versión vieja y luego la nueva») El diseño se baja solo a los pocos segundos de abrir el panel, y si
    el Cuadre se abre antes de que llegue, se espera con un cartel (`c22-viene`, tope `C22_TOPE_MS`) en vez de mostrar el dibujo de antes y cambiarlo.
    Si no baja, al vencer el tope se ve el de siempre. */
@@ -24460,7 +24480,7 @@ function cuaTextoFila(c){
          ].join(' ');
 }
 function cuaFiltrar(pagos){
-  if(CUA_FORMA) pagos=(pagos||[]).filter(function(c){ return cuadreForma(c)===CUA_FORMA; });
+  if(CUA_FORMA) pagos=(pagos||[]).filter(function(c){ return CUA_FORMA==='@banco' ? !!c.metodo && c.metodo!=='Efectivo' : CUA_FORMA==='@sis' ? !regEnSistema(c.p) : cuadreForma(c)===CUA_FORMA; });
   var q=normNombre(CUA_BUSCA).trim();
   if(!q) return pagos||[];
   var ts=q.split(/\s+/);                    // todas las palabras tienen que estar
@@ -26663,7 +26683,9 @@ var EFE_NOTAS_EST={};
 function efeNotasPintar(D){
   var box=document.getElementById('efe-notas'); if(!box) return;
   var F=[]; D.P.forEach(function(x){ if(!x.aparte) x.its.forEach(function(it){ F.push(efeVistaFila(x, it)); }); });
-  VistaPendientesME.ver(box, efeVistaDatos(D.T.mano, F), { contabilidad:true, chica:true, estado:EFE_NOTAS_EST, billetera:'efectivo/cartera.webp', abrir:function(id){ efeAbrirVenta(id); } });
+  /* (31/12) con una vendedora elegida, si todo lo sin recoger lo tiene un chofer, la ficha decía «Bs 500» y la lista salía vacía. */
+  var _tot=D.T.mano; if(!F.length && D.T.aparte>0.005){ _tot=D.T.aparte; D.P.forEach(function(x){ if(x.aparte) x.its.forEach(function(it){ F.push(efeVistaFila(x, it)); }); }); }
+  VistaPendientesME.ver(box, efeVistaDatos(_tot, F), { contabilidad:true, chica:true, estado:EFE_NOTAS_EST, billetera:'efectivo/cartera.webp', abrir:function(id){ efeAbrirVenta(id); } });
 }
 function efeAnotarDoc(ev, id){ if(ev){ ev.stopPropagation(); } if(typeof POR_COBRAR_VOLVER!=='undefined') POR_COBRAR_VOLVER=null; showContaModal(id); }
 function efeAnotarHtml(p){
@@ -28457,6 +28479,8 @@ function showContaModal(id){
           ? ('<button type="button" id="pc-volver" class="btn btn-ghost btn-sm" style="width:auto;margin-bottom:10px" onclick="cbzVolver()">← Volver a la cobranza</button>')
           : POR_COBRAR_VOLVER.origen==='efd'
           ? ('<button type="button" id="pc-volver" class="btn btn-ghost btn-sm" style="width:auto;margin-bottom:10px" onclick="abrirEfectivoFecha()">← Volver al mayor y saldos</button>')
+          : POR_COBRAR_VOLVER.origen==='c22'
+          ? ('<button type="button" id="pc-volver" class="btn btn-ghost btn-sm" style="width:auto;margin-bottom:10px" onclick="C22.volver()">← Volver a la lista</button>')
           : POR_COBRAR_VOLVER.origen==='caja'
           ? ('<button type="button" id="pc-volver" class="btn btn-ghost btn-sm" style="width:auto;margin-bottom:10px" onclick="cajaVolver()">← Volver a la caja de '+esc(cajaNombre(CAJA.t))+'</button>')   // 🏬 (254)
           : ('<button type="button" id="pc-volver" class="btn btn-ghost btn-sm" style="width:auto;margin-bottom:10px" onclick="abrirPorCobrar(\''+POR_COBRAR_VOLVER.origen+'\')">← Volver a la lista de lo que falta cobrar</button>')) : '')+
@@ -35341,8 +35365,17 @@ function palAcciones(){
       { ic:'🏬', t:'Stock de las tiendas', s:'lo contado el último día hábil del mes', q:'stock tiendas sucursales', fn:function(){ abrirTst(); } },
       { ic:'🏭', t:'Pedido a producción', s:'qué pedir y qué va a dónde', q:'pedido produccion fabrica moreno', fn:function(){ abrirPap(); } }
     ]);
+    /* 🧮 (31/12) las secciones del Cuadre y sus dos ventanas de efectivo */
+    [['cua-cierre','Cierre por forma de pago','cierre arqueo contar caja'],['cx-mano','Quién tiene el efectivo','efectivo mano recoger'],['cua-doc','Factura y remisión de los retiros','documentos factura remision'],['cua-tarjeta','Tarjeta por POS y lote','pos lote tarjeta voucher'],['cua-alertas','Revisar antes de cerrar','revision avisos'],['cua-detalle','Detalle de los pagos','pagos detalle'],['cua-det-retiros','Detalle de los retiros','retiros recibos detalle']].forEach(function(x){
+      A.push({ ic:'🧮', t:x[1], s:'Contabilidad → Cuadre', q:'cuadre conciliacion '+x[2], fn:function(){ palCuadre(x[0]); } });
+    });
+    A.push({ ic:'💵', t:'Registrar un retiro de efectivo', s:'Contabilidad → Cuadre', q:'retiro efectivo registrar', fn:function(){ abrirRetiros(); } });
   }
   return A;
+}
+function palCuadre(id){
+  showView('conta'); setContaTab('cuadre'); if(document.getElementById('cta-pane-cuadre') && !document.getElementById('cua-cierre').innerHTML) renderCuadre();
+  var n=0, t=setInterval(function(){ var e=document.getElementById(id); if(e && e.offsetParent && e.innerHTML){ clearInterval(t); if(window.C22 && C22.ir) C22.ir(id); else e.scrollIntoView({ block:'start' }); } else if(++n>20) clearInterval(t); }, 150);
 }
 function palBuscar(q){
   var n=palNorm(q), out=[], dig=n.replace(/\D/g,'');
@@ -35354,6 +35387,7 @@ function palBuscar(q){
   var palabras=n.split(' ').filter(Boolean), peds=[];
   (STATE||[]).forEach(function(p){
     if(!p || (typeof esFilaSistema==='function' && esFilaSistema(p))) return;
+    if(typeof ocTipoDe==='function' && ocTipoDe(p.oc)==='ATC' && !atcEsMia(p)) return;   // (31/12) cada vendedora encuentra solo SUS ATC, como en la pestaña
     var prods=(p.productos||[]).map(function(x){ return (x.desc||'')+' '+(x.codigo||'')+' '+(x.medida||''); }).join(' ');
     var hay=palNorm([p.cliente,p.oc,p.nota,p.celular,p.zona,p.vendedor,p.facturarA,prods].join(' '));
     var ok=palabras.every(function(w){ return hay.indexOf(w)>=0 || (/\d/.test(w) && hay.replace(/[-\s]/g,'').indexOf(w.replace(/[-\s]/g,''))>=0); });
@@ -35367,7 +35401,11 @@ function palBuscar(q){
     var p=o.p, x=(p.productos||[])[0], tipo=(typeof ocTipoDe==='function') ? ocTipoDe(p.oc) : '';
     out.push({ g:'Pedidos', ic:tipo==='ATC'?'🎧':(tipo==='RPT'?'🏪':'📄'), t:(p.cliente||'(sin nombre)')+(p.oc?(' · '+p.oc):''),
       s:[p.fecha?fmtFecha(p.fecha):'sin fecha', p.turno?(p.turno==='PM'?'🌆':'🌅'):'', p.entregado?'✅':'', x?(((x.cant||1)>1?(x.cant+'× '):'')+(x.desc||'')+(x.medida?(' '+x.medida):'')):'', p.vendedor||''].filter(Boolean).join(' · '),
-      fn:(function(id){ return function(){ if(UNLOCKED && typeof showPedidoModal==='function') showPedidoModal(id); else showMisModal(id); }; })(p.id) });
+      fn:(function(id, atc){ return function(){ var c=document.getElementById('view-conta'); if(atc) verAtc(id); else if(UNLOCKED && c && c.classList.contains('active')) showContaModal(id); else if(UNLOCKED && typeof showPedidoModal==='function') showPedidoModal(id); else showMisModal(id); }; })(p.id, tipo==='ATC') });   // (31/12) una ATC abre su ficha de ATC; desde Contabilidad, la venta en Contabilidad
+  });
+  /* 🧾 (31/12) los recibos de retiro por su número (solo con la contraseña: es plata) */
+  if(UNLOCKED && dig.length>=3) (typeof RETIROS!=='undefined' && RETIROS ? retirosTodos() : []).filter(function(r){ return (r.notas||[]).some(function(x){ return String(x).replace(/\D/g,'')===dig; }); }).slice(0,4).forEach(function(r){
+    out.push({ g:'Recibos de retiro', ic:'💵', t:'Recibo '+r.notas.join(', ')+' · '+fmtBs(r.monto), s:fmtFecha(r.fecha)+' · entregó '+(r.entrega||'—')+' · '+r.tipo, fn:function(){ verRetiro(r.id); } });
   });
   // Productos del catálogo, con el saldo de siempre.
   var prods=[];
