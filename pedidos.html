@@ -12022,13 +12022,28 @@ function setPending(a){
 var RESG_K='me_pend_r:', RESG_MS=60000;
 function resgVa(p){ return !!p && p.id!=null && !window.PRACTICA && (!esFilaSistema(p) || esFilaRetiro(p)); }
 function resgClave(txt){ return RESG_K+huellaId(txt); }
+/* 🪦 (31/12, revisión de Fable) Lo que ESTA página sacó o reemplazó deja una marca de dos días (`me_pend_x:<huella>`): así una fila de la lista sin copia y sin marca se
+   reconoce como escrita por una página que no lleva copias (la de antes, sin actualizar), y vale: es lo último de ese pedido. */
+var RESG_X='me_pend_x:', RESG_X_MS=2*86400000;
+function resgMarca(txt){ try{ lsPoner(RESG_X+huellaId(txt), String(Date.now()), true); }catch(e){} }
+function resgMarcada(txt){ try{ return localStorage.getItem(RESG_X+huellaId(txt))!=null; }catch(e){ return false; } }
+function resgMarcasPodar(){ try{ var v=[], n=Date.now(); for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf(RESG_X)===0 && !(n-(Number(localStorage.getItem(k))||0)<RESG_X_MS)) v.push(k); } v.forEach(function(k){ localStorage.removeItem(k); }); }catch(e){} }
 function resgAnotar(antes, ahora){
   if(window.PRACTICA) return; var A={}, B={}, t=Date.now();
   (antes||[]).forEach(function(p){ A[JSON.stringify(p)]=1; });
-  (ahora||[]).forEach(function(p, i){ var x=JSON.stringify(p); B[x]=1; if(resgVa(p) && (!A[x] || localStorage.getItem(resgClave(x))==null)) lsPoner(resgClave(x), '{"t":'+(t+i)+',"r":'+x+'}'); });
-  Object.keys(A).forEach(function(x){ if(!B[x]) localStorage.removeItem(resgClave(x)); });
+  (ahora||[]).forEach(function(p, i){ var x=JSON.stringify(p); B[x]=1; if(resgVa(p) && !A[x]) lsPoner(resgClave(x), '{"t":'+(t+i)+',"r":'+x+'}', true); });   // sin lugar para la copia, no se saca nada: el pedido ya está en la cola
+  Object.keys(A).forEach(function(x){ if(B[x]) return; var c=resgClave(x); if(localStorage.getItem(c)!=null) resgMarca(x); localStorage.removeItem(c); });
 }
-function resgQuitar(txt){ if(txt && !window.PRACTICA) try{ localStorage.removeItem(resgClave(txt)); }catch(e){} }
+/** El servidor contestó por ESTE texto: se va su copia y también las MÁS VIEJAS del mismo pedido (mandarlas después lo volvía a crear si otro lo borró, o daba un falso «lo modificó otra persona»). */
+function resgQuitar(txt){
+  if(!txt || window.PRACTICA) return;
+  try{
+    var c=resgClave(txt), o=null; try{ o=JSON.parse(localStorage.getItem(c)); }catch(e0){}
+    if(!o){ localStorage.removeItem(c); return; }
+    resgMarca(txt); localStorage.removeItem(c); var id=String(o.r && o.r.id), t=Number(o.t)||0;
+    resgTodos().forEach(function(z){ if(String(z.r.id)===id && z.t<=t){ resgMarca(JSON.stringify(z.r)); localStorage.removeItem(z.k); } });
+  }catch(e){}
+}
 function resgTodos(){
   var L=[]; if(window.PRACTICA) return L;
   try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(!k || k.indexOf(RESG_K)!==0) continue; var o=null; try{ o=JSON.parse(localStorage.getItem(k)); }catch(e){} if(o && o.r && o.r.id!=null) L.push({ k:k, t:Number(o.t)||0, r:o.r }); } }catch(e2){}
@@ -12036,15 +12051,17 @@ function resgTodos(){
 }
 function resgQuitarId(id){ resgTodos().forEach(function(o){ if(String(o.r.id)===String(id)) try{ localStorage.removeItem(o.k); }catch(e){} }); }
 function resgRevisar(){
-  if(window.PRACTICA) return 0;
+  if(window.PRACTICA) return 0; resgMarcasPodar();
   var R=resgTodos(); if(!R.length) return 0;
   var cola=getPending(), en={}, t={}, van=[], fuera={}, ahora=Date.now(), bor={}; try{ bor=borrarPendLeer()||{}; }catch(e){}
   cola.forEach(function(p){ en[JSON.stringify(p)]=1; });
   R.forEach(function(o){ if(en[JSON.stringify(o.r)]) t[String(o.r.id)]=Math.max(t[String(o.r.id)]||0, o.t); });
+  var con={}, ajena={}; R.forEach(function(o){ con[JSON.stringify(o.r)]=1; });
+  cola.forEach(function(p){ var x=JSON.stringify(p); if(resgVa(p) && !con[x] && !resgMarcada(x)) ajena[String(p.id)]=1; });   // la escribió una página sin copias: es lo último de ese pedido
   R.forEach(function(o){
     var id=String(o.r.id), x=JSON.stringify(o.r); if(en[x] || ahora-o.t<RESG_MS) return;
     if(SAVE_EN_VUELO[id] || SAVE_EN_ESPERA[id]) return;
-    if(bor[id] || borradoAqui(id) || (t[id] && t[id]>=o.t)){ localStorage.removeItem(o.k); return; }   // lo borraron, o en la cola hay una versión más nueva
+    if(bor[id] || borradoAqui(id) || (t[id] && t[id]>=o.t) || ajena[id]){ resgMarca(x); localStorage.removeItem(o.k); return; }   // lo borraron, o en la cola hay una versión más nueva
     van=van.filter(function(z){ return String(z.id)!==id; }); van.push(o.r); fuera[id]=1;                 // de dos copias perdidas del mismo pedido, la más nueva
   });
   if(!van.length) return 0;
@@ -13598,6 +13615,7 @@ function borrarEnServidor(loc, o){
        fila sale de la cola ANTES de borrar: si no, la cola la volvía a crear (P2, retiros). */
     if(SAVE_REV[id] && !((Number(loc.rev)||0)>=SAVE_REV[id])){ loc=JSON.parse(JSON.stringify(loc)); loc.rev=SAVE_REV[id]; }
     setPending(getPending().filter(function(p){ return !deId(p) || (o && o.dejarCola && (Number(p.rev)||0)>0); }));
+    if(!(o && o.dejarCola)) resgQuitarId(id);   // 🧷 (31/12, Fable) también su copia: un retiro borrado volvía a la planilla desde la otra pestaña
     return conTopeDuro(apiList(), 20000, 'tardo_datos')
       .then(function(r){ return (r && r.ok && Array.isArray(r.pedidos)) ? r.pedidos : null; }, function(){ return null; });
   }).then(function(lista){
@@ -78544,7 +78562,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-31-b';
+var PANEL_V='2026-12-31-c';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

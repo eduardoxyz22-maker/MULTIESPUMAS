@@ -76,12 +76,12 @@ function lista() {
 
   // ---------- 2. sin lugar: la cola gana ----------
   const r2 = await page.evaluate(async () => {
-    /* Tope de mentira: el navegador dice «no hay lugar» si lo guardado pasa de lo que ocupa la copia + 20.000 letras. */
+    /* Tope de mentira: el navegador dice «no hay lugar» si lo guardado pasa de lo que ocupa la copia + 8.000 letras. */
     const orig = Storage.prototype.setItem, tam = () => { let t = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); t += k.length + (localStorage.getItem(k) || '').length; } return t; };
-    saveMirror(); const TOPE = tam() + 20000;
+    saveMirror(); const TOPE = tam() + 8000;
     Storage.prototype.setItem = function (k, v) { const viejo = this.getItem(k); if (tam() - (viejo ? viejo.length + k.length : 0) + k.length + String(v).length > TOPE) { const e = new Error('lleno'); e.name = 'QuotaExceededError'; throw e; } return orig.call(this, k, v); };
     try {
-      const rec = { id: 'nuevo-1', fecha: '2026-11-03', vendedor: 'Carola Chavez', cliente: 'NUEVO ' + 'X'.repeat(30000), productos: [{ desc: 'COLCHON', cant: 1 }], turno: 'AM' };
+      const rec = { id: 'nuevo-1', fecha: '2026-11-03', vendedor: 'Carola Chavez', cliente: 'NUEVO ' + 'X'.repeat(9000) /* (31/12) la fila deja además su copia de resguardo */, productos: [{ desc: 'COLCHON', cant: 1 }], turno: 'AM' };
       const copia = prepararDurable(rec);
       const enCola = getPending().some(p => p.id === 'nuevo-1');
       const copiaSigue = !!localStorage.getItem(LS_KEY);
