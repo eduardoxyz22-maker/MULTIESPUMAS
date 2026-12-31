@@ -3718,8 +3718,8 @@ html:is(#_,.cab3d) .hdr-cuenta.nav .hc-n{ color:#b61220; background:linear-gradi
 
 /* 🪟 (31/12, dueño: «fijate si queda algo con el diseño antiguo») LAS PANTALLAS COMPLETAS TENÍAN 12 COLORES DISTINTOS ARRIBA (violeta, marrón, naranja, fucsia…):
    ahora todas llevan el mismo azul del panel, el título con su letra y los botones iguales. */
-:is([id$="-overlay"],.adm-ov)>div.no-print:first-child{background:linear-gradient(118deg,#0f2b4d,#1d4677)!important;box-shadow:0 8px 22px -14px #0b2540;color:#fff!important;padding-block:12px!important}
-:is([id$="-overlay"],.adm-ov)>div.no-print:first-child>b:first-child{font:750 1.08rem 'Bricolage Grotesque',Inter,sans-serif!important;letter-spacing:-.015em}
+:is([id$="-overlay"],.adm-ov):not(#pap-overlay)>div.no-print:first-child{background:linear-gradient(118deg,#0f2b4d,#1d4677)!important;box-shadow:0 8px 22px -14px #0b2540;color:#fff!important;padding-block:12px!important}
+:is([id$="-overlay"],.adm-ov):not(#pap-overlay)>div.no-print:first-child>b:first-child{font:750 1.08rem 'Bricolage Grotesque',Inter,sans-serif!important;letter-spacing:-.015em}
 #busca-overlay .btn-primary{background:var(--teal-dk,#008e85)!important;box-shadow:none}
 #modal-box .modal-pie .modal-actions>span:empty{display:none}   /* un solo botón abajo ocupa el ancho (quedaba corrido a la derecha) */
 #anu .anu-h,.anu .anu-h{background:linear-gradient(118deg,#0f2b4d,#1d4677)!important}
