@@ -3723,6 +3723,23 @@ html:is(#_,.cab3d) .hdr-cuenta.nav .hc-n{ color:#b61220; background:linear-gradi
 #busca-overlay .btn-primary{background:var(--teal-dk,#008e85)!important;box-shadow:none}
 #modal-box .modal-pie .modal-actions>span:empty{display:none}   /* un solo botón abajo ocupa el ancho (quedaba corrido a la derecha) */
 #anu .anu-h,.anu .anu-h{background:linear-gradient(118deg,#0f2b4d,#1d4677)!important}
+
+#modal>#modal-box.p397>.modal-h{background:#fff!important;border-bottom:1px solid #dbe5f1;box-shadow:0 3px 8px #16204b0d}#modal>#modal-box.p397>.modal-h h3{color:#112645!important;text-shadow:none!important}#modal>#modal-box.p397>.modal-h .modal-x{border:1px solid #d5e1ea;border-radius:12px;background:#eef4fb;color:#17324d}
+/* ✅ (31/12) «Cambios guardados»: la tarjeta al medio */
+#modal>#modal-box:has(>.gua-h){width:min(100%,560px);max-width:560px}
+#modal-box:has(>.gua-h){position:relative;background:linear-gradient(180deg,#e5f8ef 0,#fff 210px)!important}
+#modal>#modal-box>.modal-h.gua-h{display:block;padding:24px 64px 0!important;background:none!important;border:0!important;box-shadow:none!important;text-align:center}#modal>#modal-box>.gua-h h3{margin:0;font:750 1.42rem/1.2 'Bricolage Grotesque',Inter,sans-serif!important;letter-spacing:-.025em;color:#0a5b41!important;text-shadow:none!important}
+#modal-box>.gua-h .modal-x{position:absolute;top:12px;right:12px;width:42px;height:42px;border:1px solid #d5e1ea;border-radius:12px;background:#fff;color:#17324d}
+#modal-box>.modal-b.gua{padding:12px 24px 22px;background:none;text-align:center}
+.gua-ok{width:76px;margin:0 auto 6px}.gua-ok svg{display:block;width:76px;height:76px;fill:none;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}.gua-ok circle{fill:#0f9d6c;stroke:#c9f0de;stroke-width:6}.gua-ok path{stroke:#fff}
+.gua-c{margin:4px 0 16px}.gua-c b{display:block;font-size:1.08rem;font-weight:800;color:#112c44;overflow-wrap:anywhere}.gua-c span{display:block;margin-top:3px;color:#4b6075;font-size:.92rem}
+.gua h4{margin:0 0 8px;text-align:left;font-size:.88rem;font-weight:750;color:#4b6075}.gua-l{list-style:none;margin:0 0 16px;padding:0;text-align:left;border:1px solid #dbe6ee;border-radius:15px;background:#fff;overflow:hidden}
+.gua-l li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px}.gua-l li+li{border-top:1px solid #e8eff4}.gua-i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#eef5fa;font-size:1rem}
+.gua-t{min-width:0;flex:1;align-self:center}.gua-t>b{display:block;font-size:.95rem;font-weight:700;color:#1b3549;overflow-wrap:anywhere}.gua-da{display:flex;flex-wrap:wrap;gap:2px 9px;margin-top:4px;font-size:.93rem;overflow-wrap:anywhere}.gua-da del{color:#74879a}.gua-da i{font-style:normal;color:#74879a}.gua-da ins{color:#0a7a55;font-weight:750;text-decoration:none}
+.gua-n{margin:0 0 18px;padding:14px 16px;border-radius:14px;background:#eef4f8;color:#33505f;font-size:.98rem}.gua-m{display:flex;gap:10px;margin:0 0 16px;padding:12px 14px;border:1px solid #f1cf8c;border-radius:14px;background:#fff7e6;color:#6d4300;font-size:.92rem;text-align:left}
+.modal .gua-a{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0}.gua-a .btn{flex:1 1 200px;width:auto;min-height:48px;padding:0 16px;font-size:.98rem;font-weight:750;border-radius:13px;box-shadow:none}.gua-a .gua-cli{flex-basis:100%;background:#1fa855;color:#fff}.gua-a .gua-wa{flex-basis:250px;border:1.5px solid #9fd8b9;background:#f1fbf5;color:#0b6b3c}.gua-a .gua-li{flex-basis:130px;background:#0b7f77;color:#fff}
+@media(prefers-reduced-motion:no-preference){.gua-ok circle{animation:gua-c .42s cubic-bezier(.2,1.4,.4,1) both;transform-origin:center}.gua-ok path{stroke-dasharray:34;animation:gua-p .34s .26s ease-out both}.gua-l li{animation:gua-l .32s calc(.2s + .05s*var(--n,1)) ease-out both}.gua-l li:nth-child(2){--n:2}.gua-l li:nth-child(3){--n:3}.gua-l li:nth-child(n+4){--n:4}}
+@keyframes gua-c{from{transform:scale(.3);opacity:0}}@keyframes gua-p{from{stroke-dashoffset:34}}@keyframes gua-l{from{opacity:0;transform:translateY(8px)}}
 </style>
 <script>try{ if(!(navigator.webdriver && !window.CAB3D_PRUEBA)) document.documentElement.classList.add('cab3d'); }catch(e){}</script>
 </head>
@@ -29666,7 +29683,7 @@ function showPagoWhatsapp(id, i, i2){
   var falta=contaFaltaCobrar(p);
   var volver='showContaModal('+JSON.stringify(String(id)).replace(/"/g,'&quot;')+')';
   PAGO_WA_GEN++;                 // §4fp: solo la ventana MÁS NUEVA hace caso al guardado
-  openModal('<div class="modal-h" id="pago-wa-h" style="background:var(--green)"><h3>✅ Guardado</h3>'+
+  openModal('<div class="modal-h" data-centro="1" id="pago-wa-h" style="background:var(--green)"><h3>✅ Guardado</h3>'+
       '<button class="modal-x" onclick="'+volver+'">✕</button></div>'+
     '<div class="modal-b">'+
       '<div id="pago-wa-ok" style="background:var(--green-lt);border:1px solid var(--green-border);border-radius:10px;padding:12px 14px;margin-bottom:12px">'+
@@ -30696,7 +30713,7 @@ function obsRevPreguntar(L, rec, seguir){
       '<small>'+(lib>0 ? ('Cambia la fecha y el turno del pedido (esa tarde quedan '+lib+' lugar'+(lib===1?'':'es')+'). No guarda: después tocá «Guardar».')
                        : ('Cambia la fecha y el turno del pedido. ⚠️ Esa tarde ya está llena ('+us+' de '+lim+'): al guardar te lo va a decir.'))+'</small></div>';
   }
-  openModal('<div class="modal-h" style="background:var(--amber)"><h3>⚠️ Antes de guardar, revisá</h3></div>'+
+  openModal('<div class="modal-h" data-centro="1" style="background:var(--amber)"><h3>⚠️ Antes de guardar, revisá</h3></div>'+
     '<div class="modal-b obsrev-b">'+
       '<div class="obsrev" id="obsrev-lista"><div class="obsrev-s">Las observaciones dicen otra cosa que lo que cargaste:</div>'+
         '<ul>'+L.map(function(x){ return '<li>'+esc(x.t)+'</li>'; }).join('')+'</ul></div>'+
@@ -31003,7 +31020,7 @@ function obsIaPreguntar(L, AV, CMP, rec, seguir){
                        : ('Cambia la fecha y el turno del pedido. ⚠️ Esa tarde ya está llena ('+us+' de '+lim+'): al guardar te lo va a decir.'))+'</small></div>';
   }
   OBS_IA.modal={ av:AV, hechos:0 };
-  openModal('<div class="modal-h" style="background:var(--amber)"><h3>⚠️ Antes de guardar, revisá</h3></div>'+
+  openModal('<div class="modal-h" data-centro="1" style="background:var(--amber)"><h3>⚠️ Antes de guardar, revisá</h3></div>'+
     '<div class="modal-b obsrev-b">'+
       ((L&&L.length) ? ('<div class="obsrev" id="obsrev-lista"><div class="obsrev-s">Las observaciones dicen otra cosa que lo que cargaste:</div>'+
         '<ul>'+L.map(function(x){ return '<li>'+esc(x.t)+'</li>'; }).join('')+'</ul></div>') : '')+
@@ -32507,7 +32524,7 @@ function submitPedido(){
      la vendedora le cambia algo, él tiene que enterarse: si no, el camión sale cargado
      con la lista de antes. El aviso queda pegado al pedido hasta que él toque
      «Ya lo revisé». Ver §4bc en la bitácora. */
-  var _difEdit = (isEdit && prev) ? difPedido(prev, rec) : [];
+  var _difEdit = (isEdit && prev) ? difPedido(prev, rec) : [], _difMas=[]; try{ _difMas=(isEdit && prev) ? difPedidoMas(prev, rec) : []; }catch(eDm){ _difMas=[]; }   // ✅ (31/12) lo que no se ve en la entrega: precios, pagos, datos
   if(isEdit && prev){
     var _modPrev=modDe(prev);
     var _cambios=(teniaRevision(prev)||_modPrev) ? _difEdit : [];
@@ -32817,7 +32834,7 @@ function submitPedido(){
     EDIT_ID=null; resetForm(); refreshDatalists();
     if(wasEdit) volverDeEdicion(_desde); else showView('mis');
     renderColaAviso();
-    openModal('<div class="modal-h"><h3>⏳ Quedó en cola en este dispositivo</h3></div>'+
+    openModal('<div class="modal-h" data-centro="1"><h3>⏳ Quedó en cola en este dispositivo</h3></div>'+
       '<div style="padding:14px 16px;font-size:.9rem;line-height:1.5">'+
       '<p><b>'+esc(rec.cliente||'')+'</b> todavía <b>NO está en la planilla</b>: '+esc(motivo||'sin conexión')+'.</p>'+
       '<p>Se manda solo cuando vuelva la conexión (o cuando ingreses la clave del equipo, si la pide). Hasta entonces <b>las demás computadoras no lo ven</b> y <b>no lo pases al grupo todavía</b>.</p>'+
@@ -32856,7 +32873,7 @@ function submitPedido(){
        guardó, pero no cambió nada de lo que se ve en la lista de entrega» (sin `prev` no hay diferencia
        que mostrar), justo con una entrega recién agendada. Vuelve a Mis pedidos y sale el mensaje para
        el grupo, como cualquier pedido nuevo. */
-    if(wasEdit && !_deBorrador){ volverDeEdicion(_desde); confirmEdicionModal(rec, _cam); fxSello('GUARDADO','ok'); return; }
+    if(wasEdit && !_deBorrador){ volverDeEdicion(_desde); confirmEdicionModal(rec, _cam, _difMas); return; }
     if(wasEdit) volverDeEdicion(_desde);
     showWhatsappModal(rec);
     if(!wasEdit || _deBorrador) fxGuardado(rec);   // ✨ (§4if) la escena va ENCIMA de la ventana de WhatsApp, que queda abajo
@@ -35146,30 +35163,44 @@ function volverDeEdicion(desde){
    pasar la venta: si le agregó un producto o le movió la fecha, el mensaje que la vendedora
    ya había mandado al grupo quedó viejo. */
 function waDesdeEdicion(id){ var p=findById(id); if(p) showWhatsappModal(p, 'closeModal()', true); }
-function confirmEdicionModal(rec, cambios){
-  var m=modDe(rec);
-  cambios=cambios||[];
-  openModal('<div class="modal-h" style="background:var(--green)"><h3>✓ Cambios guardados</h3>'+
-      '<button class="modal-x" onclick="closeModal()">✕</button></div>'+
-    '<div class="modal-b">'+
-      '<p style="font-size:1rem;font-weight:800;margin-bottom:3px">'+esc(rec.cliente||'—')+'</p>'+
-      '<p style="font-size:.82rem;color:var(--muted);margin-bottom:12px">'+
-        (rec.nota?('nota '+esc(rec.nota)):'')+(rec.oc?((rec.nota?' · ':'')+esc(ocEtiq(rec.oc))):'')+'</p>'+
-      (cambios.length
-        ? ('<div style="background:var(--gray-lt);border-radius:9px;padding:10px 13px;font-size:.85rem">'+
-             '<div style="font-weight:700;margin-bottom:5px">Qué cambió</div>'+
-             cambios.map(function(t){ return '<div>'+esc(t)+'</div>'; }).join('')+'</div>')
-        : '<div style="font-size:.85rem;color:var(--muted)">'+(esVentaTienda(rec) ? 'Se guardó.' : 'Se guardó, pero no cambió nada de lo que se ve en la lista de entrega.')+'</div>')+
-      (m ? ('<div style="background:var(--amber-lt);border:1px solid var(--amber-border);border-radius:9px;padding:10px 13px;margin-top:10px;font-size:.83rem;color:#7c4b00">'+
-              '📦 <b>Al almacén le llegó el aviso</b> de que este pedido se modificó, para que revisen el stock de nuevo.</div>') : '')+
-      '<div class="modal-actions" style="margin-top:14px">'+
-        '<button class="btn btn-sm wa-btn" style="width:100%" onclick="'+esc("waDesdeEdicion('"+String(rec.id)+"')")+'">📲 Pasar la venta actualizada</button>'+
+/* ✅ (31/12, dueño, con la captura: «mirá cómo sale mi letrero de editado o guardado… ¿revisaste también eso?») Era un panel de punta a punta de la pantalla para decir una línea, y
+   decía «no cambió nada» cuando se había cambiado un precio, un pago o el NIT. Ahora es una tarjeta al medio: guardado, de quién, y QUÉ cambió, de qué a qué.
+   `data-centro` en la cabecera = esa ventana va al medio también en Mis pedidos (`M25.abre`); una confirmación nueva lo lleva. */
+function difPedidoMas(antes, ahora){
+  var out=[], tx=function(v){ return String(v==null?'':v).replace(/\s+/g,' ').trim(); }, corto=function(v){ v=tx(v); return v.length>70 ? v.slice(0,68)+'…' : v; };
+  var campo=function(ico, nom, a, b){ a=tx(a); b=tx(b); if(a!==b) out.push({ i:ico, t:nom, a:corto(a)||'vacío', b:corto(b)||'vacío' }); };
+  campo('👤','Cliente', antes.cliente, ahora.cliente); campo('📞','Celular', antes.celular, ahora.celular); campo('🧾','N° de nota', antes.nota, ahora.nota);
+  campo('🏷️','Facturar a', antes.facturarA, ahora.facturarA); campo('🏷️','NIT', antes.nit, ahora.nit); campo('🧑‍💼','Vendedor', antes.vendedor, ahora.vendedor); campo('📝','Observaciones', antes.observaciones, ahora.observaciones); campo('🛡️','La garantía a nombre de', antes.garantia, ahora.garantia);
+  campo('🔢','N° del pedido', antes.oc?ocEtiq(antes.oc):'', ahora.oc?ocEtiq(ahora.oc):''); if(esVentaTienda(ahora)) campo('📅','Fecha de la venta', antes.ts?fmtFechaCorta(isoDeTsBolivia(antes.ts)):'', ahora.ts?fmtFechaCorta(isoDeTsBolivia(ahora.ts)):'');
+  if(JSON.stringify(atcDe(antes)||0)!==JSON.stringify(atcDe(ahora)||0)) out.push({ i:'🎧', t:'Datos de la ATC (motivo, detalle, fecha de compra o fotos)' });
+  var A0={}; (antes.productos||[]).forEach(function(x){ A0[prodClave(x)]=x; });
+  (ahora.productos||[]).forEach(function(x){ var v=A0[prodClave(x)]; if(v && esRPT(ahora.oc)){ campo('🏪','Tipo de '+String(x.desc||'').trim(), v.rtipo, x.rtipo); campo('🏪','Nota de '+String(x.desc||'').trim(), v.robs, x.robs); } });
+  if(noSeCobra(ahora) || noSeCobra(antes)) return out;
+  var A={}; (antes.productos||[]).forEach(function(x){ A[prodClave(x)]=x; });
+  (ahora.productos||[]).forEach(function(x){ var v=A[prodClave(x)]; if(!v) return; var a=Number(prodPrecio(v))||0, b=Number(prodPrecio(x))||0; if(Math.abs(a-b)>=0.005) out.push({ i:'💲', t:'Precio de '+String(x.desc||'').trim()+(x.medida?(' '+x.medida):''), a:a?fmtBs(a):'sin precio', b:b?fmtBs(b):'sin precio' }); });
+  var pl=function(p){ return contaPagos(p).filter(function(c){ return Number(c.monto)>0; }).map(function(c){ return cobroMetodoTxt(c)+' '+fmtBs(c.monto); }); }, pa=pl(antes), pb=pl(ahora);
+  if(pa.join('|')!==pb.join('|')) out.push({ i:'💵', t:'Pagos', a:pa.join(' + ')||'ninguno', b:pb.join(' + ')||'ninguno' });
+  else if(String(antes.metodoPago||'')!==String(ahora.metodoPago||'') && Math.abs(envioTotal(antes)-envioTotal(ahora))<0.005) out.push({ i:'💵', t:'Datos del pago (fecha, recibo, quién lo recibió o la foto)' });
+  var ea=envioTotal(antes), eb=envioTotal(ahora); if(Math.abs(ea-eb)>=0.005) out.push({ i:'🚚', t:'Recargo por entrega', a:ea>0?fmtBs(ea):'sin recargo', b:eb>0?fmtBs(eb):'sin recargo' });
+  var ta=ventaTotal(antes), tb=ventaTotal(ahora); if(Math.abs(ta-tb)>=0.005) out.push({ i:'🧮', t:'Total de la venta', a:fmtBs(ta), b:fmtBs(tb) });
+  var sa=contaFaltaCobrar(antes), sb=contaFaltaCobrar(ahora); if(Math.abs(sa-sb)>=0.005) out.push({ i:'⏳', t:'Falta cobrar', a:sa>0.005?fmtBs(sa):'nada', b:sb>0.005?fmtBs(sb):'nada' });
+  return out;
+}
+function confirmEdicionModal(rec, cambios, mas){
+  var m=modDe(rec); cambios=cambios||[]; mas=mas||[]; var n=cambios.length+mas.length, tie=esVentaTienda(rec), id=esc(String(rec.id));
+  var sub=[rec.nota?('Nota '+rec.nota):'', rec.oc?ocEtiq(rec.oc):'', tie ? 'venta de tienda' : (rec.fecha ? ('entrega '+fmtFechaCorta(rec.fecha)+(turnoDe(rec)?(' · '+turnoDe(rec)):'')) : (entregaAConfirmar(rec) ? 'el cliente avisa cuándo' : ''))].filter(Boolean);
+  var fila=function(ico, txt, de, a){ return '<li><span class="gua-i" aria-hidden="true">'+ico+'</span><span class="gua-t"><b>'+esc(txt)+'</b>'+(a!=null ? '<span class="gua-da"><del>'+esc(de)+'</del><i aria-hidden="true">→</i><ins>'+esc(a)+'</ins></span>' : '')+'</span></li>'; };
+  var L=cambios.map(function(c){ var x=String(c).match(/^(\S+)\s+([\s\S]*)$/); return fila(x?x[1]:'✏️', x ? ({ '➕':'Se agregó: ', '➖':'Se sacó: ' }[x[1]]||'')+x[2].charAt(0).toUpperCase()+x[2].slice(1) : c); }).concat(mas.map(function(x){ return fila(x.i, x.t, x.a, x.b); }));
+  openModal('<div class="modal-h gua-h" data-centro="1"><h3>Cambios guardados</h3><button class="modal-x" onclick="closeModal()" aria-label="Cerrar">✕</button></div>'+
+    '<div class="modal-b gua"><div class="gua-ok" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/><path d="M15.5 27l7.2 7.2L37.5 19"/></svg></div>'+
+      '<div class="gua-c"><b>'+esc(rec.cliente||'Sin nombre')+'</b>'+(sub.length?('<span>'+esc(sub.join(' · '))+'</span>'):'')+'</div>'+
+      (n ? ('<h4>'+(n===1?'Cambió una cosa':('Cambiaron '+n+' cosas'))+'</h4><ul class="gua-l">'+L.join('')+'</ul>') : '<p class="gua-n">No hay cambios: los datos del pedido siguen igual que antes.</p>')+
+      (m ? '<p class="gua-m">📦 <span><b>Al almacén le llegó el aviso</b> de que este pedido se modificó, para que revisen el stock de nuevo.</span></p>' : '')+
+      '<div class="modal-actions gua-a">'+
         /* 💬 (§4js, P3) cambió el día o el turno: el mensaje para avisarle al cliente */
-        ((nxClienteVale(rec) && cambios.some(function(t){ return /cambió la fecha|cambió de turno/.test(t); }))
-          ? ('<button class="btn btn-sm" style="width:100%;background:#1fa855;color:#fff;font-weight:800" onclick="'+esc("nxAvisarCambio('"+String(rec.id)+"')")+'">💬 Avisarle al cliente del día nuevo</button>') : '')+
-      '</div>'+
-      '<button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="closeModal()">✓ Listo</button>'+
-    '</div>');
+        ((nxClienteVale(rec) && cambios.some(function(t){ return /cambió la fecha|cambió de turno/.test(t); })) ? ('<button type="button" class="btn gua-cli" onclick="'+esc("nxAvisarCambio('"+String(rec.id)+"')")+'">💬 Avisarle al cliente del día nuevo</button>') : '')+
+        '<button type="button" class="btn gua-wa" onclick="'+esc("waDesdeEdicion('"+String(rec.id)+"')")+'">📲 '+(n?'Pasar la venta actualizada':'Pasar la venta al grupo')+'</button>'+
+        '<button type="button" class="btn btn-primary gua-li" onclick="closeModal()">✓ Listo</button></div></div>');
   try{ if(window.PRACTICA) practicaVestirGuardado(rec, true); }catch(e){}   // 🧪 (271) «de práctica» y lo que hubiera pasado
 }
 
@@ -60961,7 +60992,7 @@ function saldoAvisoServidorAbrir(rec, saldo, lin, nombres, leido){
     var m=document.getElementById('modal'), box=document.getElementById('modal-box');
     SALDO_MODAL_PREVIO=(m && box && m.classList.contains('on')) ? { html:box.innerHTML, ancha:box.classList.contains('ancha') } : null;
     var id=yo.replace(/'/g,'');
-    openModal('<div class="modal-h" style="background:var(--amber)"><h3>⚠️ Mientras guardabas, otro vendedor vendió lo mismo</h3></div>'+
+    openModal('<div class="modal-h" data-centro="1" style="background:var(--amber)"><h3>⚠️ Mientras guardabas, otro vendedor vendió lo mismo</h3></div>'+
       '<div class="modal-b" style="font-size:.9rem;line-height:1.5">'+
         '<ul style="margin:0 0 10px 18px">'+items.join('')+'</ul>'+
         (tranquilos.length ? ('<p>'+esc(tranquilos.join(', '))+': sigue cubierto (el otro vendió para otra fecha).</p>') : '')+
@@ -68028,7 +68059,7 @@ var VN31_NO='.fl-ficha,.clf-box,.v23-ficha,.a24-ficha,.cta-ancha,.p397', VN31_AV
 function vn31Va(){ try{ return vdVa('VN31_PRUEBA'); }catch(e){ return false; } }
 function vn31Vestir(box){
   if(box.classList.contains('vn31') || box.matches(VN31_NO)) return;
-  var hd=box.querySelector(':scope > .modal-h'), h=hd && hd.querySelector('h3'), b=box.querySelector(':scope > .modal-b'); if(!h || !b || hd.matches('.m25-lh,[class*="c22"]')) return;
+  var hd=box.querySelector(':scope > .modal-h'), h=hd && hd.querySelector('h3'), b=box.querySelector(':scope > .modal-b'); if(!h || !b || hd.matches('.m25-lh,.gua-h,[class*="c22"]')) return;
   box.classList.add('vn31'); hd.style.background=''; hd.style.color=''; hd.classList.toggle('vn-av', VN31_AV.test(h.textContent));
   if(h.children.length) return;
   var tx=h.textContent, m=tx.match(/^\s*((?:\p{Extended_Pictographic}|\u200d|\ufe0f)+)\s*/u), r=m ? tx.slice(m[0].length) : tx, i=r.indexOf(' · ');
@@ -68192,7 +68223,7 @@ function showWhatsappModal(rec, volverA, reenvio){
     : '';
   /* 📧 (§4li) En una ATC, el CORREO va primero (como el Excel de la RPT): es lo que la vendedora tiene que mandar. */
   var _correo = _atc ? ((reenvio ? '' : atfBoxHtml(rec, 'auto'))+atcCorreoHtml(rec)) : '';   // 🎧🤖 (16/11, 347) arriba del correo, lo que Claude ve en las fotos
-  var html='<div class="modal-h"><h3>'+(reenvio?'📲 Reenviar la venta':(_rpt?'✅ Reposición guardada':(_atc?'✅ ATC guardada':'✅ Pedido guardado')))+'</h3>'+
+  var html='<div class="modal-h" data-centro="1"><h3>'+(reenvio?'📲 Reenviar la venta':(_rpt?'✅ Reposición guardada':(_atc?'✅ ATC guardada':'✅ Pedido guardado')))+'</h3>'+
       '<button class="modal-x" onclick="'+salir+'">✕</button></div>'+
     '<div class="modal-b">'+
       _excel+_correo+
@@ -68234,7 +68265,7 @@ function guardadoAnchoAbrir(rec, volverA){
   var nP=(rec.productos||[]).filter(function(x){ return x && String(x.desc||'').trim(); }).length, tot=0; try{ tot=Number(ventaTotal(rec))||0; }catch(e){}
   var sal=Number(rec.saldo)||0, tur=normTurno(rec.turno||'');
   var hr=(function(){ try{ return hhmmBolivia(); }catch(e){ var d=new Date(); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); } })();
-  var html='<div class="modal-h"><h3>✅ Pedido guardado</h3><button class="modal-x" onclick="'+salir+'">✕</button></div>'+
+  var html='<div class="modal-h" data-centro="1"><h3>✅ Pedido guardado</h3><button class="modal-x" onclick="'+salir+'">✕</button></div>'+
     '<div class="modal-b p397-b"><div class="p397-g">'+
       '<div class="p397-top"><span class="ok">✓</span><div class="tx"><b>Quedó guardado: '+esc(ocEtiq(rec.oc)||'')+(rec.cliente?(' · '+esc(rec.cliente)):'')+'</b>'+
         '<small>'+[dia, tur?('turno '+esc(tur)):'', nP?(nP+(nP===1?' producto':' productos')):'', 'ya está en la planilla del equipo'].filter(Boolean).join(' · ')+'</small></div>'+
@@ -78576,7 +78607,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-31-c';
+var PANEL_V='2026-12-31-d';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca

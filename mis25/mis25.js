@@ -294,7 +294,7 @@ var P={ pila:[], re:null, prox:null, atras:false, cerr:null, on:false };
 function ladoVa(){ var v=$('view-mis'); return armado && !!v && v.classList.contains('active'); }
 function posLado(){ var b=$('modal-box'), m=b && b.querySelector('.modal-b'); return Math.max(m?m.scrollTop:0, b?b.scrollTop:0); }
 function abre(ov, box){   // la llama `openModal` con la ventana ya puesta; devuelve si va al costado
-  var va=ladoVa(), prox=P.prox; P.prox=null; ov.classList.toggle('m25-lado', va); ov.classList.remove('m25-sale'); clearTimeout(P.tS);
+  var va=ladoVa() && !box.querySelector('.modal-h[data-centro]'), prox=P.prox;   /* ✅ (31/12) una confirmación va al medio, no en un panel de punta a punta */ P.prox=null; ov.classList.toggle('m25-lado', va); ov.classList.remove('m25-sale'); clearTimeout(P.tS);
   if(!va){ P.pila=[]; P.re=null; P.on=false; P.cerr=null; return false; }
   var c=P.cerr; P.cerr=null; if(!P.on && c && performance.now()-c.t<80){ P.pila=c.pila; P.re=c.re; P.y=c.y; } else if(!P.on && !P.atras){ P.pila=[]; P.re=null; }
   if(P.re && !P.atras) P.pila.push({ f:P.re, y:P.y||0 });

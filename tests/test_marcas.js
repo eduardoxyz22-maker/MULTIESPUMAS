@@ -88,8 +88,8 @@ const chk=(l,c,e)=>{ c?PASS++:FAIL++; console.log((c?'✓':'✗'), l, e!=null?('
   await prep(false);
   r = await editarYGuardar("editarDesdeMis('PE')",
                            "document.getElementById('f-garantia').value='Juan';");
-  chk('si no cambió nada de la entrega, lo dice sin inventar',
-      /no cambió nada/i.test(r.modal), r.modal.slice(0,200));
+  chk('si solo cambió la garantía, dice eso (31/12: antes decía «no cambió nada»)',
+      /garantía a nombre de[\s\S]*Juan/i.test(r.modal), r.modal.slice(0,200));
   chk('…y tampoco dice que le avisó al almacén',
       !/almacén le llegó/i.test(r.modal), r.modal.slice(0,200));
 
