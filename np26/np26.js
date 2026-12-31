@@ -60,7 +60,7 @@ function armar(){
   vf.insertBefore(mk('<div id="np-bar" class="np-bar no-print"></div>'), vf.firstChild);
   new MutationObserver(botones).observe($('f-submit'), { childList:true, characterData:true, subtree:true });
   $('f-acuenta').addEventListener('input', function(e){ if(e.isTrusted || document.activeElement===e.target) ADEL=true; });   // borrar el monto para corregirlo no esconde el campo
-  var act=true; new MutationObserver(function(){ var a=vf.classList.contains('active'); if(a && !act) setTimeout(function(){ try{ fpPintar(); fxFormPintar(); }catch(e){} }, 0); act=a; }).observe(vf, { attributes:true, attributeFilter:['class'] });   // al volver de otra pestaña
+  var act=true; new MutationObserver(function(){ var a=vf.classList.contains('active'); if(a && !act) setTimeout(function(){ try{ fpPintar(); fxFormPintar(); }catch(e){} }, 0); if(!a) sacOlvidar(); act=a; }).observe(vf, { attributes:true, attributeFilter:['class'] });   // al volver de otra pestaña
   iconosCampo(); prefPoner(); vf.addEventListener('keydown', seguirCampo);
   vestir(); if(vacio) FORM_NUEVO_BASE=formNuevoHuella(); ARMADO=true; return true;
 }
@@ -85,6 +85,11 @@ function botones(){
 function pagoAhora(){ return segVal('f-pagado')==='SI' ? 2 : ((montoForm('f-acuenta')>0 || ADEL) ? 1 : 0); }
 /* un botón que tocó la persona vale como si lo hubiera escrito: el saldo sigue a los productos y al adelanto (`TOT_AUTO`) */
 function seguirTotal(){ try{ TOT_AUTO.toc=true; $('f-saldo')._mano=false; pintarTotalProds(); }catch(e){} }
+/* el adelanto de un botón: el saldo sigue a los productos. A Eduardo y ROHO nadie les exige que los precios den con la venta: ahí se conserva el total que ya tenía (a cuenta + saldo). */
+function adelanto(v){
+  var a0=montoForm('f-acuenta'), t0=r2(a0+montoForm('f-saldo')), lite=esVendedorLite(V('f-vendedor')); poner('f-acuenta', String(v));
+  if(lite && t0>0.005){ $('f-saldo').value=r2(Math.max(0, t0-(montoForm('f-acuenta')))); $('f-saldo').dispatchEvent(new Event('change',{bubbles:true})); $('f-saldo')._mano=true; } else seguirTotal();
+}
 function poner(id, v){ var e=$(id); e.value=v; e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true})); }
 function clic(q, v){ var b=document.querySelector('#'+q+' button[data-val="'+v+'"]'); if(b && !b.classList.contains('active')) b.click(); }
 /* «Nada todavía» pone el adelanto en 0: se guarda lo que había para que «Dejó un adelanto» lo reponga (también al editar una venta con pagos). */
@@ -93,9 +98,9 @@ function pagoElegir(q){
   if(q===2){ ADEL=false; clic('f-pagado','SI'); }
   else {
     clic('f-pagado','NO');
-    if(q===0 && montoForm('f-acuenta')>0){ var s0=V('f-saldo'); ANT={ de:EDIT_ID||'', a:V('f-acuenta'), s:s0 }; poner('f-acuenta','0'); seguirTotal(); ANT.d=V('f-saldo');
+    if(q===0 && montoForm('f-acuenta')>0){ var s0=V('f-saldo'); ANT={ de:EDIT_ID||'', a:V('f-acuenta'), s:s0 }; adelanto('0'); ANT.d=V('f-saldo');
       if(FORM_COMPS.length){ renderCompForm(true); toast('Subiste un comprobante y ahora no hay ningún pago: si todavía no pagó, quitá la imagen.','err',7000); } }
-    else if(q===1 && ANT && ANT.de===(EDIT_ID||'') && !(montoForm('f-acuenta')>0)){ var igual=V('f-saldo')===ANT.d; poner('f-acuenta', ANT.a); seguirTotal(); if(igual && V('f-saldo')!==ANT.s) poner('f-saldo', ANT.s); ANT=null; }
+    else if(q===1 && ANT && ANT.de===(EDIT_ID||'') && !(montoForm('f-acuenta')>0)){ var igual=V('f-saldo')===ANT.d; adelanto(ANT.a); if(igual && V('f-saldo')!==ANT.s) poner('f-saldo', ANT.s); ANT=null; }
     ADEL=(q===1); }
   pintar(); if(q===1){ var a=$('f-acuenta'); if(a && a.offsetParent){ a.focus({preventScroll:true}); if(!(montoForm(a)>0)) a.select(); } }
 }
@@ -138,8 +143,8 @@ function pasos(){
 var SAC=null;
 function sacado(e){
   var c=e.currentTarget.closest('.prod-card'), d=String((c.querySelector('.prod-desc')||{}).value||'').trim(); if(!d) return; var sig=c.nextElementSibling, caja=c.parentNode; sacOlvidar();
-  setTimeout(function(){ if(c.isConnected) return; var a=mk('<div class="np-des" role="status"><span>Sacaste <b>'+esc(d)+'</b></span><button type="button">'+ic('Undo2')+'Deshacer</button></div>'); document.body.appendChild(a); SAC={ a:a, t:setTimeout(sacOlvidar, 6000) };
-    a.querySelector('button').onclick=function(){ caja.insertBefore(c, sig && sig.parentNode===caja ? sig : null); sacOlvidar(); try{ refreshDelButtons(); pintarTotalProds(); saldoAvisosProgramar(); lpProgramar(); }catch(x){} c.dispatchEvent(new Event('change',{bubbles:true})); c.classList.add('np-vuelve'); fxFormPintar(); }; }, 0);
+  setTimeout(function(){ if(c.isConnected) return; var a=mk('<div class="np-des" role="status"><span>Sacaste <b>'+esc(d)+'</b></span><button type="button">'+ic('Undo2')+'Deshacer</button></div>'); document.body.appendChild(a); SAC={ a:a, t:setTimeout(sacOlvidar, 6000) }; var de=EDIT_ID;
+    a.querySelector('button').onclick=function(){ if(EDIT_ID!==de){ sacOlvidar(); return; } caja.insertBefore(c, sig && sig.parentNode===caja ? sig : null); sacOlvidar(); try{ refreshDelButtons(); pintarTotalProds(); saldoAvisosProgramar(); lpProgramar(); }catch(x){} c.dispatchEvent(new Event('change',{bubbles:true})); c.classList.add('np-vuelve'); fxFormPintar(); }; }, 0);
 }
 function sacOlvidar(){ if(SAC){ clearTimeout(SAC.t); SAC.a.remove(); SAC=null; } }
 /* 📍 las zonas a las que más vende esta persona, a un toque */
@@ -147,25 +152,25 @@ var ZON={};
 function zonas(){
   var c=$('np-zon'), v=nombreCanonico(V('f-vendedor')||''); if(!c){ c=mk('<div id="np-zon" class="np-chips" role="group" aria-label="Zonas a las que más vendés"></div>'); campo('f-zona').appendChild(c); c.addEventListener('click', function(e){ var b=e.target.closest('button'); if(b) poner('f-zona', b.textContent); }); }
   var k=v+'|'+(STATE||[]).length; if(ZON.k!==k){ var n={}, nom={}; (STATE||[]).forEach(function(p){ if(!p || !p.zona || esFilaSistema(p) || esRPT(p.oc) || (v && !mismoVendedor(p.vendedor, v))) return; var z=normNombre(p.zona); if(!z || /^(tienda|roho|por confirmar|no\b)/i.test(z)) return; n[z]=(n[z]||0)+1; nom[z]=nom[z]||zonaCanonica(p.zona)||p.zona; }); ZON={ k:k, L:Object.keys(n).sort(function(a,b){ return n[b]-n[a]; }).slice(0,5).map(function(z){ return nom[z]; }) }; }
-  var hoy=normNombre(V('f-zona')); c.hidden=!ZON.L.length || !!VENTA_TIENDA || docTipoSel()==='RPT' || docTipoSel()==='COT'; html(c, ZON.L.map(function(z){ var on=normNombre(z)===hoy; return '<button type="button" aria-pressed="'+(on?'true':'false')+'">'+esc(z)+'</button>'; }).join(''));
+  var hoy=normNombre(V('f-zona')); c.hidden=!v || !ZON.L.length || !!VENTA_TIENDA || docTipoSel()==='RPT' || docTipoSel()==='COT'; html(c, ZON.L.map(function(z){ var on=normNombre(z)===hoy; return '<button type="button" aria-pressed="'+(on?'true':'false')+'">'+esc(z)+'</button>'; }).join(''));
 }
 /* 💵 el adelanto de un toque */
 function mitad(o){
-  var c=$('np-mit'); if(!c){ c=mk('<div id="np-mit" class="np-chips"></div>'); $('f-acuenta').closest('.field').appendChild(c); c.addEventListener('click', function(e){ var b=e.target.closest('button'); if(b){ poner('f-acuenta', b.dataset.m); seguirTotal(); fxFormPintar(); } }); }
-  var ok=pagoAhora()===1 && o.tot>0 && !EDIT_ID; c.hidden=!ok; if(ok) html(c, [[2,'La mitad'],[3,'Un tercio']].map(function(x){ var m=Math.round(o.tot/x[0]); return '<button type="button" data-m="'+m+'" aria-pressed="'+(Math.abs(o.acu-m)<0.005?'true':'false')+'">'+x[1]+' · '+bs(m)+'</button>'; }).join(''));
+  var c=$('np-mit'); if(!c){ c=mk('<div id="np-mit" class="np-chips"></div>'); $('f-acuenta').closest('.field').appendChild(c); c.addEventListener('click', function(e){ var b=e.target.closest('button'); if(b){ adelanto(b.dataset.m); fxFormPintar(); } }); }
+  var ok=pagoAhora()===1 && o.tot>0 && !EDIT_ID && !o.ps.some(function(x){ return x.falta; }); c.hidden=!ok; if(ok) html(c, [[2,'La mitad'],[3,'Un tercio']].map(function(x){ var m=Math.round(o.tot/x[0]); return '<button type="button" data-m="'+m+'" aria-pressed="'+(Math.abs(o.acu-m)<0.005?'true':'false')+'">'+x[1]+' · '+bs(m)+'</button>'; }).join(''));
 }
 /* ⌨️ Enter pasa al campo que sigue (nunca guarda) */
 function seguirCampo(e){
   if(e.key!=='Enter' || e.isComposing || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || !np26On()) return; var t=e.target; if(!t.matches('input:not([type=checkbox]):not([type=file]),select') || !t.closest('.fp-cuerpo')) return;
-  e.preventDefault(); var L=[].slice.call(document.querySelectorAll('#view-form .fp-cuerpo :is(input:not([type=checkbox]):not([type=file]):not([type=date]),select,textarea)')).filter(function(x){ return x.offsetParent && !x.disabled && !x.readOnly && !x.closest('.np-ex'); });
-  var i=L.indexOf(t), s=null; for(var j=i+1;j<L.length;j++){ var x=L[j]; if(x.classList.contains('prod-codigo')) continue; if(!String(x.value||'').trim() || x.classList.contains('prod-cant') || x.id==='f-acuenta'){ s=x; break; } } s=s||L[i+1]; if(!s) return;
+  var L=[].slice.call(document.querySelectorAll('#view-form .fp-cuerpo :is(input:not([type=checkbox]):not([type=file]),select,textarea)')).filter(function(x){ return x.offsetParent && !x.disabled && !x.readOnly && !(x.closest('.np-ex') && !x.closest('.np-ex.on')); });
+  var i=L.indexOf(t), s=null; if(i<0) return; e.preventDefault(); for(var j=i+1;j<L.length;j++){ var x=L[j]; if(x.classList.contains('prod-codigo')) continue; if(!String(x.value||'').trim() || x.classList.contains('prod-cant') || x.id==='f-acuenta'){ s=x; break; } } s=s||L[i+1]; if(!s) return;
   s.focus({preventScroll:true}); if(s.select && s.tagName!=='SELECT') try{ s.select(); }catch(_e){} var r=s.getBoundingClientRect(); if(r.top<170 || r.bottom>innerHeight-110) window.scrollTo({ top:window.scrollY+r.top-innerHeight*.36, behavior:quieto()?'auto':'smooth' });
 }
 /* 🧠 Pegar el mensaje del cliente: lee celular, nombre, NIT, ubicación, zona, dirección y productos, y llena SOLO lo vacío. Se lee acá mismo: no sale de este aparato. */
 function leerMensaje(tx){
   var R={ productos:[] }, t=String(tx||'').replace(/\r/g,''), L=t.split('\n').map(function(x){ return x.trim(); }).filter(Boolean), m;
   if((m=t.match(/https?:\/\/[^\s]*(?:maps|goo\.gl|waze)[^\s]*/i))) R.maps=m[0].replace(/[).,;]+$/,''); else if((m=t.match(/-1[678]\.\d{3,}\s*,\s*-6[234]\.\d{3,}/))) R.maps=m[0]; else if((m=t.match(/\b[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3}\b/))) R.maps=m[0];
-  var s=t.replace(/https?:\/\/\S+/g,' '); if((m=s.match(/(?:^|[^\d])(?:\+?591[\s-]?)?([67](?:[\s-]?\d){7})(?!\d)/))) R.celular=m[1].replace(/\D/g,'');
+  var s=t.replace(/https?:\/\/\S+/g,' '); var sc=s.replace(/\b(?:nit|c\.?i\.?|carnet)\b[^\d\n]{0,6}\d{5,13}/ig,' '); if((m=sc.match(/(?:^|[^\d])(?:\+?591[\s-]?)?([67](?:[\s-]?\d){7})(?!\d)/))) R.celular=m[1].replace(/\D/g,'');
   if((m=s.match(/\b(?:nit|c\.?i\.?|carnet)\b[^\d\n]{0,6}(\d{5,13})/i))) R.nit=m[1];
   var tras=function(re){ for(var i=0;i<L.length;i++){ var k=L[i].match(re); if(k && k[1].trim()) return k[1].trim().replace(/[.,;]+$/,''); } return ''; };
   R.cliente=tras(/^(?:cliente|nombre(?:\s+y\s+apellido|\s+completo)?|a nombre de|soy|mi nombre es|recibe)\s*(?:es\s*)?[:\-]?\s+([a-záéíóúñ' ]{4,50})/i); R.facturar=tras(/^(?:factura(?:r)?\s*(?:a(?:\s+nombre\s+de)?)?|raz[oó]n social)\s*[:\-]\s*(.{3,60})/i); if(R.facturar) R.facturar=R.facturar.replace(/\s*[,\-]?\s*\bnit\b.*$/i,'');
@@ -173,8 +178,8 @@ function leerMensaje(tx){
   R.zona=tras(/^zona\s*[:\-]?\s*(.{3,40})/i); if(!R.zona){ var N=' '+normNombre(s)+' ', best=''; try{ zonasDeLista(STATE).forEach(function(z){ var k=normNombre(z); if(k.length>4 && N.indexOf(' '+k+' ')>=0 && k.length>best.length){ best=k; R.zona=z; } }); }catch(e){} }
   L.forEach(function(x){ if(/https?:|^(?:cliente|nombre|direcci|dir\b|zona|nit|factur|cel|tel)/i.test(x)) return;
     var cod=(x.match(/\b(CH\d{3,4}|COLT?\d{3,5})\b/i)||[])[1], med=/\d{2,3}\s*(?:cm)?\s*[x×*]\s*\d{2,3}|\d\s*(?:plz|plaza|pl\b)/i.test(x) ? medidaDeTexto(x) : ''; if((!cod && !med) || x===R.direccion || /^(?:calle|c\/|av\.?|avenida|barrio|b\/|condominio|edificio)\b/i.test(x)) return; var y=x.replace(/^[\-•*·]+\s*/,''), q=1, pr=0, k=y.match(/^(\d{1,2})\s*(?:x\s+|un(?:idad(?:es)?)?\.?\s+|\s+)(?=[a-záéíóúñ])/i); if(k && !/^\d+\s*(?:plz|plaza|pl\b)/i.test(y)){ q=+k[1]; y=y.slice(k[0].length); }
-    if((k=y.match(/(?:bs\.?\s*([\d.,]+)|([\d.,]+)\s*bs)/i))){ pr=parseMonto(k[1]||k[2]); y=y.replace(k[0],' '); }
-    y=y.replace(/\b(?:CH\d{3,4}|COLT?\d{3,5})\b/i,' ').replace(/\d{2,3}\s*(?:cm)?\s*[x×*]\s*\d{2,3}\s*(?:cm)?/i,' ').replace(/\d+(?:[.,]\d+)?\s*(?:plz|plazas?|pl)\b\.?/i,' ').replace(/\b(?:un|una|dos|de|quiero|necesito|por favor)\b/gi,' ').replace(/[\-–,:;()]+/g,' ').replace(/\s+/g,' ').trim();
+    y=y.replace(/\b(?:CH\d{3,4}|COLT?\d{3,5})\b/i,' ').replace(/\d{2,3}\s*(?:cm)?\s*[x×*]\s*\d{2,3}\s*(?:cm)?/i,' ').replace(/\d+(?:[.,]\d+)?\s*(?:plz|plazas?|pl)\b\.?/i,' '); if((k=y.match(/\bbs\.?\s*(\d[\d.,]*)/i) || y.match(/(\d[\d.,]*)\s*(?:bs|bolivianos)\b/i))){ pr=parseMonto(k[1].replace(/[.,]+$/,'')); y=y.replace(k[0],' '); }
+    y=y.replace(/\bc\/u\b.*$/i,' ').replace(/\b(?:un|una|dos|de|quiero|necesito|por favor)\b/gi,' ').replace(/[\-–,:;()]+/g,' ').replace(/\s+/g,' ').trim();
     if(/\bdos\b/i.test(x)) q=Math.max(q,2); if(!cod && y.length<3) return; var u=notaLeerProdUno({ codigo:cod||'', desc:y.toUpperCase(), descripcion:y.toUpperCase(), producto:y.toUpperCase(), medida:med||'', cant:q, cantidad:q, precio:pr, precioUnit:pr, precio_unitario:pr }); if(u && u.desc) R.productos.push(u); });
   return R;
 }
@@ -203,7 +208,7 @@ function controlar(p, prev, falta, cob){
 /* 💬 el resumen para que el cliente confirme ANTES de guardar: se copia, el panel no manda nada */
 function paraCliente(p, falta){
   var L=['Hola'+(p.cliente?' '+String(p.cliente).split(' ')[0].toLowerCase().replace(/^./,function(c){ return c.toUpperCase(); }):'')+', te confirmo tu pedido:','']; (p.productos||[]).forEach(function(x){ L.push('• '+(Number(x.cant)||1)+' × '+x.desc+(x.medida?' ('+x.medida+')':'')); }); L.push('');
-  if(p.fecha && !entregaAConfirmar(p)) L.push('Entrega: '+dia(p.fecha).toLowerCase()+(p.turno?', a la '+(normTurno(p.turno)==='PM'?'tarde':'mañana'):'')); if(p.direccion||p.zona) L.push('Dirección: '+[p.direccion,p.zona].filter(Boolean).join(', ')); L.push('Total: '+bs(ventaTotal(p))); if(contaCobrado(p)>0.005) L.push('Ya pagaste: '+bs(contaCobrado(p))); if(falta>0.005) L.push('Te queda por pagar: '+bs(falta)); L.push('','¿Está todo bien?'); return L.join('\n');
+  if(p.fecha && !entregaAConfirmar(p)) L.push('Entrega: '+dia(p.fecha).toLowerCase()+(p.turno?', a la '+(normTurno(p.turno)==='PM'?'tarde':'mañana'):'')); if(p.direccion||p.zona) L.push('Dirección: '+[p.direccion,p.zona].filter(Boolean).join(', ')); L.push('Total de los productos: '+bs(ventaTotal(p))); if(envioTotal(p)>0.005) L.push('Envío: '+bs(envioTotal(p))+(envioPorCobrar(p)>0.005?'':' (ya pagado)')); if(contaCobrado(p)>0.005) L.push('Ya pagaste de los productos: '+bs(contaCobrado(p))); if(falta>0.005) L.push('Te queda por pagar'+(envioPorCobrar(p)>0.005?', con el envío':'')+': '+bs(falta)); L.push('','¿Está todo bien?'); return L.join('\n');
 }
 function copiar(tx, b){ var ok=function(){ b.classList.add('ok'); b.innerHTML=ic('Check')+'<span>Copiado</span>'; setTimeout(function(){ if(b.isConnected){ b.classList.remove('ok'); b.innerHTML=ic('MessageCircle')+'<span>Copiar para el cliente</span>'; } }, 2200); }, mal=function(){ try{ var t=document.createElement('textarea'); t.value=tx; b.parentNode.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); ok(); }catch(e){ toast('No se pudo copiar.','err'); } }; try{ navigator.clipboard.writeText(tx).then(ok, mal); }catch(e){ mal(); } }
 /* dibujitos adentro de los campos */
@@ -241,7 +246,7 @@ function pintar(){
   if(!np26On() || !$('view-form').classList.contains('active')) return;
   if(!armar()) return;
   document.documentElement.classList.add('np26');
-  if(EDIT_ID!==pintar._e){ pintar._e=EDIT_ID; ADEL=false; ['np-gar','np-fac'].forEach(function(i){ $(i)._mano=null; }); }
+  if(EDIT_ID!==pintar._e){ pintar._e=EDIT_ID; sacOlvidar(); ADEL=false; ['np-gar','np-fac'].forEach(function(i){ $(i)._mano=null; }); }
   barra(); botones(); vestir(); camCel(); pasos(); zonas(); mirar(); if($('np-peg') && !puedePegar()) $('np-peg').remove();
   var ti=!!VENTA_TIENDA, t3=document.querySelector('#fp-3 .fp-cab b'), n3=ti?'Garantía y factura':(docTipoSel()==='ATC'?'Recojo':'Entrega'); if(t3.textContent!==n3) t3.textContent=n3;
   var s0=document.querySelector('#np-tres [data-q="0"] small'), n0=ti?'queda debiendo':'paga al recibir'; if(s0.textContent!==n0) s0.textContent=n0;
