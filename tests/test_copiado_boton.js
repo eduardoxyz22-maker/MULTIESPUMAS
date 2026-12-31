@@ -53,7 +53,7 @@ const PREP = () => {
     return page;
   };
   const medir = (page, id) => page.evaluate((id) => { var b=document.getElementById(id); if(!b) return null; var r=b.getBoundingClientRect();
-    return { txt:b.innerText.replace(/\s+/g,' ').trim(), w:Math.round(r.width), h:Math.round(r.height), ok:b.classList.contains('cp-ok'), bg:getComputedStyle(b).backgroundColor, html:b.innerHTML, sw:b.style.width }; }, id);
+    return { txt:b.innerText.replace(/\s+/g,' ').trim(), w:b.offsetWidth, h:b.offsetHeight, ok:b.classList.contains('cp-ok'), bg:getComputedStyle(b).backgroundColor, html:b.innerHTML, sw:b.style.width }; }, id);
 
   console.log('\n── 1. Sin la bandera ──');
   let page = await nueva(false);
