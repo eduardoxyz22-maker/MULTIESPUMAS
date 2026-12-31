@@ -12005,7 +12005,56 @@ function uid(){ return 'p'+Date.now().toString(36)+Math.floor(Math.random()*1e6)
 function upsert(rec){ dibOlvidar(); for(var i=0;i<STATE.length;i++){ if(STATE[i].id===rec.id){ STATE[i]=rec; return; } } STATE.unshift(rec); }
 
 function getPending(){ try{ return JSON.parse(localStorage.getItem(LS_PEND))||[]; }catch(e){ return []; } }
-function setPending(a){ var M=null; try{ M=imColaCalcular(a); }catch(e){} try{ lsPoner(LS_PEND, JSON.stringify(a)); }catch(e){} if(M) try{ lsPoner(IM_COLA_K, JSON.stringify(M)); }catch(e){} }
+function setPending(a){
+  var M=null, antes=null, J=JSON.stringify(a); try{ M=imColaCalcular(a); }catch(e){} try{ antes=getPending(); }catch(e){}
+  try{ lsPoner(LS_PEND, J); }catch(e){} if(M) try{ lsPoner(IM_COLA_K, JSON.stringify(M)); }catch(e){}
+  try{ if(antes && localStorage.getItem(LS_PEND)===J) resgAnotar(antes, a); }catch(e){}
+}
+/* 🧷 (31/12, dueño: «arregla lo de los pedidos») EL RESGUARDO DE LO QUE ESPERA MANDARSE. La cola (`LS_PEND`) es UNA lista para todas las pestañas: cada una la
+   lee, le suma lo suyo y la escribe entera. Con dos pestañas guardando casi a la vez sin internet, la segunda todavía no veía lo de la primera (el navegador tarda
+   un instante en mostrárselo) y se lo pisaba: ese pedido o pago se perdía. La cola sigue igual; además cada fila deja su copia en un lugar propio
+   (`me_pend_r:<huella>`), que nadie más escribe:
+   · se borra cuando la fila sale de la cola o cuando el servidor contestó por ESE texto (`resgQuitar`), aunque otra pestaña la haya sacado antes de la lista;
+   · `resgRevisar` (cada 30 s y al abrir): una copia de más de RESG_MS que no está en la cola ni en camino vuelve a la cola y sale por el camino de siempre (con su
+     sello: si otro cambió el pedido, el servidor lo dice). Con otra versión MÁS NUEVA del mismo pedido en la cola, vale la nueva.
+   Solo pedidos, ventas, ATC y retiros: las filas del sistema (stock, tildes, días cerrados) ya se juntan con la planilla y una copia vieja las desharía. En práctica,
+   nada. `tests/test_cola_dos_pestanas.js`. */
+var RESG_K='me_pend_r:', RESG_MS=60000;
+function resgVa(p){ return !!p && p.id!=null && !window.PRACTICA && (!esFilaSistema(p) || esFilaRetiro(p)); }
+function resgClave(txt){ return RESG_K+huellaId(txt); }
+function resgAnotar(antes, ahora){
+  if(window.PRACTICA) return; var A={}, B={}, t=Date.now();
+  (antes||[]).forEach(function(p){ A[JSON.stringify(p)]=1; });
+  (ahora||[]).forEach(function(p, i){ var x=JSON.stringify(p); B[x]=1; if(resgVa(p) && (!A[x] || localStorage.getItem(resgClave(x))==null)) lsPoner(resgClave(x), '{"t":'+(t+i)+',"r":'+x+'}'); });
+  Object.keys(A).forEach(function(x){ if(!B[x]) localStorage.removeItem(resgClave(x)); });
+}
+function resgQuitar(txt){ if(txt && !window.PRACTICA) try{ localStorage.removeItem(resgClave(txt)); }catch(e){} }
+function resgTodos(){
+  var L=[]; if(window.PRACTICA) return L;
+  try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(!k || k.indexOf(RESG_K)!==0) continue; var o=null; try{ o=JSON.parse(localStorage.getItem(k)); }catch(e){} if(o && o.r && o.r.id!=null) L.push({ k:k, t:Number(o.t)||0, r:o.r }); } }catch(e2){}
+  return L.sort(function(a,b){ return a.t-b.t; });
+}
+function resgQuitarId(id){ resgTodos().forEach(function(o){ if(String(o.r.id)===String(id)) try{ localStorage.removeItem(o.k); }catch(e){} }); }
+function resgRevisar(){
+  if(window.PRACTICA) return 0;
+  var R=resgTodos(); if(!R.length) return 0;
+  var cola=getPending(), en={}, t={}, van=[], fuera={}, ahora=Date.now(), bor={}; try{ bor=borrarPendLeer()||{}; }catch(e){}
+  cola.forEach(function(p){ en[JSON.stringify(p)]=1; });
+  R.forEach(function(o){ if(en[JSON.stringify(o.r)]) t[String(o.r.id)]=Math.max(t[String(o.r.id)]||0, o.t); });
+  R.forEach(function(o){
+    var id=String(o.r.id), x=JSON.stringify(o.r); if(en[x] || ahora-o.t<RESG_MS) return;
+    if(SAVE_EN_VUELO[id] || SAVE_EN_ESPERA[id]) return;
+    if(bor[id] || borradoAqui(id) || (t[id] && t[id]>=o.t)){ localStorage.removeItem(o.k); return; }   // lo borraron, o en la cola hay una versión más nueva
+    van=van.filter(function(z){ return String(z.id)!==id; }); van.push(o.r); fuera[id]=1;                 // de dos copias perdidas del mismo pedido, la más nueva
+  });
+  if(!van.length) return 0;
+  setPending(cola.filter(function(p){ return !(p && fuera[String(p.id)]); }).concat(van));   // una fila de la lista SIN su copia ya había quedado atrás de otra más nueva
+  try{ updateFooter(); }catch(e){}
+  return van.length;
+}
+function resgTic(){ var n=0; try{ n=resgRevisar(); }catch(e){} if(n && CONNECTED) try{ flushPending(); }catch(e){} }
+setInterval(resgTic, 30000); setTimeout(resgTic, 6000);
+
 /* 📷 (14/12, revisión de Fable) Lo que ESTA página puso en la cola lleva `im` (lee hasta 10 fotos); lo que dejó en la cola una página VIEJA
    (que lee 4 por pago y 2 por ATC) sale SIN `im`: si recortó fotos, el servidor 2026-12-14-a contesta `actualizar` (motivo `fotos`) y se saca
    de la cola con aviso, en vez de entrar con el `im` de esta página. Se anota la huella del texto exacto de cada fila que esta página escribió
@@ -12087,6 +12136,7 @@ function forzarColaEs(rec){ var m=forzarColaLeer(), t=m[String(rec&&rec.id)]; re
 function forzarColaOlvidar(id){ try{ var m=forzarColaLeer(); if(m[String(id)]==null) return; delete m[String(id)]; localStorage.setItem(LS_FORZAR_COLA, JSON.stringify(m)); }catch(e){} }
 function colaQuitarExacta(txt){
   if(!txt) return;
+  resgQuitar(txt);
   setPending(getPending().filter(function(p){ return JSON.stringify(p)!==txt; }));
   updateFooter();
 }
@@ -13166,7 +13216,7 @@ function apiSaveAhora(rec, opts){
         var altaP=getPending().map(function(q){ return q && q._altaPendiente ? q._altaPendiente : q; }).filter(function(q){ return q && String(q.id)===String(rec.id) && !(Number(q.rev)>0) && mismoContenido(q, res.pedido); })[0];
         if(altaP){
           var altaTxt=JSON.stringify(altaP);
-          setPending(getPending().filter(function(q){ return !(q && String(q.id)===String(rec.id) && JSON.stringify(q)===altaTxt); }));
+          resgQuitar(altaTxt); setPending(getPending().filter(function(q){ return !(q && String(q.id)===String(rec.id) && JSON.stringify(q)===altaTxt); }));
           rec.rev=res.pedido.rev;
           return apiSaveAhora(rec, Object.assign({}, opts||{}, { _altaPropia:1 }));
         }
@@ -13685,6 +13735,7 @@ function flushPending(){
       }, function(){});
     });
   },Promise.resolve()).then(function(){
+    Object.keys(listos).forEach(function(k){ resgQuitar(listos[k]); });
     setPending(getPending().filter(function(p){ var e=listos[String(p&&p.id)]; return !(e && JSON.stringify(p)===e); }));
     updateFooter();
     if(fotosRelee) setTimeout(imColaTraerDelServidor, 0);   // 📷 (14/12, 3ª revisión) con la fila rechazada YA fuera de la cola
@@ -32592,7 +32643,7 @@ function submitPedido(){
   }
   var sacarEnvioForm=function(){
     // Solo esta foto. Otra pestaña puede haber dejado una corrección más nueva del mismo id.
-    setPending(getPending().filter(function(p){ return JSON.stringify(p)!==_enviadoForm; }));
+    resgQuitar(_enviadoForm); setPending(getPending().filter(function(p){ return JSON.stringify(p)!==_enviadoForm; }));
     try{ apartoColaOlvidar(rec.id, _enviadoForm); }catch(eA){}
     updateFooter();
   };
@@ -35134,7 +35185,7 @@ function realDelete(id){
     try{ updateFooter(); }catch(eF){}
   };
   STATE=STATE.filter(function(p){return p.id!==id;});
-  setPending(getPending().filter(function(p){return p.id!==id;}));
+  setPending(getPending().filter(function(p){return p.id!==id;})); resgQuitarId(id);
   BORRADO_AQUI[String(id)]=Date.now();      // (26/09) una lectura vieja no lo vuelve a poner (ver `borradoAqui`)
   // Refrescar TODO: si no, el pedido borrado seguía apareciendo en la lista de carga,
   // en Mis pedidos, en el panel del chofer, en el mapa y —desde que se puede borrar
@@ -36055,7 +36106,7 @@ function borrarConDeshacer(id){
     return realDelete(id);
   }
   STATE=STATE.filter(function(p){ return p.id!==id; });
-  if(cola.length) setPending(getPending().filter(function(q){ return !(q && q.id===id); }));   // si no, la cola lo volvía a poner en pantalla
+  resgQuitarId(id); if(cola.length) setPending(getPending().filter(function(q){ return !(q && q.id===id); }));   // si no, la cola lo volvía a poner en pantalla
   BORRADO_AQUI[String(id)]=Date.now();
   deshRepintar();
   deshOfrecer('🗑 '+(copia.cliente||'El pedido')+(copia.oc ? (' · '+copia.oc) : '')+': se borra en 5 segundos', function(){
