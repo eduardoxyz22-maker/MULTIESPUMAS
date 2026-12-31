@@ -19,6 +19,7 @@ function crear(opts={}){
     </div>
   </div>
   <button type="button" class="c31-x" aria-label="Cerrar felicitación">×</button>
+  <button type="button" class="c31-son" aria-pressed="false"></button>
  </div>`;
  doc.body.append(dialog);
  const cv=dialog.querySelector('canvas'),c=cv.getContext('2d'),nombre=dialog.querySelector('em');
@@ -72,11 +73,13 @@ function crear(opts={}){
  }
  function latido(now){
   if(!dialog.open||fin||pausa||doc.hidden||rm.matches||opts.manual)return;
-  if(!ultimo||now-ultimo>32){if(ultimo)t+=Math.min(.11,(now-ultimo)/1000);ultimo=now;dibujar(t)}
+  if(!ultimo||now-ultimo>32){if(suena()&&musica.currentTime>0)t=.08+musica.currentTime;else if(ultimo)t+=Math.min(.11,(now-ultimo)/1000);ultimo=now;dibujar(t)}
   raf=requestAnimationFrame(latido)
  }
+ let sigue=false;
  function sincronizar(){
   cancelAnimationFrame(raf);ultimo=0;
+  if(doc.hidden){if(suena()&&!baja){sigue=true;musica.pause()}}else if(sigue){sigue=false;if(dialog.open)sonar()}
   if(!dialog.open)return;
   if(rm.matches)t=.48;
   dibujar(t);latido(performance.now())
@@ -84,7 +87,7 @@ function crear(opts={}){
  function cerrar(){
   cancelAnimationFrame(raf);
   if(dialog.open)dialog.close();
-  nombre.textContent='';
+  apagar();nombre.textContent='';
  }
  function salir(){cerrar();persona=null;clave=''}
  function mostrar(seg){t=seg;dibujar(t)}
@@ -106,16 +109,39 @@ function crear(opts={}){
   nombre.textContent=persona+'!';t=.08;
   dialog.showModal();dialog.scrollTop=0;
   if(!opts.manual)marcar(clave);
+  callada=mudo();if(musica)musica.currentTime=0;pinta();if(!callada)sonar();
   sincronizar();return true
  }
  function entrar(usuario,ts=Date.now()){return activar(usuario)&&abrir(ts,true)}
+ /* 🎺🎆 (30/12; dueño: «para el festejo de mañana no le pusimos música ni el sonido de los fuegos artificiales») `fiesta.mp3`: música propia, cohetes,
+    gente y corcho (hechos con ElevenLabs), mezclados para que cada estallido suene cuando se ve: mientras suena, el dibujo sigue el reloj del audio.
+    El navegador puede no dejar sonar al abrir: suena con el primer toque en la tarjeta (menos en los botones de cerrar) o con el botón 🔊. Lo calla
+    el 🔇 de Bloki (`me_asis_mudo`), el mismo de todo el panel. Al cerrar se apaga de a poco. Playwright: solo con `ANIO27_SON`. */
+ let musica=null,baja=0,callada=false;
+ const bSon=dialog.querySelector('.c31-son'),bocina='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/>';
+ const suena=()=>!!musica&&!musica.paused&&!musica.ended;
+ function pinta(){const s=suena();bSon.innerHTML=bocina+(s?'<path d="M15.5 8.500a5 5 0 0 1 0 7"/><path d="M18.500 5.500a9 9 0 0 1 0 13"/></svg>':'<path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg><span>Tocá para escuchar</span>');bSon.setAttribute('aria-label',s?'Silenciar la música':'Escuchar la música');bSon.setAttribute('aria-pressed',String(s));bSon.classList.toggle('c31-llama',!s&&!callada)}
+ function mudo(){try{return localStorage.getItem('me_asis_mudo')==='1'}catch{return false}}
+ function sonar(){
+  if(navigator.webdriver&&!w.ANIO27_SON)return;
+  if(!musica){musica=new Audio(datos['fiesta.mp3']||new URL('../fiesta.mp3?v=1',dir).href);['play','pause','ended'].forEach(e=>musica.addEventListener(e,pinta))}
+  clearInterval(baja);baja=0;musica.volume=.85;
+  const p=musica.play();if(p&&p.catch)p.catch(()=>pinta())
+ }
+ function apagar(){
+  if(!musica)return;clearInterval(baja);
+  if(musica.paused){musica.currentTime=0;return}
+  baja=setInterval(()=>{const v=musica.volume-.09;if(v>0)musica.volume=v;else{clearInterval(baja);baja=0;musica.pause();musica.currentTime=0}},50)
+ }
+ bSon.addEventListener('click',ev=>{ev.stopPropagation();if(suena()){callada=true;musica.pause()}else{callada=false;if(musica&&musica.ended)musica.currentTime=0;sonar()}});
+ dialog.addEventListener('pointerdown',ev=>{if(!callada&&!suena()&&!musica?.ended&&!mudo()&&!ev.target.closest('button'))sonar()});
  const resize=()=>dibujar(t);
- dialog.querySelectorAll('button').forEach(el=>el.addEventListener('click',cerrar));
- dialog.addEventListener('close',()=>{if(!dialog.open){cancelAnimationFrame(raf);nombre.textContent=''}});
+ dialog.querySelectorAll('.c31-ok,.c31-x').forEach(el=>el.addEventListener('click',cerrar));
+ dialog.addEventListener('close',()=>{if(!dialog.open){cancelAnimationFrame(raf);apagar();nombre.textContent=''}});
  dialog.addEventListener('cancel',ev=>{ev.preventDefault();cerrar()});
  rm.addEventListener('change',sincronizar);doc.addEventListener('visibilitychange',sincronizar);w.addEventListener('resize',resize);
- function destruir(){fin=true;salir();dialog.remove();rm.removeEventListener('change',sincronizar);doc.removeEventListener('visibilitychange',sincronizar);w.removeEventListener('resize',resize)}
- return {entrar,activar,abrir,salir,cerrar,destruir,mostrar,listo,pausar(valor){pausa=valor;sincronizar()},get abierta(){return dialog.open}}
+ function destruir(){fin=true;salir();clearInterval(baja);if(musica){musica.pause();musica.removeAttribute('src')}dialog.remove();rm.removeEventListener('change',sincronizar);doc.removeEventListener('visibilitychange',sincronizar);w.removeEventListener('resize',resize)}
+ return {entrar,activar,abrir,salir,cerrar,destruir,mostrar,listo,pausar(valor){pausa=valor;sincronizar()},get abierta(){return dialog.open},get sonando(){return suena()}}
 }
 w.Saludo31={crear};
 })(window);

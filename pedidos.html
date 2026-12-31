@@ -78182,7 +78182,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2026-12-30-l';
+var PANEL_V='2026-12-30-m';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -93764,7 +93764,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
    cargar ni otra ventana; se relee tocando el 2027. Solo dibuja: nada va a la red ni a la planilla. Si algo no carga, queda la calle de siempre.
    Cambiar los archivos = subir `ANIO27_V`. Playwright: solo con `ANIO27_PRUEBA`. `tests/test_anio2027.js`. */
 (function(){
-  var ANIO27_V='20261228a', F=null, quien=null;
+  var ANIO27_V='20261230a', F=null, quien=null;
   function va(){ try{ if(navigator.webdriver && !window.ANIO27_PRUEBA) return false; }catch(e){} return document.documentElement.classList.contains('tema-anio-nuevo'); }
   function sabe(){   // la persona, cuando ya dijo quién es
     try{ if(quienActivo() && !quienSesion()) return null; }catch(e){}

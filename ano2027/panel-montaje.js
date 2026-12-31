@@ -15,7 +15,13 @@
     document.activeElement?.closest('input,textarea,select,[contenteditable="true"]'));
   const saludo=w.Saludo31.crear({recursos:op.recursos,ocupado});
   const s=ruta.montar(capa,{fecha:ahora(),recursos:op.recursos,maximo:()=>calle.offsetHeight,
-    alTocar:()=>{if(!fin&&hayPerfil)saludo.abrir(ahora())}});
+    alTocar:()=>{if(!fin&&!(hayPerfil&&saludo.abrir(ahora())))cohete()}});
+  /* 🎆 tocar los números cuando no hay tarjeta (antes del 31, o el 1 y el 2): el cohete que se ve, se oye */
+  let son=null;
+  function cohete(){
+   if(navigator.webdriver&&!w.ANIO27_SON)return;try{if(localStorage.getItem('me_asis_mudo')==='1')return}catch{}
+   if(!son)son=new Audio(new URL('ano2027/cohete.mp3?v=1',location.href).href);son.currentTime=0;son.volume=.5;const p=son.play();if(p&&p.catch)p.catch(()=>{})
+  }
   function encaje(){
    if(fin)return;
    const alto=calle.offsetHeight;capa.style.height=calle.offsetTop+alto+'px';

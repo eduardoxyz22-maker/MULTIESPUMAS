@@ -48,3 +48,8 @@ dialog#me31{
 @media(max-height:540px) and (min-width:701px){#me31 .c31-carta{padding:22px 32px}#me31 .c31-pliego{min-height:0}dialog#me31{font-size:14px}#me31 h2{margin:10px 0;font-size:32px}}
 @media(prefers-reduced-motion:reduce){dialog#me31[open],#me31 button{animation:none!important;transition:none!important}}
 @media print{dialog#me31{display:none!important}}
+
+/* 🔊 el sonido del festejo */
+#me31 .c31-son{position:absolute;z-index:3;left:14px;top:14px;display:inline-flex;align-items:center;gap:8px;min-width:44px;min-height:44px;justify-content:center;padding:0 12px;border:1px solid #ffe2a066;border-radius:14px;color:#fff3cf;background:#0b1740cc;font:650 13px/1.2 Inter,Arial,sans-serif;cursor:pointer}
+#me31 .c31-son svg{flex:none}#me31 .c31-son:hover{background:#16265c}#me31 .c31-son:focus-visible{outline:3px solid #ffd978;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){#me31 .c31-llama{animation:c31late 1.5s ease-in-out infinite}@keyframes c31late{50%{box-shadow:0 0 0 7px #ffd97833;border-color:#ffd978}}}
