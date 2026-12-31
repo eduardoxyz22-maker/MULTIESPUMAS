@@ -5357,6 +5357,9 @@ function glSigue(){
             <option value="programada">🔁 Devolución programada</option>
             <option value="cerrada">✅ Entregadas al cliente</option>
             <option value="sinmotivo">⚠️ Sin motivo anotado</option>
+            <option value="sinmarcar">🔴 Recojo que nadie marcó</option>
+            <option value="viejas15">⏰ Más de 15 días sin cerrar</option>
+            <option value="volvieron">🔁 Clientes que volvieron a reclamar</option>
           </select>
         </div>
         <div class="field atc-f-bus">
@@ -45753,17 +45756,19 @@ function cvFiesta(id){
    Qué ATC entraron · por qué motivo · cuándo se devolvieron. Nada más, que es
    exactamente lo que se pidió.
    ========================================================================== */
-function refreshAtc(){
+function refreshAtc(avisar){
   /* ⚠️ ANTES ESPERABA LA PLANILLA ENTERA PARA DIBUJAR (§4ea): 700 filas de ida y vuelta al
      Apps Script, o sea varios segundos de pestaña en blanco cada vez que se entraba. El dueño:
      *"tarda en cargar"*. Ahora se dibuja al instante con lo que ya está en memoria y la
      planilla se baja atrás; si se bajó hace menos de un minuto, ni eso. */
   renderAtc();
-  if(!CONNECTED) return;
-  if(typeof ULTIMO_REFRESCO!=='undefined' && Date.now()-ULTIMO_REFRESCO<60000) return;
+  if(!CONNECTED){ if(avisar) toast('Sin conexión: ves la copia de este aparato','err'); return; }
+  if(typeof ULTIMO_REFRESCO!=='undefined' && Date.now()-ULTIMO_REFRESCO<(avisar ? 8000 : 60000)){ if(avisar) toast('✓ Ya está al día','ok'); return; }
+  if(avisar) toast('Leyendo la planilla…');
   apiList().then(function(res){
-    if(res&&res.ok&&Array.isArray(res.pedidos)){ STATE=mergePending(res.pedidos); ULTIMO_REFRESCO=Date.now(); saveMirror(); renderAtc(); }
-  }).catch(function(){});
+    if(res&&res.ok&&Array.isArray(res.pedidos)){ STATE=mergePending(res.pedidos); ULTIMO_REFRESCO=Date.now(); saveMirror(); renderAtc(); if(avisar) toast('✓ Actualizado','ok'); }
+    else if(avisar) toast('No se pudo leer la planilla: probá de nuevo','err');
+  }).catch(function(){ if(avisar) toast('No se pudo leer la planilla: probá de nuevo','err'); });
 }
 function atcLista(sinEstado, sinCalor){
   var mode=segVal('atc-mode')||'todo';
@@ -45790,11 +45795,16 @@ function atcLista(sinEstado, sinCalor){
   if(est==='sinmotivo')      list=list.filter(function(p){ return !atcMotivo(p); });
   /* «Sin cerrar» junta los tres estados que todavía dan trabajo: es la vista del día a día. */
   else if(est==='abiertas')  list=list.filter(function(p){ return atcEstado(p)!=='cerrada'; });
+  else if(est==='viejas15')  list=list.filter(function(p){ return atcEstado(p)!=='cerrada' && atcDias(p)>15; });
+  else if(est==='sinmarcar'){ var _hy=todayStr(); list=list.filter(function(p){ return atcRecojoSinMarcar(p, _hy); }); }
+  else if(est==='volvieron'){ var _rm=atcRepMapa(); list=list.filter(function(p){ var k=atcRepClave(p); return !!k && (_rm[k]||[]).length>1; }); }
   else if(est)               list=list.filter(function(p){ return atcEstado(p)===est; });
-  if(q) list=list.filter(function(p){
-    return sinTildes([p.oc,p.cliente,p.vendedor,p.celular,prodText(p.productos),
-            atcMotivo(p),atcDetalle(p),atcQueSeHizo(p),p.observaciones,atcTipoTxt(atcTipo(p))]
-           .join(' ')).indexOf(q)>=0;
+  var _qp=q.trim().split(/\s+/).filter(Boolean), _qn=/^\d[\d\s-]{2,}$/.test(q.trim()) ? q.replace(/\D/g,'') : '';   // (31/12) por palabras, y un número con o sin guion («12183» = «ATC 12-183»)
+  if(_qp.length) list=list.filter(function(p){
+    var t=sinTildes([p.oc,p.cliente,p.vendedor,p.celular,prodText(p.productos),
+            atcMotivo(p),atcDetalle(p),atcQueSeHizo(p),p.observaciones,atcTipoTxt(atcTipo(p)),p.zona,p.direccion,({ heaven:'Heaven', suena:'Sueña', roho:'ROHO' })[atciMarcaAtc(p)]||'']
+           .join(' '));
+    return _qp.every(function(w){ return t.indexOf(w)>=0; }) || (!!_qn && [p.oc,p.celular].some(function(x){ return String(x||'').replace(/\D/g,'').indexOf(_qn)>=0; }));
   });
   if(!sinCalor){ var _cs=atcCalorSel(); if(_cs) list=list.filter(function(p){ return !!_cs.ids[String(p.id)]; }); }   // 🔥 (457) una celda del mapa de calor
   /* Las más nuevas arriba: lo que entró recién es lo que se está mirando. */
@@ -45907,7 +45917,7 @@ function renderAtc(){
     '<th>Producto</th><th>Motivo</th><th>🚚 Recojo</th><th>🏭 Recogido de fábrica</th><th>✅ Al cliente</th>'+
     '<th class="num">Días</th><th>Detalle del desperfecto</th><th>Qué se hizo</th>'+
     '<th>Vendedora</th><th></th></tr></thead>';
-  var body=list.map(function(p){
+  var body=(a24On() ? A24.ordenada(list) : list).map(function(p){
     var m=atcMotivo(p), d=atcDias(p), est=atcEstadoLbl(atcEstado(p));
     var badgeMot = m ? ('<span class="badge b-gray">'+esc(m)+'</span>')
                      : '<span class="badge b-red" title="Nadie anotó por qué se generó esta ATC">⚠️ sin motivo</span>';
@@ -45953,6 +45963,7 @@ function renderAtc(){
       '<td style="font-size:.78rem">'+esc(p.vendedor||'')+'</td>'+
       '<td style="white-space:nowrap" onclick="event.stopPropagation()">'+acc+'</td></tr>';
   }).join('');
+  if(a24On()){ try{ head=A24.titulos(head); }catch(e){ console.error('a24', e); } }
   document.getElementById('tbl-atc').innerHTML=head+'<tbody>'+body+'</tbody>';
   document.getElementById('tbl-atc').style.display=list.length?'table':'none';
   twMasPintar('atv-tw');   // ➡️ (15/11, mejora 283) el N° ATC fijo y «→ N columnas más»
@@ -45969,7 +45980,7 @@ function renderAtc(){
    presentación, con los mismos filtros (los campos se mudan, no se copian) y los mismos botones. Quien ve todas las ATC ve además la
    vendedora. Si la carpeta no baja o algo falla, queda la pestaña de antes. ⚠️ Al cambiar algo de esa carpeta, subir `A24_V`. En Playwright
    apagado salvo `ATC24_PRUEBA`. `tests/test_atc24.js`. */
-var A24_V='20261229g', A24_PIDE=0, A24_MAL=false;
+var A24_V='20261231a', A24_PIDE=0, A24_MAL=false;
 function a24Va(){ try{ return vdVa('ATC24_PRUEBA') && !A24_MAL; }catch(e){ return false; } }
 function a24On(){ return !!window.A24 && a24Va(); }
 function a24Bajar(){
@@ -46021,7 +46032,7 @@ var ATV_PASOS=[
 function atvColor(k){ for(var i=0;i<ATV_PASOS.length;i++) if(ATV_PASOS[i].k===k) return ATV_PASOS[i].c; return '#94a3b8'; }
 function atvModoTarjetas(){ var v=cxLS('me_atc_tabla'); return window.innerWidth<900 && v!=='1'; }
 function atvTabla(si){ cxLS('me_atc_tabla', si?'1':null); renderAtc(); }
-function atvEstado(k){ var s=document.getElementById('atc-estado'); if(!s) return; s.value=(s.value===k?'':k); renderAtc(); }
+function atvEstado(k){ var s=document.getElementById('atc-estado'); if(!s) return; s.value=(s.value===k?'':k); renderAtc(); if(s.value && a24On()) A24.bajar(); }
 /* 🛡️🔧 (§4lj) Cuántas hay de cada tipo, con lo que muestran los OTROS filtros (mes, motivo, estado, búsqueda): tocar uno filtra por
    ese tipo, y otra vez lo saca. «Sin marcar» se ve solo si hay alguna, y es por dónde se empiezan a marcar las viejas. */
 function atcTiposHtml(){
@@ -46260,7 +46271,7 @@ function atcRepPintar(){
       var e=atcEstadoLbl(atcEstado(p)), hizo=atcQueSeHizo(p);
       return '<div class="atc-otra-f"><div class="atc-otra-c"><b>🎧 '+esc(p.oc||'ATC')+'</b> · entró el '+esc(fmtFecha(atcEntro(p)))+
           ' · <span class="badge '+e.cls+'">'+esc(e.lbl)+'</span>'+
-          ' <button type="button" class="btn btn-ghost btn-sm" data-id="'+esc(String(p.id))+'" onclick="verAtc(this.getAttribute(\'data-id\'))">🔍 Ver</button></div>'+
+          (atcEsMia(p) ? ' <button type="button" class="btn btn-ghost btn-sm" data-id="'+esc(String(p.id))+'" onclick="verAtc(this.getAttribute(\'data-id\'))">🔍 Ver</button>' : ' <span style="color:var(--muted)">· de otra vendedora</span>')+'</div>'+
         '<div>Motivo: <b>'+esc(atcMotivo(p)||'sin anotar')+'</b> · Producto: '+esc(atciProdTxt(p))+'</div>'+
         '<div>Qué se hizo: '+(hizo ? esc(hizo) : '<i>todavía no se anotó</i>')+'</div></div>';
     }).join('')+
@@ -46351,14 +46362,16 @@ function atcqEdadesHtml(E){
 }
 function atcqRepHtml(list){
   var C=atcRepClientes(list, ATCQ_REP); if(!C.length) return '';
-  var ver=C.slice(0, 6);
+  var ver=ATCQ_REP_MAS ? C : C.slice(0, 6);
   return '<div class="atq-caja" id="atq-rep"><div class="atv-t">🔁 Volvieron a reclamar <small>'+C.length+' cliente'+(C.length===1 ? '' : 's')+' de la lista con más de una ATC (mismo celular)</small></div>'+
     ver.map(function(c){
       return '<div class="atq-r"><b>'+esc(c.cli)+'</b> <span>'+c.L.map(function(p){
+        if(!atcEsMia(p)) return '<span class="atq-otra">'+esc(fmtFechaCorta(atcEntro(p)))+' · con otra vendedora</span>';
         return '<button type="button" class="atq-r-b" data-id="'+esc(String(p.id))+'" onclick="verAtc(this.getAttribute(\'data-id\'))" title="Ver la ATC">'+esc(p.oc||'ATC')+' · '+esc(fmtFechaCorta(atcEntro(p)))+' · '+esc(atcMotivo(p)||'sin motivo')+'</button>';
       }).join(' → ')+'</span></div>';
-    }).join('')+(C.length>ver.length ? '<div class="atq-nota">y '+(C.length-ver.length)+' más.</div>' : '')+'</div>';
+    }).join('')+(C.length>6 ? '<button type="button" class="btn btn-ghost btn-sm atq-mas" aria-expanded="'+(!!ATCQ_REP_MAS)+'" onclick="ATCQ_REP_MAS=!ATCQ_REP_MAS;renderAtc();var b=document.querySelector(\'.atq-mas\');if(b)b.focus()">'+(ATCQ_REP_MAS ? 'Ver menos' : 'Ver '+(C.length-6)+' más')+'</button>' : '')+'</div>';
 }
+var ATCQ_REP_MAS=false;
 function atcqPintar(list){
   var box=document.getElementById('atc-calidad'); if(!box) return;
   if(!ATCQ_REP) ATCQ_REP=atcRepMapa();
@@ -49190,6 +49203,7 @@ function editarDesdeAtc(id){ EDIT_DESDE='atc'; editPedido(id); }
    el motivo, lo que dijo el cliente, qué se hizo, y las cuatro fechas del circuito. */
 function verAtc(id){
   var p=findById(id); if(!p){ toast('No encontré esa ATC','err'); return; }
+  if(!atcEsMia(p)){ toast(atcSoloDe()==='?' ? '👤 Elegí tu nombre para ver tus ATC' : '🔒 Esa ATC la cargó otra vendedora','err'); return; }   // 👤 (31/12) la regla del 20/11 («solo SUS ATC») también al abrirla
   var est=atcEstadoLbl(atcEstado(p)), d=atcDias(p);
 
   /* Cada paso del circuito, en una tira compacta. Gris = todavía no pasó. */
@@ -49215,7 +49229,7 @@ function verAtc(id){
 
   var piezas=atcRecibido(p);
   /* las partes con botones se arman una sola vez: la ficha de siempre y la del diseño 24 usan las mismas */
-  var fotos=(atcFotos(p).length ? atcFotosTiraHtml(p) : '<div style="font-size:.8rem;color:var(--muted)">sin fotos — se pueden agregar con ✏️ Editar</div>'),
+  var fotos=(atcFotos(p).length ? atcFotosTiraHtml(p) : '<div style="font-size:.8rem;color:var(--muted)">sin fotos'+(UNLOCKED ? ' — se pueden agregar con ✏️ Editar' : '')+'</div>'),
       ia=(atfVa(p) ? ('<div class="atf-ficha">'+(atfDe(p) ? '' : '<button type="button" class="btn btn-sm atf-btn" onclick="this.hidden=true;atfPedir(\''+esc(String(p.id).replace(/\'/g,''))+'\', true)">🤖 Mirar las fotos</button>')+
         atfBoxHtml(p, 'ficha')+'</div>') : ''),
       trello=((atcDe(p)||{}).tre && /^https:\/\/trello\.com\//.test((atcDe(p)||{}).tre) ? ('<div style="margin-top:10px;font-size:.8rem"><a href="'+esc((atcDe(p)||{}).tre)+'" target="_blank" rel="noopener" style="color:#0079bf;font-weight:700">🗂️ Ver su tarjeta en Trello</a></div>') : ''),
@@ -91449,7 +91463,7 @@ document.addEventListener('DOMContentLoaded',function(){
     renderAtc();
   });
   document.getElementById('atc-mes').value=monthStr();
-  ['atc-motivo','atc-estado','atc-tipo','atc-marca'].forEach(function(id){
+  ['atc-mes','atc-motivo','atc-estado','atc-tipo','atc-marca'].forEach(function(id){
     document.getElementById(id).addEventListener('change',renderAtc);
   });
   document.getElementById('atc-search').addEventListener('input',renderAtc);
