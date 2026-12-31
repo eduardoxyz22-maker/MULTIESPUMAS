@@ -15,6 +15,7 @@ let bien = 0, mal = 0; const ok = (n, c, d) => { c ? bien++ : mal++; console.log
     const t = STATE[0].metodoPago, z = parseCobros(t); z[0].monto = 9; z[0].comps.length = 0; o.texto = parseCobros(t)[0].monto === 1000 && parseCobros(t)[0].comps.length === 2;
     o.cambia = dibujando(() => { contaPagos(STATE[1]); STATE[1].metodoPago = 'QR BISA 700 @' + hoy + ' #20 %D'; return contaPagos(STATE[1])[0].metodo; });
     o.guardar = dibujando(() => { esChoferNombre('Pepe Nuevo'); STATE[2].chofer = 'Pepe Nuevo'; persistPedido(STATE[2]); return esChoferNombre('Pepe Nuevo'); });
+    o.sinPersist = dibujando(() => { pryVentas(); esChoferNombre('Otro Chofer'); const q = Object.assign({}, STATE[0], { chofer: 'Otro Chofer' }); upsert(q); return esChoferNombre('Otro Chofer'); });
     o.pv = dibujando(() => { const a = pryVentas(), n = a.length; a[0].bs = -5; a.pop(); const d = pryVentas(); STATE.push(P('4', '')); return [d.length === n, d[0].bs !== -5, pryVentas().length === n + 1]; });
     o.err = (() => { try { dibujando(() => { throw new Error('x'); }); } catch (e) { } return DIB === null; })();
     o.sis = [esFilaSistema({ id: '__stock__' }), esFilaSistema({ id: '__ret_1__' }), esFilaSistema({ id: 'abc' }), esFilaSistema(null), esFilaSistema({ id: 5 })];
@@ -23,7 +24,7 @@ let bien = 0, mal = 0; const ok = (n, c, d) => { c ? bien++ : mal++; console.log
     return o;
   });
   ok('1. los pagos, iguales con y sin memoria', r.igual, r); ok('2. tocar lo que devuelve no ensucia la memoria', r.copia && r.texto, r); ok('3. un pago que cambia en el medio se lee de nuevo', r.cambia === 'QR', r.cambia);
-  ok('4. guardar olvida lo recordado', r.guardar === true, r.guardar); ok('5. las ventas: copias, y un pedido más se ve', r.pv.every(Boolean), r.pv); ok('6. un error en el dibujo no deja la memoria prendida', r.err);
+  ok('4. guardar olvida lo recordado, por cualquier camino', r.guardar === true && r.sinPersist === true, r); ok('5. las ventas: copias, y un pedido más se ve', r.pv.every(Boolean), r.pv); ok('6. un error en el dibujo no deja la memoria prendida', r.err);
   ok('7. filas del sistema, marca de registrado y nombres, como siempre', JSON.stringify(r.sis) === '[true,true,false,false,false]' && r.marca.join('|') === 'QR 5|QR 5|QR 5|' && r.alias, r);
   r = await p.evaluate(async () => { const a = document.documentElement.classList.contains('liviano'); window.LIV_PRUEBA = 1; LIV.toque = 0; const raf = window.requestAnimationFrame, st = window.setTimeout; window.requestAnimationFrame = f => st(() => f(), 90); window.setTimeout = (f, m) => st(f, Math.min(m || 0, 5)); livMirar(); await new Promise(z => st(z, 4000)); window.requestAnimationFrame = raf; window.setTimeout = st;
     return { a, b: document.documentElement.classList.contains('liviano'), g: +localStorage.getItem('me_liviano') > 1e12, h: getComputedStyle(document.querySelector('.header')).animationName }; });

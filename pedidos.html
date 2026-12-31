@@ -12002,7 +12002,7 @@ function saveMirror(o){
   if(MIRROR_SUCIO) MIRROR_SUCIO=![20, 7].some(function(d){ try{ return lsPoner(LS_KEY, JSON.stringify(mirrorRecortar(STATE, d)), true); }catch(e){ return false; } });
 }
 function uid(){ return 'p'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36); }
-function upsert(rec){ for(var i=0;i<STATE.length;i++){ if(STATE[i].id===rec.id){ STATE[i]=rec; return; } } STATE.unshift(rec); }
+function upsert(rec){ dibOlvidar(); for(var i=0;i<STATE.length;i++){ if(STATE[i].id===rec.id){ STATE[i]=rec; return; } } STATE.unshift(rec); }
 
 function getPending(){ try{ return JSON.parse(localStorage.getItem(LS_PEND))||[]; }catch(e){ return []; } }
 function setPending(a){ var M=null; try{ M=imColaCalcular(a); }catch(e){} try{ lsPoner(LS_PEND, JSON.stringify(a)); }catch(e){} if(M) try{ lsPoner(IM_COLA_K, JSON.stringify(M)); }catch(e){} }
@@ -12107,7 +12107,7 @@ function errorCopiaDurable(){
   toast('No se pudo conservar una copia segura: este cambio NO se envió. No recargues ni cierres; copiá los datos y liberá espacio del navegador antes de volver a guardar.','err',15000);
   return { ok:false, local:false, error:'almacenamiento' };
 }
-function guardarDurable(rec, opts){
+function guardarDurable(rec, opts){ dibOlvidar();
   delete NO_ENCOLAR[rec.id];
   try{ entHistAnotar(rec); }catch(e){}       // 🧾 (10/11) quién puso o sacó el «Entregado»                  // un nuevo intento explícito, no el rechazo anterior
   try{ fhHistAnotar(rec); }catch(e){}        // 📅 (mejora 212) quién le cambió el día o el turno
@@ -38509,7 +38509,7 @@ function borradoFuera(loc){
   BORRADO_FUERA[id]={ t:Date.now(), cliente:String(loc.cliente||'') };
   try{ toast('🗑 El pedido de '+(loc.cliente||'sin nombre')+' ya no está en la planilla: lo borraron desde otro equipo (o en la hoja).','err',9000); }catch(e){}
 }
-function mergePending(serverList){
+function mergePending(serverList){ dibOlvidar();
   STATE_RECORTADO=false;   // (D11) todas las lecturas de la planilla pasan por acá
   /* (28/09) En qué momento se pidió esta lectura (`apiList`). Sin la marca —una prueba que llama directo— cuenta como
      pedida ahora: después de todo lo ya confirmado. */
