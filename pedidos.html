@@ -32622,9 +32622,16 @@ function submitPedido(){
   try{ obsIaFormAplicar(rec, (isEdit && !_deBorrador) ? prev : null); }catch(eI){ console.error(eI); }
   var _obsRev=[]; try{ _obsRev=obsRevAvisos(rec, (isEdit && !_deBorrador) ? prev : null, docTipoSel()); }catch(eO){ console.error(eO); _obsRev=[]; }
   var _oia=null; try{ _oia=obsIaAntes(rec, (isEdit && !_deBorrador) ? prev : null, docTipoSel(), _obsRev); }catch(eI2){ console.error(eI2); _oia=null; }
-  if(_oia && !_oia.pasar){ obsIaEsperar(_oia, rec, _obsRev, seguirAlGuardar); return; }
-  if(!_oia && _obsRev.length && obsRevPreguntar(_obsRev, rec, seguirAlGuardar)) return;
-  seguirAlGuardar();
+  if(_oia && !_oia.pasar){ obsIaEsperar(_oia, rec, _obsRev, revisarYSeguir); return; }
+  if(!_oia && _obsRev.length && obsRevPreguntar(_obsRev, rec, revisarYSeguir)) return;
+  revisarYSeguir();
+
+  /* 🧾✨ (31/12, diseño 26) LA FICHA «REVISAR PEDIDO»: con todas las reglas y preguntas ya pasadas, muestra `rec` (lo mismo que se va a guardar) y recién «Confirmar y
+     guardar» sigue. Si el diseño no está o falla, se guarda como siempre. Ese mismo formulario ya confirmado no la vuelve a mostrar (las vueltas de `_otraVez`). */
+  function revisarYSeguir(){
+    var ab=false; try{ ab=np26On() && NP26.revisar(rec, (isEdit && !_deBorrador) ? prev : null, _difEdit.concat(_difMas), seguirAlGuardar); }catch(e){ np26Falla(e); ab=false; }
+    if(!ab) seguirAlGuardar();
+  }
 
   function seguirAlGuardar(){
   /* Recordar quién soy en esta compu… solo al CARGAR un pedido. (26/09, revisión de Pedidos) Editando, el
@@ -36707,6 +36714,7 @@ function fxAncho(){ return !!(window.matchMedia && matchMedia('(min-width:1120px
 var FX_DIAS_NOM=['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'];
 function fxIzqPintar(){
   var el=document.getElementById('fx-izq'); if(!el || !fxAncho()) return;
+  if(np26Listo()){ try{ NP26.izq(el); return; }catch(e){ np26Falla(e); } }
   var fsel=(document.getElementById('f-fecha')||{}).value||'', tsel=normTurno(segVal('f-turno')||''), v=((document.getElementById('f-vendedor')||{}).value||'');
   var desde=esVendedorLite(v)?todayStr():tomorrowStr(), filas='';
   var LL=agLlegaDatos(desde);   // 🎨 (16/11, mejora 393) desde qué día llega todo el pedido (los cuadritos del saldo)
@@ -36793,6 +36801,7 @@ function paraGuardarChk(){
 }
 function fxDerPintar(){
   var el=document.getElementById('fx-der'); if(!el || !fxAncho()) return;
+  if(np26Listo()){ try{ NP26.der(el); return; }catch(e){ np26Falla(e); } }
   var val=function(id){ return String((document.getElementById(id)||{}).value||'').trim(); };
   var v=val('f-vendedor'), cli=val('f-cliente'), cel=val('f-celular'), zona=val('f-zona'), f=val('f-fecha'), t=normTurno(segVal('f-turno')||''), tipo=docTipoSel();
   if(tipo==='RPT') cli=val('f-rpt-suc') ? ('🏪 '+val('f-rpt-suc')) : '';   // (§4jd, A2-5) en una RPT el destino es la sucursal
@@ -37722,6 +37731,24 @@ function fpArmar(){
   card.addEventListener('input', fpPintarLuego); card.addEventListener('change', fpPintarLuego); card.addEventListener('click', fpPintarLuego);
   FP_ARMADO=true; return true;
 }
+/* 🧾✨ (31/12, diseño 26 de Jarvis; dueño: «te paso mejoras para nuevo pedido, revisá y mejorá») NUEVO PEDIDO CON OTRA ROPA. `np26/` viste los cuatro bloques de `fpArmar`
+   (los campos se mudan, no se copian), dibuja los costados y agrega UNA cosa: la ficha «Revisar pedido» antes de guardar (`NP26.revisar`, desde `submitPedido`).
+   Las reglas, las preguntas y el guardado son los de siempre. Si no baja o falla, queda el formulario de antes y se guarda sin ficha.
+   ⚠️ Al cambiar algo de esa carpeta, subir `NP26_V`. En Playwright apagado salvo `NP26_PRUEBA`. `tests/test_np26.js`. */
+var NP26_V='20261231a', NP26_PIDE=0, NP26_MAL=false;
+function np26Va(){ try{ return !NP26_MAL && fpActivo() && vdVa('NP26_PRUEBA'); }catch(e){ return false; } }
+function np26On(){ return !!window.NP26 && np26Va(); }
+function np26Listo(){ return np26On() && NP26.armado(); }
+function np26Bajar(){
+  if(window.NP26 || (NP26_PIDE && Date.now()-NP26_PIDE<60000)) return; NP26_PIDE=Date.now();
+  [].slice.call(document.querySelectorAll('.np26-pide')).forEach(function(x){ x.remove(); });
+  var l=document.createElement('link'); l.className='np26-pide'; l.rel='stylesheet'; l.href='np26/np26.css?v='+NP26_V;
+  l.onload=function(){ var s=document.createElement('script'); s.className='np26-pide'; s.src='np26/np26.js?v='+NP26_V; s.onload=function(){ try{ fpPintar(); fxFormPintar(); }catch(e){} }; s.onerror=function(){ s.remove(); l.remove(); NP26_PIDE=1; }; document.body.appendChild(s); };
+  l.onerror=function(){ l.remove(); NP26_PIDE=1; };
+  document.head.appendChild(l);
+}
+function np26Falla(e){ if(window.console) console.error('np26', e); NP26_MAL=true; try{ NP26.apagar(); }catch(e2){} }
+try{ if(np26Va()) np26Bajar(); }catch(e){}   // enseguida: «Nuevo pedido» es lo primero que se ve
 var FP_T=null;
 function fpPintarLuego(){ if(FP_T) return; FP_T=setTimeout(function(){ FP_T=null; try{ fpPintar(); }catch(e){} }, 60); }
 /* ⚠️ (25/10, auditoría N-UI1) Se mide con el paso a la vista: un paso escondido tiene TODO adentro en alto 0, así que medirlo
@@ -37753,6 +37780,7 @@ function fpPintar(){
     '<span class="fp-av"><b>'+nOk+' de '+nV+'</b> '+(nOk===nV?'¡listo para guardar!':'listo')+'</span>';
   if(bar && bar._h!==h){ bar.innerHTML=h; bar._h=h; }
   if(bar) bar.style.top='';   // (§4mo) lo pega el CSS debajo del encabezado (`--hdr-h`), que se achica al bajar
+  if(np26Va()){ if(np26On()){ try{ NP26.pintar(); }catch(e){ np26Falla(e); } } else np26Bajar(); }
 }
 function fpIr(n){
   var a=document.getElementById('fp-'+n); if(!a) return;
@@ -37808,6 +37836,7 @@ function fxPasosEstado(sinRecibio){   // sinRecibio: el chip «Saldo o pagado» 
 function fxPasosPintar(){
   var el=document.getElementById('fx-pasos'); if(!el) return;
   var enForm=document.getElementById('view-form').classList.contains('active');
+  if(np26Listo()){ try{ NP26.pie(el, enForm); return; }catch(e){ np26Falla(e); } }
   if(!enForm || fpActivo() || !(window.matchMedia && matchMedia('(max-width:1119px)').matches)){ if(!el.hidden){ el.hidden=true; document.body.classList.remove('con-pasos'); document.documentElement.classList.remove('con-pasos'); } return; }
   var ok=fxPasosEstado(), act=0, tope=110;
   FX_PASOS.forEach(function(p,i){ var a=p.ancla(); if(a && a.offsetParent!==null && a.getBoundingClientRect().top<=window.innerHeight*0.45) act=i; });
