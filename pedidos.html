@@ -51587,6 +51587,13 @@ function misMesLineaHtml(mine, R, pct){
    · 📅 DÍAS HÁBILES QUE QUEDAN = los de la proyección (`pryDiaHabil`: lunes a sábado, sin feriados) de mañana a fin de mes, MÁS HOY si hoy es
      hábil y todavía no son las 20:00 de Bolivia (`MIS_COM_HORA_FIN`, cuando cierra Central): hasta esa hora hoy todavía se vende.
    Solo mira, no guarda nada. `tests/test_mis_comision.js`. */
+/* 🙈 (31/12, dueño: «que ni un vendedor pueda ver su comisión, y su % hasta nuevo aviso») EN MIS PEDIDOS NO SE VE LA COMISIÓN: ni el monto, ni el %, ni
+   los escalones, ni cuánto sería, ni el monto del bono Titanio. Tampoco con la contraseña puesta (puede quedar puesta en la compu de una
+   vendedora): el dueño las ve en Proyección → «💰 Comisiones» y «🏁 Cierre comercial». La meta y lo que falta para llegar siguen. Para volver a
+   mostrarla: `COM_VENDEDORA_VE=true`. ⚠️ Un lugar NUEVO de Mis pedidos que diga la comisión o su % pregunta `comVendVe()`.
+   En Playwright se ve (las pruebas de siempre) salvo `window.COM_OCULTA_PRUEBA`. `tests/test_comision_oculta.js`. */
+var COM_VENDEDORA_VE=false;
+function comVendVe(){ return navigator.webdriver ? !window.COM_OCULTA_PRUEBA : COM_VENDEDORA_VE; }
 var MIS_COM_HORA_FIN=20;
 /* La cuenta del mes se hace UNA vez por cambio de la planilla (`renderMis` corre con cada tecla del nombre y cada minuto; con 2.500 pedidos
    son ~25 ms): se vuelve a hacer con otro `STATE`, otro `STATE_GEN` (todo cambio termina en `saveMirror`, §4oa) u otro día. */
@@ -51623,6 +51630,7 @@ function misComisionDatos(v, ym){
   return o;
 }
 function misComisionHtml(v){
+  if(!comVendVe()) return '';   // 🙈 (31/12)
   var o=null; try{ o=misComisionDatos(v); }catch(e){ o=null; }
   if(!o) return '';
   if(comEscVe() && !o.cerrado){ var hE=null; try{ hE=comEscHtml(o); }catch(e){ hE=null; } if(hE) return hE; }   // 🪜 (16/11, mejora 376)
@@ -51877,7 +51885,7 @@ function metaDiaHtml(v){
        (P && !P.llego ? ('Para '+nom+' faltan <b>'+B(P.falta)+'</b> en '+D.dias.length+' día'+(D.dias.length===1?'':'s')+' hábil'+(D.dias.length===1?'':'es')+'.') : '')+'</small>';
   }else if(P && P.llego){
     h+='<div class="mdd-cab">🎯 Ya llegaste a '+(D.prinQue==='pres' ? 'tu presupuesto' : 'tu mínima')+' de '+esc(mes)+' ('+B(P.meta)+')</div>'+
-       '<small>Hoy llevás <b>'+B(D.hoy)+'</b>: todo lo que sumes va a la comisión.</small>';
+       '<small>Hoy llevás <b>'+B(D.hoy)+'</b>: todo lo que sumes '+(comVendVe() ? 'va a la comisión' : 'suma al mes')+'.</small>';
   }else{
     var pct=P.dia>0 ? Math.max(0, Math.min(1, D.hoy/P.dia)) : 0;
     var linea=function(o, q){
@@ -51909,7 +51917,7 @@ function metaDiaCuentaHtml(D){
     return h+fila('= Meta de hoy', B(o.dia), 'mdd-t')+'</div>';
   };
   var h=bloque(D.pres, 'presupuesto')+bloque(D.min, 'mínima');
-  h+='<p class="mdd-nota">Lo vendido es lo mismo que «💰 Tu comisión»: las ventas que se entregan en '+esc(mes)+' (también la venta de tienda). «Hasta ayer» son las que cargaste antes de hoy; «llevás» son las que cargaste hoy.';
+  h+='<p class="mdd-nota">'+(comVendVe() ? 'Lo vendido es lo mismo que «💰 Tu comisión»: las' : 'Lo vendido son las')+' ventas que se entregan en '+esc(mes)+' (también la venta de tienda). «Hasta ayer» son las que cargaste antes de hoy; «llevás» son las que cargaste hoy.';
   if(D.W.pareja) h+=' Todos los días pesan lo mismo: todavía hay pocos meses cerrados para saber qué día se vende más.';
   else h+=' Cada día pesa según lo que se vende ese día de la semana en las tiendas '+(D.dom?'que abren el domingo':'que no abren el domingo')+' (del '+esc(fmtFecha(D.W.desde))+' al '+esc(fmtFecha(D.W.hasta))+'): un '+esc(dow)+' vende '+metaDiaPesoTxt(D.peso)+' veces lo de un día promedio, y los '+D.dias.length+' días que quedan pesan '+metaDiaPesoTxt(D.suma)+' en total (parejos serían '+D.dias.length+').';
   if(D.dom) h+=' Tu tienda abre el domingo: el domingo cuenta como día hábil.';
@@ -52268,7 +52276,7 @@ function borrBandejaCompacta(lista, todos){
    ya calculan `misHacerDatos`, `misAnilloDatos`, `misComisionDatos`, `metaDiaDatos` y `alDiaDatos`: solo presentación, con los botones de siempre; los campos se
    mudan, no se copian. Mientras baja (hasta `M25_TOPE_MS`) se ve la forma de lo que viene y no la versión vieja; si no baja o falla, queda la de antes.
    ⚠️ Al cambiar algo de esa carpeta, subir `M25_V`. En Playwright apagado salvo `MIS25_PRUEBA`. `tests/test_mis25.js`. */
-var M25_V='20261231b', M25_PIDE=0, M25_TOPE_MS=4000, M25_MAL=false;
+var M25_V='20261231c', M25_PIDE=0, M25_TOPE_MS=4000, M25_MAL=false;
 function m25Va(){ try{ return !M25_MAL && vdVa('MIS25_PRUEBA'); }catch(e){ return false; } }
 function m25On(){ return !!window.M25 && m25Va(); }
 function m25Armado(){ return !!window.M25 && M25.armado(); }
