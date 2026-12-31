@@ -17,7 +17,7 @@ const FIX = [
   V('p106', 'Maria Flores', 'Paz Rios', '2026-12-21', 3300, 'Efectivo', { pagado: false, saldo: 3300, metodoPago: '' }),
   V('p107', 'Eduardo Añez', 'MULTICENTER', '2026-12-12', 8000, 'QR BISA'), V('p108', 'Isabel Robledo', 'Nora Paz', '2026-11-20', 700, 'Efectivo', { fecha: '2026-11-22' })
 ];
-const FL = { VTA23_PRUEBA: 1, CX_TOP_PRUEBA: 1, TBL_PRUEBA: 1, CTA_NAV_PRUEBA: 1, CTA_ANCHA_PRUEBA: 1, CTA_OM_PRUEBA: 1, CTA_ICO_PRUEBA: 1, MODAL_PIE_PRUEBA: 1 };
+const FL = { VTA23_PRUEBA: 1, MAY23_PRUEBA: 1, CX_TOP_PRUEBA: 1, TBL_PRUEBA: 1, CTA_NAV_PRUEBA: 1, CTA_ANCHA_PRUEBA: 1, CTA_OM_PRUEBA: 1, CTA_ICO_PRUEBA: 1, MODAL_PIE_PRUEBA: 1 };
 (async () => {
   const b = await pw.chromium.launch();
   const abrir = async (w, h) => {
@@ -57,7 +57,7 @@ const FL = { VTA23_PRUEBA: 1, CX_TOP_PRUEBA: 1, TBL_PRUEBA: 1, CTA_NAV_PRUEBA: 1
   const M = await p.evaluate(() => { const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], o = [$$('.pm-lista tbody tr').length]; $$('.pm-lista tbody tr')[0].click(); o.push($$('.pm-ventas button').length, r2($$('.pm-ventas strong').reduce((t, x) => t + parseMonto(x.textContent.replace(/[^\d.,]/g, '')), 0))); pmBuscar('lite'); o.push($$('.pm-lista tbody tr').filter(r => !r.hidden).length, $('#pm-cuantos').textContent); return o; }); await foto(p, '1440');
   T(M[0] === 2 && M[1] === 5 && M[2] === 17900 && M[3] === 1 && /1 de 2/.test(M[4]), '12 productos del mes: desplegar sus ventas y buscar', M);
   await p.evaluate(() => { pmBuscar(''); document.querySelector('.pm-lista tbody tr').click(); document.querySelector('.pm-ventas button').click(); }); T(await p.evaluate(() => document.getElementById('modal').classList.contains('on')), '12b y abrir la venta'); await p.evaluate(() => { closeModal(); pmCerrar(); });
-  await p.evaluate(() => { setContaTab('mayor'); document.querySelector('#cta-tab [data-val=mayor]').click(); renderConta(); }); await p.waitForTimeout(200); const Y = await p.evaluate(() => { V23.acciones(); const t = document.querySelector('.v23-bot').innerText; V23.acciones(); return t; }); T(!/Comprobantes|Recargos/.test(Y) && /Cobranza/.test(Y), '11 Mayoristas: sin los botones que son del equipo', Y);
+  await p.evaluate(() => { segSet('cta-tab', 'mayor'); setContaTab('mayor'); renderConta(); }); await p.waitForTimeout(200); const Y = await p.evaluate(() => { V23.acciones(); const t = document.querySelector('.v23-bot').innerText; V23.acciones(); return t; }); T(!/Comprobantes|Recargos/.test(Y) && /Cobranza/.test(Y), '11 Mayoristas: sin los botones que son del equipo', Y);
   T(await p.evaluate(() => __env) === 0 && !p.er.length, '13 mirar no guarda nada, ni un error', p.er); await p.context().close();
   for (const [w, h] of [[390, 844], [320, 640]]) {
     p = await abrir(w, h); await foto(p, String(w)); T(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '14 ' + w + ': nada se sale', await p.evaluate(() => { const o = []; document.querySelectorAll('#view-conta *').forEach(e => { if (e.getClientRects().length && e.getBoundingClientRect().right > innerWidth + .4 && !e.closest('.cx-chips,.tw,svg')) o.push(String(e.className).slice(0, 40)); }); return [document.documentElement.scrollWidth, o.slice(0, 6)]; }));

@@ -103,7 +103,7 @@ function marcasHtml(d){
   if(K.sin && K.sin.n && !K.suya) P.push({ k:'sin', nom:'Sin marca', col:'#94a3b8', x:K.sin });
   if(P.length<2) return '';
   return '<div class="v23-mk">'+P.map(function(o){ var X=d.D[o.k]||{}, f=X.falta||0, on=CX_FILTRO && CX_FILTRO.k==='marca' && CX_FILTRO.v===o.k;
-    return '<button type="button" class="v23-mk-f" style="--c:'+o.col+'" aria-pressed="'+!!on+'"'+(o.x.n ? '' : ' disabled')+' onclick="V23.marca(\''+o.k+'\')" title="'+(on ? 'Ver todas' : 'Ver solo las ventas de '+esc(o.nom))+'"><i></i><span><b>'+esc(o.nom)+'</b><small>'+cnt(o.x.n, 'venta')+' · '+cnt(o.x.u, 'unidad', 'unidades')+'</small></span><span class="v23-mk-b"><b>'+bs(o.x.bs)+'</b><small>'+(f>0.005 ? 'cobrado '+bs(X.cob||0)+' · <em>falta '+bs(f)+'</em>' : (o.x.n ? 'todo cobrado' : ''))+'</small></span>'+ico('ChevronRight')+'</button>'; }).join('')+
+    return '<button type="button" class="v23-mk-f" style="--c:'+o.col+'" aria-pressed="'+!!on+'"'+(o.x.n ? '' : ' disabled')+' onclick="V23.marca(\''+o.k+'\')" title="'+(on ? 'Ver todas' : 'Ver solo las ventas de '+esc(o.nom))+'"><i></i><span><b>'+esc(o.nom)+'</b><small>'+cnt(o.x.n, 'venta')+' · '+cnt(o.x.u, 'unidad', 'unidades')+'</small></span><span class="v23-mk-b"><b>'+bs(o.x.bs)+'</b><small>'+(f>0.005 ? 'cobrado '+bs(X.cob||0)+'<br><em>falta '+bs(f)+'</em>' : (o.x.n ? 'todo cobrado' : ''))+'</small></span>'+ico('ChevronRight')+'</button>'; }).join('')+
     '<span class="v23-mk-l">'+P.map(function(o){ return '<i style="flex:'+Math.max(0, o.x.bs)+';background:'+o.col+'"></i>'; }).join('')+'</span></div>';
 }
 /* 🏭 Mayoristas: en vez de las marcas, a quién se le vendió (los nombres juntos, como en la Cobranza). Tocar uno filtra la lista. */
@@ -309,7 +309,7 @@ function fichaVenta(p, falta){
   if(J.length>2){
     var js=document.createElement('nav'); js.className='v23-fi-j'; js.setAttribute('aria-label', 'Partes de la ficha'); js.innerHTML=J.map(function(x, i){ return '<button type="button" data-j="'+i+'">'+ico(x[1])+x[0]+'</button>'; }).join(''); b.insertBefore(js, b.firstChild);
     js.onclick=function(ev){ var x=ev.target.closest('button'); if(!x) return; var e=J[+x.getAttribute('data-j')][2], sc=e.parentNode; while(sc && sc!==document.body && !(sc.scrollHeight>sc.clientHeight+4 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc=sc.parentNode; if(!sc) return;
-      var z=(typeof zoomPag==='function' ? zoomPag() : 1)||1, y=sc.scrollTop+(e.getBoundingClientRect().top-js.getBoundingClientRect().bottom)/z-8; try{ sc.scrollTo({ top:Math.max(0, y), behavior:quieto() ? 'auto' : 'smooth' }); }catch(er){ sc.scrollTop=y; }
+      var z=(typeof zoomPag==='function' ? zoomPag() : 1)||1, y=sc.scrollTop+(e.getBoundingClientRect().top-sc.getBoundingClientRect().top)/z-sc.clientTop-js.offsetHeight-8; try{ sc.scrollTo({ top:Math.max(0, y), behavior:quieto() ? 'auto' : 'smooth' }); }catch(er){ sc.scrollTop=y; }
       [].forEach.call(js.children, function(q){ q.setAttribute('aria-current', q===x ? 'true' : 'false'); }); };
   }
   if(!quieto() && S.fi!==String(p.id)){ box.classList.add('v23-entra'); S.fi=String(p.id); setTimeout(function(){ box.classList.remove('v23-entra'); }, 1200); }
