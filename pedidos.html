@@ -82366,6 +82366,13 @@ function iacComparar(x, refs){
     if(otros.length){ vistos[r]=1; mot.push({ k:'rep', chip:'🚨 Comprobante repetido', t:'El mismo comprobante (N° <b>'+esc(l.o.ref)+'</b>) está también en el pago de <b>'+esc(iacCliCorto(otros[0].x.p))+'</b> ('+fmtBs(otros[0].x.monto)+'). Puede ser la misma transferencia anotada dos veces.',
       c:'el mismo comprobante (N° '+l.o.ref+') está también en el pago de '+iacCliCorto(otros[0].x.p)+' ('+fmtBs(otros[0].x.monto)+')', otro:otros[0].x, ref:l.o.ref }); }
   });
+  /* 🔗 (31/12) UNA transferencia que pagó varias ventas: si lo anotado en todas las que llevan ese N° da JUSTO lo que dice la foto, no hay nada que
+     reclamar (Midori, diciembre: 2.580 + 18.000 = un comprobante de 20.580, y salían las dos en rojo). Un centavo de diferencia ya no es justo. */
+  if(bs.length && mot.some(function(m){ return m.k==='rep'; }) && mot.some(function(m){ return m.k==='mas'; })){
+    var _con=[]; Object.keys(vistos).forEach(function(r){ ((refs||{})[r]||[]).forEach(function(y){ if(y.x!==x && _con.indexOf(y.x)<0) _con.push(y.x); }); });
+    var _sum=r2((Number(x.monto)||0)+_con.reduce(function(s, y){ return s+(Number(y.monto)||0); }, 0));
+    if(_con.length && Math.abs(_sum-dice)<0.005) mot=mot.filter(function(m){ return m.k!=='rep' && m.k!=='mas'; });
+  }
   var desc='La foto dice <b>'+(bs.length ? fmtBs(dice) : ('US$ '+esc(String(b0.m))))+'</b>'+(b0.bd?(' · '+esc(b0.bd)):'')+(b0.f?(' · '+esc(fmtFechaCorta(iacFechaBien(b0.f, fEsp)))):'')+(b0.ref?(' · N° '+esc(b0.ref)):'');
   if(!mot.length) return { est:'ok', chip:'✅ Coincide', txt:desc+'. Igual a lo anotado.' };
   if(mot.some(function(m){ return m.k==='rep'; })) mot.sort(function(a,b){ return (b.k==='rep')-(a.k==='rep'); });
