@@ -323,7 +323,8 @@ const preg = (props) => { const S = servidor(Object.assign({}, ON, DOS, props ||
     chk('2v (S1) la ubicación no se le pide a quien retira (en la dirección o en las observaciones); a los demás sí', JSON.stringify(tosR) === JSON.stringify(['59170000034']), tosR);
     const R2s = servidor(ON); R2s.cargar([P('r5', 'Carola Chavez', { celular: '70000035', direccion: 'RECOGE DE TIENDA BANZER', fecha: '2026-11-20' })]);
     poner('2026-11-12 10:30'); R2s.P.WA_COLA = JSON.stringify([{ id: 'r5', t: 'n', ms: RELOJ.ms - 5 * 60000 }]); R2s.repaso();
-    chk('2w (S1) su confirmación sale sin pedir la ubicación (confirmacion_pedido_v2, no la «_ubic»)', JSON.stringify(R2s.salen().filter(x => x.to === '59170000035').map(x => x.pl)) === '["confirmacion_pedido_v2"]', R2s.salen().map(x => x.pl));
+    // (revisión del 01/01) antes salía la confirmación sin «_ubic», pero decía que se lo llevan a la casa: a quien retira ya no le sale
+    chk('2w a quien retira no le sale la confirmación de entrega (ni la «_ubic»)', R2s.salen().filter(x => x.to === '59170000035').length === 0, R2s.salen().map(x => x.pl));
     // B5: un pedido para el sábado cuya confirmación sale en ESTA vuelta (10:05) no recibe además el pedido de ubicación
     const B5 = servidor(ON); B5.cargar([P('b1', 'Carola Chavez', { celular: '70000041' })]);
     poner('2026-11-12 10:05'); B5.P.WA_COLA = JSON.stringify([{ id: 'b1', t: 'n', ms: RELOJ.ms - 5 * 60000 }]); B5.repaso();
