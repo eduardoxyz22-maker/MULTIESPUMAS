@@ -304,3 +304,5 @@ html.np-abierta{overflow:hidden}
 .np26 #fx-izq :is(.np-d,.np-dh){grid-template-columns:minmax(58px,.62fr) minmax(0,1fr) minmax(0,1fr);margin:0 8px}.np26 #fx-izq .np-df{padding-left:4px;line-height:1.25}.np26 #fx-izq .np-df b{display:block}
 @media(min-width:1120px) and (max-width:1340px){.np26 #fx-izq .np-t span{flex-direction:column;gap:3px}.np-t em{margin:0}.np26 #fx-izq .np-t{min-height:62px}}
 .np-dl-l{scroll-snap-type:y proximity}.np-dl-l .np-d{scroll-snap-align:start}
+.np-cobrar.sinm{background:#fff2dc!important;color:#7a3706!important;box-shadow:inset 0 0 0 1px #f0cf93!important}
+@media(max-width:480px){.np-ov .np-x{margin-left:auto}}
