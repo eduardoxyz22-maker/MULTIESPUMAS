@@ -8609,6 +8609,7 @@ tr.tj-otro td{ background:#fff7e6; } tr.tj-otro small{ color:#b45309; }
 .mt-vd-pie{ font-size:.8rem; color:var(--muted); line-height:1.45; }
 .mt-vd-pie b{ color:var(--text); }
 .mt-vd-pie b.mt-vp-falta{ color:#92400e; } .mt-vd-pie b.mt-vp-pasa{ color:#1d4ed8; } .mt-vd-pie b.mt-vp-ok{ color:#15803d; }
+.mt-vd-trr td{ text-align:left !important; white-space:normal !important; font-size:.74rem; color:#7c4b00; padding-top:0; }
 .mt-vd-av{ background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:9px 12px; font-size:.82rem; line-height:1.45; color:#7c4b00; }
 /* 🏷️ (13/11, mejora 193) «Qué ofertar»: lo que hay y casi no se vende. Su ventana (`#oft-overlay`, `.adm-ov`: la franja de arriba ya
    la tiene por esa clase). En el celular cada producto es una tarjeta (sin scroll de costado). */
@@ -17174,7 +17175,7 @@ function contaCobrado(p){
 /* ↩️ (04/12, dueño: «pagó 3.400 y el producto le quiero poner 2.800… un botón que diga se devolvió la diferencia» → «Salida el día de hoy»)
    LO DEVUELTO AL CLIENTE. Vive en `dvl` (en TODOS los productos, como `eH`): [{t, f:día, bs, m:método, b:banco, e:quién lo entregó, q:quién lo
    anotó, n:motivo}]. Los pagos registrados NO se tocan (cada uno sigue en su día, con su recibo); la devolución es una SALIDA el día en que se
-   devolvió: resta de `contaCobrado` y de `ventaTotal` (lo vendido queda en lo que de verdad se cobró) y entra al Cuadre de ESE día en negativo
+   devolvió: resta de `contaCobrado` y de `ventaTotal` (`devueltoDeVenta`; lo vendido queda en lo que de verdad se cobró) y entra al Cuadre de ESE día en negativo
    (`cuadrePagos`, `dev:true`). No baja el efectivo en la mano de ninguna vendedora (lo devuelve la caja). `objetivoCobro`/`totalCobrado` siguen
    brutos a propósito: así registrar un pago o corregir el saldo después no se corre. ⚠️ Un camino NUEVO de «cuánto se cobró» usa `contaCobrado`. */
 function devolucionesDe(p){
@@ -19019,6 +19020,10 @@ function cxManoPintar(){
   /* (12/10, revisión) con una vendedora elegida, lo que cobró un CHOFER de sus ventas va a `fuera`: antes decía «todo recogido» */
   var fueraHtml=fuera.length ? ('<div class="cx-nota" style="color:#7c4b00">🚚 De estas ventas, '+fuera.map(function(o){ return '<b>'+esc(o.nombre)+'</b> cobró '+fmtBs(o.monto); }).join(' · ')+
     ' en efectivo: lo que tiene en la mano se ve eligiendo «Todos».</div>') : '';
+  /* (01/01/2027) lo del mes ANTERIOR que nadie recogió (`faltAnt`, el mismo «faltante» de la ficha y de la tabla): acá decía «todo recogido» */
+  var ant=filas.filter(function(o){ return o.faltAnt>0.005; }), antMes=ant.length ? ccmMes(ant[0].faltAntMes) : '';
+  var antHtml=ant.length ? ('<div class="cx-nota cx-mano-ant" style="color:var(--red);font-weight:700">⚠️ Falta recoger de '+esc(antMes)+': '+ant.map(function(o){
+    return '<button type="button" class="efe-toca" data-q="'+esc(o.nombre)+'" onclick="abrirEfectivo(this.getAttribute(\'data-q\'),\'mano\')" title="Ver de qué clientes es y desde cuándo"><b>'+esc(o.nombre)+'</b> '+fmtBs(o.faltAnt)+'</button>'; }).join(' · ')+'</div>') : '';
   var con=filas.filter(function(o){ return Math.abs(o.falta)>0.005 || o.sobra>0.005; });   // (31/12) en Día y en Mes el retiro de más viene en `sobra`: esa persona no tenía tarjeta
   var cards=con.map(function(o, i){
     var debe=o.falta>0.005, mas=o.falta<-0.005 ? Math.abs(o.falta) : (o.sobra||0);
@@ -19032,7 +19037,7 @@ function cxManoPintar(){
   }).join('');
   box.innerHTML='<div class="cua-box cx-manos"><div class="cua-t">👛 Quién tiene el efectivo — '+esc(cuadrePeriodoTxt())+'</div>'+
     (con.length ? ('<div class="cx-manos-in">'+cards+'</div>'+ayudaComo('cua-manos', '<div class="cx-nota">«Retiro» abre el retiro de efectivo ya llenado con la persona y el monto: revisalo y agregá las notas antes de guardar. Los choferes rinden a Contabilidad.</div>'))
-                : (fuera.length ? '' : '<div class="empty" style="padding:12px 0">✅ Todo el efectivo cobrado ya se recogió.</div>'))+fueraHtml+'</div>';
+                : (fuera.length ? '' : ('<div class="empty" style="padding:12px 0">'+(ant.length ? 'Lo cobrado en '+esc(cuadrePeriodoTxt())+' ya se recogió.' : '✅ Todo el efectivo cobrado ya se recogió.')+'</div>')))+antHtml+fueraHtml+'</div>';
 }
 function cxRetiro(nombre, monto){
   abrirRetiros();
@@ -19883,6 +19888,19 @@ function metasVdCargar(E){
   E.vtr=E.vs.map(function(o){ return ccmMetaDe(mt.vd, o.v)[2]; });   // 📶 los escalones no se editan acá: se guardan como estaban
   E.vdOk=!!mt.ok; E.vdDe=mt.de; E.R=null;
 }
+/* 📶 (01/01/2027) Con las metas SUGERIDAS de otro mes vienen también sus escalones en Bs, y guardar los dejaba en el mes nuevo sin decir nada: la ventana los
+   muestra debajo de cada vendedora y, si no van con la mínima (= el primer escalón) o el presupuesto (= el del 2,75 %) escritos, pregunta. */
+function metasVtrDe(E, i){ return (!E.vdOk && E.vdDe && E.vtr && E.vtr[i]) ? E.vtr[i] : null; }
+function metasVtrDudas(E, vd){
+  var L=[]; (E.vs||[]).forEach(function(o, i){
+    var tr=metasVtrDe(E, i), a=vd[o.v]; if(!tr || !a) return;
+    var t=tr.filter(function(x){ return Math.abs(x[1]-2.75)<0.001; })[0], q=[];
+    if(Math.abs(a[0]-tr[0][0])>0.5) q.push('mínima '+fmtBs0(a[0])+', pero cobra '+ccmPcTxt(tr[0][1])+' desde '+fmtBs0(tr[0][0]));
+    if(t && a[1]>0 && Math.abs(a[1]-t[0])>0.5) q.push('presupuesto '+fmtBs0(a[1])+', pero el '+ccmPcTxt(2.75)+' empieza en '+fmtBs0(t[0]));
+    if(q.length) L.push(o.v+': '+q.join(' · '));
+  });
+  return L;
+}
 /* Lo escrito en un campo de una vendedora, en número (lo que no se entiende, null). */
 function metasVdNum(t){ t=String(t==null ? '' : t).trim(); if(!t) return 0; return montoError(t) ? null : r2(parseMonto(t)||0); }
 /* La meta de la vendedora (el presupuesto; si no tiene, la mínima) y cómo va contra ella con lo vendido y la proyección. */
@@ -19925,6 +19943,7 @@ function metasVdHtml(E, g, R, N){
       '<td><input id="mt-vd-pr-'+i+'" type="text" inputmode="decimal" autocomplete="off" aria-label="Presupuesto de '+esc(o.v)+'" value="'+esc(E.vd[i][1]||'')+'" placeholder="0" oninput="metasVdRefrescar()" onblur="metasFormato(this)"></td>'+
       '<td class="mt-vd-v">'+fmtBs(n.vendido)+'</td>'+(conP ? ('<td class="mt-vd-p">'+fmtBs0(n.proy)+'</td>') : '')+
       '<td id="mt-vd-pc-'+i+'" class="mt-vd-pc">'+(d.M>0 ? (d.pv+'%') : '—')+'</td><td id="mt-vd-es-'+i+'">'+metaVdEstadoHtml(d)+'</td></tr>';
+    var tr=metasVtrDe(E, i); if(tr) filas+='<tr class="mt-vd-trr"><td colspan="'+(conP ? 7 : 6)+'">📶 Sus escalones de '+esc(ccmMes(E.vdDe))+': '+esc(ccmTramosTxt(tr))+'</td></tr>';
   });
   return '<div class="mt-vd" data-marca="'+esc(g.k)+'"><div class="mt-vd-t">👥 Sus vendedoras en '+esc(mes)+'</div>'+
     '<div class="mt-scroll"><table class="mt-vd-tab"><thead><tr><th>Vendedora</th><th>Mínima (Bs)</th><th>Presupuesto (Bs)</th><th>Vendido</th>'+(conP ? '<th>📈 Proyección</th>' : '')+'<th title="Lo vendido sobre su presupuesto (sin presupuesto, sobre su mínima)">% vendido</th><th>'+(conP ? '¿Llega?' : '¿Llegó?')+'</th></tr></thead>'+
@@ -19975,7 +19994,7 @@ function metasModal(){
   if(!E.vs) metasVdCargar(E);
   if(!E.R || E.R.ym!==ym) E.R=proyeccionMes(ym);
   var NV=metasVdNumeros(E.R);
-  var vdAviso = E.vdOk ? '' : ('<div class="mt-vd-av">📋 <b>Metas de las vendedoras sugeridas: '+(E.vdDe==='sep' ? 'las de septiembre (lo que se pagó, del dashboard)' : ('las de '+esc(mesNombre(E.vdDe))))+'</b> — guardá para confirmarlas.</div>');
+  var vdAviso = E.vdOk ? '' : ('<div class="mt-vd-av">📋 <b>Metas de las vendedoras sugeridas: '+(E.vdDe==='sep' ? 'las de septiembre (lo que se pagó, del dashboard)' : ('las de '+esc(mesNombre(E.vdDe))))+'</b> — guardá para confirmarlas.'+(E.vs.some(function(o, i){ return !!metasVtrDe(E, i); }) ? ' También se copian sus <b>escalones</b> (📶, debajo de cada una): se corrigen en 🏁 Cierre comercial → ✏️ Metas.' : '')+'</div>');
   var campos=MARCAS.map(function(g){
     var vAnt=metaVendidoMes(ant)[g.k], mAnt=eAnt ? Number(eAnt[g.k])||0 : 0;
     return '<div class="mt-campo" style="--c:'+g.col+';--t:'+(g.txt||g.col)+'"><label for="mt-in-'+g.k+'">'+g.ico+' '+esc(g.lbl)+'</label>'+
@@ -20029,6 +20048,12 @@ function metasGuardar(){
   if(mal){ toast('❌ '+mal,'err',7000); return; }
   MARCAS.forEach(function(g){ META_ED.v[g.k]=nuevo[g.k]; });   // lo escrito, para que la ventana no vuelva atrás mientras guarda
   if(!CONNECTED){ toast('❌ Sin conexión con la planilla: las metas no se guardaron.','err',7000); return; }
+  var vtD=VD ? metasVtrDudas(META_ED, VD.vd) : [];
+  if(vtD.length){
+    var deM=ccmMes(META_ED.vdDe), fin5='Cada una cobra con sus escalones. Se corrigen en 🏁 Cierre comercial → ✏️ Metas.';
+    if(!preguntaYa('📶 Los escalones que se copian son los de '+deM+' y no van con estas metas\n\n'+vtD.join('\n')+'\n\n'+fin5+'\n\n¿Guardar igual?',
+      { icono:'📶', aviso:true, titulo:'Los escalones son los de '+deM+' y no van con estas metas', lineas:vtD.concat([fin5]), no:'✏️ Volver', si:'💾 Guardar igual' }, metasGuardar)) return;
+  }
   var ym=META_ED.ym; META_ENV=1; metasModal();
   var fin=function(r){ META_ENV=0; return r; };
   return conTopeDuro(apiList(), 15000, 'tardo_datos').then(function(res){
@@ -20484,7 +20509,8 @@ function ccmSigueHtml(R, S){
     return '<tr class="'+(f.borde ? 'csg-borde' : '')+'"><td><b>'+esc(f.v)+'</b></td><td class="r">'+fmtBs0(f.hoy)+'</td><td class="r"><b>'+fmtBs0(f.to)+'</b></td>'+
       '<td>'+(f.sinMetas ? '—' : (f.pct>0 ? ccmPcTxt(f.pct) : (f.bo>0.005 ? 'solo bono' : '—')))+'</td><td class="csg-m'+(f.borde ? ' csg-mb' : '')+'">'+esc(m)+'</td></tr>';
   }).join('');
-  return '<div class="csg" id="pry-com-box"><div class="csg-t">💰 Comisiones de '+esc(mesNombre(S.ym).replace(/ de \d{4}$/,''))+' <small>si siguen así · no se guarda: la cuenta del cierre no cambia</small></div>'+
+  var mt=ccmMetas(S.ym), sug=mt.ok ? '' : ('<div class="mt-vd-av" style="margin-top:8px">⚠️ Con las metas de '+(mt.de==='sep' ? 'septiembre' : esc(ccmMes(mt.de)))+' como sugerencia: las de '+esc(ccmMes(S.ym))+' todavía no están guardadas.</div>');
+  return '<div class="csg" id="pry-com-box"><div class="csg-t">💰 Comisiones de '+esc(mesNombre(S.ym).replace(/ de \d{4}$/,''))+' <small>si siguen así · no se guarda: la cuenta del cierre no cambia</small></div>'+sug+
     '<div class="csg-k"><div>Hoy, con lo vendido<b>'+fmtBs0(S.hoy)+'</b></div><div class="csg-p">Si siguen así, al '+esc(fin)+'<b>'+fmtBs0(S.sigue)+'</b></div>'+
       '<div>A menos de '+fmtBs0(CCM_SIGUE_BORDE)+' de un escalón<b>'+S.borde+'</b></div></div>'+
     '<div class="ccm-scroll"><table class="csg-tab"><thead><tr><th>Vendedora</th><th class="r">Hoy</th><th class="r">Si sigue así</th><th>Tramo</th><th>Para mirar</th></tr></thead><tbody>'+filas+'</tbody></table></div>'+
@@ -22023,13 +22049,13 @@ function pryMezcla(K, f, prom){
 /* 💵 DE DÓNDE SALE LO VENDIDO (§4je, 10/10; dueño: *«en Heaven vendido + falta por cobrar no me coincide con lo "vendido en"
    proyección»* → *«hazlo»*). La Proyección cuenta lo VENDIDO para el mes (entrega agendada); el Cuadre, la plata que ENTRÓ en el mes
    (fecha del pago) y su «Por cobrar», las ventas CARGADAS en el mes. Las tres cortan por fechas distintas: este cuadro lo pone en una
-   cuenta que cierra, por marca, con las MISMAS ventas que la ficha (las de `pryVentas`: equipo de tiendas, `fechaSalida` en el mes,
+   cuenta que cierra, por marca, con las MISMAS ventas que la ficha (las de `pryVentas`: equipo de tiendas, `ventaMes` = el mes,
    `ventaTotal`) y los MISMOS pagos que el Cuadre (`contaPagos`, monto > 0; el flete aparte, no es de la venta).
-   vendido = cobrado en el mes + cobrado antes + cobrado después + sin fecha + falta cobrar + pagadas sin monto − cobrado de más.
+   vendido = cobrado en el mes + cobrado antes + cobrado después + sin fecha + falta cobrar + pagadas sin monto − cobrado de más − devuelto al cliente.
    Y la ficha de la marca en el Cuadre = cobrado en el mes de estas ventas + cobros del mes de ventas de OTROS meses + fletes del mes. */
 function pryPlata(ym){
   var ini=ym+'-01', fin=pryFinDeMes(ym), G={};
-  var g0=function(k){ return G[k]||(G[k]={ vendido:0, n:0, mes:0, antes:0, despues:0, sinF:0, faltaMes:0, nFaltaMes:0, faltaAntes:0, nFaltaAntes:0, sinMonto:0, deMas:0, otrasMes:0, fleteMes:0, stcMes:0, caja:0 }); };
+  var g0=function(k){ return G[k]||(G[k]={ vendido:0, n:0, mes:0, antes:0, despues:0, sinF:0, faltaMes:0, nFaltaMes:0, faltaAntes:0, nFaltaAntes:0, sinMonto:0, deMas:0, dev:0, otrasMes:0, fleteMes:0, stcMes:0, caja:0 }); };
   var sumar=function(k, campo, v){ g0(k)[campo]=r2(g0(k)[campo]+v); g0('equipo')[campo]=r2(g0('equipo')[campo]+v); };
   g0('equipo');
   STATE.forEach(function(p){
@@ -22040,7 +22066,7 @@ function pryPlata(ym){
         contaPagos(p).forEach(function(c){ var m=Number(c.monto)||0, fc=c.fecha||''; if(m>0 && fc && fc>=ini && fc<=fin){ sumar(gS,'caja',m); sumar(gS,'stcMes',m); } }); }
       return;
     }
-    var g=marcaDe(nombreCanonico(p.vendedor)||p.vendedor)||'sin', f=fechaSalida(p), delMes=!!(f && f>=ini && f<=fin);
+    var g=marcaDe(nombreCanonico(p.vendedor)||p.vendedor)||'sin', f=fechaSalida(p), delMes=!!(f && ventaMes(p)===ym);   // 🧾 (01/01/2027) el mes de `pryVentas`: con la factura o «cuenta en <mes>», no solo la entrega
     var pagos=(contaPagos(p)||[]).filter(function(c){ return (Number(c.monto)||0)>0; }), cob=0;
     pagos.forEach(function(c){
       var m=Number(c.monto)||0, fc=c.fecha||'', enMes=!!(fc && fc>=ini && fc<=fin);
@@ -22051,7 +22077,8 @@ function pryPlata(ym){
       sumar(g, enMes ? 'mes' : (!fc ? 'sinF' : (fc<ini ? 'antes' : 'despues')), m);
     });
     if(!delMes) return;
-    var tot=ventaTotal(p), resto=r2(tot-cob);
+    var tot=ventaTotal(p), dv=devueltoDe(p), resto=r2(tot-cob+dv);   // ↩️ (01/01/2027) lo devuelto va en su renglón: no es «cobrado de más»
+    if(dv>0.005) sumar(g,'dev',dv);
     sumar(g,'vendido',tot); sumar(g,'n',1);
     if(resto>0.009){
       if(p.pagado) sumar(g,'sinMonto',resto);                          // «SÍ, pagó todo» sin el monto anotado (§4fg)
@@ -22075,7 +22102,7 @@ function pryPlataHtml(ym){
       return '<td>'+(v>0.009 ? ((signo||'')+fmtBs(v)+(nCampo && g[nCampo] ? (' <small>('+g[nCampo]+')</small>') : '')) : '—')+'</td>'; }).join('')+'</tr>';
   };
   var h='<div class="cua-box" id="pry-plata-box"><div class="cua-t">💵 De dónde sale lo vendido — '+esc(mes)+'</div>'+
-    ayudaComo('pry-plata', '<div class="pry-intro" style="margin:-4px 0 10px">Lo vendido para '+esc(mes)+' (entrega agendada, lo de las fichas de arriba) partido en lo que ya se cobró, '+
+    ayudaComo('pry-plata', '<div class="pry-intro" style="margin:-4px 0 10px">Lo vendido para '+esc(mes)+' (entrega agendada o facturada, lo de las fichas de arriba) partido en lo que ya se cobró, '+
     'cuándo, y lo que falta. El Cuadre mira otra cosa: la plata que ENTRÓ en el mes, sea de la venta que sea.</div>')+
     '<div class="pry-scroll"><table class="pry-tabla"><thead><tr><th></th>'+cols.map(function(c){ return '<th>'+esc(c.t)+'</th>'; }).join('')+'</tr></thead><tbody>'+
     fila('<b>Vendido para '+esc(mes)+'</b>','vendido','pry-pl-tot','','n')+
@@ -22087,6 +22114,7 @@ function pryPlataHtml(ym){
     fila('⏳ Falta cobrar · ventas cargadas ANTES <small>(no están en el «Por cobrar» del Cuadre de '+esc(mes)+')</small>','faltaAntes','','','nFaltaAntes')+
     (hay('sinMonto') ? fila('✅ Marcadas pagadas sin el monto anotado','sinMonto') : '')+
     (hay('deMas') ? fila('➖ Cobrado de más','deMas','','−') : '')+
+    (hay('dev') ? fila('↩️ Devuelto al cliente','dev','','−') : '')+
     '</tbody></table></div>'+
     '<div class="cua-t" style="margin-top:14px;font-size:.86rem">🧮 Y el Cuadre de '+esc(mes)+' (por fecha del pago)</div>'+
     '<div class="pry-scroll"><table class="pry-tabla"><tbody>'+
@@ -24271,7 +24299,7 @@ function renderCuadre(){
        porRetirar<-0.005?'Se retiró de más':('Efectivo por retirar'+(vendSel?(' — en mano de '+esc(vendSel)):'')),
        Math.abs(porRetirar)<0.005?((retSobra>0.005||retFaltAnt>0.005)?'Nada del período':'✅ Nada'):fmtBs(Math.abs(porRetirar)),
        /* (28/12, Fable) los dos ⚠️ salen SIEMPRE: con 0 en la mano quedaban afuera y la ficha decía «se recogió todo» con plata pendiente */
-       (Math.abs(porRetirar)<0.005 ? ('se recogió todo el efectivo del período'+chTxt)
+       (Math.abs(porRetirar)<0.005 ? ((retFaltAnt>0.005 ? 'lo de este período ya se recogió, falta lo de antes' : 'se recogió todo el efectivo del período')+chTxt)
          : (porRetirar>0 ? ('sigue en la mano '+esc(deQuien)+' — hay que recogerlo'+chTxt+docMano)
                          : 'se retiró más de lo que se cobró en efectivo'))+
          (retSobra>0.005?('<br>⚠️ '+fmtBs(retSobra)+' de retiros sin cobro anotado que tapar'):'')+
@@ -24700,7 +24728,7 @@ function visExcel(ym){
 /* 🧮✨ (28/12, diseño 22 de Jarvis) EL CUADRE CON OTRA ROPA. `cuadre22/` (cuadre22.js, .css y las ilustraciones) se baja la primera vez que se
    abre el Cuadre y viste lo que `renderCuadre` ya dibujó: solo presentación, ninguna cuenta. Si no baja, se ve como antes. ⚠️ Al cambiar
    algo de esa carpeta, subir `C22_V`. En Playwright apagado salvo `CUA22_PRUEBA`. `tests/test_cuadre22.js`. */
-var C22_V='20261231a', C22_PIDE=0;
+var C22_V='20270101a', C22_PIDE=0;
 /* 🧮 (29/12, dueño: «al cargar esto primero sale la versión vieja y luego la nueva») El diseño se baja solo a los pocos segundos de abrir el panel, y si
    el Cuadre se abre antes de que llegue, se espera con un cartel (`c22-viene`, tope `C22_TOPE_MS`) en vez de mostrar el dibujo de antes y cambiarlo.
    Si no baja, al vencer el tope se ve el de siempre. */
@@ -29057,7 +29085,7 @@ function ctaEditHtml(p){
       '<div style="flex:1;min-width:120px"><label class="lb">Saldo por cobrar</label>'+
         '<input type="text" inputmode="decimal" autocomplete="off" id="cta-saldo" data-k="sal" data-def="'+_dSal+'" value="'+esc(_vSal)+'" oninput="ctaRecalc()" style="width:100%"></div>'+
     '</div>'+
-    ((Number(p.saldo)||0)< -0.005?('<div class="cta-demas" style="margin-top:7px;font-size:.78rem;color:#7c4b00">⚠️ Esta venta está cobrada de MÁS por '+fmtBs(Math.abs(r2(Number(p.saldo)||0)))+'. Si no cambiás «Saldo por cobrar», eso se conserva (no pasa a ser venta).</div>'):'')+
+    (excesoCobro(p)>0.005?('<div class="cta-demas" style="margin-top:7px;font-size:.78rem;color:#7c4b00">⚠️ Esta venta está cobrada de MÁS por '+fmtBs(excesoCobro(p))+'. Si no cambiás «Saldo por cobrar», eso se conserva (no pasa a ser venta).</div>'):'')+
     (pagos>0.005?('<div style="margin-top:7px;font-size:.78rem;color:var(--muted)">➕ Ya hay '+fmtBs(pagos)+' en pagos registrados (con su recibo y su foto). Eso no se toca desde acá.</div>'):'')+
     '<div id="cta-tot-aviso" style="margin-top:9px;font-size:.83rem"></div>'+
     // ⚠️ Por esc(): con JSON.stringify las comillas dobles cortaban el atributo y el botón
@@ -44090,6 +44118,7 @@ function pfcTablaHtml(R, A){
       '<td>'+(f.cv==null ? '<small>—</small>' : '<b>'+pfcPc1(f.cv)+'</b><small>'+r.n+' de '+pfcN(f.L)+'</small>')+'</td></tr>';
   }).join('');
   var tp=tot.pres>0 ? Math.round(tot.p/tot.pres*100) : null;
+  if(A && A.cmp && A.ant){ tot.ab=A.ant.equipo.bs; tot.an=A.ant.equipo.n; tot.au=A.ant.equipo.u; }   // (01/01/2027) el equipo ENTERO, como el titular: quien vendió el otro mes y este todavía no, no tiene fila
   var totF='<tr class="pfc-tot"><td></td><td class="nm">Total equipo</td><td>'+fmtBs0(tot.v)+'</td>'+(conProy ? '<td class="pfc-p">'+fmtBs0(tot.p)+'</td>' : '')+
     '<td>'+(tp==null ? '' : tp+' %')+'</td>'+
     (cm ? '<td>'+pfcDif(pfcPct(tot.v, tot.ab))+'<small>'+fmtBs0(tot.ab).replace('Bs ','')+' → '+fmtBs0(tot.v).replace('Bs ','')+'</small></td>'+
@@ -55228,7 +55257,11 @@ function anticipoDe(p){
    columna "Total", así que se reconstruye. No confundir con objetivoCobro(), que es
    lo que el chofer tiene que cobrar en la entrega. */
 function ventaBruta(p){ var a=anticipoDe(p); return r2(objetivoCobro(p) + (a?(Number(a.monto)||0):0)); }   // ↩️ (04/12) sin restar lo devuelto: la base de los pagos
-function ventaTotal(p){ var a=anticipoDe(p); return r2(objetivoCobro(p) + (a?(Number(a.monto)||0):0) - devueltoDe(p)); }   // ↩️ (04/12) menos lo devuelto al cliente
+function ventaTotal(p){ var a=anticipoDe(p); return r2(objetivoCobro(p) + (a?(Number(a.monto)||0):0) - devueltoDeVenta(p)); }   // ↩️ (04/12) menos lo devuelto al cliente
+/* ↩️ (01/01/2027) La parte de lo devuelto que baja la VENTA. Con saldo negativo (cobrada de más) `objetivoCobro` ya dejó afuera lo que sobraba: devolver esa
+   diferencia no es menos venta (2.800 pagada con 3.400 y devueltos 600 quedaba en 2.200). Solo baja lo que pasa de ese exceso. ⚠️ La misma cuenta en el `.gs`
+   (`waVentaTotal_`) y en `generar.py` (`venta_total`). `tests/test_rev0101_plata.js`. */
+function devueltoDeVenta(p){ var d=devueltoDe(p); return d>0.005 ? Math.max(0, r2(d-Math.max(0, -(Number(p.saldo)||0)))) : 0; }
 /* Con qué pagó, para los segmentos del formulario de edición. Cuando el campo ya es el
    historial de pagos hay que sacar el método del anticipo, no del texto crudo. */
 function metodoFormulario(rec){
@@ -55275,7 +55308,7 @@ function objetivoCobro(p){ return r2((Number(p.saldo)||0) + totalCobrado(p)); }
    medio centavo (0.005), no contra uno (0.01): los montos ya vienen redondeados a centavos (`r2`), así que 0,01 de saldo es una deuda y 0,01
    cobrado de más es un exceso. Antes 100,01 pagado con 100 quedaba «pagada» con 0,01 de saldo escondido, y la alerta de lo entregado sin
    cobrar sumaba 0,02 en vez de 0,01 + 0,02. Con la planilla del 24/10 no cambiaba ninguna venta (0 de 987 a un centavo). */
-function excesoCobro(p){ var e=r2(totalCobrado(p)-objetivoCobro(p)); return e>0.005?e:0; }
+function excesoCobro(p){ var e=r2(totalCobrado(p)-objetivoCobro(p)); if(e>0.005) e=r2(e-devueltoDe(p)); return e>0.005?e:0; }   // ↩️ (01/01/2027) lo que ya se devolvió no está de más
 function excesoBadge(p){ var e=excesoCobro(p); return e?(' <span class="badge b-red">⚠️ '+fmtBs(e)+' de más</span>'):''; }
 function cobrosResumen(p){
   var a=cobrosDe(p);

@@ -297,8 +297,8 @@ function ingresos(box){
 }
 function manos(box){
   ocultar(box.querySelector('.cua-t'));
-  var E=dEfe(), por={}, n=0, tot=0, mas=0; E.filas.forEach(function(o){ por[o.nombre]=o; if(!(o.falta>0.005) && (o.sobra>0.005 || o.falta<-0.005)) mas++; if(o.falta>0.005){ n++; tot=r2(tot+o.falta); } });
-  cabeza(box, 'Wallet', 'teal', 'Quién tiene el efectivo', n ? (fmtBs(tot)+' por recoger · '+n+' persona'+(n===1?'':'s')) : mas ? (mas+' con retiros de más') : 'todo recogido', '<button type="button" class="c22-bt c22-pri">'+ico('Plus')+'Registrar retiro</button>').querySelector('button').onclick=function(){ abrirRetiros(); };
+  var E=dEfe(), por={}, n=0, tot=0, mas=0, ant=0, antM=''; E.filas.forEach(function(o){ por[o.nombre]=o; if(o.faltAnt>0.005){ ant=r2(ant+o.faltAnt); antM=ccmMes(o.faltAntMes); } if(!(o.falta>0.005) && (o.sobra>0.005 || o.falta<-0.005)) mas++; if(o.falta>0.005){ n++; tot=r2(tot+o.falta); } });
+  cabeza(box, 'Wallet', 'teal', 'Quién tiene el efectivo', [n ? (fmtBs(tot)+' por recoger · '+n+' persona'+(n===1?'':'s')) : mas ? (mas+' con retiros de más') : ant ? '' : 'todo recogido', ant ? (fmtBs(ant)+' de '+esc(antM)+' sin recoger') : ''].filter(Boolean).join(' · '), '<button type="button" class="c22-bt c22-pri">'+ico('Plus')+'Registrar retiro</button>').querySelector('button').onclick=function(){ abrirRetiros(); };
   [].forEach.call(box.querySelectorAll('.cx-mano'), function(c, i){
     var q=c.querySelector('.cx-mano-q'), nom=q && q.querySelector('b').textContent, o=por[nom]; if(!o) return;
     c.style.setProperty('--n', Math.min(i, 8)); q.insertAdjacentHTML('afterbegin', avatar(nom)); var bi=c.querySelector('.cx-billete'); if(bi) bi.remove();

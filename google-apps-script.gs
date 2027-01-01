@@ -5627,7 +5627,9 @@ function waVentaTotal_(p) {
   var L = (p && p.productos) || [], D = [], dv = 0;
   for (var i = 0; i < L.length; i++) if (!D.length && L[i] && Array.isArray(L[i].dvl)) D = L[i].dvl;
   D.forEach(function (d) { var x = Number(d && d.bs) || 0; if (x > 0.005) dv += x; });
-  return waR2_(waR2_((Number(p && p.saldo) || 0) + waR2_(cob)) + a - waR2_(dv));
+  /* ↩️ (01/01/2027) = `devueltoDeVenta` de la página: con saldo negativo (cobrada de más) lo que sobraba ya está afuera; solo baja la venta lo devuelto que pasa de eso. */
+  var sal = Number(p && p.saldo) || 0; dv = Math.max(0, waR2_(waR2_(dv) - Math.max(0, -sal)));
+  return waR2_(waR2_(sal + waR2_(cob)) + a - dv);
 }
 /** `saldoACobrar` de la página: lo que el camión cobra de la venta (una ATC o una RPT no se cobran). */
 function waSaldoACobrar_(p) { return (!p || /^(ATC|RPT)\b/i.test(String(p.oc || '').trim())) ? 0 : (Number(p.saldo) || 0); }
