@@ -5375,6 +5375,12 @@ var WA_PROD_SIN_SAB_DESDE = '2026-12-30', WA_PROD_CERRADA = { '2026-12-31':1 };
 function waPhProd_(f) { return waPhHabil_(f) && !WA_PROD_CERRADA.hasOwnProperty(String(f)) && !(waDow_(f) === 6 && f >= WA_PROD_SIN_SAB_DESDE); }
 function waPhSigProd_(f) { var d = waMasDias_(f, 1); for (var n = 0; n < 30 && !waPhProd_(d); n++) d = waMasDias_(d, 1); return d; }
 function waPhSale_(f) { for (var i = 0; i < WA_PH_PROD; i++) f = waPhSigProd_(f); return f; }
+/** `prodArranca` de la página: el día en que la fábrica arranca con un renglón 🏭 (`prodArr`, anotado al marcarlo) o, sin ese dato, el día en que se
+    marcó o el primero en que producción trabaja. */
+function waPhArranca_(x) {
+  var re = /^\d{4}-\d{2}-\d{2}$/, f = String((x && x.prodF) || '').slice(0, 10), a = String((x && x.prodArr) || ''); if (!re.test(f)) return '';
+  return (re.test(a) && a >= f) ? a : (waPhProd_(f) ? f : waPhSigProd_(f));
+}
 function waPhCorte_(f) { return waDow_(f) === 6 ? WA_PH_CORTE_SAB : WA_PH_CORTE; }
 /** `semanaPlazos`: lo que se pide ahora arranca hoy (día hábil, antes del corte) o el día hábil siguiente (A); sale de fábrica
     `WA_PH_PROD` días hábiles después y se entrega desde el día hábil siguiente (E1). E2 = lo mismo pedido en la próxima ocasión. */
@@ -5387,7 +5393,7 @@ function waPhPlazos_(B) {
 function waPhLinea_(p, x, B) {
   if (!x || waPhNoCuenta_(x)) return '';
   if ((x.enProd === true || x.chk === 'prod') && !x.prodR) {
-    var f = String(x.prodF || '').slice(0, 10), l = /^\d{4}-\d{2}-\d{2}$/.test(f) ? waPhSale_(f) : '';
+    var a = waPhArranca_(x), l = a ? waPhSale_(a) : '';
     return (l && (waPhSig_(l) > String(p.fecha || '') || l < B.hoy)) ? 'tarde' : 'prod';
   }
   if (x.chk === 'no') return 'nohay';

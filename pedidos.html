@@ -15275,6 +15275,7 @@ function heredarMarcas(nuevos, viejos){
        que llegó. Corregir la dirección desde el formulario se los borraba (25/09), y con eso la
        medición de `stockTiemposFabrica` perdía esa muestra. */
     if(v.prodF)  x.prodF=v.prodF;
+    if(v.prodArr) x.prodArr=v.prodArr;   // (01/01) el día en que arranca la fábrica con eso (`prodArranca`)
     if(v.prodR)  x.prodR=v.prodR;
     /* 🏭 (16/10, §4lo) …y la llegada PARCIAL de la línea 🏭 que anotó el control del corte (§4hn, Codex R5): cuántas llegaron
        (`prodU`), qué cortes las anotaron (`prodC`, para no contarlas dos veces) y que el sello lo puso el Excel (`prodRm`). Sin
@@ -40277,7 +40278,7 @@ function semanaEntra(p){
    (`saldoVeredictoFab`): lo pedido a producción sale de fábrica `DIAS_PRODUCCION` días hábiles después (48 h) y ese día se recoge;
    se entrega desde el día hábil siguiente. Lo que se pide AHORA arranca hoy antes del corte (`diaArranque`: `HORA_CORTE` 16:30, el
    sábado `HORA_CORTE_SABADO`) y si no, el día hábil siguiente. */
-function semanaLlega(x){ var f=String((x&&x.prodF)||'').slice(0,10); return /^\d{4}-\d{2}-\d{2}$/.test(f) ? prodSaleDeFabrica(x, f) : ''; }   // 📐 (29/11, Jarvis #31)
+function semanaLlega(x){ var a=prodArranca(x); return a ? prodSaleDeFabrica(x, a) : ''; }   // 📐 (29/11, Jarvis #31)
 function semanaEntregaDesde(sale){ return sale ? sigDiaHabil(sale) : ''; }
 /* lo que se pide ahora (A) y lo que se pide en la próxima ocasión: hasta cuándo se puede esperar para pedir */
 function semanaPlazos(){
@@ -58730,7 +58731,7 @@ function stockData(extra){
   var grupo=function(k){
     if(!g[k]){ var pa=k.split('|'); g[k]={ k:k, desc:pa[0]||k, medida:pa[1]||'', cod:'', nativo:false, cat:false, otros:[],
       vendidos:0, vendidosRotacion:0, vendidosUnicos:0, vendidosRpt:0, vendidosPunt:0, vendidosFuera:0, vendidosInt:0, vendidosEduMc:0, v30EduMc:0, vendidosRptDem:0, vendidosTiendaAlm:0, nVentas:0, nVentasRotacion:0, ventasRotacion:{}, ventas:{}, sem:[0,0,0], comp:0, compPor:{}, compIds:[], compPronto:0, atrasados:0, aFab:0, noHay:0, noHayF:'', noHayViejo:0,
-      fabVenc:0, fabVencPor:{}, fabVencIds:[],                // 🏭 (19/10, §4ls CD-1) lo hecho a pedido para otro que ya salió de fábrica (`stockFabVencidoU`)
+      fabVenc:0, fabVencPor:{}, fabRecPor:{}, fabVencIds:[],                // 🏭 (19/10, §4ls CD-1) lo hecho a pedido para otro que ya salió de fábrica (`stockFabVencidoU`)
       v30:0, n30:0, ventas30:{},
       salidas:0, confirmadoAqui:0, enCamino:0, pedidos:[], fabUlt:{f:'',fab:''}, enOtros:0, otrosAlm:{},
       enSale:0, salePor:{}, salSale:{}, confSale:{},        // (26/09) los depósitos de salida (Banzer), aparte
@@ -58856,7 +58857,7 @@ function stockData(extra){
            (`fabVencPor`): solo lo usan el cuadrito del vendedor (`saldoVeredicto`) y la revisión automática (`stockAsignar`), para no
            prometer esa unidad a otro cliente. `comp`, `aFab` y la proyección no cambian. */
         var uv2=stockFabVencidoU(p, x);
-        if(uv2>0){ o.fabVenc+=uv2; o.fabVencPor[fd2]=(o.fabVencPor[fd2]||0)+uv2; o.fabVencIds.push({ id:p.id, c:uv2, f:fd2, i:xi }); }
+        if(uv2>0){ o.fabVenc+=uv2; o.fabVencPor[fd2]=(o.fabVencPor[fd2]||0)+uv2; if(stockFabReciente(x)) o.fabRecPor[fd2]=(o.fabRecPor[fd2]||0)+uv2; o.fabVencIds.push({ id:p.id, c:uv2, f:fd2, i:xi }); }
         o.aFab+=c-ue2; return;
       }
       if(fu>=c) return;
@@ -59761,6 +59762,13 @@ function prodSaleDeFabrica(x, desde, esp){
   if(esp==null){ try{ esp=saldoMedidaEspecial(x); }catch(e){ esp=false; } }
   return esp ? prodHabilMas(desde, espDiasProduccion(desde)) : saldoSaleDeFabrica(desde);
 }
+/* 🏭📅 (01/01) El día en que la fábrica ARRANCA con un renglón 🏭: el que quedó anotado al marcarlo (`prodArr` = `diaArranque()`: después del corte es el
+   siguiente). Lo marcado antes de este cambio no lo tiene: el día en que se marcó (`prodF`) o, si ese día producción no trabaja (sábado, 31/12), el
+   primero que trabaja. Antes las 48 h se contaban desde `prodF` y se prometía un día antes. ⚠️ El mismo cálculo en el `.gs` (`waPhArranca_`). */
+function prodArranca(x){
+  var re=/^\d{4}-\d{2}-\d{2}$/, f=String((x&&x.prodF)||'').slice(0,10), a=String((x&&x.prodArr)||''); if(!re.test(f)) return '';
+  return (re.test(a) && a>=f) ? a : (prodHabil(f) ? f : sigDiaProd(f));
+}
 /* 📐 (18/11, el dueño: «cambia las medidas especiales a 5 días, este mes y diciembre») Hasta `ESP_TEMPORADA.hasta` la medida especial
    tarda más: `ESP_TEMPORADA.dias` días hábiles de producción, así el plazo al cliente es ~5 días (sale de fábrica, ese día se recoge y
    se entrega desde el siguiente). Pasada la fecha vuelve sola a las 48 h de siempre (`DIAS_PRODUCCION`). */
@@ -60154,8 +60162,11 @@ function saldoVeredicto(clave, cantidad, idEditado, fechaElegida, enCatalogo, co
   /* 🏭 (19/10, §4ls CD-1) Lo hecho a pedido para OTRO cliente que ya salió de fábrica y está (casi seguro) en el Excel de PTF o Banzer
      se aparta a SU fecha, como lo vendido: si no, «✅ DISPONIBLE» prometía esa unidad (la 10-162 y la 10-207). Con tope en lo que hay a
      mano (si no está, no hay qué apartar). `oC` = lo vendido + eso, por fecha: la MISMA cuenta para la fecha, el total y lo de después. */
-  var fv=saldoFabVencidos(o, mano), oC=fv.u>0 ? { compPor:fv.compPor } : o;
-  v.pend=(o.comp||0)+fv.u; v.fabVenc=fv.u; v.aca=(o.deposito==null) ? null : Math.max(0, o.deposito); v.banzer=o.enSale||0; v.mano=mano;
+  /* 🏭 (01/01) Al editar o reprogramar un pedido que YA tenía unidades de este producto: lo mandado a fabricar hace menos de 48 h para otro no le
+     saca lo suyo (ver `saldoFabVencidos`). Un pedido nuevo sigue como lo pidió el dueño el 30/12: lo que llegó es de esa cola. */
+  var suyo=saldoYaTenia(idEditado, clave);
+  var fv=saldoFabVencidos(o, mano, suyo>0 ? suyo+saldoVendidoConDia(o) : null), oC=fv.u>0 ? { compPor:fv.compPor } : o;
+  v.pend=(o.comp||0)+fv.u; v.fabVenc=fv.u; v.fabVencRec=fv.rec; v.aca=(o.deposito==null) ? null : Math.max(0, o.deposito); v.banzer=o.enSale||0; v.mano=mano;
   v.moreno=o.enOtros||0; v.recogida=o.enRecogida||0; v.descont=!!o.descont;
   v.hayBanzer=S.d.saleAlm.length>0; v.hayMoreno=S.d.otrosAlm.length>0; v.variosMoreno=S.d.otrosAlm.length>1;
   /* (16/10, §4lr U20, Astra D8) Sin lo que el Excel ya contó: esas unidades ya están en `mano`; si no, se prometía «⏳ en producción» una
@@ -60254,13 +60265,29 @@ function saldoVeredicto(clave, cantidad, idEditado, fechaElegida, enCatalogo, co
 /* 🏭 (19/10, §4ls CD-1) Lo hecho a pedido para otros clientes que ya salió de fábrica (`o.fabVencPor`, de `stockFabVencidoU`), con tope en
    lo que hay a mano (`mano`, PTF + Banzer): si no está, no hay qué apartar. El tope se reparte por fecha (lo más cercano primero, como
    la revisión automática). Devuelve `{ u, por, compPor }`: `compPor` = lo vendido (`o.compPor`) + eso, que es lo que el cuadrito usa
-   para la fecha, el total y lo de después. */
-function saldoFabVencidos(o, mano){
-  var por={}, u=0, tope=Math.max(0, Number(mano)||0), fv=(o && o.fabVencPor) || {};
-  Object.keys(fv).sort().forEach(function(f){ var n=Math.min(Number(fv[f])||0, tope-u); if(n>0){ por[f]=n; u+=n; } });
+   para la fecha, el total y lo de después.
+   🏭 (01/01) `vend` (opcional): lo ya vendido sin entregar que no puede perder su unidad. Lo mandado a fabricar hace menos de 48 h (`o.fabRecPor`,
+   `stockFabReciente`) se aparta entonces solo de lo que sobra: si se mandó a fabricar fue porque lo que había ya estaba vendido. Sin `vend`, todo
+   lo que haya a mano. `rec` = cuánto de lo apartado es de ese. */
+function saldoFabVencidos(o, mano, vend){
+  var por={}, u=0, rec=0, tope=Math.max(0, Number(mano)||0), fv=(o && o.fabVencPor) || {}, fr=(o && o.fabRecPor) || {}, seg=0;
+  Object.keys(fv).forEach(function(f){ seg+=(Number(fv[f])||0)-(Number(fr[f])||0); });
+  var topeR=(vend==null) ? tope : Math.max(0, tope-seg-(Number(vend)||0));
+  Object.keys(fv).sort().forEach(function(f){
+    var r=Math.min(Number(fr[f])||0, topeR-rec), s=(Number(fv[f])||0)-(Number(fr[f])||0), n=Math.min(s+r, tope-u);
+    if(n>0){ por[f]=n; u+=n; rec+=Math.max(0, n-s); }
+  });
   var compPor={}; Object.keys((o && o.compPor) || {}).forEach(function(f){ compPor[f]=o.compPor[f]; });
   Object.keys(por).forEach(function(f){ compPor[f]=(compPor[f]||0)+por[f]; });
-  return { u:u, por:por, compPor:compPor };
+  return { u:u, rec:rec, por:por, compPor:compPor };
+}
+/* Lo vendido sin entregar que tiene día (lo de «el cliente avisa cuándo» no: va después de todo). */
+function saldoVendidoConDia(o){ return Math.max(0, (Number(o && o.comp)||0)-(Number(((o && o.compPor)||{})[AVISA_STOCK_F])||0)); }
+/* Cuántas unidades de ese producto ya llevaba el pedido guardado que se está mirando (sin lo 🏭, que tiene su propio cuadrito). */
+function saldoYaTenia(id, clave){
+  var p=id ? findById(id) : null, n=0; if(!p || !stockCuenta(p)) return 0;
+  (p.productos||[]).forEach(function(x){ if(x && !enProduccion(x) && !esProdDeTienda(x) && !recogeDeTienda(x) && stockClave(x)===clave) n+=Number(x.cant)||0; });
+  return n;
 }
 /* 📅 (18/10, §4ls) Lo vendido para DESPUÉS del día prometido, con este pedido adentro: `queda` = lo que sobra del escalón que lo
    cubrió (a mano; con Moreno; con lo que viene de fábrica), `lotes` = lo que todavía puede llegar `{u, d}` (d = desde qué día sale) y
@@ -60351,7 +60378,9 @@ function saldoDuda(v, fecha){
   var n=function(q){ return Math.max(0, Number(q)||0); }, cierto=(ptf?0:n(v.aca))+(bz?0:n(v.banzer))+(im?0:n(v.moreno)+n(v.recogida));
   if(cierto-n(v.pendFecha)>=v.cant) return null;   // con lo de los almacenes al día alcanza
   if(!v.descont && fecha && String(fecha)>=saldoFabricableDesde()) return null;
-  var f=V.reduce(function(m,x){ return x.f<m ? x.f : m; }, V[0].f);
+  /* (01/01) La fecha es la del Excel de donde salen las unidades: un almacén sin ninguna de este producto no cuenta, aunque esté más atrasado. */
+  var C=V.filter(function(x){ return !x.nm ? n(v.aca)>0 : (almEsSalida(x.nm) ? n(v.banzer)>0 : n(v.moreno)+n(v.recogida)>0); }); if(!C.length) C=V;
+  var f=C.reduce(function(m,x){ return x.f<m ? x.f : m; }, C[0].f);
   return { quedan:n(v.libres), f:f, desde:v.descont ? '' : (saldoDiaConCupo(saldoFabricableDesde(), v.sinId).f || '') };
 }
 function saldoVeredictoFila(f, sinId, fecha){
@@ -60385,7 +60414,7 @@ function saldoVeredictoFab(f, sinId, fecha){
   if(x.prodR || x.chk==='ok'){ v.yaLlego=true; v.llego=String(x.prodR||''); v.color='verde'; min=proximoDiaEntrega(); }
   else if(v.pedidoF){
     v.parcial=prodUnidEnStock(x);   // (05/10, Codex H2) llegaron 3 de 10: sigue en producción, y se dice
-    v.llega=prodSaleDeFabrica(x, v.pedidoF, !!f.esp);   // 📐 (29/11, Jarvis #31) la especial, con su plazo
+    v.llega=prodSaleDeFabrica(x, prodArranca(x)||v.pedidoF, !!f.esp);   // 📐 (29/11, Jarvis #31) la especial, con su plazo
     v.atrasada=(v.llega<hoy);
     min=saldoMax(proximoDiaEntrega(), stockSumarDias(saldoMax(v.llega, hoy), 1));
   }
@@ -60495,7 +60524,8 @@ function saldoNumerosPartes(v){
   if(v.pend!=null){
     /* 🏭 (19/10, §4ls CD-1) Lo hecho a pedido para otro cliente que ya salió de fábrica se aparta como lo vendido, y se dice. */
     var fvN=(v.pendDespues>0) ? (v.fabVencFecha||0) : (v.fabVenc||0);
-    var fvT=fvN>0 ? (' (incluye '+stockUnid(fvN)+' 🏭 hecho'+(fvN===1?'':'s')+' a pedido para otro cliente, que ya salió de fábrica)') : '';
+    var fvT=fvN>0 ? (' (incluye '+stockUnid(fvN)+(v.fabVencRec>0 ? (' 🏭 '+(fvN===1?'pedida':'pedidas')+' a fábrica para otro cliente, que ya '+(fvN===1?'la':'las')+' espera)')
+                                                                     : (' 🏭 hecho'+(fvN===1?'':'s')+' a pedido para otro cliente, que ya salió de fábrica)'))) : '';
     if(v.pendDespues>0) h.push('Pendientes'+saldoAlaFechaTxt(v, 'hasta el')+' <b>'+stockUnid(v.pendFecha)+'</b>'+(v.sinId ? ' (sin este pedido)' : '')+fvT);
     else h.push('Pendientes de entrega <b>'+stockUnid(v.pend)+'</b>'+(v.sinId ? ' (sin este pedido)' : '')+fvT);
   }
@@ -60897,9 +60927,11 @@ function fabFrenoForm(prev, isEdit, deBorrador){
   filas.forEach(function(r){ var v; try{ v=saldoVeredictoFila(r.f, sinId, fecha); }catch(e){ return; }
     if(v && v.fechaCorta && FAB_FRENO_TIPOS[v.tipo]) out.push({ txt:fabFrenoTxt(saldoNombre(r.f.x), r.f.total, v), box:r.f.box, desde:v.desde||'' });
     else if(v && v.duda){
-      /* lo que ya estaba en este pedido y logística marcó «✔ hay», o que no se adelanta, no promete nada nuevo */
-      var ya=prev ? (prev.productos||[]).filter(function(y){ return prodClave(y)===prodClave(r.f.x) && (Number(y.cant)||0)>=r.f.total; })[0] : null;
-      if(ya && (ya.chk==='ok' || (prev.fecha && fecha>=prev.fecha))) return;
+      /* lo que ya estaba en este pedido y logística marcó «✔ hay», o que no se adelanta, no promete nada nuevo.
+         (01/01) Sumando los renglones iguales: `r.f.total` también los suma (dos renglones de 1 no se podían ni atrasar). */
+      var tenia=0, conOk=0;
+      ((prev && prev.productos)||[]).forEach(function(y){ if(prodClave(y)!==prodClave(r.f.x)) return; var n=Number(y.cant)||0; tenia+=n; if(y.chk==='ok') conOk+=n; });
+      if(conOk>=r.f.total || (tenia>=r.f.total && prev.fecha && fecha>=prev.fecha)) return;
       out.push({ duda:v.duda, txt:saldoDudaTxt(saldoNombre(r.f.x), r.f.total, v.duda), box:r.f.box, desde:v.duda.desde });
     } });
   return out;
@@ -64863,8 +64895,10 @@ function stockAsignar(){
       /* 🏭 (19/10, §4ls verificación final, CD-1) …y lo que SIN sello ya salió de fábrica antes del Excel vigente (`stockFabVencidoU`): está
          (casi seguro) en PTF o en Banzer y es de ese cliente. Se aparta igual que en el cuadrito del vendedor, PTF primero y después Banzer
          (solo los depósitos de salida: de Moreno no). Antes la revisión le proponía «✔ hay» de esa misma unidad a otro pedido. No cambia
-         ninguna marca ni sella nada. */
-      var uv=stockFabVencidoU(p, x);
+         ninguna marca ni sella nada.
+         🏭 (01/01) Lo mandado a fabricar hace menos de 48 h (`stockFabReciente`) acá NO se aparta: solo le tocaría lo que sobra después de lo
+         vendido (`saldoFabVencidos` con `vend`), y eso no se lo lleva nadie. Apartarlo antes le sacaba su unidad a un cliente que ya la tenía. */
+      var uv=stockFabReciente(x) ? 0 : stockFabVencidoU(p, x);
       if(uv>0){ var t=(dep[k]!=null) ? Math.min(uv, dep[k]) : 0; if(t>0){ dep[k]-=t; uv-=t; } if(uv>0) tomarIM(k, uv, null, true, true); }
     });
   });
@@ -71696,6 +71730,9 @@ function stockFabVencidoU(p, x){
   if(fs===hoy && stockFueraDelCorte(p, x, hoy, STOCK.c)) return 0;
   return Math.max(0, (Number(x.cant)||0)-prodUnidEnConteo(x));
 }
+/* 🏭 (01/01) ¿Se mandó a fabricar hace tan poco que para ese Excel todavía no cumplió las 48 h? Puede haber llegado antes (30/12), pero no es seguro:
+   no le saca la unidad a lo que ya estaba vendido (`saldoFabVencidos`, `stockAsignar`). */
+function stockFabReciente(x){ var a=prodArranca(x); return !a || saldoSaleDeFabrica(a)>stockFabVencCorte(); }
 /* El Excel vigente más nuevo de donde salen los camiones (PTF o un depósito de salida, Banzer): ahí aparece lo que llega de fábrica. */
 function stockFabVencCorte(){
   var f=String((STOCK.c&&STOCK.c.f)||'');
@@ -71719,7 +71756,7 @@ function prodLugarTxt(x){ var l=prodDondeSePide(x), u=enProduccionPendiente(x)?p
 /* 🏭 (30/10, propuesta 75) Sacarle el 🏭 a un renglón (se marcó por error, o «✕ No se pidió»): se van la marca y sus sellos. */
 function prodQuitarProduccion(x){
   x.enProd=false; x.prodEn='';
-  delete x.prodF; delete x.prodR; delete x.prodRt;
+  delete x.prodF; delete x.prodArr; delete x.prodR; delete x.prodRt;
   if(x.chk==='prod') x.chk='';
 }
 function setProdProduccion(id, idx, lugar){
@@ -71738,7 +71775,7 @@ function setProdProduccion(id, idx, lugar){
     if(prodDondeSePide(x)===lugar && (!x.prodF || String(x.prodF)>=hoy)){ prodQuitarProduccion(x); accion='quito'; }   // marcado y llegado hoy: era un error
     else if(prodDondeSePide(x)===lugar && String(x.prodR)===hoy && x.prodRm!=='excel'){ delete x.prodR; delete x.prodRt; accion='deshizo'; }
     else {
-      x.enProd=true; x.prodEn=lugar; x.prodF=hoy;
+      x.enProd=true; x.prodEn=lugar; x.prodF=hoy; x.prodArr=diaArranque();
       ['prodR','prodRt','prodRm','prodU','prodC','prodCu','prodCk'].forEach(function(c){ delete x[c]; });
       accion='repide';
     }
@@ -71746,7 +71783,7 @@ function setProdProduccion(id, idx, lugar){
     /* Sellos para medir cuánto tarda la fábrica (§4co): el día que se pidió y el día que
        llegó (cuando pasa a ✔ hay). Van adentro del producto, como todo lo demás. */
     x.enProd=true; x.prodEn=lugar;
-    if(!x.prodF){ x.prodF=hoy; delete x.prodR; }
+    if(!x.prodF){ x.prodF=hoy; x.prodArr=diaArranque(); delete x.prodR; }   // `prodArr`: el día en que arranca la fábrica (`prodArranca`)
     if(x.chk==='prod') x.chk='no';   // migrar el valor viejo a la marca nueva
   }
   var seQuito=(accion==='quito' || accion==='llego');
@@ -77617,7 +77654,7 @@ function fdItemsCalc(){
       var lleg=enSt+deFd, falta=cant-lleg, ult='';
       if(falta<=0){ ult=fdUltimoDe(l); if(!(ult && ult>=vis)) return; }
       out.push({ t:'prod', id:l, k:k, fab:fdFabDe(k, prodDondeSePide(x)), f:String(x.prodF), at:String(x.prodF)+'|00:00:00',
-                 esp:sigDiaHabil(prodSaleDeFabrica(x, String(x.prodF))), pedidas:cant, llegaron:lleg, falta:falta, cerro:ult, p:p, idx:i, l:l, n:n, deFd:deFd });
+                 esp:sigDiaHabil(prodSaleDeFabrica(x, prodArranca(x)||String(x.prodF))), pedidas:cant, llegaron:lleg, falta:falta, cerro:ult, p:p, idx:i, l:l, n:n, deFd:deFd });
     });
   });
   return out;
@@ -78137,7 +78174,7 @@ function plogDatos(){
        cargado, o algo que ni la lista de precios ni ningún Excel conoce (nombre escrito a mano), no se puede decir nada: «sin contar». */
     var mano=stockHaySalir(o);
     if(mano==null){ if(!stockHayAlgunExcel() || (!o.cat && !o.cod)){ sc++; return; } mano=Math.max(0, Number(o.enSale)||0); }
-    var fv=saldoFabVencidos(o, mano); resv+=Number(fv.u)||0;
+    var fv=saldoFabVencidos(o, mano, saldoVendidoConDia(o)); resv+=Number(fv.u)||0;
     var sup=[{ u:Math.max(0, mano), d:'' }];
     saldoEntradas({ moreno:o.enOtros||0, recogida:o.enRecogida||0 }, o, hoy).forEach(function(e){ sup.push({ u:Number(e.u)||0, d:stockSumarDias(e.disp, 1) }); });
     stockMenosDetectado(o, o.pedidos||[]).filter(function(q){ return q && q.tipo!=='recogida' && Number(q.u)>0; }).forEach(function(q){
