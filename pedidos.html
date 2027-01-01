@@ -9591,34 +9591,13 @@ html.tema-todos-santos .cx-kt b{ color:#fcd34d; } html.tema-todos-santos .cx-kt 
 .fx-mes .bar{ flex:1; height:12px; border-radius:10px; background:#eef0f3; overflow:hidden; } .fx-mes .bar i{ display:block; height:100%; border-radius:10px; background:linear-gradient(90deg,#00B5AD,#1d4ed8); transition:width 1.2s var(--ease); }
 .fx-mes .v{ font-weight:900; min-width:110px; text-align:right; } .fx-mes .s{ font-size:.74rem; color:var(--muted); margin-top:3px; }
 /* 🎬 La escena al guardar: el camión de verdad (la foto), los productos que suben y sale. */
-#fx-escena{ position:fixed; inset:0; z-index:9000; display:none; align-items:center; justify-content:center; overflow:hidden; background:#060d1c; cursor:pointer; }
-#fx-escena.on{ display:flex; animation:fxEntra .35s ease-out; } @keyframes fxEntra{ from{ opacity:0; } }
-#fx-escena .fondo{ position:absolute; inset:-4%; background:url('carga-viva/escena.jpg?v=1') 50% 50%/cover no-repeat; filter:blur(7px) brightness(.4) saturate(1.25); transform:scale(1.08); }   /* quieto a propósito: un fondo borroso que se mueve es lo más caro de dibujar */
-#fx-escena .vineta{ position:absolute; inset:0; background:radial-gradient(ellipse at 50% 55%, transparent 30%, rgba(3,8,20,.85) 85%); }
-#fx-escena .piso{ position:absolute; left:50%; top:68%; width:min(900px,calc(120vw / var(--vz,1))); height:120px; transform:translateX(-50%); background:radial-gradient(ellipse at center, rgba(34,211,238,.35), transparent 65%); filter:blur(6px); }
-#fx-escena .cam{ position:absolute; left:50%; top:52%; width:min(620px,calc(88vw / var(--vz,1))); transform:translate(-50%,-50%); transition:transform 1.5s cubic-bezier(.55,0,.25,1), filter 1.5s; }
-/* `camion-recorte.png` = la foto del camión de §4hz sin su fondo azul (recortada una vez, con un relleno desde los bordes): con el
-   fondo se veía el rectángulo encima de la escena. */
-#fx-escena .cam img{ width:100%; display:block; filter:drop-shadow(0 18px 22px rgba(0,0,0,.55)); }
-#fx-escena .faro{ position:absolute; width:18%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle, rgba(255,248,214,.95), rgba(253,230,138,.35) 35%, transparent 70%); mix-blend-mode:screen; transform:translate(-50%,-50%); opacity:.55; }
-#fx-escena.listo .faro{ animation:fxFlash .35s ease-in-out 4; } @keyframes fxFlash{ 50%{ opacity:1; transform:translate(-50%,-50%) scale(1.5); } }
-#fx-escena .sale .cam, #fx-escena .cam.sale{ transform:translate(-185%,-28%) scale(1.55); filter:blur(2px); }
-#fx-escena .raya{ position:absolute; height:3px; border-radius:3px; background:linear-gradient(90deg,transparent,#a5f3fc,transparent); opacity:0; }
-#fx-escena.corre .raya{ animation:fxRaya .55s linear infinite; } @keyframes fxRaya{ from{ transform:translateX(calc(60vw / var(--vz,1))); opacity:0; } 30%{ opacity:.9; } to{ transform:translateX(calc(-80vw / var(--vz,1))); opacity:0; } }
-#fx-escena .bulto{ position:absolute; z-index:3; background:#fff; color:#0b1730; border-radius:10px; padding:7px 11px; font-weight:800; font-size:.86rem; white-space:nowrap; box-shadow:0 12px 26px rgba(0,0,0,.45); border:2px solid #22d3ee;
-  transition:transform .95s cubic-bezier(.5,-.25,.3,1), opacity .95s; }
-#fx-escena .cuenta{ position:absolute; left:50%; top:13%; transform:translateX(-50%); color:#a5f3fc; font-weight:900; font-size:1.05rem; letter-spacing:.04em; text-shadow:0 0 14px rgba(34,211,238,.7); text-align:center; }
-#fx-escena .sello{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(.3); opacity:0; background:#fff; border-radius:20px; padding:20px 30px 18px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.55);
-  border:4px solid #22A06B; transition:all .55s cubic-bezier(.2,1.6,.4,1); width:min(440px,calc(88vw / var(--vz,1))); z-index:4; }
-#fx-escena .sello.on{ opacity:1; transform:translate(-50%,-50%) scale(1) rotate(-2deg); }
-#fx-escena .sello b{ display:block; color:#22A06B; font-size:1.55rem; font-weight:900; }
-#fx-escena .sello .oc{ font-size:1rem; font-weight:800; color:#0b1730; margin-top:4px; } #fx-escena .sello .cu{ font-size:.86rem; color:#6B6B6B; margin-top:2px; }
-#fx-escena .sello .mes{ margin-top:12px; text-align:left; } #fx-escena .sello .mes .l{ font-size:.68rem; font-weight:800; letter-spacing:.06em; color:#6B6B6B; }
-#fx-escena .sello .mes .bar{ height:12px; border-radius:10px; background:#eef0f3; overflow:hidden; margin-top:5px; } #fx-escena .sello .mes .bar i{ display:block; height:100%; border-radius:10px; background:linear-gradient(90deg,#00B5AD,#1d4ed8); transition:width 1.3s var(--ease); }
-#fx-escena .sello .mes .v{ display:flex; justify-content:space-between; margin-top:5px; font-size:.86rem; } #fx-escena .sello .mes .v b{ display:inline; font-size:.95rem; color:#0b1730; } #fx-escena .sello .mes .mas{ color:#22A06B; font-weight:800; }
-#fx-escena .chau{ position:absolute; bottom:18px; left:0; right:0; text-align:center; color:rgba(255,255,255,.55); font-size:.78rem; }
-.fx-chispa{ position:fixed; width:9px; height:9px; border-radius:2px; z-index:9001; pointer-events:none; }
-@media (prefers-reduced-motion:reduce){ #fx-escena *, .fx-camion *, .prod-saldo .fx-esc *, .fx-lado *{ animation:none !important; transition:none !important; } }
+#fx-escena{ position:fixed; inset:0; z-index:9000; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(6,18,40,.88); }
+#fx-escena.on{ display:flex; animation:fxgVe .18s ease-out; } @keyframes fxgVe{ from{ opacity:0; } }
+.fxg{ width:min(400px,100%); padding:26px 24px 18px; border-radius:22px; background:#fff; color:#112645; text-align:center; box-shadow:0 30px 80px rgba(0,8,30,.5); animation:fxgSube .28s cubic-bezier(.2,.8,.3,1.15); } @keyframes fxgSube{ from{ opacity:0; transform:translateY(16px) scale(.94); } }
+.fxg svg{ width:84px; height:84px; fill:none; stroke:#00966f; stroke-width:4.2; stroke-linecap:round; stroke-linejoin:round; } .fxg circle{ fill:#e3f8ef; stroke-width:2.6; } .fxg path{ stroke-dasharray:36; animation:fxgTilde .42s .14s ease-out backwards; } @keyframes fxgTilde{ from{ stroke-dashoffset:36; } to{ stroke-dashoffset:0; } }
+.fxg h3{ margin:10px 0 6px; font-size:1.5rem; font-weight:800; letter-spacing:-.03em; color:#045b3a; } .fxg b{ display:block; font-size:1rem; overflow-wrap:anywhere; } .fxg p{ margin:4px 0 18px; font-size:.95rem; color:#435a73; }
+.fxg button{ display:block; width:100%; border:0; cursor:pointer; font-family:inherit; } .fxg-ok{ min-height:54px; border-radius:14px; background:linear-gradient(135deg,#008a72,#006552); color:#fff; font-size:1.15rem; font-weight:800; box-shadow:0 2px 0 #004f41; } .fxg-ok:focus-visible,.fxg-ver:focus-visible{ outline:3px solid #205bcc; outline-offset:2px; } .fxg-ver{ min-height:44px; margin-top:8px; border-radius:12px; background:none; color:#00665a; font-size:.92rem; font-weight:700; } .fxg-ver:hover{ background:#eefaf7; }
+@media (prefers-reduced-motion:reduce){ #fx-escena, #fx-escena *, .fx-camion *, .prod-saldo .fx-esc *, .fx-lado *{ animation:none !important; transition:none !important; } }
 /* 🖥️ LOS COSTADOS DEL FORMULARIO (§4ig, 08/10, dueño: «más pulido y desarrollado… tenemos espacios vacíos a los laterales»).
    Desde 1120 px (§4ij: el iPad acostado es 1180, y con 1300 el dueño no los veía) el formulario va al medio, la agenda de los
    camiones a la izquierda y el pedido en vivo a la derecha, los dos fijos al bajar. Más angosto, todo como antes (y la tira de
@@ -37012,71 +36991,28 @@ function fxEscenaSaldo(tipo){
   return '';
 }
 /* 4 · La escena al guardar. */
-var FX_ESCENA_T=null;
 function fxCerrarEscena(){
   var e=document.getElementById('fx-escena'); if(!e) return;
-  clearTimeout(FX_ESCENA_T); e.className=''; e.innerHTML='';
-  [].slice.call(document.querySelectorAll('.fx-chispa')).forEach(function(s){ s.remove(); });
+  if(e._tec){ document.removeEventListener('keydown', e._tec, true); e._tec=null; } e.className=''; e.innerHTML='';
 }
-function fxChispas(x,y){
-  /* Un solo cuadro a cuadro para todos los papelitos (uno por papelito era 90 a la vez: en un celular modesto se trababa). */
-  var z=zoomPag(); x/=z; y/=z;   // x, y llegan en px de la pantalla
-  var cols=['#22d3ee','#22A06B','#fbbf24','#f472b6','#1d4ed8','#fff'], ps=[], t0=performance.now();
-  for(var i=0;i<60;i++){ var s=document.createElement('div'); s.className='fx-chispa'; s.style.background=cols[i%6]; s.style.left=x+'px'; s.style.top=y+'px'; document.body.appendChild(s);
-    ps.push({ s:s, vx:(Math.random()-.5)*900, vy:-300-Math.random()*450, rot:Math.random()*720 }); }
-  (function mv(t){ var dt=(t-t0)/1000, vivo=dt<2.2;
-    ps.forEach(function(p){ if(!p.s.isConnected) return; p.s.style.transform='translate('+(p.vx*dt*.6)+'px,'+(p.vy*dt+600*dt*dt)+'px) rotate('+(p.rot*dt)+'deg)'; p.s.style.opacity=Math.max(0,1-dt/2.2); });
-    if(vivo && ps.some(function(p){ return p.s.isConnected; })) requestAnimationFrame(mv); else ps.forEach(function(p){ p.s.remove(); });
-  })(t0);
-}
+/* ✅ (31/12, dueño: «ese camión que sale de pedido guardado ya no me gusta; me gustaba más el letrerito que dice OK, pedido guardado y listo») El camión
+   se fue. Sale un letrerito encima de la ventana de los mensajes: «OK» (o Enter, Escape, tocar afuera) cierra todo; «Ver los mensajes» deja la ventana de
+   siempre, con el mensaje para el grupo, el del cliente y la garantía. En Playwright solo con `FX_PRUEBA` (tapa la ventana). `tests/test_escenas_form.js`. */
 function fxGuardado(rec){
   try{
-    if(!rec || esATC(rec.oc) || !rec.fecha) return;
-    /* ⚠️ En las pruebas automáticas (Playwright: `navigator.webdriver`) la escena tapaba la ventana de WhatsApp 7 s y las demás
-       pruebas no podían tocar nada: ahí no sale, salvo que la prueba la pida (`window.FX_PRUEBA`, test_escenas_form). */
+    if(!rec || esATC(rec.oc) || (!rec.fecha && !entregaAConfirmar(rec))) return;
     if(navigator.webdriver && !window.FX_PRUEBA) return;
-    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var e=document.getElementById('fx-escena'); if(!e){ e=document.createElement('div'); e.id='fx-escena'; document.body.appendChild(e); }
     fxCerrarEscena();
-    var prods=(rec.productos||[]).filter(function(x){ return x && (x.desc||x.codigo); }).slice(0,6);
-    var rpt=esRPT(rec.oc), dia=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][dowDe(rec.fecha)]+' '+rec.fecha.slice(8,10)+'/'+rec.fecha.slice(5,7);
-    var mes=rpt?null:fxMesDe(rec.vendedor, rec), mesAntes=mes?mes.este-ventaTotal(rec):0, pctAntes=mes&&mes.antes>0?Math.min(100,Math.round(100*mesAntes/mes.antes)):0;
-    var rayas=''; for(var i=0;i<14;i++) rayas+='<div class="raya" style="top:'+(30+Math.round(i*37%55))+'%;width:'+(18+i*7%30)+'vw;left:'+(i*23%60)+'%;animation-delay:'+(i*.06)+'s"></div>';
-    e.innerHTML='<div class="fondo"></div><div class="vineta"></div><div class="piso"></div>'+rayas+
-      '<div class="cam" id="fx-cam"><img src="carga-viva/camion-recorte.png?v=1" alt=""><div class="faro" style="left:9%;top:83%"></div><div class="faro" style="left:21%;top:89%"></div></div>'+
-      '<div class="cuenta" id="fx-cuenta">Cargando el camión…</div>'+
-      '<div class="sello" id="fx-sello"><b>✅ ¡'+(rpt?'Reposición guardada':'Pedido guardado')+(window.PRACTICA?' (de práctica)':'')+'!</b><div class="oc">'+esc(ocEtiq(rec.oc)||'')+(rec.cliente?(' · '+esc(rec.cliente)):'')+'</div>'+
-        '<div class="cu">Sale el '+esc(dia)+(turnoDe(rec)?(' · turno '+esc(turnoDe(rec))):'')+'</div>'+
-        (mes ? ('<div class="mes"><div class="l">📈 VENDIDO EN '+esc(mes.mesNom.toUpperCase())+' · '+esc(String(rec.vendedor||'').toUpperCase())+'</div><div class="bar"><i id="fx-mes-bar" style="width:'+pctAntes+'%"></i></div>'+
-          '<div class="v"><b id="fx-mes-n">'+fmtBs0(mesAntes)+'</b><span class="mas">+ '+fmtBs0(ventaTotal(rec))+' con este pedido</span></div></div>') : '')+
-      '</div><div class="chau">Tocá para seguir</div>';
-    e.onclick=fxCerrarEscena; e.className='on';
-    var cam=document.getElementById('fx-cam');
-    var paso=function(ms, f){ return setTimeout(function(){ if(e.className.indexOf('on')<0) return; f(); }, ms); };
-    prods.forEach(function(x, i){
-      paso(500+i*420, function(){
-        var b=document.createElement('div'); b.className='bulto'; b.textContent='🛏️ '+(Number(x.cant)>1?(x.cant+'× '):'')+String(x.desc||x.codigo).slice(0,28);
-        var z=zoomPag(), W=window.innerWidth/z, H=window.innerHeight/z, sx=(i%2? W*0.78 : W*0.08), sy=H*(0.18+(i%3)*0.08);
-        b.style.left=sx+'px'; b.style.top=sy+'px'; e.appendChild(b);
-        var r=cam.getBoundingClientRect(), tx=r.left+r.width*0.62, ty=r.top+r.height*0.35;
-        requestAnimationFrame(function(){ requestAnimationFrame(function(){ var bb=b.getBoundingClientRect();
-          b.style.transform='translate('+((tx-bb.left-bb.width/2)/z)+'px,'+((ty-bb.top-bb.height/2)/z)+'px) scale(.25) rotate('+(i%2?-18:18)+'deg)'; b.style.opacity='0'; }); });
-        var c=document.getElementById('fx-cuenta'); if(c) c.textContent=(i+1)+' de '+prods.length+' cargado'+(prods.length===1?'':'s');
-      });
-    });
-    var tSale=700+prods.length*420+800;
-    paso(tSale-300, function(){ e.className='on listo'; var c=document.getElementById('fx-cuenta'); if(c) c.textContent='¡Listo para salir! 🚚'; });
-    paso(tSale+400, function(){ e.className='on listo corre'; cam.classList.add('sale'); });
-    paso(tSale+1300, function(){
-      var s=document.getElementById('fx-sello'); if(s) s.classList.add('on'); var c=document.getElementById('fx-cuenta'); if(c) c.textContent='';
-      fxChispas(window.innerWidth/2, window.innerHeight/2);
-    });
-    if(mes) paso(tSale+2000, function(){
-      var bar=document.getElementById('fx-mes-bar'), n=document.getElementById('fx-mes-n'); if(bar) bar.style.width=mes.pct+'%';
-      if(n){ var a=mesAntes, b2=mes.este, t0=performance.now(); (function f(t){ if(n._fin) return; var p=Math.min(1,(t-t0)/1300), q=1-Math.pow(1-p,3); n.textContent=fmtBs0(a+(b2-a)*q); if(p<1 && n.isConnected) requestAnimationFrame(f); })(t0); }
-    });
-    if(mes) paso(tSale+3500, function(){ var n=document.getElementById('fx-mes-n'); if(n){ n._fin=true; n.textContent=fmtBs0(mes.este); } });   // el número final, aunque el cuadro a cuadro no corra
-    FX_ESCENA_T=setTimeout(fxCerrarEscena, tSale+7000);
+    var e=document.getElementById('fx-escena'); if(!e){ e=document.createElement('div'); e.id='fx-escena'; document.body.appendChild(e); }
+    var rpt=esRPT(rec.oc), avisa=entregaAConfirmar(rec), t=normTurno(rec.turno||''), cuando=avisa ? 'El cliente avisa cuándo se entrega' :
+      ('Se entrega el '+['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][dowDe(rec.fecha)]+' '+fmtFechaCorta(rec.fecha)+(t ? (t==='PM'?', a la tarde':', a la mañana') : ''));
+    e.innerHTML='<div class="fxg" role="dialog" aria-modal="true" aria-labelledby="fxg-t"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27.5l7.5 7.5L38 18.5"/></svg>'+
+      '<h3 id="fxg-t">'+(rpt?'Reposición guardada':'Pedido guardado')+(window.PRACTICA?' (de práctica)':'')+'</h3><b>'+esc(ocEtiq(rec.oc)||'')+(rec.cliente?(' · '+esc(rec.cliente)):'')+'</b><p>'+esc(cuando)+'</p>'+
+      '<button type="button" class="fxg-ok">OK</button><button type="button" class="fxg-ver">Ver los mensajes de WhatsApp</button></div>';
+    var listo=function(todo){ fxCerrarEscena(); if(todo) closeModal(); };
+    e.onclick=function(ev){ if(ev.target===e || ev.target.closest('.fxg-ok')) listo(true); else if(ev.target.closest('.fxg-ver')) listo(false); };
+    e._tec=function(ev){ if(ev.key==='Escape'){ ev.preventDefault(); ev.stopPropagation(); listo(true); } else if(ev.key==='Tab'){ ev.preventDefault(); var o=e.querySelector('.fxg-ok'), v=e.querySelector('.fxg-ver'); (document.activeElement===o?v:o).focus(); } };
+    document.addEventListener('keydown', e._tec, true); e.className='on'; setTimeout(function(){ var o=e.querySelector('.fxg-ok'); if(o && e.className==='on') o.focus({preventScroll:true}); }, 60);
   }catch(err){ fxCerrarEscena(); }
 }
 /* ============================================================================
@@ -37737,7 +37673,7 @@ function fpArmar(){
    (los campos se mudan, no se copian), dibuja los costados y agrega UNA cosa: la ficha «Revisar pedido» antes de guardar (`NP26.revisar`, desde `submitPedido`).
    Las reglas, las preguntas y el guardado son los de siempre. Si no baja o falla, queda el formulario de antes y se guarda sin ficha.
    ⚠️ Al cambiar algo de esa carpeta, subir `NP26_V`. En Playwright apagado salvo `NP26_PRUEBA`. `tests/test_np26.js`. */
-var NP26_V='20261231b', NP26_PIDE=0, NP26_MAL=false;
+var NP26_V='20261231c', NP26_PIDE=0, NP26_MAL=false;
 function np26Va(){ try{ return !NP26_MAL && fpActivo() && vdVa('NP26_PRUEBA'); }catch(e){ return false; } }
 function np26On(){ return !!window.NP26 && np26Va(); }
 function np26Listo(){ return np26On() && NP26.armado(); }

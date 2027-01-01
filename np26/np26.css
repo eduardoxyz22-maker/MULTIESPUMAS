@@ -292,10 +292,15 @@ html.np-abierta{overflow:hidden}
 .np-ov .np-ctl button{display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:4px 6px;border:0;border-radius:10px;background:none;color:#4a2a08;font:600 .88rem/1.32 Inter,sans-serif;text-align:left;cursor:pointer}.np-ov .np-ctl button:hover{background:#ffeac4}.np-ctl button span{flex:1}.np-ctl button .np-i:first-child{color:#b45309}
 .np-ctl-ok{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:11px 14px;border-radius:14px;background:#e6faf1;color:#045b3a;font-size:.9rem;font-weight:640}
 .np-ov .np-b,.np-ov .np-bo{animation:np-brota .34s ease-out both}.np-ov .np-cols>div:last-child .np-b{animation-delay:.07s}.np-ov .np-b:nth-child(2){animation-delay:.1s}.np-ov .np-b:nth-child(3){animation-delay:.16s}
-.np-ov .np-cc{display:flex;align-items:center;gap:7px;min-height:48px;margin-right:auto;padding:0 15px;border:1px solid #9fd8b9;border-radius:13px;background:#ebfbf2;color:#05603f;font:680 .9rem/1.2 Inter,sans-serif;cursor:pointer;transition:background .2s}.np-ov .np-cc:hover{background:#d5f5e3}.np-ov .np-cc.ok{background:#00724e;color:#fff}.np-ov .np-cc.ok .np-i{animation:np-tilde .35s ease-out}
 /* lectura */
 .np-grande :is(#view-form .fp-cuerpo,#fx-der,.np-ov .np-fc){zoom:1.12}.np-quieto :is(#view-form,.np-ov,.np-des) :is(*,*::before,*::after),.np-quieto .np-ov .np-f{animation:none!important;transition:none!important}
-@media(max-width:700px){.np26 #view-form #f-productos .prod-card .prod-sub{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.np-ov .np-cc{width:100%;justify-content:center;margin:0 0 8px;min-height:44px}.np-aa span{display:none}.np-lec button{flex:1 1 100%}}
+@media(max-width:700px){.np26 #view-form #f-productos .prod-card .prod-sub{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.np-aa span{display:none}.np-lec button{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){.np-late,.np-camion.np-llega,.np-blo img,.np-entra,.np-fiesta .np-go,.np-fiesta .np-blo img,.np-peg,.np-peg-r li,.np-ctl li,.np-ov .np-b,.np-des,.np-lec,.np26 #view-form .prod-card,.np26 #view-form .np-aca .np-ic{animation:none!important}}
 .np26 #view-form .field>.np-chips{margin:8px 0 0}
 @media(max-width:480px){.np-ov .np-fh small{display:none}}
+/* AM y PM en cada casillero: al bajar por la lista siempre se sabe cuál es cuál (dueño, 31/12) */
+.np-t em{display:inline-flex;align-items:center;gap:3px;margin-right:2px;padding:2px 6px 2px 4px;border-radius:7px;font:800 .72rem/1.15 var(--ui);letter-spacing:.01em}.np-t em .np-i{width:12px;height:12px}.np-t.am em{background:#ffe9bd;color:#7a3b00}.np-t.pm em{background:#e5dfff;color:#43309c}
+.np26 #fx-izq .np-t{min-height:50px;font-size:.82rem}.np26 #fx-izq .np-t.am:not(.on):not(.r){background:#fffaf0}.np26 #fx-izq .np-t.pm:not(.on):not(.r){background:#f8f6ff}.np26 #fx-izq .np-d{min-height:56px}
+.np26 #fx-izq :is(.np-d,.np-dh){grid-template-columns:minmax(58px,.62fr) minmax(0,1fr) minmax(0,1fr);margin:0 8px}.np26 #fx-izq .np-df{padding-left:4px;line-height:1.25}.np26 #fx-izq .np-df b{display:block}
+@media(min-width:1120px) and (max-width:1340px){.np26 #fx-izq .np-t span{flex-direction:column;gap:3px}.np-t em{margin:0}.np26 #fx-izq .np-t{min-height:62px}}
+.np-dl-l{scroll-snap-type:y proximity}.np-dl-l .np-d{scroll-snap-align:start}

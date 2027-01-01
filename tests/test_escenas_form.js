@@ -145,19 +145,16 @@ function PREPARAR(){
   await ev(()=>{ window.FX_PRUEBA=true; });
   await page.click('#f-submit');
   await page.waitForTimeout(700);
-  r = await ev(()=>{ var e=document.getElementById('fx-escena'); return { on:!!(e && /\bon\b/.test(e.className)), img:!!(e && e.querySelector('.cam img[src*="camion-recorte.png"]')), bultos:e?e.querySelectorAll('.bulto').length:0 }; });
-  chk('al guardar un pedido nuevo aparece la escena con la foto del camión y los productos que suben', r.on && r.img && r.bultos>=1, r);
-  await page.waitForTimeout(VIDEO?7500:3500);
-  try{ await page.waitForFunction(()=>/12\.440/.test((document.getElementById('fx-mes-n')||{}).textContent||''), null, {timeout:8000, polling:250}); }catch(e){ console.log('espera:', String(e.message).slice(0,160)); }
-  r = await ev(()=>{ var e=document.getElementById('fx-escena'), s=document.getElementById('fx-sello');
-    return { sello:s?s.innerText.replace(/\s+/g,' '):'', on:!!(s&&s.classList.contains('on')), sale:!!(e && e.querySelector('.cam.sale')), wa:document.getElementById('modal').classList.contains('on'), guardado:window._saves.some(function(x){ return x.cliente==='CLIENTE ROJAS'; }) }; });
-  chk('el camión sale y aparece «¡Pedido guardado!» con el cliente, el día y el turno', r.on && r.sale && /¡Pedido guardado!/.test(r.sello) && /CLIENTE ROJAS/.test(r.sello) && /viernes 09\/10 · turno AM/.test(r.sello), r);
-  chk('la escena muestra lo vendido en el mes con lo que suma el pedido (Bs 5.500 → 12.440)', /VENDIDO EN OCTUBRE/.test(r.sello) && /\+ Bs 6\.940 con este pedido/.test(r.sello) && /Bs 12\.440/.test(r.sello), r.sello);
-  chk('el pedido se guardó igual y la ventana de WhatsApp de siempre quedó abajo', r.guardado && r.wa, r);
-  await page.mouse.click(410, 960);
-  await page.waitForTimeout(300);
-  r = await ev(()=>{ var e=document.getElementById('fx-escena'); return { on:!!(e && /\bon\b/.test(e.className)), wa:document.getElementById('modal').classList.contains('on') }; });
-  chk('tocar cierra la escena y queda la ventana de WhatsApp', !r.on && r.wa, r);
+  /* (31/12, dueño: «ese camión… ya no me gusta; me gustaba más el letrerito que dice OK, pedido guardado y listo») */
+  r = await ev(()=>{ var e=document.getElementById('fx-escena'); return { on:!!(e && /\bon\b/.test(e.className)), txt:e?e.innerText.replace(/\s+/g,' '):'', img:!!(e && e.querySelector('img')), foco:(document.activeElement||{}).className, wa:document.getElementById('modal').classList.contains('on'), guardado:window._saves.some(function(x){ return x.cliente==='CLIENTE ROJAS'; }) }; });
+  chk('al guardar sale el letrerito «Pedido guardado» con el cliente, el día y el turno, sin camión', r.on && !r.img && /Pedido guardado/.test(r.txt) && /CLIENTE ROJAS/.test(r.txt) && /viernes 09\/10, a la mañana/.test(r.txt) && !/camión/i.test(r.txt), r);
+  chk('el pedido ya se guardó, el foco está en «OK» y los mensajes quedan atrás', r.guardado && r.wa && r.foco==='fxg-ok', r);
+  await page.click('#fx-escena .fxg-ver'); await page.waitForTimeout(200);
+  r = await ev(()=>{ var e=document.getElementById('fx-escena'), a=e.className, w=document.getElementById('modal').classList.contains('on'); fxGuardado(window._saves.filter(function(x){ return x.cliente==='CLIENTE ROJAS'; })[0]); return { a:a, w:w }; });
+  chk('«Ver los mensajes» deja la ventana de WhatsApp de siempre', r.a==='' && r.w, r);
+  await page.waitForTimeout(150); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+  r = await ev(()=>({ on:document.getElementById('fx-escena').className, wa:document.getElementById('modal').classList.contains('on') }));
+  chk('«OK» (o Enter) cierra todo', r.on==='' && !r.wa, r);
 
   /* ── En las pruebas automáticas no sale, y al corregir tampoco ── */
   r = await ev(async()=>{
