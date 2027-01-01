@@ -321,7 +321,12 @@ def venta_total(p):
             cob += c["monto"]
     acu = _js_num(p.get("acuenta"))
     a = ant["monto"] if ant else (_js_r2(acu) if acu > 0 else 0.0)
-    return _js_r2(_js_r2(_js_num(p.get("saldo")) + _js_r2(cob)) + a)
+    # ↩️ lo devuelto al cliente (`dvl`, en todos los productos) baja la venta; con saldo negativo (cobrada de más) lo que sobraba ya está afuera (`devueltoDeVenta`)
+    dvl = next((x["dvl"] for x in (p.get("productos") or []) if isinstance(x, dict) and isinstance(x.get("dvl"), list) and x["dvl"]), [])
+    dv = sum(b for b in (_js_num(d.get("bs")) for d in dvl if isinstance(d, dict)) if b > 0.005)
+    sal = _js_num(p.get("saldo"))
+    dv = max(0.0, _js_r2(_js_r2(dv) - max(0.0, -sal)))
+    return _js_r2(_js_r2(sal + _js_r2(cob)) + a - dv)
 
 def _panel_dia(p):
     """`contaFecha` de la página: el día de Bolivia en que se cargó (`ts`, milisegundos); sin `ts`, la fecha."""
