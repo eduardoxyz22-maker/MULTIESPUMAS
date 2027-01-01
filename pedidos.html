@@ -12646,7 +12646,19 @@ function atcDias(p){
      corte la tabla mostraría "1000000000 días" en vez de un guion. */
   return (d>=1e9) ? null : d;
 }
-/* El próximo del mes. Se mira el MES DE CARGA de cada pedido (no solo el prefijo):
+/* 🎆 (01/01, revisión) EL MES DE LA SERIE DE UNA OC. Casi siempre es el de la carga, pero una venta de tienda con «Fecha de la venta» del 31/12
+   cargada en enero había tomado la 01-001: no contaba en enero (la siguiente volvía a ser 01-001) y el aviso de repetidas no las veía. Con el
+   prefijo a 2 meses o menos de la fecha, manda el prefijo, en el año que corresponde; más lejos (un número viejo escrito a mano), la fecha. */
+function ocMesSerie(p){
+  var mes=contaFecha(p).slice(0,7), m=ocSinPre(p.oc).match(/^(0[1-9]|1[0-2])-\d+$/);
+  if(!m || !mes) return mes;
+  var a=+mes.slice(0,4), d=(+m[1])-(+mes.slice(5,7));
+  if(d<=-10) a++; else if(d>=10) a--; else if(Math.abs(d)>2) return mes;
+  return a+'-'+m[1];
+}
+/* El día que manda la serie en el formulario: el de la venta de tienda (§4nm); null = hoy. */
+function ocFechaForm(){ var e=VENTA_TIENDA && document.getElementById('f-fecha-venta'); return (e && /^\d{4}-\d{2}-\d{2}$/.test(e.value)) ? e.value : null; }
+/* El próximo del mes. Se mira el MES DE CARGA de cada pedido (no solo el prefijo; ver `ocMesSerie`):
    si no, el "08" del año pasado seguiría sumando al de este año. */
 function nextOcMes(fecha, tipo){
   var f=fecha||todayStr(), pre=ocMesDe(f), mes=String(f).slice(0,7), mx=0;
@@ -12654,7 +12666,7 @@ function nextOcMes(fecha, tipo){
   for(var i=0;i<STATE.length;i++){
     var p=STATE[i];
     if(!p || esRoho(p.vendedor)) continue;
-    if(contaFecha(p).slice(0,7)!==mes) continue;
+    if(ocMesSerie(p)!==mes) continue;
     if(ocTipoDe(p.oc)!==t) continue;             // cada serie cuenta la suya
     var m=ocSinPre(p.oc).match(/^(\d{2})-(\d+)$/);
     if(!m || m[1]!==pre) continue;
@@ -12674,7 +12686,7 @@ function ocsRepetidas(lista){
   for(var i=0;i<src.length;i++){
     var p=src[i]; if(!p || esRoho(p.vendedor)) continue;
     var oc=String(p.oc||'').trim(); if(!ocAuto(oc)) continue;
-    var k=contaFecha(p).slice(0,7)+'|'+oc;
+    var k=ocMesSerie(p)+'|'+oc;
     if(vistas[k]) rep[oc]=(rep[oc]||1)+1; else vistas[k]=1;
   }
   return Object.keys(rep).sort();
@@ -12683,7 +12695,7 @@ function ocsRepetidas(lista){
 function mesDeOc(oc){
   for(var i=0;i<STATE.length;i++){
     var p=STATE[i];
-    if(p && String(p.oc||'').trim()===oc) return contaFecha(p).slice(0,7);
+    if(p && String(p.oc||'').trim()===oc) return ocMesSerie(p);
   }
   return '';
 }
@@ -12694,6 +12706,12 @@ function admPeriodoList(){
   if(mode==='dia'){ var d=(document.getElementById('adm-dia')||{}).value; return d?STATE.filter(function(p){return p.fecha===d;}):STATE.slice(); }
   if(mode==='mes'){ var m=(document.getElementById('adm-mes')||{}).value; return m?STATE.filter(function(p){return contaFecha(p).slice(0,7)===m;}):STATE.slice(); }
   return STATE.slice();
+}
+/* 🎆 (01/01) Las OC repetidas del período: en «Mes», por la SERIE. Con el día de la carga, la 01-001 del 31/12 y la de enero caían en dos meses
+   distintos y el botón «ver diciembre» llevaba a un mes donde se veía una sola. */
+function ocsRepetidasPeriodo(){
+  var m=segVal('adm-mode')==='mes' ? (document.getElementById('adm-mes')||{}).value : '';
+  return ocsRepetidas(m ? STATE.filter(function(p){ return ocMesSerie(p)===m; }) : admPeriodoList());
 }
 function nextNroDia(fecha){ var mx=0,n=0; for(var i=0;i<STATE.length;i++){ if(STATE[i].fecha===fecha){ n++; var v=Number(STATE[i].nroDia)||0; if(v>mx)mx=v; } } return Math.max(mx,n)+1; }
 // N° del día CALCULADO por posición (orden de carga) dentro de cada fecha de entrega.
@@ -32337,7 +32355,9 @@ function submitPedido(){
      lo reportaron: «lo que viene de Kommo no genera N° de OC». `_deBorrador` se calcula
      arriba, antes de la guarda de §4eo (§4es). */
   var _ocAuto = (!isEdit || _deBorrador) && !esRoho(vendedor) && !ocSel && ocAutoActivo();
-  if(_ocAuto) ocSel=nextOcMes(null, docTipoSel());
+  /* 🎆 (01/01) Una venta de tienda va en la serie del mes en que se vendió: la del 31/12 cargada en enero es 12-xxx. */
+  var _ocDia=(_tsVenta!=null) ? isoDeTsBolivia(_tsVenta) : null;
+  if(_ocAuto) ocSel=nextOcMes(_ocDia, docTipoSel());
   /* ⚠️ Si eligió 🎧 ATC (o 🏪 RPT) pero ESCRIBIÓ el número a mano, `ocSel` viene sin el
      prefijo y `esATC()`/`esRPT()` darían false: el pedido no aparecería en su pestaña ni
      contaría en su serie. El camino automático ya lo pone (`nextOcMes`); el manual no
@@ -32752,7 +32772,7 @@ function submitPedido(){
       /* ❓ (15/11, mejora 282) las dos preguntas siguen con lo que viene cuando se contestan (fuera de la bandera, sincrónicas como siempre) */
       fxDupPreguntar(function(){                                         // 🧰 (§4ih) ¿el mismo pedido dos veces?
         var _fin=function(){
-          if(_ocAuto) rec.oc = nextOcMes(null, docTipoSel());
+          if(_ocAuto) rec.oc = nextOcMes(_ocDia, docTipoSel());
           if(rptSumarPreguntar(rec, isEdit, guardarYa)) return;          // 🏪 (15/11, 304) ¿se suma a la RPT que ya va a esa tienda? (solo si la vendedora lo acepta)
           guardarYa();
         };
@@ -33508,7 +33528,7 @@ function pintarCampoOc(roho){
   // En ROHO el cartel lo pone el "* obligatorio para ROHO": si no, se contradicen.
   if(hint) hint.textContent = roho ? '' : (tipo==='COT') ? '(lo pone el servidor al guardar: COT mes-número)'   // 🧾 (mejora 251)
     : (manual ? (tipo==='ATC'?'(atención al cliente)':tipo==='RPT'?'(reposición de tienda)':'(orden de compra, opcional)')
-              : ('(se asigna solo — va por '+nextOcMes(null, tipo)+')'));
+              : ('(se asigna solo — va por '+nextOcMes(ocFechaForm(), tipo)+')'));
   // El selector no tiene sentido en ROHO: ahí el número lo manda el cliente.
   var wt=document.getElementById('f-doc-tipo'); if(wt) wt.style.display = roho ? 'none' : '';
 }
@@ -44519,7 +44539,7 @@ function renderRevisar(){
   var manList=STATE.filter(function(p){return p.fecha===man;});
   var probl=manList.map(function(p){return {p:p,miss:pedidoIssues(p)};}).filter(function(o){return o.miss.length>0;});
   var avisoOc = avisoOcRepetidasHtml(), sinCam = sinCamionHtml();   // (30/09, R1-2)
-  ADM_AV.rev={ dia:man, n:0, diaSin:pedidosEnDiaSinCamion().length, ocRep:ocsRepetidas(admPeriodoList()).length };   // ✨ (§4me)
+  ADM_AV.rev={ dia:man, n:0, diaSin:pedidosEnDiaSinCamion().length, ocRep:ocsRepetidasPeriodo().length };   // ✨ (§4me)
   if(!manList.length || !probl.length){
     // Aunque no haya nada que revisar de mañana, una OC repetida SÍ hay que mostrarla (y los pedidos en un día sin camión).
     el.className = (avisoOc||sinCam) ? 'revisar' : '';
@@ -44559,7 +44579,7 @@ var OCREP_OPEN=false;
 function toggleOcRep(){ OCREP_OPEN=!OCREP_OPEN; renderRevisar(); }
 var OCREP_TOPE=8;    // más que esto en una línea no se lee: se pliega
 function avisoOcRepetidasHtml(){
-  var enPeriodo=ocsRepetidas(admPeriodoList());
+  var enPeriodo=ocsRepetidasPeriodo();
   var todas=ocsRepetidas();
   var dentro={}; enPeriodo.forEach(function(o){ dentro[o]=1; });
   var fuera=todas.filter(function(o){ return !dentro[o]; });
@@ -80092,13 +80112,13 @@ function nxSaldoCliente(p){
   return t;
 }
 function nxMsgCliente(p, tipo){
-  var nom=nxNombreCorto(p.cliente);
+  var nom=nxNombreCorto(p.cliente), ret=nxRetira(p);   // 🏬 (01/01) al que lo retira no se le dice que se lo llevan
   var L=[];
   if(tipo==='cambio'){
     L.push('Hola'+(nom?(' '+nom):'')+' 👋, te escribimos de '+nxMarcaTxt(p)+'. Cambió el día de entrega de tu pedido'+(p.oc?(' '+ocEtiq(p.oc)):'')+':');
   }else if(tipo==='manana'){
     L.push('Hola'+(nom?(' '+nom):'')+' 👋, te escribimos de '+nxMarcaTxt(p)+' por tu pedido'+(p.oc?(' '+ocEtiq(p.oc)):'')+'.');
-    L.push('🚚 '+(p.fecha===tomorrowStr()?'¡Mañana':('¡El '+nxDiaTxt(p.fecha).split(' ')[0]))+' te llevamos tu pedido!');   // el día con fecha y la hora van en la línea de logística
+    if(!ret) L.push('🚚 '+(p.fecha===tomorrowStr()?'¡Mañana':('¡El '+nxDiaTxt(p.fecha).split(' ')[0]))+' te llevamos tu pedido!');   // el día con fecha y la hora van en la línea de logística
   }else{
     L.push('Hola'+(nom?(' '+nom):'')+' 👋, te confirmamos tu pedido'+(p.oc?(' '+ocEtiq(p.oc)):'')+' de '+nxMarcaTxt(p)+':');
   }
@@ -80107,8 +80127,8 @@ function nxMsgCliente(p, tipo){
   var dir=String(p.direccion||'').trim(); if(dir) L.push('📍 '+dir);
   var sl=nxSaldoCliente(p); if(sl) L.push(sl);
   /* (dueño, 11/10) logística llama una hora antes, según el turno y en la fecha de entrega */
-  if(p.fecha) L.push(nxLlamadaTxt(p));
-  L.push(tipo==='manana' ? 'Si no vas a estar, avisanos por acá así lo reprogramamos. ¡Gracias!' : 'Cualquier cambio, escribinos a este número. ¡Gracias por tu compra!');
+  if(p.fecha) L.push(ret ? ('📦 El '+nxDiaTxt(p.fecha)+(ret.donde==='el depósito' ? ' ya podés pasar a retirar tu pedido.' : (' tu pedido te espera en '+(/^PTF/.test(ret.donde) ? 'nuestra fábrica' : ret.donde)+' para que lo retires.'))) : nxLlamadaTxt(p));
+  L.push(tipo==='manana' ? (ret ? 'Si no podés pasar ese día, avisanos por acá. ¡Gracias!' : 'Si no vas a estar, avisanos por acá así lo reprogramamos. ¡Gracias!') : 'Cualquier cambio, escribinos a este número. ¡Gracias por tu compra!');
   if(p.vendedor) L.push(String(p.vendedor).trim());
   return L.join('\n');
 }
@@ -80120,10 +80140,24 @@ function nxClienteVale(p){ return !!p && !!p.fecha && !esATC(p.oc) && !esRPT(p.o
    nadie lo mande dos veces: el botón de WhatsApp a mano queda igual. La regla es la del servidor (`waNoCliente_`): ni Eduardo
    (dueño, 11/10), ni ROHO, ni sin celular de WhatsApp, ni con la fecha pasada. */
 var WA_BOT=false;
+/* 🏬 (01/01, revisión) Lo retira el cliente: no es para él «mañana te llevamos tu pedido». = `waRetiraSinEnvio_` del servidor: `fichaRetira`, salvo
+   lo que va por flota y lo dudoso («Calle Retiro», «el camión recogerá de tienda», «cliente pasará ubicación»…). {donde} o null. */
+function nxSinRetiroDudoso(t, obs){
+  t=normNombre(t);
+  t=t.replace(/\b(retiro|recojo)\b(?! en | (de|del|por) (el |la )?(almacen|fabrica|tienda|banzer|ptf|deposito|planta))/g,' ');
+  if(obs) t=t.replace(/\b(se|camion|chofer|logistica|movilidad|transporte|ernesto) (lo |los |la |las )?(recogera|retirara|pasara a (recoger|buscar|retirar))\b/g,' ');
+  t=t.replace(/\b(recoge|recogen|recogera|recogeran|recoger|retira|retiran|retirara|retiraran|retirar|buscar) (el |la |los |las |su |sus |un |una )?((almohada|protector|sabana|forro|regalo|factura|nota|recibo|comprobante|bolsa)(s|es)?|(colchon|somier|cama)(es|s)?( \S+)? (viejo|usado|antiguo)s?)\b/g,' ');
+  return t.replace(/\bcliente (lo |los |la |las )?(pasa|pasara|viene|vendra)\b(?! a (recoger|buscar|retirar)\b| por (el |la )?(almacen|fabrica|ptf|deposito)\b)/g,' ');
+}
+function nxRetira(p){
+  if(!p || flotaDe(p)) return null;
+  return fichaRetira({ id:p.id, oc:p.oc, zona:p.zona, direccion:nxSinRetiroDudoso(p.direccion, false), observaciones:nxSinRetiroDudoso(p.observaciones, true), productos:p.productos });
+}
 function nxBotManda(p){
   if(!WA_BOT || !nxClienteVale(p) || p.entregado || borradorDe(p.id) || entregaAConfirmar(p)) return false;   // 📦 (propuesta 76) sin día el bot no le escribe
   var v=normNombre(p.vendedor);
   if(v.indexOf('eduardo')>=0 || v.indexOf('roho')>=0) return false;
+  if(nxRetira(p) && String(SERVER_VER||'')>'2026-12-31-b') return false;   // 🏬 (01/01) lo retira él: el servidor que sigue a la 31-b ya no le escribe
   return !!misWaCliente(p.celular) && String(p.fecha)>=todayStr();
 }
 /* 💬 (12/10, §4kk) LO QUE CONTESTAN LOS CLIENTES AL BOT. El dueño: *«haz que las respuestas de los clientes aparezcan en el panel…
@@ -85020,6 +85054,8 @@ function tvFotoFechaDeshacer(){
 (function(){
   var mano=function(e){ if(e && e.target && e.target.id==='f-fecha-venta' && TV_FV && !TV_FV.yo){ TV_FV.mano=true; TV_FV.auto=''; } };
   document.addEventListener('input', mano, true); document.addEventListener('change', mano, true);
+  // 🎆 (01/01) el «va por 12-045» de al lado del N° sigue al mes de esa fecha
+  document.addEventListener('change', function(e){ if(e && e.target && e.target.id==='f-fecha-venta') try{ pintarCampoOc(esRoho(document.getElementById('f-vendedor').value)); }catch(x){} });
 })();
 // §4ok-93 fin =========================================================================
 /* Cambia un monto, el método, el banco, la fecha…: el aviso se rehace (solo si hay alguna foto subida acá). */
@@ -88194,7 +88230,8 @@ function blokiDia(t){
     var y=m[3] ? (m[3].length===2 ? 2000+(+m[3]) : +m[3]) : +hoy.slice(0,4), d=+m[1], mo=+m[2];
     if(d>=1 && d<=31 && mo>=1 && mo<=12){
       var iso=function(yy){ var x=new Date(yy, mo-1, d); return (x.getMonth()===mo-1) ? isoLocal(x) : ''; }, f=iso(y);
-      if(f && !m[3] && f<stockSumarDias(hoy, -60)) f=iso(y+1);           // «05/01» en noviembre = el año que viene
+      /* Sin el año, el que deja la fecha más cerca de hoy: «05/01» en noviembre = el año que viene; «31/12» en enero (01/01) = el que pasó. */
+      if(f && !m[3]) [y-1, y+1].forEach(function(yy){ var g=iso(yy); if(g && Math.abs(diasEntre(hoy, g))<Math.abs(diasEntre(hoy, f))) f=g; });
       if(f) o.dia=f;
     }
   }

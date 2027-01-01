@@ -2541,22 +2541,31 @@ function ocTexto_(v) {
   return /\bGMT\b/.test(s) ? '' : s;
 }
 function anioDeTs_(ts) { ts = Number(ts) || 0; return ts ? new Date(ts).getFullYear() : 0; }
+/* 🎆 (revisión del 01/01) El año de la SERIE de una OC, no el de la carga a secas: una venta de tienda del 31/12 que tomó la 01-001 es de la
+   serie de enero que viene (y una 12-xxx con fecha de enero, de la de diciembre que pasó). Con el año pelado, las dos 01-001 pasaban.
+   La misma idea que `ocMesSerie` de la página. */
+function ocAnioSerie_(oc, ts) {
+  var anio = anioDeTs_(ts), m = ocSerieGs_(oc);
+  if (!anio || !m) return anio;
+  var d = Number(m[2]) - (new Date(Number(ts)).getMonth() + 1);
+  return d <= -10 ? anio + 1 : (d >= 10 ? anio - 1 : anio);
+}
 
 /* 🔢 ¿ESA OC YA LA TIENE OTRA FILA? (§4ce)
    Mismo texto completo (con el «ATC » incluido: la ATC 09-001 y la venta 09-001 son dos
-   cosas distintas) y mismo año de carga — el correlativo arranca de nuevo cada año.
+   cosas distintas) y mismo año de la serie (`ocAnioSerie_`) — el correlativo arranca de nuevo cada año.
    Devuelve la fila que la tiene, o null. `excluir` es la fila del propio pedido. */
 function ocRepetidaGs_(sh, last, oc, ts, excluir, esRoho) {
   oc = ocTexto_(oc);
   if (!oc || last < 2) return null;
   var ocs = sh.getRange(2, 3, last - 1, 1).getValues();     // col C = N° OC
   var tss = sh.getRange(2, 14, last - 1, 1).getValues();    // col N = ts (hora de carga)
-  var anio = anioDeTs_(ts);
+  var anio = ocAnioSerie_(oc, ts);
   for (var i = 0; i < ocs.length; i++) {
     if (i + 2 === excluir) continue;
     var existente = ocTexto_(ocs[i][0]);
     if (existente !== oc && !(esRoho && existente.toUpperCase() === oc.toUpperCase())) continue;
-    var a2 = anioDeTs_(tss[i][0]);
+    var a2 = ocAnioSerie_(existente, tss[i][0]);
     if (anio && a2 && anio !== a2) continue;               // misma OC, otro año: no es repetida
     var f = sh.getRange(i + 2, 1, 1, HEADERS.length).getValues()[0];
     return { fila: i + 2, id: String(f[0]), cliente: celdaLeer_(String(f[4] || '')), fecha: fmtDate(f[1]) };
@@ -2575,11 +2584,11 @@ function ocSiguienteGs_(sh, last, oc, ts) {
   var pre = serie ? serie + ' ' : '';
   var ocs = sh.getRange(2, 3, last - 1, 1).getValues();
   var tss = sh.getRange(2, 14, last - 1, 1).getValues();
-  var anio = anioDeTs_(ts);
+  var anio = ocAnioSerie_(oc, ts);
   for (var i = 0; i < ocs.length; i++) {
     var t = ocSerieGs_(ocs[i][0]);
     if (!t || (t[1] || '').toUpperCase() !== serie || t[2] !== mes) continue;
-    var a2 = anioDeTs_(tss[i][0]);
+    var a2 = ocAnioSerie_(ocs[i][0], tss[i][0]);
     if (anio && a2 && anio !== a2) continue;
     var n = parseInt(t[3], 10); if (n > mx) mx = n;
   }
@@ -2979,7 +2988,10 @@ function doSave(p, forzar, juntar, reserva, formato, adelanto, conoceAvisa, tr4,
     var esRoho = waNorm_(p.vendedor) === 'roho';
     var choque = ocRepetidaGs_(sh, last, ocNueva, p.ts, foundRow, esRoho);
     if (choque) {
-      if (foundRow < 0 && !esRoho && ocAutoGs_(ocNueva)) {
+      /* 📥 (revisión del 01/01) Un borrador de Kommo que se completa ya tiene fila, pero es un pedido nuevo: su número también lo puso el
+         panel. Rechazado, la cola del celular lo soltaba y lo cargado había que hacerlo de nuevo. */
+      var eraBorrador = !!viejo && String(viejo[HEADERS.indexOf('Estado stock')] || '').trim() === BORRADOR_EST;
+      if ((foundRow < 0 || eraBorrador) && !esRoho && ocAutoGs_(ocNueva)) {
         // Número generado por el panel: se le da el siguiente libre y se le avisa.
         p.oc = ocSiguienteGs_(sh, last, ocNueva, p.ts);
         p.ocCambiada = { de: ocNueva, a: p.oc, con: choque.cliente };
@@ -4210,10 +4222,18 @@ function waTr4Params_(p) {
           waBs_(tot > 0.005 ? tot : (Number(p.saldo) || 0)), waCuandoTxt_(p)];
 }
 /* Meta no acepta un dato vacío, con saltos de línea o con más de 4 espacios seguidos. */
-function waParam_(t) {
+function waParam_(t) { return waParamHasta_(t, 250); }
+/** Lo mismo con otro tope (📋 revisión del 01/01: la lista del efectivo va hasta WA_EFE_LISTA_MAX). ⚠️ `waParam_` recibe UN dato a propósito:
+    se usa en `.map(waParam_)`, que le pasa el índice como segundo. */
+function waParamHasta_(t, tope) {
   t = String(t == null ? '' : t).replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
-  if (t.length > 250) t = t.slice(0, 247) + '…';
+  if (t.length > tope) t = t.slice(0, tope - 3) + '…';
   return t || '—';
+}
+/** Cómo se limpia cada dato del aviso `k` (para la plantilla y para sus respaldos). */
+function waParamDe_(k) {
+  var tope = (k === 'ef' || k === 'efc' || k === 'efcl') ? WA_EFE_LISTA_MAX : 250;
+  return function (t) { return waParamHasta_(t, tope); };
 }
 /* 📏 (2026-11-16-a, revisión de Fable) EL MENSAJE ENTERO TAMBIÉN TIENE TOPE. Cada dato va hasta 250 letras (`waParam_`), pero Meta acepta
    como mucho 1.024 en el cuerpo YA RELLENADO de la plantilla: `cierre_del_dia_v3` tiene ~215 de texto fijo y 9 datos, y con 7-8 vendedoras
@@ -4288,6 +4308,7 @@ function waNoCliente_(p, hoy) {
   if (v.indexOf('eduardo') >= 0) return { m:'cliente de Eduardo', anotar:false };   // (dueño, 11/10)
   if (v.indexOf('roho') >= 0) return { m:'pedido de ROHO', anotar:false };
   if (String(p.fecha) < hoy) return { m:'la fecha de entrega ya pasó', anotar:true };
+  if (waRetiraSinEnvio_(p)) return { m:'lo retira el cliente', anotar:true };   // 🏬 (revisión del 01/01) «mañana te llevamos…» no es para él
   if (!waCel_(p.celular)) return { m:'no tiene un celular de WhatsApp anotado («' + String(p.celular || '').slice(0, 30) + '»)', anotar:true };
   return null;
 }
@@ -6158,6 +6179,23 @@ function waRetira_(p) {
   var enObs = /CLIENTE (LO |LOS |LA |LAS )?(RECOGE|RECOGERA|RETIRA|RETIRARA|PASA|PASARA|VIENE|VENDRA)/.test(obs) ||
     /[^A-Z](RECOGERA|RETIRARA|PASARA A (RECOGER|BUSCAR|RETIRAR)|VENDRA A (RECOGER|BUSCAR|RETIRAR)) (DE|EN|DEL|POR) (EL |LA )?(ALMACEN|FABRICA|TIENDA|BANZER|PTF|DEPOSITO|PLANTA)/.test(obs);
   return enDir || enObs;
+}
+/** 🏬 (revisión del 01/01) ¿Al que retira NO se le mandan los mensajes de entrega («te llevamos…», «Logística te llama…»)? = `waRetira_`, salvo
+    lo que va por flota (tiene su propio mensaje: «recoge en Trinidad» es allá) y lo dudoso (`waSinRetiroDudoso_`).
+    = `nxRetira` de la página: si cambia una, cambia la otra (`tests/test_rev0101_serv.js` las compara). */
+function waRetiraSinEnvio_(p) {
+  if (!p || waFlota_(p)) return false;
+  return waRetira_({ direccion:waSinRetiroDudoso_(p.direccion, false), zona:p.zona, observaciones:waSinRetiroDudoso_(p.observaciones, true) });
+}
+/** Saca lo que `waRetira_` toma por retiro y no lo es: para no pedir la ubicación alcanzaba, pero acá el cliente de una entrega a domicilio se
+    quedaría sin la confirmación y sin el recordatorio. «Calle Retiro», «el camión recogerá de tienda», «recoge las almohadas», «retira el colchón
+    viejo», «cliente pasará ubicación», «cliente viene de viaje». = `nxSinRetiroDudoso` de la página. */
+function waSinRetiroDudoso_(t, obs) {
+  t = waNorm_(t);
+  t = t.replace(/\b(retiro|recojo)\b(?! en | (de|del|por) (el |la )?(almacen|fabrica|tienda|banzer|ptf|deposito|planta))/g, ' ');
+  if (obs) t = t.replace(/\b(se|camion|chofer|logistica|movilidad|transporte|ernesto) (lo |los |la |las )?(recogera|retirara|pasara a (recoger|buscar|retirar))\b/g, ' ');
+  t = t.replace(/\b(recoge|recogen|recogera|recogeran|recoger|retira|retiran|retirara|retiraran|retirar|buscar) (el |la |los |las |su |sus |un |una )?((almohada|protector|sabana|forro|regalo|factura|nota|recibo|comprobante|bolsa)(s|es)?|(colchon|somier|cama)(es|s)?( \S+)? (viejo|usado|antiguo)s?)\b/g, ' ');
+  return t.replace(/\bcliente (lo |los |la |las )?(pasa|pasara|viene|vendra)\b(?! a (recoger|buscar|retirar)\b| por (el |la )?(almacen|fabrica|ptf|deposito)\b)/g, ' ');
 }
 function waUbLeer_() { var o = waJsonProp_('WA_UB_PEDIDA', {}); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
 /** Anota los pedidos a los que ya se les pidió ({id, f}): `{id: día de la entrega}`. Lo viejo se va. */
@@ -8651,7 +8689,7 @@ function waArmar_(m, recs, cfg, B) {
   if ((m.k === 'camb' || m.k === 'lc') && (String(p.fecha) + '|' + turnoNorm_(p.turno)) === m.de) return { saltar:'volvió al día de antes', anotar:false, p:p };
   if (m.k === 'rec' && String(p.fecha) !== m.dia) return { saltar:'cambió de día', anotar:false, p:p };
   if (m.k === 'enc' && (String(p.fecha) !== B.hoy || waTurno_(p) !== 'AM')) return { saltar:'ya no va hoy por la mañana', anotar:false, p:p };   // (2026-10-14-a)
-  var N = waParam_, marca = p ? waMarca_(p.vendedor) : '';
+  var N = waParamDe_(m.k), marca = p ? waMarca_(p.vendedor) : '';   // 📋 (revisión del 01/01) el efectivo, hasta WA_EFE_LISTA_MAX: con 250 se perdían nombres
   if (m.k === 'conf') out.params = [waNombre_(p.cliente), waOc_(p.oc), marca, waProds_(p), String(p.direccion || '').trim() || 'la dirección que nos diste', waSaldo_(p), waCuandoTxt_(p), waHorasTxt_(p), waContactoVend_(p.vendedor)];
   else if (m.k === 'camb' || m.k === 'enc') out.params = [waNombre_(p.cliente), marca, waOc_(p.oc), waCuandoTxt_(p), waHorasTxt_(p), waContactoVend_(p.vendedor)];
   else if (m.k === 'rec') out.params = [waNombre_(p.cliente), marca, waOc_(p.oc), p.fecha === waMasDias_(B.hoy, 1) ? 'Mañana' : 'El ' + waDiaTxt_(p.fecha).split(' ')[0],
@@ -8934,7 +8972,7 @@ function waRepasoBot_() {
         mandan lo mismo. Sin red adentro. */
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (e) { res.error = 'busy (la próxima corrida lo manda)'; guardarRes(); return res; }
-  var msgs = [], recDia = '', recSoloAM = false, recYa = {}, confHoy, colaN = {}, ubDias = [], cruceTom = [];
+  var msgs = [], recDia = '', recSoloAM = false, recYa = {}, recSale = {}, confHoy, colaN = {}, ubDias = [], cruceTom = [];
   try {
     var cola = waColaLeer_(), quedan = [];
     cola.forEach(function (ev) {
@@ -8960,6 +8998,7 @@ function waRepasoBot_() {
     /* 🛡️ (29-c, Jarvis #6) Lo de la salida (y lo que quedó en la caché) se toma SOLO si la salida se pudo reescribir sin eso: si no, queda
        donde estaba y sale en la próxima vuelta (antes se mandaba igual y volvía a salir la vez siguiente). */
     var sal = waSalidaLeer_(), resp = waSalidaRespLeer_(), salQueda = [], salToma = [];
+    sal.concat(resp).forEach(function (m) { if (m.k === 'rec') recSale[m.id + '|' + m.dia] = 1; });   // (revisión del 01/01) recordatorios que ya esperan un reintento
     sal.concat(resp).forEach(function (m) { if (t0 >= (Number(m.prox) || 0)) salToma.push(m); else salQueda.push(m); });
     if (!sal.length && !resp.length) {}
     else if (waSalidaGuardar_(salQueda)) { salToma.forEach(function (m) { msgs.push(m); }); if (resp.length) waSalidaRespPoner_([]); }
@@ -9109,7 +9148,7 @@ function waRepasoBot_() {
     var R = planilla();
     for (var id in R) {
       var p = R[id];
-      if (p.fecha !== recDia || recYa[id] || confHoy.ids.indexOf(id) >= 0) continue;   // confirmado hoy: no se repite
+      if (p.fecha !== recDia || recYa[id] || recSale[id + '|' + recDia] || confHoy.ids.indexOf(id) >= 0) continue;   // confirmado hoy: no se repite
       if (colaN[id]) continue;   // (12/10) su confirmación todavía espera en la cola: sale en unos minutos y ya dice el día
       if (msgs.some(function (x) { return x.id === id && x.k === 'conf'; })) continue;   // (2026-12-23-c, Jarvis K33) su confirmación sale en esta misma vuelta
       if (recSoloAM && waTurno_(p) === 'PM') continue;   // (12/10) el de la tarde sale a las 19:00
@@ -9153,7 +9192,7 @@ function waRepasoBot_() {
     /* §4ok-E `a.alts` = otro orden de respaldo (la «_ubic», §4ok-108); `a.viejos` = otros datos para el respaldo (§4ok-97), o null = sin respaldo. */
     var alts = a.viejos === null ? [] : (a.alts || [[T.vieja, T.nv], [T.vieja2, T.nv2]]);
     for (var ai = 0; ai < alts.length && !r.ok && alts[ai][0] && WA_PLANTILLA_FALTA.indexOf(r.ec) >= 0; ai++) {
-      r = waEnviar_(cfg, a.numero, alts[ai][0], (a.viejos || a.params).slice(0, alts[ai][1]).map(waParam_)); a.plantilla = alts[ai][0];
+      r = waEnviar_(cfg, a.numero, alts[ai][0], (a.viejos || a.params).slice(0, alts[ai][1]).map(waParamDe_(m.k))); a.plantilla = alts[ai][0];
     }
     /* 🧠 (2026-11-16-a) Sin plantilla aprobada y con `a.texto`: el mismo mensaje como texto libre (Meta lo deja si escribió en las últimas 24 h). */
     if (!r.ok && a.texto && WA_PLANTILLA_FALTA.indexOf(r.ec) >= 0) { r = waPost_(cfg, { messaging_product:'whatsapp', to:a.numero, type:'text', text:{ body:a.texto, preview_url:false } }); a.plantilla = '(texto libre: ' + a.plantilla + ' sin aprobar)'; }
@@ -11562,7 +11601,7 @@ function cotKommoAlta_(c) {
   if (!et) return { err:'no encontré la etapa «Cotizacion enviada» en el embudo de Kommo' };
   var uid = kcUsuario_(m, c.vendedor);
   if (!uid) return { err:'no encontré a «' + c.vendedor + '» entre los usuarios de Kommo' };
-  var cel8 = kcCel8_(c.celular), b = kcBuscar_(m, uid, cel8, kcOcupados_(getSheet(), ''));
+  var cel8 = kcCel8_(c.celular), b = kcBuscar_(m, uid, cel8, kcOcupados_(getSheet(), ''), { ts:c.ts });   // (revisión del 01/01) sin la fecha, un cliente que ya compró lo hacía reventar
   if (b.error) return { err:b.error };
   var mall = waNorm_(c.tienda) === 'ventura mall', total = Math.round(Number(c.total) || 0), lead = '';
   var abiertos = b.leads.filter(function (l) { return String(l.status_id) !== String(m.etapa); })

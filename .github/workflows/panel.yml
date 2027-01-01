@@ -11,7 +11,7 @@ on:
         required: false
         default: ''
       year:
-        description: 'Año del mes a regenerar (vacío = año en curso)'
+        description: 'Año del mes a regenerar (vacío = la última vez que pasó ese mes)'
         required: false
         default: ''
   push:
@@ -47,12 +47,19 @@ jobs:
           # 🎯 (13/11, mejora 175) de ahí salen las metas en Bs de cada vendedora (las del panel de pedidos); sin él, las de VENDOR_CFG
           PANEL_URL: ${{ secrets.PANEL_URL }}
           PANEL_KEY: ${{ secrets.PANEL_KEY }}
+          MES: ${{ github.event.inputs.month }}
+          ANIO: ${{ github.event.inputs.year }}
         run: |
           # IA horneada PAUSADA temporalmente para acelerar el ciclo de cambios.
           # Restaurar con: python generar.py --bake-ai
           EXTRA=""
-          if [ -n "${{ github.event.inputs.month }}" ]; then
-            EXTRA="--month ${{ github.event.inputs.month }} --year ${{ github.event.inputs.year || '2026' }}"
+          if [ -n "$MES" ]; then
+            # Sin el año: el de hoy en Bolivia; si ese mes todavía no llegó (pedir el 12 en enero), el año pasado.
+            if [ -z "$ANIO" ]; then
+              ANIO=$(TZ=America/La_Paz date +%Y)
+              if [ "$((10#$MES))" -gt "$((10#$(TZ=America/La_Paz date +%m)))" ]; then ANIO=$((ANIO - 1)); fi
+            fi
+            EXTRA="--month $MES --year $ANIO"
             echo "Regenerando mes pasado: $EXTRA"
           fi
           python generar.py $EXTRA

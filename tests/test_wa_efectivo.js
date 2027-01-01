@@ -237,7 +237,8 @@ const FIX = [
   chk('3c4 lo cobrado ayer: sin ⚠️ (no tiene 48 h) y con lo que ingresó entre paréntesis', e[0] && / · Andrea Orias Bs 1\.500 desde 05\/11 \(\+Bs 1\.500\)/.test(e[0].p[4]), e[0] && e[0].p[4]);
   chk('3c3 🚚 a Contabilidad, solo lo de los choferes: Luis Pierre Bs 1.860 (de hace 48 h: ⚠️)', ec[0] && ec[0].p[2] === 'Bs 0' && ec[0].p[3] === 'Bs 1.860 de 1 chofer' && ec[0].p[4] === '⚠️ Luis Pierre Bs 1.860 desde 04/11', ec[0] && ec[0].p);
   chk('3c2 la hora va como HH:MM después de la coma', e[0] && /, \d\d:\d\d$/.test(e[0].p[0]), e[0] && e[0].p[0]);
-  chk('3d ningún dato pasa de 250 letras ni lleva saltos de línea', e[0] && e[0].p.every(t => t.length <= 250 && !/[\r\n]/.test(t)), e[0] && e[0].p.map(t => t.length));
+  /* (revisión del 01/01) la lista va hasta WA_EFE_LISTA_MAX: cortada en 250 salían menos nombres de los que dice el total */
+  chk('3d ningún dato pasa de 250 letras (la lista, 540, y con los 7), ni lleva saltos de línea', e[0] && e[0].p.every((t, i) => t.length <= (i === 4 ? 540 : 250) && !/[\r\n]/.test(t)) && e[0].p[4].split(' · ').length === 7 && !/…/.test(e[0].p[4]), e[0] && e[0].p.map(t => t.length));
   S.limpiar(); poner('2026-11-06 09:40'); S.repaso();
   chk('3e una vez por turno (a las 09:40 no se repite)', efe().length === 0, S.salen());
   S.limpiar(); poner('2026-11-06 17:55'); S.repaso();
