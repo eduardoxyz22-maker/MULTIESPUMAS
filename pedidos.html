@@ -12685,7 +12685,7 @@ function ocsRepetidas(lista){
 function mesDeOc(oc){
   for(var i=0;i<STATE.length;i++){
     var p=STATE[i];
-    if(p && String(p.oc||'').trim()===oc) return contaFecha(p).slice(0,7);
+    if(p && String(p.oc||'').trim()===oc) return ocMesSerie(p);
   }
   return '';
 }
@@ -12696,6 +12696,12 @@ function admPeriodoList(){
   if(mode==='dia'){ var d=(document.getElementById('adm-dia')||{}).value; return d?STATE.filter(function(p){return p.fecha===d;}):STATE.slice(); }
   if(mode==='mes'){ var m=(document.getElementById('adm-mes')||{}).value; return m?STATE.filter(function(p){return contaFecha(p).slice(0,7)===m;}):STATE.slice(); }
   return STATE.slice();
+}
+/* 🎆 (01/01) Las OC repetidas del período: en «Mes», por la SERIE. Con el día de la carga, la 01-001 del 31/12 y la de enero caían en dos meses
+   distintos y el botón «ver diciembre» llevaba a un mes donde se veía una sola. */
+function ocsRepetidasPeriodo(){
+  var m=segVal('adm-mode')==='mes' ? (document.getElementById('adm-mes')||{}).value : '';
+  return ocsRepetidas(m ? STATE.filter(function(p){ return ocMesSerie(p)===m; }) : admPeriodoList());
 }
 function nextNroDia(fecha){ var mx=0,n=0; for(var i=0;i<STATE.length;i++){ if(STATE[i].fecha===fecha){ n++; var v=Number(STATE[i].nroDia)||0; if(v>mx)mx=v; } } return Math.max(mx,n)+1; }
 // N° del día CALCULADO por posición (orden de carga) dentro de cada fecha de entrega.
@@ -44460,7 +44466,7 @@ function renderRevisar(){
   var manList=STATE.filter(function(p){return p.fecha===man;});
   var probl=manList.map(function(p){return {p:p,miss:pedidoIssues(p)};}).filter(function(o){return o.miss.length>0;});
   var avisoOc = avisoOcRepetidasHtml(), sinCam = sinCamionHtml();   // (30/09, R1-2)
-  ADM_AV.rev={ dia:man, n:0, diaSin:pedidosEnDiaSinCamion().length, ocRep:ocsRepetidas(admPeriodoList()).length };   // ✨ (§4me)
+  ADM_AV.rev={ dia:man, n:0, diaSin:pedidosEnDiaSinCamion().length, ocRep:ocsRepetidasPeriodo().length };   // ✨ (§4me)
   if(!manList.length || !probl.length){
     // Aunque no haya nada que revisar de mañana, una OC repetida SÍ hay que mostrarla (y los pedidos en un día sin camión).
     el.className = (avisoOc||sinCam) ? 'revisar' : '';
@@ -44500,7 +44506,7 @@ var OCREP_OPEN=false;
 function toggleOcRep(){ OCREP_OPEN=!OCREP_OPEN; renderRevisar(); }
 var OCREP_TOPE=8;    // más que esto en una línea no se lee: se pliega
 function avisoOcRepetidasHtml(){
-  var enPeriodo=ocsRepetidas(admPeriodoList());
+  var enPeriodo=ocsRepetidasPeriodo();
   var todas=ocsRepetidas();
   var dentro={}; enPeriodo.forEach(function(o){ dentro[o]=1; });
   var fuera=todas.filter(function(o){ return !dentro[o]; });
@@ -79883,7 +79889,7 @@ function nxMsgCliente(p, tipo){
   var dir=String(p.direccion||'').trim(); if(dir) L.push('📍 '+dir);
   var sl=nxSaldoCliente(p); if(sl) L.push(sl);
   /* (dueño, 11/10) logística llama una hora antes, según el turno y en la fecha de entrega */
-  if(p.fecha) L.push(ret ? ('📦 El '+nxDiaTxt(p.fecha)+' tu pedido te espera en '+ret.donde+' para que lo retires.') : nxLlamadaTxt(p));
+  if(p.fecha) L.push(ret ? ('📦 El '+nxDiaTxt(p.fecha)+(ret.donde==='el depósito' ? ' ya podés pasar a retirar tu pedido.' : (' tu pedido te espera en '+(/^PTF/.test(ret.donde) ? 'nuestra fábrica' : ret.donde)+' para que lo retires.'))) : nxLlamadaTxt(p));
   L.push(tipo==='manana' ? (ret ? 'Si no podés pasar ese día, avisanos por acá. ¡Gracias!' : 'Si no vas a estar, avisanos por acá así lo reprogramamos. ¡Gracias!') : 'Cualquier cambio, escribinos a este número. ¡Gracias por tu compra!');
   if(p.vendedor) L.push(String(p.vendedor).trim());
   return L.join('\n');
@@ -79897,11 +79903,17 @@ function nxClienteVale(p){ return !!p && !!p.fecha && !esATC(p.oc) && !esRPT(p.o
    (dueño, 11/10), ni ROHO, ni sin celular de WhatsApp, ni con la fecha pasada. */
 var WA_BOT=false;
 /* 🏬 (01/01, revisión) Lo retira el cliente: no es para él «mañana te llevamos tu pedido». = `waRetiraSinEnvio_` del servidor: `fichaRetira`, salvo
-   lo que va por flota y una dirección donde «Retiro» es el nombre de la calle. {donde} o null. */
+   lo que va por flota y lo dudoso («Calle Retiro», «el camión recogerá de tienda», «cliente pasará ubicación»…). {donde} o null. */
+function nxSinRetiroDudoso(t, obs){
+  t=normNombre(t);
+  t=t.replace(/\b(retiro|recojo)\b(?! en | (de|del|por) (el |la )?(almacen|fabrica|tienda|banzer|ptf|deposito|planta))/g,' ');
+  if(obs) t=t.replace(/\b(se|camion|chofer|logistica|movilidad|transporte|ernesto) (lo |los |la |las )?(recogera|retirara|pasara a (recoger|buscar|retirar))\b/g,' ');
+  t=t.replace(/\b(recoge|recogen|recogera|recogeran|recoger|retira|retiran|retirara|retiraran|retirar|buscar) (el |la |los |las |su |sus |un |una )?((almohada|protector|sabana|forro|regalo|factura|nota|recibo|comprobante|bolsa)(s|es)?|(colchon|somier|cama)(es|s)?( \S+)? (viejo|usado|antiguo)s?)\b/g,' ');
+  return t.replace(/\bcliente (lo |los |la |las )?(pasa|pasara|viene|vendra)\b(?! a (recoger|buscar|retirar)\b| por (el |la )?(almacen|fabrica|ptf|deposito)\b)/g,' ');
+}
 function nxRetira(p){
   if(!p || flotaDe(p)) return null;
-  var dir=normNombre(p.direccion).replace(/\b(retiro|recojo)\b(?! en | (de|del|por) (el |la )?(almacen|fabrica|tienda|banzer|ptf|deposito|planta))/g,' ');
-  return fichaRetira({ id:p.id, oc:p.oc, zona:p.zona, direccion:dir, observaciones:p.observaciones, productos:p.productos });
+  return fichaRetira({ id:p.id, oc:p.oc, zona:p.zona, direccion:nxSinRetiroDudoso(p.direccion, false), observaciones:nxSinRetiroDudoso(p.observaciones, true), productos:p.productos });
 }
 function nxBotManda(p){
   if(!WA_BOT || !nxClienteVale(p) || p.entregado || borradorDe(p.id) || entregaAConfirmar(p)) return false;   // 📦 (propuesta 76) sin día el bot no le escribe

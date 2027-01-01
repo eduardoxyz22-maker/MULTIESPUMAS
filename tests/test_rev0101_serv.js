@@ -230,6 +230,10 @@ const guardar = (S, p) => post(S, { action: 'save', pedido: p });
       STATE = [{ id: 'v', oc: '01-001', vendedor: 'Maria Flores', fecha: '2026-01-10', ts: T('2026-01-10'), productos: [] }]; const otro = nextOcMes(null, 'OC'); return { sig, rep, otro }; });
     chk('3f con una 01-001 del 31/12 ya en la planilla, la siguiente es 01-002 y una repetida se avisa', q.sig === '01-002' && JSON.stringify(q.rep) === '["01-001"]', q);
     chk('3g la 01-001 de enero de 2026 no cuenta en 2027', q.otro === '01-001', q.otro);
+    const h = await p.evaluate(() => { const T = (t) => Date.parse(t + 'T19:00:00-04:00');
+      STATE = [{ id: 't1', oc: '01-001', vendedor: 'Maria Flores', fecha: '', direccion: 'SALIÓ DE TIENDA', ts: T('2026-12-31'), productos: [] }, { id: 't2', oc: '01-001', vendedor: 'Isabel Robledo', fecha: '2027-01-05', ts: T('2027-01-02'), productos: [] }];
+      segSet('adm-mode', 'mes'); const m = document.getElementById('adm-mes'); m.value = '2027-01'; const ene = avisoOcRepetidasHtml(); m.value = '2026-12'; const dic = avisoOcRepetidasHtml(); return { ene, dic }; });
+    chk('3h en «Mes» la repetida sale en enero con su número, y desde diciembre el botón lleva a enero', /N° de OC repetido: 01-001/.test(h.ene) && !/Además/.test(h.ene) && /admIrAlMes\('2027-01'\)/.test(h.dic), h);
     await p.context().close();
   });
 
@@ -257,6 +261,15 @@ const guardar = (S, p) => post(S, { action: 'save', pedido: p });
     chk('4d «lo retira» igual en la página y en el servidor', JSON.stringify(r.ret) === JSON.stringify(M.map(x => !!S.ctx.waRetiraSinEnvio_(x))) && JSON.stringify(r.ret) === '[true,false,true,true,false,true,false,true,false]', r.ret);
     chk('4e la página no dice «lo manda el bot» para el que retira (con el servidor nuevo); con el de hoy, sí, porque todavía se lo manda', r.ant.every(Boolean) && JSON.stringify(r.nue) === JSON.stringify(r.ret.map(x => !x)), r);
     chk('4f el mensaje a mano le dice que lo retire, sin «te llevamos» ni la hora de logística', /te espera en Banzer para que lo retires/.test(r.txt) && !/te llevamos|llegamos entre/.test(r.txt) && /te llevamos/.test(r.dom) && /llegamos entre/.test(r.dom), r.txt);
+    /* Lo que PARECE retiro y es una entrega a domicilio: si no, ese cliente se queda sin confirmación ni recordatorio. */
+    const Q = [['Av. Falsa 120', 'CLIENTE PASARÁ UBICACIÓN POR WHATSAPP'], ['Av. Falsa 120', 'el cliente pasa el saldo por QR'], ['Cliente pasará ubicación', ''], ['Av. Falsa 120', 'CLIENTE VIENE DE VIAJE, LLAMAR ANTES'],
+      ['Av. Falsa 120', 'EL CAMION RECOGERA DE TIENDA CENTRAL EL SOMIER'], ['Av. Falsa 120', 'Se recogerá de Tienda Banzer'], ['Av. Falsa 120', 'cliente recoge las almohadas en tienda'], ['Calle 3, se retira colchón viejo', ''],
+      ['Zona Norte', 'cliente pasará a recoger'], ['', 'RETIRARÁ DE BANZER'], ['', 'CLIENTE RECOGERÁ DE FÁBRICA'], ['', 'el cliente lo viene a buscar'], ['', 'cliente recoge en su provincia']]
+      .map((m, i) => V('q' + i, 'Maria Flores', { fecha: '2027-01-05', direccion: m[0], observaciones: m[1] }));
+    const g = await p.evaluate((Q) => ({ ret: Q.map(x => !!nxRetira(x)), fab: nxMsgCliente(Q[10], 'manana'), otro: nxMsgCliente(Q[12], 'manana') }), Q);
+    chk('4g lo dudoso («pasará ubicación», «el camión recogerá de tienda», «recoge las almohadas»…) sigue siendo una entrega, igual en los dos lados',
+      JSON.stringify(g.ret) === '[false,false,false,false,false,false,false,false,true,true,true,true,true]' && JSON.stringify(g.ret) === JSON.stringify(Q.map(x => !!S.ctx.waRetiraSinEnvio_(x))), [g.ret, Q.map(x => !!S.ctx.waRetiraSinEnvio_(x))]);
+    chk('4h el mensaje dice «nuestra fábrica», y si no se sabe dónde no inventa un depósito', /te espera en nuestra fábrica/.test(g.fab) && /ya podés pasar a retirar/.test(g.otro) && !/depósito|PTF/.test(g.fab + g.otro), g);
     const d = await p.evaluate(() => ['entregas del 31/12', 'entregas del 30/12/2026', 'entregas del 05/01', 'entregas del 29/02'].map(q => blokiDia(q).dia));
     chk('7a en enero, «31/12» es el que pasó, «05/01» el de este mes y el año escrito manda', d[0] === '2026-12-31' && d[1] === '2026-12-30' && d[2] === '2027-01-05' && !d[3], d);
     await p.clock.setFixedTime(new Date('2026-11-20T10:00:00-04:00'));

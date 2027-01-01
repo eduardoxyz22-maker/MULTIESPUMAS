@@ -6173,12 +6173,21 @@ function waRetira_(p) {
   return enDir || enObs;
 }
 /** 🏬 (revisión del 01/01) ¿Al que retira NO se le mandan los mensajes de entrega («te llevamos…», «Logística te llama…»)? = `waRetira_`, salvo
-    lo que va por flota (tiene su propio mensaje: «recoge en Trinidad» es allá) y una dirección donde «Retiro» es el nombre de la calle.
+    lo que va por flota (tiene su propio mensaje: «recoge en Trinidad» es allá) y lo dudoso (`waSinRetiroDudoso_`).
     = `nxRetira` de la página: si cambia una, cambia la otra (`tests/test_rev0101_serv.js` las compara). */
 function waRetiraSinEnvio_(p) {
   if (!p || waFlota_(p)) return false;
-  var dir = waNorm_(p.direccion).replace(/\b(retiro|recojo)\b(?! en | (de|del|por) (el |la )?(almacen|fabrica|tienda|banzer|ptf|deposito|planta))/g, ' ');
-  return waRetira_({ direccion:dir, zona:p.zona, observaciones:p.observaciones });
+  return waRetira_({ direccion:waSinRetiroDudoso_(p.direccion, false), zona:p.zona, observaciones:waSinRetiroDudoso_(p.observaciones, true) });
+}
+/** Saca lo que `waRetira_` toma por retiro y no lo es: para no pedir la ubicación alcanzaba, pero acá el cliente de una entrega a domicilio se
+    quedaría sin la confirmación y sin el recordatorio. «Calle Retiro», «el camión recogerá de tienda», «recoge las almohadas», «retira el colchón
+    viejo», «cliente pasará ubicación», «cliente viene de viaje». = `nxSinRetiroDudoso` de la página. */
+function waSinRetiroDudoso_(t, obs) {
+  t = waNorm_(t);
+  t = t.replace(/\b(retiro|recojo)\b(?! en | (de|del|por) (el |la )?(almacen|fabrica|tienda|banzer|ptf|deposito|planta))/g, ' ');
+  if (obs) t = t.replace(/\b(se|camion|chofer|logistica|movilidad|transporte|ernesto) (lo |los |la |las )?(recogera|retirara|pasara a (recoger|buscar|retirar))\b/g, ' ');
+  t = t.replace(/\b(recoge|recogen|recogera|recogeran|recoger|retira|retiran|retirara|retiraran|retirar|buscar) (el |la |los |las |su |sus |un |una )?((almohada|protector|sabana|forro|regalo|factura|nota|recibo|comprobante|bolsa)(s|es)?|(colchon|somier|cama)(es|s)?( \S+)? (viejo|usado|antiguo)s?)\b/g, ' ');
+  return t.replace(/\bcliente (lo |los |la |las )?(pasa|pasara|viene|vendra)\b(?! a (recoger|buscar|retirar)\b| por (el |la )?(almacen|fabrica|ptf|deposito)\b)/g, ' ');
 }
 function waUbLeer_() { var o = waJsonProp_('WA_UB_PEDIDA', {}); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
 /** Anota los pedidos a los que ya se les pidió ({id, f}): `{id: día de la entrega}`. Lo viejo se va. */
