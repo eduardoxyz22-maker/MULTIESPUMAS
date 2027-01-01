@@ -33845,7 +33845,10 @@ function cotFormMedio(){
   if(!FORM_NUEVO_BASE) return false;
   try{
     var IGN=/^f-(cot-|tienda-suc$|fecha-venta$|rpt-quien$)/;
-    var lim=function(txt){ var a=JSON.parse(txt); a[0]=(a[0]||[]).filter(function(c){ return c && !IGN.test(String(c[0]||'')); }); a[1]=null; a[2]=null; return JSON.stringify(a); };
+    /* (01/01, revisión) …ni el lunes o martes que el panel propone para una ATC (`ATC_FECHA_AUTO`): la ATC vacía preguntaba «a medio llenar». */
+    var lim=function(txt){ var a=JSON.parse(txt); a[0]=(a[0]||[]).filter(function(c){ return c && !IGN.test(String(c[0]||'')); });
+      if(ATC_FECHA_AUTO) a[0].forEach(function(c){ if(c[0]==='f-fecha' && c[1]===ATC_FECHA_AUTO.puso) c[1]=ATC_FECHA_AUTO.antes; });
+      a[1]=null; a[2]=null; return JSON.stringify(a); };
     return lim(formNuevoHuella())!==lim(FORM_NUEVO_BASE);
   }catch(e){ return false; }
 }
