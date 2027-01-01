@@ -29825,7 +29825,9 @@ function exportConta(){
            daba menos que TOTAL VENTA, y la brecha era justo la suma de los adelantos del mes,
            que en esta empresa es casi toda venta— y el archivo decía un número distinto del
            que la pantalla muestra en «Ya ingresó». Es la misma cuenta de la tarjeta. */
-        i===0?{v:contaCobrado(p),t:'n'}:'', i===0?{v:(Number(p.saldo)||0),t:'n'}:'',
+        /* ↩️ (01/01/2027, revisión) una cobrada de más a la que ya se le devolvió la diferencia: el saldo sale sin lo devuelto (`saldoSinDevuelto`), si no
+           COBRADO + SALDO ya no daba TOTAL VENTA (2.800 − 600 contra 2.800). Sin devolución, o con saldo 0 o a favor de la empresa, es el saldo de siempre. */
+        i===0?{v:contaCobrado(p),t:'n'}:'', i===0?{v:saldoSinDevuelto(p),t:'n'}:'',
         i===0?{v:ventaTotal(p),t:'n'}:'', i===0?(tienePrecios(p)?{v:prodTotal(p),t:'n'}:''):'',
         i===0?{v:envioTotal(p),t:'n'}:'', i===0?{v:envioCobrado(p),t:'n'}:'', i===0?{v:envioPorCobrar(p),t:'n'}:'',
         i===0?talEnSistemaTxt(p):'', i===0?(p.observaciones||''):'',
@@ -55262,6 +55264,9 @@ function ventaTotal(p){ var a=anticipoDe(p); return r2(objetivoCobro(p) + (a?(Nu
    diferencia no es menos venta (2.800 pagada con 3.400 y devueltos 600 quedaba en 2.200). Solo baja lo que pasa de ese exceso. ⚠️ La misma cuenta en el `.gs`
    (`waVentaTotal_`) y en `generar.py` (`venta_total`). `tests/test_rev0101_plata.js`. */
 function devueltoDeVenta(p){ var d=devueltoDe(p); return d>0.005 ? Math.max(0, r2(d-Math.max(0, -(Number(p.saldo)||0)))) : 0; }
+/* El saldo para las cuentas que tienen que CERRAR (cobrado + saldo = venta; el Excel de Ventas): el negativo de una cobrada de más sube hacia 0 por lo que ya
+   se devolvió. `p.saldo` no se toca. */
+function saldoSinDevuelto(p){ var s=Number(p&&p.saldo)||0; return s<-0.005 ? r2(s+(devueltoDe(p)-devueltoDeVenta(p))) : s; }
 /* Con qué pagó, para los segmentos del formulario de edición. Cuando el campo ya es el
    historial de pagos hay que sacar el método del anticipo, no del texto crudo. */
 function metodoFormulario(rec){
