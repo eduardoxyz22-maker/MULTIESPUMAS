@@ -37845,7 +37845,7 @@ function fpArmar(){
    (los campos se mudan, no se copian), dibuja los costados y agrega UNA cosa: la ficha «Revisar pedido» antes de guardar (`NP26.revisar`, desde `submitPedido`).
    Las reglas, las preguntas y el guardado son los de siempre. Si no baja o falla, queda el formulario de antes y se guarda sin ficha.
    ⚠️ Al cambiar algo de esa carpeta, subir `NP26_V`. En Playwright apagado salvo `NP26_PRUEBA`. `tests/test_np26.js`. */
-var NP26_V='20261231d', NP26_PIDE=0, NP26_MAL=false;
+var NP26_V='20270101a', NP26_PIDE=0, NP26_MAL=false;
 function np26Va(){ try{ return !NP26_MAL && fpActivo() && vdVa('NP26_PRUEBA'); }catch(e){ return false; } }
 function np26On(){ return !!window.NP26 && np26Va(); }
 function np26Listo(){ return np26On() && NP26.armado(); }
@@ -79049,7 +79049,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2027-01-01-a';
+var PANEL_V='2027-01-01-b';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
