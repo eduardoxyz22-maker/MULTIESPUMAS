@@ -159,6 +159,24 @@ const PREPARAR = _src.slice(_src.indexOf('function PREPARAR(){'), _src.indexOf('
   chk('6b · en la parada del pedido se siguen leyendo', /SABANA/.test(r.par), (r.par || '').slice(0, 400));
   chk('6c · un pedido de la tarde con el colchón tildado va entero (la sábana no lo frena)', r.entero === true, r.entero);
 
+  r = await p.evaluate(async () => {
+    var mk = function (id, v) { var q = __P(id, '2027-01-04', 'AM', {}, { vendedor: v, cliente: 'CLIENTE ' + id }); q.productos.push(_lin('|PROTECTOR DE COLCHON|160x190', 4, { chk: 'ok' })); return q; };
+    await __ver([mk('y01', 'Eduardo Añez'), mk('y02', 'ROHO'), mk('y03', 'Isabel Robledo')]);
+    CV_DIA = 'hoy'; return cargaVivaDatos().porK.Carry.lineas.filter(function (l) { return /PROTECTOR/.test(l.kk); }).map(function (l) { return l.u; });
+  });
+  chk('6d · lo de un mayorista o de ROHO no pasa por ninguna tienda: sus protectores siguen en la lista', JSON.stringify(r) === '[8]', r);
+  await p.clock.setFixedTime(new Date('2027-01-04T10:00:00-04:00'));
+  r = await p.evaluate(async () => {
+    await __ver([__P('m01', '2027-01-04', 'AM'), __P('t02', '2027-01-04', 'PM')]);
+    CARGA_CHK[cargaChkKey('2027-01-04', 'Carry', CARGA_SALIO) + '|09:30'] = 1; CARGA_CHK[cargaChkKey('2027-01-04', 'Carry', cargaProdKey(findById('m01').productos[0]), '', 'AM')] = 1;
+    var a = blokiCargar({}).filas[0].m; CARGA_CHK[cargaChkKey('2027-01-04', 'Carry', cargaProdKey(findById('t02').productos[0]), '', 'PM')] = 1;
+    return [a, blokiCargar({}).filas[0].m];
+  });
+  chk('6e · Bloki, con la mañana en la calle: «faltan» lo de la tarde, no «salió 09:30»', /faltan 1/.test(r[0]) && /salió 09:30/.test(r[1]), r);
+  /* el Excel de la tarde: la salida de la mañana no prueba que salió lo de la tarde */
+  r = await p.evaluate(() => { var v = { hasta: '2027-01-04' }, sv = stockSalioVentana; stockSalioVentana = function () { return true; }; try { var o = Object.keys(existLoteSinCamion(v, '')).map(function (k) { return existLoteSinCamion(v, '')[k]; }); return o; } finally { stockSalioVentana = sv; } });
+  chk('6f · al subir el Excel, lo de la tarde que nadie vio salir no cuenta como salido', JSON.stringify(r) === '[1]', r);
+
   // ---------- 7 y 8. del recojo a la devolución ----------
   r = await p.evaluate(async () => {
     await __ver([__A('at1', '2027-01-04', 'AM', {}, { verificado: true })]);
@@ -170,11 +188,13 @@ const PREPARAR = _src.slice(_src.indexOf('function PREPARAR(){'), _src.indexOf('
     o.quien = entHistHtml(findById('at1')); o.hist = pedHistHtml(findById('at1')); o.toast = window.__toasts.slice(-1)[0];
     /* cambiar una devolución que ya estaba «Lista» no le saca la marca */
     var w = findById('at1'); w.verificado = true; w.vehiculo = 'Carry'; w.chofer = 'Omar'; abrirProgramarDevAtc('at1'); segSet('pdev-turno', 'PM'); guardarProgramarDevAtc('at1'); w = findById('at1'); o.cam = [w.fecha, w.turno, w.verificado, w.vehiculo];
+    w.vehiculo = 'Fotón nuevo'; w.chofer = 'Fernando'; quitarProgramarDevAtc('at1'); w = findById('at1'); o.vuelve = [w.fecha, w.vehiculo, w.chofer, w.entregado, (atcDe(w) || {}).pdev];
     return o;
   });
   chk('7a · al programar la devolución se va el «✅ Listo» del recojo', r.rec === true && r.q[0] === '2027-01-11' && r.q[1] === false && r.q[2] === false, r.q);
   chk('7b · cambiar solo el turno de una devolución ya «Lista» no lo toca (ni el camión)', JSON.stringify(r.cam) === '["2027-01-11","PM",true,"Carry"]', r.cam);
   chk('5g · la devolución programada también queda sin el camión del recojo, y lo dice', r.q[3] === '' && r.q[4] === '' && /quedó sin camión/.test(r.toast), [r.q, r.toast]);
+  chk('7c · quitar la devolución: vuelve al recojo con el camión y el chofer que lo recogió', JSON.stringify(r.vuelve) === '["2027-01-04","Carry","Omar",true,""]', r.vuelve);
   chk('8a · la historia dice que pasó a la devolución, no «le sacaron el entregado» desde el cierre', !/Le sacaron/.test(r.quien) && /pasó a la devolución/.test(r.quien) && !/Cierre de entregas/.test(r.quien.split('<li>')[1] || ''), r.quien);
   chk('8b · la Historia del pedido, igual', !/le sacó el ✅/.test(r.hist) && /pasó a la devolución/.test(r.hist), r.hist);
   chk('8c · el registro del cierre del recojo no queda pegado a la devolución', r.eF === '', r.eF);
@@ -184,9 +204,13 @@ const PREPARAR = _src.slice(_src.indexOf('function PREPARAR(){'), _src.indexOf('
   for (const [o, f, t] of [['Entregar el 15/1 en la tarde. Tocar el timbre.'], ['5/1 por la tarde', '2027-01-05'], ['el 04/01 en la tarde', '2027-01-04'], ['15/01/27 en la tarde'], ['30/12 en la mañana', '2026-12-30', 'AM'], ['entrega 15/1 PM'], ['15-1 en la tarde'], ['cel 70012345 15/1 en la tarde']]) {
     r = await N(o, f, t); chk('9 · «' + o + '»: sin hora inventada, con su turno y sin aviso falso', r.h === '' && r.t === (t || 'PM') && !r.c.length, r);
   }
-  for (const [o, h] of [['10/11 am', 'a las 11 am'], ['entregar el 15/1 a las 10', 'a las 10'], ['de 10-11 de la mañana', 'entre las 10 y las 11 am'], ['el 15/1 de 3 a 5 pm', 'entre las 3 y las 5 pm'], ['a las 2:30 de la tarde', 'a las 2:30 pm'], ['colchon de 2 1/2 plazas, a las 4 pm', 'a las 4 pm']]) {
+  for (const [o, h] of [['10/11 am', 'a las 11 am'], ['entregar el 15/1 a las 10', 'a las 10'], ['de 10-11 de la mañana', 'entre las 10 y las 11 am'], ['el 15/1 de 3 a 5 pm', 'entre las 3 y las 5 pm'], ['entregar 3/5 de la tarde', 'a las 5 pm'], ['10/11 de la mañana', 'a las 11 am'], ['a las 2:30 de la tarde', 'a las 2:30 pm'], ['colchon de 2 1/2 plazas, a las 4 pm', 'a las 4 pm']]) {
     r = await N(o); chk('9 · «' + o + '» sigue siendo una hora', r.h === h, r);
   }
+  r = [await N('el 4/12 de la tarde', '2026-12-10'), await N('4/12 pm', '2026-12-04')];
+  chk('9 · «el 4/12 de la tarde» y el día de la entrega con «pm» son fechas', r[0].h === '' && r[1].h === '' && r[1].t === 'PM', r);
+  r = [await N('entregar de 10-12 am', '2027-01-15', 'AM'), await N('9/12 hrs', '2027-01-15', 'AM'), await N('horario 11-12', '2027-01-15', 'AM'), await N('entregar el 9/12', '2027-01-15', 'AM')];
+  chk('10e · en enero, «10-12» o «9/12» es un horario, no una fecha de diciembre; «el 9/12», sí', !r[0].c.length && !r[1].c.length && !r[2].c.length && /habla del 09\/12/.test(r[3].c.join()), r);
   r = [await N('entregar el 04/01', '2026-12-30', 'AM'), await N('entregar el 30/12', '2027-01-04', 'AM'), await N('entregar el 28/12', '2026-12-30', 'AM'), await N('compró el 04/01/2026', '2026-12-30', 'AM'), await N('entregar el 15/06', '2026-12-30', 'AM')];
   chk('10a · entrega 30/12 con «04/01» en la nota: avisa', /habla del 04\/01/.test(r[0].c.join()), r[0]);
   chk('10b · entrega 04/01 con «30/12»: avisa', /habla del 30\/12/.test(r[1].c.join()), r[1]);
