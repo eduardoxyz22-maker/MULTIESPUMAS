@@ -2432,6 +2432,7 @@ html.tema-halloween .fh-t:not(.sel){ background:rgba(255,255,255,.08); border-co
 .cupv-f{ display:flex; align-items:center; gap:10px; padding:9px 10px 9px 12px; cursor:pointer; }
 .cupv-f + .cupv-f{ border-top:1px solid var(--line); }
 .cupv-f:hover{ background:#f6fbfb; }
+.cupv-f.aj, .cupv-f.aj:hover{ cursor:default; background:none; } .cupv-f.aj .cupv-cli{ font-weight:600; color:var(--muted); }
 .cupv-i{ flex:none; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; background:#eef3f3; color:var(--muted); font-size:.74rem; font-weight:800; font-variant-numeric:tabular-nums; }
 .cupv-t{ flex:1; min-width:0; }
 .cupv-1{ font-size:.88rem; line-height:1.4; }
@@ -16468,6 +16469,11 @@ function ctaVendFijo(){
   }catch(e){}
   return '';
 }
+/* 🔒 (01/01) ¿Es el pedido de OTRA persona y quien mira es una vendedora sin la contraseña? La misma regla de arriba (`ctaVendFijo`), para lo que
+   abre o toca un pedido fuera de Contabilidad: los cupos del turno, «🔎 Buscar», la ficha de Administración y la ficha del cliente. Logística,
+   Administración, Contabilidad, Eduardo y ROHO siguen como siempre. Un pedido sin vendedora no es «de otra». `tests/test_rev0101_perm.js`. */
+function vtaAjena(p){ var f=ctaVendFijo(); return !!f && !!p && !!String(p.vendedor||'').trim() && !mismoVendedor(p.vendedor, f); }
+function vtaAjenaFrena(id){ if(!vtaAjena(findById(id))) return false; toast('🔒 Ese pedido es de otra vendedora: se abre con la contraseña del panel.','err',5000); return true; }
 /* Pone (o saca) el nombre fijo. La llama `renderConta` antes de leer el filtro: así vale aunque algo haya vaciado el desplegable. */
 function ctaVendFijar(){
   if(contaAmbito()==='mayor') return;
@@ -35727,7 +35733,7 @@ function palBuscar(q){
     var hay=palNorm([p.cliente,p.oc,p.nota,p.celular,p.zona,p.vendedor,p.facturarA,prods].join(' '));
     var ok=palabras.every(function(w){ return hay.indexOf(w)>=0 || (/\d/.test(w) && hay.replace(/[-\s]/g,'').indexOf(w.replace(/[-\s]/g,''))>=0); });
     if(!ok && dig.length>=4) ok=String(p.celular||'').replace(/\D/g,'').indexOf(dig)>=0 || String(p.nota||'').replace(/\D/g,'').indexOf(dig)>=0;
-    if(!ok) return;
+    if(!ok || (!esATC(p.oc) && vtaAjena(p))) return;   // 🔒 (01/01) y solo SUS ventas, sin la contraseña
     var cli=palNorm(p.cliente), punt=(cli.indexOf(n)===0?3:0)+(palNorm(p.oc)===n||palNorm(p.nota)===n?5:0);
     peds.push({ p:p, punt:punt, f:String(p.fecha||'') });
   });
@@ -35770,7 +35776,7 @@ function palPintar(){
   var q=(document.getElementById('pal-in')||{}).value||'';
   PAL.res=palBuscar(q); if(PAL.sel>=PAL.res.length) PAL.sel=Math.max(0, PAL.res.length-1);
   var inp=document.getElementById('pal-in');   // (§4nl, 27/10, Astra A13) el campo dice cuál es la opción elegida (aria-activedescendant)
-  if(!PAL.res.length){ box.innerHTML='<div class="pal-vacio">No encontré nada con «'+esc(q)+'». Probá con el celular, el N° de nota o una parte del nombre.</div>'; if(inp) inp.removeAttribute('aria-activedescendant'); return; }
+  if(!PAL.res.length){ box.innerHTML='<div class="pal-vacio">No encontré nada con «'+esc(q)+'»'+(ctaVendFijo() ? ' entre tus pedidos' : '')+'. Probá con el celular, el N° de nota o una parte del nombre.</div>'; if(inp) inp.removeAttribute('aria-activedescendant'); return; }
   var g='', h='';
   PAL.res.forEach(function(r,i){
     if(r.g!==g){ g=r.g; h+='<div class="pal-g">'+esc(g)+'</div>'; }
@@ -35904,7 +35910,7 @@ function vivoAbrir(){
 function vivoCerrar(){ var d=document.getElementById('vivo-drop'); if(d) d.hidden=true; var b=document.getElementById('vivo-btn'); if(b) b.setAttribute('aria-expanded','false'); }
 function vivoElegir(i){
   var x=VIVO.L[i]; if(!x) return; vivoCerrar();
-  if(x.id){ if(UNLOCKED && typeof showPedidoModal==='function') showPedidoModal(x.id); else showMisModal(x.id); }
+  if(x.id){ if(UNLOCKED && typeof showPedidoModal==='function') showPedidoModal(x.id); else if(!vtaAjenaFrena(x.id)) showMisModal(x.id); }
   else if(x.x && UNLOCKED) abrirStock();
 }
 document.addEventListener('click', function(e){ var d=document.getElementById('vivo-drop'); if(!d || d.hidden) return; if(!d.contains(e.target) && !e.target.closest('#vivo-btn')) vivoCerrar(); });
@@ -37341,6 +37347,8 @@ function fxDupTxt(d){
   var p=d.p, f=p.fecha?(['dom','lun','mar','mié','jue','vie','sáb'][dowDe(p.fecha)]+' '+p.fecha.slice(8,10)+'/'+p.fecha.slice(5,7)):'sin fecha';
   return (ocEtiq(p.oc)||'pedido')+(d.porNota?(' · Nota '+(p.nota||'')):'')+' · '+(p.cliente||'')+' · entrega '+f+(turnoDe(p)?(' '+turnoDe(p)):'')+' · '+(p.vendedor||'')+(p.entregado?' · ✅ entregado':'');
 }
+/* 🔒 (01/01) El aviso dice lo mismo de siempre; lo de otra vendedora no se abre sin la contraseña (como «el cliente debe») */
+function fxDupVerHtml(p){ return vtaAjena(p) ? '<small>de otra vendedora</small>' : '<button type="button" class="btn btn-ghost btn-sm" onclick="showPedidoModal(\''+esc(String(p.id))+'\')">👀 Ver</button>'; }
 function fxDupPintar(){
   var el=document.getElementById('fx-dup'); if(!el) return;
   var L; try{ L=fxDupBuscar(); }catch(e){ L=[]; }
@@ -37348,10 +37356,10 @@ function fxDupPintar(){
   var nota=L.some(function(d){ return d.porNota; }), rpt=L.some(function(d){ return d.porRpt; });   // 🏪 (mejora 317)
   var por=L.some(function(d){ return d.porCel; }) ? 'este celular' : 'este cliente';
   var h=rpt ? ('<b>⚠️ '+esc(L[0].suc)+' ya pidió '+(rptDupNProds(L)===1?'este producto':'estos productos')+' y todavía no le llegó:</b> ¿es otro pedido o es el mismo?'+
-      L.map(function(d){ return '<div class="fx-dup-r"><span>'+esc(rptDupTxt(d))+'</span><button type="button" class="btn btn-ghost btn-sm" onclick="showPedidoModal(\''+esc(String(d.p.id))+'\')">👀 Ver</button></div>'; }).join('')) : (
+      L.map(function(d){ return '<div class="fx-dup-r"><span>'+esc(rptDupTxt(d))+'</span>'+fxDupVerHtml(d.p)+'</div>'; }).join('')) : (
     (nota ? '<b>⚠️ Ojo: el número '+esc(String((document.getElementById('f-nota')||{}).value||'').trim())+' ya está en '+(L.length>1?(L.length+' pedidos tuyos'):'otro pedido tuyo')+'.</b> Revisá el número de pedido del proveedor.'
               : '<b>⚠️ Ojo: '+por+' ya tiene '+(L.length===1?'un pedido':(L.length+' pedidos'))+' de estos días.</b> ¿Es otra compra o es el mismo pedido?')+
-    L.map(function(d){ return '<div class="fx-dup-r"><span>'+esc(fxDupTxt(d))+(d.porCel||d.porNota?'':' <i>(mismo nombre)</i>')+'</span><button type="button" class="btn btn-ghost btn-sm" onclick="showPedidoModal(\''+esc(String(d.p.id))+'\')">👀 Ver</button></div>'; }).join(''));
+    L.map(function(d){ return '<div class="fx-dup-r"><span>'+esc(fxDupTxt(d))+(d.porCel||d.porNota?'':' <i>(mismo nombre)</i>')+'</span>'+fxDupVerHtml(d.p)+'</div>'; }).join(''));
   if(el._h!==h){ el.innerHTML=h; el._h=h; }
   el.hidden=false;
 }
@@ -37851,12 +37859,13 @@ function verCuposTurno(fecha, turno){
       (u ? ('<ol class="cupv-l">'+l.map(function(p, i){
           var tipo=ocTipoDe(p.oc), id=esc(String(p.id));
           var abajo=[p.zona ? ('📍 '+esc(p.zona)) : '', p.vendedor ? ('👤 '+esc(p.vendedor)) : ''].filter(Boolean).join(' · ');
-          return '<li class="cupv-f'+(tipo==='ATC' ? ' atc' : (tipo==='RPT' ? ' rpt' : ''))+(p.entregado ? ' ent' : '')+'" onclick="closeModal();showPedidoModal(\''+id+'\')">'+
+          var aj=vtaAjena(p), mia=!!ctaVendFijo();   // 🔒 (01/01) sin la contraseña, una vendedora abre solo lo suyo (su ficha de Mis pedidos)
+          return '<li class="cupv-f'+(tipo==='ATC' ? ' atc' : (tipo==='RPT' ? ' rpt' : ''))+(p.entregado ? ' ent' : '')+(aj ? ' aj">' : ('" onclick="closeModal();'+(mia ? 'showMisModal' : 'showPedidoModal')+'(\''+id+'\')">'))+
             '<span class="cupv-i">'+(i+1)+'</span>'+
-            '<div class="cupv-t"><div class="cupv-1"><span class="cupv-oc">'+esc(ocEtiq(p.oc)||'—')+'</span><span class="cupv-cli">'+esc(p.cliente||'(sin cliente)')+'</span>'+
+            '<div class="cupv-t"><div class="cupv-1"><span class="cupv-oc">'+esc(ocEtiq(p.oc)||'—')+'</span><span class="cupv-cli">'+(aj ? 'de otra vendedora' : esc(p.cliente||'(sin cliente)'))+'</span>'+
               (p.entregado ? '<span class="cupv-ok">✅ entregado</span>' : '')+'</div>'+
               (abajo ? '<div class="cupv-2">'+abajo+'</div>' : '')+'</div>'+
-            '<button type="button" class="btn btn-ghost btn-sm cupv-ver">Ver<span class="tx"> pedido</span> ›</button></li>';
+            (aj ? '' : '<button type="button" class="btn btn-ghost btn-sm cupv-ver">Ver<span class="tx"> pedido</span> ›</button>')+'</li>';
         }).join('')+'</ol>')
        : '<p class="cupv-vacio">No hay ningún pedido en este turno.</p>')+
       '<p class="cupv-nota">ℹ️ El cupo se cuenta <b>por fecha y por turno</b>: mover un pedido de 🌅 AM no libera lugar en 🌆 PM. '+
@@ -54227,6 +54236,8 @@ function clfGrupo(base){
 function clfDatos(id){
   var base=findById(id); if(!base || !clfEntra(base)) return null;
   var G=clfGrupo(base), hoy=todayStr();
+  /* 🔒 (01/01) Una vendedora sin la contraseña: solo lo suyo. Lo de otra se cuenta aparte (`otras`), sin montos ni abrirse, como en «el cliente debe». */
+  var otras=G.L.filter(vtaAjena); if(otras.length) G.L=G.L.filter(function(p){ return !vtaAjena(p); });
   var L=G.L.slice().sort(function(a,b){ return contaFecha(b).localeCompare(contaFecha(a)) || ((Number(b.ts)||0)-(Number(a.ts)||0)); });
   var compras=L.filter(function(p){ return !esATC(p.oc); }), atcs=L.filter(function(p){ return esATC(p.oc); });
   var T={ n:compras.length, vendido:0, cobrado:0, saldo:0, deben:0, sinMonto:0, atc:atcs.length, atcAbiertas:0 };
@@ -54251,11 +54262,12 @@ function clfDatos(id){
   L.forEach(function(p){ var o=String(p.observaciones||'').trim(), k=normNombre(o); if(!o || vistos[k]) return; vistos[k]=1;
     notas.push({ f:contaFecha(p), oc:p.oc||'', id:String(p.id), txt:o }); });
   var nit=''; for(var i=0;i<L.length;i++){ if(String(L[i].nit||'').trim()){ nit=String(L[i].nit).trim(); break; } }
-  return { base:base, por:G.por, hoy:hoy, L:L, compras:compras, atcs:atcs, T:T, pagos:pagos, notas:notas,
+  return { base:base, por:G.por, hoy:hoy, L:L, otras:otras, compras:compras, atcs:atcs, T:T, pagos:pagos, notas:notas,
     nombre:pri('cliente')||'—', cels:cels, nit:nit, fact:pri('facturarA'), zona:pri('zona'), dir:pri('direccion'), maps:pri('maps'),
     vend:vend, vOrd:vOrd, desde:compras.length ? contaFecha(compras[compras.length-1]) : '', ult:compras.length ? contaFecha(compras[0]) : '' };
 }
 function clfAbrir(id, origen){
+  if(vtaAjenaFrena(id)) return;   // 🔒 (01/01)
   CLF.id=String(id); CLF.origen=origen||'admin';
   if(CLF.ver!=='compras' && CLF.ver!=='pagos' && CLF.ver!=='atc' && CLF.ver!=='notas') CLF.ver='compras';
   clfPintar(true);
@@ -54264,6 +54276,7 @@ function clfVer(v){ CLF.ver=v; clfPintar(); }
 function clfVolver(){ var v=CLF_VOLVER; CLF_VOLVER=null; if(v){ CLF.id=v.base; CLF.origen=v.origen; } clfPintar(); }
 function clfAbrirPedido(id){
   if(!findById(id)){ toast('Este pedido ya no está en la lista. Actualizá el panel.','err'); return; }
+  if(vtaAjenaFrena(id)) return;   // 🔒 (01/01)
   CLF_VOLVER={ id:String(id), base:CLF.id, origen:CLF.origen };
   if(CLF.origen==='conta') showContaModal(id); else if(CLF.origen==='mis') showMisModal(id); else showPedidoModal(id);
 }
@@ -54277,11 +54290,11 @@ function clfVolverHtml(id){
 }
 /* El botón de la ficha de un pedido («👤 Todo lo de este cliente») */
 function clfBotonHtml(p, origen){
-  if(!clfActivo() || !clfEntra(p) || !String(p.cliente||'').trim()) return '';
+  if(!clfActivo() || !clfEntra(p) || !String(p.cliente||'').trim() || vtaAjena(p)) return '';
   var D=clfDatos(p.id); if(!D) return '';
   var otras=D.L.length-1;
   return '<button type="button" class="btn btn-ghost btn-sm clf-btn" onclick="'+esc("clfAbrir('"+String(p.id)+"','"+(origen||'admin')+"')")+'">👤 Ficha del cliente'+
-    (otras>0 ? (' · '+otras+' pedido'+(otras===1?'':'s')+' más') : ' · es su primer pedido')+'</button>';
+    (otras>0 ? (' · '+otras+' pedido'+(otras===1?'':'s')+' más') : (D.otras.length ? '' : ' · es su primer pedido'))+'</button>';
 }
 function clfIniciales(n){ var w=String(n||'').replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ\s]/g,' ').trim().split(/\s+/).filter(Boolean); return ((w[0]||'?')[0]+((w[1]||'')[0]||'')).toUpperCase(); }
 function clfEntregaTxt(p, hoy){
@@ -54350,6 +54363,11 @@ function clfPintar(nuevo){
     }).join('')+'</ol>')+(D.notas.length>20?('<p class="clf-nota">Se ven las 20 más nuevas de '+D.notas.length+'.</p>'):'');
   }
   var vend=D.vOrd.length ? ('<div class="clf-vend">Le vendió '+D.vOrd.map(function(v){ return '<span><b>'+esc(v)+'</b>'+(D.vend[v]>1?(' ×'+D.vend[v]):'')+'</span>'; }).join('')+'</div>') : '';
+  if(D.otras.length){   // 🔒 (01/01)
+    var oV=D.otras.filter(function(p){ return !esATC(p.oc); }).length, oA=D.otras.filter(function(p){ return esATC(p.oc) && atcEstado(p)!=='cerrada'; }).length;
+    if(oV) vend+='<div class="clf-vend" id="clf-otras">👥 También le compró a otra vendedora ('+oV+' venta'+(oV===1?'':'s')+'). Acá se suma solo lo tuyo.</div>';
+    if(oA) vend+='<div class="clf-vend">🎧 Tiene '+oA+' ATC abierta'+(oA===1?'':'s')+' que cargó otra vendedora.</div>';
+  }
   var h='<div class="modal-h"><h3>👤 '+esc(D.nombre)+'</h3><button class="modal-x" onclick="closeModal()" aria-label="Cerrar">✕</button></div>'+
     '<div class="modal-b clf">'+
       '<div class="clf-cab"><span class="clf-av" aria-hidden="true">'+esc(clfIniciales(D.nombre))+'</span>'+
@@ -55412,6 +55430,7 @@ function admQuienRecibio(id, desde){
     '<div style="margin-top:12px"><button class="btn btn-ghost" style="width:auto" onclick="'+esc(desde==='ficha' ? ('showPedidoModal('+JSON.stringify(String(id))+')') : 'closeModal()')+'">Cancelar</button></div></div>');
 }
 function admCobrarEfectivo(id, quien, desde){
+  if(vtaAjenaFrena(id)) return;
   var p=findById(id); if(!p) return;
   quien=limpiaRecibio(quien);
   if(!applyPaid(p,'Efectivo','',quien)){ toast('Esta venta no tiene saldo por cobrar: revisá el monto en Contabilidad','err',6000); closeModal(); return; }
@@ -68861,6 +68880,7 @@ function fichaSugerido(p){
   return null;
 }
 function fichaSugUsar(id, v){
+  if(vtaAjenaFrena(id)) return;
   var p=findById(id);
   if(nxSugAplicar(id, v)){ toast('🚚 '+((p&&p.cliente)||'Pedido')+' → '+v,'ok'); if(typeof nxBadges==='function') nxBadges(); }
   reabrirFicha(id);
@@ -69416,6 +69436,7 @@ function fichaMapaPintar(pt){
 }
 function showPedidoModal(id){
   var p=findById(id); if(!p) return;
+  if(vtaAjenaFrena(id)) return;   // 🔒 (01/01)
   if(REV_VOLVER && (REV_VOLVER.id!==String(id) || !document.getElementById('modal').classList.contains('on'))) REV_VOLVER=null;   // 👆 (19/10, §4ls PA-9) «← Volver a la revisión» solo para el pedido abierto desde ahí, con la ventana abierta
   var dnum=dayNumMap()[p.id], pid=String(p.id).replace(/'/g,"\\'");
   MODAL_KIND='admin';
@@ -69615,6 +69636,7 @@ function obsAntesDeListo(id, hacer){
 }
 function verificadoConObs(id){ obsAntesDeListo(id, function(){ toggleVerificado(id); }); }
 function markPaid(id, metodo, banco){
+  if(vtaAjenaFrena(id)) return;   // 🔒 (01/01) lo de otra vendedora, con la contraseña
   var p=findById(id); if(!p) return;
   if(esATC(p.oc) || esRPT(p.oc)){ toast(noSeCobraTxt(p),'err',6000); showPedidoModal(id); return; }   // §4fy
   // (02/10, MEDIA-4) efectivo con chofer y el camión ya salido: ¿quién la recibió? (ver `admQuienRecibio`)
@@ -69661,6 +69683,7 @@ function estadoBtn(p,val,label,color){
   return '<button class="btn btn-sm" style="'+(active?('background:'+color+';color:#fff'):('background:#fff;border:1px solid var(--gray-md);color:var(--muted)'))+'" onclick="setEstado(\''+p.id+'\',\''+val+'\')">'+label+'</button>';
 }
 function setEstado(id,val){
+  if(vtaAjenaFrena(id)) return;
   var p=findById(id); if(!p) return;
   p.estado=(p.estado===val)?'':val; // tocar el mismo lo desmarca
   upsert(p); saveMirror(); renderAdmin(); refreshCarga();
@@ -71723,6 +71746,7 @@ function prodQuitarProduccion(x){
   if(x.chk==='prod') x.chk='';
 }
 function setProdProduccion(id, idx, lugar){
+  if(vtaAjenaFrena(id)) return;
   var p=findById(id); if(!p||!p.productos||!p.productos[idx]) return;
   var x=p.productos[idx], hoy=todayStr(), accion='';
   /* 🏭 (30/10, propuesta 75) APAGAR EL 🏭 DE ALGO PEDIDO OTRO DÍA = LLEGÓ. Logística lo apaga cuando llega (7 veces en 8 días de octubre) y
@@ -71830,6 +71854,7 @@ function syncVerificado(p, seQuito){
   else if((p.estado==='No hay'||p.estado==='En producción') && (seQuito || (algunoMarcado && !algunoSin))) p.estado='';   // se corrigió
 }
 function setProdChk(id, idx, val, de){
+  if(vtaAjenaFrena(id)) return;   // 🔒 (01/01)
   var p=findById(id); if(!p||!p.productos||!p.productos[idx]) return;
   var x=p.productos[idx];
   de=String(de==null?'':de).trim();
@@ -72244,11 +72269,11 @@ function choferSelect(p){
   list.forEach(function(c){ opts+='<option'+(p.chofer===c?' selected':'')+'>'+c+'</option>'; });
   return '<select class="msel"'+(p.vehiculo?'':' disabled')+' onchange="setChofer(\''+p.id+'\',this.value)">'+opts+'</select>';
 }
-function setVehiculo(id,v){ var p=findById(id); if(!p)return; p.vehiculo=v; p.chofer=(VEHICULOS[v]&&VEHICULOS[v][0])||''; persistPedido(p); reabrirFicha(id); }
+function setVehiculo(id,v){ if(vtaAjenaFrena(id)) return; var p=findById(id); if(!p)return; p.vehiculo=v; p.chofer=(VEHICULOS[v]&&VEHICULOS[v][0])||''; persistPedido(p); reabrirFicha(id); }
 /* (06/11, dueño: «es rotativo») Un chofer puede manejar cualquier camión: elegirlo NO cambia el camión ya elegido (antes lo pasaba al
    camión «suyo» de la lista). Solo si el pedido no tenía camión se pone el de la lista. */
 function choferCamionSiFalta(p, c){ if(String((p&&p.vehiculo)||'').trim()) return; var vh=vehiculoDeChofer(c); if(vh) p.vehiculo=vh; }
-function setChofer(id,c){ var p=findById(id); if(!p)return; p.chofer=c; choferCamionSiFalta(p, c); persistPedido(p); reabrirFicha(id); }
+function setChofer(id,c){ if(vtaAjenaFrena(id)) return; var p=findById(id); if(!p)return; p.chofer=c; choferCamionSiFalta(p, c); persistPedido(p); reabrirFicha(id); }
 /* El «✓» de la pantalla es optimista en muchos lugares (chofer, contabilidad…). Lo que NO
    puede pasar es que un guardado se quede en el camino sin que nadie se entere: si el
    servidor no lo aceptó o no contestó, cartel rojo con el cliente y qué pasó (§4eo). */
@@ -79812,7 +79837,7 @@ function nxCliPintar(u, nuevo, cands){
     '</div>'+
     '<div class="nx-acc">'+
       (ks.length?'<button type="button" class="nx-btn nx-btn-suave" onclick="nxCliNoEs()">No es él · vaciar</button>':'')+
-      '<button type="button" class="nx-btn nx-btn-suave" onclick="showPedidoModal(\''+id+'\')">👀 Ver el último</button>'+
+      (vtaAjena(u) ? '' : '<button type="button" class="nx-btn nx-btn-suave" onclick="showPedidoModal(\''+id+'\')">👀 Ver el último</button>')+   // 🔒 (01/01)
     '</div></div>';
   el.hidden=false;
 }
@@ -86638,13 +86663,13 @@ function nxSugPintar(){
   // S2 · un bloque por grupo (zona), con su camión y «Aceptar los N»
   var filas=(D.grupos||[]).map(function(gr){
     var ss=D.lista.filter(function(s){ return s.g===gr.k; }); if(!ss.length) return '';
-    var k=String(gr.k).replace(/'/g,''), n=ss.length;
+    var k=' data-k="'+esc(gr.k)+'"', n=ss.length;   // (01/01) la clave va en data-k: con un apóstrofo o comillas en la zona, los botones no hacían nada
     return '<div class="nx-sug-grupo" style="--gc:'+nxSugColor(gr.v)+'">'+
       '<div class="nx-sug-gcab"><span class="nx-sug-gdot"></span><b>'+esc(gr.zt)+'</b><span class="nx-sug-gn">'+n+' pedido'+(n===1?'':'s')+'</span>'+
         '<span class="nx-sug-gpor">'+esc(gr.por)+'</span>'+
-        '<select class="msel nx-sug-gsel" onchange="nxSugCambiarGrupo(\''+k+'\',this.value)" title="Cambiar el camión de todo el grupo">'+opts(gr.v)+'</select>'+
-        '<button type="button" class="nx-btn" onclick="nxSugAceptarGrupo(\''+k+'\')">✓ Aceptar'+(n>1?(' los '+n):'')+'</button></div>'+
-      '<details class="nx-sug-uno"'+(NX_SUG_ABIERTOS[k]?' open':'')+' ontoggle="NX_SUG_ABIERTOS[\''+k+'\']=this.open">'+
+        '<select class="msel nx-sug-gsel"'+k+' onchange="nxSugCambiarGrupo(this.dataset.k,this.value)" title="Cambiar el camión de todo el grupo">'+opts(gr.v)+'</select>'+
+        '<button type="button" class="nx-btn"'+k+' onclick="nxSugAceptarGrupo(this.dataset.k)">✓ Aceptar'+(n>1?(' los '+n):'')+'</button></div>'+
+      '<details class="nx-sug-uno"'+k+(NX_SUG_ABIERTOS[gr.k]?' open':'')+' ontoggle="NX_SUG_ABIERTOS[this.dataset.k]=this.open">'+
         '<summary><span class="nx-sug-nombres">'+ss.map(function(s){ var t=turnoDe(s.p);
           return '<span class="nx-sug-nom'+(s.v!==gr.v?' otro':'')+(s.sinUbic?' sinubic':'')+'">'+(t==='PM'?'🌆':'🌅')+' '+esc(s.p.cliente||'—')+(s.deMapa?' <i>≈ por el mapa</i>':'')+(s.v!==gr.v?(' → '+esc(s.v)):'')+'</span>'; }).join('')+
         '</span><span class="nx-sug-ver">✏️ uno por uno</span></summary>'+
@@ -88139,10 +88164,11 @@ function blokiEntenderMemo(q){
   if(BLOKI_P.ent.q!==k){ var o=null; try{ o=blokiEntender(k); }catch(e){ o=null; } BLOKI_P.ent={ q:k, o:o }; }
   return BLOKI_P.ent.o;
 }
-/* Una vendedora ve lo suyo; con la contraseña, Administración, Contabilidad o Logística, todo. */
+/* Una vendedora ve lo suyo; con la contraseña, Administración, Contabilidad o Logística, todo. 🔒 (01/01) Una vendedora en una compu donde alguna vez se
+   puso la contraseña (`me_adm_dev`, queda para siempre) también ve solo lo suyo (`ctaVendFijo`). */
 function blokiAlcance(){
   var rol=''; try{ rol=quienRol(); }catch(e){}
-  var todo=!!UNLOCKED || rol==='admin' || rol==='conta' || rol==='logistica' || (function(){ try{ return asisVeAdm(); }catch(e){ return false; } })();
+  var todo=!!UNLOCKED || rol==='admin' || rol==='conta' || rol==='logistica' || (function(){ try{ return asisVeAdm() && !ctaVendFijo(); }catch(e){ return false; } })();
   return { todo:todo, yo:asisVendedor(), rol:rol };
 }
 /* 🔒 (07/11, dueño) Lo que le falta pagar a un cliente no es para Logística: solo con la contraseña. Las entregas, el stock y los cupos, sí. */
@@ -89086,10 +89112,13 @@ function blokiPregMax(){ return blokiClaudeNuevo() ? BLOKI_PREG_MAX_NUEVO : BLOK
 function blokiCtxMax(){ return blokiClaudeNuevo() ? BLOKI_CTX_MAX_NUEVO : BLOKI_CTX_MAX; }
 /* Quién pregunta, para no mezclar conversaciones: con otra identidad (otra vendedora, otro rol, con o sin la contraseña) no viaja lo anterior. */
 function blokiIdent(){ var r=''; try{ r=quienRol(); }catch(e){} var v=''; try{ v=asisVendedor(); }catch(e){} return normNombre(v||'')+'|'+r+'|'+(UNLOCKED?1:0); }
-/* 🔒 Qué plata puede ver quien pregunta: 'todo' | 'yo' (solo lo suyo) | 'nada'. La misma regla de `blokiVentas`/`blokiDeQuien`. */
+/* 🔒 Qué plata puede ver quien pregunta: 'todo' | 'yo' (solo lo suyo) | 'nada'. La misma regla de `blokiVentas`/`blokiDeQuien`. (01/01) Lo de todos viaja a
+   Claude solo con la contraseña, como el 29/12 en las respuestas directas: ni el rol elegido ni la compu marcada (`me_adm_dev`) alcanzan. `clave` =
+   la vería poniendo la contraseña. */
 function blokiCtxPlata(){
   if(blokiPlataNo()) return { m:'nada' };
   var S=blokiAlcance();
+  if(!UNLOCKED && quienActivo()) return (S.yo && !S.rol) ? { m:'yo', v:ctaVendFijo()||S.yo } : { m:'nada', clave:!!S.rol };
   if(S.todo) return { m:'todo' };
   if(S.yo) return { m:'yo', v:S.yo };
   return { m:'nada' };
@@ -89164,7 +89193,7 @@ function blokiContexto(q, prev){
   L.push('Panel de pedidos de MultiEspumas (Santa Cruz, Bolivia; marcas Heaven y Sueña). Ahora: '+saldoDiaTxt(hoy)+' '+z(h.getHours())+':'+z(h.getMinutes())+' (hora de Bolivia).');
   L.push('Montos en bolivianos (Bs). Unidades = colchones + somieres. Las ventas van por la fecha de entrega agendada, como la Proyección del panel (sin ATC ni reposiciones).');
   if(PL.m==='yo') L.push('Pregunta '+PL.v+': de la plata solo ves lo suyo (lo de otras vendedoras y el total del equipo lo ve Administración).');
-  if(PL.m==='nada') L.push('Quien pregunta no ve montos de ventas ni lo que deben los clientes (solo stock, cupos, entregas y productos). Si te pregunta por plata, decile que eso lo ve cada vendedora, Contabilidad o Administración.');
+  if(PL.m==='nada') L.push('Quien pregunta no ve montos de ventas ni lo que deben los clientes (solo stock, cupos, entregas y productos). Si te pregunta por plata, decile que '+(PL.clave ? 'para eso ponga la contraseña del panel (la misma de Administración).' : 'eso lo ve cada vendedora, Contabilidad o Administración.'));
   var V=[]; try{ V=pryVentas(); }catch(e){ V=[]; }
   if(PL.m==='yo') [ym, blokiYmAnt(ym)].forEach(function(m, i){
     var mi=V.filter(function(x){ return x.ym===m && mismoVendedor(x.v, PL.v); }), T=sum(mi);
@@ -89210,7 +89239,7 @@ function blokiContexto(q, prev){
     L.push('FALTA COBRAR (lo que Contabilidad dice que falta cobrar, de todas las fechas): equipo '+n0(t.bs)+' Bs en '+t.n+' ventas ('+
       Object.keys(t.v).sort(function(a,b){ return t.v[b]-t.v[a]; }).slice(0,10).map(function(v){ return v+' '+n0(t.v[v]); }).join(' · ')+'); mayoristas '+n0(my.bs)+' Bs en '+my.n+' ventas.');
   } else if(PL.m==='yo'){
-    var fy={ bs:0, n:0 }; STATE.forEach(function(p){ if(!p || fueraDeConta(p, 'tienda') || esBorrador(p) || !mismoVendedor(p.vendedor||'', PL.v)) return; var fc=contaFaltaCobrar(p); if(fc>0.005){ fy.bs+=fc; fy.n++; } });
+    var fy={ bs:0, n:0 }, amb=esMayorista({ vendedor:PL.v }) ? 'mayor' : 'tienda'; STATE.forEach(function(p){ if(!p || fueraDeConta(p, amb) || esBorrador(p) || !mismoVendedor(p.vendedor||'', PL.v)) return; var fc=contaFaltaCobrar(p); if(fc>0.005){ fy.bs+=fc; fy.n++; } });
     L.push(''); L.push('TU FALTA COBRAR ('+PL.v+', de todas las fechas): '+n0(fy.bs)+' Bs en '+fy.n+' ventas.');
   }
   if(q!=null && blokiClaudeNuevo()){ var pr=''; try{ pr=blokiCtxProductos(String(q), prev||''); }catch(e){ pr=''; } if(pr){ L.push(''); L.push(pr); } }
