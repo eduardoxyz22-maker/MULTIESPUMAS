@@ -43,6 +43,7 @@ const BASE = `
     abrirProgramarDevAtc(id);
     document.getElementById('pdev-fecha').value=fecha; segSet('pdev-turno', turno);
     guardarProgramarDevAtc(id);
+    Object.assign(findById(id), { vehiculo:'Foton nuevo', chofer:'Luis Pierre' });   // (01/01/2027) en otro día queda sin camión: logística lo vuelve a asignar
     return findById(id);
   };
   window._ver=function(id){ var p=findById(id), a=atcDe(p)||{};

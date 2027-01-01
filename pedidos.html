@@ -12459,6 +12459,12 @@ function atcFueRecogida(p){
 }
 /* ¿Qué viaje es ESTE de la ATC? 'dev' = el de la devolución (vive en su día, `pdev`), 'rec' = el del recojo, '' = no es ATC. */
 function atcViaje(p){ return (p && esATC(p.oc)) ? (atcViajeDevolucion(p) ? 'dev' : 'rec') : ''; }
+/* 🎧 (01/01) Qué hay que hacer en ESTE viaje de una ATC, para los mensajes de WhatsApp y la hoja de ruta: salía como un pedido común y el
+   chofer podía llevarle un colchón al cliente al que había que retirarle uno. `hecho` = ya tiene el ✅ (el cierre del día). '' si no es ATC. */
+function atcViajeTxt(p, hecho){
+  var v=atcViaje(p); if(!v) return '';
+  return v==='rec' ? ('🎧 ATC · '+(hecho?'RECOGIDO':'RECOGER')+' del cliente') : ('🔁 ATC · '+(hecho?'DEVUELTO':'DEVOLVER')+' al cliente');
+}
 /* Un recojo cuyo día ya pasó y nadie marcó «✓ Recogido» (solo los de la regla nueva). */
 function atcRecojoSinMarcar(p, hoy){
   if(atcViaje(p)!=='rec' || (p && p.entregado) || atcEntregada(p) || atcDevProg(p)) return false;
@@ -12467,6 +12473,8 @@ function atcRecojoSinMarcar(p, hoy){
   return !!f && f<hoy && f>=ATC_RECOJO_A_MANO_DESDE;
 }
 function atcRecojosSinMarcar(){ var hoy=todayStr(); return STATE.filter(function(p){ return atcRecojoSinMarcar(p, hoy); }); }
+/* (01/01) Lo que el filtro «🎧 ATC» avisa en rojo: ir a buscar a la fábrica + recojos sin marcar (una ATC no está en las dos). */
+function atcPorMarcar(){ return recogerFabPendientes().concat(atcRecojosSinMarcar()); }
 /* Cómo se llama el ✅ de este viaje: «Recogido» en el recojo de una ATC, «Devuelto» en su devolución, «Entregado» en lo demás. */
 function entMarcaNombre(p){ var v=atcViaje(p); return v==='rec' ? 'Recogido' : (v==='dev' ? 'Devuelto' : 'Entregado'); }
 /* Al marcar «✓ Recogido» se abre enseguida «🔁 Programar devolución» (dueño, 19/11: «al momento de marcar RECOGIDO debe salir el botón para
@@ -15444,16 +15452,19 @@ function entHistAnotar(rec){
   try{ var en=findById(rec.id); if(en && en!==rec && Array.isArray(en.productos)) en.productos.forEach(function(x){ if(x && typeof x==='object') x.eH=N.slice(); }); }catch(err){}
 }
 function entTs(t){ var x=tsFmt(t); return x ? (fmtFechaCorta(x.slice(0,10))+' '+x.slice(11)) : ''; }
+/* 🎧 (01/01) Programar la devolución apaga el ✅ porque el viaje es otro, no porque alguien lo haya deshecho. */
+var ENT_A_DEVOLUCION='🎧 programar la devolución de la ATC';
+function entPasoADevolucion(e){ return !!e && !Number(e.v) && e.d===ENT_A_DEVOLUCION; }
 function entHistLinea(e){
   var q=String(e.q||'?');
-  return (Number(e.v) ? '✅ <b>Marcado entregado</b>' : '↩️ <b>Le sacaron el entregado</b>')+' · '+esc(entTs(e.t))+
+  return (Number(e.v) ? '✅ <b>Marcado entregado</b>' : entPasoADevolucion(e) ? '🔁 <b>El recojo ya estaba hecho: pasó a la devolución</b>' : '↩️ <b>Le sacaron el entregado</b>')+' · '+esc(entTs(e.t))+
     ' · por <b>'+esc(q==='?'?'alguien que no eligió su nombre':q)+'</b>'+(e.k?' 🔑':'')+
     (e.d?(' · desde '+esc(e.d)):'')+(e.a?(' · '+esc(e.a)):'')+(e.f?(' · el pedido era para el '+esc(fmtFechaCorta(e.f))):'');
 }
 function entHistHtml(p){
   var H=entHistDe(p); if(!H.length) return '';
   var u=H[H.length-1], raro=(!!Number(u.v))!==!!p.entregado;
-  return '<details class="ent-hist"><summary>🧾 Quién tocó «Entregado» ('+H.length+') · último: '+(Number(u.v)?'✅ ':'↩️ ')+esc(String(u.q||'?'))+' '+esc(entTs(u.t))+'</summary>'+
+  return '<details class="ent-hist"><summary>🧾 Quién tocó «Entregado» ('+H.length+') · último: '+(Number(u.v)?'✅ ':entPasoADevolucion(u)?'🔁 ':'↩️ ')+esc(String(u.q||'?'))+' '+esc(entTs(u.t))+'</summary>'+
     '<ul>'+H.slice().reverse().map(function(e){ return '<li>'+entHistLinea(e)+'</li>'; }).join('')+'</ul>'+
     (raro?'<div class="ent-hist-n">⚠️ Después lo cambió un aparato con el panel sin actualizar (sin F5): ese cambio no dejó nombre.</div>':'')+
     '</details>';
@@ -16055,8 +16066,8 @@ function pedHistDatos(p){
   E.forEach(function(e){
     var on=!!Number(e.v);
     if(on && cieT && Math.abs((Number(e.t)||0)-cieT)<600000) return;
-    poner({ t:Number(e.t), h:true, k:on?'ent':'sacado', ico:on?'✅':'↩️',
-      html:'<b>'+esc(phxQuien(e.q))+'</b> '+(on?'lo marcó entregado':'le sacó el ✅ entregado')+(e.k?' 🔑':'')+(e.d?(' · desde '+esc(e.d)):'') });
+    poner({ t:Number(e.t), h:true, k:on?'ent':'sacado', ico:on?'✅':entPasoADevolucion(e)?'🔁':'↩️',
+      html:entPasoADevolucion(e) ? 'El recojo ya estaba hecho: pasó a la devolución' : '<b>'+esc(phxQuien(e.q))+'</b> '+(on?'lo marcó entregado':'le sacó el ✅ entregado')+(e.k?' 🔑':'')+(e.d?(' · desde '+esc(e.d)):'') });
   });
   if(cieT) poner({ t:cieT, h:true, k:'ent', ico:'✅', html:'<b>Entregado</b> · cierre'+(cie.q?(' de <b>'+esc(cie.q)+'</b>'):'')+
     ((cie.f && cie.f!==isoDeTsBolivia(cieT))?(' · se entregó el '+esc(fmtFechaCorta(cie.f))):'') });
@@ -16073,9 +16084,9 @@ function pedHistDatos(p){
   /* 6. El camión de ese día: cuándo salió (a mano o el GPS) y si el GPS lo vio en la puerta (solo hoy). */
   var veh=''; try{ veh=vehiculoDe(p); }catch(e){}
   if(!tienda && p.fecha && veh && String(p.fecha)<=todayStr()){
-    var hs=''; try{ hs=camionSalio(p.fecha, veh); }catch(e){}
+    var hs=''; try{ hs=camionSalioTurno(p.fecha, veh, p.turno); }catch(e){}
     if(hs){
-      var hh=/^\d{2}:\d{2}$/.test(hs) ? hs : '', gps=false; try{ gps=!salioClave(p.fecha, veh); }catch(e){}
+      var hh=/^\d{2}:\d{2}$/.test(hs) ? hs : '', gps=false; try{ gps=!salioClave(p.fecha, veh, normTurno(p.turno)); }catch(e){}
       poner({ t:phxMs(p.fecha, hh)-(hh?0:30000), h:!!hh, dia:p.fecha, k:'salio', ico:'🚚',
         html:'Salió el camión <b>'+esc(veh)+'</b>'+(p.chofer?(' ('+esc(p.chofer)+')'):'')+(gps?' · lo dice el GPS':'') });
     }
@@ -32611,6 +32622,8 @@ function submitPedido(){
     entregadoDeshacer(rec);
   }
   if(!rec.entregado) entregaRegistroBorrar(rec);
+  /* 🚚 (01/01) Otro día: el camión y el chofer se vuelven a elegir, como en 📅 Reprogramar. */
+  if(isEdit && prev && prev.fecha && rec.fecha && String(rec.fecha)!==String(prev.fecha) && camionSoltar(rec, rec.fecha)) _avisoPlata=(_avisoPlata?(_avisoPlata+' · '):'')+'por el cambio de día quedó sin camión: hay que asignarlo';
 
   /* ⚠️ AVISO A LOGÍSTICA: «ESTE PEDIDO FUE MODIFICADO».
      Si el jefe de almacén ya lo había revisado (verificado o con productos tickeados) y
@@ -40279,8 +40292,9 @@ var QUICK_DEFS=[
      Parpadea con las que hay que ir a buscar a la fábrica y nadie tildó «✓ Recogido» (`recogerFabPendientes`: desde 2 días
      hábiles antes de la devolución; es el mismo aviso «🏭 Recoger de fábrica» de la ficha del chofer y la Lista de carga). */
   {k:'atc',         lbl:'🎧 ATC',           test:function(p){return esATC(p&&p.oc);},
+                                          extra:atcPorMarcar,   // (01/01) las que avisa se ven siempre, aunque sean de otro mes
                                           /* (19/11) …y los recojos que ya pasaron y nadie marcó «✓ Recogido» (desde el 20/11 no se marcan solos) */
-                                          alerta:function(){ return recogerFabPendientes().length+atcRecojosSinMarcar().length; }, alertaTxt:'por marcar',
+                                          alerta:function(){ return atcPorMarcar().length; }, alertaTxt:'por marcar',
                                           tit:function(n){ if(!n) return 'Solo las ATC: recojos y devoluciones';
                                             var f=recogerFabPendientes().length, r=atcRecojosSinMarcar().length;
                                             return [r?(r+' recojo'+(r===1?'':'s')+' que ya pasó y nadie marcó «✓ Recogido»'):'', f?(f+' para ir a buscar a la fábrica antes de su devolución: nadie marcó «✓ Recogido de fábrica»'):''].filter(Boolean).join(' · '); }}
@@ -40856,8 +40870,15 @@ function admSort(list){
   list.sort(function(a,b){ var x=val(a),y=val(b); if(x<y) return -SORT_DIR; if(x>y) return SORT_DIR; return (b.ts||0)-(a.ts||0); });
   return list;
 }
+/* La lista de un filtro rápido. (01/01) `extra`: pedidos que el filtro suma aunque sean de otro mes o día — los que cuenta su alerta roja: con
+   el cambio de mes, «🎧 ATC · 🔴 2 por marcar» abría una lista vacía. Con algo en el buscador, no: manda lo buscado. */
+function quickLista(d, base){
+  var L=base.filter(d?d.test:function(){ return true; });
+  if(d && d.extra && !String((document.getElementById('adm-search')||{}).value||'').trim()) d.extra().forEach(function(p){ if(L.indexOf(p)<0) L.push(p); });
+  return L;
+}
 function admFilter(){
-  var d=quickDef(QUICK_FILTER), L=admBaseList(!!(d&&d.todo)).filter(quickTest(QUICK_FILTER));
+  var d=quickDef(QUICK_FILTER), L=quickLista(d, admBaseList(!!(d&&d.todo)));
   if(QUICK_FILTER!=='semana') return admSort(L);
   /* 🗓️ La semana va del día más cercano al más lejos (no de lo más nuevo a lo más viejo), y con el día y lo que falta elegidos arriba */
   L=L.filter(semanaSub);
@@ -40891,7 +40912,7 @@ function admFichaEstado(p){
   if(p.entregado) return { c:'ent', t:({rec:'✓ Recogido', dev:'✅ Devuelto'}[atcViaje(p)]||'🚚 Entregado') };
   var m=modDe(p);
   if(m) return { c:'mod late', t:(m.d||[]).some(function(t){ return /^📅/.test(String(t)); }) ? '⚠️ Cambió la fecha' : '⚠️ Modificado', title:'Lo cambiaron después de revisado: abrí la ficha y tocá «Ya lo revisé»' };
-  var sal=(p.vehiculo && p.fecha===todayStr()) ? camionSalio(p.fecha, p.vehiculo) : '';
+  var sal=(p.vehiculo && p.fecha===todayStr()) ? camionSalioTurno(p.fecha, p.vehiculo, p.turno) : '';   // (01/01) la salida de SU turno
   if(sal) return { c:'sal', t:'🛣️ Salió'+(sal!=='—'?(' '+sal):'') };
   var e=estadoStock(p);
   if(e.badge==='b-red') return { c:'no late', t:'🔴 '+e.txt.replace(/^No hay/,'Sin stock') };
@@ -41104,7 +41125,7 @@ function admFichasPintar(list, dn){
   box.innerHTML=(ley.length?('<div class="af-ley">'+ley.map(function(l){ return '<span class="af-k-'+l[0]+'"><i></i>'+l[1]+'</span>'; }).join('')+'</div>'):'')+camLey+pasHtml+vis.map(function(g){
     var antesGps=''; if(gpsBar && !gpsPuesto && g.f===hoyF){ antesGps=gpsBar; gpsPuesto=true; }
     var n=g.ps.length, listos=g.ps.filter(function(p){ return p.verificado || p.entregado; }).length;
-    var sal=g.ps.filter(function(p){ return p.entregado || (p.vehiculo && p.fecha===todayStr() && camionSalio(p.fecha, p.vehiculo)); }).length;
+    var sal=g.ps.filter(function(p){ return p.entregado || (p.vehiculo && p.fecha===todayStr() && camionSalioTurno(p.fecha, p.vehiculo, p.turno)); }).length;
     var tt=g.t===0?'🌅 Mañana':g.t===1?'🌆 Tarde':'sin turno';
     var cuerpo=function(){ return cmp ? ('<div class="acp-l">'+g.ver.map(function(p){ return admCompactaHtml(p, dn); }).join('')+'</div>')
                                       : ('<div class="af-cg">'+jntFichasHtml(g.ver, dn)+'</div>'); };   // ▤ (mejora 469) · 🔗 (30/11) las OC que van juntas, en una caja
@@ -41762,19 +41783,20 @@ function rptTiendasJuntar(s){
   /* 🏪 (29/11, Jarvis #29) Como §4hh: cuenta como movida SOLO la que la planilla aceptó (`ok`); la que quedó en la cola de este
      dispositivo (`local`) y la que el servidor rechazó (`dia_cerrado`, `turno_lleno`…: sigue en su día) se dicen aparte. Antes todo
      salía en verde «pasa al …: van juntas» aunque la hoja la tuviera en el día de antes. */
-  var hechos=[], pend=[], mal=[];
+  var hechos=[], pend=[], mal=[], sinCam=0;
   var et=function(x){ return (ocEtiq(x.q.oc)||'RPT')+(x.antes ? (' (sigue el '+x.antes+')') : ''); };
   return mover.reduce(function(pr, p){ return pr.then(function(){
     var q=findById(p.id); if(!q || q.entregado) return;
     var antes=q.fecha ? (fmtFecha(q.fecha)+(turnoDe(q)?(' · '+turnoDe(q)):'')) : '';
     fhDonde('🏪 Reposiciones: mandarlas el mismo día');   // 📅 (mejora 212)
-    return reproAplicar(q, f, t, av.length>0).then(function(r){
+    var _cam=!!vehiculoDe(q), pr=reproAplicar(q, f, t, av.length>0); if(_cam && !vehiculoDe(q)) sinCam++;
+    return pr.then(function(r){
       if(r && r.ok) hechos.push(q); else if(r && r.local) pend.push({ q:q }); else mal.push({ q:q, antes:antes, e:(r && r.error) || '' });
       return r; }, function(){ mal.push({ q:q, antes:antes, e:'' }); });
   }); }, Promise.resolve()).then(function(){
     var un=function(n){ return n+' reposici'+(n===1?'ón':'ones'); };
     if(hechos.length && !pend.length && !mal.length)
-      toast('📅 '+un(hechos.length)+' de '+s+' pasa'+(hechos.length===1?'':'n')+' al '+fmtFecha(f)+' · '+t+': van juntas.', 'ok', 6000);
+      toast('📅 '+un(hechos.length)+' de '+s+' pasa'+(hechos.length===1?'':'n')+' al '+fmtFecha(f)+' · '+t+': van juntas.'+(sinCam ? (' '+(sinCam===1 ? 'Una quedó' : sinCam+' quedaron')+' sin camión: hay que asignarlo.') : ''), 'ok', 6000);
     else if(hechos.length || pend.length || mal.length){
       var L=[];
       if(hechos.length) L.push('✓ '+un(hechos.length)+' pasa'+(hechos.length===1?'':'n')+' al '+fmtFecha(f)+' · '+t+' en la planilla');
@@ -43464,7 +43486,7 @@ function renderChips(){
   var base=admBaseList(), todo=null;
   el.innerHTML=QUICK_DEFS.map(function(d){
     var b=d.todo?(todo||(todo=admBaseList(true))):base;
-    var n=d.k?b.filter(d.test).length:b.length;
+    var n=d.k?quickLista(d, b).length:b.length;
     var active=(QUICK_FILTER===d.k);
     /* 🔴 (26/10) `alerta`: el botón parpadea en rojo y dice cuántos (la semana: productos sin revisar o sin pedir a producción) */
     var al=0; if(d.alerta){ try{ al=d.alerta()||0; }catch(e){} }
@@ -44760,8 +44782,9 @@ function reproConfirmar(){
   var antes=fmtFecha(p.fecha)+' · '+(normTurno(p.turno)||'—');
   // Hubo avisos y se confirmaron: el servidor tiene que dejarlo pasar igual.
   fhDonde('📅 Reprogramar');                        // 📅 (mejora 212) quién le cambió el día
+  var _cam=!!vehiculoDe(p);
   reproAplicar(p, f, t, avisos.length>0);
-  toast('Reprogramado: '+antes+' → '+fmtFecha(f)+' · '+t+' ✓'+(_saleEnt?' · ya no figura entregado':''),'ok');
+  toast('Reprogramado: '+antes+' → '+fmtFecha(f)+' · '+t+' ✓'+(_saleEnt?' · ya no figura entregado':'')+((_cam && !vehiculoDe(p))?SIN_CAMION_TXT:''),'ok');
   reproVolver();                          // vuelve a la ficha desde la que se abrió
 }
 /* ✅ (16/10, §4lo; auditoría del 06/10, §4hq) UN PEDIDO ENTREGADO QUE SE MUEVE A OTRO DÍA NO SE ENTREGÓ.
@@ -44789,12 +44812,20 @@ function entregadoMueveTxt(p, f){
          'Si lo pasás al '+fmtFecha(f)+' es porque no se entregó: se le saca el ✅ y vuelve a «sin entregar» '+
          '(el chofer lo ve, entra al cierre de ese día y el bot le avisa el día nuevo al cliente, como en cualquier cambio).\n\n¿Seguir?';
 }
+/* 🚚 (01/01) El camión y el chofer son de ESE día (rotan, 06/11): un pedido que pasa a otro día llega sin ellos y vuelve a «Sin camión». Antes
+   figuraba asignado sin que nadie lo decidiera, y el chofer viejo quedaba propuesto para el efectivo. No se toca lo que ya tiene el ✅ ni lo que
+   se corrige a un día que ya pasó (quién lo llevó es historia). Devuelve true si le sacó algo, para avisarlo. */
+function camionSoltar(p, f){
+  if(!p || p.entregado || String(f||'')<todayStr() || !(String(p.vehiculo||'').trim() || String(p.chofer||'').trim())) return false;
+  p.vehiculo=''; p.chofer=''; return true;
+}
+var SIN_CAMION_TXT=' · quedó sin camión: hay que asignarlo';
 /* Mover un pedido a otro día/turno, lo mismo desde 📅 Reprogramar y desde el cierre de entregas (13/10): número del día nuevo, la ATC
    que vive en su devolución la sigue, y con avisos confirmados va con `forzar`. Devuelve la promesa del guardado. */
 function reproAplicar(p, f, t, forzar, extra){
   var _enDev=atcViajeDevolucion(p);       // (25/09) la ATC en su devolución se la lleva al día nuevo — (26/09) también la YA entregada (con el ✅, `atcEnDevolucion` daba falso)
   if(entregadoSeMueve(p, f, null, t)) entregadoDeshacer(p);   // ✅ (16/10, §4lo) movido a otro día (o a la tarde del mismo): no se entregó
-  if(f!==p.fecha){ if(p.fecha && fmovPuede(p)) setFmov(p, fmovDe(p)+1); p.fecha=f; p.nroDia=nextNroDia(f); }   // 📅 (§4ok-96) una vez más que se mueve
+  if(f!==p.fecha){ if(p.fecha && fmovPuede(p)) setFmov(p, fmovDe(p)+1); if(p.fecha) camionSoltar(p, f); p.fecha=f; p.nroDia=nextNroDia(f); }   // 📅 (§4ok-96) una vez más que se mueve
   p.turno=t;
   atcSeguirViaje(p, _enDev);
   return persistPedido(p, Object.assign({forzar: !!forzar}, extra||{}));   // (14/10) `extra.adelanto`: ver adelantoAlSalir
@@ -45082,13 +45113,31 @@ function setCargaChk(k,on){ cargaChkPoner(k, on); guardarCargaChk(); }
    junta), como una tilde más: `fecha|camión|🚚 SALIÓ|HH:MM` (la hora de Bolivia). Se poda sola con las demás a los 10 días, y una
    página vieja la ignora (no es la clave de ningún producto). Deshacer = sacar esa tilde. */
 var CARGA_SALIO='🚚 SALIÓ';
-function salioClave(fecha, veh){
+/* (01/01) `turno`='PM': solo la marca de una salida de la TARDE (`salioDeTarde`); sin él, la primera del día, como siempre. */
+function salioClave(fecha, veh, turno){
   var pre=cargaChkKey(fecha, veh, CARGA_SALIO)+'|';
-  var ks=Object.keys(CARGA_CHK).filter(function(k){ return k.indexOf(pre)===0; }).sort();
+  var ks=Object.keys(CARGA_CHK).filter(function(k){ return k.indexOf(pre)===0 && (turno!=='PM' || salioDeTarde(k.slice(pre.length))); }).sort();
   return ks.length ? ks[0] : '';
 }
+/* ¿Esa hora («HH:MM») es una salida de la tarde? Desde las ADELANTO_HORA_MAX (12:00): antes, lo de la tarde que sale cargado pasa a la mañana. */
+function salioDeTarde(h){ return adelantoMinutos(h)>=ADELANTO_HORA_MAX*60; }
 /* '' si no salió; si salió, la hora («10:42»). La marca a mano manda; si no hay, la del GPS de hoy (§4ko). */
 function camionSalio(fecha, veh){ if(!fecha || !veh) return ''; var k=salioClave(fecha, veh); return k ? (k.slice(k.lastIndexOf('|')+1)||'—') : camionSalioGps(fecha, veh); }
+/* 🌆 (01/01) La salida de un TURNO. El camión sale a la mañana con lo suyo y vuelve a cargar para la tarde (14/10): con una sola salida por
+   día, lo de la TARDE figuraba «🛣️ Salió 9:30» y «en camino» estando en el depósito, y eso tapaba «🔴 Sin stock». Un pedido de la tarde
+   mira solo una salida desde el mediodía: la marcada a mano o la última del GPS (`ul`). Lo de la mañana (y sin turno), como siempre; si la única
+   marca a mano es la de la tarde y el GPS ya lo había visto salir a la mañana, la del GPS. */
+function camionSalioTurno(fecha, veh, turno){
+  if(!fecha || !veh) return '';
+  if(normTurno(turno)!=='PM'){
+    var s=camionSalio(fecha, veh), g=salioDeTarde(s) ? camionSalioGps(fecha, veh) : '';
+    return (g && !salioDeTarde(g)) ? g : s;
+  }
+  var k=salioClave(fecha, veh, 'PM'); if(k) return k.slice(k.lastIndexOf('|')+1);
+  if(fecha!==todayStr()) return '';
+  var h=adelantoSalidaGps(veh)||camionSalioGps(fecha, veh);
+  return salioDeTarde(h) ? h : '';
+}
 /* 🛰️ (13/10, §4ko, dueño: «Sí, armá lo del GPS») EL GPS DE LOS CAMIONES. El servidor 2026-10-13-a le pregunta a la plataforma del GPS
    cada minuto y la lectura de la planilla trae `gps` = { t (cuándo le preguntó), u:[{ p (placa sin guiones), pl, la, lo, v (km/h),
    m (motor), r (hora del reporte), c (conductor), dep:{id,n,m} (el depósito más cerca), f (1 = lejos de PTF y de Banzer), s (salió,
@@ -45331,12 +45380,13 @@ function cvGpsLinea(x){
     ' <a href="https://www.google.com/maps?q='+x.la+','+x.lo+'" target="_blank" rel="noopener">ver ↗</a></div>';
 }
 /* 🚚 (15/11, mejora 312) `opts` = { sinPreguntar, sinAdelanto, sinAviso }: «🚚 Salió» ya mostró lo que lleva y la persona eligió lo de la tarde
-   que va (con su adelanto): no se vuelve a preguntar por la Lista de carga ni se adelanta otra cosa. Sin `opts`, como siempre. */
+   que va (con su adelanto): no se vuelve a preguntar por la Lista de carga ni se adelanta otra cosa. Sin `opts`, como siempre.
+   (01/01) `opts.turno`='PM': la salida de la tarde se anota aunque ya esté la de la mañana. */
 function camionSalioMarcar(veh, on, opts){
   opts=opts||{};
   var f=todayStr(), k=salioClave(f, veh);
   if(on){
-    if(k) return;
+    if(opts.turno==='PM' ? salioYa(veh, 'PM') : k) return;
     var D=null; if(!opts.sinPreguntar){ try{ D=cargaVivaDatos(); }catch(e){} }
     var c=D && D.porK && D.porK[veh], falta=c ? Math.max(0, (c.total||0)-(c.dentro||0)) : 0;
     var _sale=function(){
@@ -45381,7 +45431,7 @@ function adelantoMinutos(h){ var m=String(h||'').match(/^(\d{1,2}):(\d{2})/); re
 function adelantoCargadoEntero(p){
   var hay=false, L=(p&&p.productos)||[];
   for(var i=0;i<L.length;i++){
-    var x=L[i], c=Number(x.cant)||0; if(c<=0) continue;
+    var x=L[i], c=Number(x.cant)||0; if(c<=0 || cargaNoSube(p, x)) continue;   // (01/01) lo de tienda no está en la Lista de carga: no se tilda
     if(x.chk==='no' || depCargado(p, x).u<c) return false;
     hay=true;
   }
@@ -45520,6 +45570,9 @@ function cargaAlmTxt(o){
 /* Los pedidos agrupados por camión, con lo que se carga en fábrica (`prod`), en Banzer (`sale`), lo que no hay
    (`prodNo`) y lo que se trae de Moreno (`prodProd`/`prodAlm`). Lo usan la lista (`cargaBloquesHtml`) y los camiones
    de arriba (`cargaVivaDatos`, §4hz): una sola cuenta. */
+/* 🛍️ (01/01) Protectores, sábanas…: los entrega la tienda, no suben al camión. Los pedidos de mayoristas (los carga Eduardo) y de ROHO no pasan por
+   ninguna tienda: lo suyo sigue en la Lista de carga, si no nadie lo subiría. */
+function cargaNoSube(p, x){ return deTiendaNoViaja(p, x) && !esVendedorLite(p.vendedor); }
 function cargaAgrupar(list){
   var byV={}, order=[];
   list.forEach(function(p){
@@ -45527,6 +45580,7 @@ function cargaAgrupar(list){
     if(!byV[k]){ byV[k]={stops:[],prod:{},prodNo:{},prodProd:{},prodAlm:{},sale:{},saleOrden:[],bultos:0,choferes:{},px:{}}; order.push(k); }
     byV[k].stops.push(p); if(p.chofer) byV[k].choferes[p.chofer]=1;
     (p.productos||[]).forEach(function(x){
+      if(x && cargaNoSube(p, x)) return;
       var kk=cargaProdKey(x)||'(sin detalle)'; var c=Number(x.cant)||0, V=byV[k];
       if(!V.px[kk]) V.px[kk]=x;   // 🛏️ (idea 211) un renglón de muestra por producto, para su dibujito (`prodIcoHtml`)
       V.bultos+=c;
@@ -49494,12 +49548,20 @@ function guardarProgramarDevAtc(id){
   var _yaDev=!!(a.pdev && a.rec);
   var _eraDev=_yaDev; try{ _eraDev=_yaDev || !!atcViajeDevolucion(p); }catch(eV){}   // (revisión de Fable) para el texto de la historia
   var rec=_yaDev ? a.rec : (p.fecha||''), rturno=_yaDev ? (a.rturno||'') : (p.turno||'');
+  if(!_yaDev) mergeAtcDatos(p, { rveh:p.vehiculo||'', rcho:p.chofer||'' });   // (01/01) en qué camión se recogió: vuelve si se quita la devolución
   mergeAtcDatos(p, { rec:rec, rturno:rturno, pdev:f, pturno:t, pdevQ:(getVendedorMem()||'logística'), pdevH:horaCorta() });
-  p.fecha=f; p.turno=t; p.entregado=false;
+  /* (01/01) Al pasar del recojo a la devolución: el «✅ Listo» y el cierre eran del recojo, y la historia dice que pasó a la devolución (salía «le
+     sacaron el entregado» con el nombre de quien cerró). En otro día, el camión se vuelve a elegir (`camionSoltar`). */
+  if(p.entregado) entDonde(_eraDev ? '🎧 cambiar la devolución de la ATC' : ENT_A_DEVOLUCION);
+  if(!_eraDev) p.verificado=false;
+  if(!_eraDev || p.entregado) entregaRegistroBorrar(p);
+  var _otroDia=f!==p.fecha; p.entregado=false;
+  var _cam=_otroDia && camionSoltar(p, f);
+  p.fecha=f; p.turno=t;
   fhDonde(_eraDev ? '🎧 cambiar la devolución de la ATC' : '🎧 programar la devolución de la ATC');   // 📅 (mejora 212; 14/12: cambiarla es otra cosa)
   persistPedido(p, _avisos.length?{forzar:true}:undefined); closeModal(); renderAtc();
   pdevVolver(id);   // 🎧 (19/11) desde Administración: repinta y vuelve a la ficha si se abrió desde ahí
-  toast('Devolución programada para el '+fmtFecha(f)+' '+t+' ✓ — ocupa un cupo ese día','ok');
+  toast('Devolución programada para el '+fmtFecha(f)+' '+t+' ✓ — ocupa un cupo ese día'+(_cam?SIN_CAMION_TXT:''),'ok');
 }
 /* «Más tarde» / «Cancelar»: cierra y, si vino de la ficha grande de Administración, vuelve a ella. */
 function pdevMasTarde(){ var d=PDEV_DESDE; closeModal(); if(d && d.id) pdevVolver(d.id); }
@@ -49522,8 +49584,9 @@ function quitarProgramarDevAtc(id){
   if(_forzar && !asegurarClaveAdmin(function(){ quitarProgramarDevAtc(id); })) return;   // ❓ (16/11) con la clave en la ventana, sigue solo
   p.fecha=_dest; p.turno=_tur; p.entregado=true;   // vuelve al día del recojo, ya recogido
   fhDonde('🎧 quitar la devolución de la ATC');      // 📅 (mejora 212)
+  var _a0=a.rveh!=null ? { v:a.rveh, c:a.rcho||'' } : null; if(_a0){ p.vehiculo=_a0.v; p.chofer=_a0.c; }   // (01/01) el camión y el chofer del recojo
   // `rec` se va también: la fecha del pedido vuelve a ser el recojo (si quedaba, un 📅 después no se veía).
-  mergeAtcDatos(p, { pdev:'', pturno:'', pdevQ:'', pdevH:'', rec:'', rturno:'' });
+  mergeAtcDatos(p, { pdev:'', pturno:'', pdevQ:'', pdevH:'', rec:'', rturno:'', rveh:null, rcho:null });
   persistPedido(p, _forzar?{forzar:true}:undefined); closeModal(); renderAtc();
   toast('Se quitó la devolución programada','ok');
 }
@@ -53659,6 +53722,7 @@ function envioPedido(p, n, modo){
   var L=[], marca = modo==='hoy' ? (p.entregado?'✅ ':'⏳ ') : '';
   var quien=envioQuien(p);
   L.push(marca+'*'+n+'. '+envioCliente(p)+'*'+(quien?('  ·  '+quien):''));
+  if(atcViaje(p)) L.push('    *'+atcViajeTxt(p, modo==='hoy' && p.entregado)+'*');   // (01/01)
   envioProd(p).forEach(function(s){ L.push('    '+s); });
   if(p.celular) L.push('    📞 '+p.celular);
   L.push('    📍 '+(String(p.direccion||'').trim()||'—')+(p.zona?('  ('+p.zona+')'):''));
@@ -58350,7 +58414,7 @@ function stockParteFueraHoy(p, x, e){ return stockFueraDelCorte(p, x, todayStr()
    viaje de la mañana; desde ahí, el de la tarde. */
 function stockCamionSalidas(veh){
   var hoy=todayStr(), L=[], pon=function(h){ var s=stockHoraHM(h); if(s && L.indexOf(s)<0) L.push(s); };
-  try{ var k=salioClave(hoy, veh); if(k) pon(k.slice(k.lastIndexOf('|')+1)); }catch(e){}
+  try{ ['', 'PM'].forEach(function(t){ var k=salioClave(hoy, veh, t); if(k) pon(k.slice(k.lastIndexOf('|')+1)); }); }catch(e){}   // (01/01) y la marca de la tarde
   try{ var d=gpsDiaDe(veh); if(d){ if(d.s) pon(d.s); (d.ev||[]).forEach(function(e){ if(e && e[1]==='sal' && !e[3]) pon(e[0]); }); } }catch(e){}
   try{ var x=camionGps(veh); if(x){ if(x.s) pon(x.s); if(x.ul) pon(x.ul); } }catch(e){}
   try{ if(GPS_SALIO[hoy+'|'+veh]) pon(GPS_SALIO[hoy+'|'+veh]); }catch(e){}
@@ -65873,7 +65937,7 @@ function existLoteSinCamion(v, alm){
     ((p.productos)||[]).forEach(function(x){
       if(!x || x.eF || enProduccionPendiente(x) || esProdDeTienda(x) || recogeDeTienda(x)) return;
       if((x.eF||fechaSalida(p))!==v.hasta || !stockSalioVentana(p, x, v)) return;
-      if(camionSalio(v.hasta, p.vehiculo)) return;
+      if(camionSalioTurno(v.hasta, p.vehiculo, p.turno)) return;   // (01/01) la salida de la mañana no prueba que salió lo de la tarde
       var u=0;
       if(enProduccion(x)){ if(!alm) u=prodUnidEnConteo(x); }
       else if(alm) prodPartesCarga(x).forEach(function(e){ if(e.tipo==='sale' && recogerMismo(e.de, alm)) u+=e.u; });
@@ -69074,6 +69138,8 @@ function fichaNombreLimpio(t){
   return out.join(' ').trim();
 }
 function flHora(h, ampm){ h=Number(h); if(ampm==='PM' && h<12) h+=12; else if(!ampm && h>=1 && h<=7) h+=12; return h; }
+/* (01/01) Lo que va justo antes de un «d/m» cuando es un día y no un horario: «el 3/5», «para el 9/12», «lunes 11/1». */
+var FICHA_DIA_ANTES=/(?:\b(?:EL|DEL|AL|DIA|FECHA|LUNES|MARTES|MIERCOLES|JUEVES|VIERNES|SABADO|DOMINGO))[\s:,]*$/;
 function fichaNota(p){
   var crudo=String((p&&p.observaciones)||'').replace(/&#xa;/gi,'\n').trim();
   var N={ crudo:crudo, limpio:'', recibe:'', recibeCel:'', llamar:'', hora:'', horaT:'', horaTxt:'', cobrar:0, contra:false, tarjetero:false, noArmar:false, noArmarTxt:'', fechaNota:'', mapa:'', noLlevar:[] };
@@ -69105,7 +69171,16 @@ function fichaNota(p){
     N.llamar = mh ? ((({ UNA:'1', MEDIA:'½', DOS:'2', TRES:'3' })[mh[1]]||mh[1])+(/^MIN/.test(mh[2])?' min':' h')+' antes') : 'antes';
   }
   // 🕐 el horario (y de qué turno es). «2:30 de la tarde» = 2:30 PM; «apartir» = «a partir»
-  var T0=T; T=T.replace(/APARTIR/g,'A PARTIR').replace(/(\d)\s+:(\d{2})/g,'$1:$2').replace(/(\d{1,2}(?::\d{2})?)\s*(?:HRS?\.?\s*)?(?:EN )?ADELANTE/g,'DESDE LAS $1').replace(/(\d{1,2}(?::\d{2})?)\s*(?:HRS?\.?\s*)?(?:DE|EN|POR) LA (TARDE|NOCHE|MANANA)\b/g, function(m, h, d){ return h+(d==='MANANA'?' AM':' PM'); });
+  /* (01/01) Las fechas salen antes de buscar la hora: «el 15/1 en la tarde» se leía «a la 1 pm» y «30/12 en la mañana», «12 am». Un «10/11 am»
+     (de 10 a 11) no es una fecha, y «2 1/2 plazas» tampoco se toca. Con guion, solo si no puede ser una hora («15-1», no «10-11»).
+     «3/5 de la tarde» también es un horario, salvo que sea el día de la entrega o diga «el 3/5». */
+  var esHoy=function(d, me){ return !!p.fecha && Number(p.fecha.slice(8,10))===d && Number(p.fecha.slice(5,7))===me; };
+  var T0=T; T=T.replace(/(^|[^\d\/.:-])(\d{1,2})([\/-])(\d{1,2})(?:\3(?:\d{4}|\d{2}))?(?![\d\/:])(?!\s*PLA?Z)(\s*(?:AM|PM|HRS?)\b)?/g, function(m, a, d, g, me, hh, pos, todo){
+      d=Number(d); me=Number(me);
+      if(!(d>=1 && d<=31 && me>=1 && me<=12) || (d<=12 && g==='-')) return m;
+      if(d<=12 && me>d && (hh || /^\s*DE LA (TARDE|NOCHE|MANANA)\b/.test(todo.slice(pos+m.length))) && !esHoy(d, me) && !FICHA_DIA_ANTES.test(todo.slice(0, pos)+a)) return m;
+      return a+','+(!hh ? ' ' : /PM/.test(hh) ? ' POR LA TARDE' : /AM/.test(hh) ? ' POR LA MANANA' : hh); })   // la coma: «70012345 15/1 en la tarde» no es «45 pm»
+    .replace(/APARTIR/g,'A PARTIR').replace(/(\d)\s+:(\d{2})/g,'$1:$2').replace(/(\d{1,2}(?::\d{2})?)\s*(?:HRS?\.?\s*)?(?:EN )?ADELANTE/g,'DESDE LAS $1').replace(/(\d{1,2}(?::\d{2})?)\s*(?:HRS?\.?\s*)?(?:DE|EN|POR) LA (TARDE|NOCHE|MANANA)\b/g, function(m, h, d){ return h+(d==='MANANA'?' AM':' PM'); });
   var e=T.match(/\b(?:ENTRE|DE)\s+(?:LAS?\s+)?(\d{1,2})(?::(\d{2}))?\s*(AM|PM|HRS?)?\s*(?:Y|A|-|HASTA)\s*(?:LAS?\s+)?(\d{1,2})(?::(\d{2}))?\s*(AM|PM|HRS?)?\b/);
   if(!e){   // «10-11 AM», «12:00 a 12:30 am» (sin «de/entre» adelante, con am/pm al final)
     var e2=T.match(/(?:^|[^\d:\/.])(\d{1,2})(?::(\d{2}))?\s*(?:A|-)\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\b/);
@@ -69152,8 +69227,13 @@ function fichaNota(p){
   if(mf && p.fecha){   // solo una fecha cerca de la entrega (± 60 días): «1 1/2 plazas» no es el 01/02
     var d=Number(mf[1]), m=Number(mf[2]);
     if(d>=1 && d<=31 && m>=1 && m<=12){
-      var iso=p.fecha.slice(0,4)+'-'+(m<10?'0':'')+m+'-'+(d<10?'0':'')+d;
-      if(Math.abs(diasEntre(p.fecha, iso))<=60) N.fechaNota=(d<10?'0':'')+d+'/'+(m<10?'0':'')+m;
+      /* (01/01) con el año que la deja más cerca de la entrega: «04/01» en un pedido del 30/12 es del año que viene. Para el año de al lado
+         tiene que ser una fecha sin duda: en enero, «de 10-12» o «9/12» es un horario, no diciembre. */
+      var md='-'+(m<10?'0':'')+m+'-'+(d<10?'0':'')+d, ya=Number(p.fecha.slice(0,4));
+      var seg=d>12 || (m<d && !/^\d{1,2}-/.test(mf[0].replace(/^\D/,''))) || FICHA_DIA_ANTES.test(flMay(sinUrl.slice(0, mf.index)+mf[0].replace(/\d[\s\S]*$/,'')));
+      var aa=mf[3] ? [Number(mf[3].length===2 ? '20'+mf[3] : mf[3])] : (seg ? [ya-1, ya, ya+1] : [ya]);
+      var lejos=Math.min.apply(null, aa.map(function(y){ return Math.abs(diasEntre(p.fecha, y+md)); }));
+      if(lejos<=60) N.fechaNota=(d<10?'0':'')+d+'/'+(m<10?'0':'')+m;
     }
   }
   // ✂️ lo que la nota dice que NO se lleva («las ALM NASA ya se entregaron en tienda, solo llevar las de FIBRA»): fichaNoLlevar
@@ -70220,11 +70300,11 @@ function cierreEntRpConfirmar(){
   var antes={ f:p.fecha, t:normTurno(p.turno)||'' };
   delete CIERRE_ENT_SEL[String(p.id)]; delete CIERRE_ENT_DIA[String(p.id)];
   fhDonde('✅ Cierre de entregas («No salió · reprogramar»)');   // 📅 (mejora 212)
-  var pr=reproAplicar(p, f, t, av.length>0);
+  var _cam=!!vehiculoDe(p), pr=reproAplicar(p, f, t, av.length>0);
   CIERRE_ENT_RP_HECHOS.push({ id:String(p.id), oc:ocEtiq(p.oc)||'—', cli:p.cliente||'', de:antes, a:{ f:f, t:t } });
   CIERRE_ENT_RP={ id:'', f:'', t:'' };
   renderCierreEntregas();
-  toast('📅 '+(ocEtiq(p.oc)||p.cliente||'Pedido')+' pasó al '+fmtFecha(f)+' · '+t+'.', 'ok', 4000);
+  toast('📅 '+(ocEtiq(p.oc)||p.cliente||'Pedido')+' pasó al '+fmtFecha(f)+' · '+t+((_cam && !vehiculoDe(p))?SIN_CAMION_TXT:'')+'.', 'ok', 5000);
   return Promise.resolve(pr).then(function(r){
     if(r && r.ok===false && RECHAZOS_FIRMES[r.error]) toast('⚠️ El servidor no aceptó el cambio de día de '+(ocEtiq(p.oc)||p.cliente||'ese pedido')+': abrilo y revisalo.', 'err', 9000);
     return r;
@@ -70566,7 +70646,7 @@ function salioBarPintar(){
   var cams=Object.keys(VEHICULOS).map(function(v){
     var lleva=I.filter(function(it){ return it.tu===t && it.va===v; }).length;
     var ya=(STATE||[]).filter(function(p){ return p && p.fecha===hoy && p.entregado && !esFilaSistema(p) && vehiculoDe(p)===v && normTurno(p.turno)===t; }).length;
-    var sale=camionSalio(hoy, v), ch=camChoferDelDia(v, hoy);
+    var sale=camionSalioTurno(hoy, v, t), ch=camChoferDelDia(v, hoy);
     if(fr) return salFranjaCamHtml(v, t, lleva, ya, sale, ch);
     return '<button type="button" class="sal-cam'+(lleva?'':' vacio')+(camColorVa()?' sal-vc':'')+'" data-v="'+esc(v)+'"'+(camColorVa()?(' style="--cc:'+camColor(v)+'"'):'')+' onclick="salioAbrir(this.dataset.v)" title="Lo que lleva el '+esc(v)+' de la '+salioTurnoTxt(t)+': se tilda y se le pone el ✅, el camión y el chofer de una vez">'+
       '<b>🚚 Salió el '+esc(v)+'</b><small>'+esc(ch||'sin chofer')+' · '+(lleva ? (lleva+' pedido'+(lleva===1?'':'s')+' sin ✅') : 'ninguno sin ✅')+'</small>'+
@@ -70629,7 +70709,7 @@ function diaLogDatos(){
   ['AM','PM'].forEach(function(tu){
     var n=dia.filter(function(p){ return (normTurno(p.turno)==='PM'?'PM':'AM')===tu; }).length;
     if(tu==='PM' && !(limTurno(hoy,'PM')>0) && !n) return;   // el sábado no hay tarde
-    var C=cams(tu), sal=C.filter(function(v){ return !!camionSalio(hoy, v); }).length, hS=tu==='AM' ? (horasDeHhmm(STOCK_INC_AM)||9.5) : 14.5;
+    var C=cams(tu), sal=C.filter(function(v){ return !!camionSalioTurno(hoy, v, tu); }).length, hS=tu==='AM' ? (horasDeHhmm(STOCK_INC_AM)||9.5) : 14.5;
     M.push({ k:tu, h:hS, ic:tu==='AM'?'🚚':'🌆', t:tu==='AM'?'Salen los de la mañana':'Salen a la tarde', fn:"diaLogIrA('adm-salio','"+tu+"')",
       e:(C.length && sal>=C.length) ? 'ok' : (!n ? '' : (ahora>=hS ? 'ya' : '')),
       s:hhmmDeHoras(hS)+' · '+(!n ? 'nada para entregar' : C.length ? (sal+' de '+C.length+' salieron') : (n+' sin camión')) });
@@ -70703,6 +70783,14 @@ function atcRecogidosHtml(hechos){
       '<button class="btn btn-sm" data-id="'+id+'" onclick="closeModal();abrirProgramarDevAtc(this.dataset.id,{trasRecoger:true})">🔁 Programar devolución</button></div>'; }).join('')+
     '</div>';
 }
+/* ⛔ (01/01) Lo que el panel sabe que NO está para salir tampoco viene tildado: un producto ✗ que se carga, o una devolución de ATC que nadie
+   trajo de la fábrica (un toque los daba por entregados y cerraba la ATC). El renglón dice por qué y se tilda a mano si igual salió. Lo que
+   sigue en producción solo se avisa: sí viene tildado. */
+function salioFaltaTxt(p){
+  if(atcRecogerFabPend(p) && atcViaje(p)==='dev') return '🏭 falta traerla de la fábrica: tildala si igual salió';
+  return (!esATC(p.oc) && (p.productos||[]).some(function(x){ return x && x.chk==='no' && !cargaNoSube(p, x); })) ? '⛔ no hay: tildalo si igual salió' : '';
+}
+function salioVaTildado(p){ return !salioRecojoAMano(p) && !salioFaltaTxt(p); }
 function salioSecciones(I){
   var veh=SALIO.veh, t=SALIO.t, hoy=todayStr();
   var tardeOk=(t==='AM' && horaBolivia().getHours()<ADELANTO_HORA_MAX && limTurno(hoy,'PM')>0);
@@ -70710,16 +70798,18 @@ function salioSecciones(I){
   I.forEach(function(it){
     if(veh){
       if(it.tu===t){
-        if(it.va===veh){ S.lleva.push(it); if(!salioRecojoAMano(it.p)) S.pre.push(it); }
+        if(it.va===veh){ S.lleva.push(it); if(salioVaTildado(it.p)) S.pre.push(it); }
         else if(!it.v && !it.ret) S.sin.push(it);
       } else if(tardeOk && it.tu==='PM' && it.va===veh) S.tarde.push(it);
     } else if(it.tu===t){
       if(it.ret) S.ret.push(it);
-      else { S.lleva.push(it); if(it.va && !salioRecojoAMano(it.p)) S.pre.push(it); }
+      else { S.lleva.push(it); if(it.va && salioVaTildado(it.p)) S.pre.push(it); }
     }
   });
   return S;
 }
+/* (01/01) ¿Ya figura la salida de ese turno? La de la tarde se mira aparte solo desde el mediodía: antes, una salida es la de la mañana. */
+function salioYa(veh, t){ return (t==='PM' && salioDeTarde(hhmmBolivia())) ? camionSalioTurno(todayStr(), veh, 'PM') : camionSalio(todayStr(), veh); }
 function salioAbrir(veh, t){
   SALIO.veh=String(veh||''); if(SALIO.veh && !VEHICULOS[SALIO.veh]) SALIO.veh='';
   var I=salioItems();
@@ -70736,12 +70826,13 @@ function salioFilaHtml(it, dn){
   var p=it.p, id=esc(it.id), on=!!SALIO.sel[it.id], veh=SALIO.veh;
   var tag=it.tu==='PM' ? ('<span class="sal-tag pm">🌆 tarde'+(veh && SALIO.t==='AM'?' · ¿va ahora?':'')+'</span>') : '<span class="sal-tag">🌅 mañana</span>';
   if(salioRecojoAMano(p)) tag='<span class="sal-tag" style="background:#fdf2f8;color:#9d174d">🎧 recojo · tildalo si lo recogió</span>'+tag;   // (21/11) no viene tildado
+  var falta=salioFaltaTxt(p), enFab=!falta && !esATC(p.oc) && (p.productos||[]).some(enProduccionPendiente);
   var quien=it.v ? ('🚚 '+esc(it.v)+(p.chofer?(' · '+esc(p.chofer)):'')) : (it.ret ? '🏬 lo retira el cliente' : 'sin camión');
   var prop=(!it.v && it.prop) ? ('<span class="sal-prop">'+esc(it.prop.txt)+((!veh || it.prop.v!==veh)?(': '+esc(it.prop.v)):'')+'</span>') : '';
   var sel=(!veh && !it.v && !it.ret) ? ('<div class="sal-r2"><label for="sal-cam-'+id+'">🚚 Salió en</label> <select id="sal-cam-'+id+'" class="sal-cam-sel" data-id="'+id+'" onchange="salioCamElegir(this.dataset.id, this.value)">'+camOpcionesHtml(salioCamDe(it), '— sin camión —')+'</select></div>') : '';
   return '<label class="sal-r'+(on?' on':'')+'"><input type="checkbox" class="sal-chk" data-id="'+id+'"'+(on?' checked':'')+' onchange="salioTildar(this.dataset.id, this.checked)">'+
     '<span class="sal-q"><b>'+esc(String(dn[p.id]||'—'))+'</b> · '+esc(p.cliente||'(sin cliente)')+(p.zona?(' · '+esc(p.zona)):'')+
-      '<small>'+esc(ocEtiq(p.oc)||'—')+' · '+quien+'</small></span>'+prop+tag+'</label>'+sel;
+      '<small>'+esc(ocEtiq(p.oc)||'—')+' · '+quien+'</small>'+((falta || enFab) ? ('<small style="color:#b91c1c;font-weight:700">'+(falta || '🏭 en producción')+'</small>') : '')+'</span>'+prop+tag+'</label>'+sel;   // (01/01) por qué no viene tildado
 }
 function salioQueHtml(){
   var ids=salioTildados(), veh=SALIO.veh, hoy=todayStr(), n=ids.length;
@@ -70755,7 +70846,7 @@ function salioQueHtml(){
   });
   var L=['✅ <b>Entregado</b> en '+(n===1?'el pedido tildado':('los '+n+' tildados'))+' (lo mismo que tocar «Entregó» en cada uno)'];
   if(cam) L.push('🚚 '+(veh ? ('camión <b>'+esc(veh)+'</b> y chofer <b>'+esc(camChoferDelDia(veh, hoy)||'—')+'</b>') : 'el camión elegido y su chofer de hoy')+' en '+cam+' que no lo tenía'+(cam===1?'':'n'));
-  if(veh){ var s=camionSalio(hoy, veh); L.push(s ? ('🛣️ el '+esc(veh)+' ya figura salido a las '+esc(s)) : ('🛣️ «Salió '+esc(hhmmBolivia())+'» en el '+esc(veh)+': las vendedoras lo ven «en camino»')); }
+  if(veh){ var s=salioYa(veh, SALIO.t); L.push(s ? ('🛣️ el '+esc(veh)+' ya figura salido a las '+esc(s)) : ('🛣️ «Salió '+esc(hhmmBolivia())+'» en el '+esc(veh)+': las vendedoras lo ven «en camino»')); }
   if(tarde) L.push('🌆 '+tarde+' de la tarde pasa'+(tarde===1?'':'n')+' a la mañana: el bot le avisa al cliente que va en camino');
   if(sinCam) L.push('⚠️ '+sinCam+' queda'+(sinCam===1?'':'n')+' sin camión anotado (elegilo arriba si sabés en cuál salió)');
   return L.join('<br>');
@@ -70788,7 +70879,7 @@ function salioRender(){
   var fil=function(L){ return L.map(function(it){ return salioFilaHtml(it, dn); }).join(''); };
   var h='<div class="modal-h sal-h"><h3>'+(veh ? ('🚚 Salió el '+esc(veh)) : ('✅ Lo que salió a la '+salioTurnoTxt(t)))+'</h3><button class="modal-x" onclick="closeModal()" aria-label="Cerrar">✕</button></div>'+
     '<div class="modal-b sal-m"><div class="sal-mtop"><span>📅 Hoy, '+esc(dia)+' '+esc(fmtFechaCorta(hoy))+
-      (veh ? (' · chofer de hoy: <b>'+esc(camChoferDelDia(veh, hoy)||'—')+'</b>'+(camionSalio(hoy, veh)?(' · ya figura salido a las '+esc(camionSalio(hoy, veh))):'')) : '')+'</span>'+
+      (veh ? (' · chofer de hoy: <b>'+esc(camChoferDelDia(veh, hoy)||'—')+'</b>'+(salioYa(veh, t)?(' · ya figura salido a las '+esc(salioYa(veh, t))):'')) : '')+'</span>'+
       '<span class="sal-tu" role="group" aria-label="Turno">'+tb('AM','🌅')+(limTurno(hoy,'PM')>0?tb('PM','🌆'):'')+'</span></div>';
   if(veh){
     h+='<div class="sal-sec">Lo que lleva el '+esc(veh)+' · '+S.lleva.length+' <small>(tildado: tiene ese camión, o el GPS o la zona lo ponen ahí)</small></div>'+
@@ -70848,10 +70939,10 @@ function salioConfirmar(){
       return cierreEntAplicar(plan);
     }).then(function(r){
       var marco=false;
-      if(veh && r.hechos.length && !camionSalio(hoy, veh)){ try{ camionSalioMarcar(veh, true, { sinPreguntar:true, sinAdelanto:true, sinAviso:true }); marco=true; }catch(e){} }
+      if(veh && r.hechos.length && !salioYa(veh, t)){ try{ camionSalioMarcar(veh, true, { sinPreguntar:true, sinAdelanto:true, sinAviso:true, turno:t }); marco=true; }catch(e){} }
       SALIO.en=false;
       try{ salioBarPintar(); }catch(e){}
-      salioResultado(r, { veh:veh, t:t, h:(veh && camionSalio(hoy, veh)) || h, marco:marco, ad:ad });
+      salioResultado(r, { veh:veh, t:t, h:(veh && salioYa(veh, t)) || h, marco:marco, ad:ad });
       return Object.assign({ leyo:true, marco:marco, adelantados:ad.length }, r, { hechos:r.hechos.length, saltados:r.saltados.length });
     });
   }, function(){ SALIO.en=false; if(btn){ btn.disabled=false; btn.textContent=salioBotonTxt(); } return null; });
@@ -72651,6 +72742,7 @@ function renderRuta(){
         (cr.f?('<br><b style="color:#c0392b">'+esc(cr.f)+'</b>'):'');   // (26/09) el flete pactado (§4ai)
       html+='<div class="rt-stop" style="padding:8px 0;border-bottom:1px dashed #eee;font-size:.9rem">'+
         '<b>'+(i+1)+') '+esc(p.cliente||'—')+'</b>'+(_rk[k]?(_rk[k].kmDe[String(p.id)]!=null?('<span class="nx-km">'+(_rk[k].kmDe[String(p.id)]<1?'&lt;1':Math.round(_rk[k].kmDe[String(p.id)]))+' km</span>'):'<span class="nx-km" style="background:#FFF3E6;color:#b45309">sin ubicación</span>'):'')+(p.celular?(' &nbsp;📞 '+esc(p.celular)):'')+(p.turno?(' &nbsp;<span style="background:#eef;padding:1px 6px;border-radius:8px;font-size:.75rem">'+esc(p.turno)+'</span>'):'')+'<br>'+
+        (atcViaje(p)?('<b style="color:#9d174d">'+esc(atcViajeTxt(p, p.entregado))+'</b><br>'):'')+   // (01/01) recoger o devolver
         '<span style="color:#444">📍 '+esc(p.direccion||'—')+(p.zona?(' <span style="color:#888">('+esc(p.zona)+')</span>'):'')+'</span><br>'+
         (rutaListaVa() ? rutaProdsHtml(p.productos)   // 🎨 (mejora 414) un producto por renglón
           : ('<span style="color:#444">🛏️ '+esc(prodTextRuta(p.productos))+'</span><br>'))+   // (26/09) «(cargar en Banzer)»
@@ -72699,6 +72791,7 @@ function rutaWhatsapp(idx){
   var L=['🚚 *RUTA '+k+'*'+(diaLbl?(' — entrega '+diaLbl):''), ((cobrar>0 || fleteC>0.005)?('💰 Total a cobrar: '+fmtBs(cobrar)+(fleteC>0.005?(' · + '+fmtBs(fleteC)+' de flete'):'')):'✅ Todo pagado'), ''];
   stops.forEach(function(p,i){
     L.push((i+1)+') *'+(p.cliente||'—')+'*'+(p.celular?('  📞 '+p.celular):'')+(p.turno?('  ['+p.turno+']'):''));
+    if(atcViaje(p)) L.push('   *'+atcViajeTxt(p, p.entregado)+'*');   // (01/01) recoger o devolver
     L.push('   📍 '+(p.direccion||'—')+(p.zona?('  ('+p.zona+')'):''));
     L.push('   🛏️ '+prodTextRuta(p.productos));   // (26/09) «(cargar en Banzer)»
     if(atcComodinAviso(p)) L.push('   '+atcComodinAviso(p));   // (26/09)
@@ -76879,7 +76972,7 @@ function pedidoViajeDatos(p){
     { ico:sinConf?'❓':'✅', lbl:sinConf?'Sin confirmar':'Entregado', hecho:entregado }
   ];
   /* 🛣️ (12/10) el camión de este pedido ya salió hoy (lo marcó logística): «en camino» con la hora */
-  var _sal=(!entregado && f===hoy) ? camionSalio(f, vehiculoDe(p)) : '';
+  var _sal=(!entregado && f===hoy) ? camionSalioTurno(f, vehiculoDe(p), p.turno) : '';
   if(_sal){ pasos[3].hecho=true; pasos[3].lbl='Salió '+_sal; }
   /* 📍 (§4kp) el GPS vio el camión en la puerta: «Llegó HH:MM». NO es «Entregado»: eso sigue siendo el ✅ de logística (dueño, 12/10). */
   var _lle=(!entregado && f===hoy) ? gpsLlegadaDe(p) : null;
@@ -81712,7 +81805,7 @@ function rdMover(k){
       var txt='⚠️ El pedido de '+cli+' NO se movió ('+motivo+').\n\nEl cliente pidió por el bot pasarlo al '+fmtFecha(f)+' · '+t+'. Si todavía corresponde, movelo con 📅 Reprogramar en el pedido, o escribile al cliente.';
       try{ avisoVentana(txt, { titulo:'El pedido NO se movió', icono:'⚠️', aviso:true, sub:cli }); }catch(e){ toast(txt, 'err', 12000); }
     };
-    var pr;
+    var pr, _cam=!!vehiculoDe(p);
     try{ pr=reproAplicar(p, f, t, forz); }
     catch(err){ avisarNo(String((err && err.message) || err)); return null; }
     RD_PEDIDOS=(RD_PEDIDOS||[]).filter(function(x){ return x.k!==k; }); delete RD_HECHOS[k];
@@ -81721,7 +81814,7 @@ function rdMover(k){
     return Promise.resolve(pr).then(function(sv){
       if(sv && sv.ok===false && !sv.local && (RECHAZOS_FIRMES[sv.error] || sv.error==='almacenamiento')) avisarNo(sv.error==='almacenamiento' ? 'este aparato no tiene lugar para guardar el cambio: no se mandó a la planilla' : 'la planilla no lo aceptó: '+(sv.motivo || sv.error));
       else if(sv && sv.ok===false) toast('📅 '+cli+': quedó en cola para '+fmtFecha(f)+' · '+t+' — se manda solo en un rato. Mirá que el pedido quede en ese día.', 'err', 9000);
-      else toast('📅 '+cli+': '+antes+' → '+fmtFecha(f)+' · '+t+' ✓ · el bot le avisa el día nuevo', 'ok', 6000);
+      else toast('📅 '+cli+': '+antes+' → '+fmtFecha(f)+' · '+t+' ✓ · el bot le avisa el día nuevo'+((_cam && !vehiculoDe(p))?SIN_CAMION_TXT:''), 'ok', 6000);
       return sv;
     });
   }, function(){ RD_TOMA_SINRESP[k]=1; return noMovido('sin conexión con el servidor. Probá de nuevo.'); });
@@ -87517,7 +87610,10 @@ function asisLogistica(){
   try{ var tA=tstAviso(); if(tA) A.push(tA); }catch(e){}   // 🏬 (27/10) el conteo de las tiendas
   var D=null, cd=CV_DIA; try{ CV_DIA='hoy'; D=cargaVivaDatos(); }catch(e){} finally{ CV_DIA=cd; }
   if(D){
-    var cams=D.cams.filter(function(c){ return !c.sin && c.total>0 && c.dentro<c.total && !camionSalio(hoy, c.k); });
+    /* (01/01) por turno: con el viaje de la mañana ya en la calle, sigue avisando lo que falta cargar para la tarde */
+    var cams=D.cams.filter(function(c){ return !c.sin; }).map(function(c){ var o={ k:c.k, total:0, dentro:0 };
+      c.lineas.forEach(function(l){ if(camionSalioTurno(hoy, c.k, l.t)) return; o.total+=l.cu; if(l.on) o.dentro+=l.cu; }); return o; })
+      .filter(function(c){ return c.total>0 && c.dentro<c.total; });
     if(cams.length) A.push({ k:'l-cam|'+hoy+'|'+cams.map(function(c){ return c.k; }).join(','), sev:'', ico:'🚛',
       t:cams.length+(cams.length===1?' camión':' camiones')+' de hoy sin terminar de cargar',
       x:cams.map(function(c){ return c.k+': '+c.dentro+' de '+c.total; }).join(' · '), b:['Ver camiones', "asisIrAdm('#carga-viva')"] });
@@ -88937,7 +89033,7 @@ function blokiLlegaDe(p, S){
   var V=null; try{ V=pedidoViajeDatos(p); }catch(e){ V=null; }
   if(V && V.pasos[1] && !p.entregado) a.sub.push((V.pasos[1].hecho ? '📦 ' : ((V.pasos[1].ico||'')+' '))+'Mercadería: '+esc(V.pasos[1].lbl)+'.');
   if(f===hoy && !p.entregado && veh){
-    var sal=camionSalio(f, veh); if(sal) a.sub.push('🚚 El camión salió a las '+esc(sal)+'.');
+    var sal=camionSalioTurno(f, veh, p.turno); if(sal) a.sub.push('🚚 El camión salió a las '+esc(sal)+'.');
     var ll=null; try{ ll=gpsLlegadaDe(p); }catch(e){ ll=null; }
     if(ll){ a.sub.push('📍 Según el GPS, '+esc(gpsLlegadaTxt(ll))+'.'); a.warn.push('Falta que logística marque ✅ en el cierre de entregas.'); }
     else { var x=camionGps(veh); if(x) a.sub.push('🛰️ Ahora el camión está '+esc(gpsDondeTxt(x))+' ('+esc(gpsHace(x))+').'); }
@@ -89060,7 +89156,8 @@ function blokiCargar(o){
     if(c.sin){ if(c.paradas) filas.push({ t:'⚠️ Sin camión asignado', s:c.paradas+' pedido'+(c.paradas===1?'':'s')+' sin camión: asignalos para que entren en la carga', m:'', sev:'r' }); return; }
     if(!c.total) return;
     var fl=c.lineas.filter(function(l){ return !l.on && l.cu>0; }), fu=0; fl.forEach(function(l){ fu+=l.cu; });
-    var sal=f===hoy ? camionSalio(f, c.k) : '';
+    /* (01/01) si lo que falta es de un viaje que todavía no salió, «faltan», no la salida de la mañana */
+    var sal=(f===hoy && !fl.some(function(l){ return !camionSalioTurno(f, c.k, l.t); })) ? camionSalio(f, c.k) : '';
     if(fu){ falta+=fu; nCam++; }
     filas.push({ t:'🚚 '+c.k+(c.choferes.length ? (' · '+c.choferes.slice(0, 2).join(', ')) : ''),
       s:fu ? fl.slice(0, 4).map(function(l){ return l.cu+'× '+l.kk+(l.lugar!=='fabrica' ? (' (de '+l.lugar+')') : '')+(l.rec ? ' 📥' : '')+(l.t==='PM' ? ' 🌆' : ''); }).join(' · ')+(fl.length>4 ? (' y '+(fl.length-4)+' más') : '') : ('cargado entero: '+c.dentro+' de '+c.total),
@@ -92452,7 +92549,7 @@ function rptSumarCands(suc, idNuevo){
     if(idNuevo && String(p.id)===String(idNuevo)) return false;
     if(sucursalDeRpt(p)!==suc) return false;
     var f=String(p.fecha||''); if(!f || f<hoy || f>lim) return false;
-    if(camionSalio(f, vehiculoDe(p))) return false;
+    if(camionSalioTurno(f, vehiculoDe(p), p.turno)) return false;
     return !rptCargadoAlgo(p);
   }).sort(function(a,b){ return String(a.fecha).localeCompare(String(b.fecha)) || ((normTurno(a.turno)==='PM')?1:0)-((normTurno(b.turno)==='PM')?1:0); });
 }

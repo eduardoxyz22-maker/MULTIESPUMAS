@@ -130,7 +130,7 @@ const PREPARAR = _src.slice(_src.indexOf('function PREPARAR(){'), _src.indexOf('
     return { ls:ls, mismo:sin===con, entre:s.left>=b.right-0.5 && s.right<=sp.left+0.5 };
   });
   const tipos4=r4.ls.map(x=>x.split('|')[0]).sort().join(',');
-  chk('4 · Lista de carga: cada renglón con su dibujito (combo, colchón, somier, almohada, respaldar, la bolsa, el protector)', tipos4==='almohada,colchon,combo,otro,respaldar,somier,textil' && r4.ls.some(x=>/^almohada\|2× ALMOHADA 50x70/.test(x)), r4.ls);
+  chk('4 · Lista de carga: cada renglón con su dibujito (combo, colchón, somier, almohada, respaldar); desde el 01/01/2027 la bolsa y el protector de una venta no se cargan', tipos4==='almohada,colchon,combo,respaldar,somier' && r4.ls.some(x=>/^almohada\|2× ALMOHADA 50x70/.test(x)), r4.ls);
   chk('4b · el texto de la Lista de carga no cambió y el dibujo va entre «N×» y el nombre', r4.mismo && r4.entre, r4);
 
   /* ── 5. Mis pedidos: la tarjeta (`misCardHtml`) y la ficha (`showMisModal`) ── */
