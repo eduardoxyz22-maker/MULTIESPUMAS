@@ -35,7 +35,9 @@ const IM = 'IM - PRODUCTOTERMINADO';
 const hoy = new Date(Date.now() - 4*3600000).toISOString().slice(0,10);
 /* El día de las ventas sembradas: el portero del servidor cierra el domingo, así que un domingo
    van al lunes (la prueba salía 41/6 los domingos). */
-const diaVenta = new Date(hoy+'T12:00:00Z').getUTCDay()===0 ? new Date(Date.parse(hoy+'T12:00:00Z')+86400000).toISOString().slice(0,10) : hoy;
+// (01/01/2027) también saltea los feriados: el servidor no guarda un pedido para un día sin camión, y el 1° de enero las ventas de ejemplo no existían
+const FERIADOS_T = new Set([...fs.readFileSync(require('path').join(__dirname,'..','google-apps-script.gs'),'utf8').match(/FERIADOS_GS\s*=\s*\{[\s\S]*?\}/)[0].matchAll(/\d{4}-\d\d-\d\d/g)].map(x => x[0]));
+const diaVenta = (() => { let t = Date.parse(hoy+'T12:00:00Z'), d = hoy; while (new Date(t).getUTCDay()===0 || FERIADOS_T.has(d)) { t += 86400000; d = new Date(t).toISOString().slice(0,10); } return d; })();
 
 /* ── El servidor: el .gs real con un Google de mentira ── */
 function hacerPlanilla(filas){

@@ -6187,8 +6187,8 @@ REGLAS ANTI-REPETICIÓN: NO menciones los totales globales (leads, conversión g
       sub: "el bot los movi\xF3, sin acci\xF3n humana"
     })), /*#__PURE__*/React.createElement(SectionHead, {
       eb: "\xBFQui\xE9n acumula sin seguimiento?",
-      h3: `Las ${totalBk} fichas tienen dueño`,
-      p: `El ${top2Pct}% de los leads sin seguimiento está en dos vendedoras. Aquí se controla el equipo: a quién exigirle seguimiento.`
+      h3: totalBk ? `Las ${totalBk} fichas tienen dueño` : 'Nadie tiene fichas sin seguimiento',
+      p: totalBk ? `El ${top2Pct}% de los leads sin seguimiento está en dos vendedoras. Aquí se controla el equipo: a quién exigirle seguimiento.` : 'Aquí se controla el equipo: a quién exigirle seguimiento.'
     }), /*#__PURE__*/React.createElement("div", {
       className: "card"
     }, /*#__PURE__*/React.createElement("div", {
