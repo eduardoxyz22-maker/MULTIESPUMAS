@@ -1,5 +1,6 @@
 /* 🏭 (01/01/2027) Los cuatro errores de stock y fábrica de la revisión del 01/01:
-   1. lo mandado a fabricar ayer para uno no le saca la unidad a otro que ya la tenía (revisión automática, WhatsApp a logística y su propio cuadrito);
+   1. lo mandado a fabricar ayer para uno no le saca la unidad a otro que ya la tenía (revisión automática, WhatsApp a logística y su propio cuadrito),
+      y el que se cargó después no se lleva lo que llegó para esa cola (por orden de carga, `stockFabRecAparta`);
    2. lo marcado 🏭 un día en que producción no trabaja (sábado, 31/12) o después del corte cuenta las 48 h desde que la fábrica arranca (página = .gs);
    3. con el Excel atrasado, un pedido con dos renglones iguales se puede atrasar;
    4. el aviso de la última unidad nombra el Excel del almacén donde está esa unidad.
@@ -43,6 +44,19 @@ let ok=0, mal=0; const errs=[], chk=(t,c,e)=>{ c?ok++:mal++; console.log((c?'✓
   chk('1f. lo del dueño sigue: 3 en Banzer y 3 pedidos que los esperan → para uno nuevo no hay', /NO HAY/.test(r.dueno), r.dueno);
   chk('1g. …y el texto no dice que «ya salió de fábrica» lo que se mandó ayer', !/ya salió de fábrica/.test(r.dueno) && /3 🏭 pedidas a fábrica para otro cliente, que ya las espera/.test(r.dueno), r.dueno);
   chk('1h. con las 48 h cumplidas el texto sigue igual', /1 🏭 hecho a pedido para otro cliente, que ya salió de fábrica/.test(r.viejo), r.viejo);
+
+  /* (revisión) Por orden de carga: el que se cargó DESPUÉS de los mandados a fabricar no se lleva lo que llegó para ellos (dueño, 30/12) */
+  r=await p.evaluate(async()=>{ const T=d=>new Date(d+'-04:00').getTime(), cola=[_P({ id:'F1', fecha:'2027-01-07', ts:T('2026-12-20T10:00'), productos:[FAB(1,'2026-12-28')] }), _P({ id:'F2', fecha:'2027-01-08', ts:T('2027-01-03T10:00'), productos:[FAB(1,'2027-01-04')] }), _P({ id:'F3', fecha:'2027-01-08', ts:T('2027-01-04T09:00'), productos:[FAB(1,'2027-01-04')] })];
+    const N=o=>_P(Object.assign({ id:'N', fecha:'2027-01-06', ts:T('2027-01-05T09:00'), productos:[_linea('TIT',1)] }, o||{})), R={};
+    await _escenario(_stock({ ban:{ TIT:3 } }), cola.concat([N()])); R.nuevo=MIRAR(); const v=saldoVeredicto(K.TIT, 1, 'N', '2027-01-09', true); R.cuadrito=[v.tipo, v.libres];
+    await _escenario(_stock({ ban:{ TIT:3 } }), cola.concat([N({ productos:[_linea('TIT',1,{ chk:'ok', chkDe:BAN })] })])); R.marcado=MIRAR();
+    await _escenario(_stock({ ban:{ TIT:3 } }), cola.concat([N({ ts:T('2027-01-02T09:00') })])); R.antes=MIRAR();
+    await _escenario(_stock({ ban:{ TIT:4 } }), cola.concat([N()])); R.cuatro=MIRAR(); return R; });
+  chk('1i. 3 en Banzer, 3 que los esperan y uno cargado DESPUÉS sin marcar: la revisión no le da «✔ hay» y el WhatsApp pide producir el suyo', r.nuevo.rev.N==='no' && r.nuevo.faltan.join()==='1' && JSON.stringify(r.nuevo.plog)==='[["N",1]]', r.nuevo);
+  chk('1j. …y al editarlo para después de esa cola, su cuadrito tampoco dice que hay', r.cuadrito[0]!=='hay' && r.cuadrito[1]<=0, r.cuadrito);
+  chk('1k. si logística ya se lo marcó ✔, es suyo: no queda sin respaldo ni se pide nada', !r.marcado.sinResp.length && !r.marcado.plog.length, r.marcado);
+  chk('1l. cargado ANTES de los mandados a fabricar ayer: conserva su unidad', r.antes.rev.N==='ok' && !r.antes.plog.length, r.antes);
+  chk('1m. con 4 en Banzer hay para todos', r.cuatro.rev.N==='ok' && !r.cuatro.plog.length, r.cuatro);
 
   /* ---- 3 y 4. La última unidad con el Excel sin actualizar ---- */
   r=await p.evaluate(async()=>{ const R={};
