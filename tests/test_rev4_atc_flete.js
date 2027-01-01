@@ -109,7 +109,8 @@ const MIERCOLES = '2026-09-23T10:00:00-04:00';
         productos:[{desc:'SOFT', medida:'140x190', cant:1, atc:{mot:'Hundimiento', det:'hundido en el medio, no retoma su forma', fcom:'2024-05-10', r_col:true}}] }); };
       await cargar([ atc('A11','2026-09-21','AM',true), atc('A12','2026-09-21','AM',true), atc('A13','2026-09-21','AM',true),
                      atc('A14','2026-09-22','PM',true), atc('A15','2026-09-21','AM',true) ]);
-      var programar=function(id, f, t){ abrirProgramarDevAtc(id); document.getElementById('pdev-fecha').value=f; segSet('pdev-turno', t); guardarProgramarDevAtc(id); };
+      var programar=function(id, f, t){ abrirProgramarDevAtc(id); document.getElementById('pdev-fecha').value=f; segSet('pdev-turno', t); guardarProgramarDevAtc(id);
+        Object.assign(findById(id), { vehiculo:'Foton nuevo', chofer:'Luis Pierre' }); };   // (01/01/2027) en otro día queda sin camión: logística lo vuelve a asignar
       var ver=function(id){ var p=findById(id), a=atcDe(p)||{};
         return { fecha:p.fecha, turno:normTurno(p.turno), entregado:!!p.entregado, pdev:a.pdev||'', pturno:a.pturno||'', ent:a.ent||'', rf:a.rf||'',
                  rec:atcRecogida(p), estado:atcEstado(p), chip:atcChip(p).replace(/<[^>]+>/g,'') }; };
