@@ -16472,8 +16472,18 @@ function ctaVendFijo(){
 /* 🔒 (01/01) ¿Es el pedido de OTRA persona y quien mira es una vendedora sin la contraseña? La misma regla de arriba (`ctaVendFijo`), para lo que
    abre o toca un pedido fuera de Contabilidad: los cupos del turno, «🔎 Buscar», la ficha de Administración y la ficha del cliente. Logística,
    Administración, Contabilidad, Eduardo y ROHO siguen como siempre. Un pedido sin vendedora no es «de otra». `tests/test_rev0101_perm.js`. */
-function vtaAjena(p){ var f=ctaVendFijo(); return !!f && !!p && !!String(p.vendedor||'').trim() && !mismoVendedor(p.vendedor, f); }
-function vtaAjenaFrena(id){ if(!vtaAjena(findById(id))) return false; toast('🔒 Ese pedido es de otra vendedora: se abre con la contraseña del panel.','err',5000); return true; }
+/* Quién mira, si tiene que ver solo lo suyo ('' = ve todo). Un nombre que no está en la lista (`ctaVendFijo` da '': «Sigo siendo…» con alguien que ya no
+   está en VENDEDORES, o escrito distinto) también es una vendedora: en Contabilidad ve el candado, y acá no puede quedar viendo todo. */
+function vtaMira(){
+  var f=ctaVendFijo(); if(f) return f;
+  try{
+    if(UNLOCKED || !quienActivo() || quienRol()) return '';
+    var s=quienSesion()||getVendedorMem();
+    return (!s || s==='ok' || contaExcluido(s) || esVendedorLite(s)) ? '' : s;
+  }catch(e){ return ''; }
+}
+function vtaAjena(p){ var f=vtaMira(); return !!f && !!p && !!String(p.vendedor||'').trim() && !mismoVendedor(p.vendedor, f); }
+function vtaAjenaFrena(id){ if(!vtaAjena(findById(id))) return false; toast('🔒 Ese pedido es de otra vendedora: se abre con la contraseña del panel. ¿Es tuyo? Entrá con tu nombre.','err',6000); return true; }
 /* Pone (o saca) el nombre fijo. La llama `renderConta` antes de leer el filtro: así vale aunque algo haya vaciado el desplegable. */
 function ctaVendFijar(){
   if(contaAmbito()==='mayor') return;
@@ -35776,7 +35786,7 @@ function palPintar(){
   var q=(document.getElementById('pal-in')||{}).value||'';
   PAL.res=palBuscar(q); if(PAL.sel>=PAL.res.length) PAL.sel=Math.max(0, PAL.res.length-1);
   var inp=document.getElementById('pal-in');   // (§4nl, 27/10, Astra A13) el campo dice cuál es la opción elegida (aria-activedescendant)
-  if(!PAL.res.length){ box.innerHTML='<div class="pal-vacio">No encontré nada con «'+esc(q)+'»'+(ctaVendFijo() ? ' entre tus pedidos' : '')+'. Probá con el celular, el N° de nota o una parte del nombre.</div>'; if(inp) inp.removeAttribute('aria-activedescendant'); return; }
+  if(!PAL.res.length){ box.innerHTML='<div class="pal-vacio">No encontré nada con «'+esc(q)+'»'+(vtaMira() ? ' entre tus pedidos' : '')+'. Probá con el celular, el N° de nota o una parte del nombre.</div>'; if(inp) inp.removeAttribute('aria-activedescendant'); return; }
   var g='', h='';
   PAL.res.forEach(function(r,i){
     if(r.g!==g){ g=r.g; h+='<div class="pal-g">'+esc(g)+'</div>'; }
@@ -35844,7 +35854,7 @@ document.addEventListener('keydown', function(e){
    · Sale de la planilla: nadie carga nada más. Cada renglón abre lo que nombra. Lo visto se anota por aparato (`me_vivo_visto`, del día).
    · En las pruebas no aparece, salvo `window.VIVO_PRUEBA`. */
 var VIVO={ n:-1, L:[] }, LS_VIVO='me_vivo_visto';
-function vivoActivo(){ return !(navigator.webdriver && !window.VIVO_PRUEBA) && asisVeAdm(); }
+function vivoActivo(){ return !(navigator.webdriver && !window.VIVO_PRUEBA) && asisVeAdm() && !vtaMira(); }   // 🔒 (01/01) ni una vendedora en una compu marcada de Administración: dice las ventas y los pagos de todas
 function vivoHoy(){ return isoDeTsBolivia(Date.now()); }
 function vivoDatos(){
   var hoy=vivoHoy(), L=[], deHoy=function(t){ return t>0 && isoDeTsBolivia(t)===hoy; };
@@ -35870,7 +35880,7 @@ function vivoDatos(){
 function vivoVistos(){ try{ var o=JSON.parse(localStorage.getItem(LS_VIVO)||'null'); return (o && o.d===vivoHoy() && o.k) ? o.k : []; }catch(e){ return []; } }
 function vivoPintar(){
   var b=document.getElementById('vivo-btn'); if(!b) return;
-  if(!vivoActivo()){ b.hidden=true; return; }
+  if(!vivoActivo()){ b.hidden=true; vivoCerrar(); return; }
   b.hidden=false;
   VIVO.L=vivoDatos();
   var vis=vivoVistos(), n=VIVO.L.filter(function(x){ return vis.indexOf(x.k)<0; }).length, nb=document.getElementById('vivo-n');
@@ -37859,7 +37869,7 @@ function verCuposTurno(fecha, turno){
       (u ? ('<ol class="cupv-l">'+l.map(function(p, i){
           var tipo=ocTipoDe(p.oc), id=esc(String(p.id));
           var abajo=[p.zona ? ('📍 '+esc(p.zona)) : '', p.vendedor ? ('👤 '+esc(p.vendedor)) : ''].filter(Boolean).join(' · ');
-          var aj=vtaAjena(p), mia=!!ctaVendFijo();   // 🔒 (01/01) sin la contraseña, una vendedora abre solo lo suyo (su ficha de Mis pedidos)
+          var aj=vtaAjena(p), mia=!!vtaMira();   // 🔒 (01/01) sin la contraseña, una vendedora abre solo lo suyo (su ficha de Mis pedidos)
           return '<li class="cupv-f'+(tipo==='ATC' ? ' atc' : (tipo==='RPT' ? ' rpt' : ''))+(p.entregado ? ' ent' : '')+(aj ? ' aj">' : ('" onclick="closeModal();'+(mia ? 'showMisModal' : 'showPedidoModal')+'(\''+id+'\')">'))+
             '<span class="cupv-i">'+(i+1)+'</span>'+
             '<div class="cupv-t"><div class="cupv-1"><span class="cupv-oc">'+esc(ocEtiq(p.oc)||'—')+'</span><span class="cupv-cli">'+(aj ? 'de otra vendedora' : esc(p.cliente||'(sin cliente)'))+'</span>'+
@@ -48711,6 +48721,7 @@ function quienElegir(v, rol){
   quienCerrar();
   try{ botTabPintar(); }catch(e){}   // 🤖 (24/10) «Logística» habilita la pestaña Bot
   try{ if(ASIS.montado) blokiPoner(); }catch(e){}   // 🧽 el traje de quien eligió
+  try{ vivoPintar(); }catch(e){}     // 🔔 (01/01) «En vivo» según quién eligió
   if(v){ try{ asisTourOfrecer(); }catch(e){} }   // 🧭 (I) la primera vez en este aparato
   try{ if(document.getElementById('view-mis').classList.contains('active')) renderMis(); }catch(e){}
   try{ renderContaSiActiva(); }catch(e){}
@@ -50287,6 +50298,7 @@ function mostrarBotonesTodos(){
   var py=document.getElementById('cta-tab-proy'); if(py) py.style.display = UNLOCKED ? '' : 'none';
   try{ atcInformeVisible(); }catch(e){}   // 📄 (§4lm) el informe de ATC, solo gerencia
   try{ qaPugnaPintar(); }catch(e){}       // 🔀 (22/11) «Ventas en pugna» de «¿Quién lo atiende?», solo con la contraseña
+  try{ vivoPintar(); }catch(e){}          // 🔔 (01/01) «En vivo»: aparece al poner la contraseña
   try{ prmBotonPintar(); }catch(e){}      // 💵 (mejoras 462 y 466) «Precios del mes», solo con la contraseña
   try{ tr4CmpBotonPintar(); }catch(e){}   // ⬆️ (10/12) «Comparar con el TR4», solo con la contraseña (en prueba)
   if(!UNLOCKED && contaTab()==='proy'){ segSet('cta-tab','ventas'); setContaTab('ventas'); }
@@ -82133,7 +82145,7 @@ function certPalBuscar(q){
     var p=o.p, D=certDatos(p);
     return { g:'Certificado de garantía', ic:'🛡️', t:D.cliente+' · '+(ocEtiq(p.oc)||'pedido'),
       s:'Código '+D.codigo+' · compra '+fmtFecha(D.compra)+' · '+D.lineas.map(certProdTxt).join(' + ')+(o.igual ? '' : ' · ⚠️ el N° de pedido no coincide'),
-      fn:(function(pid){ return function(){ if(UNLOCKED && typeof showPedidoModal==='function') showPedidoModal(pid); else showMisModal(pid); }; })(p.id) };
+      fn:(function(pid){ return function(){ if(UNLOCKED && typeof showPedidoModal==='function') showPedidoModal(pid); else if(!vtaAjenaFrena(pid)) showMisModal(pid); }; })(p.id) };   // 🔒 (01/01) el certificado se encuentra igual; la venta de otra no se abre
   });
 }
 /* ---------------------------------------------------------------- 🛡️ 264 · EN LA ATC: «TIENE COMPRAS»
@@ -88165,10 +88177,10 @@ function blokiEntenderMemo(q){
   return BLOKI_P.ent.o;
 }
 /* Una vendedora ve lo suyo; con la contraseña, Administración, Contabilidad o Logística, todo. 🔒 (01/01) Una vendedora en una compu donde alguna vez se
-   puso la contraseña (`me_adm_dev`, queda para siempre) también ve solo lo suyo (`ctaVendFijo`). */
+   puso la contraseña (`me_adm_dev`, queda para siempre) también ve solo lo suyo (`vtaMira`). */
 function blokiAlcance(){
   var rol=''; try{ rol=quienRol(); }catch(e){}
-  var todo=!!UNLOCKED || rol==='admin' || rol==='conta' || rol==='logistica' || (function(){ try{ return asisVeAdm() && !ctaVendFijo(); }catch(e){ return false; } })();
+  var todo=!!UNLOCKED || rol==='admin' || rol==='conta' || rol==='logistica' || (function(){ try{ return asisVeAdm() && !vtaMira(); }catch(e){ return false; } })();
   return { todo:todo, yo:asisVendedor(), rol:rol };
 }
 /* 🔒 (07/11, dueño) Lo que le falta pagar a un cliente no es para Logística: solo con la contraseña. Las entregas, el stock y los cupos, sí. */
@@ -89118,7 +89130,7 @@ function blokiIdent(){ var r=''; try{ r=quienRol(); }catch(e){} var v=''; try{ v
 function blokiCtxPlata(){
   if(blokiPlataNo()) return { m:'nada' };
   var S=blokiAlcance();
-  if(!UNLOCKED && quienActivo()) return (S.yo && !S.rol) ? { m:'yo', v:ctaVendFijo()||S.yo } : { m:'nada', clave:!!S.rol };
+  if(!UNLOCKED && quienActivo()) return (S.yo && !S.rol) ? { m:'yo', v:vtaMira()||S.yo } : { m:'nada', clave:!!S.rol };
   if(S.todo) return { m:'todo' };
   if(S.yo) return { m:'yo', v:S.yo };
   return { m:'nada' };
@@ -92270,7 +92282,7 @@ function cliDebePintar(){
   if(v && (contaExcluido(v) || esVendedorLite(v) || cliEsInterno(v))) return nada();
   var D=cliDebeDatos((document.getElementById('f-celular')||{}).value||'', EDIT_ID||'');
   if(!D) return nada();
-  var puede=function(p){ return UNLOCKED || !v || mismoVendedor(p.vendedor, v); };
+  var puede=function(p){ return UNLOCKED || (v ? mismoVendedor(p.vendedor, v) : !vtaAjena(p)); };   // (01/01) sin vendedora elegida en el pedido, la regla de siempre
   var ver=function(p, fn){ return puede(p) ? (' <button type="button" class="cli-debe-v" data-id="'+esc(String(p.id))+'" onclick="'+fn+'(this.getAttribute(\'data-id\'))">Ver</button>') : ' <span class="cli-debe-o">· de otra vendedora</span>'; };
   var num=function(p){ return esc(String(p.oc||'').trim() || 'sin N°'); };
   var bs=function(n){ return fmtBs(n).replace(/,00$/,''); };   // «Bs 1.200» (con centavos, si los hay)
