@@ -33479,7 +33479,8 @@ function pintarModoTienda(){
   try{ notaLeerPintar(); }catch(e){}         // 🧾 (mejora 216) ni en la venta de tienda ni editando
   try{ docColorPintar(); }catch(e){}         // 🎨 (16/11, mejora 398) celeste
 }
-function abrirVentaTienda(conCot){
+/* (01/01) Con un pedido a medio llenar o una edición abierta pregunta antes, como `repetirPedido`. `seguir` = ya se sabe (la próxima de la tanda). */
+function abrirVentaTienda(conCot, seguir){
   /* 🧾 (mejora 251) Venía de «✓ Compró» de una cotización (la venta NUEVA con lo de la cotización): `resetForm` se llevaba la cotización y
      los productos, y la venta de tienda se guardaba sin cerrarla. Se pregunta si es esa (o, desde el cartel de la cotización, `conCot`, ya
      se sabe) y pasa con el cliente, el celular, la vendedora y los productos como están en el formulario. */
@@ -33491,7 +33492,21 @@ function abrirVentaTienda(conCot){
         lineas:['Es esa: pasa con el cliente y los productos, y al guardarla la cotización queda «compró».', 'Es otra: se abre una venta de tienda nueva y vacía.'],
         no:'Es otra: una venta nueva', si:'🧾 Sí, es esa' }, function(){ abrirVentaTienda(conCot); });   // ❓ (16/11) la ventana del panel
     if(_esa===null) return;
-    if(_esa) F=cotVentaFoto();
+    if(_esa) F=cotVentaFoto(); else descartarImagenesSinPegar();
+  }
+  else if(!seguir){
+    var _otra=function(){ abrirVentaTienda(conCot); }, _env=(document.getElementById('f-submit')||{}).disabled;
+    if(EDIT_ID && !_env){
+      var _q=findById(EDIT_ID) || borradorDe(EDIT_ID), _de=_q ? ((_q.cliente||'sin nombre')+(_q.oc?(' ('+ocEtiq(_q.oc)+')'):'')) : 'otro pedido';
+      var _ed=preguntaYa('✏️ Estabas editando el pedido de '+_de+' y NO lo guardaste.\n\n• Aceptar: ese pedido queda como estaba y se abre la venta de tienda.\n• Cancelar: volvés a esa edición.',
+        { icono:'✏️', aviso:true, titulo:'¿Abrir la venta de tienda sin guardar la edición?', sub:'Estabas editando el pedido de '+_de+' y NO lo guardaste',
+          lineas:['Ese pedido queda como estaba (sin los cambios que no guardaste).', 'Si no, volvés a esa edición.'],
+          no:'✏️ Volver a la edición', si:'🏪 Abrir la venta de tienda' }, _otra);
+      if(_ed===null) return;
+      if(!_ed){ showView('form'); return; }
+      descartarImagenesSinPegar();
+    }
+    else if((_env || cotFormMedio()) && !confirmarReemplazoForm(_otra)) return;
   }
   EDIT_ID=null;
   showView('form'); resetForm();      // resetForm apaga el modo: se prende después
@@ -33532,23 +33547,48 @@ function pintarCampoOc(roho){
   // El selector no tiene sentido en ROHO: ahí el número lo manda el cliente.
   var wt=document.getElementById('f-doc-tipo'); if(wt) wt.style.display = roho ? 'none' : '';
 }
+var ATC_FECHA_AUTO=null;     // la fecha que había antes de que el panel propusiera el lunes o martes de la ATC
 var DOC_TIPO_PINTADO='OC';   // el tipo que el formulario muestra AHORA (lo deja `pintarDocTipo`): el botón ya cambió cuando llega el clic
 function setDocTipo(){
   /* 🧾 (mejora 251) Sin el servidor 2026-11-14-b, editando un pedido, o si la persona dice «Cancelar» a la pregunta de un pedido a medio
      cargar, la cotización no va: el botón vuelve al tipo que estaba y NO se toca nada (antes volvía a 📄 OC y repintaba limpiando). */
   if(docTipoSel()==='COT' && DOC_TIPO_PINTADO!=='COT' && !cotPuedeEmpezar()){ segSet('f-doc-tipo', DOC_TIPO_PINTADO||'OC'); return; }
+  if(!docTipoBorraPregunta()) return;
   pintarCampoOc(esRoho(document.getElementById('f-vendedor').value)); pintarDocTipo(true); try{ lpProgramar(); }catch(e){}   // 🧾 (30/12) la cotización lleva precios de lista; el pedido de Eduardo, no
+}
+/* (01/01) Un pedido NUEVO (o un borrador de Kommo que se completa): todavía no hay nada guardado de lo que se escribió. */
+function formEsNuevo(){ return !EDIT_ID || !!borradorDe(EDIT_ID); }
+/* (01/01) Un toque por error en ATC o RPT borraba la nota, el cobro y el comprobante ya subido. Se pregunta antes, como con la cotización;
+   mientras no contesta (y con «Cancelar») el botón vuelve al tipo que estaba y no se toca nada. */
+function docTipoBorraPregunta(){
+  var t=docTipoSel(), de=DOC_TIPO_PINTADO||'OC';
+  if((t!=='ATC' && t!=='RPT') || t===de || !formEsNuevo()) return true;
+  var hay=function(L){ return L.some(function(id){ return !!String((document.getElementById(id)||{}).value||'').trim(); }); }, L=cotLoQueSeBorra();
+  if(t==='RPT'){   // una reposición no es para un cliente: `pintarRpt`
+    if(hay(['f-cliente','f-celular','f-garantia','f-facturar','f-nit'])) L.push('los datos del cliente');
+    if(hay(['f-zona','f-direccion','f-maps'])) L.push('la zona, la dirección y la ubicación');
+  }
+  if(!L.length) return true;
+  var que=t==='ATC' ? 'una atención (ATC)' : 'una reposición (RPT)';
+  var r=preguntaYa('⚠️ Estás pasando este pedido a '+que+'.\n\nSe BORRA '+L.join(', ')+'.\n\n• Aceptar: pasarlo.\n• Cancelar: seguir como está.',
+    { icono:t==='ATC'?'🎧':'🏪', aviso:true, titulo:'¿Pasar este pedido a '+que+'?', sub:'Todavía no lo guardaste', lineas:['Se BORRA '+L.join(', ')+'.'],
+      no:'Seguir como está', si:'Sí, pasarlo', peligro:true }, function(si){ if(si){ segSet('f-doc-tipo', t); setDocTipo(); } });
+  if(r===true) return true;
+  segSet('f-doc-tipo', de); return false;
 }
 /* Los dos bloques que dependen del tipo de documento, y lo que los tres tipos comparten
    (una ATC y una RPT no son ventas: ni nota ni cobro). `limpiar` = la persona cambió el
    tipo a mano; al abrir un pedido viejo va en falso para no borrarle nada. */
 function pintarDocTipo(limpiar){
-  var tipo=docTipoSel(), sinVenta=(tipo!=='OC');
+  var tipo=docTipoSel(), sinVenta=(tipo!=='OC'), _eraRpt=DOC_TIPO_PINTADO==='RPT';
   /* 🎧 (19/11, revisión de Fable A6) Al pasar un pedido NUEVO a ATC, la fecha que puso el panel solo (`proximoDiaEntrega`) casi nunca es
      lunes o martes: se propone el próximo lunes o martes hábil. Lo que escribió la persona no se toca. */
   try{ if(limpiar && tipo==='ATC' && !EDIT_ID){ var _ff=document.getElementById('f-fecha'); if(_ff && (!_ff.value || _ff.value===proximoDiaEntrega()) && !atcDiaPermitido(_ff.value||'1970-01-05')){
     var _d=proximoDiaEntrega(), _n=0; while(_n++<14 && (!atcDiaPermitido(_d) || !diaHabil(_d))) _d=sigDiaHabil(_d);
-    if(atcDiaPermitido(_d)){ _ff.value=_d; window.PR_AUTO=1; try{ _ff.dispatchEvent(new Event('change',{bubbles:true})); }finally{ window.PR_AUTO=0; } } } } }catch(e){}
+    if(atcDiaPermitido(_d)){ ATC_FECHA_AUTO={ antes:_ff.value, puso:_d }; _ff.value=_d; window.PR_AUTO=1; try{ _ff.dispatchEvent(new Event('change',{bubbles:true})); }finally{ window.PR_AUTO=0; } } } } }catch(e){}
+  /* (01/01) …y al salir de ATC sin que nadie la haya tocado, vuelve la que estaba: un toque por error corría la entrega del pedido unos días. */
+  if(limpiar && tipo!=='ATC' && ATC_FECHA_AUTO && !EDIT_ID){ var _fa=document.getElementById('f-fecha'), _fx=ATC_FECHA_AUTO; ATC_FECHA_AUTO=null;
+    if(_fa.value===_fx.puso){ _fa.value=_fx.antes; window.PR_AUTO=1; try{ _fa.dispatchEvent(new Event('change',{bubbles:true})); }finally{ window.PR_AUTO=0; } } }
   DOC_TIPO_PINTADO=tipo;
   try{ apartoMirar(); }catch(e){}   // ⏳ (14/11, 267) ATC y RPT no apartan: lo apartado para un pedido se suelta
   try{ precioObligPintar(); }catch(e){}   // 💵 (31/10)
@@ -33579,7 +33619,7 @@ function pintarDocTipo(limpiar){
   }
   pintarMotivoAtc(limpiar);
   try{ var _abq=document.getElementById('atc-bloq'); if(_abq){ _abq.hidden=!(tipo==='ATC' && atcProgBloq()); if(!_abq.hidden) _abq.textContent='🔒 '+atcDiaMalTxt('', true); } }catch(e){}   // 🔒 (23/12) se dice antes de que lo llene
-  pintarRpt(limpiar);
+  pintarRpt(limpiar, _eraRpt);
   /* 📦 (propuesta 76) Una ATC o una RPT no llevan «El cliente avisa cuándo»: si estaba tildada, se saca y la fecha (que era la de volver
      a llamar) queda vacía para poner la de entrega. */
   var _avOn=!!((document.getElementById('f-avisa')||{}).checked);
@@ -33885,7 +33925,10 @@ function cotFormMedio(){
   if(!FORM_NUEVO_BASE) return false;
   try{
     var IGN=/^f-(cot-|tienda-suc$|fecha-venta$|rpt-quien$)/;
-    var lim=function(txt){ var a=JSON.parse(txt); a[0]=(a[0]||[]).filter(function(c){ return c && !IGN.test(String(c[0]||'')); }); a[1]=null; a[2]=null; return JSON.stringify(a); };
+    /* (01/01, revisión) …ni el lunes o martes que el panel propone para una ATC (`ATC_FECHA_AUTO`): la ATC vacía preguntaba «a medio llenar». */
+    var lim=function(txt){ var a=JSON.parse(txt); a[0]=(a[0]||[]).filter(function(c){ return c && !IGN.test(String(c[0]||'')); });
+      if(ATC_FECHA_AUTO) a[0].forEach(function(c){ if(c[0]==='f-fecha' && c[1]===ATC_FECHA_AUTO.puso) c[1]=ATC_FECHA_AUTO.antes; });
+      a[1]=null; a[2]=null; return JSON.stringify(a); };
     return lim(formNuevoHuella())!==lim(FORM_NUEVO_BASE);
   }catch(e){ return false; }
 }
@@ -34232,13 +34275,19 @@ function cotVentaPintar(){
     '<button type="button" class="btn btn-ghost btn-sm" style="width:auto" onclick="COT_VENTA=null;cotVentaPintar()">No es de esa cotización</button>';
 }
 /* Lo de la venta de una cotización que está en el formulario (la vendedora, el cliente, el celular y los productos como quedaron), para
-   pasarlo a la venta de tienda (`abrirVentaTienda`): `resetForm` lo borra. */
+   pasarlo a la venta de tienda (`abrirVentaTienda`): `resetForm` lo borra. (01/01) También la nota con su foto, la factura y el cobro con sus
+   comprobantes: se perdían callados. */
+var COT_VENTA_CAMPOS=['f-nota','f-garantia','f-facturar','f-nit','f-obs','f-acuenta','f-saldo','f-cobrado','f-monto1','f-monto2','f-envio'];
 function cotVentaFoto(){
   if(!COT_VENTA) return null;
   var v=function(id){ return String((document.getElementById(id)||{}).value||'').trim(); }, prods=[];
   try{ prods=getProductos(); }catch(e){ prods=[]; }
   var c=cotDe(COT_VENTA.id);
-  return { cv:Object.assign({}, COT_VENTA), vend:v('f-vendedor'), cli:v('f-cliente'), cel:v('f-celular'), prods:prods, tienda:String((c && c.tienda)||'') };
+  var seg={}, mano={}; ['f-pagado','f-metodo','f-banco','f-metodo2','f-banco2','f-envio-cob'].forEach(function(id){ seg[id]=segVal(id); });
+  ['f-saldo','f-cobrado'].forEach(function(id){ mano[id]=!!(document.getElementById(id)||{})._mano; });
+  return { cv:Object.assign({}, COT_VENTA), vend:v('f-vendedor'), cli:v('f-cliente'), cel:v('f-celular'), prods:prods, tienda:String((c && c.tienda)||''),
+    campos:COT_VENTA_CAMPOS.map(function(id){ return [id, v(id)]; }), seg:seg, mano:mano, mixto:MIXTO, comps:compsArr(FORM_COMPS), comps2:compsArr(FORM_COMPS2),
+    notaF:compsArr(FORM_NOTA_FOTOS), nota:Object.assign({}, NOTA_FOTO) };
 }
 function cotVentaReponer(F){
   if(!F) return;
@@ -34252,6 +34301,15 @@ function cotVentaReponer(F){
     F.prods.forEach(function(x){ addProdRow(x.desc, x.medida, x.codigo, x.cant, x.precio); });
     try{ refreshDelButtons(); }catch(e){}
   }
+  F.campos.forEach(function(x){ pon(x[0], x[1]); });
+  FORM_NOTA_FOTOS=F.notaF; NOTA_FOTO=F.nota;   // con su lectura (o lo que todavía está subiendo o leyendo Claude)
+  /* El cobro, en el orden de `editPedido`: primero el método a la vista, después el banco. */
+  segSet('f-pagado', F.seg['f-pagado']); document.getElementById('wrap-nopago').style.display=F.seg['f-pagado']==='SI' ? 'none' : '';
+  FORM_COMPS=F.comps; FORM_COMPS2=F.comps2; MIXTO=F.mixto; segSet('f-metodo', F.seg['f-metodo']); segSet('f-metodo2', F.seg['f-metodo2']);
+  updateMetodoVisibility(); segSet('f-banco', F.seg['f-banco']); segSet('f-banco2', F.seg['f-banco2']);
+  envioCobPoner(F.seg['f-envio-cob']||'NO'); pintarEnvioCobrado();
+  for(var _m in F.mano) document.getElementById(_m)._mano=F.mano[_m];
+  try{ notaFotoPintar(); notaFotoAvisar(); }catch(e){} try{ frqPintar(); }catch(e){}
   COT_VENTA=F.cv; cotVentaPintar();
   try{ TOT_AUTO.toc=true; pintarTotalProds(); }catch(e){}
   try{ celFormPintar(); }catch(e){}
@@ -34713,7 +34771,7 @@ function cotIniciar(){
 }
 /* 🏪 El bloque de la reposición: sucursal de destino en vez de cliente, y afuera todo lo
    que es de una venta a una persona (celular, garantía, factura, precios). */
-function pintarRpt(limpiar){
+function pintarRpt(limpiar, eraRpt){
   var w=document.getElementById('wrap-rpt'); if(!w) return;
   var rpt=(docTipoSel()==='RPT');
   w.style.display = rpt ? '' : 'none';
@@ -34729,6 +34787,12 @@ function pintarRpt(limpiar){
     var fc=document.getElementById('f-cliente');  if(fc) fc.value='';
     var fce=document.getElementById('f-celular'); if(fce) fce.value='';
     ['f-garantia','f-facturar','f-nit'].forEach(function(id){ var e=document.getElementById(id); if(e) e.value=''; });
+    /* (01/01) …y la zona, la dirección y el mapa, que eran de la casa del cliente: `sucursalElegida` respeta lo escrito y el camión iba ahí. */
+    if(!eraRpt && formEsNuevo()){
+      ['f-zona','f-direccion','f-maps'].forEach(function(id){ var e=document.getElementById(id); if(e) e.value=''; });
+      try{ zonaAutoLimpiar(); DEST_AUTO.m=''; destHintPintar(); }catch(e){}
+      sucursalElegida();
+    }
   }
   pintarProdRpt();
   try{ rptVendioPintar(); }catch(e){}   // 📦 (15/11, 305)
@@ -35062,7 +35126,7 @@ function resetForm(){
   try{ notaLeerOlvidar(); }catch(e){}          // 🧾 (mejora 216) lo leído de una nota era del pedido de antes
   try{ notaFotoOlvidar(null); }catch(e){}       // 📷🧾 (11/12) la foto de la nota era del pedido de antes
   BANCO_EXTRA='';                             // era del pedido que se estaba editando
-  document.getElementById('edit-banner').classList.remove('on');
+  ATC_FECHA_AUTO=null; document.getElementById('edit-banner').classList.remove('on');
   /* (30/09, R1-3) Propone el próximo día CON CAMIÓN (sin domingo ni feriado), no «mañana» a secas: la víspera de un feriado
      proponía el feriado y el formulario lo frenaba al guardar. El mínimo sigue siendo mañana. */
   var _ff=document.getElementById('f-fecha'); _ff.min=tomorrowStr(); _ff.value=proximoDiaEntrega();
@@ -35861,6 +35925,7 @@ function palPintar(){
   var on=box.querySelector('.pal-it.on'); if(on && on.scrollIntoView) try{ on.scrollIntoView({block:'nearest'}); }catch(e){}
 }
 function palAbrir(){
+  if(preguntaALaVista()) return;   // (01/01) se abría DETRÁS de la ficha «Revisar pedido» y se escribía a ciegas
   if(PAL.abierta){ var i0=document.getElementById('pal-in'); if(i0) i0.focus(); return; }
   PAL.abierta=true; PAL.sel=0; PAL.previo=document.activeElement;
   var ov=document.createElement('div'); ov.id='pal-ov'; ov.className='pal-ov';
@@ -36838,6 +36903,23 @@ var FX_SALDO_ICO={ hay:['✅','var(--green)','Disponible'], moreno:['📥','var(
   prod:['⏳','var(--blue,#1d4ed8)','En producción'], pedir:['🏭','var(--red)','Hay que producir'], especial:['📐','#1d4ed8','Medida especial'],
   fabcli:['🏭','#1d4ed8','Se fabrica para este pedido'], nofab:['🛑','var(--red)','Ya no se fabrica'], codigo:['🏷️','var(--amber)','Revisá el código'] };
 /* 🎨 (16/11, mejora 392) Lo que lista «Para guardar» de «Tu pedido» (`fxDerPintar`), sacado tal cual a su función: [nombre, listo]. */
+/* (01/01) Lo que `submitPedido` exige del pago que se está cargando: decía «¡Todo listo!» y Guardar frenaba por el método, el banco o el
+   comprobante. Sin pago, nada. Con «SÍ, pagó todo» y sin método ya lo dice «Saldo o pagado». */
+function pagoFormChk(){
+  var si=segVal('f-pagado')==='SI', met=segVal('f-metodo'), o=[];
+  if(!si && !(montoForm('f-acuenta')>0)) return o;
+  if(!si) o.push(['Con qué pagó', !!met]);
+  if(met==='QR') o.push(['Banco', !!segVal('f-banco')]);
+  if(met) o.push(['Comprobante', !faltaComprobanteForm()]);
+  var rb=MIXTO ? pagoRestoPrev() : null;
+  if(MIXTO && !(rb && rb.mx)){
+    var m2=segVal('f-metodo2'), n2=mixtoMonto2(), b2=segVal('f-banco2');
+    o.push(['Segundo pago', !!m2 && n2>0 && n2<mixtoTotalBase()-0.009 && (m2!=='QR' || !!b2) && !(m2===met && (m2!=='QR' || b2===segVal('f-banco'))) && compsArr(FORM_COMPS2).length>0]);
+  }
+  return o;
+}
+/* Una ATC con un día que Guardar no deja (bloqueada, o no es lunes ni martes) y sin la contraseña. */
+function atcDiaFrenaForm(){ return docTipoSel()==='ATC' && !UNLOCKED && atcDiaMal(String((document.getElementById('f-fecha')||{}).value||''), EDIT_ID ? findById(EDIT_ID) : null); }
 function paraGuardarChk(){
   var val=function(id){ return String((document.getElementById(id)||{}).value||'').trim(); };
   var v=val('f-vendedor'), cli=val('f-cliente'), cel=val('f-celular'), zona=val('f-zona'), f=val('f-fecha'), tipo=docTipoSel();
@@ -36847,9 +36929,9 @@ function paraGuardarChk(){
   var chk=cotF ? [['Vendedor',!!v],['Celular',!!celPartes(cel).cel],['Productos',prods.length>0]] : [['Vendedor',!!v],['Cliente',!!cli],['Productos',prods.length>0]];
   if(prods.length && precioObligatorio(v)) chk.push(['Precios', !preciosFaltan(v).some(function(x){ return !(x.her && UNLOCKED); })]);   // 💵 (31/10)
   if(cotF && !(cotLibre() && !val('f-cot-vence'))) chk.push(['Vale hasta', !!fxPasosEstado()[2]]);
-  if(!tienda && !cotF){ chk.push(['Fecha',!!f]); if(tipo!=='RPT') chk.push(['Zona',!!zona]); }
+  if(!tienda && !cotF){ chk.push(['Fecha',!!f && !atcDiaFrenaForm()]); if(tipo!=='RPT') chk.push(['Zona',!!zona]); }
   if(!tienda && !cotF && fxUbicMal()) chk.push(['Ubicación', false]);   // §4ok-E5: solo cuando Guardar la frena
-  if(tipo==='OC' && !lite){ chk.push(['Celular',!!cel && !celFormFalta(v)]); chk.push(['Nota',!!val('f-nota')]); if(notaFotoPide()) chk.push(['Foto de la nota', notaFotoListo()]); if(!cliEsInterno(v)) chk.push(['Saldo o pagado', !!fxPasosEstado(true)[3]]); }
+  if(tipo==='OC' && !lite){ chk.push(['Celular',!!cel && !celFormFalta(v)]); chk.push(['Nota',!!val('f-nota')]); if(notaFotoPide()) chk.push(['Foto de la nota', notaFotoListo()]); if(!cliEsInterno(v)) chk.push(['Saldo o pagado', !!fxPasosEstado(true)[3]]); chk=chk.concat(pagoFormChk()); }
   if(recibioFormHace(v)) chk.push(['Quién recibió el efectivo', !recibioFormFalta(v)]);   // 💵 (07/11) lo mismo que Guardar   // 📱 (§4ok-95) el celular, con WhatsApp como pide Guardar
   if(tipo==='ATC'){                                     // 🎧 (§4lh) lo obligatorio de la ATC, la misma cuenta que `submitPedido`
     var _fa={}; atcFaltan(EDIT_ID ? findById(EDIT_ID) : null).forEach(function(x){ _fa[x.id]=1; });
@@ -36945,6 +37027,10 @@ function gladoCampo(k){
     case 'Nota': return g('f-nota');
     case 'Foto de la nota': return g('nota-foto-box');
     case 'Saldo o pagado': return segVal('f-pagado')==='NO' ? g('f-saldo') : (segVal('f-pagado')==='SI' ? (g('f-metodo')||g('f-pagado')) : g('f-pagado'));
+    case 'Con qué pagó': return g('f-metodo');
+    case 'Banco': return g('f-banco');
+    case 'Comprobante': return g('f-comp-box');
+    case 'Segundo pago': return g('f-metodo2');
     case 'Quién recibió el efectivo': return g('f-recibio-box');
     case 'Garantía o STC': return g('f-atc-tipo');
     case 'Motivo': return g('f-atc-motivo');
@@ -36981,7 +37067,7 @@ function faltaCampoTxt(k){
     case 'Productos': return 'Falta el producto: escribí el nombre o el código y la cantidad (1 o más)';
     case 'Precios': return 'Falta el precio de venta (c/u) de este producto';
     case 'Vale hasta': return 'Falta hasta cuándo vale la cotización';
-    case 'Fecha': return 'Falta la fecha de entrega';
+    case 'Fecha': return atcDiaFrenaForm() ? atcDiaMalTxt(val('f-fecha'), atcReglaNueva(EDIT_ID ? findById(EDIT_ID) : null)) : 'Falta la fecha de entrega';
     case 'Zona': return 'Falta la zona: escribila o pegá la ubicación y se pone sola';
     case 'Ubicación': return 'La ubicación no se entiende o queda fuera de Santa Cruz: pegá el enlace de Google Maps de nuevo';
     case 'Celular': return val('f-celular') ? 'El celular tiene que ser de WhatsApp: 8 números que empiezan con 6, 7 o 57 (ej. 71234567)' : 'Falta el celular del cliente (8 números, ej. 71234567)';
@@ -36990,6 +37076,10 @@ function faltaCampoTxt(k){
     case 'Saldo o pagado':
       if(segVal('f-pagado')==='SI') return segVal('f-metodo') ? 'Falta el monto total cobrado' : 'Falta con qué pagó: tocá Efectivo, QR o Tarjeta';
       return segVal('f-pagado')==='NO' ? 'Falta el saldo por cobrar (lo que falta pagar)' : 'Falta decir si ya pagó: tocá «SÍ, pagó todo» o poné el saldo por cobrar';
+    case 'Con qué pagó': return 'Falta con qué pagó: tocá Efectivo, QR o Tarjeta';
+    case 'Banco': return 'Falta a qué banco entró el QR';
+    case 'Comprobante': return 'Falta la foto del pago: '+nombreComprobante(segVal('f-metodo'));
+    case 'Segundo pago': return 'Falta completar el segundo pago: con qué pagó, cuánto y su foto';
     case 'Quién recibió el efectivo': return 'Falta quién recibió el efectivo: tocá tu nombre o el del chofer que lo cobró';
   }
   return 'Falta: '+String(k||'').toLowerCase();
@@ -37847,9 +37937,10 @@ function fxPasosEstado(sinRecibio){   // sinRecibio: el chip «Saldo o pagado» 
       (lite || tipo!=='OC' || !!val('f-nota')) && notaFotoListo() && (!esRoho(val('f-vendedor')) || !!val('f-oc')) && !atcMal,
     prods,
     tienda || (!!val('f-fecha') && !!val('f-zona') && !fxUbicMal() &&
-      !(tipo==='ATC' && !UNLOCKED && atcDiaMal(val('f-fecha'), EDIT_ID ? findById(EDIT_ID) : null))),   // 🎧 (19/11, Fable A6) lunes o martes, lo mismo que Guardar · §4ok-E5: la ubicación que Guardar frena (no se entiende o fuera de Santa Cruz)
+      !atcDiaFrenaForm()),   // 🎧 (19/11, Fable A6) lunes o martes, lo mismo que Guardar · §4ok-E5: la ubicación que Guardar frena (no se entiende o fuera de Santa Cruz)
     (tipo!=='OC' || lite || cliEsInterno(val('f-vendedor')) || (pag==='SI' ? !!segVal('f-metodo') : (pag==='NO' && (montoForm('f-saldo')>0 || cobroFormCobAparte()>0.009)))) &&
       (!!sinRecibio || !recibioFormFalta(val('f-vendedor'))) &&   // 💵 (07/11) quién recibió el efectivo, lo mismo que Guardar
+      (!!sinRecibio || lite || tipo!=='OC' || pagoFormChk().every(function(c){ return c[1]; })) &&   // (01/01) método, banco y comprobantes, lo mismo que Guardar
       cobroSumaListo(val('f-vendedor'))   // 🧮 (18/11) lo cobrado da con la suma de los productos, lo mismo que Guardar
   ];
 }
@@ -38500,6 +38591,8 @@ function pregunta(texto, o, siFn, noFn){
   preguntar(o).then(function(si){ if(si){ if(siFn) siFn(); } else if(noFn) noFn(); });
   return null;
 }
+/* (01/01) Hay algo por contestar encima de todo: una pregunta, la ficha «Revisar pedido» o el letrerito de «Pedido guardado». */
+function preguntaALaVista(){ return !!document.querySelector('.preg-ov, #fx-escena.on'); }
 function preguntar(o){
   o=o||{};
   return new Promise(function(res){
@@ -61293,6 +61386,7 @@ function saldoAvisoServidorAbrir(rec, saldo, lin, nombres, leido){
     var m=document.getElementById('modal'), box=document.getElementById('modal-box');
     SALDO_MODAL_PREVIO=(m && box && m.classList.contains('on')) ? { html:box.innerHTML, ancha:box.classList.contains('ancha') } : null;
     var id=yo.replace(/'/g,'');
+    try{ fxCerrarEscena(); }catch(e){}   // ⚠️ (01/01) el letrerito «Pedido guardado» la tapaba y su OK la cerraba sin que nadie la leyera
     openModal('<div class="modal-h" data-centro="1" style="background:var(--amber)"><h3>⚠️ Mientras guardabas, otro vendedor vendió lo mismo</h3></div>'+
       '<div class="modal-b" style="font-size:.9rem;line-height:1.5">'+
         '<ul style="margin:0 0 10px 18px">'+items.join('')+'</ul>'+
@@ -85019,7 +85113,7 @@ function tvGuardarProxima(){
   TV_PROXIMA=null;   // si `submitPedido` no lo tomó (otra cosa abierta), que no quede para el próximo guardado
 }
 function tvProximaSeguir(prox, rec){
-  abrirVentaTienda();
+  abrirVentaTienda(false, true);
   var s=document.getElementById('f-tienda-suc'); if(s && prox.suc) s.value=prox.suc;
   var v=document.getElementById('f-vendedor'); if(v && prox.vend){ v.value=prox.vend; try{ applyVendedorLite(); }catch(e){} }
   try{ FORM_NUEVO_BASE=formNuevoHuella(); }catch(e){}   // la tienda y la vendedora las puso el panel: no es «un pedido a medio llenar»
@@ -89740,7 +89834,7 @@ function blokiStockMarcar(v){ try{ var m=JSON.parse(localStorage.getItem(BLOKI_S
 function blokiGolpeClave(o){ return String(o.ic||'')+String(o.t||'')+'#'+(Number(o.n)||0); }
 function blokiGolpeMem(){ try{ return JSON.parse(localStorage.getItem(BLOKI_GOLPE_LS)||'null')||{}; }catch(e){ return {}; } }
 function blokiGolpeTic(){
-  if(!blokiGolpeActivo() || BKG.abierto || document.hidden) return;
+  if(!blokiGolpeActivo() || BKG.abierto || document.hidden || preguntaALaVista()) return;
   try{ if(anuncioGritoAbierto() || anuncioEscribiendo()) return; }catch(e){}
   var mo=document.getElementById('modal'); if(mo && mo.classList.contains('on')) return;   // no interrumpe una ventana abierta (guardar, cobrar…)
   var D=blokiGolpeDatos(); if(!D) return;
