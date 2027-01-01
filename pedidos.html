@@ -33467,6 +33467,7 @@ function pintarCampoOc(roho){
   // El selector no tiene sentido en ROHO: ahí el número lo manda el cliente.
   var wt=document.getElementById('f-doc-tipo'); if(wt) wt.style.display = roho ? 'none' : '';
 }
+var ATC_FECHA_AUTO=null;     // la fecha que había antes de que el panel propusiera el lunes o martes de la ATC
 var DOC_TIPO_PINTADO='OC';   // el tipo que el formulario muestra AHORA (lo deja `pintarDocTipo`): el botón ya cambió cuando llega el clic
 function setDocTipo(){
   /* 🧾 (mejora 251) Sin el servidor 2026-11-14-b, editando un pedido, o si la persona dice «Cancelar» a la pregunta de un pedido a medio
@@ -33504,7 +33505,10 @@ function pintarDocTipo(limpiar){
      lunes o martes: se propone el próximo lunes o martes hábil. Lo que escribió la persona no se toca. */
   try{ if(limpiar && tipo==='ATC' && !EDIT_ID){ var _ff=document.getElementById('f-fecha'); if(_ff && (!_ff.value || _ff.value===proximoDiaEntrega()) && !atcDiaPermitido(_ff.value||'1970-01-05')){
     var _d=proximoDiaEntrega(), _n=0; while(_n++<14 && (!atcDiaPermitido(_d) || !diaHabil(_d))) _d=sigDiaHabil(_d);
-    if(atcDiaPermitido(_d)){ _ff.value=_d; window.PR_AUTO=1; try{ _ff.dispatchEvent(new Event('change',{bubbles:true})); }finally{ window.PR_AUTO=0; } } } } }catch(e){}
+    if(atcDiaPermitido(_d)){ ATC_FECHA_AUTO={ antes:_ff.value, puso:_d }; _ff.value=_d; window.PR_AUTO=1; try{ _ff.dispatchEvent(new Event('change',{bubbles:true})); }finally{ window.PR_AUTO=0; } } } } }catch(e){}
+  /* (01/01) …y al salir de ATC sin que nadie la haya tocado, vuelve la que estaba: un toque por error corría la entrega del pedido unos días. */
+  if(limpiar && tipo!=='ATC' && ATC_FECHA_AUTO && !EDIT_ID){ var _fa=document.getElementById('f-fecha'), _fx=ATC_FECHA_AUTO; ATC_FECHA_AUTO=null;
+    if(_fa.value===_fx.puso){ _fa.value=_fx.antes; window.PR_AUTO=1; try{ _fa.dispatchEvent(new Event('change',{bubbles:true})); }finally{ window.PR_AUTO=0; } } }
   DOC_TIPO_PINTADO=tipo;
   try{ apartoMirar(); }catch(e){}   // ⏳ (14/11, 267) ATC y RPT no apartan: lo apartado para un pedido se suelta
   try{ precioObligPintar(); }catch(e){}   // 💵 (31/10)
@@ -35039,7 +35043,7 @@ function resetForm(){
   try{ notaLeerOlvidar(); }catch(e){}          // 🧾 (mejora 216) lo leído de una nota era del pedido de antes
   try{ notaFotoOlvidar(null); }catch(e){}       // 📷🧾 (11/12) la foto de la nota era del pedido de antes
   BANCO_EXTRA='';                             // era del pedido que se estaba editando
-  document.getElementById('edit-banner').classList.remove('on');
+  ATC_FECHA_AUTO=null; document.getElementById('edit-banner').classList.remove('on');
   /* (30/09, R1-3) Propone el próximo día CON CAMIÓN (sin domingo ni feriado), no «mañana» a secas: la víspera de un feriado
      proponía el feriado y el formulario lo frenaba al guardar. El mínimo sigue siendo mañana. */
   var _ff=document.getElementById('f-fecha'); _ff.min=tomorrowStr(); _ff.value=proximoDiaEntrega();
