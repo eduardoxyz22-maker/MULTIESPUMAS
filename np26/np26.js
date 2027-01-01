@@ -60,7 +60,7 @@ function armar(){
   vf.insertBefore(mk('<div id="np-bar" class="np-bar no-print"></div>'), vf.firstChild);
   new MutationObserver(botones).observe($('f-submit'), { childList:true, characterData:true, subtree:true });
   $('f-acuenta').addEventListener('input', function(e){ if(e.isTrusted || document.activeElement===e.target) ADEL=true; });   // borrar el monto para corregirlo no esconde el campo
-  var act=true; new MutationObserver(function(){ var a=vf.classList.contains('active'); if(a && !act) setTimeout(function(){ try{ fpPintar(); fxFormPintar(); }catch(e){} }, 0); if(!a) sacOlvidar(); act=a; }).observe(vf, { attributes:true, attributeFilter:['class'] });   // al volver de otra pestaña
+  var act=true; new MutationObserver(function(){ var a=vf.classList.contains('active'); if(a && !act) setTimeout(function(){ try{ fpPintar(); fxFormPintar(); }catch(e){} }, 0); if(!a){ sacOlvidar(); if(ABIERTA) ABIERTA(); } act=a; }).observe(vf, { attributes:true, attributeFilter:['class'] });   // al volver de otra pestaña
   iconosCampo(); prefPoner(); vf.addEventListener('keydown', seguirCampo);
   vestir(); if(vacio) FORM_NUEVO_BASE=formNuevoHuella(); ARMADO=true; return true;
 }
@@ -130,8 +130,10 @@ window.addEventListener('scroll', mirar, {passive:true}); window.addEventListene
 /* 🧽 Bloki adentro del pedido: la misma imagen viva se muda de un dibujo al otro (así no arranca de nuevo con cada tecla) */
 var BLO=null; function bloSrc(){ return 'mis25/arte/vendedor.'+(quieto()?'png':'webp')+'?v=1'; }
 function bloPoner(el){ var h=el.querySelector('.np-blo'); if(!h) return; if(!BLO){ BLO=new Image(); BLO.alt=''; BLO.width=92; BLO.height=92; BLO.src=bloSrc(); } h.appendChild(BLO); }
-var DICE={ 'Cliente':'Empecemos por el nombre de tu cliente.', 'Celular':'Poné el celular: ahí le llega la confirmación.', 'Productos':'¿Qué lleva? Escribí el modelo o el código.', 'Zona':'¿A qué zona va? Pegá la ubicación y la pongo sola.', 'Fecha':'Elegí el día: a la izquierda ves los lugares.', 'Turno':'¿Mañana o tarde?', 'Nota':'Falta el N° de tu nota de venta.', 'Foto de la nota':'Sacale una foto a la nota de venta.', 'Saldo o pagado':'¿Cuánto pagó? Tocá una de las tres.', 'Comprobante':'Falta la foto del pago.', 'Con qué pagó':'¿Con qué pagó?', 'Banco':'¿A qué banco entró el QR?', 'Precios':'Poné el precio de cada producto.', 'Quién recibió el efectivo':'¿Quién recibió el efectivo?', 'Ubicación':'Fijate la ubicación: no la puedo leer.', 'Motivo':'¿Por qué reclama? Elegí el motivo.', 'Detalle':'Contá qué le pasa, con tus palabras.', 'Garantía o STC':'¿Es garantía o contra costo?', 'Fecha de compra':'¿Cuándo lo compró?', 'Qué se recoge':'¿Qué se le recoge?', 'Vale hasta':'¿Hasta cuándo vale el precio?', 'Vendedor':'Elegí tu nombre primero.' };
-function dice(falta, o){ if(!falta.length) return '¡Todo listo! Revisalo y guardá.'; var k=falta[0][0]; return DICE[k]||('Falta: '+k.charAt(0).toLowerCase()+k.slice(1)+'.'); }
+var DICE={ 'Cliente':'Empecemos por el nombre de tu cliente.', 'Celular':'Poné el celular: ahí le llega la confirmación.', 'Productos':'¿Qué lleva? Escribí el modelo o el código.', 'Zona':'¿A qué zona va? Pegá la ubicación y la pongo sola.', 'Fecha':'Elegí el día: a la izquierda ves los lugares.', 'Turno':'¿Mañana o tarde?', 'Nota':'Falta el N° de tu nota de venta.', 'Foto de la nota':'Sacale una foto a la nota de venta.', 'Saldo o pagado':'¿Cuánto pagó? Tocá una de las tres.', 'Comprobante':'Falta la foto del pago.', 'Con qué pagó':'¿Con qué pagó?', 'Segundo pago':'Completá el segundo pago: con qué, cuánto y la foto.', 'Banco':'¿A qué banco entró el QR?', 'Precios':'Poné el precio de cada producto.', 'Quién recibió el efectivo':'¿Quién recibió el efectivo?', 'Ubicación':'Fijate la ubicación: no la puedo leer.', 'Motivo':'¿Por qué reclama? Elegí el motivo.', 'Detalle':'Contá qué le pasa, con tus palabras.', 'Garantía o STC':'¿Es garantía o contra costo?', 'Fecha de compra':'¿Cuándo lo compró?', 'Qué se recoge':'¿Qué se le recoge?', 'Vale hasta':'¿Hasta cuándo vale el precio?', 'Vendedor':'Elegí tu nombre primero.' };
+function dice(falta, o){ if(!falta.length) return '¡Todo listo! Revisalo y guardá.'; var k=falta[0][0];
+  if(k==='Fecha' && avisaFormOn()) return '¿Qué día lo volvés a llamar?'; if(k==='Fecha' && docTipoSel()==='ATC' && atcProgBloq() && !UNLOCKED) return 'Programar ATC está bloqueado: avisale a Administración.';
+  if(k==='Saldo o pagado' && segVal('f-pagado')==='SI' && !segVal('f-metodo')) k='Con qué pagó'; return DICE[k]||('Falta: '+k.charAt(0).toLowerCase()+k.slice(1)+'.'); }
 /* ➕➖ la cantidad con dos botones */
 function pasos(){
   [].forEach.call(document.querySelectorAll('#f-productos .prod-cant'), function(q){ if(q.parentNode.classList.contains('np-step')) return;
@@ -167,8 +169,11 @@ function seguirCampo(e){
   s.focus({preventScroll:true}); if(s.select && s.tagName!=='SELECT') try{ s.select(); }catch(_e){} var r=s.getBoundingClientRect(); if(r.top<170 || r.bottom>innerHeight-110) window.scrollTo({ top:window.scrollY+r.top-innerHeight*.36, behavior:quieto()?'auto':'smooth' });
 }
 /* 🧠 Pegar el mensaje del cliente: lee celular, nombre, NIT, ubicación, zona, dirección y productos, y llena SOLO lo vacío. Se lee acá mismo: no sale de este aparato. */
+var NUM={ un:1, una:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6 };
+var SALUDO=/^(?:(?:hola|buen(?:as|os)?(?:\s+(?:d[ií]as?|tardes?|noches?))?|quiero|quisiera|necesito|deseo|busco|dame|ser[ií]an?|son|por\s+favor|(?:un\s+)?pedido(?:\s+de)?)(?![a-záéíóúñ])[\s,.:;!¡¿?\-]*)+/i;
+var PARECE=/\b(?:colch[oó]n(?:es)?|colchonetas?|som+ier(?:es|s)?|almohadas?|s[aá]banas?|protector(?:es)?|respaldar(?:es)?|cabeceras?|cubrecamas?|combos?)(?![a-záéíóúñ])/i;   // (01/01) parece un producto: si no se cargó, se dice
 function leerMensaje(tx){
-  var R={ productos:[] }, t=String(tx||'').replace(/\r/g,''), L=t.split('\n').map(function(x){ return x.trim(); }).filter(Boolean), m;
+  var R={ productos:[], dudas:[] }, t=String(tx||'').replace(/\r/g,''), L=t.split('\n').map(function(x){ return x.trim(); }).filter(Boolean), m;
   if((m=t.match(/https?:\/\/[^\s]*(?:maps|goo\.gl|waze)[^\s]*/i))) R.maps=m[0].replace(/[).,;]+$/,''); else if((m=t.match(/-1[678]\.\d{3,}\s*,\s*-6[234]\.\d{3,}/))) R.maps=m[0]; else if((m=t.match(/\b[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3}\b/))) R.maps=m[0];
   var s=t.replace(/https?:\/\/\S+/g,' '); var sc=s.replace(/\b(?:nit|c\.?i\.?|carnet)\b[^\d\n]{0,6}\d{5,13}/ig,' '); if((m=sc.match(/(?:^|[^\d])(?:\+?591[\s-]?)?([67](?:[\s-]?\d){7})(?!\d)/))) R.celular=m[1].replace(/\D/g,'');
   if((m=s.match(/\b(?:nit|c\.?i\.?|carnet)\b[^\d\n]{0,6}(\d{5,13})/i))) R.nit=m[1];
@@ -176,11 +181,22 @@ function leerMensaje(tx){
   R.cliente=tras(/^(?:cliente|nombre(?:\s+y\s+apellido|\s+completo)?|a nombre de|soy|mi nombre es|recibe)\s*(?:es\s*)?[:\-]?\s+([a-záéíóúñ' ]{4,50})/i); R.facturar=tras(/^(?:factura(?:r)?\s*(?:a(?:\s+nombre\s+de)?)?|raz[oó]n social)\s*[:\-]\s*(.{3,60})/i); if(R.facturar) R.facturar=R.facturar.replace(/\s*[,\-]?\s*\bnit\b.*$/i,'');
   R.direccion=tras(/^(?:direcci[oó]n|dir\.?)\s*[:\-]?\s*(.{5,160})/i) || (L.filter(function(x){ return /^(?:calle|c\/|av\.?|avenida|barrio|b\/|condominio|urbanizaci[oó]n|edificio|entre)\b/i.test(x) && !/https?:/.test(x); })[0]||'');
   R.zona=tras(/^zona\s*[:\-]?\s*(.{3,40})/i); if(!R.zona){ var N=' '+normNombre(s)+' ', best=''; try{ zonasDeLista(STATE).forEach(function(z){ var k=normNombre(z); if(k.length>4 && N.indexOf(' '+k+' ')>=0 && k.length>best.length){ best=k; R.zona=z; } }); }catch(e){} }
-  L.forEach(function(x){ if(/https?:|^(?:cliente|nombre|direcci|dir\b|zona|nit|factur|cel|tel)/i.test(x)) return;
-    var cod=(x.match(/\b(CH\d{3,4}|COLT?\d{3,5})\b/i)||[])[1], med=/\d{2,3}\s*(?:cm)?\s*[x×*]\s*\d{2,3}|\d\s*(?:plz|plaza|pl\b)/i.test(x) ? medidaDeTexto(x) : ''; if((!cod && !med) || x===R.direccion || /^(?:calle|c\/|av\.?|avenida|barrio|b\/|condominio|edificio)\b/i.test(x)) return; var y=x.replace(/^[\-•*·]+\s*/,''), q=1, pr=0, k=y.match(/^(\d{1,2})\s*(?:x\s+|un(?:idad(?:es)?)?\.?\s+|\s+)(?=[a-záéíóúñ])/i); if(k && !/^\d+\s*(?:plz|plaza|pl\b)/i.test(y)){ q=+k[1]; y=y.slice(k[0].length); }
-    y=y.replace(/\b(?:CH\d{3,4}|COLT?\d{3,5})\b/i,' ').replace(/\d{2,3}\s*(?:cm)?\s*[x×*]\s*\d{2,3}\s*(?:cm)?/i,' ').replace(/\d+(?:[.,]\d+)?\s*(?:plz|plazas?|pl)\b\.?/i,' '); if((k=y.match(/\bbs\.?\s*(\d[\d.,]*)/i) || y.match(/(\d[\d.,]*)\s*(?:bs|bolivianos)\b/i))){ pr=parseMonto(k[1].replace(/[.,]+$/,'')); y=y.replace(k[0],' '); }
+  L.forEach(function(x0){ if(/https?:|^(?:cliente|nombre|direcci|dir\b|zona|nit|factur|cel|tel)/i.test(x0)) return;
+    /* (01/01) «1.40x1.90» y «1,40 x 1,90» son 140x190 */
+    var x=x0.replace(/(^|[^\d.,])(\d)[.,](\d{1,2})\s*(?:m|mts?|metros)?\.?\s*(?:[x×*]|por)\s*(\d)(?:[.,](\d{1,2}))?(?![\d.,]*\d)(?:\s*(?:m|mts?|metros)\b)?/gi, function(t, i, a, b, c, d){ a=+a*100+(+(b+'0').slice(0,2)); c=+c*100+(+((d||'')+'00').slice(0,2)); return a>=60 && a<=220 && c>=100 && c<=220 ? i+a+'x'+c : t; });
+    if(x0===R.direccion || /^(?:calle|c\/|av\.?|avenida|barrio|b\/|condominio|edificio)\b/i.test(x)) return;
+    var cod=(x.match(/\b(CH\d{3,4}|COLT?\d{3,5})\b/i)||[])[1], med=/\d{2,3}\s*(?:cm)?\s*[x×*]\s*\d{2,3}|\d\s*(?:plz|plaza|pl\b)/i.test(x) ? medidaDeTexto(x) : '', no=function(){ R.dudas.push(x0); };
+    if(!cod && !med){ if(PARECE.test(x)) no(); return; }
+    var meds=(x.match(/\d{2,3}\s*(?:cm)?\s*[x×*]\s*\d{2,3}/gi)||[]).map(medidaDeTexto); if(meds.some(function(z){ return z!==meds[0]; })){ no(); return; }   // dos productos en un renglón
+    var y=x.replace(/^[\-•*·]+\s*/,'').replace(SALUDO,'').replace(/\b(dos|tres|cuatro|cinco|seis)\b(?=\s+(?:plazas?|unid))|^(una?|dos|tres|cuatro|cinco|seis)\b(?=\s)/gi, function(t){ return NUM[t.toLowerCase()]; }), q=1, pr=0, k=y.match(/^(\d{1,2})\s*(?:x\s+|un(?:idad(?:es)?)?\.?\s+|\s+)(?=[a-záéíóúñ])/i);
+    if(k && !/^\d+\s*(?:plz|plaza|pl\b)/i.test(y)){ q=+k[1]; y=y.slice(k[0].length); }
+    y=y.replace(/\b(?:CH\d{3,4}|COLT?\d{3,5})\b/i,' ').replace(/\d{2,3}\s*(?:cm)?\s*[x×*]\s*\d{2,3}\s*(?:cm)?/gi,' ').replace(/\d+(?:[.,]\d+)?\s*(?:plz|plazas?|pl)\b\.?/i,' ');
+    if((k=y.match(/\bcant(?:idad)?\b\.?\s*[:=]?\s*(\d{1,3})(?![\d.,]*\d)/i) || y.match(/\b(\d{1,3})\s*(?:unid(?:ad(?:es)?)?|unds?|uds?)\b\.?/i))){ q=+k[1]; y=y.replace(k[0],' '); }
+    if((k=y.match(/\bprecio\b\s*(?:de\b|[:=])?\s*(?:bs\.?)?\s*(\d[\d.,]*)(?:\s*(?:bs|bolivianos)\b)?/i) || y.match(/\bbs\.?\s*(\d[\d.,]*)/i) || y.match(/(\d[\d.,]*)\s*(?:bs|bolivianos)\b/i) || y.match(/(\d[\d.,]*)\s*c\/u\b/i))){ pr=parseMonto(k[1].replace(/[.,]+$/,'')); y=y.replace(k[0],' '); }
+    if((k=y.match(/(?:^|\s)[x×]\s*(\d{1,2})\s*[.,;]?\s*$/i))){ q=+k[1]; y=y.replace(k[0],' '); }
     y=y.replace(/\bc\/u\b.*$/i,' ').replace(/\b(?:un|una|dos|de|quiero|necesito|por favor)\b/gi,' ').replace(/[\-–,:;()]+/g,' ').replace(/\s+/g,' ').trim();
-    if(/\bdos\b/i.test(x)) q=Math.max(q,2); if(!cod && y.length<3) return; var u=notaLeerProdUno({ codigo:cod||'', desc:y.toUpperCase(), descripcion:y.toUpperCase(), producto:y.toUpperCase(), medida:med||'', cant:q, cantidad:q, precio:pr, precioUnit:pr, precio_unitario:pr }); if(u && u.desc) R.productos.push(u); });
+    if(/\bdos\b(?!\s+plaza)/i.test(x)) q=Math.max(q,2); if(!cod && y.length<3){ no(); return; } q=Math.max(1,q);
+    var u=notaLeerProdUno({ codigo:cod||'', desc:y.toUpperCase(), descripcion:y.toUpperCase(), producto:y.toUpperCase(), medida:med||'', cant:q, cantidad:q, precio:pr, precioUnit:pr, precio_unitario:pr }); if(u && u.desc) R.productos.push(u); else no(); });
   return R;
 }
 function pegar(){
@@ -189,8 +205,8 @@ function pegar(){
   var card=$('fp-1'); card.parentNode.insertBefore(a, card); var T=a.querySelector('textarea'); T.focus({preventScroll:true}); a.querySelector('.np-peg-x').onclick=function(){ a.remove(); };
   a.querySelector('.np-peg-ok').onclick=function(){ var R=leerMensaje(T.value), H=[], Q=[], caja=a.querySelector('.np-peg-r');
     [['f-cliente',R.cliente,'Cliente'],['f-celular',R.celular,'Celular'],['f-maps',R.maps,'Ubicación'],['f-zona',R.zona,'Zona'],['f-direccion',R.direccion,'Dirección'],['f-facturar',R.facturar,'Facturar a'],['f-nit',R.nit,'NIT']].forEach(function(x){ if(!x[1]) return; if(V(x[0])){ if(normNombre(V(x[0]))!==normNombre(x[1])) Q.push([x[2], x[1]]); return; } poner(x[0], x[1]); H.push([x[2], x[1]]); });
-    if(R.productos.length){ var P=R.productos.map(function(p){ return (p.cant>1?p.cant+' × ':'')+p.desc+(p.medida?' '+p.medida:''); }).join(' · '); if(notaLeerProdsVacios()){ notaLeerPonerProds(R.productos); H.push(['Productos', P]); } else Q.push(['Productos', P]); }
-    seguirTotal(); fxFormPintar(); caja.hidden=false; caja.innerHTML=(H.length ? '<b class="ok">'+ic('CircleCheck')+'Llené '+(H.length===1?'1 dato':H.length+' datos')+'. Fijate que estén bien.</b>' : '<b>'+ic('TriangleAlert')+(Q.length?'Esos datos ya estaban llenos: no cambié nada.':'No encontré datos en ese mensaje.')+'</b>')+'<ul>'+H.map(function(x,i){ return '<li style="--i:'+i+'"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></li>'; }).join('')+Q.map(function(x){ return '<li class="no"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b><small>ya había otro dato: no lo cambié</small></li>'; }).join('')+'</ul>'; };
+    if(R.productos.length){ var P=R.productos.map(function(p){ return p.cant+' × '+p.desc+(p.medida?' '+p.medida:'')+(p.precio>0?' ('+bs(p.precio)+')':''); }).join(' · '); if(notaLeerProdsVacios()){ notaLeerPonerProds(R.productos); H.push(['Productos', P]); } else Q.push(['Productos', P]); }
+    seguirTotal(); fxFormPintar(); caja.hidden=false; caja.innerHTML=(H.length ? '<b class="ok">'+ic('CircleCheck')+'Llené '+(H.length===1?'1 dato':H.length+' datos')+'. Fijate que estén bien.</b>' : '<b>'+ic('TriangleAlert')+(Q.length?'Esos datos ya estaban llenos: no cambié nada.':(R.dudas.length?'No pude cargar nada de ese mensaje.':'No encontré datos en ese mensaje.'))+'</b>')+'<ul>'+H.map(function(x,i){ return '<li style="--i:'+i+'"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></li>'; }).join('')+Q.map(function(x){ return '<li class="no"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b><small>ya había otro dato: no lo cambié</small></li>'; }).join('')+R.dudas.map(function(x){ return '<li class="no"><span>No entendí</span><b>'+esc(x)+'</b><small>cargá ese producto a mano</small></li>'; }).join('')+'</ul>'; };
 }
 /* 👤 (31/12, dueño: «eso es solo para Eduardo, no para los vendedores») */
 function puedePegar(){ var t=tipoAhora(); return !EDIT_ID && (t==='OC'||t==='COT') && /\bEDUARDO\b/.test(normNombre(V('f-vendedor')).toUpperCase()); }
@@ -241,6 +257,7 @@ function pintar(){
   if(!armar()) return;
   document.documentElement.classList.add('np26');
   if(EDIT_ID!==pintar._e){ pintar._e=EDIT_ID; sacOlvidar(); ADEL=false; ['np-gar','np-fac'].forEach(function(i){ $(i)._mano=null; }); }
+  if(docTipoSel()!=='OC'){ ADEL=false; ANT=null; }   // (01/01) el cobro se borró al cambiar de tipo: «Dejó un adelanto» no queda marcado con 0
   barra(); botones(); vestir(); camCel(); pasos(); zonas(); mirar(); if($('np-peg') && !puedePegar()) $('np-peg').remove();
   var ti=!!VENTA_TIENDA, t3=document.querySelector('#fp-3 .fp-cab b'), n3=ti?'Garantía y factura':(docTipoSel()==='ATC'?'Recojo':'Entrega'); if(t3.textContent!==n3) t3.textContent=n3;
   var s0=document.querySelector('#np-tres [data-q="0"] small'), n0=ti?'queda debiendo':'paga al recibir'; if(s0.textContent!==n0) s0.textContent=n0;
@@ -297,7 +314,10 @@ function camCel(){
   var e=$('np-camm'); if(!e) return; var f=V('f-fecha'), t=normTurno(segVal('f-turno')||''), av=false; try{ av=avisaFormOn(); }catch(x){}
   var l=(!fxAncho() && !av && !VENTA_TIENDA && f && t && !diaCerrado(f)) ? limTurno(f,t) : 0; e.hidden=!(l>0); if(l>0) html(e, camion(f, t, l, cuposUsadosTurno(f,t)));
 }
-function elegirDia(f, t){ var i=$('f-fecha'); if(i.value!==f) poner('f-fecha', f); clic('f-turno', t);
+function elegirDia(f, t){ var i=$('f-fecha'); if(i.value!==f) poner('f-fecha', f);
+  /* (01/01) Con «El cliente avisa cuándo» ese día es el de volver a llamar: decía «Entrega: …» y se guardaba sin fecha ni cupo. */
+  if(avisaFormOn()){ toast('Lo vas a llamar el '+dia(f).toLowerCase()+': no ocupa lugar en el camión. Si ya eligió ese día, sacá el tilde de «El cliente avisa cuándo».','ok',8000); return; }
+  clic('f-turno', t);
   var l=limTurno(f,t), u=cuposUsadosTurno(f,t), pv=EDIT_ID?findById(EDIT_ID):null, ya=pv && pv.fecha===f && normTurno(pv.turno)===t, q=l-u-(ya?0:1); if(l>0 && q>=0 && segVal('f-turno')===t) toast('Entrega: '+dia(f).toLowerCase()+', '+(t==='PM'?'tarde':'mañana')+'. '+(q===0?'Con el tuyo se completa el camión.':(q===1?'Queda 1 lugar más.':'Quedan '+q+' lugares más.')),'ok'); }
 
 /* ───────── a la derecha: tu pedido, en vivo ───────── */
@@ -394,7 +414,14 @@ function ir(k){
 }
 function cero(){
   var b=$('f-submit'); if(b && b.disabled){ toast('Hay un pedido enviándose. Esperá el resultado.','err',5000); return; }
-  var r=confirmarReemplazoForm(function(){ cero(); }); if(r!==true) return; resetForm(); OK=''; ADEL=false; pintar(); window.scrollTo({ top:0, behavior:'smooth' });
+  var tie=!!VENTA_TIENDA, tipo=docTipoSel(), suc=V('f-tienda-suc');   // (01/01) queda vacío lo MISMO que estaba cargando, no un pedido a domicilio
+  if(cotFormMedio()){
+    if(preguntaYa('Se borra lo que escribiste y las imágenes sin guardar.\n\nAceptar: vaciar el formulario.\nCancelar: seguir como está.', { icono:'🧹', aviso:true, titulo:'¿Vaciar el formulario?',
+      lineas:['Se borra lo que escribiste y las imágenes sin guardar.'], no:'Seguir como está', si:'Sí, vaciarlo', peligro:true }, cero)!==true) return;
+    descartarImagenesSinPegar(); }
+  resetForm(); OK=''; ADEL=false;
+  if(tie){ VENTA_TIENDA=true; pintarModoTienda(); if(suc) $('f-tienda-suc').value=suc; } else if(tipo!=='OC'){ segSet('f-doc-tipo', tipo); setDocTipo(); }
+  pintar(); window.scrollTo({ top:0, behavior:'smooth' });
 }
 /* lo que `resetForm` no sabe: un pedido nuevo arranca sin adelanto elegido, con garantía y factura cerradas y sin nada confirmado */
 function nuevo(){ sacOlvidar(); if($('np-peg')) $('np-peg').remove(); ADEL=false; ANT=null; OK=''; if(ARMADO) ['np-gar','np-fac'].forEach(function(i){ $(i)._mano=null; }); }
