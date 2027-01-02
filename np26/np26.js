@@ -80,7 +80,8 @@ function tipos(){
   var c=$('f-doc-tipo'); if(!c) return; var t=c.querySelector('[data-val="TIENDA"]'), q=c.querySelector('[data-val="COT"]'), cot=docTipoSel()==='COT', ti=!!VENTA_TIENDA;
   if(!t){ t=document.createElement('button'); t.type='button'; t.setAttribute('data-val','TIENDA'); t.title='El cliente se lo lleva del local: sin fecha de entrega ni cupo'; t.textContent='Venta de tienda'; t.addEventListener('click', aTienda); c.appendChild(t); }
   if(q) q.hidden=!cot; t.hidden=cot || (!!EDIT_ID && !ti); c.classList.toggle('es-tienda', ti); c.classList.toggle('tres', t.hidden && !cot);
-  [].forEach.call(c.querySelectorAll('button'), function(b){ var on=b===t ? ti : (!ti && b.classList.contains('active')); b.setAttribute('aria-pressed', on?'true':'false'); });
+  var SUB={ OC:['Entrega a domicilio','Una venta que se entrega en la casa del cliente: lleva día, turno y dirección'], ATC:['Reclamo o garantía','Atención al cliente: se recoge, se repara y se devuelve'], RPT:['Reposición de tienda','Pedir productos a fábrica para tu tienda: no es una venta'], TIENDA:['Se lo lleva ahora','El cliente se lo lleva del local: sin fecha de entrega ni cupo'], COT:['Precio para pensarlo','Para el cliente que pide precio: no es una venta ni aparta stock'] };
+  [].forEach.call(c.querySelectorAll('button'), function(b){ var u=SUB[b.getAttribute('data-val')]; if(u && !b.hasAttribute('data-s')){ b.setAttribute('data-s', u[0]); b.title=u[0]+'. '+u[1]; } var on=b===t ? ti : (!ti && b.classList.contains('active')); b.setAttribute('aria-pressed', on?'true':'false'); });
 }
 function vestir(){
   tipos();

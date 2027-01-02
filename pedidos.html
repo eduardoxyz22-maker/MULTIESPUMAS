@@ -37989,7 +37989,7 @@ function fpArmar(){
    (los campos se mudan, no se copian), dibuja los costados y agrega UNA cosa: la ficha «Revisar pedido» antes de guardar (`NP26.revisar`, desde `submitPedido`).
    Las reglas, las preguntas y el guardado son los de siempre. Si no baja o falla, queda el formulario de antes y se guarda sin ficha.
    ⚠️ Al cambiar algo de esa carpeta, subir `NP26_V`. En Playwright apagado salvo `NP26_PRUEBA`. `tests/test_np26.js`. */
-var NP26_V='20270102g', NP26_PIDE=0, NP26_MAL=false;
+var NP26_V='20270102h', NP26_PIDE=0, NP26_MAL=false;
 function np26Va(){ try{ return !NP26_MAL && fpActivo() && vdVa('NP26_PRUEBA'); }catch(e){ return false; } }
 function np26On(){ return !!window.NP26 && np26Va(); }
 function np26Listo(){ return np26On() && NP26.armado(); }
