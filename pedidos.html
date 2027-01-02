@@ -3490,7 +3490,7 @@ body.bkg-tiembla > .header, body.bkg-tiembla > .nav, body.bkg-tiembla > .wrap{an
      · octubre → Halloween · noviembre → Todos Santos (estilo Coco) · 1 al 30 de diciembre → Navidad (§4nc)
      · 31/12 al 1/1 → Año Nuevo (02/01/2027, dueño: «YA ESTAMOS EN ENERO y sigue en festejo») · de jueves de comadres al martes de Carnaval (52 a 47 días antes de la Pascua de cada año) → Carnaval
      · 20 al 27 de mayo → Día de la Madre · 1 al 7 de agosto → 6 de Agosto · 18 al 24 de septiembre → 24 de Septiembre
-     · los demás días → Espuma. Para ver uno cualquier día: `?tema=todos-santos` (o carnaval, madre, patria, santa-cruz, anio-nuevo,
+     · 2 al 31 de enero → Enero, «Vuelta a ruta» (diseño de Jarvis) · los demás días → Espuma. Para ver uno cualquier día: `?tema=todos-santos` (o carnaval, madre, patria, santa-cruz, anio-nuevo,
        halloween, navidad, espuma) al final de la dirección. Para otro año no hay que tocar nada. */
   /* 🎆 (24/12, Jarvis K44) `temaDeFecha(ms)` = el tema del mes de ese día: la página abierta de un día para el otro lo vuelve a mirar (`temaDiaTic`). */
   var BF_DIAS=[-14, 3];
@@ -3501,7 +3501,7 @@ body.bkg-tiembla > .header, body.bkg-tiembla > .nav, body.bkg-tiembla > .wrap{an
   var antesPascua=Math.round((pascua(y)-Date.UTC(y,m,dd))/864e5);
     var t = m===9 ? 'halloween' : m===10 ? 'todos-santos' : ((m===11&&(dd===31||(y===2026&&dd>=28)))||(m===0&&dd<=1)) ? 'anio-nuevo' : m===11 ? 'navidad'
           : (antesPascua>=47&&antesPascua<=52) ? 'carnaval' : (m===4&&dd>=20&&dd<=27) ? 'madre' : (m===7&&dd<=7) ? 'patria'
-          : (m===8&&dd>=18&&dd<=24) ? 'santa-cruz' : 'espuma';
+          : (m===8&&dd>=18&&dd<=24) ? 'santa-cruz' : m===0 ? 'enero' : 'espuma';
     return t;
   };
   /* 🛍️ BLACK FRIDAY (muestra del 13/11): el viernes después del cuarto jueves de noviembre (27/11/2026, 26/11/2027). Qué días va lo decide el
@@ -3546,7 +3546,7 @@ body.bkg-tiembla > .header, body.bkg-tiembla > .nav, body.bkg-tiembla > .wrap{an
   /* 🪟 (30/10, §4ny) La barra de la ventana del panel instalado (y la caja de los botones de Windows sin barra) toma el color oscuro del
      encabezado del tema. Un tema nuevo va acá también (si no, queda el de Espuma). */
   var BARRA={ halloween:'#1a0b2e', 'todos-santos':'#1e0a35', navidad:'#0b3b2c', 'anio-nuevo':'#0b1d3a', carnaval:'#5b21b6', madre:'#831843',
-    patria:'#7f1d1d', 'santa-cruz':'#064e3b', 'black-friday':'#0a0a0a', espuma:'#0f4c5c' };
+    patria:'#7f1d1d', 'santa-cruz':'#064e3b', 'black-friday':'#0a0a0a', espuma:'#0f4c5c', enero:'#0b2f45' };
   var mtc=document.querySelector('meta[name="theme-color"]'); if(mtc) mtc.setAttribute('content', BARRA[t]||BARRA.espuma);
   /* 🎸 En noviembre, la melodía (archivo aparte: lo usan el panel y el dashboard). */
   /* 🔇 (13/11, dueño: «quitá la música de ingreso, ya pasó el día de los muertos») Solo el 1 y el 2 de noviembre (o viéndolo con ?tema=todos-santos). */
@@ -3666,15 +3666,15 @@ html:is(#_,.cab3d) .logo-h{ font-family:SoraCab,Inter,sans-serif; letter-spacing
   html:is(#_,.cab3d) #tab-bot#tab-bot .t-ic{ position:relative; overflow:visible; background:radial-gradient(circle at 48% 60%,#71ceea38 0%,#387f9d12 54%,transparent 73%); box-shadow:none; }
   html:is(#_,.cab3d) #tab-bot .t-ic::before{ content:''; position:absolute; inset:-8%; background:var(--ic-bot) center/contain no-repeat; filter:saturate(1.2) drop-shadow(0 1.35px 1px #001f397a); transform-origin:50% 64%; }
   /* con el fondo oscuro del mes: verde pino y dorado (los otros temas oscuros, en su negro) */
-  html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo){ --p1:#184535eb; --p2:#0c3127fa; --p3:#092921ef; --p4:#041d16; }
+  html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo,.v-noche-dic.tema-enero){ --p1:#184535eb; --p2:#0c3127fa; --p3:#092921ef; --p4:#041d16; }
   html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday){ --p1:#2a2622eb; --p2:#171412fa; --p3:#100e0cef; --p4:#050403; } html:is(#_,.cab3d).v-noche-dic.tema-anio-nuevo{ --p1:#1b2750eb; --p2:#0f1836fa; --p3:#0b122bef; --p4:#050818; }
-  html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo) .nav button[id]:not(.active){ color:#f7fffa; border-color:#d9f7e58a #c6e4c94f #95baa858; text-shadow:0 1px 2px #06291c;
+  html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo,.v-noche-dic.tema-enero) .nav button[id]:not(.active){ color:#f7fffa; border-color:#d9f7e58a #c6e4c94f #95baa858; text-shadow:0 1px 2px #06291c;
     background:linear-gradient(173deg,#ffffff14,#fff0 53%), linear-gradient(166deg,var(--p1),var(--p2) 60%,var(--p3)); box-shadow:inset 0 1px 1px #ffffff16, inset 0 -2px 4px #04160e21, 0 2px 0 var(--p4), 0 5px 9px -3px #010e0b94; }
-  html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo) .nav button[id]:not(.active) .t-ic{ color:#ffdb83; background:linear-gradient(154deg,#ffffff24,#ffffff0c); box-shadow:inset 0 1px 1px #e6f7d836, 0 1px 2px #01160d66; }
+  html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo,.v-noche-dic.tema-enero) .nav button[id]:not(.active) .t-ic{ color:#ffdb83; background:linear-gradient(154deg,#ffffff24,#ffffff0c); box-shadow:inset 0 1px 1px #e6f7d836, 0 1px 2px #01160d66; }
   /* 💡 (22/12, dueño: «al pasar el mouse o seleccionar un icono no debería alumbrar su color») cada una alumbra con el color de SU sección */
-  html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo) .nav button[id]:not(.active):is(:hover,:active){ color:#fff; border-color:var(--c1); background:linear-gradient(173deg,#ffffff1f,#fff0 53%), linear-gradient(160deg,color-mix(in srgb,var(--c2) 62%,#0c3127),color-mix(in srgb,var(--c2) 34%,#092921));
+  html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo,.v-noche-dic.tema-enero) .nav button[id]:not(.active):is(:hover,:active){ color:#fff; border-color:var(--c1); background:linear-gradient(173deg,#ffffff1f,#fff0 53%), linear-gradient(160deg,color-mix(in srgb,var(--c2) 62%,#0c3127),color-mix(in srgb,var(--c2) 34%,#092921));
     box-shadow:inset 0 1px #ffffff33, 0 3px 0 color-mix(in srgb,var(--c2) 45%,#031410), 0 9px 16px -3px #011810b0, 0 0 20px -1px color-mix(in srgb,var(--c1) 75%,transparent); }
-  html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo) .nav button[id]:not(.active):is(:hover,:active) .t-ic{ color:color-mix(in srgb,var(--c1) 55%,#fff); background:color-mix(in srgb,var(--c1) 24%,transparent); box-shadow:0 0 12px -1px var(--c1); }
+  html:is(#_,.cab3d):is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo,.v-noche-dic.tema-enero) .nav button[id]:not(.active):is(:hover,:active) .t-ic{ color:color-mix(in srgb,var(--c1) 55%,#fff); background:color-mix(in srgb,var(--c1) 24%,transparent); box-shadow:0 0 12px -1px var(--c1); }
   html:is(#_,.cab3d) .nav .nx-tb{ top:-9px; right:-7px; min-width:22px; height:22px; border:2px solid #fff; }
 }
 @media(min-width:701px) and (hover:hover) and (pointer:fine){
@@ -4004,8 +4004,8 @@ html.wco #modal-box.alta{ max-height:calc(calc(100vh / var(--vz,1)) - 40px - var
    ⚠️ Un texto NUEVO que vaya directo sobre la tarjeta grande o sobre el fondo necesita su color claro también con estos dos temas. */
 html.v-noche-dic.tema-navidad, html.v-noche-dic.tema-navidad body{ background:#06140f; }
 html.v-noche-dic.tema-anio-nuevo, html.v-noche-dic.tema-anio-nuevo body{ background:#070b1f; }
-html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) body{ background:transparent; }
-html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo){ --sh-card:0 10px 28px -14px rgba(0,0,0,.7); --sh-soft:0 18px 44px -20px rgba(0,0,0,.75); }
+html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) body{ background:transparent; }
+html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero){ --sh-card:0 10px 28px -14px rgba(0,0,0,.7); --sh-soft:0 18px 44px -20px rgba(0,0,0,.75); }
 html.v-noche-dic.tema-navidad body::before{ content:''; position:fixed; inset:0; z-index:-1; pointer-events:none; background:
   url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'420'%20height%3D'420'%20viewBox%3D'0%200%20420%20420'%3E%0A%3Cg%20stroke%3D'%23e8f6ff'%20stroke-width%3D'1.4'%20stroke-linecap%3D'round'%20fill%3D'none'%20opacity%3D'.28'%3E%0A%20%3Cg%20transform%3D'translate(70%2080)'%3E%3Cpath%20d%3D'M0%20-11V11M-9.5%20-5.5L9.5%205.5M-9.5%205.5L9.5%20-5.5M-3%20-8L0%20-5L3%20-8M-3%208L0%205L3%208'%2F%3E%3C%2Fg%3E%0A%20%3Cg%20transform%3D'translate(300%2060)%20scale(.8)'%3E%3Cpath%20d%3D'M0%20-11V11M-9.5%20-5.5L9.5%205.5M-9.5%205.5L9.5%20-5.5M-3%20-8L0%20-5L3%20-8M-3%208L0%205L3%208'%2F%3E%3C%2Fg%3E%0A%20%3Cg%20transform%3D'translate(220%20250)%20scale(1.15)'%3E%3Cpath%20d%3D'M0%20-11V11M-9.5%20-5.5L9.5%205.5M-9.5%205.5L9.5%20-5.5M-3%20-8L0%20-5L3%20-8M-3%208L0%205L3%208'%2F%3E%3C%2Fg%3E%0A%20%3Cg%20transform%3D'translate(50%20320)%20scale(.9)'%3E%3Cpath%20d%3D'M0%20-11V11M-9.5%20-5.5L9.5%205.5M-9.5%205.5L9.5%20-5.5M-3%20-8L0%20-5L3%20-8M-3%208L0%205L3%208'%2F%3E%3C%2Fg%3E%0A%20%3Cg%20transform%3D'translate(370%20340)%20scale(.75)'%3E%3Cpath%20d%3D'M0%20-11V11M-9.5%20-5.5L9.5%205.5M-9.5%205.5L9.5%20-5.5M-3%20-8L0%20-5L3%20-8M-3%208L0%205L3%208'%2F%3E%3C%2Fg%3E%0A%3C%2Fg%3E%0A%3Cg%20opacity%3D'.22'%20fill%3D'none'%20stroke-width%3D'1.5'%3E%0A%20%3Cg%20transform%3D'translate(160%20150)%20rotate(-12)'%20stroke%3D'%23fde68a'%3E%3Cpath%20d%3D'M0%20-14L10%208H-10Z'%2F%3E%3Cpath%20d%3D'M0%20-6L7%2010H-7Z'%20opacity%3D'.7'%2F%3E%3Cpath%20d%3D'M0%2010V14'%2F%3E%3C%2Fg%3E%0A%20%3Cg%20transform%3D'translate(390%20200)%20rotate(10)'%20stroke%3D'%23f87171'%3E%3Ccircle%20r%3D'7'%2F%3E%3Cpath%20d%3D'M-2%20-9h4v3h-4z'%2F%3E%3C%2Fg%3E%0A%20%3Cg%20transform%3D'translate(110%20400)%20rotate(-6)'%20stroke%3D'%2386efac'%3E%3Crect%20x%3D'-9'%20y%3D'-7'%20width%3D'18'%20height%3D'14'%20rx%3D'2'%2F%3E%3Cpath%20d%3D'M0%20-7V7M-9%20-1H9'%2F%3E%3Cpath%20d%3D'M0%20-7c-4%20-6%20-9%20-2%200%200c9%20-2%204%20-6%200%200'%2F%3E%3C%2Fg%3E%0A%20%3Cg%20transform%3D'translate(320%20150)'%20stroke%3D'%23f87171'%3E%3Ccircle%20r%3D'5.5'%2F%3E%3C%2Fg%3E%0A%3C%2Fg%3E%0A%3Cg%20fill%3D'%23fde68a'%3E%0A%20%3Cpath%20d%3D'M200%2030l1.4%203.6%203.6%201.4-3.6%201.4-1.4%203.6-1.4-3.6-3.6-1.4%203.6-1.4z'%20opacity%3D'.55'%2F%3E%0A%20%3Cpath%20d%3D'M30%20190l1.1%202.9%202.9%201.1-2.9%201.1-1.1%202.9-1.1-2.9-2.9-1.1%202.9-1.1z'%20opacity%3D'.45'%2F%3E%0A%20%3Cpath%20d%3D'M260%20380l1.3%203.2%203.2%201.3-3.2%201.3-1.3%203.2-1.3-3.2-3.2-1.3%203.2-1.3z'%20opacity%3D'.5'%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20fill%3D'%23ffffff'%3E%3Ccircle%20cx%3D'30'%20cy%3D'30'%20r%3D'1.3'%20opacity%3D'.5'%2F%3E%3Ccircle%20cx%3D'140'%20cy%3D'20'%20r%3D'1'%20opacity%3D'.4'%2F%3E%3Ccircle%20cx%3D'260'%20cy%3D'120'%20r%3D'1.4'%20opacity%3D'.5'%2F%3E%0A%20%3Ccircle%20cx%3D'390'%20cy%3D'30'%20r%3D'1.1'%20opacity%3D'.45'%2F%3E%3Ccircle%20cx%3D'100'%20cy%3D'220'%20r%3D'1.2'%20opacity%3D'.4'%2F%3E%3Ccircle%20cx%3D'350'%20cy%3D'280'%20r%3D'1.3'%20opacity%3D'.45'%2F%3E%0A%20%3Ccircle%20cx%3D'180'%20cy%3D'330'%20r%3D'1'%20opacity%3D'.35'%2F%3E%3Ccircle%20cx%3D'20'%20cy%3D'260'%20r%3D'1.2'%20opacity%3D'.4'%2F%3E%3Ccircle%20cx%3D'300'%20cy%3D'410'%20r%3D'1'%20opacity%3D'.35'%2F%3E%3Ccircle%20cx%3D'410'%20cy%3D'120'%20r%3D'1.2'%20opacity%3D'.45'%2F%3E%3C%2Fg%3E%0A%3C%2Fsvg%3E") 0 0/420px 420px repeat,
   radial-gradient(1200px 520px at 50% 112%, rgba(253,224,71,.16), rgba(0,0,0,0) 70%),
@@ -4019,7 +4019,7 @@ html.v-noche-dic.tema-anio-nuevo body::before{ content:''; position:fixed; inset
   radial-gradient(800px 420px at 100% 10%, rgba(103,232,249,.12), rgba(0,0,0,0) 70%),
   linear-gradient(180deg,#060a1c 0%,#0b1230 60%,#121638 100%); }
 /* El reflejo del encabezado (el mismo degradé dado vuelta, más oscuro, que se desvanece hacia la noche: como en los otros temas oscuros). */
-html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) body::after{ content:''; position:fixed; left:0; right:0; top:var(--hdr-h,0px); height:var(--hdr-h,0px); z-index:-1; pointer-events:none;
+html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) body::after{ content:''; position:fixed; left:0; right:0; top:var(--hdr-h,0px); height:var(--hdr-h,0px); z-index:-1; pointer-events:none;
   background:var(--grad-header); background-size:300% 300%; animation:grad-move 14s ease infinite; transform:scaleY(-1); filter:brightness(.62) saturate(1.05);
   -webkit-mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.75) 35%,transparent 100%); mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.75) 35%,transparent 100%); }
 /* La nieve que cae despacio (3 capas de copitos; el dibujo se repite cada 720 px, lo que baja en un minuto). */
@@ -4031,14 +4031,14 @@ html.v-noche-dic.tema-navidad::after{ content:''; position:fixed; left:0; right:
 @keyframes nv-cae-fondo{ from{ transform:translateY(0); } to{ transform:translateY(720px); } }
 html.v-noche-dic.tema-navidad .header{ box-shadow:0 8px 26px rgba(2,12,8,.55); }
 html.v-noche-dic.tema-anio-nuevo .header{ box-shadow:0 8px 26px rgba(2,4,18,.55); }
-html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .footer{ color:#e7e5e4; }
-html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .footer a{ color:#fde68a; }
+html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .footer{ color:#e7e5e4; }
+html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .footer a{ color:#fde68a; }
 @media(min-width:701px){
   html.v-noche-dic.tema-navidad .nav button[id]:not(.active){ background:rgba(6,24,18,.6); border-color:rgba(253,230,138,.4); color:#f0fdf4; }
   html.v-noche-dic.tema-anio-nuevo .nav button[id]:not(.active){ background:rgba(8,12,34,.6); border-color:rgba(250,204,21,.42); color:#eef2ff; }
-  html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .nav button[id]:not(.active) .ico-b{ background:rgba(255,255,255,.1); }
-  html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .nav button[id]:not(.active) .ico-b svg{ stroke:#fde68a; }
-  html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) #tab-bot:not(.active) .t-ic{ background:rgba(255,255,255,.1); }
+  html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .nav button[id]:not(.active) .ico-b{ background:rgba(255,255,255,.1); }
+  html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .nav button[id]:not(.active) .ico-b svg{ stroke:#fde68a; }
+  html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) #tab-bot:not(.active) .t-ic{ background:rgba(255,255,255,.1); }
   html.v-noche-dic.tema-navidad .nav button[id]:hover:not(.active){ background:rgba(16,48,36,.85); border-color:#fde68a; color:#fff; }
   html.v-noche-dic.tema-anio-nuevo .nav button[id]:hover:not(.active){ background:rgba(22,30,70,.85); border-color:#fde68a; color:#fff; }
 }
@@ -4047,21 +4047,42 @@ html.v-noche-dic.tema-navidad :is(#view-mis, #view-conta, #view-atc, #view-bot, 
   background:rgba(6,24,18,.5); border-color:rgba(253,230,138,.32); box-shadow:0 18px 44px -24px rgba(0,0,0,.8); }
 html.v-noche-dic.tema-anio-nuevo :is(#view-mis, #view-conta, #view-atc, #view-bot, #view-chofer) > .card, html.v-noche-dic.tema-anio-nuevo #admin-content > .card{
   background:rgba(8,12,34,.5); border-color:rgba(250,204,21,.32); box-shadow:0 18px 44px -24px rgba(0,0,0,.8); }
-html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .af-g .af-gt{ color:#fde68a; }
-html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) :is(.af-g > i, #adm-mas > div > span){ color:#d6d3d1 !important; }
-html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .af-ley span{ color:#e7e5e4; }
-html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) :is(#mis-borradores > div:not(.kx), #view-mis > .card > div:not(.u7) > b){ color:#e7e5e4 !important; }
-html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .tcol-tip{ color:#d6d3d1; }
-html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) #view-atc :is(.atv-mot, .atc-tipos) .atv-t{ color:#fafaf9; }
-html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) #view-atc :is(.atv-mot, .atc-tipos) .atv-t small{ color:#d6d3d1; }
-html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) :is(.adm-cam-tit b, .bot-cab b){ color:#fde68a; }
-html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) :is(.adm-cam-tit small, .adm-volver span, .bot-cab span){ color:#d6d3d1; }
-html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) :is(#pedidos-empty, #mis-empty, #bot-vacio, #atc-empty, #cta-empty, #cho-empty):not(.u7){ color:#e7e5e4; }
-html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .cx-kt b{ color:#fde68a; } html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .cx-kt span{ color:#e7e5e4; }
-html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .pix-grupo b{ color:#fde68a; } html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .pix-grupo span{ color:#d6d3d1; }
-html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .pix-grupo{ border-top-color:rgba(253,230,138,.35); }
-html.af-peg-on.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) #adm-fichas .af-gr > .af-g{ background:rgba(10,20,18,.9); box-shadow:0 8px 18px -12px rgba(0,0,0,.7); }
-@media(prefers-reduced-motion:reduce){ html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) body::after, html.v-noche-dic.tema-navidad::after{ animation:none !important; } }
+html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .af-g .af-gt{ color:#fde68a; }
+html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) :is(.af-g > i, #adm-mas > div > span){ color:#d6d3d1 !important; }
+html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .af-ley span{ color:#e7e5e4; }
+html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) :is(#mis-borradores > div:not(.kx), #view-mis > .card > div:not(.u7) > b){ color:#e7e5e4 !important; }
+html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .tcol-tip{ color:#d6d3d1; }
+html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) #view-atc :is(.atv-mot, .atc-tipos) .atv-t{ color:#fafaf9; }
+html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) #view-atc :is(.atv-mot, .atc-tipos) .atv-t small{ color:#d6d3d1; }
+html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) :is(.adm-cam-tit b, .bot-cab b){ color:#fde68a; }
+html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) :is(.adm-cam-tit small, .adm-volver span, .bot-cab span){ color:#d6d3d1; }
+html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) :is(#pedidos-empty, #mis-empty, #bot-vacio, #atc-empty, #cta-empty, #cho-empty):not(.u7){ color:#e7e5e4; }
+html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .cx-kt b{ color:#fde68a; } html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .cx-kt span{ color:#e7e5e4; }
+html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .pix-grupo b{ color:#fde68a; } html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .pix-grupo span{ color:#d6d3d1; }
+html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .pix-grupo{ border-top-color:rgba(253,230,138,.35); }
+html.af-peg-on.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) #adm-fichas .af-gr > .af-g{ background:rgba(10,20,18,.9); box-shadow:0 8px 18px -12px rgba(0,0,0,.7); }
+@media(prefers-reduced-motion:reduce){ html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) body::after, html.v-noche-dic.tema-navidad::after{ animation:none !important; } }
+/* 🌅 ENERO · «VUELTA A RUTA» (02/01/2027, diseño de Jarvis, Drive «27 · Enero»; dueño: «jarvis te pasará el diseño del nuevo panel»). Del 2 al 31 de enero:
+   arriba Santa Cruz al amanecer con el camión (`enero/ruta.js`) y la página en azul petróleo, con las reglas de letra clara de Navidad y Año Nuevo. */
+html.tema-enero{ --grad-header:linear-gradient(135deg,#0b2f45,#0f5563,#155e6b,#0b2840,#0f5563,#0b2f45); }
+html.tema-enero .header{ overflow:hidden; }
+html.tema-enero .logo-s{ color:#fff1b0; }
+html.v-noche-dic.tema-enero, html.v-noche-dic.tema-enero body{ background:#0b1e36; }
+html.v-noche-dic.tema-enero body{ background:transparent; }
+html.v-noche-dic.tema-enero body::before{ content:''; position:fixed; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(ellipse 95% 840px at 33% 0,#155e6b,#0b2840 71%,#0b1e36); }
+html.v-noche-dic.tema-enero body::after{ display:none; }
+html.v-noche-dic.tema-enero .header{ box-shadow:0 8px 26px rgba(2,12,24,.5); border-bottom:0; }
+html.v-noche-dic.tema-enero :is(#view-mis, #view-conta, #view-atc, #view-bot, #view-chofer) > .card, html.v-noche-dic.tema-enero #admin-content > .card{
+  background:rgba(7,28,46,.5); border-color:rgba(94,214,201,.3); box-shadow:0 18px 44px -24px rgba(0,0,0,.8); }
+@media(min-width:701px){
+  html.v-noche-dic.tema-enero .nav button[id]:not(.active){ background:rgba(8,24,42,.6); border-color:rgba(183,201,235,.36); color:#f4f8ff; }
+  html.v-noche-dic.tema-enero .nav button[id]:hover:not(.active){ background:rgba(18,48,70,.9); border-color:#5bd6c9; color:#fff; }
+}
+html:is(#_,.cab3d).v-noche-dic.tema-enero{ --p1:#1d3654eb; --p2:#0f2138fa; --p3:#0b1a2eef; --p4:#050f1e; }
+@media(min-width:561px){ html:is(#_,.cab3d).tema-enero .logo{ position:relative; padding-left:42px; } html:is(#_,.cab3d).tema-enero .logo::before{ content:''; position:absolute; left:0; top:1px; width:35px; height:25px; background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2042%2029'%3E%3Cpath%20fill='%23ffcf56'%20d='M1%202Q14%202%2020%207T31%2017C18%2010%2010%2017%201%202'/%3E%3Cpath%20fill='%23ff9871'%20d='M0%2011C10%2020%2025%208%2038%2023C26%2016%2010%2029%200%2011'/%3E%3Cpath%20fill='%23f35e8b'%20d='M1%2020C14%2029%2031%2015%2042%2029C28%2023%209%2035%201%2020'/%3E%3C/svg%3E") center/contain no-repeat; } }
+html.tema-enero .np-cam .np-esc > svg path:not(.np-ruta), html.tema-enero .np-cam .np-esc > svg rect[y="97"]{ display:none; }
+html.tema-enero .np-cam .np-esc{ background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20400%20140'%20preserveAspectRatio='xMidYMax%20slice'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%238fd3dc'/%3E%3Cstop%20offset='.55'%20stop-color='%23ffe2a6'/%3E%3Cstop%20offset='.8'%20stop-color='%23ffb98a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill='url%28%23g%29'%20d='M0%200h400v140H0z'/%3E%3Ccircle%20cx='40'%20cy='34'%20r='17'%20fill='%23fff6cf'/%3E%3Cg%20fill='%232c6f88'%20opacity='.55'%3E%3Cpath%20d='M0%2074h16v40H0zM20%2060h14v54H20zM350%2066h16v48h-16zM370%2052h13v62h-13zM386%2072h14v42h-14zM326%2082h18v32h-18z'/%3E%3C/g%3E%3Cg%20fill='%2314635c'%3E%3Cpath%20d='M0%20104q12-14%2026%200t26%200%2030%200%2030%200h176q14-14%2028%200t28%200%2028%200%2028%200v20H0z'/%3E%3C/g%3E%3Cg%20stroke='%23643f38'%20stroke-width='3'%3E%3Cpath%20d='M14%20116V66M382%20116V62'/%3E%3C/g%3E%3Cg%20fill='none'%20stroke='%230b4a4d'%20stroke-width='4'%20stroke-linecap='round'%3E%3Cpath%20d='M14%2066q-12-10-22%202M14%2066q12-10%2022%202M14%2066q-6-16-18-14M14%2066q6-16%2018-14M382%2062q-12-10-22%202M382%2062q12-10%2022%202M382%2062q-6-16-18-14M382%2062q6-16%2018-14'/%3E%3C/g%3E%3C/svg%3E") center bottom/cover no-repeat; }
+html.tema-enero.np26 .np-bar{ background:none; box-shadow:none; border:0; padding-inline:4px; }
 /* ❄️ (27/11, dueño: «¡Que haya nieve en todo!») LA NIEVE EN TODO, en diciembre (tema de Navidad): cae por ENCIMA de toda la pantalla
    — tarjetas, tablas, ventanas — sin tapar nada para tocar (pointer-events:none) y con un montoncito abajo. Copos blancos con borde gris
    suave: se ven también sobre lo blanco. Solo dibujo: va en `#nv-todo`, que pone `nieveTodoPoner()` (con «reducir movimiento», quieta). */
@@ -4116,8 +4137,8 @@ html.af-peg-on.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) #adm-fichas .af-g
 .wz-bt .wa-resp-at{ flex:1 1 100px; align-self:center; text-align:center; }
 .wz-hechas{ margin-top:12px; color:var(--muted); font-size:.82rem; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
 .wz-hechas + .wz-grid{ margin-top:10px; }
-html:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) :is(.wz-tit, .wz-hechas), html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) :is(.wz-tit, .wz-hechas){ color:#fafaf9; }
-html:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .wz-tit small, html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .wz-tit small{ color:#d6d3d1; }
+html:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) :is(.wz-tit, .wz-hechas), html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) :is(.wz-tit, .wz-hechas){ color:#fafaf9; }
+html:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .wz-tit small, html.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .wz-tit small{ color:#d6d3d1; }
 /* 433 · El pedido que se está guardando se ve en su ficha de Administración: guardando (turquesa que late, con la franja que corre), guardado
    (verde, 3 s) o sin enviar (ámbar, hasta que sale). En la tabla, el renglón con el borde del mismo color. */
 #adm-fichas .af-f.pg-ir{ animation:pg-late 1.2s ease-in-out infinite; }
@@ -4175,23 +4196,23 @@ html.hdr-bajo .hdr-cuenta{ padding-top:5px; padding-bottom:5px; }
 /* 435 · Black Friday (y los otros temas oscuros) sin franjas blancas: la barrita de la meta debajo del encabezado (342) y la banda de los filtros
    de Administración (pegada arriba al bajar) pasan a vidrio oscuro con borde dorado, y la leyenda de colores va sobre su cajita oscura.
    `html.v-osc-franjas` (la pone el <head>); Navidad y Año Nuevo solo con su fondo de noche (431). */
-html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .hdr-meta{
+html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .hdr-meta{
   background:linear-gradient(180deg,rgba(18,18,20,.96),rgba(10,10,12,.96)); color:#fafaf9; border-top:1px solid rgba(250,204,21,.45); border-bottom:1px solid rgba(250,204,21,.18); }
-html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta:hover, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .hdr-meta:hover{ background:rgba(28,25,23,.98); }
-html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-x, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .hdr-meta .hm-x{ color:#d6d3d1; }
-html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-bar, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .hdr-meta .hm-bar{ background:rgba(255,255,255,.12); }
-html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-bv.hm-cerca, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .hdr-meta .hm-bv.hm-cerca{ background:linear-gradient(90deg,#f59e0b,#facc15); }
-html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-bp.hm-cerca, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .hdr-meta .hm-bp.hm-cerca{ background:rgba(250,204,21,.28); }
-html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-c.hm-cerca, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .hdr-meta .hm-c.hm-cerca{ background:#facc15; color:#1c1917; }
-html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-bv.hm-ok, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .hdr-meta .hm-bv.hm-ok{ background:#2dd4bf; }
-html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-bp.hm-ok, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .hdr-meta .hm-bp.hm-ok{ background:rgba(45,212,191,.3); }
-html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-c.hm-ok, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .hdr-meta .hm-c.hm-ok{ background:#2dd4bf; color:#042f2e; }
-html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-bv.hm-mal, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .hdr-meta .hm-bv.hm-mal{ background:#f87171; }
-html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-bp.hm-mal, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .hdr-meta .hm-bp.hm-mal{ background:rgba(248,113,113,.3); }
-html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-c.hm-mal, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .hdr-meta .hm-c.hm-mal{ background:#f87171; color:#450a0a; }
-html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .qchips-tabla, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .qchips-tabla{
+html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta:hover, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .hdr-meta:hover{ background:rgba(28,25,23,.98); }
+html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-x, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .hdr-meta .hm-x{ color:#d6d3d1; }
+html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-bar, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .hdr-meta .hm-bar{ background:rgba(255,255,255,.12); }
+html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-bv.hm-cerca, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .hdr-meta .hm-bv.hm-cerca{ background:linear-gradient(90deg,#f59e0b,#facc15); }
+html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-bp.hm-cerca, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .hdr-meta .hm-bp.hm-cerca{ background:rgba(250,204,21,.28); }
+html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-c.hm-cerca, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .hdr-meta .hm-c.hm-cerca{ background:#facc15; color:#1c1917; }
+html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-bv.hm-ok, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .hdr-meta .hm-bv.hm-ok{ background:#2dd4bf; }
+html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-bp.hm-ok, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .hdr-meta .hm-bp.hm-ok{ background:rgba(45,212,191,.3); }
+html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-c.hm-ok, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .hdr-meta .hm-c.hm-ok{ background:#2dd4bf; color:#042f2e; }
+html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-bv.hm-mal, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .hdr-meta .hm-bv.hm-mal{ background:#f87171; }
+html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-bp.hm-mal, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .hdr-meta .hm-bp.hm-mal{ background:rgba(248,113,113,.3); }
+html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .hdr-meta .hm-c.hm-mal, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .hdr-meta .hm-c.hm-mal{ background:#f87171; color:#450a0a; }
+html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .qchips-tabla, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .qchips-tabla{
   background:rgba(14,14,16,.88); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border:1px solid rgba(250,204,21,.28); border-radius:16px; padding:10px 12px 12px; box-shadow:0 12px 26px -18px rgba(0,0,0,.9); }
-html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .af-ley, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) .af-ley{
+html.v-osc-franjas:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) .af-ley, html.v-osc-franjas.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) .af-ley{
   background:rgba(14,14,16,.6); border-radius:12px; padding:6px 12px; align-self:flex-start; width:fit-content; max-width:100%; }
 /* 436 · ATC: el caminito de cada ATC en la lista (Recoger · Fábrica · Lista · Vuelve · Entregada), debajo del estado. */
 .atc-cam{ margin:7px 0 1px; }
@@ -4224,11 +4245,11 @@ html.v-barras::-webkit-scrollbar-corner, html.v-barras ::-webkit-scrollbar-corne
 html.v-barras :is(input[type=checkbox], input[type=radio], input[type=range], progress){ accent-color:#00A09A; }
 html.v-barras ::selection{ background:rgba(0,181,173,.30); color:inherit; }
 /* En los temas oscuros, la barra de la página (la de afuera) en negro con dorado; las de adentro van sobre recuadros blancos: turquesa. */
-html.v-barras:is(.tema-black-friday, .tema-halloween, .tema-todos-santos)::-webkit-scrollbar-track, html.v-barras.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo)::-webkit-scrollbar-track{ background:#0e0e10; }
-html.v-barras:is(.tema-black-friday, .tema-halloween, .tema-todos-santos)::-webkit-scrollbar-thumb, html.v-barras.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo)::-webkit-scrollbar-thumb{ background:#8a7315; border-color:#0e0e10; }
-html.v-barras:is(.tema-black-friday, .tema-halloween, .tema-todos-santos)::-webkit-scrollbar-thumb:hover, html.v-barras.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo)::-webkit-scrollbar-thumb:hover{ background:#facc15; }
-html.v-barras:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) :is(input[type=checkbox], input[type=radio]), html.v-barras.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) :is(input[type=checkbox], input[type=radio]){ accent-color:#d4a50a; }
-html.v-barras:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) ::selection, html.v-barras.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) ::selection{ background:rgba(250,204,21,.42); color:#111; }
+html.v-barras:is(.tema-black-friday, .tema-halloween, .tema-todos-santos)::-webkit-scrollbar-track, html.v-barras.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero)::-webkit-scrollbar-track{ background:#0e0e10; }
+html.v-barras:is(.tema-black-friday, .tema-halloween, .tema-todos-santos)::-webkit-scrollbar-thumb, html.v-barras.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero)::-webkit-scrollbar-thumb{ background:#8a7315; border-color:#0e0e10; }
+html.v-barras:is(.tema-black-friday, .tema-halloween, .tema-todos-santos)::-webkit-scrollbar-thumb:hover, html.v-barras.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero)::-webkit-scrollbar-thumb:hover{ background:#facc15; }
+html.v-barras:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) :is(input[type=checkbox], input[type=radio]), html.v-barras.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) :is(input[type=checkbox], input[type=radio]){ accent-color:#d4a50a; }
+html.v-barras:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) ::selection, html.v-barras.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) ::selection{ background:rgba(250,204,21,.42); color:#111; }
 /* 439 · El globo de Bloki con su piquito hacia él, una rayita turquesa abajo que se acorta (cuánto le queda) y «Tocá para ver ›»; con el mouse
    encima la rayita se frena y el globo espera. Solo con `.gl-v` (la pone `asisGlobo` con la bandera). */
 .asis-globo.gl-v{ position:relative; overflow:visible; padding-bottom:16px; }
@@ -4257,8 +4278,8 @@ html.v-tinte :is(#view-mis, #view-conta, #view-atc, #view-bot) > .card, html.v-t
 /* en los temas oscuros el brillo un poco más fuerte (sobre el vidrio negro el 22 % casi no se ve) */
 html.v-tinte:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) :is(#view-mis, #view-conta, #view-atc, #view-bot) > .card,
 html.v-tinte:is(.tema-black-friday, .tema-halloween, .tema-todos-santos) #admin-content > .card,
-html.v-tinte.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) :is(#view-mis, #view-conta, #view-atc, #view-bot) > .card,
-html.v-tinte.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo) #admin-content > .card{
+html.v-tinte.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) :is(#view-mis, #view-conta, #view-atc, #view-bot) > .card,
+html.v-tinte.v-noche-dic:is(.tema-navidad, .tema-anio-nuevo, .tema-enero) #admin-content > .card{
   border-top:4px solid var(--sec);   /* el vidrio de diciembre (431) pone su borde dorado con más peso: la franja va igual arriba */
   background-image:linear-gradient(180deg, color-mix(in srgb, var(--sec1) 28%, transparent) 0, transparent 90px); }
 @media(min-width:701px){
@@ -9347,7 +9368,7 @@ tr.tj-otro td{ background:#fff7e6; } tr.tj-otro small{ color:#b45309; }
 .cta-icos .cx-gr .btn[hidden]{display:none}.cta-icos .cx-gr .btn .cta-i{color:#58728b}.cta-icos .cx-gr .btn:hover{background:#d1e9ec!important;color:#005c5a!important}
 .cta-icos .cx-gr-cargar .btn-primary{background:linear-gradient(140deg,#00857c,#006360)!important;color:#fff!important;box-shadow:0 2px 0 #054c52!important}.cta-icos .cx-gr-cargar .btn-primary .cta-i{color:#bdfcf2}.cta-icos .cx-gr-cargar .btn-primary:hover{background:#00736b!important;color:#fff!important}
 .cta-icos #nx-pst-btn{background:none!important}.cta-icos #nx-pst-btn.nx-hay{background:#ffe9ed!important;color:#a51d2b!important}.cta-icos #nx-pst-btn.nx-hay .cta-i{color:#c5273c}
-.cta-icos #cta-pane-ventas:not(.v23-on) .m420-lb{color:#7d9098}html:is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo) .cta-icos #cta-pane-ventas:not(.v23-on) .m420-lb{color:#c9dcdc}
+.cta-icos #cta-pane-ventas:not(.v23-on) .m420-lb{color:#7d9098}html:is(.tema-halloween,.tema-todos-santos,.tema-black-friday,.v-noche-dic.tema-navidad,.v-noche-dic.tema-anio-nuevo,.v-noche-dic.tema-enero) .cta-icos #cta-pane-ventas:not(.v23-on) .m420-lb{color:#c9dcdc}
 .cta-icos #tbl-conta thead th{background:#edf4f6;color:#385265;border-bottom-color:#bfdcdc}
 .cta-icos #cta-banner .cta-i{margin-right:.4em;color:#1c55ac}.cta-icos .cx-t .cta-i{margin-right:.4em}
 .cta-icos .cx-chips.m420 .cx-chip{flex:none;white-space:nowrap}.cta-icos .cx-chips.m420 .m420-gr.m420-1{flex-wrap:nowrap}.cta-icos .cx-chips.m420 .m420-gr.m420-2{display:grid;grid-template-columns:repeat(var(--cols),auto);justify-content:start}.cta-icos .m420-2 .cx-chip{justify-content:flex-start}
@@ -79143,7 +79164,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2027-01-02-c';
+var PANEL_V='2027-01-02-d';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -94813,6 +94834,23 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     var L=['ruta.js','saludo.js','panel-montaje.js'];
     (function sig(i){ if(i>=L.length) return montar(); var s=document.createElement('script'); if(!i) s.id='anio27-js'; s.src='ano2027/'+L[i]+'?v='+ANIO27_V; s.onload=function(){ sig(i+1); }; document.body.appendChild(s); })(0);
   }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', cargar); else cargar();
+})();
+
+/* 🌅 ENERO · «VUELTA A RUTA» DE JARVIS (02/01/2027; Drive «27 · Enero · Vuelta a ruta · Para Claudio»). `enero/` (ruta.js y enero.css, 16 KB; el camión es el de
+   Año Nuevo) se baja SOLO con el tema de enero: Santa Cruz al amanecer y el camión que entra, frena en el medio y sigue. Solo dibuja; si algo no carga queda la
+   calle de siempre. Cambiar los archivos = subir `ENERO_V`. Playwright: solo con `ENERO_PRUEBA`. `tests/test_enero.js`. */
+(function(){
+  var ENERO_V='20270102a', R=null;
+  function va(){ try{ if(navigator.webdriver && !window.ENERO_PRUEBA) return false; }catch(e){} return document.documentElement.classList.contains('tema-enero'); }
+  function montar(){ if(R || !va() || !window.EneroRuta) return; try{ R=window.EneroRuta.montar(document.querySelector('.header')); if(R) R.listo.then(function(ok){ if(!ok) R=null; }); }catch(e){ R=null; } }
+  window.eneroRuta=function(){ return R; };
+  function cargar(){
+    if(!va() || document.getElementById('enero-js')) return;
+    var l=document.createElement('link'); l.rel='stylesheet'; l.href='enero/enero.css?v='+ENERO_V; document.head.appendChild(l);
+    var s=document.createElement('script'); s.id='enero-js'; s.src='enero/ruta.js?v='+ENERO_V; s.onload=montar; document.body.appendChild(s);
+  }
+  window.eneroCargar=cargar;
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', cargar); else cargar();
 })();
 
