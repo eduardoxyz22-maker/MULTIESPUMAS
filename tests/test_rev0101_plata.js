@@ -51,7 +51,7 @@ const I='Isabel Robledo', M='Maria Flores', J='Jonathan Monje', MA='Mauricio Mer
       CTA_PAGO.metodo='QR'; CTA_PAGO.banco='BISA'; CTA_PAGO.comps=['aaaaaaaaaaaa1'];
       document.getElementById('cta-pago-monto').value='3400'; document.getElementById('cta-pago-nota').value='55'; document.getElementById('cta-pago-fecha').value='2026-12-10';
       ctaRegistrarPago('d1'); await W(500); o.pago=foto();
-      const dev=async bs=>{ showContaModal('d1'); CTA_DEV_AB='d1'; reabrirFicha('d1'); await W(150); if(bs) document.getElementById('cdv-bs').value=bs; ctaDevGuardar('d1'); await W(250); };
+      const dev=async bs=>{ showContaModal('d1'); cdvAbrir('d1'); await W(150); CDV.comps=['fotodev1234567890']; if(bs) document.getElementById('cdv-bs').value=bs; ctaDevGuardar('d1'); await W(250); };
       await dev('200'); o.parcial=foto(); o.filaP=JSON.parse(JSON.stringify(findById('d1')));
       await dev(''); o.todo=foto(); o.fila=JSON.parse(JSON.stringify(findById('d1'))); o.toast=(document.getElementById('toast')||{}).textContent||'';
       showContaModal('d1'); await W(150); o.ficha=document.getElementById('modal-box').innerText.replace(/\s+/g,' ');

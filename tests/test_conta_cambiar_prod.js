@@ -266,7 +266,7 @@ function AYUDAS(){
       return { total:ventaTotal(p), cob:contaCobrado(p), btn:!!document.querySelector('.cdv-b'), txt:(document.querySelector('.cdv-av')||{}).textContent||'' }; });
     chk('con los productos en 2.800 y 3.400 cobrados, la ficha ofrece «↩️ Se devolvió la diferencia» (600)', r0.btn && /600/.test(r0.txt), r0);
     const r1 = await A.evaluate(async ({hoy}) => { document.querySelector('.cdv-b').click(); await esperar(150);
-      document.getElementById('cdv-n').value='cambio de producto'; ctaDevGuardar('v1'); await esperar(400); await quieto(); await refrescarEstado();
+      document.getElementById('cdv-n').value='cambio de producto'; CDV.comps=['fotodev1234567890']; ctaDevGuardar('v1'); await esperar(400); await quieto(); await refrescarEstado();
       var p=findById('v1'); return { total:ventaTotal(p), cob:contaCobrado(p), falta:contaFaltaCobrar(p), dvl:devolucionesDe(p), hoy:cuadreDia(hoy,'v1') }; }, {hoy:HOY});
     const f = S.fila('v1');
     chk('queda guardada (600, hoy, efectivo, Contabilidad, el motivo) en el pedido', f.productos[0].dvl && f.productos[0].dvl.length===1 && f.productos[0].dvl[0].bs===600 && f.productos[0].dvl[0].f===HOY && f.productos[0].dvl[0].e==='Contabilidad' && /cambio/.test(f.productos[0].dvl[0].n), f.productos[0].dvl);
@@ -288,7 +288,7 @@ function AYUDAS(){
     const A = await abrir(S);
     await A.evaluate(() => { UNLOCKED=false; try{ localStorage.setItem(LS_ADMIN, sha256('clave-de-prueba')); }catch(e){} });
     A.__respuestas=['equivocada'];
-    const r = await A.evaluate(async () => { CTA_DEV_AB='w1'; showContaModal('w1'); await esperar(150); window.__ctl.log=[]; ctaDevGuardar('w1'); await esperar(300);
+    const r = await A.evaluate(async () => { showContaModal('w1'); cdvAbrir('w1'); await esperar(150); CDV.comps=['fotodev1234567890']; window.__ctl.log=[]; ctaDevGuardar('w1'); await esperar(300);
       return window.__ctl.log.filter(function(x){ return x.act==='save'; }).length; });
     chk('con la contraseña equivocada no se guarda nada', r===0 && !(S.fila('w1').productos[0].dvl||[]).length, r);
   });

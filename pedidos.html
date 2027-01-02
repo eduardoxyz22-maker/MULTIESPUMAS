@@ -5364,8 +5364,10 @@ function glSigue(){
            Va FUERA de la lista que se redibuja: escribir no le saca el foco al campo. -->
       <div id="mis-busca" style="display:none;gap:6px;align-items:center;margin:0 0 8px">
         <input type="search" id="mis-q" placeholder="🔎 Buscar N° de nota, cliente, producto u OC" autocomplete="off" oninput="misBuscarLuego(this)" style="flex:1;min-width:0;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:16px">
+        <select id="mis-mes" aria-label="Ver los pedidos de un mes" title="Ver los pedidos de un mes" onchange="misMesElegir(this.value)"></select>
         <button class="btn btn-ghost btn-sm" id="mis-q-x" style="width:auto;display:none" onclick="misBuscar('');document.getElementById('mis-q').value=''">✕</button>
       </div>
+      <div id="mis-mes-res" hidden></div>   <!-- 📅 (02/01) el resumen del mes elegido -->
       <div id="mis-q-info" style="display:none;font-size:.82rem;color:var(--muted);margin:-2px 0 8px"></div>
       <div class="qchips" id="mis-chips"></div>
       <div id="mis-lista"></div>
@@ -6223,6 +6225,18 @@ tr.stk-late td{ animation:stkLate 1.1s ease-in-out 4; }
 .cdv-b{width:auto!important;margin-left:6px;background:#fff;border:1px solid #f97316;color:#c2410c;font-weight:800}
 .cdv-f{border:1px solid #fdba74;background:#fffbf5;border-radius:12px;padding:10px 12px}.cdv-t{font-weight:800;color:#c2410c;margin-bottom:6px}
 .cdv-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.cdv-g label{display:flex;flex-direction:column;font-size:.74rem;color:var(--muted);gap:3px}.cdv-g input,.cdv-g select{font-size:.86rem;padding:7px 8px}
+#mis-mes{flex:0 0 auto;width:auto;max-width:230px;min-height:44px;padding:8px 10px;border:1px solid var(--border,#cbd5e1);border-radius:10px;background:#fff;color:#1e293b;font-weight:700;font-size:.86rem}#mis-mes.on{border-color:#00857d;background:#e6f7f5;color:#00524d}
+.mmr{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:4px 0 10px;padding:11px 14px;border-radius:12px;background:#f0fdfa;border:1px solid #99e2db;color:#134e4a;font-size:.9rem}.mmr-t{font-size:1.02rem}.mmr-bo{font-weight:700;flex:1 1 320px;min-width:0}.mmr-no{color:#9f1d14}.mmr-si{color:#0b6b3a}.mmr-va{color:#7c4b00}.mmr-x{min-height:40px;border:1px solid #00857d;background:#fff;color:#00665f;border-radius:10px;font-weight:700;padding:6px 12px;cursor:pointer}
+.bti{grid-column:1/-1}.bti-m{display:inline-flex;align-items:center;gap:6px}.bti-m button{width:44px;height:44px;border:1px solid #cbd5e1;background:#fff;border-radius:11px;font-size:1.25rem;line-height:1;cursor:pointer;color:#0f3d5c}.bti-m button:disabled{opacity:.35;cursor:default}.bti-m b{min-width:132px;text-align:center}.bti-r{margin:2px 0 10px;font-size:.88rem;color:#475569}
+.bti-l{display:grid;gap:8px}.bti-f{display:grid;grid-template-columns:96px minmax(150px,1fr) minmax(170px,1.1fr) 168px minmax(240px,2.2fr);gap:6px 16px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid #e2e8f0;background:#fff}.bti-si{background:#f0fdf4;border-color:#a7e3bd}.bti-no{background:#fffafa;border-color:#f6cfcb}.bti-e{font-weight:800;font-size:.86rem}.bti-si .bti-e{color:#0b6b3a}.bti-no .bti-e{color:#b42318}.bti-va .bti-e{color:#7c4b00}
+.bti-q b{display:block;color:#0f172a}.bti-q small{color:#475569;font-size:.78rem}.bti-b span{font-size:.8rem;color:#334155;font-variant-numeric:tabular-nums}.bti-b i{display:block;height:7px;border-radius:9px;background:#e2e8f0;margin-top:4px;overflow:hidden}.bti-b em{display:block;height:100%;background:#00857d;border-radius:9px}.bti-b em.bti-bajo{background:#d97706}
+.bti-s{list-style:none;display:flex;gap:6px;margin:0;padding:0}.bti-s li{width:34px;text-align:center;border-radius:9px;padding:3px 0;font-weight:800;font-size:.86rem;background:#f1f5f9;color:#475569}.bti-s li small{display:block;font-size:.72rem;font-weight:600}.bti-s-v{background:#d9f5e3!important;color:#0b6b3a!important}.bti-s-r{background:#fde2df!important;color:#a3180e!important}.bti-p{margin:0;padding:0;list-style:none;font-size:.82rem;color:#334155}.bti-p li+li{margin-top:3px}
+@media(max-width:1180px){.bti-f{grid-template-columns:auto 1fr auto}.bti-b,.bti-p{grid-column:1/-1}}
+@media(max-width:560px){.bti-f{grid-template-columns:auto 1fr}.bti-s{grid-column:1/-1}#mis-mes{max-width:100%;flex:1 1 100%}#mis-busca{flex-wrap:wrap}}
+.cdv-anu{font-size:.86rem;background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:8px 10px;color:#7f1d1d}.cdv-abre .btn{width:auto;min-height:40px}.cdv-sin{font-size:.74rem;color:var(--muted);margin-top:3px}
+.cdv-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}.cdv-seg button{min-height:52px;border:1.5px solid #cbd5e1;background:#fff;border-radius:11px;padding:7px 10px;text-align:left;cursor:pointer;color:#1e293b}.cdv-seg button small{display:block;color:#475569;font-size:.74rem;font-weight:600}.cdv-seg button.on{border-color:#c2410c;background:#fff7ed;box-shadow:inset 0 0 0 1px #c2410c}.cdv-seg button:disabled{opacity:.72;cursor:not-allowed}
+.cdv-const{margin-top:9px;padding:9px 10px;border:1.5px dashed #f59e0b;border-radius:11px;background:#fff}.cdv-const small{color:#475569}.cdv-ims{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}.cdv-im{position:relative}.cdv-im img{width:64px;height:64px;object-fit:cover;border-radius:9px;border:1px solid #cbd5e1;display:block}.cdv-im .cdv-x{position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;background:#b42318;color:#fff;font-weight:800;margin:0}.cdv-mas{width:auto;min-height:42px}.cdv-sube{font-size:.84rem;font-weight:700;color:#7c4b00}
+@media(max-width:480px){.cdv-seg{grid-template-columns:1fr}}
 .cdv-w{grid-column:1/-1}.cdv-a{display:flex;gap:8px;margin-top:8px}.cdv-a .btn{width:auto}.cdv-s{display:block;margin-top:6px;color:var(--muted);font-size:.74rem}
 .cta-cprod{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0 10px}.cta-cprod-b{width:auto!important;background:#fff;border:1px solid #f59e0b;color:#b45309;font-weight:800}.cta-cprod small{color:var(--muted);font-size:.74rem}
 .lb-tot{display:flex;align-items:baseline;gap:12px;padding:10px 4px;border-top:2px solid #e1ebea;margin-top:2px}.lb-tot>b{font-size:1.18rem;font-weight:900;font-variant-numeric:tabular-nums;color:#13302e;white-space:nowrap}
@@ -13739,6 +13753,7 @@ function fotoEnUso(fid){
   for(var i=0;i<STATE.length;i++){
     var q=STATE[i]; if(!q) continue;
     if(imgsPagoDe(q).indexOf(fid)>=0) return true;
+    if(devolucionesDe(q).some(function(d){ return (d.c||[]).some(function(x){ return fidLimpio(x)===fid; }); })) return true;   // ↩️ la constancia de una devolución
     if(typeof atcFotos==='function' && atcFotos(q).indexOf(fid)>=0) return true;   // 📷 (§4lh) las del producto de una ATC
     var fs=q.fotos||[]; for(var j=0;j<fs.length;j++){ if(fidLimpio(fs[j])===fid) return true; }
   }
@@ -15996,6 +16011,7 @@ function borrarPagosPuede(id, otraVez){
   if(B.L.length) lin.push('Tiene '+phxBs(B.bs)+' en pagos registrados: '+B.L.slice(0,4).map(borrarPagosTxt).join(' | ')+(B.L.length>4?(' y '+(B.L.length-4)+' más'):'')+'.');
   if(B.sinM) lin.push('Está marcada PAGADA (sin el monto anotado), con su comprobante.');
   lin.push('Si la borrás, esos pagos SALEN del Cuadre y de Contabilidad: la caja deja de cuadrar con lo que entró.');
+  lin.push('↩️ ¿Se le devolvió la plata al cliente? Entonces NO la borres: abrila en Contabilidad y tocá «Devolver dinero al cliente».');
   if(regEnSistema(p)) lin.push('Ya está CARGADA en el sistema contable: allá hay que anularla aparte.');
   var txt='🗑️ Esta venta tiene pagos registrados\n\n'+quien+'\n'+lin.join('\n');
   if(UNLOCKED){
@@ -17250,6 +17266,15 @@ function devolucionesDe(p){
   var L=null; ((p && p.productos) || []).some(function(x){ if(x && Array.isArray(x.dvl) && x.dvl.length){ L=x.dvl; return true; } return false; });
   return (L||[]).filter(function(d){ return d && (Number(d.bs)||0)>0.005; });
 }
+/* ❌ (02/01/2027, dueño: «Fernando devolvió 650 Bs a Harold Barrios… debe tener dónde subir la imagen, o sea la constancia») LA VENTA ANULADA: se le
+   devolvió TODO al cliente. La venta NO se borra (borrarla se llevaba el pago del Cuadre y el retiro quedaba «de más»): los pagos siguen en su día, la
+   devolución sale el suyo y el renglón queda «VENTA ANULADA» con lo que era en `anu` {t, q, f, tu, ps, sal, pag} (para poder deshacerla). Vale Bs 0, no
+   ocupa cupo, no reserva stock ni se entrega. ⚠️ El nombre «VENTA ANULADA» lo saltean el stock, las unidades y la factura, acá y en el `.gs`. */
+var ANU_TXT='VENTA ANULADA';
+function anuDe(p){ var x=((p && p.productos)||[])[0]; return (x && x.anu && x.desc===ANU_TXT) ? x.anu : null; }
+function ventaAnulada(p){ return !!anuDe(p); }
+/* La devolución la pagó una persona con la plata que tenía cobrada (`h:1`) y no la caja: se le descuenta de su efectivo (`efePareo`). */
+function devDeLaMano(d){ return !!(d && d.h && d.m==='Efectivo' && String(d.e||'').trim()); }
 function devueltoDe(p){ var t=0; devolucionesDe(p).forEach(function(d){ t+=Number(d.bs)||0; }); return r2(t); }
 /* Las tarjetas grandes de Contabilidad → Ventas. Son PARA LA VENDEDORA: de un vistazo,
    cuánto vendió, cuánto ya entró y —lo que más importa— cuánto le falta cobrar.
@@ -21155,7 +21180,7 @@ var PRY_NO_UNIDAD=new RegExp('\\b(ALMOHADAS?|ALMOHADON(ES)?|ALMOHADILLAS?|COJIN(
   'ESPALDAR(ES)?|RUEDAS?|DORMITORIOS?|ALMOADAS?|ALM|PROTETOR(ES)?|'+
   /* (16/10, §4lq) las almohadas NASA de la lista: «TRAVESSEIRO» es almohada en portugués y «NASA ALTO FREEZE DUOFLEX» no dice
      qué es (sin esto, por descarte, contaban como colchón) */
-  'TRAVESSEIROS?|NASA)\\b');
+  'TRAVESSEIROS?|NASA|VENTA ANULADA)\\b');
 var PRY_ES_COLCHON=/\b(COLCHON(ES)?|COLCHONETAS?)\b/, PRY_ES_SOMIER=/\b(SOM+IER(ES|S)?|BOX\s*SPRINGS?)\b/, PRY_ES_COMBO=/\bCOMBOS?\b/;
 /* «S/SOMIER», «SIN SOMIER», «S/ COLCHON»: lo que el renglón dice que NO lleva. Se saca antes de mirar los pedazos (el «/» parte
    el renglón y «SOMIER» sumaba un somier que no hay: revisión del 29/09). */
@@ -24986,7 +25011,8 @@ function cuadreTexto(){
              (o.antes>0.005?(' (↩️ '+fmtBs(o.antes)+' era de '+efeMesesTxt(o.antesM)+')'):'')+
              (Math.abs(o.falta)<0.005 ? '  ✅' : (o.falta>0 ? ('  ⚠️ le quedan '+fmtBs(o.falta)) : ('  ⚠️ se retiró '+fmtBs(Math.abs(o.falta))+' de más')))+
              (o.despues>0.005?(' · 📅 '+fmtBs(o.despues)+' se retiró en '+efeMesesTxt(o.despuesM)):'')+
-             (o.sobra>0.005?(' · ⚠️ '+fmtBs(o.sobra)+' retirado sin cobro anotado'):''));
+             (o.sobra>0.005?(' · ⚠️ '+fmtBs(o.sobra)+' retirado sin cobro anotado'):'')+
+             (o.dev>0.005?(' · ↩️ '+fmtBs(o.dev)+' devuelto a un cliente'):'')+(o.repo>0.005?(' · ↩️ devolvió '+fmtBs(o.repo)+' de su bolsillo: reponérselos'):''));
     });
     E.fuera.forEach(function(f){ L.push('• 🚚 '+f.nombre+' (chofer) recibió '+fmtBs(f.monto)+' de estas ventas — ver en Todos'); });
   }
@@ -26392,7 +26418,21 @@ function efePareo(){
   });
   ret.sort(function(a,b){ return a.f<b.f?-1:a.f>b.f?1:(efeCmpT(a.t,b.t) || (a.id<b.id?-1:a.id>b.id?1:0)); });
   ret.forEach(function(x){ efeTapar(cob[x.k]||[], x); });
-  var out={ cob:cob, ret:ret, porCob:porCob, porRet:porRet };
+  /* ↩️ (02/01/2027) Lo que una persona le devolvió a un cliente con SU efectivo: sale de lo que todavía no le retiraron, después de los retiros (esos ya
+     dicen qué se llevaron). Primero el cobro de esa misma venta; lo que no alcanza (`sobra`) lo puso de su bolsillo: hay que reponérselo. = `waEfeCuentas_`. */
+  var dev=[];
+  STATE.forEach(function(p){
+    if(fueraDeCaja(p)) return;
+    devolucionesDe(p).forEach(function(d){
+      if(!devDeLaMano(d) || !d.f || d.f<EFE_EMPAREJA) return;
+      var k=normNombre(d.e), id=String(p.id||''), tk=(cob[k]||[]).filter(function(c){ return c.id===id; }).map(function(c){ return { id:id, f:c.f, m:c.m }; });
+      dev.push({ dev:1, d:d, p:p, q:d.e, k:k, f:d.f, t:(isoDeTsBolivia(d.t)===d.f ? (Number(d.t)||Infinity) : Infinity), id:'dev|'+id+'|'+(Number(d.t)||0), m:r2(Number(d.bs)||0), tick:tk, tapa:[], sobra:0,
+        r:{ id:'dev|'+id, entrega:d.e, retira:'el cliente (devolución)', monto:r2(Number(d.bs)||0), fecha:d.f, notas:[], dev:1 } });
+    });
+  });
+  dev.sort(function(a,b){ return a.f<b.f?-1:a.f>b.f?1:(efeCmpT(a.t,b.t) || (a.id<b.id?-1:a.id>b.id?1:0)); });
+  dev.forEach(function(x){ efeTapar(cob[x.k]||[], x); });
+  var out={ cob:cob, ret:ret, porCob:porCob, porRet:porRet, dev:dev };
   if(efeSinRetiro) return out;   // la cuenta sin un retiro no se memoriza
   EFE_MEMO=out;
   setTimeout(function(){ EFE_MEMO=null; }, 0);
@@ -26532,6 +26572,11 @@ function cuadreEfectivo(pe, vend){
       o.sobra=r2(o.sobra+px.sobra);
     }
   });
+  /* ↩️ (02/01/2027) lo que devolvió con su plata: `dev` (salió de lo que tenía) y `repo` (lo puso de su bolsillo: se le debe) */
+  if(PAR) PAR.dev.forEach(function(x){
+    if(LIM && (x.f<LIM.d0 || x.f>LIM.d1)) return; if(vend && !mismoVendedor(x.q, vend)) return;
+    var o=meter(x.q); o.dev=r2((o.dev||0)+x.m-x.sobra); o.repo=r2((o.repo||0)+x.sobra);
+  });
   /* ⚠️ (07/11) FALTANTE DEL MES ANTERIOR: viendo un mes, lo que quedó sin retirar del mes anterior (si no está cerrado y ya pasó su día de
      gracia) sale aparte en la fila de esa persona, con sus cobros. No se mezcla con lo del mes. */
   if(PAR && pe.modo==='mes'){
@@ -26568,6 +26613,8 @@ function renderCuadreRetiros(){
                  : '<span class="cua-dif-mal">⚠️ se retiró '+fmtBs(Math.abs(n))+' de más</span>';
     if(o.despues>0.005) h+=chico('📅 '+fmtBs(o.despues)+' de lo cobrado se retiró en '+esc(efeMesesTxt(o.despuesM)), 'var(--teal-dk)');
     if(o.cerrado>0.005) h+=chico('🔒 '+fmtBs(o.cerrado)+' sin retiro cargado: octubre está cerrado, se dio por retirado', 'var(--muted)');
+    if(o.dev>0.005) h+=chico('↩️ '+fmtBs(o.dev)+' se los devolvió a un cliente', 'var(--teal-dk)');
+    if(o.repo>0.005) h+=chico('↩️ Devolvió '+fmtBs(o.repo)+' de su bolsillo: hay que reponérselos', '#7c4b00');
     if(o.faltAnt>0.005) h+=chico('⚠️ Faltante de '+esc(mesNombre(o.faltAntMes).replace(/ de \d{4}$/, ''))+': '+fmtBs(o.faltAnt)+' sin retirar', 'var(--red)');
     return h;
   };
@@ -27433,6 +27480,7 @@ function mysMovs(k, hasta){
   if(ini>0.005 && f0<=hasta) M.push({ f:f0, o:0, tipo:'ini', debe:ini, haber:0, n:nIni });
   L.forEach(function(c){ if(c.f<=hasta) M.push({ f:c.f, o:1, tipo:'cob', debe:c.m, haber:0, c:c }); });
   PAR.ret.forEach(function(x){ if(x.k===k && x.f<=hasta) M.push({ f:x.f, o:2, tipo:'ret', debe:0, haber:x.m, x:x }); });
+  PAR.dev.forEach(function(x){ var u=r2(x.m-x.sobra); if(x.k===k && x.f<=hasta && u>0.005) M.push({ f:x.f, o:2, tipo:'dev', debe:0, haber:u, x:x }); });
   var pm={};
   L.forEach(function(c){ if(!efeCerrado(c.f)) return; var q=r2(c.m-c.cub); if(q<=0.005) return; var ym=c.f.slice(0,7); if(!pm[ym]) pm[ym]={ m:0, n:0 }; pm[ym].m=r2(pm[ym].m+q); pm[ym].n++; });
   Object.keys(pm).forEach(function(ym){ var g=efeGracia(ym); if(g<=hasta) M.push({ f:g, o:3, tipo:'cierre', debe:0, haber:pm[ym].m, ym:ym, n:pm[ym].n }); });
@@ -27502,6 +27550,7 @@ function mysConcepto(m, mes){
   if(m.tipo==='ini') return 'Saldo de antes del '+fmtFechaCorta(EFE_EMPAREJA)+' (lo cobrado antes y retirado en '+efdMesCorto(EFE_EMPAREJA.slice(0,7))+')';
   if(m.tipo==='cierre') return '🔒 Cierre de '+efdMesCorto(m.ym)+': se dio por retirado ('+m.n+' cobro'+(m.n===1?'':'s')+' sin retiro anotado)';
   if(m.tipo==='cob'){ var p=m.c.p; return 'Cobro · '+(p.cliente||'—')+(p.oc?(' · '+(ocEtiq(p.oc)||p.oc)):'')+(p.nota?(' · nota '+p.nota):''); }
+  if(m.tipo==='dev') return '↩️ Devolución a '+(m.x.p.cliente||'un cliente')+(m.x.p.nota?(' · nota '+m.x.p.nota):'');
   var r=m.x.r, dentro=0, antes=0; m.x.tapa.forEach(function(t){ if(t.c.f.slice(0,7)===m.f.slice(0,7)) dentro=r2(dentro+t.u); else antes=r2(antes+t.u); });
   var q=[]; if(antes>0.005) q.push('↩️ '+fmtBs(antes)+' de antes'); if(m.x.sobra>0.005 && m.f.slice(0,7)!==EFE_EMPAREJA.slice(0,7)) q.push('⚠️ '+fmtBs(m.x.sobra)+' no tapa ningún cobro');
   /* un cobro tildado con fecha POSTERIOR al retiro (se corrigió una fecha después): entre las dos fechas la cuenta queda en negativo */
@@ -29019,52 +29068,97 @@ function ctaProdsLeer(p){
   return { prods:out, cambio:cambio, mal:mal };
 }
 /* ↩️ La devolución en la ficha: lo ya devuelto (con 🗑 para anularlo) y, si lo cobrado pasa a lo que suman los productos, el botón. */
-var CTA_DEV_AB='';
+var CTA_DEV_AB='', CDV={ id:'', comps:[], v:{}, sube:0 };
 function ctaDevDif(p){ if(!preciosCompletos(p) || fueraDeCaja(p)) return 0; var d=r2(contaCobrado(p)-prodTotal(p)); return d>0.005 ? d : 0; }
+/* Quién pudo haberla entregado: la caja, la vendedora de la venta, los choferes y los demás vendedores. */
+function cdvQuienes(p){
+  var L=['Contabilidad'], add=function(n){ n=String(n||'').trim(); if(n && !L.some(function(x){ return normNombre(x)===normNombre(n); })) L.push(n); };
+  add(nombreCanonico(p.vendedor)||p.vendedor); add(p.chofer); try{ choferesConocidos().forEach(add); }catch(e){} try{ VENDEDORES.forEach(add); }catch(e){}
+  return L;
+}
+function cdvAbrir(id, todo){ CTA_DEV_AB=String(id); CDV={ id:String(id), comps:[], v:{ todo:!!todo }, sube:0 }; reabrirFicha(id); setTimeout(function(){ var e=document.getElementById('cdv-f'); if(e) try{ e.scrollIntoView({ block:'center' }); }catch(x){} }, 60); }
+function cdvCerrar(id){ (CDV.comps||[]).forEach(function(f){ borrarFotoSiNadieLaUsa(f); }); CTA_DEV_AB=''; CDV={ id:'', comps:[], v:{}, sube:0 }; reabrirFicha(id); }
+/* Lo escrito se recuerda: la ficha se vuelve a dibujar al subir la foto o al cambiar entre «toda» y «una parte». */
+function cdvLeer(){ ['cdv-bs','cdv-f8','cdv-m','cdv-b','cdv-e','cdv-n'].forEach(function(k){ var e=document.getElementById(k); if(e) CDV.v[k]=String(e.value||''); }); }
+function cdvTodo(id, t){ cdvLeer(); CDV.v.todo=!!t; delete CDV.v['cdv-bs']; reabrirFicha(id); }
+function cdvFoto(ev){
+  var fs=[].slice.call((ev.target.files)||[]), id=CDV.id, p=findById(id); if(!fs.length || !p) return;
+  if(!CONNECTED){ toast('Sin conexión: conectate para subir la constancia.','err'); return; }
+  cdvLeer(); fs=fs.slice(0, Math.max(0, COMP_MAX-CDV.comps.length)); var mio=CDV; if(!fs.length){ toast('Ya subiste las '+COMP_MAX+' imágenes.','err'); return; }
+  mio.sube+=fs.length; reabrirFicha(id); toast('Achicando y subiendo la constancia…','ok');
+  return fs.reduce(function(pr, f){ return pr.then(function(){
+    return fotoCronometro(f, 1280, 0.72).then(function(u){ return subirFoto(id, 'devolucion_'+(p.cliente||''), u); })
+      .then(function(r){ if(r && r.ok && r.fotoId){ if(mio===CDV) mio.comps=compsArr(mio.comps.concat([r.fotoId])); else borrarFotoSiNadieLaUsa(r.fotoId); } else toast(fotoFallo(r||{}, 'la constancia', ''),'err',10000); })
+      .catch(function(e){ toast(fotoFallo(e, 'la constancia', ''),'err',10000); }).then(function(){ mio.sube--; });
+  }); }, Promise.resolve()).then(function(){ if(mio!==CDV) return; cdvLeer(); reabrirFicha(id); });
+}
+function cdvFotoQuitar(i){ cdvLeer(); var f=CDV.comps[i]; CDV.comps.splice(i, 1); if(f) borrarFotoSiNadieLaUsa(f); reabrirFicha(CDV.id); }
+function cdvFotosHtml(L, quitar){ return (L||[]).map(function(f, i){ return '<span class="cdv-im"><a href="'+esc(fotoVer(f))+'" target="_blank" rel="noopener" title="Ver la constancia"><img src="'+esc(fotoThumb(f))+'" alt="Constancia '+(i+1)+'"></a>'+(quitar?('<button type="button" class="cdv-x" aria-label="Quitar la constancia '+(i+1)+'" onclick="cdvFotoQuitar('+i+')">✕</button>'):'')+'</span>'; }).join(''); }
 function ctaDevHtml(p){
   if(!p || atcCobra(p) || fueraDeCaja(p)) return '';
-  var L=devolucionesDe(p), dif=ctaDevDif(p), pid=esc(String(p.id)), h='';
+  var L=devolucionesDe(p), dif=ctaDevDif(p), cob=contaCobrado(p), A=anuDe(p), pid=esc(String(p.id)), h='';
+  if(A) h+='<div class="cdv-anu">❌ <b>Venta anulada</b> el '+esc(fmtFecha(isoDeTsBolivia(A.t)))+(A.q?(' · '+esc(A.q)):'')+'. Era: '+esc((A.ps||[]).map(function(x){ return [x.cant+'×', x.desc, x.medida].filter(Boolean).join(' '); }).join(' · '))+'</div>';
   L.forEach(function(d, k){
     h+='<div class="cdv-r">↩️ <b>'+esc(fmtFechaCorta(d.f)||d.f||'')+'</b> · Devolución al cliente · <b class="cdv-m">−'+fmtBs(d.bs)+'</b>'+
-      (d.m?(' · '+esc(d.m+(d.b?(' '+d.b):''))):'')+(d.e?(' · la entregó '+esc(d.e)):'')+(d.n?(' · '+esc(d.n)):'')+
-      ' <button type="button" class="cdv-x" title="Anular esta devolución" onclick="ctaDevAnular(\''+pid+'\','+k+')">🗑</button></div>';
+      (d.m?(' · '+esc(d.m+(d.b?(' '+d.b):''))):'')+(d.e?(' · la entregó '+esc(d.e)+(devDeLaMano(d)?' (de lo que tenía cobrado)':'')):'')+(d.n?(' · '+esc(d.n)):'')+
+      ' <button type="button" class="cdv-x" title="Anular esta devolución" onclick="ctaDevAnular(\''+pid+'\','+k+')">🗑</button>'+
+      ((d.c||[]).length ? ('<div class="cdv-ims">'+cdvFotosHtml(d.c)+'</div>') : '<div class="cdv-sin">📷 sin constancia</div>')+'</div>';
   });
-  if(dif>0.005){
-    if(CTA_DEV_AB===String(p.id)){
-      h+='<div class="cdv-f" id="cdv-f"><div class="cdv-t">↩️ Se le devolvió al cliente</div>'+
-        '<div class="cdv-g"><label>Monto<input type="text" inputmode="decimal" id="cdv-bs" value="'+esc(String(dif))+'"></label>'+
-        '<label>Fecha<input type="date" id="cdv-f8" value="'+esc(diaNegocio())+'" max="'+esc(diaNegocio())+'"></label>'+
-        '<label>Cómo<select id="cdv-m"><option>Efectivo</option><option>QR</option><option>Transferencia</option><option>Tarjeta</option></select></label>'+
-        '<label>Banco <small>(si fue QR o transferencia)</small><input type="text" id="cdv-b" placeholder="BISA, BNB…"></label>'+
-        '<label>Quién la entregó<input type="text" id="cdv-e" value="Contabilidad"></label>'+
-        '<label class="cdv-w">Motivo<input type="text" id="cdv-n" placeholder="cambio de producto, devolución…"></label></div>'+
-        '<div class="cdv-a"><button type="button" class="btn btn-primary btn-sm" onclick="ctaDevGuardar(\''+pid+'\')">💾 Guardar la devolución</button>'+
-        '<button type="button" class="btn btn-ghost btn-sm" onclick="CTA_DEV_AB=\'\';reabrirFicha(\''+pid+'\')">Cancelar</button></div>'+
-        '<small class="cdv-s">Sale de la caja ese día (el Cuadre la resta) y lo cobrado de la venta baja. Los pagos registrados no se tocan.</small></div>';
-    } else {
-      h+='<div class="cdv-av">⚠️ Lo cobrado ('+fmtBs(contaCobrado(p))+') pasa lo que suman los productos ('+fmtBs(prodTotal(p))+') por <b>'+fmtBs(dif)+'</b>. '+
-        '<button type="button" class="btn btn-sm cdv-b" onclick="CTA_DEV_AB=\''+pid+'\';reabrirFicha(\''+pid+'\')">↩️ Se devolvió la diferencia</button></div>';
-    }
+  if(CTA_DEV_AB===String(p.id) && cob>0.005){
+    var V=CDV.v||{}, todo=!!V.todo || !(dif>0.005), g=function(k, d){ return V[k]!=null ? V[k] : d; }, m=g('cdv-m','Efectivo'), q=g('cdv-e','Contabilidad');
+    h+='<div class="cdv-f" id="cdv-f"><div class="cdv-t">↩️ Devolver dinero al cliente</div>'+
+      '<div class="cdv-seg" role="group" aria-label="Qué se devolvió"><button type="button" class="'+(todo?'on':'')+'" aria-pressed="'+todo+'" onclick="cdvTodo(\''+pid+'\',true)"><b>Toda la venta</b><small>se anula: '+fmtBs(cob)+'</small></button>'+
+        '<button type="button" class="'+(todo?'':'on')+'" aria-pressed="'+(!todo)+'"'+(dif>0.005?'':' disabled')+' onclick="cdvTodo(\''+pid+'\',false)"><b>Una parte</b><small>'+(dif>0.005?('hasta '+fmtBs(dif)):'primero cambiá el producto o el precio en «Corregir precios y montos»')+'</small></button></div>'+
+      '<div class="cdv-g"><label>Monto<input type="text" inputmode="decimal" id="cdv-bs" value="'+esc(todo ? String(cob) : g('cdv-bs', String(dif)))+'"'+(todo?' readonly':'')+'></label>'+
+      '<label>Fecha<input type="date" id="cdv-f8" value="'+esc(g('cdv-f8', diaNegocio()))+'" max="'+esc(diaNegocio())+'"></label>'+
+      '<label>Cómo<select id="cdv-m" onchange="cdvLeer();reabrirFicha(\''+pid+'\')">'+['Efectivo','QR','Transferencia','Tarjeta'].map(function(x){ return '<option'+(x===m?' selected':'')+'>'+x+'</option>'; }).join('')+'</select></label>'+
+      (m!=='Efectivo' ? ('<label>Banco<input type="text" id="cdv-b" value="'+esc(g('cdv-b',''))+'" placeholder="BISA, BNB…"></label>') : '')+
+      '<label>Quién se la entregó<select id="cdv-e" onchange="cdvLeer();reabrirFicha(\''+pid+'\')">'+cdvQuienes(p).map(function(x){ return '<option'+(x===q?' selected':'')+'>'+esc(x)+'</option>'; }).join('')+'</select></label>'+
+      '<label class="cdv-w">Motivo<input type="text" id="cdv-n" value="'+esc(g('cdv-n',''))+'" placeholder="se arrepintió, cambio de producto…"></label></div>'+
+      '<div class="cdv-const"><b>📷 Constancia</b> <small>obligatoria: el recibo firmado o la captura</small><div class="cdv-ims">'+cdvFotosHtml(CDV.comps, true)+
+        (CDV.sube>0 ? '<span class="cdv-sube">⏳ Subiendo…</span>' : (CDV.comps.length<COMP_MAX ? '<button type="button" class="btn btn-ghost btn-sm cdv-mas" onclick="document.getElementById(\'cdv-foto\').click()">📷 Subir la constancia</button>' : ''))+'</div>'+
+        '<input type="file" id="cdv-foto" accept="image/*" multiple hidden onchange="cdvFoto(event)"></div>'+
+      '<div class="cdv-a"><button type="button" class="btn btn-primary btn-sm" onclick="ctaDevGuardar(\''+pid+'\')">💾 Guardar la devolución</button>'+
+      '<button type="button" class="btn btn-ghost btn-sm" onclick="cdvCerrar(\''+pid+'\')">Cancelar</button></div>'+
+      '<small class="cdv-s">'+(m==='Efectivo' && q!=='Contabilidad' ? ('Se le descuenta a <b>'+esc(q)+'</b> del efectivo que todavía tiene cobrado. Si ya lo entregó todo, queda anotado que hay que reponérselo.') : 'Sale de la caja ese día (el Cuadre la resta).')+
+        (todo ? ' La venta queda ANULADA en Bs 0: no se entrega ni cuenta como venta, y los pagos no se borran.' : ' Los pagos registrados no se tocan.')+'</small></div>';
+  } else if(cob>0.005){
+    if(dif>0.005) h+='<div class="cdv-av">⚠️ Lo cobrado ('+fmtBs(cob)+') pasa lo que suman los productos ('+fmtBs(prodTotal(p))+') por <b>'+fmtBs(dif)+'</b>. '+
+        '<button type="button" class="btn btn-sm cdv-b" onclick="cdvAbrir(\''+pid+'\')">↩️ Se devolvió la diferencia</button></div>';
+    else h+='<div class="cdv-abre"><button type="button" class="btn btn-ghost btn-sm" onclick="cdvAbrir(\''+pid+'\',true)">↩️ Devolver dinero al cliente</button></div>';
   }
   return h ? ('<div class="cdv">'+h+'</div>') : '';
 }
 function ctaDevGuardar(id){
-  var p=findById(id); if(!p) return;
-  var g=function(k){ var e=document.getElementById(k); return e ? String(e.value||'').trim() : ''; };
-  var bsT=g('cdv-bs'), err=montoError(bsT), bs=parseMonto(bsT), f=g('cdv-f8')||diaNegocio(), dif=ctaDevDif(p);
-  if(err || !(bs>0.005)){ toast('El monto devuelto no se entiende: escribilo como 600 o 600,50.','err',7000); return; }
-  if(bs-dif>0.005){ toast('No se puede devolver más de lo cobrado de más ('+fmtBs(dif)+'). Si cambió el precio, corregilo primero en «Corregir precios y montos».','err',9000); return; }
+  var p=findById(id); if(!p) return; cdvLeer();
+  var V=CDV.v||{}, g=function(k){ return String(V[k]||'').trim(); };
+  var dif=ctaDevDif(p), cob=contaCobrado(p), todo=!!V.todo || !(dif>0.005), bsT=g('cdv-bs'), err=montoError(bsT), bs=todo ? cob : parseMonto(bsT), f=g('cdv-f8')||diaNegocio();
+  if((!todo && err) || !(bs>0.005)){ toast('El monto devuelto no se entiende: escribilo como 600 o 600,50.','err',7000); return; }
+  if(!todo && bs-dif>0.005){ toast('No se puede devolver más de lo cobrado de más ('+fmtBs(dif)+'). Si cambió el precio, corregilo primero en «Corregir precios y montos».','err',9000); return; }
   if(f>diaNegocio()){ toast('La fecha de la devolución no puede ser después de hoy.','err',6000); return; }
+  if(CDV.sube>0){ toast('⏳ La constancia todavía se está subiendo.','err',5000); return; }
+  if(!CDV.comps.length){ toast('📷 Falta la constancia: subí el recibo firmado o la captura de la devolución.','err',7000); return; }
   var ok=ctaProdsClave(p, function(){ ctaDevGuardar(id); }, '↩️ Anotar una devolución al cliente pide la contraseña'); if(ok===null || !ok) return;
-  var m=g('cdv-m')||'Efectivo', d={ t:Date.now(), f:f, bs:r2(bs), m:m, e:g('cdv-e')||'Contabilidad', q:(function(){ try{ return quienEdita(); }catch(e){ return ''; } })(), n:g('cdv-n') };
+  var quien=g('cdv-e')||'Contabilidad', m=g('cdv-m')||'Efectivo', yo=(function(){ try{ return quienEdita(); }catch(e){ return ''; } })();
+  var d={ t:Date.now(), f:f, bs:r2(bs), m:m, e:quien, q:yo, n:g('cdv-n'), c:CDV.comps.slice() };
   var b=g('cdv-b'); if(b && m!=='Efectivo') d.b=b;
+  if(m==='Efectivo' && normNombre(quien)!==normNombre('Contabilidad')) d.h=1;
+  if(todo){ var si=preguntaYa('¿Anular la venta de '+(p.cliente||'este cliente')+' y anotar que se le devolvieron '+fmtBs(d.bs)+'?', { icono:'↩️', peligro:true, titulo:'¿Anular la venta y devolver '+fmtBs(d.bs)+'?', sub:(p.cliente||'')+(p.oc?(' · '+(ocEtiq(p.oc)||p.oc)):''),
+      lineas:['La venta queda en Bs 0 y no se entrega.','Los pagos no se borran: la devolución sale el '+fmtFecha(f)+'.', d.h ? ('La entregó '+quien+' de su efectivo: se le descuenta.') : 'La entregó la caja.'], no:'No, volver', si:'↩️ Sí, anular y devolver' }, function(){ ctaDevGuardar(id); });
+    if(si===null || !si) return; }
   var L=devolucionesDe(p).map(function(x){ return Object.assign({}, x); }).concat([d]);
-  p.productos=(p.productos||[]).map(function(x){ var q=Object.assign({}, x); q.dvl=JSON.parse(JSON.stringify(L)); return q; });
-  try{ pagDonde('Contabilidad · ↩️ Se devolvió la diferencia'); }catch(e){}
+  if(todo){
+    var v0=(p.productos||[])[0]||{}, x0={ desc:ANU_TXT, cant:1, anu:{ t:d.t, q:yo, f:String(p.fecha||''), tu:String(p.turno||''), en:!!p.entregado, sal:r2(Number(p.saldo)||0), pag:!!p.pagado, ps:JSON.parse(JSON.stringify(p.productos||[])) } };
+    ['nfot','nfia','klead','fdoc','fdocn','fdocT','tr4c','pH','eH','fH','prH','vmes','dsc'].forEach(function(k){ if(v0[k]!=null) x0[k]=v0[k]; });
+    x0.dvl=JSON.parse(JSON.stringify(L));
+    try{ fhDonde('Contabilidad · ↩️ venta anulada'); }catch(e){} try{ entDonde('Contabilidad · ↩️ venta anulada'); }catch(e){}
+    p.productos=[x0]; p.fecha=''; p.turno=''; p.entregado=true; p.saldo=0; p.pagado=true;
+  } else p.productos=(p.productos||[]).map(function(x){ var q=Object.assign({}, x); q.dvl=JSON.parse(JSON.stringify(L)); return q; });
+  try{ pagDonde('Contabilidad · ↩️ Devolución al cliente'); }catch(e){}
   persistPedido(p);
-  CTA_DEV_AB='';
+  CTA_DEV_AB=''; CDV={ id:'', comps:[], v:{}, sube:0 };
   renderCuadreSiActivo(); renderContaSiActiva();
-  toast('↩️ Devolución anotada: '+fmtBs(d.bs)+' el '+fmtFechaCorta(f)+' · la venta queda en '+fmtBs(ventaTotal(p))+'. Sale de la caja ese día.','ok',9000);
+  toast('↩️ Devolución anotada: '+fmtBs(d.bs)+' el '+fmtFechaCorta(f)+(todo?' · la venta quedó ANULADA.':(' · la venta queda en '+fmtBs(ventaTotal(p))+'.'))+(d.h?(' Se le descuenta a '+quien+'.'):' Sale de la caja ese día.'),'ok',9000);
   reabrirFicha(id);
 }
 function ctaDevAnular(id, k){
@@ -29074,7 +29168,10 @@ function ctaDevAnular(id, k){
   var si=preguntaYa('¿Anular la devolución de '+fmtBs(d.bs)+' del '+fmtFechaCorta(d.f)+'?', { icono:'🗑', peligro:true, titulo:'¿Anular la devolución?',
     lineas:['La venta vuelve a contar como cobrado lo que se había devuelto, y el Cuadre de ese día deja de restarlo.'], no:'No, dejarla', si:'🗑 Anularla' }, function(){ ctaDevAnular(id, k); });
   if(si===null || !si) return;
-  var N=L.filter(function(x, i){ return i!==k; });
+  var N=L.filter(function(x, i){ return i!==k; }), A=anuDe(p);
+  /* ❌ si con esa devolución se había anulado la venta, vuelve como estaba (sin el día de entrega si ya pasó: hay que elegirlo de nuevo) */
+  if(A && Number(d.t)===Number(A.t)){ p.productos=JSON.parse(JSON.stringify(A.ps||[])); p.saldo=A.sal; p.pagado=!!A.pag; p.entregado=!!A.en; var _f=String(A.f||''); p.fecha=(A.en || _f>=todayStr()) ? _f : ''; p.turno=p.fecha ? String(A.tu||'') : '';
+    if(_f && !p.fecha) toast('📅 La venta volvió sin día de entrega: elegile uno nuevo.','err',9000); }
   p.productos=(p.productos||[]).map(function(x){ var q=Object.assign({}, x); if(N.length) q.dvl=JSON.parse(JSON.stringify(N)); else delete q.dvl; return q; });
   persistPedido(p);
   renderCuadreSiActivo(); renderContaSiActiva();
@@ -32747,7 +32844,8 @@ function submitPedido(){
   var _mirarComp=crsActivo() && crsPagosDe(rec, true).some(function(x){ return x.comps.some(function(f){ return IAS.mias[f]; }); });
   if(CONNECTED && (_ocAuto || _mirarCierre || _mirarSaldo || _mirarComp)){
     setSubmitting(true);
-    conTope(refrescarEstado(), 4000).then(function(){ return _mirarComp ? crsLeerRecientes(4000) : null; }).then(function(){
+    /* (02/01) con el saldo todavía sin leer se espera más, antes que frenar */
+    conTope(refrescarEstado(), STOCK_CARGADO ? 4000 : 15000).then(function(){ return _mirarComp ? crsLeerRecientes(4000) : null; }).then(function(){
       setSubmitting(false);
       /* 🗑 (28/09, revisión de Codex) Esta misma lectura puede mostrar que el pedido que se edita YA NO ESTÁ: lo borraron desde
          otro equipo mientras estaba abierto. No se guarda: `guardarYa` lo volvía a poner en pantalla y, con el servidor de
@@ -39504,7 +39602,7 @@ function setDocVenta(p, v, num, copiaT){
     if(T) x.fdocT=T; else delete x.fdocT; });
 }
 /* ¿Le falta? Solo a una venta del equipo cargada desde DOCV_DESDE (y que tenga productos donde guardarlo). */
-function docVentaRequerida(p){ return !!p && !fueraDeConta(p) && !borradorDe(p.id) && ((p.productos||[]).length>0) && contaFecha(p)>=DOCV_DESDE && docVentaEntregada(p); }
+function docVentaRequerida(p){ return !!p && !ventaAnulada(p) && !fueraDeConta(p) && !borradorDe(p.id) && ((p.productos||[]).length>0) && contaFecha(p)>=DOCV_DESDE && docVentaEntregada(p); }
 /* 🚚 (17/11, dueño, con la captura de «Tu panel al día»: «es solo de pedidos entregados no? No lo pendiente de entrega porque esos aún no se sabe
    el Nro de factura») Se pide recién cuando la venta ya se ENTREGÓ: ✅, venta de tienda, o la fecha de entrega ya pasó (la regla de siempre: los
    choferes no marcan ✅). Lo de hoy sin ✅, lo de mañana y lo que «avisa cuándo» (sin fecha) todavía no. Anotarlo antes se puede igual.
@@ -50067,6 +50165,57 @@ function misBuscar(q){
   MIS_TOPE=120; renderMis();
 }
 function setMisFiltro(k){ MIS_FILTER=k; MIS_TOPE=120; renderMis(); }
+/* 📅🏆 (02/01/2027, dueño: «en Mis pedidos, ¿dónde veo lo del mes anterior o elijo mes?» y «¿dónde veo en Ver todos quiénes tienen bono Titanio y quiénes no, y por qué?»)
+   · EL MES: un selector al lado del buscador. Deja en la lista (y en lo que cuentan los botones) solo los pedidos de ese mes, con la regla de siempre
+     (`ventaMes`: la entrega, o la factura si fue antes; la venta de tienda, su día), y arriba dice cuánto se vendió ese mes y cómo quedó el bono.
+   · EL BONO: «👑 Ver todos» → una fila por vendedora de Heaven (Sueña no tiene Titanio): cobra o no, su mínima y cada lunes. Sale de `ccmCuenta` y
+     `alDiaBonoCumple`, las del Cierre comercial: no se decide nada aparte. La vendedora ve SU sí o no, sin montos. Solo mira. */
+var MIS_VM='', MIS_VM_DE='';
+function misMesDe(p){ if(esATC(p.oc) || esRPT(p.oc)) return String(p.fecha||isoDeTsBolivia(p.ts)||'').slice(0,7); return ventaMes(p) || String(contaFecha(p)||'').slice(0,7); }
+function misMesTxt(ym){ return mesNombre(ym).replace(/^./,function(c){ return c.toUpperCase(); }); }
+function misMesElegir(ym){ MIS_VM=/^\d{4}-\d{2}$/.test(ym) ? ym : ''; MIS_FILTER='todos'; MIS_TOPE=120; renderMis(); }
+function misMesPintar(mine, v, todos){
+  var s=document.getElementById('mis-mes'), box=document.getElementById('mis-mes-res'), quien=todos ? '*' : normNombre(v||''); if(!s || !box) return;
+  if(quien!==MIS_VM_DE){ MIS_VM_DE=quien; MIS_VM=''; }
+  var M={}; mine.forEach(function(p){ if(esFilaSistema(p) || esBorrador(p)) return; var m=misMesDe(p); if(/^\d{4}-\d{2}$/.test(m)) M[m]=(M[m]||0)+1; }); if(MIS_VM && !M[MIS_VM]) M[MIS_VM]=0;
+  var h='<option value="">📅 Todos los meses</option>'+Object.keys(M).sort().reverse().map(function(m){ return '<option value="'+m+'"'+(m===MIS_VM?' selected':'')+'>'+esc(misMesTxt(m))+' ('+M[m]+')</option>'; }).join('');
+  if(s._h!==h){ s.innerHTML=h; s._h=h; } s.value=MIS_VM; s.classList.toggle('on', !!MIS_VM);
+  box.hidden=!MIS_VM; if(!MIS_VM){ box.innerHTML=''; return; }
+  var bs=0, n=0, tie=0, deb=0; mine.forEach(function(p){ if(esFilaSistema(p) || esBorrador(p) || esATC(p.oc) || esRPT(p.oc) || (todos && contaExcluido(p.vendedor)) || misMesDe(p)!==MIS_VM) return; var t=ventaTotal(p)||0; n++; bs=r2(bs+t); if(esVentaTienda(p)) tie=r2(tie+t); deb=r2(deb+contaFaltaCobrar(p)); });
+  var bo=''; if(!todos) try{ var B=bonoTitDatos(MIS_VM).filter(function(x){ return mismoVendedor(x.v, v); })[0]; if(B) bo='<span class="mmr-bo mmr-'+B.est+'">🏆 Bono Titanio: '+esc(bonoTitTxt(B))+'</span>'; }catch(e){}
+  box.innerHTML='<div class="mmr"><b class="mmr-t">'+esc(misMesTxt(MIS_VM))+'</b><span>'+(todos?'El equipo vendió':'Vendido')+' <b>'+fmtBs0(bs)+'</b> en '+n+(n===1?' venta':' ventas')+(tie>0.005?(' (tienda '+fmtBs0(tie)+')'):'')+'</span>'+(deb>0.005?('<span>Falta cobrar <b>'+fmtBs0(deb)+'</b></span>'):'')+bo+
+    '<button type="button" class="mmr-x" onclick="misMesElegir(\'\')">Ver todos los meses</button></div>';
+}
+var BONO_YM='';
+/* [{v, bs, mi, bo, ti, B, est:'si'|'no'|'va'}] de las vendedoras de Heaven con mínima en ese mes. */
+function bonoTitDatos(ym){
+  var hoy=diaNegocio(), F=alDiaSemLeer(), curso=hoy.slice(0,7)===ym;
+  return (ccmCuenta(ym).filas||[]).filter(function(r){ return r.g==='heaven' && !contaExcluido(r.v) && !esVendedorLite(r.v) && (Number(r.bs)>0.005 || Number(r.mi)>0); }).map(function(r){
+    var B=alDiaBonoCumple(F, r.v, ym, r.bs, r.mi, hoy), no=B.rige && (!!B.rojo || (!B.min && !curso));
+    return { v:r.v, bs:Number(r.bs)||0, mi:Number(r.mi)||0, ti:Number(r.ti)||0, bo:(Number(r.bo)||0)>0.005 ? Number(r.bo) : (Number(r.boSin)||0), B:B, est:no ? 'no' : (curso ? 'va' : (Number(r.ti)>0.005 ? 'si' : 'no')) };
+  });
+}
+function bonoTitPorque(x){
+  var B=x.B, L=[];
+  if(B.sinMin) L.push('no tiene mínima cargada'); else if(!B.min) L.push((x.est==='va'?'todavía no llega':'no llegó')+' a su mínima ('+fmtBs0(x.bs)+' de '+fmtBs0(x.mi)+')');
+  B.semanas.forEach(function(w){ if(w.r) L.push('lunes '+w.lun.slice(8)+'/'+w.lun.slice(5,7)+' en rojo: '+(w.d||'algo del panel')); });
+  if(!L.length) L.push(x.ti>0.005 || x.est==='va' ? 'pasó su mínima y tuvo el panel al día' : 'no vendió Titanio');
+  return L;
+}
+function bonoTitTxt(x){ return (x.est==='si' ? '✅ cobra · ' : x.est==='va' ? '⏳ por ahora va bien · ' : '❌ no cobra · ')+bonoTitPorque(x).join(' · '); }
+function bonoTitMes(d){ var y=+BONO_YM.slice(0,4), m=+BONO_YM.slice(5,7)+d; if(m<1){ m=12; y--; } if(m>12){ m=1; y++; } BONO_YM=y+'-'+('0'+m).slice(-2); renderMis(); }
+function bonoTitEqHtml(){
+  if(!UNLOCKED || !alDiaBonoVa()) return '';
+  var hoy=diaNegocio(), act=hoy.slice(0,7); if(!BONO_YM) BONO_YM=Number(hoy.slice(8))<=15 ? efeMesAnt(act) : act;
+  var D=bonoTitDatos(BONO_YM), ord={ si:0, va:1, no:2 }, n=D.filter(function(x){ return x.est==='si'; }).length, curso=BONO_YM===act; D.sort(function(a,b){ return ord[a.est]-ord[b.est] || b.bs-a.bs; });
+  return '<div class="ah-card bti" id="bono-tit"><div class="ah-cab"><span class="ah-ico">🏆</span><h4>Bono Titanio</h4><span class="ah-sp"></span><span class="bti-m"><button type="button" aria-label="Mes anterior" onclick="bonoTitMes(-1)"'+(BONO_YM<='2026-11'?' disabled':'')+'>‹</button><b>'+esc(misMesTxt(BONO_YM))+'</b><button type="button" aria-label="Mes siguiente" onclick="bonoTitMes(1)"'+(BONO_YM>=act?' disabled':'')+'>›</button></span></div>'+
+    '<p class="bti-r">'+(D.length ? (curso ? 'Todavía en curso. ' : ('<b>Lo cobran '+n+' de '+D.length+'.</b> ')) : '')+'Hay que pasar la mínima del mes y tener el panel al día cada lunes a las 21:00.</p>'+
+    (D.length ? '<div class="bti-l">'+D.map(function(x){ var pc=x.mi>0 ? Math.min(100, x.bs/x.mi*100) : 0;
+      return '<div class="bti-f bti-'+x.est+'"><span class="bti-e">'+(x.est==='si'?'✅ Cobra':x.est==='va'?'⏳ Va bien':'❌ No')+'</span><div class="bti-q"><b>'+esc(x.v)+'</b><small>'+(x.bo>0.005 ? ((x.est==='no'?'perdió ':'')+fmtBs0(x.bo)) : 'sin Titanio vendido')+'</small></div>'+
+        '<div class="bti-b"><span>'+fmtBs0(x.bs)+' de '+fmtBs0(x.mi)+'</span><i><em class="'+(x.B.min?'':'bti-bajo')+'" style="width:'+pc.toFixed(1)+'%"></em></i></div>'+
+        '<ol class="bti-s" aria-label="Cada lunes">'+x.B.semanas.map(function(w){ var e=w.pend?'p':(!w.foto?'n':(w.r?'r':'v')); return '<li class="bti-s-'+e+'" title="'+esc(e==='v'?'Panel al día':e==='r'?('En rojo: '+w.d):e==='n'?'Sin foto: no cuenta en contra':'Todavía no')+'">'+(e==='v'?'✓':e==='r'?'✕':'·')+'<small>'+w.lun.slice(8)+'</small></li>'; }).join('')+'</ol>'+
+        '<ul class="bti-p">'+bonoTitPorque(x).map(function(t){ return '<li>'+esc(t.replace(/^./,function(c){ return c.toUpperCase(); }))+'</li>'; }).join('')+'</ul></div>'; }).join('')+'</div>' : '<div class="ah-vacio"><span>🏆</span><div><b>'+esc(misMesTxt(BONO_YM))+' todavía no tiene metas ni ventas</b></div></div>')+'</div>';
+}
 function renderMisChips(mine){
   var el=document.getElementById('mis-chips'); if(!el) return;
   el.innerHTML=MIS_DEFS.map(function(d){
@@ -52538,7 +52687,8 @@ function misEqPintar(mine){
       '</tbody></table></div>') : '<div class="ah-vacio"><span>📭</span><div><b>Ninguna vendedora tiene ventas este mes ni el anterior</b></div></div>')+
     '<div class="mis-eq-pie">Sin Eduardo, ROHO ni los pedidos internos: esos se ven eligiendo su nombre. La lista de abajo tiene los pedidos de todos.</div></div>';
   var _adT=''; try{ _adT=alDiaTablaHtml(filas.map(function(f){ return f.v; })); }catch(e){}   // ✅ (15/11, 309) ¿tienen el panel al día?
-  var h=izq+der+tabla+_adT;
+  var _bti=''; try{ _bti=bonoTitEqHtml(); }catch(e){}   // 🏆 (02/01) quién cobra el bono Titanio y por qué
+  var h=izq+der+tabla+_bti+_adT;
   if(el._h!==h){ el.innerHTML=h; el._h=h; }
 }
 /* La bandeja de Kommo en filas cortas (§4mf): los mismos botones que la tarjeta grande (`borrCardHtml`). */
@@ -52686,6 +52836,7 @@ function renderMis(){
   misDepPintar(mine, v, todos);                     // 📦 el depósito 3D, solo con Eduardo (§4jg)
   // 🔎 (§4jf) la búsqueda achica la lista y lo que cuentan los chips; los números de arriba quedan enteros
   var hayQ=!!MIS_Q.trim(), hall=hayQ ? mine.filter(misBuscaTest(MIS_Q)) : mine;
+  try{ misMesPintar(mine, v, todos); if(MIS_VM) hall=hall.filter(function(p){ return misMesDe(p)===MIS_VM; }); }catch(e){ console.error(e); }   // 📅 (02/01) el mes elegido
   if(bi && hayQ){ bi.style.display='block'; bi.textContent=hall.length ? ('🔎 '+hall.length+' pedido'+(hall.length===1?'':'s')+' con «'+MIS_Q.trim()+'»') : ''; }
   if(_m25) M25.chips(hall); else renderMisChips(hall); acomodarFichas(); if(_m25) M25.dock(hall.filter(misTest(MIS_FILTER)).length);
   if(!mine.length){ tbl.innerHTML=''; tbl.style.display='none'; empty.style.display='block'; vacioPoner(empty, 'nada', 'Todavía no tenés pedidos cargados con ese nombre.'); return; }
@@ -56940,7 +57091,7 @@ var PROD_EMPAQUE=/^BOLSAS?\b/;
 /* 🧹 (06/11, §4ok-104c) Los ARMAZONES tampoco (dueño: *«armazones dejalo fuera de todos lados, no nos interesa contabilizarlos»*): están en
    el Excel de un almacén (ARMT001…) y los pide ALBA. Solo cuando el nombre EMPIEZA con ARMAZÓN: un «SOMIER … CON ARMAZON» sigue siendo un somier.
    ⚠️ El .gs tiene la misma lista (WA_PH_NO_ES_STOCK, el WhatsApp de las 08:45): `test_wa_pedir_hoy` compara las dos. */
-var PROD_NO_ES_STOCK=/\bPR{1,2}OTETOR\b|^PANEL\b|^REPARACION\b|^SERVICIO\b|^DEVOLVER\b|^DEVOLUCION\b|^ARMAZON(?:ES)?\b/;   // (§4jd, A1-8) «DEVOLVER TITANIO LATEX…» no es una venta ni una salida
+var PROD_NO_ES_STOCK=/\bPR{1,2}OTETOR\b|^PANEL\b|^REPARACION\b|^SERVICIO\b|^DEVOLVER\b|^DEVOLUCION\b|^ARMAZON(?:ES)?\b|^VENTA ANULADA\b/;   // (§4jd, A1-8) «DEVOLVER TITANIO LATEX…» no es una venta ni una salida
 function esTextoDeTienda(t){
   var s=stockNorm(t);
   if(PROD_TIENDA.test(s) || PROD_EMPAQUE.test(s) || PROD_NO_ES_STOCK.test(s)) return true;
@@ -61311,7 +61462,7 @@ function saldoFilasAGuardar(prev, isEdit, deBorrador, sinCarga){   // `sinCarga`
 }
 /* ¿Hace falta leer la planilla antes de guardar para poder preguntar con lo último? (📐 y 🏭 también: el día con cupo) */
 function saldoHayQueMirar(prev, isEdit, deBorrador){
-  try{ return saldoFilasAGuardar(prev, isEdit, deBorrador).some(function(r){ return r.f.esp || r.f.fab || (!r.f.codOtro && saldoHayStock()); }); }catch(e){ return false; }
+  try{ return saldoFilasAGuardar(prev, isEdit, deBorrador, true).some(function(r){ return r.f.esp || r.f.fab || (!r.f.codOtro && (!STOCK_CARGADO || saldoHayStock())); }); }catch(e){ return false; }
 }
 function saldoAlertaTxt(v){
   /* ✏️ (18/10, §4ls textos, T4) En una RPT el que espera es la sucursal, no «el cliente» (la pregunta del final ya lo decía). */
@@ -61345,7 +61496,7 @@ function saldoPreguntarAlGuardar(prev, isEdit, deBorrador, seguir){
     sub: uno ? 'Antes de guardar, mirá el saldo' : ('¿Le avisaste '+D.aQuien+' cuánto tiene que esperar?'),
     lineas: uno ? [it.txt, '¿Le avisaste '+D.aQuien+' cuánto tiene que esperar?'] : D.items.map(function(x){ return x.nom+(x.cant>1?(' ×'+x.cant):'')+': '+x.txt; }),
     no:'✏️ Volver y corregir', si:'💾 Guardar igual' }).then(function(si){
-      if(si) seguir();
+      if(si){ if(fabFrenoGuardar(String((document.getElementById('f-vendedor')||{}).value||''), prev, isEdit, deBorrador)) seguir(); }   // (02/01) el saldo pudo cambiar mientras contestaba
       else if(D.primero){ try{ D.primero.scrollIntoView({block:'center'}); }catch(e){} }
     });
 }
@@ -61394,14 +61545,18 @@ function fabFrenoForm(prev, isEdit, deBorrador){
   var out=[], fecha=saldoFechaForm(); if(!fecha) return out;
   var filas; try{ filas=saldoFilasAGuardar(prev, isEdit, deBorrador, true); }catch(e){ return out; }
   var sinId=saldoSinId();
+  /* (02/01, la simulación) Lo que ya llevaba el pedido, por el MISMO grupo que suma el formulario (un producto con código y otro igual a mano son uno):
+     lo que se recoge de una tienda no sale del almacén, lo que logística marcó «✔ hay» se puede atrasar aunque otra venta lo necesite, y una ATC que
+     pasa a 📄 OC no tenía nada reservado. */
+  var ya={}; if(prev && !deBorrador && stockCuenta(prev)) (prev.productos||[]).forEach(function(y){ if(!y || esProdDeTienda(y)) return; var g=''; try{ var yy=saldoMedidaGuardada(y); g=saldoClasificar({ x:yy, k:stockClave(yy) }, null, true).g; }catch(e){ return; }
+    var o=ya[g]=ya[g]||{ u:0, ok:0, tie:0 }, n=Number(y.cant)||0; o.u+=n; if(y.chk==='ok') o.ok+=n; if(recogeDeTienda(y)) o.tie+=n; });
   filas.forEach(function(r){ var v; try{ v=saldoVeredictoFila(r.f, sinId, fecha); }catch(e){ return; }
+    var Y=ya[r.f.g]||{ u:0, ok:0, tie:0 }, noAdel=!!(prev && prev.fecha && fecha>=prev.fecha);
+    if(Y.tie>=r.f.total || (noAdel && Y.ok>=r.f.total)) return;
     if(v && v.fechaCorta && FAB_FRENO_TIPOS[v.tipo]) out.push({ txt:fabFrenoTxt(saldoNombre(r.f.x), r.f.total, v), box:r.f.box, desde:v.desde||'' });
     else if(v && (v.duda || v.tipo==='nofab')){
-      /* lo que ya estaba en este pedido y logística marcó «✔ hay», o que no se adelanta, no promete nada nuevo.
-         (01/01) Sumando los renglones iguales: `r.f.total` también los suma (dos renglones de 1 no se podían ni atrasar). */
-      var tenia=0, conOk=0;
-      ((prev && prev.productos)||[]).forEach(function(y){ if(prodClave(y)!==prodClave(r.f.x)) return; var n=Number(y.cant)||0; tenia+=n; if(y.chk==='ok') conOk+=n; });
-      if(conOk>=r.f.total || (tenia>=r.f.total && prev.fecha && fecha>=prev.fecha)) return;
+      /* lo que ya estaba en este pedido y logística marcó «✔ hay», o que no se adelanta, no promete nada nuevo (sumando los renglones iguales) */
+      if(Y.ok>=r.f.total || (Y.u>=r.f.total && noAdel)) return;
       if(v.tipo==='nofab') out.push({ nofab:1, txt:saldoNofabTxt(saldoNombre(r.f.x), r.f.total, v), box:r.f.box, desde:'' });
       else out.push({ duda:v.duda, txt:saldoDudaTxt(saldoNombre(r.f.x), r.f.total, v.duda), box:r.f.box, desde:v.duda.desde });
     } });
@@ -61423,6 +61578,7 @@ function fabFrenoPedido(p, f){
     }catch(e){}
   });
   Object.keys(por).forEach(function(g){ var o=por[g], v; o.f.total=o.total; o.f.okU=o.okU;
+    if(p.fecha && f>=p.fecha && o.okU>=o.total) return;   // ✔ (02/01) lo que logística ya confirmó se puede atrasar
     try{ v=saldoVeredictoFila(o.f, String(p.id), f); }catch(e){ return; }
     if(v && v.fechaCorta && FAB_FRENO_TIPOS[v.tipo]) out.push({ txt:fabFrenoTxt(o.nom, o.total, v), desde:v.desde||'' });
     else if(v && v.tipo==='nofab' && (!p.fecha || f<p.fecha)) out.push({ nofab:1, txt:saldoNofabTxt(o.nom, o.total, v), desde:'' });
@@ -61450,15 +61606,26 @@ function fabFrenoLineas(L, f){
         red ? 'El panel no está conectado con la planilla: otra persona puede haberlo vendido.' : 'Sin el saldo no se puede saber si hay.',
         'Tocá 🔄 Actualizar y volvé a guardar cuando conecte: si hay, se guarda solo. Si sigue igual, lo guarda Administración con la contraseña.'] : [
         'El saldo no está actualizado: puede haberse vendido o salido del almacén.',
-      'Pedile a logística que lo confirme y suba el Excel de hoy: si está, se libera solo. Si ya lo confirmaron, lo guarda Administración con la contraseña.'])
+      (diaHabil(todayStr()) ? 'Pedile a logística que lo confirme y suba el Excel de hoy: si está, se libera solo.' : ('Hoy logística no trabaja: confirmalo con ellos el '+saldoDiaTxt(sigDiaHabil(todayStr()))+', cuando suban el Excel.'))+' Si ya lo confirmaron, lo guarda Administración con la contraseña.'])
       .concat(desde && D.length===L.length ? ['Si puede esperar, elegí entrega desde el '+saldoDiaTxt(desde)+': '+(desde>=saldoFabricableDesde() ? 'para ese día se llega a fabricar.' : 'para ese día ya llega lo que viene en camino.')] : []);
   }
   if(L.length && L.every(function(x){ return x.nofab; })) return L.map(function(x){ return x.txt; }).concat(['Si aparece una en una tienda o en exhibición, lo guarda Administración con la contraseña.']);
   return L.map(function(x){ return x.txt; }).concat(['Elegí ese día o uno después. Si de verdad se puede antes, lo cambia Administración con la contraseña.']);
 }
 /* Al guardar el formulario: true = sigue (no hay nada o está libre); false = frenado (ya se dijo). */
+/* 📏 (02/01, la simulación) Un producto de la lista que se vende por medida, sin la medida: el cuadrito no decía nada y se guardaba sin mirar el stock.
+   Devuelve los nombres (solo renglones nuevos o que no estaban así en el pedido). */
+var MED_LISTA=null;
+function faltaMedida(prev){
+  if(!MED_LISTA){ MED_LISTA={}; Object.keys(CODIGOS).forEach(function(c){ var o=CODIGOS[c], k=stockNorm(o.d); if(!k) return; (MED_LISTA[k]=MED_LISTA[k]||{ con:0, sin:0 })[o.m ? 'con' : 'sin']++; }); }
+  var antes={}; ((prev && prev.productos)||[]).forEach(function(y){ if(y && !String(y.medida||'').trim()) antes[stockNorm(y.desc)]=1; });
+  return saldoFilasForm().filter(function(f){ var d=String(f.x.desc||'').trim(); if(!d || f.x.medida || esProdDeTienda(f.x) || esCombo(d)) return false;
+    var k=stockNorm(d), m=MED_LISTA[k] || MED_LISTA[stockNorm(d.replace(/^COLCH[OÓ]N\s+/i,''))]; return !!(m && m.con && !m.sin && !antes[k]); });
+}
 function fabFrenoGuardar(vend, prev, isEdit, deBorrador){
   if(!fabFrenoActivo() || fabFrenoLibre(vend)) return true;
+  var M=faltaMedida(prev); if(M.length){ avisoVentana('📏 Falta la medida:\n\n   • '+M.map(function(f){ return f.x.desc; }).join('\n   • '), { icono:'📏', titulo:'Falta la medida', sub:'No se guardó: sin la medida no se sabe si hay', lineas:M.map(function(f){ return f.x.desc+': elegí su medida.'; }), si:'✏️ Poner la medida' });
+    try{ M[0].card.scrollIntoView({ block:'center' }); var _m=M[0].card.querySelector('.prod-medida'); if(_m) _m.focus(); }catch(e){} return false; }
   var L=fabFrenoForm(prev, isEdit, deBorrador); if(!L.length) return true;
   var f=saldoFechaForm();
   var A=fabFrenoAviso(L, f);
@@ -82935,7 +83102,7 @@ function nxCierreControl(mes){
   var _TS=talSet(), car=L.filter(function(p){ return porCargarSistema(p, _TS); }), carFuera=talAfueraTxt(L, _TS);   // 🔢 (30/10, propuesta 82) la misma cuenta de «Revisar antes de cerrar»
   var tal=[], nTal=0; try{ tal=talonarioHuecos(null, cuadrePeriodo(), cuadreVendedor()).filter(function(h){ return h.faltan.length; }); tal.forEach(function(h){ nTal+=h.faltan.length; }); }catch(e){}
   var ef=[], efBs=0; try{ ef=cuadreEfectivo().filas.filter(function(o){ return o.falta>0.5; }); ef.forEach(function(o){ efBs=r2(efBs+o.falta); }); }catch(e){}
-  (pst.length ? r : ok).push({ n:pst.length, t:pst.length ? (pst.length+' pago'+(pst.length===1?'':'s')+' sin terminar') : 'Pagos completos', s:'sin recibo, sin foto o QR sin banco', b:'Completar', fn:'nxPstAbrir()' });
+  (pst.length ? r : ok).push({ n:pst.length, t:pst.length ? (pst.length+' pago'+(pst.length===1?'':'s')+' sin terminar') : 'Pagos completos', s:'sin recibo, sin foto o QR sin banco', b:'Completar', fn:"nxPstAbrir('"+String(mes||'').replace(/[^0-9-]/g,'')+"')" });
   (nd ? r : ok).push({ n:nd, t:nd ? (nd+' venta'+(nd===1?'':'s')+' que puede'+(nd===1?'':'n')+' estar cargada'+(nd===1?'':'s')+' dos veces') : 'Ninguna venta cargada dos veces', s:'confirmá que son distintas o borrá la repetida', b:'Revisar', fn:'cxDupAbrir()' });
   (smon.length ? r : ok).push({ n:smon.length, t:smon.length ? (smon.length+' venta'+(smon.length===1?'':'s')+' sin monto anotado') : 'Todas con monto anotado', s:'anotá cuánto entró o cuánto falta', b:'Ver', fn:"closeModal();cxTopFiltro('smon')" });
   var sdoc=L.filter(docVentaFalta);   // 🧾 (06/11) obligatoria desde DOCV_DESDE
@@ -85380,10 +85547,21 @@ function tvFotoFechaDeshacer(){
   document.addEventListener('click', function(e){ var b=(e.target && e.target.closest) ? e.target.closest('#f-metodo,#f-metodo2,#f-banco,#f-banco2,#f-pagado,#f-envio-cob') : null; if(b) prog(); }, true);
 })();
 var NX_CIERRE_FORZADO=false;
+/* 📅 (02/01, dueño: «doy clic a ver quiénes y sale nada por cobrar», «me muestra esa tabla que es de enero») Los botones del cierre llevan la pantalla AL MES
+   QUE SE ESTÁ CERRANDO antes de abrir su lista: contaban diciembre y abrían el mes que estaba puesto en Contabilidad (enero, vacío). */
+function nxCierreIr(){
+  var mes=String((document.getElementById('nx-cierre-mes')||{}).value||''); if(!/^\d{4}-\d{2}$/.test(mes)) return;
+  var s=function(id, v){ var e=document.getElementById(id); if(e) e.value=v; }, antes=segVal('cta-mode')==='mes' ? String((document.getElementById('cta-mes')||{}).value||'') : '';
+  s('cta-mes', mes); s('cta-search', ''); s('cua-mes', mes);
+  var v=String((document.getElementById('cta-vendedor')||{}).value||''); s('cua-vendedor', v); if(String((document.getElementById('cua-vendedor')||{}).value||'')!==v) s('cua-vendedor', '');
+  segSet('cua-mode', 'mes'); setCuadreModo('mes');
+  segSet('cta-mode', 'mes'); setContaModo('mes');
+  if(antes!==mes) toast('📅 Te muestro '+mesNombre(mes)+', el mes que estás cerrando.','ok',5000);
+}
 function nxCierreControlHtml(C){
   if(!C) return '';
   var it=function(o, est){ return '<div class="c3-it c3-'+est+'"><span class="c3-ic">'+(est==='ok'?'✅':est==='mal'?'❌':'⚠️')+'</span><div class="c3-tx"><b>'+esc(o.t)+'</b>'+((est!=='ok' && o.s)?('<small>'+esc(o.s)+'</small>'):'')+'</div>'+
-    (est!=='ok'?('<button type="button" class="ah-go'+(est==='mal'?' ah-go-r':' ah-go-a')+'" onclick="'+o.fn+'">'+esc(o.b)+'</button>'):'')+'</div>'; };
+    (est!=='ok'?('<button type="button" class="ah-go'+(est==='mal'?' ah-go-r':' ah-go-a')+'" onclick="nxCierreIr();'+o.fn+'">'+esc(o.b)+'</button>'):'')+'</div>'; };
   var nR=C.rojo.length, nA=C.ambar.length, nO=C.ok.length;
   return '<div class="c3" id="nx-cierre-chk"><div class="c3-barra">'+(nO?'<i style="flex:'+nO+';background:#16a34a"></i>':'')+(nR?'<i style="flex:'+nR+';background:#CE2939"></i>':'')+(nA?'<i style="flex:'+nA+';background:#F59E0B"></i>':'')+'</div>'+
     '<div class="c3-res"><b style="color:#15803d">'+nO+' listo'+(nO===1?'':'s')+'</b> · <b style="color:#CE2939">'+nR+' sin resolver</b> · <b style="color:#B45309">'+nA+' para revisar</b></div>'+
@@ -87046,8 +87224,8 @@ function nxPstBoton(){
   b.innerHTML='🧾 Pagos sin terminar'+(n?(' <span class="nx-num">'+n+'</span>'):' ✓');
   b.classList.toggle('nx-hay', n>0);
 }
-function nxPstAbrir(){
-  var L=nxPstLista(), n=L.length;
+function nxPstAbrir(mes){
+  var L=nxPstLista(mes), n=L.length;
   var porQue={}; L.forEach(function(x){ x.falta.forEach(function(f){ porQue[f]=(porQue[f]||0)+1; }); });
   var filas=L.map(function(x,i){
     var c=x.c, id=String(x.p.id).replace(/'/g,'');
