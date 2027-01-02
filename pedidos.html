@@ -37620,6 +37620,7 @@ function fxBuscaChip(x){
        (PTF + Banzer, menos lo vendido hasta la fecha) y Moreno va aparte, con las palabras del cuadrito: «✅ 33 libres» con 2 a mano y 31 en
        Moreno invitaba a prometer para mañana lo que hay que ir a buscar (56 de 120 chips «✅» el 16/10). Sin Moreno, como siempre. */
     var otrosM=(Number(v.moreno)||0)+(Number(v.recogida)||0);
+    var du=saldoDuda(v, saldoFechaForm()); if(du && t!=='sincontar') return '<span class="fx-bc mo">⚠️ '+(du.quedan===1?'queda 1':('quedan '+du.quedan))+' · confirmar</span>';   // 🕗 (02/01) la última según un Excel viejo no dice ✅
     if(t==='hay' && otrosM>0 && v.mano!=null) return '<span class="fx-bc ok">✅ '+stockUnid(Math.max(0, v.mano-(v.pendFecha||0)))+' a mano'+saldoAlaFechaTxt(v, 'al')+
                                                      ' · +'+stockUnid(otrosM)+' en '+(v.variosMoreno ? 'Moreno y otros' : 'Moreno')+'</span>';
     if(t==='hay') return '<span class="fx-bc ok">✅ '+(v.libres!=null?(Math.max(0,v.libres)+' libre'+(v.libres===1?'':'s')+saldoAlaFechaTxt(v, 'al')):'hay')+'</span>';   // 📅 (§4ls) a la fecha, si hay ventas para después
@@ -40826,10 +40827,12 @@ function rptFaltaVa(){ return !(navigator.webdriver && !window.RPT_FALTA_PRUEBA)
 function rptFaltaProdTxt(x){ return [String(x.desc||'').trim(), String(x.medida||'').trim()].filter(Boolean).join(' '); }
 function rptFaltaLineaTxt(f){ return f.u+' × '+rptFaltaProdTxt(f.x)+(f.por==='prod' ? ' — 🏭 se pidió a fábrica y no llegó' : ' — ✗ no había'); }
 /* El próximo día con camión y lugar en la MAÑANA (ni domingo, ni feriado, ni día cerrado), desde el próximo día de entrega. */
-function rptFaltaDia(){
-  var f=proximoDiaEntrega();
+/* 🏭 (02/01, la simulación) …y desde que esos productos alcanzan (son justo los que «no había»): antes iba al próximo camión sin mirar el stock. */
+function rptFaltaDia(p, F){
+  var f=proximoDiaEntrega(), L=(F||[]).map(function(e){ return Object.assign({}, e.x, { cant:e.u, chk:'', enProd:false }); });
   for(var i=0;i<45;i++, f=stockSumarDias(f,1)){
     if(diaDomingo(f) || feriadoDe(f) || diaCerrado(f)) continue;
+    if(L.length && fabFrenoActivo()){ var nl=[]; try{ nl=fabFrenoPedido({ id:'', oc:p.oc, vendedor:p.vendedor, productos:L, fecha:'' }, f).filter(function(x){ return !x.nofab; }); }catch(e){} if(nl.length) continue; }
     var lim=limTurno(f,'AM'); if(lim>0 && cuposUsadosTurno(f,'AM')<lim) return f;
   }
   return '';
@@ -40851,7 +40854,7 @@ function rptFaltaNueva(p, F, dia){
 /* La marca en la original: en TODOS sus productos (se lee del primero que la tenga, como `atc`). */
 function rptFaltaMarcar(p, m){ (p.productos||[]).forEach(function(x){ if(x) x.rpf=m; }); }
 function rptFaltaPreguntaHtml(p){
-  var F=rptFaltantes(p), u=rptFaltaU(F), dia=rptFaltaDia(), id=JSON.stringify(String(p.id)).replace(/"/g,'&quot;');
+  var F=rptFaltantes(p), u=rptFaltaU(F), dia=rptFaltaDia(p, F), id=JSON.stringify(String(p.id)).replace(/"/g,'&quot;');
   return '<p style="margin:0 0 8px;font-size:.95rem"><b>Esta reposición iba con '+u+' producto'+(u===1?'':'s')+' que no había: ¿armamos otra reposición con lo que faltó?</b></p>'+
     '<ul class="rptf-l">'+F.map(function(f){ return '<li>'+esc(rptFaltaLineaTxt(f))+'</li>'; }).join('')+'</ul>'+
     '<div class="tal-nota">'+(dia
@@ -40905,7 +40908,7 @@ function rptFaltaSi(id){
     var m=rptFaltaMarca(p);
     if(m){ toast('Esa reposición ya estaba resuelta'+(m.r==='si' && m.n ? (': se armó la '+ocEtiq(m.n)) : '')+'. No se armó otra.','ok',8000); rptFaltaListo(id, '✓ Ya estaba resuelta.'); return null; }
     var F=rptFaltantes(p); if(!F.length){ rptFaltaListo(id, '✓ Ya no le falta nada.'); return null; }
-    var dia=rptFaltaDia();
+    var dia=rptFaltaDia(p, F);
     if(!dia){ toast('⚠️ No encontré un día con lugar a la mañana: armala a mano desde «Nuevo pedido».','err',9000); return null; }
     var rec=rptFaltaNueva(p, F, dia);
     return persistPedido(rec).then(function(r){
@@ -41597,6 +41600,10 @@ function admHacerDatos(){
   }catch(e){}
   // 🏭 (07/12) lo que hay que mandar a producir y el último día para hacerlo
   try{ add(lmpHacer()); }catch(e){}
+  try{ var _nf=(plogDatos().nfL||[]).filter(function(l){ return l.p && String(l.p.fecha||'')>=hoy; }), _nm={};
+    if(_nf.length){ _nf.forEach(function(l){ _nm[l.p.id]=(_nm[l.p.id]||[]).concat(semanaProdTxt(l.x)); });
+      MIS_LISTAS.admNofab={ t:'🛑 Ya no se fabrica y no alcanza', s:'El Excel no tiene unidades para estos pedidos y el producto ya no se fabrica: buscá una en exhibición o avisale a la vendedora.', L:_nf.map(function(l){ return l.p; }).filter(function(p,i,a){ return a.indexOf(p)===i; }), abrir:'showPedidoModal', m:function(p){ return esc((_nm[p.id]||[]).join(' · ')+' · '+nombreCanonico(p.vendedor||'')); } };
+      add({ k:'nofab', sev:'r', ic:'🛑', n:MIS_LISTAS.admNofab.L.length, t:'Ya no se fabrica y no alcanza', s:_nf.slice(0,3).map(function(l){ return (l.p.oc||'')+' '+semanaProdTxt(l.x); }).join(' · '), b:'Ver', p:1, fn:"misVerLista('admNofab')" }); } }catch(e){}
   // 📈 (14/11, mejora 266) los turnos que se llenan en los próximos días hábiles: los números del cartel `#adm-cupos-pron` (`cupPronAdmPintar`)
   var Cp=ADM_AV.cupos||{};
   add({ k:'cupos', sev:(Cp.rojo?'r':'a'), ic:'🎟️', n:Cp.n||0, t:(Cp.n===1?'Un turno se va a llenar':(Cp.n+' turnos se van a llenar'))+' en los próximos días', s:Cp.txt||'', b:'🎟️ Ver y abrir cupos', fn:"admIrA('adm-cupos-pron')", tag:'cupos que se llenan' });
@@ -44815,6 +44822,8 @@ function reproStockAvisos(p, fNueva, tNueva){
       despues=otros.map(ver);
       Object.keys(mios).forEach(function(g){ var m=mios[g], v=saldoVeredicto(m.k, m.u, String(p.id), fNueva, m.cat, m.cod); if(v.fechaCorta) propio.push({ m:m, v:v }); });
     } finally { p.fecha=fOld; p.turno=tOld; SALDO_CACHE=null; }
+    /* 🕗 (02/01) con la contraseña también se dice que es la última según un Excel viejo (o que ya no se fabrica): antes se movía callado */
+    if(fabFrenoActivo()) fabFrenoPedido(p, fNueva).forEach(function(x){ if(x.duda || x.nofab) out.push(x.txt); });
     propio.forEach(function(x){ out.push(x.m.nom+(x.m.u>1?(' ×'+x.m.u):'')+': para el '+saldoDiaTxt(fNueva)+' no llega: programá '+saldoDesdeTxt(x.v)+'.'); });
     otros.forEach(function(o, i){
       var a=antes[i], d=despues[i]; if(a.r<0 || d.r<0) return;
@@ -44830,7 +44839,7 @@ function reproStockAvisos(p, fNueva, tNueva){
    igual que «Cancelar»). Sin `otraVez`, la del navegador, como antes. */
 function reproStockConfirmar(p, f, t, otraVez){
   /* 🏭⛔ (17/11) Lo que se fabrica no se pasa a un día al que no llega: frena (Eduardo, ROHO y Administración con la contraseña, libres). */
-  if(fabFrenoActivo() && p && !fabFrenoLibre(p.vendedor)){
+  if(fabFrenoActivo() && p && !fabFrenoLibre(p.vendedor) && f!==p.fecha){   // (02/01) el MISMO día con otro turno no promete nada nuevo (como el botón 🌆 PM)
     var _fr=fabFrenoPedido(p, f);
     if(_fr.length){
       var _fa=fabFrenoAviso(_fr, f);
@@ -50070,6 +50079,20 @@ function renderMisChips(mine){
    Avisos para la vendedora — lo que tiene que resolver ella, con mensaje listo
    para pegar en WhatsApp. Sin correos: todo dentro de la app.
    ========================================================================== */
+/* 🛑 (02/01/2027, la simulación) LO QUE SE QUEDÓ SIN UNIDAD DESPUÉS DE GUARDAR: el Excel siguiente dice que ya no hay (o lo vendió otro) y no llega a
+   fabricarse para ese día, o ya no se fabrica. Antes la vendedora leía «✓ Todos tus productos tienen stock» hasta que logística marcara ✗ a mano. Sale
+   de la MISMA cuenta que el WhatsApp a logística (`plogDatos`). Devuelve { id del pedido: [{x, i, u, nofab}] }. */
+var SINU={ d:null, m:{} };
+function sinUnidadMapa(){
+  if(!STOCK_CARGADO) return {};
+  try{
+    var P=plogDatos(); if(SINU.d===P) return SINU.m;
+    var m={}, hoy=todayStr(), pon=function(l, nofab){ if(!l.p || !(String(l.p.fecha||'')>=hoy) || l.p.entregado || l.x.chk==='no' || enProduccion(l.x)) return; (m[l.p.id]=m[l.p.id]||[]).push({ x:l.x, i:l.i, u:l.u, nofab:nofab }); };
+    (P.lineas||[]).forEach(function(l){ if(!l.ult && !l.esp) pon(l, false); }); (P.nfL||[]).forEach(function(l){ pon(l, true); });
+    SINU={ d:P, m:m }; return m;
+  }catch(e){ return {}; }
+}
+function sinUnidadDe(p){ return (p && sinUnidadMapa()[p.id])||[]; }
 function misPendientes(mine){
   var sinStock=[], sinGps=[], sinFlete=[];
   /* El flete se cobra EN LA PUERTA, así que es lo que más se olvida de reportar.
@@ -50080,8 +50103,8 @@ function misPendientes(mine){
     if(entregaAConfirmar(p)) return;   // 📦 (propuesta 76) sin día: ni «no hay» ni «sin ubicación» todavía; va en «📞 Llamá a…»
     // Solo avisamos por lo que NO HAY. "📥 Recoger IM" no cuenta: el producto existe,
     // solo hay que traerlo del otro almacén — eso lo resuelve logística, no el cliente.
-    var falta=(p.productos||[]).filter(function(x){ return x.chk==='no'; });
-    if(falta.length) sinStock.push({p:p, falta:falta});
+    var falta=(p.productos||[]).filter(function(x){ return x.chk==='no'; }), su=sinUnidadDe(p);   // 🛑 (02/01) …y lo que el Excel dejó sin unidad
+    if(falta.length || su.length) sinStock.push({p:p, falta:falta, su:su});
     if(!p.maps) sinGps.push(p);
   });
   return {sinStock:sinStock, sinGps:sinGps, sinFlete:sinFlete};
@@ -50531,9 +50554,10 @@ function abrirMisAvisos(){
   if(q.sinStock.length){
     h+='<div style="background:var(--red-lt);border:1px solid var(--red-border);border-radius:10px;padding:12px 14px;margin-bottom:14px">'+
       '<div style="font-weight:800;color:var(--red);margin-bottom:4px">🔴 Avisá a estos clientes</div>'+
-      '<div style="font-size:.82rem;color:#8a1c24;margin-bottom:10px">Logística revisó y falta stock. Llamalos para reprogramar la entrega.</div>'+
+      '<div style="font-size:.82rem;color:#8a1c24;margin-bottom:10px">Falta stock para su entrega. Llamalos para reprogramarla.</div>'+
       q.sinStock.map(function(o){
-        var det=o.falta.map(function(x){ return '<span style="color:var(--red);font-weight:700">✗ '+esc(cargaProdKey(x))+' × '+esc(x.cant)+(enProduccion(x)?(' <span style="color:#a67c00">🏭 pedido a fábrica'+esc(prodLugarTxt(x))+'</span>'):'')+'</span>'; }).join('<br>');
+        var det=(o.su||[]).map(function(e){ return '<span style="color:var(--red);font-weight:700">🛑 '+esc(cargaProdKey(e.x))+' × '+esc(e.x.cant)+'</span> <span style="color:#7c4b00">'+
+          (e.nofab ? 'el Excel dice que ya no queda y no se fabrica más: confirmá con logística y ofrecele otro modelo' : ('el Excel dice que ya no hay y no llega a fabricarse para el '+esc(nxDiaTxt(o.p.fecha))+': confirmá con logística y cambiá el día'))+'</span>'; }).concat(o.falta.map(function(x){ return '<span style="color:var(--red);font-weight:700">✗ '+esc(cargaProdKey(x))+' × '+esc(x.cant)+(enProduccion(x)?(' <span style="color:#a67c00">🏭 pedido a fábrica'+esc(prodLugarTxt(x))+'</span>'):'')+'</span>'; })).join('<br>');
         return '<div style="background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:8px">'+
           '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+
             '<b>'+esc(o.p.cliente||'')+'</b>'+(o.p.celular?('<span style="color:var(--muted);font-size:.85rem">📞 '+esc(o.p.celular)+'</span>'):'')+
@@ -50559,7 +50583,7 @@ function abrirMisAvisos(){
 /* Mensaje listo para que la vendedora se lo mande al cliente */
 function avisoClienteText(id){
   var p=findById(id); if(!p) return '';
-  var falta=(p.productos||[]).filter(function(x){ return x.chk==='no'; });
+  var falta=sinUnidadDe(p).map(function(e){ return e.x; }).concat((p.productos||[]).filter(function(x){ return x.chk==='no'; }));
   var L=['Hola '+(p.cliente||'')+' 👋','Le escribo de *Heaven Colchones* por su pedido del *'+fmtFecha(p.fecha)+'*:'];
   falta.forEach(function(x){ L.push('• '+cargaProdKey(x)+' × '+x.cant+(enProduccion(x)?(' — ya se pidió a *fábrica'+prodLugarTxt(x)+'*'):' — *sin stock por ahora*')); });
   L.push('');
@@ -51571,7 +51595,9 @@ function misHacerDatos(v, mine){
       s:av.slice(0,3).map(function(a){ return a.cli; }).join(' · ')+(av.length>3?' y más':''), b:'Ver', p:1, fn:_avFn, ok:avF.length?'Ningún pago con la plata mal':'Sin avisos de Contabilidad', av:av });
     add({ sev:'a', ic:'📅', n:avF.length, t:(avF.length===1?'Un pago':'Pagos')+' con otra fecha en la foto', s:'no es plata · '+avF.slice(0,3).map(function(a){ return a.cli; }).join(' · ')+(avF.length>3?' y más':''), b:'Ver', fn:_avFn, av:avF });
     add({ sev:'i', ic:'🗂️', n:avV.length, t:(avV.length===1?'Un aviso':'Avisos')+' de antes de noviembre', s:'no cuentan para tu panel al día · revisalos cuando puedas', b:'Ver', fn:_avFn, av:avV }); }catch(e){}
-  add({ sev:'a', stk:1, ic:'🟠', n:q.sinStock.length, t:'Productos que no hay', s:misNom2(q.sinStock.map(function(x){ return x.p; }))+' · avisales que hay que esperar', b:'Ver qué hacer', p:1, fn:'abrirMisAvisos()', ok:'Todos tus productos tienen stock' });
+  /* (02/01) sin la planilla leída, o con algo que logística todavía tiene que mandar a producir, no se dice «todos tienen stock» */
+  var _sinProd=!STOCK_CARGADO; try{ var _ids={}; mine.forEach(function(p){ _ids[p.id]=1; }); if(lmpDatos().L.some(function(l){ return _ids[l.p.id]; })) _sinProd=true; }catch(e){}
+  add({ sev:'a', stk:1, ic:'🟠', n:q.sinStock.length, t:'Productos que no hay', s:misNom2(q.sinStock.map(function(x){ return x.p; }))+' · avisales que hay que esperar', b:'Ver qué hacer', p:1, fn:'abrirMisAvisos()', ok:_sinProd ? '' : 'Todos tus productos tienen stock' });
   var atr=mine.filter(function(p){ return minutosAtraso(p)>0; });
   var _atrRpt=atr.filter(function(p){ return esRPT(p.oc); }); atr=atr.filter(function(p){ return !esRPT(p.oc); });   // 🏪 (17/12) la RPT, aparte y en gris
   /* 📍 (mejora 387) los que el GPS vio con el camión en la puerta: casi seguro se entregaron, falta el ✅ de logística (no van en rojo) */
@@ -56977,6 +57003,7 @@ function leerStock(p){
         if(o.c.solo0) d.c.solo0=true;
         if(o.c.mano) d.c.mano=1;                         // 📋 (18/10, §4ls Man-VM2) lo contó una persona («Conté a mano»), aunque lleve el almacén
         if(o.c.cod && typeof o.c.cod==='object') d.c.cod=o.c.cod;
+        if(o.c.mx && o.c.mx.f) d.c.mx={ f:String(o.c.mx.f), k:(o.c.mx.k && typeof o.c.mx.k==='object') ? o.c.mx.k : {} };   // 🧮 (02/01) qué se contó a mano
         if(Number(o.c.t)>0) d.c.t=Number(o.c.t);        // §4fz-b: CUÁNDO se anotó el conteo (lo anterior ya está adentro)
       }
       /* §4fz-b: lo que se guardó sin id (antes de esto) recibe uno FIJO, sacado del propio
@@ -60532,6 +60559,12 @@ function saldoVeredicto(clave, cantidad, idEditado, fechaElegida, enCatalogo, co
      llegada que ya había llegado. La MISMA cuenta que la proyección (`stockMenosDetectado`). */
   var fab=stockMenosDetectado(o, o.pedidos||[]).filter(function(q){ return q && q.tipo!=='recogida' && Number(q.u)>0; });   // ya vienen por fecha de llegada
   v.prod=fab.reduce(function(s,q){ return s+(Number(q.u)||0); }, 0);
+  /* 🧮 (02/01/2027, la simulación) De dónde sale cada unidad y desde qué día se puede ENTREGAR (`cl`: de qué Excel depende; 'ok' = lo que viene de
+     fábrica). Lo usa `saldoDuda`: lo de Moreno no sirve para mañana. */
+  var ent=saldoEntradas(v, o, hoy);
+  v._src=ent.map(function(e){ return { u:e.u, d:stockSumarDias(e.disp, 1), cl:'im' }; });
+  v._mano=mano; v._fechas=Object.keys(oC.compPor||{}).filter(function(f){ return f!==AVISA_STOCK_F; });
+  v._pend=function(d){ return v.descont ? v.pend : stockCompHasta(oC, d); };
   if(mano==null){ v.tipo='sincontar'; return v; }
   v.alm=mano+v.moreno+v.recogida;
   v.libresTotal=v.alm-v.pend;                 // en total: puede dar negativo (hay más vendido que lo que hay)
@@ -60546,7 +60579,7 @@ function saldoVeredicto(clave, cantidad, idEditado, fechaElegida, enCatalogo, co
   var fabS=fab.map(function(q){ return { u:Number(q.u)||0, llega:(q.arr||q.f) ? saldoSaleDeFabrica(q.arr||q.f) : q.llega }; })   // (§4jd) desde el día en que arrancó
               .sort(function(a,b){ var x=String(a.llega||''), y=String(b.llega||''); return x<y ? -1 : (x>y ? 1 : 0); });
   var lotesFab=function(desde){ return fabS.slice(desde).map(function(q){ return { u:q.u, d:stockSumarDias(saldoMax(q.llega||hoy, hoy), 1) }; }); };
-  var ent=saldoEntradas(v, o, hoy);
+  v._src=v._src.concat(lotesFab(0).map(function(q){ return { u:q.u, d:q.d, cl:'ok' }; }));
   D=diaRes(prox, true); Dvisto=D;
   if(mano-pendA(D)>=cant){
     v.tipo='hay'; v.color='verde'; disp=hoy; sup=mano;
@@ -60576,12 +60609,26 @@ function saldoVeredicto(clave, cantidad, idEditado, fechaElegida, enCatalogo, co
       /* Lo que viene de fábrica cubre primero lo que ya está vendido (hasta ese día), y recién después este pedido.
          🏭 (28/09) Cada pedido a fábrica sale `DIAS_PRODUCCION` días hábiles después del día en que se pidió (la regla del
          dueño, la misma de «hay que mandar a producir»): si no, el día que logística lo pide la promesa se corría un día. */
-      var cumF=v.alm;
+      /* 📅 (02/01/2027, la simulación) …y si además hace falta lo de Moreno, el día es el de lo ÚLTIMO que llega: antes contaba lo de Moreno como si
+         ya estuviera y prometía el día de la fábrica aunque la recogida fuera una semana después. Si esperar a Moreno tarda más que mandar a
+         producir, es «🏭 hay que mandar a producir». */
+      var cumF=mano, Pf=stockSumarDias(saldoSaleDeFabrica(diaArranque()), 1), mejor=null;
       for(var i=0;i<fabS.length;i++){
         cumF+=fabS[i].u;
-        var ll=fabS[i].llega||saldoSaleDeFabrica(diaArranque()), Di=diaRes(saldoMax(prox, stockSumarDias(saldoMax(ll, hoy), 1)), false);
-        if(cumF-pendA(Di)>=cant-1e-9){ v.llega=ll; D=Di; sup=cumF; resto=lotesFab(i+1); break; }
+        var ll=fabS[i].llega||saldoSaleDeFabrica(diaArranque()), base=saldoMax(prox, stockSumarDias(saldoMax(ll, hoy), 1)), dia=base, Di=diaRes(dia, false), cumE=0, ne=0;
+        var sumaE=function(){ while(ne<ent.length && stockSumarDias(ent[ne].disp, 1)<=Di) cumE+=ent[ne++].u; };
+        sumaE();
+        while(cumF+cumE-pendA(Di)<cant-1e-9 && ne<ent.length){ dia=saldoMax(dia, stockSumarDias(ent[ne].disp, 1)); Di=diaRes(dia, false); sumaE(); }
+        if(cumF+cumE-pendA(Di)>=cant-1e-9 && !(dia>base && dia>Pf && !v.descont) && (!mejor || dia<mejor.dia))
+{
+          /* el día que se promete («programá desde…») no depende de la fecha elegida: lo de Moreno que llega en el medio también lo corre */
+          var d0=base, n0=0, c0=0, D0=diaCupo(d0).f||d0, sum0=function(){ while(n0<ent.length && stockSumarDias(ent[n0].disp, 1)<=D0) c0+=ent[n0++].u; }; sum0();
+          while(cumF+c0-pendA(D0)<cant-1e-9 && n0<ent.length){ d0=saldoMax(d0, stockSumarDias(ent[n0].disp, 1)); D0=diaCupo(d0).f||d0; sum0(); }
+          if(d0>dia && cumF+c0-pendA(D0)>=cant-1e-9) dia=d0;
+          mejor={ dia:dia, D:Di, ll:(dia>base ? stockSumarDias(dia, -1) : ll), sup:cumF+cumE, resto:lotesFab(i+1).concat(ent.slice(ne).map(function(x){ return { u:x.u, d:stockSumarDias(x.disp, 1) }; })) };
+        }
       }
+      if(mejor){ v.llega=mejor.ll; D=mejor.D; sup=mejor.sup; resto=mejor.resto; }
       if(v.llega){ v.tipo='prod'; v.color='ambar'; v.atrasada=(v.llega<hoy); disp=saldoMax(v.llega, hoy); }
       else if(v.descont){ v.tipo='nofab'; v.color='rojo'; D=Dvisto; }
       /* 🏭 (28/09) «se manda a producir martes a las 8, debería salir en 48 horas y las otras 24 son para recoger y entregar»:
@@ -60755,18 +60802,52 @@ function saldoDiaConCupo(desde, sinId){
    sube el Excel del día, o con la contraseña de Administración. Libres: Eduardo y ROHO. `tests/test_saldo_duda.js`. */
 var SALDO_DUDA_QUEDAN=1;   // tienen que quedar al menos estas unidades DESPUÉS del pedido para no dudar
 function saldoFabricableDesde(){ return saldoMax(proximoDiaEntrega(), stockSumarDias(saldoSaleDeFabrica(diaArranque()), 1)); }
+/* 🧮 (02/01/2027, dueño: «revisa y simula miles de pedidos, con o sin stock, con falta de planilla… no puede pasar lo que pasó con andrea») Rehecha
+   después de la simulación (62.400 casos): mira DÍA POR DÍA qué hay para entregar. Hay duda si el pedido se lleva lo último y, contando solo lo
+   seguro, no alcanza:
+   · lo de Moreno y lo que viene de fábrica cuentan desde el día en que se puede entregar (antes, 1 dudosa en PTF + 1 en Moreno para mañana pasaba);
+   · también con «⏳ en producción», si el pedido usa una unidad de un Excel viejo;
+   · también si lo que queda ya se vendió para unos días después y no da tiempo a fabricarlo;
+   · «Conté a mano» renueva solo lo que se contó (`STOCK.c.mx`);
+   · sin la planilla leída, sin Excel de PTF (`sinDato`), o con la última lectura fallida o vieja (`red`), nada es seguro. */
+function saldoManoVieja(k){ var c=STOCK.c||{}, m=c.mx; return !!(m && m.f && m.f<todayStr() && !(m.k && m.k[k])); }
 function saldoDuda(v, fecha){
-  if(!fabFrenoActivo()) return null;   // en Playwright, con `FAB_FRENO_PRUEBA`
-  if(!v || ['hay','moreno','recogida'].indexOf(v.tipo)<0 || !(Number(v.libres)-v.cant<SALDO_DUDA_QUEDAN)) return null;
-  var V=stockCortesViejos(true), viejo=function(q){ return V.some(q); }; if(!V.length) return null;
-  var ptf=viejo(function(x){ return !x.nm; }), bz=viejo(function(x){ return x.nm && almEsSalida(x.nm); }), im=viejo(function(x){ return x.nm && !almEsSalida(x.nm); });
-  var n=function(q){ return Math.max(0, Number(q)||0); }, cierto=(ptf?0:n(v.aca))+(bz?0:n(v.banzer))+(im?0:n(v.moreno)+n(v.recogida));
-  if(cierto-n(v.pendFecha)>=v.cant) return null;   // con lo de los almacenes al día alcanza
-  if(!v.descont && fecha && String(fecha)>=saldoFabricableDesde()) return null;
+  if(!fabFrenoActivo() || !v) return null;   // en Playwright, con `FAB_FRENO_PRUEBA`
+  var P=saldoFabricableDesde(), f=/^\d{4}-\d{2}-\d{2}$/.test(String(fecha||'')) ? String(fecha) : '';
+  if(!v.descont && f && f>=P) return null;
+  var n=function(q){ return Math.max(0, Number(q)||0); }, con=function(d){ return saldoDiaConCupo(d, v.sinId).f || ''; };
+  var nada=(!STOCK_CARGADO && (v.tipo==='sin' || v.tipo==='cargando')) || (v.tipo==='sin' && !stockHayAlgunExcel());
+  if(nada) return { sinDato:STOCK_CARGADO ? 'excel' : 'planilla', quedan:null, f:'', desde:con(P) };
+  if(['hay','moreno','recogida','prod','sincontar'].indexOf(v.tipo)<0 || !v._pend) return null;
+  var red=saldoAvisosConexion().length>0, V=stockCortesViejos(true), man=saldoManoVieja(v.k);
+  if(!V.length && !red && !man && v.tipo!=='sincontar') return null;
+  var ptf=red || man || V.some(function(x){ return !x.nm; }), bz=red || V.some(function(x){ return x.nm && almEsSalida(x.nm); });
+  var traeV=V.filter(function(x){ return x.nm && !almEsSalida(x.nm); }), traeK=traeV.filter(function(x){ return n(((STOCK.g[x.nm]||{}).u||{})[v.k])>0; });
+  /* un almacén de ir a buscar con el Excel viejo cuenta si tiene de este producto (o si no se sabe de cuál sale: lo que ya va en una recogida) */
+  var otraDeHoy=Object.keys(STOCK.g||{}).some(function(nm){ return !almEsSalida(nm) && !stockEsLog(nm) && n(((STOCK.g[nm]||{}).u||{})[v.k])>0 && !traeV.some(function(x){ return x.nm===nm; }); });
+  var im=red || traeK.length>0 || (traeV.length>0 && !otraDeHoy);
+  var mano=v._mano==null ? n(v.banzer) : Number(v._mano)||0, seguroMano=(!ptf && !bz && v._mano!=null) ? mano : ((ptf || v._mano==null ? 0 : n(v.aca))+(bz ? 0 : n(v.banzer)));
+  var hayA=function(d, cierto){ var t=cierto ? seguroMano : mano; (v._src||[]).forEach(function(q){ if(q.d<=d && !(cierto && q.cl==='im' && im)) t+=n(q.u); }); return t; };
+  var g0=f || v.desde || v.fechaRes || proximoDiaEntrega();
+  if(v.tipo!=='hay' && v.tipo!=='sincontar' && v.minimo && v.minimo>g0 && hayA(g0)-v._pend(g0)<v.cant) g0=v.minimo;   // 📥 «no llega para ese día» ya lo dice la línea roja
+  var alcanza=function(d){ return hayA(d, true)-v._pend(d)>=v.cant; }, mal=null;
+  if(alcanza(g0)) return null;   // con lo seguro alcanza para este pedido
+  var dias=[g0]; if(!v.descont) (v._fechas||[]).forEach(function(d){ if(d>g0 && d<P) dias.push(d); });
+  dias.sort().some(function(d){
+    if(alcanza(d)) return false;
+    var t=hayA(d)-v._pend(d); if(v.tipo!=='sincontar' && (t<v.cant || t-v.cant>=SALDO_DUDA_QUEDAN)) return false;
+    mal={ d:d, t:Math.min(t, hayA(d)-hayA(d, true)) }; return true;
+  });
+  if(!mal) return null;
+  /* desde cuándo sí: cuando alcance con lo seguro (llega lo de Moreno o lo de fábrica), o para cuando se llega a fabricar */
+  var todo=function(d){ return dias.concat([d]).every(function(x){ return x<d || alcanza(x); }); };
+  var si=(v._src||[]).map(function(q){ return q.d; }).filter(function(d){ return d>g0 && todo(d); }).sort()[0]||'', desde=v.descont ? si : (si && si<P ? si : P);
+  if(v.tipo==='sincontar') return { sinDato:'excel', quedan:null, f:'', desde:desde ? con(desde) : '' };
   /* (01/01) La fecha es la del Excel de donde salen las unidades: un almacén sin ninguna de este producto no cuenta, aunque esté más atrasado. */
-  var C=V.filter(function(x){ return !x.nm ? n(v.aca)>0 : (almEsSalida(x.nm) ? n(v.banzer)>0 : n(v.moreno)+n(v.recogida)>0); }); if(!C.length) C=V;
-  var f=C.reduce(function(m,x){ return x.f<m ? x.f : m; }, C[0].f);
-  return { quedan:n(v.libres), f:f, desde:v.descont ? '' : (saldoDiaConCupo(saldoFabricableDesde(), v.sinId).f || '') };
+  var C=V.filter(function(x){ return !x.nm ? n(v.aca)>0 : (almEsSalida(x.nm) ? n(v.banzer)>0 : (traeK.length ? traeK.indexOf(x)>=0 : n(v.moreno)+n(v.recogida)>0)); });
+  if(man && n(v.aca)>0) C.push({ f:STOCK.c.mx.f }); if(!C.length) C=V;
+  var fx=C.length ? C.reduce(function(m,x){ return x.f<m ? x.f : m; }, C[0].f) : '';
+  return { quedan:mal.t, f:fx, red:red && (!fx || fx>=todayStr()), desde:desde ? con(desde) : '' };
 }
 function saldoVeredictoFila(f, sinId, fecha){
   var v;
@@ -60774,7 +60855,7 @@ function saldoVeredictoFila(f, sinId, fecha){
   else if(f.esp) v=saldoVeredictoEspecial(f, sinId, fecha);
   else if(f.codOtro) v={ k:f.k, cant:f.total, tipo:'codigo', color:'ambar', sinLibre:false, sinId:sinId||'', cod:f.codOtro, x:f.x };
   else { v=saldoVeredicto(f.k, f.total, sinId, fecha, f.cat, f.x && f.x.codigo);   // ❓ (§4ls VI-1) el código del renglón también
-    if(!(f.x && f.x.chk==='ok')){ v.duda=saldoDuda(v, fecha); if(v.duda) v.color='ambar'; } }   // 🕗 (31/12) la última, con el Excel sin actualizar
+    if(!(f.okU!=null ? f.okU>=f.total : (f.x && f.x.chk==='ok'))){ v.duda=saldoDuda(v, fecha); if(v.duda && v.tipo!=='cargando') v.color='ambar'; } }   // 🕗 (31/12) la última, con el Excel sin actualizar
   v.nRen=f.nRen;
   return v;
 }
@@ -61017,10 +61098,12 @@ function saldoNoRecHtml(v){
            ' — hay <b>'+stockUnid(e.hay)+'</b> en los almacenes';
   }).join(' o ')+'? Escribí su código o elegilo de la lista: así sale el saldo de verdad.';
 }
-function saldoDudaTit(d){ return '⚠️ '+(d.quedan===1 ? 'QUEDA 1' : 'QUEDAN '+d.quedan)+' SEGÚN EL EXCEL DEL '+fmtFechaCorta(d.f)+' · confirmá con logística si está disponible'; }
+function saldoDudaTit(d){
+  if(d.sinDato) return d.sinDato==='planilla' ? '📡 TODAVÍA NO PUDE LEER EL SALDO · tocá 🔄 Actualizar' : '⚠️ NO HAY EXCEL DE PTF CARGADO · confirmá con logística si está disponible';
+  return '⚠️ '+(d.quedan===1 ? 'QUEDA 1' : 'QUEDAN '+d.quedan)+' SEGÚN '+(d.red ? 'LO ÚLTIMO QUE LEYÓ EL PANEL' : ('EL EXCEL DEL '+fmtFechaCorta(d.f)))+' · confirmá con logística si está disponible'; }
 function saldoCajaHtml(v){
-  var h='<div class="ps-t">'+esc(v.duda ? saldoDudaTit(v.duda) : saldoTitulo(v))+'</div>';
-  if(v.duda) h+='<div class="ps-f">El saldo no está actualizado: puede haberse vendido o salido. No se puede cargar así'+(v.duda.desde ? (' para antes del '+esc(saldoDiaTxt(v.duda.desde))) : '')+'.</div>';
+  var h='<div class="ps-t">'+esc(v.duda && v.tipo!=='cargando' ? saldoDudaTit(v.duda) : saldoTitulo(v))+'</div>';
+  if(v.duda && v.tipo!=='cargando') h+='<div class="ps-f">'+(v.duda.sinDato ? 'Sin el saldo no se sabe si hay.' : 'El saldo no está actualizado: puede haberse vendido o salido.')+' No se puede cargar así'+(v.duda.desde ? (' para antes del '+esc(saldoDiaTxt(v.duda.desde))) : '')+'.</div>';
   if(v.tipo==='cargando' || v.tipo==='leyendo') return h;
   var ar=saldoArrancaTxt(v); if(ar) h+='<div class="ps-n">'+esc(ar)+'</div>';   // 🕔 (28/09) por qué empieza otro día
   /* 📐 🏷️ 🏭 (rev8) No salen del saldo del almacén: sin números de almacén, ni «libres», ni corte. */
@@ -61203,7 +61286,7 @@ function saldoTrasLectura(){
 /* ---- Al guardar ---- */
 /* Qué renglones hay que mirar: en un pedido nuevo, todos; editando, solo el producto nuevo o con MÁS unidades
    (corregir la dirección de una venta ya revisada no pregunta nada) — y todos si se movió la fecha. */
-function saldoFilasAGuardar(prev, isEdit, deBorrador){
+function saldoFilasAGuardar(prev, isEdit, deBorrador, sinCarga){   // `sinCarga` (02/01): también lo del almacén con la planilla sin leer (el freno)
   if(!saldoAvisoActivo()) return [];
   /* (rev8) Una ATC que al editarla pasa a 📄 OC (§4gg) no estaba en el stock (`stockCuenta`): lo que lleva ahora SÍ sale del
      almacén, así que se mira todo, como un pedido nuevo. Antes «no cambió la cantidad» y no se preguntaba nada. */
@@ -61220,7 +61303,7 @@ function saldoFilasAGuardar(prev, isEdit, deBorrador){
   var vistos={}, out=[];
   saldoFilasForm().forEach(function(f){
     if(!f.completo || vistos[f.g]) return; vistos[f.g]=1;
-    if(!STOCK_CARGADO && saldoDelAlmacen(f)) return;                       // sin el stock, solo lo que no depende de él
+    if(!STOCK_CARGADO && !sinCarga && saldoDelAlmacen(f)) return;           // sin el stock, solo lo que no depende de él
     var cambia=!edita || f.total>(prevQ[f.g]||0);
     if(cambia || mueve) out.push({ f:f, cambia:cambia });
   });
@@ -61309,17 +61392,18 @@ function fabFrenoTxt(nom, cant, v){ return nom+(cant>1?(' ×'+cant):'')+' — '+
 /* Los renglones del formulario que la fecha elegida no alcanza a fabricar. */
 function fabFrenoForm(prev, isEdit, deBorrador){
   var out=[], fecha=saldoFechaForm(); if(!fecha) return out;
-  var filas; try{ filas=saldoFilasAGuardar(prev, isEdit, deBorrador); }catch(e){ return out; }
+  var filas; try{ filas=saldoFilasAGuardar(prev, isEdit, deBorrador, true); }catch(e){ return out; }
   var sinId=saldoSinId();
   filas.forEach(function(r){ var v; try{ v=saldoVeredictoFila(r.f, sinId, fecha); }catch(e){ return; }
     if(v && v.fechaCorta && FAB_FRENO_TIPOS[v.tipo]) out.push({ txt:fabFrenoTxt(saldoNombre(r.f.x), r.f.total, v), box:r.f.box, desde:v.desde||'' });
-    else if(v && v.duda){
+    else if(v && (v.duda || v.tipo==='nofab')){
       /* lo que ya estaba en este pedido y logística marcó «✔ hay», o que no se adelanta, no promete nada nuevo.
          (01/01) Sumando los renglones iguales: `r.f.total` también los suma (dos renglones de 1 no se podían ni atrasar). */
       var tenia=0, conOk=0;
       ((prev && prev.productos)||[]).forEach(function(y){ if(prodClave(y)!==prodClave(r.f.x)) return; var n=Number(y.cant)||0; tenia+=n; if(y.chk==='ok') conOk+=n; });
       if(conOk>=r.f.total || (tenia>=r.f.total && prev.fecha && fecha>=prev.fecha)) return;
-      out.push({ duda:v.duda, txt:saldoDudaTxt(saldoNombre(r.f.x), r.f.total, v.duda), box:r.f.box, desde:v.duda.desde });
+      if(v.tipo==='nofab') out.push({ nofab:1, txt:saldoNofabTxt(saldoNombre(r.f.x), r.f.total, v), box:r.f.box, desde:'' });
+      else out.push({ duda:v.duda, txt:saldoDudaTxt(saldoNombre(r.f.x), r.f.total, v.duda), box:r.f.box, desde:v.duda.desde });
     } });
   return out;
 }
@@ -61333,33 +61417,43 @@ function fabFrenoPedido(p, f){
     try{
       var xx=saldoMedidaGuardada(x), inf=stockInfo(xx);
       var fl=saldoClasificar({ x:xx, k:inf.k, cat:!!inf.cat, completo:true }, null, true);
-      if(!fl.esp && !fl.fab && (!STOCK_CARGADO || !inf.k || inf.k==='|' || fl.codOtro)) return;   // lo del almacén, solo con el stock cargado
-      if(!por[fl.g]) por[fl.g]={ f:fl, total:0, nom:saldoNombre(xx) };
-      por[fl.g].total+=Number(x.cant)||0;
+      if(!fl.esp && !fl.fab && (!inf.k || inf.k==='|' || fl.codOtro)) return;   // (02/01) sin el stock cargado también se mira: `saldoDuda` → `sinDato`
+      if(!por[fl.g]) por[fl.g]={ f:fl, total:0, okU:0, nom:saldoNombre(xx) };
+      por[fl.g].total+=Number(x.cant)||0; if(x.chk==='ok') por[fl.g].okU+=Number(x.cant)||0;   // (02/01) el ✔ de TODOS los renglones iguales, en cualquier orden
     }catch(e){}
   });
-  Object.keys(por).forEach(function(g){ var o=por[g], v; o.f.total=o.total;
+  Object.keys(por).forEach(function(g){ var o=por[g], v; o.f.total=o.total; o.f.okU=o.okU;
     try{ v=saldoVeredictoFila(o.f, String(p.id), f); }catch(e){ return; }
     if(v && v.fechaCorta && FAB_FRENO_TIPOS[v.tipo]) out.push({ txt:fabFrenoTxt(o.nom, o.total, v), desde:v.desde||'' });
+    else if(v && v.tipo==='nofab' && (!p.fecha || f<p.fecha)) out.push({ nofab:1, txt:saldoNofabTxt(o.nom, o.total, v), desde:'' });
     else if(v && v.duda && (!p.fecha || f<p.fecha)) out.push({ duda:v.duda, txt:saldoDudaTxt(o.nom, o.total, v.duda), desde:v.duda.desde }); });   // 🕗 (31/12) solo si se ADELANTA: atrasarlo no promete nada nuevo
   return out;
 }
 /* 🕗 (31/12) La última unidad con el Excel sin actualizar (`saldoDuda`): el mismo freno, con su propio aviso. */
-function saldoDudaTxt(nom, cant, d){ return nom+(cant>1?(' ×'+cant):'')+' — según el Excel del '+fmtFechaCorta(d.f)+' '+(d.quedan===1 ? 'queda 1' : ('quedan '+d.quedan))+' y este pedido se '+(d.quedan===1 ? 'lo' : 'los')+' lleva.'; }
+function saldoDudaTxt(nom, cant, d){ var q=nom+(cant>1?(' ×'+cant):'');
+  if(d.sinDato) return q+(d.sinDato==='planilla' ? ' — el panel todavía no pudo leer el saldo.' : ' — no hay un Excel de PTF cargado: no se sabe cuántos hay.');
+  return q+' — según '+(d.red ? 'lo último que leyó el panel' : ('el Excel del '+fmtFechaCorta(d.f)))+' '+(d.quedan===1 ? 'queda 1' : ('quedan '+d.quedan))+' y este pedido se '+(d.quedan===1 ? 'lo' : 'los')+' lleva.'; }
+function saldoNofabTxt(nom, cant, v){ return nom+(cant>1?(' ×'+cant):'')+' — ya no se fabrica y '+(v.libres>0 ? ('solo queda'+(v.libres===1?' 1':('n '+v.libres))) : 'no queda ninguno')+': ofrecé otro modelo.'; }
 function fabFrenoAviso(L, f){
-  var D=L.filter(function(x){ return x.duda; }), solo=D.length===L.length;
+  var D=L.filter(function(x){ return x.duda; }), N=L.filter(function(x){ return x.nofab; }), solo=D.length===L.length;
+  if(!D.length && N.length===L.length) return { icono:'🛑', titulo:'Ya no se fabrica y no alcanza', viejo:'⛔ Ya no se fabrica y no alcanza lo que queda:', cta:'✏️ Volver al pedido', porque:'no hay de dónde sacarlo' };
   if(!D.length) return { icono:'🏭', titulo:'Para el '+saldoDiaTxt(f)+' no llega a fabricarse', viejo:'⛔ Para el '+saldoDiaTxt(f)+' no llega a fabricarse:' };
-  return { icono:'📞', titulo:'Confirmá con logística si '+(D.length===1 ? 'este producto está disponible' : 'estos productos están disponibles'),
-           viejo:'⛔ Confirmá con logística si está disponible: el saldo no está actualizado.', mixto:!solo };
+  var sp=D.some(function(x){ return x.duda.sinDato==='planilla'; });
+  return { icono:sp ? '📡' : '📞', titulo:sp ? 'El panel todavía no pudo leer el saldo' : ('Confirmá con logística si '+(D.length===1 ? 'este producto está disponible' : 'estos productos están disponibles')),
+           viejo:sp ? '⛔ El panel todavía no pudo leer el saldo del almacén.' : '⛔ Confirmá con logística si está disponible: el saldo no está actualizado.', mixto:!solo, cta:'Entendido', porque:sp ? 'no se sabe si hay' : 'el saldo no está actualizado' };
 }
 function fabFrenoLineas(L, f){
   var D=L.filter(function(x){ return x.duda; });
   if(D.length){
-    var desde=D.map(function(x){ return x.desde; }).sort().pop();
-    return L.map(function(x){ return x.txt; }).concat(['El saldo no está actualizado: puede haberse vendido o salido del almacén.',
+    var desde=D.map(function(x){ return x.desde; }).sort().pop(), sp=D.some(function(x){ return x.duda.sinDato==='planilla'; }), red=!sp && D.some(function(x){ return x.duda.red; });
+    return L.map(function(x){ return x.txt; }).concat(sp || red ? [
+        red ? 'El panel no está conectado con la planilla: otra persona puede haberlo vendido.' : 'Sin el saldo no se puede saber si hay.',
+        'Tocá 🔄 Actualizar y volvé a guardar cuando conecte: si hay, se guarda solo. Si sigue igual, lo guarda Administración con la contraseña.'] : [
+        'El saldo no está actualizado: puede haberse vendido o salido del almacén.',
       'Pedile a logística que lo confirme y suba el Excel de hoy: si está, se libera solo. Si ya lo confirmaron, lo guarda Administración con la contraseña.'])
-      .concat(desde && D.length===L.length ? ['Si puede esperar, elegí entrega desde el '+saldoDiaTxt(desde)+': para ese día se llega a fabricar.'] : []);
+      .concat(desde && D.length===L.length ? ['Si puede esperar, elegí entrega desde el '+saldoDiaTxt(desde)+': '+(desde>=saldoFabricableDesde() ? 'para ese día se llega a fabricar.' : 'para ese día ya llega lo que viene en camino.')] : []);
   }
+  if(L.length && L.every(function(x){ return x.nofab; })) return L.map(function(x){ return x.txt; }).concat(['Si aparece una en una tienda o en exhibición, lo guarda Administración con la contraseña.']);
   return L.map(function(x){ return x.txt; }).concat(['Elegí ese día o uno después. Si de verdad se puede antes, lo cambia Administración con la contraseña.']);
 }
 /* Al guardar el formulario: true = sigue (no hay nada o está libre); false = frenado (ya se dijo). */
@@ -61369,7 +61463,7 @@ function fabFrenoGuardar(vend, prev, isEdit, deBorrador){
   var f=saldoFechaForm();
   var A=fabFrenoAviso(L, f);
   avisoVentana(A.viejo+'\n\n   • '+fabFrenoLineas(L, f).join('\n   • '),
-    { icono:A.icono, titulo:A.titulo, sub:A.icono==='📞' ? 'No se guardó: el saldo no está actualizado' : 'No se guardó: cambiá la fecha de entrega', lineas:fabFrenoLineas(L, f), si:A.icono==='📞' ? 'Entendido' : '✏️ Cambiar la fecha' });
+    { icono:A.icono, titulo:A.titulo, sub:'No se guardó: '+(A.porque||'cambiá la fecha de entrega'), lineas:fabFrenoLineas(L, f), si:A.cta||'✏️ Cambiar la fecha' });
   try{ var fe=document.getElementById('f-fecha'); if(fe){ fe.scrollIntoView({block:'center'}); fe.focus(); } }catch(e){}
   return false;
 }
@@ -64589,7 +64683,7 @@ function abrirStockConteo(){
   openModal(html, true);
 }
 function guardarStockConteo(){
-  var u={}, n=0, hoy=todayStr(), vistos={};
+  var u={}, n=0, hoy=todayStr(), vistos={}, contados=[];
   /* 🚚 (18/10, §4ls Man-VM12) El conteo de ahora, con los turnos que ya salieron (las dos casillas, como el Excel): lo de esos turnos
      no se descuenta otra vez ni se reserva. */
   var incN=stockIncLeer('conteo-inc'), cN=stockCorteTurnos(hoy, incN), cV=STOCK.c||{};
@@ -64614,6 +64708,7 @@ function guardarStockConteo(){
     var k=el.getAttribute('data-k'); vistos[k]=1;
     var t=String(el.value||'').trim(); if(t==='') return;
     var def=String(el.getAttribute('data-def')||''), real=String(el.getAttribute('data-real')||'');
+    if(!(def!=='' && Math.abs(Number(t)-Number(def))<1e-9)) contados.push(k);
     var v=(def!=='' && Math.abs(Number(t)-Number(def))<1e-9) ? quieto(k, real!==''?real:def) : Math.max(0, Math.round(Number(t))); if(!isFinite(v)) return;
     u[k]=v; n++;
   });
@@ -64640,6 +64735,10 @@ function guardarStockConteo(){
   STOCK.c.hora=horaDeTs(tC); STOCK.c.mano=1;
   if(viejo.alm) STOCK.c.alm=String(viejo.alm);
   if(viejo.solo0) STOCK.c.solo0=true;
+  /* 🧮 (02/01/2027, la simulación) Contar UN producto no vuelve «de hoy» a los demás: `mx` = de cuándo es el Excel que reemplaza y qué se contó. Lo
+     no contado sigue valiendo lo que valía ese Excel (`saldoManoVieja`): su última unidad no se promete hasta que suban el de hoy. */
+  var mxF=(viejo.mx && viejo.mx.f) || viejo.f || '';
+  if(mxF && mxF<hoy){ STOCK.c.mx={ f:mxF, k:{} }; if(viejo.f===hoy && viejo.mx) Object.keys(viejo.mx.k||{}).forEach(function(k){ STOCK.c.mx.k[k]=1; }); contados.forEach(function(k){ STOCK.c.mx.k[k]=1; }); }
   stockIncPoner(STOCK.c, incN);           // 🚚 (§4ls) qué turnos ya salieron cuando se contó
   /* (26/09) Los códigos del último Excel dicen QUÉ es cada renglón (§4cy): sin ellos, al releer la
      fila `stockMigrar` volvía a sumar el CH1297 (10) al SOMIER NEGRO (2) → «hay 12». */
@@ -78576,7 +78675,7 @@ function plogDatos(){
   var hoy=diaNegocio(), A=diaArranque(), ex=plogExClave(STOCK);
   var mk=(typeof STATE_GEN!=='undefined'?STATE_GEN:0)+'|'+((STATE||[]).length)+'|'+A+'|'+hoy+'|'+(typeof SALDO_GEN!=='undefined'?SALDO_GEN:0)+'|'+ex;
   if(PLOG_MEMO.d && PLOG_MEMO.k===mk && PLOG_MEMO.s===STOCK) return PLOG_MEMO.d;
-  var lim=stockSumarDias(hoy, PLOG_DIAS), S=stockData(), lineas=[], nf={}, sc=0, usados={};
+  var lim=stockSumarDias(hoy, PLOG_DIAS), S=stockData(), lineas=[], nfL=[], nf={}, sc=0, usados={};
   var esEsp=function(x){ try{ return !!saldoMedidaEspecial(x); }catch(e){ return false; } };
   var claveDe=function(p, i){ return String(p.id)+'|'+i; };
   (S.lista||[]).forEach(function(o){
@@ -78622,7 +78721,8 @@ function plogDatos(){
     });
     if(!falt.length) return;
     var nom=plogNom(o.k);
-    if(o.descont){ nf[nom]=(nf[nom]||0)+Math.ceil(max-1e-9); return; }
+    if(o.descont) nf[nom]=(nf[nom]||0)+Math.ceil(max-1e-9);
+    var DEST=o.descont ? nfL : lineas;   // 🛑 (02/01) lo que ya no se fabrica, también con su pedido: antes se decía el producto y de nadie
     /* Lo que falta se asigna a RENGLONES ENTEROS (al marcar 🏭 se aparta el renglón entero: si no, un renglón de 3 con 1 de faltante se
        marcaba y la cuenta de 2 que sí había quedaba para otro); lo de más que pone un renglón entero queda a favor para el faltante que
        sigue (`favor`). En cada fecha, lo ÚLTIMO cargado primero (el stock va a lo que entró antes); si los de esa fecha no alcanzan, los
@@ -78634,11 +78734,13 @@ function plogDatos(){
       var resto=u-favor; favor=0;
       var cand=[]; fechas.filter(function(f){ return f<=xf.d; }).reverse().forEach(function(f){
         (porD[f]||[]).slice().sort(function(a,b){ return (Number(b.p.ts)||0)-(Number(a.p.ts)||0); }).forEach(function(e){ cand.push(e); }); });
+      /* ✔ (02/01, la simulación) lo que logística ya marcó «✔ hay» o «📥 recoger» se queda con su unidad: el faltante es de otro (como la revisión automática) */
+      var tieneM=function(e){ return !!(e.x && (e.x.chk==='ok' || e.x.chk==='im')); }; cand=cand.filter(function(e){ return !tieneM(e); }).concat(cand.filter(tieneM));
       for(var j=0; j<cand.length && resto>0; j++){
         var e=cand[j]; if(!e.x || e.i==null || e.u<=0) continue;
         var kk=claveDe(e.p, e.i); if(usados[kk]) continue; usados[kk]=1;
         var uu=Math.max(1, Math.round(e.u)), fs=String(fechaSalida(e.p)||e.p.fecha||'');
-        lineas.push({ p:e.p, x:e.x, i:e.i, u:uu, d:fs, ult:lmpUltimoDia({}, fs, false), esp:false, nom:nom, key:kk });
+        DEST.push({ p:e.p, x:e.x, i:e.i, u:uu, d:fs, ult:lmpUltimoDia({}, fs, false), esp:false, nom:nom, key:kk });
         resto-=uu;
       }
       if(resto<0) favor=-resto;
@@ -78698,6 +78800,7 @@ function plogDatos(){
   var d={ v:2, f:hoy, A:A, ex:ex, lec:Number(typeof SALDO_VISTO!=='undefined' ? SALDO_VISTO : 0)||0,
           L:corta(Lf).map(function(l){ return [l.key, l.nom, l.u, l.d, l.ult||'', catDe(l)]; }), Ln:Lf.length,
           nf:par(nf), ap:par(ap), ll:par(ll), ph:par(ph), sc:sc };
+  Object.defineProperty(d, 'nfL', { value:nfL, enumerable:false });          // 🛑 (02/01) lo que ya no se fabrica, con su pedido
   Object.defineProperty(d, 'lineas', { value:lineas, enumerable:false });   // para la lista del panel (todas las fechas); no viaja en la fila
   PLOG_MEMO={ k:mk, s:STOCK, d:d };
   return d;
@@ -88739,7 +88842,8 @@ function blokiStockDe(c, dia, cant, turno){
   if(!STOCK_CARGADO) return { h:nom+': todavía no tengo el saldo del almacén (la planilla no terminó de leerse). Probá en un rato.', mal:1 };
   var hoy=todayStr(), fe=(dia && dia>=hoy) ? dia : '';
   var v=saldoVeredicto(c.k, Math.max(1, cant||1), '', fe, !!CODIGOS[String(c.code||'').toUpperCase()], c.code);
-  var a={ h:nom+': '+esc(saldoTitulo(v)), nums:[], sub:[], warn:[] };
+  var du=saldoDuda(v, fe);   // 🕗 (02/01) lo mismo que el cuadrito: la última según un Excel viejo no es «✅ DISPONIBLE»
+  var a={ h:nom+': '+esc(du ? saldoDudaTit(du) : saldoTitulo(v)), nums:[], sub:[], warn:[] };
   if(v.desconocido || v.tipo==='sin' || v.tipo==='cargando'){ if(v.desconocido) a.sub.push(saldoNoRecHtml(v)); a.mal=1; return a; }
   var porF=(v.pendDespues>0 && v.fechaRes);
   if(v.mano!=null){ var otros=(Number(v.moreno)||0)+(Number(v.recogida)||0);
@@ -88749,7 +88853,7 @@ function blokiStockDe(c, dia, cant, turno){
     if(v.faltan>0) a.nums.push({ n:stockUnid(v.faltan), l:'Faltan'+(porF?(' al '+fmtFechaCorta(v.fechaRes)):''), cls:'mal' });
     else a.nums.push({ n:stockUnid(Math.max(0, v.libres)), l:'Libres'+(porF?(' al '+fmtFechaCorta(v.fechaRes)):''), cls:'ok' });
   }
-  a.dia=blokiFechaLinea(v, dia, turno);
+  a.dia=(du && dia && dia>=hoy) ? { t:'⚠️ Para '+blokiDiaNom(dia)+': '+(du.sinDato ? 'no se sabe si hay' : 'no se puede prometer')+', confirmá con logística'+(du.desde ? (' o programá desde el '+saldoDiaTxt(du.desde)) : '')+'.', mal:1 } : blokiFechaLinea(v, dia, turno);
   var ar=saldoArrancaTxt(v); if(ar) a.sub.push(esc(ar));
   var dp=saldoDespuesTxt(v); if(dp) a.warn.push(dp);
   var det=saldoDetalleTxt(v); if(det) a.sub.push(esc(det));
@@ -89954,8 +90058,10 @@ function blokiDocMem(){ try{ return JSON.parse(localStorage.getItem(BLOKI_DOC_LS
 function blokiDocPuede(v){ var m=blokiDocMem()[normNombre(v)]; if(!m || m.d!==todayStr()) return true; return (Number(m.n)||0)<BLOKI_DOC_VECES && Date.now()-(Number(m.t)||0)>=BLOKI_DOC_ENTRE_MS; }
 function blokiDocMarcar(v){ try{ var M=blokiDocMem(), k=normNombre(v), m=M[k], o={}; for(var x in M){ if(M[x] && M[x].d===todayStr()) o[x]=M[x]; }
   o[k]={ d:todayStr(), n:(m && m.d===todayStr() ? (Number(m.n)||0) : 0)+1, t:Date.now() }; localStorage.setItem(BLOKI_DOC_LS, JSON.stringify(o)); }catch(e){} }
-function blokiStockGritado(v){ try{ var m=JSON.parse(localStorage.getItem(BLOKI_STOCK_LS)||'null')||{}; return m[normNombre(v)]===todayStr(); }catch(e){ return false; } }
-function blokiStockMarcar(v){ try{ var m=JSON.parse(localStorage.getItem(BLOKI_STOCK_LS)||'null')||{}; var o={}; o[normNombre(v)]=todayStr(); for(var k in m){ if(m[k]===todayStr()) o[k]=m[k]; } localStorage.setItem(BLOKI_STOCK_LS, JSON.stringify(o)); }catch(e){} }
+function blokiStockGritado(v){ try{ var m=JSON.parse(localStorage.getItem(BLOKI_STOCK_LS)||'null')||{}; if(m[normNombre(v)]!==todayStr()) return false; var ya=m['ids|'+todayStr()]||[]; return !sinUnidadIds(v).some(function(id){ return ya.indexOf(id)<0; }); }catch(e){ return false; } }
+/* 🛑 (02/01) los pedidos que el Excel dejó sin unidad: uno NUEVO a la tarde se avisa aunque a la mañana ya haya avisado */
+function sinUnidadIds(v){ var m=sinUnidadMapa(); return (STATE||[]).filter(function(p){ return p && m[p.id] && mismoVendedor(p.vendedor, v); }).map(function(p){ return String(p.id); }); }
+function blokiStockMarcar(v){ try{ var m=JSON.parse(localStorage.getItem(BLOKI_STOCK_LS)||'null')||{}; var o={}; o[normNombre(v)]=todayStr(); for(var k in m){ if(m[k]===todayStr()) o[k]=m[k]; } var ki='ids|'+todayStr(); o[ki]=(m[ki]||[]).concat(sinUnidadIds(v)).slice(-200); localStorage.setItem(BLOKI_STOCK_LS, JSON.stringify(o)); }catch(e){} }
 function blokiGolpeClave(o){ return String(o.ic||'')+String(o.t||'')+'#'+(Number(o.n)||0); }
 function blokiGolpeMem(){ try{ return JSON.parse(localStorage.getItem(BLOKI_GOLPE_LS)||'null')||{}; }catch(e){ return {}; } }
 function blokiGolpeTic(){
@@ -92796,6 +92902,7 @@ function vdCargaTags(p){
 var RPT_SUMAR_DIAS=3;
 /* las marcas que son del PEDIDO (viajan en cada renglón): el renglón sumado las toma de la RPT de destino */
 var RPT_SUMAR_MARCAS=['mod','fmov','eH','fH','rpf','klead'];
+function rptNoLlega(rec, f){ if(!fabFrenoActivo() || !f) return false; try{ return fabFrenoPedido(Object.assign({}, rec, { fecha:'', entregado:false }), f).length>0; }catch(e){ return false; } }
 function rptSumarVa(){ return vdVa('RPT_SUMAR_PRUEBA'); }
 function rptCargadoAlgo(p){ return (p.productos||[]).some(function(x){ try{ return !!x && depCargado(p, x).u>0; }catch(e){ return false; } }); }
 function rptSumarCands(suc, idNuevo){
@@ -92814,7 +92921,9 @@ function rptUnid(p){ var n=0; ((p&&p.productos)||[]).forEach(function(x){ n+=Num
 function rptSumarPreguntar(rec, isEdit, seguir){
   if(!rptSumarVa() || isEdit || !rec || docTipoSel()!=='RPT') return false;
   var suc=sucursalDeRpt(rec); if(!suc) return false;
-  var L=rptSumarCands(suc, rec.id); if(!L.length) return false;
+  /* 🏭⛔ (02/01, la simulación) Sumarla la pasa al día de la otra: solo se ofrece una RPT de un día para el que estos productos alcanzan (antes, una RPT
+     para dentro de una semana se sumaba a la de mañana con 0 en los almacenes). */
+  var L=rptSumarCands(suc, rec.id).filter(function(t){ return fabFrenoLibre(rec.vendedor) || !rptNoLlega(rec, t.fecha); }); if(!L.length) return false;
   var t=L[0], tn=normTurno(t.turno), tur=(tn==='PM') ? 'tarde' : 'mañana';
   var lim=limTurno(t.fecha, tn), us=cuposUsadosTurno(t.fecha, tn);
   var mios=(rec.productos||[]).filter(function(x){ return x && String(x.desc||x.codigo||'').trim(); });
