@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Cómo cargar una devolución · MultiEspumas</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#00B5AD; --teal-mid:#00A09A; --teal-dk:#008F88; --teal-lt:#E6F7F6; --teal-border:#99DDD9;
+  --black:#1A1A1A; --text:#2D2D2D; --muted:#6B6B6B; --gray:#808080; --gray-md:#E2E2E2; --gray-lt:#F5F6F7; --white:#fff;
+  --red:#CE2939; --red-lt:#FDEAEC; --red-border:#F5C0C5;
+  --green:#22A06B; --green-lt:#E6F9F0; --green-border:#b8e6d0;
+  --amber:#D97706; --amber-lt:#FEF3E2; --amber-border:#FCD34D;
+  --font-sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r-md:10px; --r-lg:14px; --r-pill:20px;
+  --grad-header:linear-gradient(135deg,#00B5AD,#0f766e,#1e3a5f,#1d4ed8,#0f5c8a,#00B5AD);
+  --bg-app:linear-gradient(135deg,#e6fffe 0%,#f4f7ff 45%,#eef2ff 100%);
+  --sh-card:0 1px 5px rgba(0,0,0,.06); --sh-soft:0 2px 12px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+html,body{background:var(--bg-app);min-height:100%}
+body{font-family:var(--font-sans);color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:48px}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px}
+
+/* Header teal (igual que el formulario) */
+@keyframes grad-move{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.hero{background:var(--grad-header);background-size:300% 300%;animation:grad-move 14s ease infinite;color:#fff;box-shadow:0 4px 20px rgba(0,0,0,.22)}
+@media(prefers-reduced-motion:reduce){.hero{animation:none}}
+.hero-in{max-width:620px;margin:0 auto;padding:26px 22px}
+.brand{font-size:.72rem;font-weight:800;letter-spacing:.2em;opacity:.9}
+.hero h1{font-size:1.55rem;font-weight:800;letter-spacing:-.01em;margin:9px 0 7px;line-height:1.12}
+.hero .sub{font-size:.9rem;opacity:.95;max-width:46ch}
+.hero .ast{color:#FFE08A;font-weight:800}
+
+/* Botón descargar */
+.dl{margin-top:16px;display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--teal-dk);border:none;border-radius:var(--r-md);padding:11px 19px;font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15);transition:transform .15s}
+.dl:hover{transform:translateY(-1px)}
+.dl:focus-visible{outline:3px solid #FFE08A;outline-offset:2px}
+.dl.solid{background:var(--teal);color:#fff;box-shadow:0 4px 14px rgba(0,181,173,.35)}
+.dl-hint{font-size:.76rem;color:var(--muted);margin-top:12px}
+
+/* Section eyebrow (igual que .sec del formulario) */
+.sec{display:flex;align-items:center;gap:9px;margin:28px 2px 12px;font-size:.7rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--teal)}
+.sec::after{content:"";flex:1;height:1px;background:var(--gray-md)}
+.sec .em{font-size:1rem}
+
+/* Tarjeta de campo (blanca, como las del formulario) */
+.field{display:flex;gap:13px;background:var(--white);border:1px solid var(--gray-md);border-radius:var(--r-lg);padding:14px 15px;margin-bottom:10px;box-shadow:var(--sh-card)}
+.num{flex:none;width:26px;height:26px;border-radius:8px;background:var(--teal-lt);color:var(--teal-dk);border:1px solid var(--teal-border);font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.fbody{flex:1;min-width:0}
+.fhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:3px}
+.fname{font-size:.98rem;font-weight:700;color:var(--black)}
+.chip{font-size:.6rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:var(--r-pill);white-space:nowrap}
+.chip.req{color:var(--red);background:var(--red-lt);border:1px solid var(--red-border)}
+.chip.opt{color:var(--gray);background:var(--gray-lt);border:1px solid var(--gray-md)}
+.fwhat{font-size:.88rem;color:var(--text)}
+.fwhat b{font-weight:600}
+.ej{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.ejlbl{font-size:.6rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.ej code{font-family:var(--font-sans);font-size:.8rem;font-weight:600;color:var(--teal-dk);background:var(--teal-lt);border:1px solid var(--teal-border);border-radius:7px;padding:3px 9px}
+
+/* Sub-lista de productos */
+.sub{margin-top:11px;border-top:1px dashed var(--gray-md);padding-top:11px;display:grid;gap:9px}
+.subrow{display:flex;gap:10px;align-items:baseline}
+.subk{flex:none;width:78px;font-size:.68rem;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:var(--teal-dk)}
+.subv{font-size:.85rem;color:var(--text)}
+.subv b{color:var(--black)}
+.pluspill{display:inline-block;margin-top:2px;font-size:.78rem;font-weight:700;color:var(--teal-dk);background:var(--teal-lt);border:1px dashed var(--teal-border);border-radius:8px;padding:5px 11px}
+
+/* Avisos */
+.note{display:flex;gap:12px;align-items:flex-start;border-radius:var(--r-lg);padding:14px 15px;margin:12px 0}
+.note.amber{background:var(--amber-lt);border:1px solid var(--amber-border)}
+.note.teal{background:var(--teal-lt);border:1px solid var(--teal-border)}
+.note-ico{font-size:1.2rem;line-height:1.2;flex:none}
+.note b{color:var(--black);font-weight:700;font-size:.92rem}
+.note.amber b{color:#7c4b00}
+.note p{font-size:.85rem;color:var(--text);margin-top:2px}
+
+/* Bifurcación Cobro */
+.fork{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0}
+@media (max-width:480px){.fork{grid-template-columns:1fr}}
+.fork-card{border:1px solid var(--gray-md);border-radius:var(--r-lg);padding:13px 14px;background:var(--white);box-shadow:var(--sh-card)}
+.fork-card.si{border-top:3px solid var(--green)}
+.fork-card.no{border-top:3px solid var(--red)}
+.fork-h{font-weight:700;color:var(--black);font-size:.9rem;margin-bottom:5px}
+.fork-card p{font-size:.84rem;color:var(--text)}
+.fork-card b{font-weight:600}
+
+/* Cierre */
+.finish{display:flex;gap:13px;align-items:center;background:var(--white);border:1px solid var(--teal-border);border-radius:var(--r-lg);padding:16px;margin-top:24px;box-shadow:var(--sh-soft)}
+.finish-badge{flex:none;width:38px;height:38px;border-radius:50%;background:var(--teal);color:#fff;font-size:1.25rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.finish b{color:var(--black);font-size:.98rem;font-weight:700}
+.finish p{font-size:.86rem;color:var(--text);margin-top:2px}
+
+.dl-foot{text-align:center;margin-top:24px}
+.foot{text-align:center;color:var(--muted);font-size:.72rem;margin-top:22px;line-height:1.6}
+.foot b{color:var(--teal-dk)}
+
+/* Impresión / Guardar como PDF */
+@media print{
+  html,body{background:#fff}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{padding:0}
+  .dl,.dl-hint,.dl-foot{display:none!important}
+  .hero{animation:none;box-shadow:none}
+  .wrap{max-width:100%;padding:0 14px}
+  .field,.fork-card,.note,.finish,.fork{break-inside:avoid;box-shadow:none}
+  .sec{break-after:avoid}
+}
+
+.hero-in,.wrap{max-width:860px}.hero .sub{max-width:62ch}
+.paso{background:#fff;border:1px solid var(--gray-md);border-radius:16px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--sh-card);break-inside:avoid}
+.paso h3{display:flex;align-items:center;gap:11px;font-size:1.06rem;font-weight:800;line-height:1.25;margin-bottom:6px;color:#0f172a}.paso h3 i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--teal-dk);color:#fff;font-style:normal;font-size:1rem}
+.paso p{font-size:.95rem;margin:5px 0;max-width:70ch}.paso ul{margin:6px 0 4px 20px;font-size:.95rem}.paso li{margin:5px 0;max-width:68ch}
+.paso img{display:block;width:100%;height:auto;max-width:600px;margin:12px auto 4px;border:1px solid #d5dee8;border-radius:12px;box-shadow:0 4px 14px rgba(15,23,42,.12)}.paso img.g{max-width:760px}.paso img.c{max-width:340px}
+.caja{border-radius:14px;padding:14px 16px;margin:0 0 14px;font-size:.95rem;break-inside:avoid}.caja b.t{display:block;font-size:1rem;margin-bottom:4px}.caja ul{margin:4px 0 0 20px}.caja li{margin:4px 0}
+.rojo{background:var(--red-lt);border:1px solid var(--red-border);color:#7f1d2b}.verde{background:var(--green-lt);border:1px solid var(--green-border);color:#14532d}.ambar{background:var(--amber-lt);border:1px solid var(--amber-border);color:#713f12}
+.tb{width:100%;border-collapse:collapse;font-size:.93rem;background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--sh-card);margin-bottom:14px;break-inside:avoid}.tb th{background:#0f766e;color:#fff;text-align:left;padding:10px 12px}.tb td{padding:10px 12px;border-top:1px solid var(--gray-md);vertical-align:top}.tb td:first-child{font-weight:700;width:34%}
+.sec{font-size:.86rem;color:var(--teal-dk);break-after:avoid}
+@media print{@page{size:A4;margin:11mm}html,body{background:#fff!important}.hero{animation:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none;border-radius:12px}.dl{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{padding:0}.paso,.caja,.tb{box-shadow:none}.paso img{max-width:330px;box-shadow:none}.paso img.g{max-width:400px}.paso img.c{max-width:170px}.paso,.caja{padding:10px 14px;margin-bottom:9px}.sec{margin:16px 2px 8px}.tb td,.tb th{padding:7px 10px}.hero-in{padding:16px 20px}body{padding-bottom:0;font-size:13px}.paso p,.paso ul,.caja,.tb{font-size:.86rem}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hero-in">
+  <div class="brand">MULTIESPUMAS · CONTABILIDAD</div>
+  <h1>Cómo cargar una devolución de dinero</h1>
+  <p class="sub">Para cuando se le devuelve plata a un cliente, toda o una parte. Se hace una sola vez, en la ficha de la venta.</p>
+  <button class="dl" onclick="window.print()">⬇ Guardar en PDF / Imprimir</button>
+</div></header>
+<div class="wrap">
+
+<div class="sec"><span class="em">📌</span> Antes de empezar</div>
+<div class="caja verde"><b class="t">Tené a mano</b><ul>
+  <li>La <b>foto de la constancia</b>: el recibo firmado por el cliente o la captura de la transferencia. Sin la foto no se puede guardar.</li>
+  <li><b>Quién puso la plata</b>: Contabilidad, la vendedora o el chofer.</li>
+  <li>La <b>contraseña del panel</b> (la del candado 🔒).</li></ul></div>
+<div class="caja rojo"><b class="t">⛔ No borres la venta</b>Si la borrás, también se borra el pago, y a la persona que cobró le aparece plata retirada de más. Una devolución se carga siempre como está acá abajo.</div>
+
+<table class="tb"><tr><th>¿Qué pasó?</th><th>¿Qué hacés?</th></tr>
+<tr><td>El cliente ya no quiere nada</td><td>Devolución de <b>toda la venta</b>: pasos 1 a 5.</td></tr>
+<tr><td>Cambió por algo más barato, o pagó de más</td><td>Devolución de <b>una parte</b>: mirá «Si se devuelve solo una parte».</td></tr></table>
+
+<div class="sec"><span class="em">↩️</span> Devolver toda la venta</div>
+<div class="paso"><h3><i>1</i>Abrí la ficha de la venta</h3><p>En <b>Contabilidad → Ventas</b>, buscá al cliente por su nombre o su número de nota y tocá su nombre. Abajo de los pagos está el botón <b>«↩️ Devolver dinero al cliente»</b>.</p><img class="g" src="guia-dev/ficha.webp" alt="Ficha de la venta con el botón Devolver dinero al cliente marcado"></div>
+<div class="paso"><h3><i>2</i>Llená los datos</h3><ul>
+  <li><b>Toda la venta</b> ya viene elegida, con el monto que se cobró.</li>
+  <li><b>Fecha:</b> el día en que se le entregó la plata al cliente, no el día en que lo cargás.</li>
+  <li><b>Cómo:</b> Efectivo, QR, Transferencia o Tarjeta. Si no es efectivo, escribí también el banco.</li>
+  <li><b>Quién se la entregó:</b> es el dato más importante. Mirá el cuadro de más abajo.</li>
+  <li><b>Motivo:</b> en pocas palabras. Por ejemplo: «se arrepintió de la compra».</li></ul><img src="guia-dev/form.webp" alt="Formulario de la devolución lleno, con la constancia"></div>
+<div class="paso"><h3><i>3</i>Subí la constancia</h3><p>Tocá <b>«📷 Subir la constancia»</b> y elegí la foto. Esperá a verla en chiquito antes de guardar. Si te equivocaste de foto, sacala con la ✕ roja.</p></div>
+<div class="paso"><h3><i>4</i>Guardá y confirmá</h3><p>Tocá <b>«💾 Guardar la devolución»</b>, poné la contraseña si te la pide, leé el resumen y tocá <b>«Sí, anular y devolver»</b>.</p><img src="guia-dev/confirmar.webp" alt="Pregunta antes de anular la venta"></div>
+<div class="paso"><h3><i>5</i>Revisá que quedó</h3><p>La ficha tiene que decir <b>«❌ Venta anulada»</b>, con la devolución en rojo y la foto. El pago original no se borra: queda como prueba de que la plata entró y después salió.</p><img src="guia-dev/anulada.webp" alt="Ficha con la venta anulada y la devolución"></div>
+
+<div class="sec"><span class="em">💵</span> ¿Quién entregó la plata?</div>
+<table class="tb"><tr><th>Elegís…</th><th>Qué pasa con las cuentas</th></tr>
+<tr><td>Contabilidad</td><td>La plata salió de la caja. El Cuadre la resta ese día.</td></tr>
+<tr><td>La vendedora o el chofer</td><td>La puso de lo que tenía cobrado. Se le descuenta: tiene menos efectivo para entregar. Si ya había entregado todo, queda anotado que hay que <b>reponérselo</b>.</td></tr></table>
+
+<div class="sec"><span class="em">➗</span> Si se devuelve solo una parte</div>
+<div class="paso"><h3><i>1</i>Primero corregí la venta</h3><p>Si cambió de producto, tocá <b>«✏️ Cambiar productos»</b> en la ficha. Si solo cambió el precio, abrí <b>«Más»</b> y usá <b>«Corregir precios y montos»</b>. Después de guardar, volvé a abrir la ficha.</p></div>
+<div class="paso"><h3><i>2</i>Tocá «Se devolvió la diferencia»</h3><p>El panel ve solo que se cobró de más y te dice cuánto. Tocá el botón, llená los mismos datos y subí la constancia.</p><p>La venta <b>sigue viva</b> por el precio nuevo: no se anula.</p><img src="guia-dev/parte.webp" alt="Aviso de que se cobró de más, con el botón Se devolvió la diferencia"></div>
+
+<div class="sec"><span class="em">🔎</span> Dónde se ve después</div>
+<div class="paso"><p>En <b>Contabilidad → Cuadre</b> aparece la ficha <b>«↩️ Dinero devuelto»</b>. Tocala para ver a quién se le devolvió, cuánto y por qué.</p><img class="c" src="guia-dev/cuadre.webp" alt="Ficha Dinero devuelto en el Cuadre"></div>
+
+<div class="sec"><span class="em">🧾</span> Si la venta ya tenía factura</div>
+<div class="caja ambar"><b class="t">El panel no anula la factura</b>La factura o la nota de remisión se anula aparte, en el sistema contable. El panel te lo recuerda antes de guardar.</div>
+
+<div class="sec"><span class="em">🗑</span> Si te equivocaste</div>
+<div class="paso"><p>Abrí la ficha y tocá el <b>🗑</b> al lado de la devolución. La venta vuelve como estaba, con su pago. Después cargala de nuevo bien. Si tenía día de entrega, revisá que siga siendo el correcto.</p></div>
+</div>
+</body>
+</html>

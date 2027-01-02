@@ -6234,7 +6234,7 @@ tr.stk-late td{ animation:stkLate 1.1s ease-in-out 4; }
 .bti-s{list-style:none;display:flex;gap:6px;margin:0;padding:0}.bti-s li{width:34px;text-align:center;border-radius:9px;padding:3px 0;font-weight:800;font-size:.86rem;background:#f1f5f9;color:#475569}.bti-s li small{display:block;font-size:.72rem;font-weight:600}.bti-s-v{background:#d9f5e3!important;color:#0b6b3a!important}.bti-s-r{background:#fde2df!important;color:#a3180e!important}.bti-p{margin:0;padding:0;list-style:none;font-size:.82rem;color:#334155}.bti-p li+li{margin-top:3px}
 @media(max-width:1180px){.bti-f{grid-template-columns:auto 1fr auto}.bti-b,.bti-p{grid-column:1/-1}}
 @media(max-width:560px){.bti-f{grid-template-columns:auto 1fr}.bti-s{grid-column:1/-1}#mis-mes,#mis-cli{max-width:100%;flex:1 1 100%}#mis-cli[hidden]{display:none}#mis-busca{flex-wrap:wrap}}
-.cdv-anu{font-size:.86rem;background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:8px 10px;color:#7f1d1d}.cdv-abre .btn{width:auto;min-height:40px}.cdv-sin{font-size:.74rem;color:var(--muted);margin-top:3px}
+.cdv-anu{font-size:.86rem;background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:8px 10px;color:#7f1d1d}.cdv-abre .btn{width:auto;min-height:40px}.cdv-abre{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}.cdv-abre .btn{flex:1 1 240px}.cdv-guia{display:inline-flex;align-items:center;min-height:40px;font-size:.84rem;font-weight:700;color:#0f766e;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.cdv-t{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}.cdv-sin{font-size:.74rem;color:var(--muted);margin-top:3px}
 .cdv-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}.cdv-seg button{font:inherit;font-size:.9rem;min-height:52px;border:1.5px solid #cbd5e1;background:#fff;border-radius:11px;padding:7px 10px;text-align:left;cursor:pointer;color:#1e293b}.cdv-seg button small{display:block;color:#475569;font-size:.74rem;font-weight:600}.cdv-seg button.on{border-color:#c2410c;background:#fff7ed;box-shadow:inset 0 0 0 1px #c2410c}.cdv-seg button:disabled{opacity:.72;cursor:not-allowed}
 .cdv-const{margin-top:9px;padding:9px 10px;border:1.5px dashed #f59e0b;border-radius:11px;background:#fff}.cdv-const small{color:#475569}.cdv-ims{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}.cdv-im{position:relative}.cdv-im img{width:64px;height:64px;object-fit:cover;border-radius:9px;border:1px solid #cbd5e1;display:block}.cdv-im .cdv-x{position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;background:#b42318;color:#fff;font-weight:800;margin:0}.cdv-mas{width:auto;min-height:42px}.cdv-sube{font-size:.84rem;font-weight:700;color:#7c4b00}
 @media(max-width:480px){.cdv-seg{grid-template-columns:1fr}}
@@ -29120,7 +29120,7 @@ function ctaDevHtml(p){
   });
   if(CTA_DEV_AB===String(p.id) && cob>0.005){
     var V=CDV.v||{}, todo=!!V.todo || !(dif>0.005), g=function(k, d){ return V[k]!=null ? V[k] : d; }, m=g('cdv-m','Efectivo'), q=g('cdv-e','Contabilidad');
-    h+='<div class="cdv-f" id="cdv-f"><div class="cdv-t">↩️ Devolver dinero al cliente</div>'+
+    h+='<div class="cdv-f" id="cdv-f"><div class="cdv-t">↩️ Devolver dinero al cliente <a class="cdv-guia" href="guia-devoluciones.html" target="_blank" rel="noopener">📖 Ver la guía</a></div>'+
       '<div class="cdv-seg" role="group" aria-label="Qué se devolvió"><button type="button" class="'+(todo?'on':'')+'" aria-pressed="'+todo+'" onclick="cdvTodo(\''+pid+'\',true)"><b>Toda la venta</b><small>se anula: '+fmtBs(cob)+'</small></button>'+
         '<button type="button" class="'+(todo?'':'on')+'" aria-pressed="'+(!todo)+'"'+(dif>0.005?'':' disabled')+' onclick="cdvTodo(\''+pid+'\',false)"><b>Una parte</b><small>'+(dif>0.005?('hasta '+fmtBs(dif)):'primero cambiá el producto o el precio en «Corregir precios y montos»')+'</small></button></div>'+
       '<div class="cdv-g"><label>Monto<input type="text" inputmode="decimal" id="cdv-bs" value="'+esc(todo ? String(cob) : g('cdv-bs', String(dif)))+'"'+(todo?' readonly':'')+'></label>'+
@@ -29145,7 +29145,7 @@ function ctaDevHtml(p){
 /* El botón va DEBAJO de «Registrar pago»: arriba lo empujaba fuera de la pantalla en una compu de 768 de alto. */
 function ctaDevAbreHtml(p){
   if(!p || atcCobra(p) || fueraDeCaja(p) || CTA_DEV_AB===String(p.id) || ventaAnulada(p) || !(contaCobrado(p)>0.005) || ctaDevDif(p)>0.005) return '';
-  return '<div class="cdv cdv-abre"><button type="button" class="btn btn-ghost btn-sm" onclick="cdvAbrir(\''+esc(String(p.id))+'\',true)">↩️ Devolver dinero al cliente</button></div>';
+  return '<div class="cdv cdv-abre"><button type="button" class="btn btn-ghost btn-sm" onclick="cdvAbrir(\''+esc(String(p.id))+'\',true)">↩️ Devolver dinero al cliente</button><a class="cdv-guia" href="guia-devoluciones.html" target="_blank" rel="noopener">📖 ¿Cómo se hace?</a></div>';
 }
 function ctaDevGuardar(id){
   var p=findById(id); if(!p) return; cdvLeer();
@@ -79481,7 +79481,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2027-01-02-f';
+var PANEL_V='2027-01-02-g';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -93370,6 +93370,9 @@ function blokiCargarEnPedido(c){
   try{ refreshDelButtons(); }catch(e){} try{ pintarProdRpt(); }catch(e){} try{ pintarTotalProds(); }catch(e){} try{ saldoAvisosProgramar(); }catch(e){}
   toast('➕ Agregué '+c.lbl+' al pedido'+(EDIT_ID?' que estás editando':'')+'. Poné la cantidad y el precio.','ok',7000);
 }
+/* ↩️ (02/01/2027, dueño: «añadí una guía escrita para Contabilidad: cómo cargar devolución») La guía entera: guia-devoluciones.html */
+if(blokiProdVa()) ASIS_AYUDA.push({ q:'¿Cómo cargo una devolución de dinero a un cliente?', k:'devolucion devolver devolvio dinero plata reembolso cliente anular venta arrepintio constancia recibo diferencia', v:'conta', f:['#tab-conta','#view-conta'],
+  p:['En 🧾 Contabilidad → Ventas abrí la ficha del cliente y, abajo de los pagos, tocá «↩️ Devolver dinero al cliente».','Elegí «Toda la venta» (queda anulada) o «Una parte» (primero corregí el producto o el precio).','Poné la fecha, cómo se devolvió y QUIÉN entregó la plata: si fue la vendedora o el chofer, se le descuenta.','Subí la foto de la constancia: sin ella no se guarda.','⛔ No borres la venta: se pierde el pago y las cuentas no cierran.','📖 La guía entera, con fotos, se abre desde esa misma ficha: «¿Cómo se hace?».'] });
 if(blokiProdVa()) ASIS_AYUDA.push({ q:'¿Qué es la nota de remisión y dónde la anoto?', k:'nota remision remisión factura numero anotar donde papel sin factura documento venta', v:'conta', f:['#tab-conta','#view-conta'],
   p:['🧾 La nota de remisión es el papel que se da cuando la venta NO lleva factura. Toda venta lleva una de las dos: factura o nota de remisión.',
      'Su número lo anotás DESPUÉS de cargar el pedido, cuando ya lo tengas: en 💰 Contabilidad tocá la venta y, en «🧾 Factura o remisión», elegí cuál es y escribí el número («💾 Guardar N°»).',

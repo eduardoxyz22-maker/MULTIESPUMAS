@@ -26,14 +26,16 @@ const G=(()=>{ const c={console,Date,Math,JSON,PropertiesService:{getScriptPrope
     window.cubs=()=>{ var P=efePareo(), o={}; for(var k in P.cob) P.cob[k].forEach(c=>{ o[c.id+'|'+c.j]=c.cub; }); return o; };
   });
   const gs=async()=>{ const L=await p.evaluate(()=>JSON.parse(JSON.stringify(L))); const K=G.waEfeCuentas_(L), S={}; for(const k in K.cob) K.cob[k].forEach(x=>{ S[x.id+'|'+x.j]=Math.round(x.cub*100)/100; }); return S; };
+  { const g=fs.readFileSync(path.join(R,'guia-devoluciones.html'),'utf8'), im=[...g.matchAll(/src="([^"]+)"/g)].map(m=>m[1]); chk('0. la guía de devoluciones existe, con sus fotos, y nombra los botones como en el panel', im.length===6 && im.every(f=>fs.existsSync(path.join(R,f))) && ['↩️ Devolver dinero al cliente','💾 Guardar la devolución','📷 Subir la constancia','Se devolvió la diferencia'].every(t=>g.indexOf(t)>=0 && fs.readFileSync(PED,'utf8').indexOf(t)>=0), im); }
   console.log('\n── 1. Devolver toda la venta ──');
   let r=await p.evaluate(async()=>{ await poner([ V('har','Fernando Peinado','2026-12-12',650,{ fecha:'2027-01-05' }), V('otr','Fernando Peinado','2026-12-20',1000), RET('a','Fernando Peinado','2026-12-14',650) ]); showView('conta'); showContaModal('har'); await W(150);
     var o={ antes:efe('Fernando Peinado','2026-12'), btn:!!document.querySelector('.cdv-abre button') }; document.querySelector('.cdv-abre button').click(); await W(200);
-    o.form=!!document.getElementById('cdv-f'); o.bs=document.getElementById('cdv-bs').value; ctaDevGuardar('har'); await W(100); o.sinFoto=S.length; o.toast=(document.getElementById('toast')||{}).textContent||'';
+    o.guia=[...document.querySelectorAll('.cdv-guia')].map(a=>a.getAttribute('href')).join(); o.form=!!document.getElementById('cdv-f'); o.bs=document.getElementById('cdv-bs').value; ctaDevGuardar('har'); await W(100); o.sinFoto=S.length; o.toast=(document.getElementById('toast')||{}).textContent||'';
     CDV.comps=['constancia123456']; document.getElementById('cdv-e').value='Fernando Peinado'; document.getElementById('cdv-n').value='se arrepintió'; ctaDevGuardar('har'); await W(300);
     var q=findById('har'); o.v={ tot:ventaTotal(q), cob:contaCobrado(q), pagos:contaPagos(q).length, desc:q.productos[0].desc, f:q.fecha, dvl:q.productos[0].dvl, falta:docVentaFalta(q), anu:ventaAnulada(q), uni:pryUnidadesDe(q).u, tienda:esProdDeTienda(q.productos[0]), uso:fotoEnUso('constancia123456'), saldo:q.saldo };
     o.ficha=(document.querySelector('.cdv')||{}).innerText||''; o.img=document.querySelectorAll('.cdv-r .cdv-im').length; o.dic=efe('Fernando Peinado','2026-12'); o.ene=efe('Fernando Peinado','2027-01'); o.cubs=cubs(); o.cua=cuadrePagos({ modo:'mes', val:'2027-01' },'').map(x=>[x.fecha,x.monto,!!x.dev]); return o; });
   chk('1a. la ficha de una venta con pagos ofrece «Devolver dinero al cliente», por todo lo cobrado', r.btn && r.form && r.bs==='650', r.bs);
+  chk('1a2. con la guía a mano', r.guia==='guia-devoluciones.html', r.guia);
   chk('1b. sin la constancia no se guarda', r.sinFoto===0 && /constancia/i.test(r.toast), r.toast);
   chk('1c. la venta queda anulada en Bs 0, sin día y sin reservar stock; el pago NO se borra', r.v.tot===0 && r.v.cob===0 && r.v.pagos===1 && r.v.desc==='VENTA ANULADA' && r.v.f==='' && r.v.anu && r.v.uni===0 && r.v.tienda && r.v.saldo===0, r.v);
   chk('1d. la constancia queda guardada, se ve en la ficha y no se puede tirar', r.v.dvl[0].c[0]==='constancia123456' && r.img===1 && r.v.uso && /anulada/i.test(r.ficha), r.ficha);
