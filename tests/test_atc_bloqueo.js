@@ -49,6 +49,13 @@ const chk = (l, c, e) => { c ? PASS++ : FAIL++; console.log((c ? '✓' : '✗'),
   chk('9. 📅 Reprogramar no la mueve', r);
   r = await page.evaluate(() => { const p = findById('v1'); return !atcDiaMal(p.fecha, p); });
   chk('10. cambiar solo el turno de una ya agendada no se mira', r);
+  console.log('── Andrea Orias sí (02/01) ──');
+  r = await page.evaluate(async () => { const o = {}; UNLOCKED = false; window.ATC_DIA_PRUEBA = 1; STATE.forEach(p => { if (p.id === 's2' || p.id === 'g1') p.vendedor = 'Andrea Orias'; });
+    o.lun = atcFechaFrena(findById('g1'), '2027-01-11', () => {}); o.jue = atcFechaFrena(findById('g1'), '2027-01-14', () => {}); o.otra = atcFechaFrena(findById('s1'), '2027-01-11', () => {});
+    abrirProgramarDevAtc('s2'); o.dev = !!document.getElementById('pdev-fecha'); closeModal(); showView('form'); resetForm(); const v = document.getElementById('f-vendedor'); v.value = 'Maria Flores'; segSet('f-doc-tipo', 'ATC'); pintarDocTipo(true); applyVendedorLite(); o.maria = !document.getElementById('atc-bloq').hidden && atcDiaMal('2027-01-11', null);
+    v.value = 'andrea orias'; applyVendedorLite(); o.cartel = document.getElementById('atc-bloq').hidden; o.lb = document.getElementById('f-fecha-lbt').textContent; o.fl = atcDiaMal('2027-01-11', null); o.fj = atcDiaMal('2027-01-14', null); resetForm(); _armar(); delete window.ATC_DIA_PRUEBA; return o; });
+  chk('15. Andrea agenda, reprograma y programa la devolución de las SUYAS, lunes o martes', !r.lun && r.jue && r.dev && r.cartel && !r.fl && r.fj && /lunes o martes/.test(r.lb), r);
+  chk('16. las demás siguen bloqueadas', r.otra && r.maria, r);
   console.log('── Con la contraseña ──');
   r = await page.evaluate(() => { UNLOCKED = true; return atcFechaFrena(findById('s1'), '2027-01-11', () => { window._sig = 1; }); }); let t = await preg();
   chk('11. pregunta antes, y sin contestar no la mueve', r === true && /Programar ATC está bloqueado/.test(t) && /Agendarla igual/.test(t) && !/lunes o martes/i.test(t), t);
