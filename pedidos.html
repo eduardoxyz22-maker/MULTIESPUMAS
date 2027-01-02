@@ -60645,7 +60645,7 @@ function saldoFabricableDesde(){ return saldoMax(proximoDiaEntrega(), stockSumar
 function saldoDuda(v, fecha){
   if(!fabFrenoActivo()) return null;   // en Playwright, con `FAB_FRENO_PRUEBA`
   if(!v || ['hay','moreno','recogida'].indexOf(v.tipo)<0 || !(Number(v.libres)-v.cant<SALDO_DUDA_QUEDAN)) return null;
-  var V=stockCortesViejos(), viejo=function(q){ return V.some(q); }; if(!V.length) return null;
+  var V=stockCortesViejos(true), viejo=function(q){ return V.some(q); }; if(!V.length) return null;
   var ptf=viejo(function(x){ return !x.nm; }), bz=viejo(function(x){ return x.nm && almEsSalida(x.nm); }), im=viejo(function(x){ return x.nm && !almEsSalida(x.nm); });
   var n=function(q){ return Math.max(0, Number(q)||0); }, cierto=(ptf?0:n(v.aca))+(bz?0:n(v.banzer))+(im?0:n(v.moreno)+n(v.recogida));
   if(cierto-n(v.pendFecha)>=v.cant) return null;   // con lo de los almacenes al día alcanza
@@ -60858,8 +60858,10 @@ function saldoDetalleTxt(v){
    el aviso de «corte viejo» miraba solo PTF: con el Excel de Banzer de hace 6 días el panel cambiaba 16 «fabricar» sin decir nada.
    Contra el último día HÁBIL (30/09, A1-2: en un feriado o un domingo logística no trabaja). `[{nm, nombre, f}]`, PTF primero. */
 function stockUltimoHabil(){ var hoy=todayStr(), u=hoy; for(var i=0; i<10 && !diaHabil(u); i++) u=stockSumarDias(u,-1); return u; }
-function stockCortesViejos(){
-  var ultH=stockUltimoHabil(), out=[], c=STOCK.c||{};
+/* `deHoy` (02/01/2027, dueño, con la RPT 01-001 cargada el feriado 1° de enero): para prometer la ÚLTIMA unidad el Excel tiene que ser de HOY. El aviso de
+   «corte viejo» sigue contra el último día hábil (en un feriado nadie lo sube), pero las tiendas venden igual y el saldo no está confirmado. */
+function stockCortesViejos(deHoy){
+  var ultH=deHoy ? todayStr() : stockUltimoHabil(), out=[], c=STOCK.c||{};
   if(c.f && c.f<ultH) out.push({ nm:'', nombre:'PTF', f:c.f });
   Object.keys(STOCK.g||{}).forEach(function(nm){
     var g=STOCK.g[nm]||{}; if(!g.f || !Object.keys(g.u||{}).length || stockEsLog(nm)) return;

@@ -32,4 +32,7 @@ const URL='file://'+(process.env.PEDIDOS||path.join(__dirname,'..','pedidos.html
     return { ad:fabFrenoPedido(P0,_d(1)).length, at:fabFrenoPedido(Object.assign({},P0,{fecha:_d(1)}),_d(2)).length, ok:fabFrenoPedido(Object.assign({},P0,{productos:[_linea('TIT',1,{chk:'ok'})]}),_d(1)).length, no:reproStockConfirmar(P0,_d(1),'AM') }; });
   T(R.ad===1 && R.no===false,'12. adelantarlo por 📅 Reprogramar también se frena',R); T(R.at===0 && R.ok===0,'13. atrasarlo no; lo que logística ya marcó «✔ hay», tampoco',R);
   const c2=await abrir({},390); c=await carga(c2,{ban:{TIT:1},viejo:todos}); const an=await c2.evaluate(()=>{ const b=document.querySelector('.prod-saldo').getBoundingClientRect(); return b.right<=innerWidth+1; }); T(an && /QUEDA 1/.test(c.txt),'14. en el celular entra');
+  /* (02/01/2027, la RPT 01-001) un domingo o feriado el Excel del último día hábil no alcanza para prometer la última unidad */
+  const dom=await abrir({}); await dom.clock.setFixedTime(new Date('2026-09-27T15:00:00-04:00')); c=await carga(dom,{ban:{TIT:1},viejo:todos}); r=await guarda(dom); const av=await dom.evaluate(()=>stockCortesViejos().length);
+  T(/QUEDA 1 SEGÚN EL EXCEL DEL 26\/09/.test(c.txt) && r.g===0,'14b. un domingo o feriado, con el Excel del último día hábil, tampoco se promete',[c.txt,r]); T(av===0,'14c. y el aviso de «corte viejo» sigue sin reclamarle a logística en su día libre',av);
   T(!er.length,'15. sin errores',er.slice(0,3)); console.log('\n== '+ok+' bien · '+mal+' mal =='); await b.close(); process.exit(mal?1:0); })();
