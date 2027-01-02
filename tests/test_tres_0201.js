@@ -49,6 +49,18 @@ const RET = (id, v, monto, dia) => ({ id: '__ret_' + id + '__', fecha: '', clien
   r = await ef(p, I); T(r.sev === 'v', '1i un mes cerrado (octubre) no se le pide a nadie', r); await p.context().close();
   p = await abrir('2026-12-01T07:00:00Z', [V('n1', I, 'CLIENTE NOV', { fecha: '2026-11-20', ts: Date.parse('2026-11-12T15:00:00Z'), cob: [{ monto: 500, fecha: '2026-11-20' }] }), V('n2', C, 'CLIENTE MADRUGADA', { ts: Date.parse('2026-12-01T05:00:00Z'), cob: [{ monto: 300, fecha: '2026-12-01' }] })], { clave: 1 });
   r = [await ef(p, I, '2026-11-30'), await ef(p, C, '2026-11-30')]; T(r[0].bs === 500 && r[0].dias === 10 && r[0].sev === 'r' && r[1].sev === 'v', '1j la foto del lunes 30/11 sacada a la madrugada del 1° se juzga con noviembre, una sola vez', r); await p.context().close();
+  /* (revisión) retiros a caballo de los dos meses y el chofer: lo mismo que el Cuadre de enero (le queda en la mano + faltante de diciembre), una sola vez */
+  p = await abrir('2027-01-09T18:00:00Z', [
+    V('a1', I, 'DIC I', { cob: [{ monto: 500, fecha: '2026-12-30' }] }), V('a2', I, 'ENE I', { fecha: '2027-01-05', ts: Date.parse('2027-01-02T13:00:00Z'), cob: [{ monto: 300, fecha: '2027-01-02' }] }), RET('ra', I, 500, '2027-01-02'),
+    V('b1', C, 'DIC C', { cob: [{ monto: 500, fecha: '2026-12-30' }] }), V('b2', C, 'ENE C', { fecha: '2027-01-05', cob: [{ monto: 300, fecha: '2027-01-01' }] }), RET('rb', C, 200, '2027-01-02'),
+    V('c1', M, 'DIC M', { cob: [{ monto: 500, fecha: '2026-12-30' }] }), V('c2', M, 'ENE M', { fecha: '2027-01-05', cob: [{ monto: 300, fecha: '2027-01-02' }] }), RET('rc', M, 200, '2027-01-08'),
+    V('d1', 'Jonathan Monje', 'DIC EN LA PUERTA', { cob: [{ monto: 400, fecha: '2026-12-29', recibio: 'Omar' }] })], { clave: 1 });
+  r = { i: await ef(p, I), c: await ef(p, C), m: await ef(p, M), j: await ef(p, 'Jonathan Monje'),
+    cu: await p.evaluate(() => { const o = {}; cuadreEfectivo({ modo: 'mes', val: '2027-01' }, '').filas.forEach(x => { o[x.nombre] = r2(x.falta + x.faltAnt); }); return o; }) };
+  T(r.i.bs === 300 && !/diciembre/.test(r.i.s) && r.c.bs === 600 && /300 de diciembre/.test(r.c.s) && r.m.bs === 600 && /500 de diciembre/.test(r.m.s), '1l un retiro de enero que tapó lo de diciembre (entero o en parte) no se cuenta dos veces', [r.i, r.c, r.m]);
+  T(r.cu[I] === r.i.bs && r.cu[C] === r.c.bs && r.cu[M] === r.m.bs, '1m da lo mismo que el Cuadre de enero: lo que le queda + el faltante de diciembre', r.cu);
+  T(r.j.sev === 'v', '1n lo de diciembre que cobró el chofer en la puerta no es de la vendedora', r.j);
+  await p.context().close();
 
   console.log('── 2. Lo que no se carga');
   const D = '2027-01-05', X = (id, o) => V(id, I, 'CLIENTE ' + id.toUpperCase(), Object.assign({ fecha: D, entregado: false, ts: Date.parse('2027-01-02T15:00:00Z'), vehiculo: 'CARRY', chofer: 'Omar' }, o));
@@ -80,6 +92,9 @@ const RET = (id, v, monto, dia) => ({ id: '__ret_' + id + '__', fecha: '', clien
   T(/falta cargar <b>1<\/b>/.test(r[1]) && !/ROTO/.test(r[2]) && /traer del cliente[^|]*PARA RECOGER, SOLO RECOJO/.test(r[3]) && /PASA A BUSCAR/.test(r[3]), '2j Bloki: falta solo lo que se carga, y lo otro aparte', r);
   r = await p.evaluate(veh => { const D = cargaVivaDatos(); document.querySelector('#carga-viva .cv-caja') && cv3dColsPintar(D); const c = [...document.querySelectorAll('#cv-cols .cvc')]; return [c.filter(e => e.dataset.k === veh[1]).map(e => e.textContent).join(), (document.getElementById('cv-cols') || {}).textContent || '']; }, veh);
   T(/Traer del cliente/.test(r[0]) && !/Ningún pedido/.test(r[0]) && /Lo retira el cliente/.test(r[1]), '2k las fichas de los camiones en 3D, igual', r);
+  r = await p.evaluate(() => { const f = (d, o) => cargaFuera({ id: 'z', oc: 'OC 01-900', vendedor: 'Isabel Robledo', fecha: '2027-01-05', direccion: d, observaciones: o || '', productos: [] });
+    return [f('Barrio El Retiro, calle 3 #45'), f('Av. El Recojo 120'), f('URB. RETIRO casa 8'), f('Barrio El Retiro', 'EL CLIENTE LO RETIRA DE FABRICA'), f('RETIRA DE TIENDA MIA PLAZA'), f('RETIRO EN FABRICA'), f('Calle 1')]; });
+  T(r.join('|') === '|||ret|ret|ret|', '2l «Barrio El Retiro» es una dirección: ese pedido se carga; el que de verdad retira, no', r);
   await p.context().close();
 
   console.log('── 3. Mis pedidos: cada una lo suyo');

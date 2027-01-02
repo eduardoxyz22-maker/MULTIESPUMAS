@@ -45695,8 +45695,17 @@ function cargaFuera(p){
   var v=atcViaje(p); if(v) return v==='rec' ? 'rec' : '';
   if(esRPT(p.oc) || esVentaTienda(p) || esFilaSistema(p)) return '';
   var k=String(p.direccion||'')+'\n'+String(p.observaciones||''), M=CARGA_RET_MEMO;   // mismo texto, misma respuesta: la lista se arma varias veces por dibujo
-  if(!Object.prototype.hasOwnProperty.call(M.m, k)){ if(++M.n>6000) M=CARGA_RET_MEMO={ n:1, m:{} }; var r=null; try{ r=fichaRetira(p); }catch(e){} M.m[k]=r ? 'ret' : ''; }
+  if(!Object.prototype.hasOwnProperty.call(M.m, k)){ if(++M.n>6000) M=CARGA_RET_MEMO={ n:1, m:{} }; var r=null; try{ r=fichaRetira(cargaSinLugarRetiro(p)); }catch(e){} M.m[k]=r ? 'ret' : ''; }
   return M.m[k];
+}
+/* 🧷 (02/01, revisión) «Barrio El Retiro», «Av. El Recojo»: es el NOMBRE de un lugar en la dirección, no que el cliente retira. `fichaRetira` lo toma
+   por retiro (ahí solo cambiaba el dibujo de la ficha); acá sacaría de la carga un pedido que sí viaja. Solo para decidir la carga: la ficha, el bot y
+   lo demás siguen con `fichaRetira` tal cual. */
+var CARGA_LUGAR_RETIRO=/(BARRIO|B\/|BO\.?|URB\.?|URBANIZACION|ZONA|AV\.?|AVENIDA|CALLE|C\/|CONDOMINIO|COND\.?|PLAZA|MERCADO|VILLA|COLEGIO) +((EL|DEL|DE) +)?(RETIRO|RECOJO)(?![A-Z])/g;
+function cargaSinLugarRetiro(p){
+  var d=flMay(p.direccion), d2=d.replace(CARGA_LUGAR_RETIRO, ' ');
+  if(d2===d) return p;
+  var q={}; for(var k in p) q[k]=p[k]; q.direccion=d2; return q;
 }
 function cargaFueraProds(p){ return (p.productos||[]).map(function(x){ return (Number(x.cant)||0)+'× '+(cargaProdKey(x)||'(sin detalle)'); }).join(' · ')||'(sin productos)'; }
 /* El recuadro de esos pedidos: «🔁 Traer del cliente» en la ficha del camión que va, «🏬 Lo retira el cliente» al final. Tocar uno lo abre. */
