@@ -99,7 +99,7 @@ const I='Isabel Robledo', M='Maria Flores', J='Jonathan Monje', MA='Mauricio Mer
     const ret={ id:'__ret_1__', fecha:'', cliente:'💵 RETIRO DE EFECTIVO — fila del sistema, NO BORRAR', vendedor:I, chofer:'Eduardo', acuenta:5950, zona:'FACTURADO', nota:'1', fotos:[], observaciones:'', direccion:'', ts:ts('2026-12-28'), garantia:'', productos:[], rev:1 };
     const s=await cuadre(EFE.concat([ret, V('a4', M, '2027-01-04', '2027-01-04', 100, { metodoPago:'Efectivo 100 @2027-01-04 #4' }), Object.assign({}, ret, { id:'__ret_2__', vendedor:M, acuenta:100, ts:ts('2027-01-04','16:00') })]));
     chk('2f. con todo retirado sigue diciendo lo de siempre', /Todo el efectivo cobrado ya se recogió/.test(s.caja) && /se recogió todo el efectivo del período/.test(s.ficha) && !/diciembre/.test(s.caja), [s.caja, s.ficha]);
-    chk('2g. «Tu panel al día» y «Efectivo en tu mano» no cambiaron (lo decide el dueño)', r.alDia && r.alDia.c!=='r' && !(r.alDia.bs>0) && r.mano===0, [r.alDia, r.mano]);
+    chk('2g. «Efectivo en tu mano» sigue siendo del mes; «Tu panel al día» ya cuenta lo de diciembre (02/01, lo decidió el dueño)', r.alDia && r.alDia.sev==='r' && r.alDia.bs===5950 && /desde el 20\/12/.test(r.alDia.s) && r.mano===0, [r.alDia, r.mano]);
   }
 
   /* ── 3 y 4 · de dónde sale lo vendido ── */

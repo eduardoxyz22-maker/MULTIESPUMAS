@@ -45686,12 +45686,38 @@ function cargaAlmTxt(o){
 /* 🛍️ (01/01) Protectores, sábanas…: los entrega la tienda, no suben al camión. Los pedidos de mayoristas (los carga Eduardo) y de ROHO no pasan por
    ninguna tienda: lo suyo sigue en la Lista de carga, si no nadie lo subiría. */
 function cargaNoSube(p, x){ return deTiendaNoViaja(p, x) && !esVendedorLite(p.vendedor); }
+/* 🔁🏬 (02/01, el dueño) LO QUE NO SE CARGA: 'rec' = el recojo de una ATC (el camión va vacío y lo TRAE de la casa del cliente) · 'ret' = lo retira el
+   cliente (`fichaRetira`: no viaja) · '' = se carga. La devolución de una ATC y una reposición (RPT) se cargan siempre. Sin esto, logística tenía que
+   tildar como «cargado» un colchón que no está en el depósito, o el camión quedaba incompleto para siempre. */
+var CARGA_RET_MEMO={ n:0, m:{} };
+function cargaFuera(p){
+  if(!p) return '';
+  var v=atcViaje(p); if(v) return v==='rec' ? 'rec' : '';
+  if(esRPT(p.oc) || esVentaTienda(p) || esFilaSistema(p)) return '';
+  var k=String(p.direccion||'')+'\n'+String(p.observaciones||''), M=CARGA_RET_MEMO;   // mismo texto, misma respuesta: la lista se arma varias veces por dibujo
+  if(!Object.prototype.hasOwnProperty.call(M.m, k)){ if(++M.n>6000) M=CARGA_RET_MEMO={ n:1, m:{} }; var r=null; try{ r=fichaRetira(p); }catch(e){} M.m[k]=r ? 'ret' : ''; }
+  return M.m[k];
+}
+function cargaFueraProds(p){ return (p.productos||[]).map(function(x){ return (Number(x.cant)||0)+'× '+(cargaProdKey(x)||'(sin detalle)'); }).join(' · ')||'(sin productos)'; }
+/* El recuadro de esos pedidos: «🔁 Traer del cliente» en la ficha del camión que va, «🏬 Lo retira el cliente» al final. Tocar uno lo abre. */
+function cargaFueraHtml(ps, que, abrir){
+  if(!ps || !ps.length) return '';
+  var rec=que==='rec';
+  return '<div class="carga-fuera" data-que="'+que+'" style="margin:8px 0 10px;padding:8px 10px;border-radius:8px;font-size:.88rem;color:#1f2937;background:'+(rec?'#fdf2f8;border:1px solid #f5c2dc':'#f8fafc;border:1px solid #d9e4ec')+'">'+
+    '<div style="font-weight:800;color:'+(rec?'#9d174d':'#334155')+'">'+(rec?'🔁 Traer del cliente':'🏬 Lo retira el cliente')+' <small style="font-weight:600">· no se carga</small></div>'+
+    ps.map(function(p){ var r=null; if(!rec) try{ r=fichaRetira(p); }catch(e){}
+      return '<div class="carga-fuera-p" role="button" tabindex="0" data-id="'+esc(String(p.id))+'" style="cursor:pointer;padding:5px 0" onclick="'+(abrir||'showCargaModal')+'(this.getAttribute(\'data-id\'))"><b>'+esc(p.cliente||'—')+'</b> · '+
+        esc([ocEtiq(p.oc), normTurno(p.turno), rec?p.zona:(r?('de '+r.donde):''), (!rec && vehiculoDe(p)) ? ('⚠️ tiene asignado el '+vehiculoDe(p)) : ''].filter(Boolean).join(' · '))+(p.entregado?(' · <b style="color:#047857">✓ '+(rec?'recogido':'entregado')+'</b>'):'')+
+        '<br><span style="color:#475569">'+esc(cargaFueraProds(p))+'</span></div>'; }).join('')+'</div>';
+}
 function cargaAgrupar(list){
-  var byV={}, order=[];
+  var byV={}, order=[], retira=[];
   list.forEach(function(p){
+    var fu=cargaFuera(p); if(fu==='ret'){ retira.push(p); return; }   // no es parada de ningún camión
     var k=vehiculoDe(p)||'Sin vehículo';
-    if(!byV[k]){ byV[k]={stops:[],prod:{},prodNo:{},prodProd:{},prodAlm:{},sale:{},saleOrden:[],bultos:0,choferes:{},px:{}}; order.push(k); }
+    if(!byV[k]){ byV[k]={stops:[],traer:[],prod:{},prodNo:{},prodProd:{},prodAlm:{},sale:{},saleOrden:[],bultos:0,choferes:{},px:{}}; order.push(k); }
     byV[k].stops.push(p); if(p.chofer) byV[k].choferes[p.chofer]=1;
+    if(fu){ byV[k].traer.push(p); return; }                          // el camión va a esa parada, pero no lleva nada
     (p.productos||[]).forEach(function(x){
       if(x && cargaNoSube(p, x)) return;
       var kk=cargaProdKey(x)||'(sin detalle)'; var c=Number(x.cant)||0, V=byV[k];
@@ -45715,7 +45741,7 @@ function cargaAgrupar(list){
     });
   });
   order.sort(function(a,b){ if(a==='Sin vehículo')return 1; if(b==='Sin vehículo')return -1; return a<b?-1:1; });
-  return { byV:byV, order:order };
+  return { byV:byV, order:order, retira:retira };
 }
 /* 🎨 (16/11, mejora 413; dueño: «me gustan todas… menos la 403») CUÁNTOS, PRIMERO Y GRANDE; LA MEDIDA UNA SOLA VEZ. Cada renglón era «COLCHON ECO
    FLEX 2 PLAZAS 140X190CM FLEX 140×190 × 1»: la cantidad al final, chiquita, después de un nombre de dos renglones, y la medida DOS veces (en
@@ -45816,9 +45842,9 @@ function cargaBloquesHtmlDe(list, fecha){
   order.forEach(function(k){
     var o=byV[k], esSin=(k==='Sin vehículo'), chof=Object.keys(o.choferes);
     var nv=o.stops.filter(function(s){return s.verificado;}).length;
-    var nSinStock=o.stops.filter(function(s){ return (s.productos||[]).some(function(x){ return x.chk==='no'; }); }).length;
-    var nEnProd=o.stops.filter(function(s){ return (s.productos||[]).some(function(x){ return esRecoger(x); }); }).length;
-    var nSale=o.stops.filter(function(s){ return (s.productos||[]).some(function(x){ return Object.keys(cargaSaleDe(x)).length>0; }); }).length;   // (26/09)
+    var nSinStock=o.stops.filter(function(s){ return !cargaFuera(s) && (s.productos||[]).some(function(x){ return x.chk==='no'; }); }).length;
+    var nEnProd=o.stops.filter(function(s){ return !cargaFuera(s) && (s.productos||[]).some(function(x){ return esRecoger(x); }); }).length;
+    var nSale=o.stops.filter(function(s){ return !cargaFuera(s) && (s.productos||[]).some(function(x){ return Object.keys(cargaSaleDe(x)).length>0; }); }).length;   // (26/09)
     html+='<div class="carga-cam" data-veh="'+esc(k)+'" style="background:#fff;border-radius:10px;padding:14px 16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)'+(esSin?';border:2px solid #f0a020':'')+((!esSin && camColorVa())?(';border-left:6px solid '+camColor(k)):'')+'">'+
       '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:2px solid #eee;padding-bottom:8px;margin-bottom:10px">'+
         ((!esSin && camColorVa()) ? camPlacaHtml(k, chof.join(', '), 'cam-pl-gr')   // 🎨 (mejora 404) la patente del camión con su color
@@ -45833,7 +45859,8 @@ function cargaBloquesHtmlDe(list, fecha){
       var ot=GT[t][k];
       if(dos) html+='<div class="carga-turno" data-turno="'+t+'"><div class="carga-turno-h">'+(t==='PM'?'🌆 Tarde':'🌅 Mañana')+
         ' <span>· '+ot.bultos+' bulto'+(ot.bultos===1?'':'s')+' · '+ot.stops.length+' parada'+(ot.stops.length===1?'':'s')+'</span></div>';
-      html+=cargaSeccionesHtml(ot, fecha, k, t);
+      if(ot.traer.length<ot.stops.length) html+=cargaSeccionesHtml(ot, fecha, k, t);   // un viaje que solo va a traer no tiene nada para tildar
+      html+=cargaFueraHtml(ot.traer, 'rec');
       if(dos) html+='</div>';
     });
     html+='<div class="lb" style="margin:8px 0 4px">📍 Paradas (orden de entrega)</div>';
@@ -45842,7 +45869,7 @@ function cargaBloquesHtmlDe(list, fecha){
     });
     html+='</div>';
   });
-  return html;
+  return html+cargaFueraHtml(G.retira, 'ret');
 }
 function renderCarga(){
   var list=cargaLista();
@@ -45860,7 +45887,7 @@ function renderCarga(){
     fechas.sort();
     html=fechas.map(function(f){
       var sub=byF[f], bultos=0;
-      sub.forEach(function(p){ (p.productos||[]).forEach(function(x){ bultos+=Number(x.cant)||0; }); });
+      sub.forEach(function(p){ if(!cargaFuera(p)) (p.productos||[]).forEach(function(x){ if(!cargaNoSube(p, x)) bultos+=Number(x.cant)||0; }); });
       var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(f||'');
       var dia=m?diaSemanaCorto(new Date(+m[1],+m[2]-1,+m[3])):'';
       var hoyTxt = f===todayStr()?' · hoy' : (f===proximoDiaEntrega()?' · mañana':'');
@@ -45982,9 +46009,9 @@ function cargaVivaDatos(){
   var sin=orden.indexOf('Sin vehículo'); if(sin>=0){ orden.splice(sin,1); if(G.byV['Sin vehículo']) orden.push('Sin vehículo'); }
   var bz={ total:0, dentro:0, cams:0 }, im={ u:0, alm:{} };
   orden.forEach(function(k){
-    var o=G.byV[k], c={ k:k, sin:(k==='Sin vehículo'), lineas:[], total:0, dentro:0, paradas:0, choferes:[], stops:[] };
+    var o=G.byV[k], c={ k:k, sin:(k==='Sin vehículo'), lineas:[], total:0, dentro:0, paradas:0, choferes:[], stops:[], traer:[] };
     if(o){
-      c.paradas=o.stops.length; c.stops=o.stops; c.choferes=Object.keys(o.choferes);
+      c.paradas=o.stops.length; c.stops=o.stops; c.traer=o.traer; c.choferes=Object.keys(o.choferes);
       ['AM','PM'].forEach(function(t){
         var ot=GT[t][k]; if(!ot) return;
         Object.keys(ot.prod).sort().forEach(function(kk){
@@ -46016,7 +46043,7 @@ function cargaVivaDatos(){
     var pend=cams.filter(function(c){ return c.est==='carga'; })[0] || cams.filter(function(c){ return c.total>0; })[0] || cams[0];
     CV_SEL=pend?pend.k:'';
   }
-  return { fecha:fecha, cams:cams, porK:porK, sel:porK[CV_SEL], bz:bz, im:im, pedidos:list.length };
+  return { fecha:fecha, cams:cams, porK:porK, sel:porK[CV_SEL], bz:bz, im:im, pedidos:list.length, retira:G.retira };
 }
 var CV_COL={ carga:'var(--cv-cian)', ok:'var(--cv-verde)', nada:'var(--cv-gris)', sin:'var(--cv-ambar)' };
 var CV_EST={ carga:'Cargando', ok:'✅ Listo para salir', nada:'Sin carga para este día', sin:'⚠️ Pedidos sin camión asignado' };
@@ -46156,6 +46183,8 @@ function cvPintarPanel(D){
     }).join('')+'</div>';
     if(c.est==='ok' && !camionSalio(D.fecha, c.k)) h+='<div class="cv-listo">✅ ¡Listo para salir!</div>';
     h+=cvSalioHtml(D, c);
+  } else if(c.est==='nada' && c.paradas){
+    h+='<div class="cv-vacio">Nada para cargar.</div>'+cvSalioHtml(D, c);
   } else if(c.est==='nada'){
     /* (§4id, 08/10) El dueño vio los camiones vacíos y la lista solo en «Sin vehículo»: es que ningún pedido del día tenía el
        camión asignado. Se dice eso, con cuántos esperan camión y un botón para verlos. */
@@ -46164,6 +46193,7 @@ function cvPintarPanel(D){
       (sv ? (' Hay <b>'+sv.paradas+' pedido'+(sv.paradas===1?'':'s')+' sin camión</b>: se asigna en cada pedido (columna «Vehículo» de Administración o en su ficha).</div>'+
         '<button type="button" class="cv-volver" style="margin-top:8px" onclick="cvElegir(\'Sin vehículo\')">⚠️ Ver los '+sv.paradas+' sin camión</button>') : '</div>');
   }
+  h+=cargaFueraHtml(c.traer, 'rec', 'showPedidoModal')+cargaFueraHtml(D.retira, 'ret', 'showPedidoModal');   // 🔁🏬 (02/01)
   h+='<button type="button" class="cv-ir" onclick="cvIrALista()">📋 Ver sus paradas en la Lista de carga</button><div class="cv-nota">Los tildes son los de la Lista de carga: tildar acá es tildar allá, para todo el equipo.</div>';
   var sc=document.getElementById('cv-filas'), top=sc?sc.scrollTop:0;
   el.innerHTML=h;
@@ -48910,6 +48940,7 @@ function quienElegir(v, rol){
   var f=document.getElementById('f-vendedor');
   if(f && !EDIT_ID){ f.value=v; try{ applyVendedorLite(); }catch(e){} try{ fxFormPintar(); }catch(e){} }
   var m=document.getElementById('mis-vendedor'); if(m) m.value=v;
+  var ns=document.getElementById('mis-nosos'); if(ns) ns.remove();   // 🔒 (02/01) ya cambió de persona
   /* Contabilidad: el vendedor elegido (o «Todos» para logística y administración) */
   QUIEN_CONTA_PUESTO={};
   try{ ctaVendFijar(); }catch(e){}   // 🔒 (29/12) saca (o pone) el nombre fijo de Ventas antes de elegir
@@ -50153,8 +50184,24 @@ function misVendedorSel(mv){
      con cada tecla, y al borrar la última letra el campo quedaba vacío un instante, se
      rellenaba con el nombre recordado y la letra «volvía». Con el campo enfocado, vacío es
      vacío; el relleno automático queda para cuando se llega a la pestaña sin nombre. */
-  if(!v && document.activeElement!==mv){ v=getVendedorMem(); if(v) mv.value=v; }
+  if(!v && document.activeElement!==mv){ v=vtaMira()||getVendedorMem(); if(v) mv.value=v; }
+  /* 🔒 (02/01, el dueño) Sin la contraseña, una vendedora (`vtaMira`) no ve los pedidos de otra escribiendo su nombre: vuelve al suyo ANTES de dibujar
+     o de recordar nada. Solo con un nombre que ya es ENTERO de otra (de la lista o con pedidos): mientras escribe o borra letras, nada. Si lo escrito es
+     el comienzo del suyo («Juan Pablo» para «Juan Pablo Paredes»), lo está escribiendo: no se muestra nada todavía. Logística, Administración,
+     Contabilidad, Eduardo, ROHO, con la contraseña o sin nombre elegido: como siempre. Cambiar de persona: «¿No sos …?» (`quienAbrir`). */
+  var yo=v ? vtaMira() : '';
+  if(yo && !mismoVendedor(v, yo) && misNombreEntero(v)){
+    if(document.activeElement===mv && normNombre(yo).indexOf(normNombre(v))===0) return '';
+    mv.value=yo; v=yo; misNoSosAvisar(yo);
+  }
   return v;
+}
+function misNombreEntero(v){ return VENDEDORES.some(function(n){ return mismoVendedor(n, v); }) || STATE.some(function(p){ return p && p.vendedor && !esFilaSistema(p) && mismoVendedor(p.vendedor, v); }); }
+function misNoSosAvisar(yo){
+  var n=String(yo).split(' ')[0], mv=document.getElementById('mis-vendedor'), b=document.getElementById('mis-nosos');
+  toast('🔒 Acá ves solo tus pedidos, '+n+'. Si sos otra persona, tocá «¿No sos '+n+'?».','',5000);
+  if(!b && mv){ b=document.createElement('div'); b.id='mis-nosos'; b.className='atc-solo'; b.style.margin='6px 0 0'; mv.parentNode.appendChild(b); }
+  if(b) b.innerHTML='🔒 Solo <b>tus</b> pedidos. <button type="button" class="btn btn-sm" onclick="try{quienAbrir(true)}catch(e){}">¿No sos '+esc(n)+'?</button>';
 }
 /* 🙈 (13/10, dueño: «falta botón ocultar para que no se les haga larguísima la página en Mis pedidos a las vendedoras, ahora que también
    salen sus mensajes») las ventas de Kommo y lo que contestaron los clientes se pliegan: queda la línea de arriba con cuántas son.
@@ -51694,8 +51741,27 @@ function crdTodosVistos(v){ crdDatos(v).forEach(function(x){ crdVer(x.p.id, x.rt
    (`cuadrePagos` + `retirosDe`, las mismas reglas). Antes contaba solo lo cobrado DESPUÉS del último retiro y cualquier retiro lo ponía en 0:
    un retiro parcial de 500 sobre 700 decía «todo rendido» con 200 en la mano. ⚠️ El 1° de cada mes arranca de nuevo (decisión del
    dueño): lo cobrado el 30 y rendido el 2 da negativo → se muestra 0 y se dice «N eran de lo cobrado el mes pasado». */
-function misEfectivoDatos(v){
-  var pe={ modo:'mes', val:diaNegocio().slice(0,7) };
+/* 💵🗓️ (02/01, el dueño) Y lo del MES ANTERIOR que recibió y ningún retiro tapó va APARTE, en `ant` {mes, tot, viejo, pend}: el 1° «Tu panel al día» pasaba a
+   verde con la plata de diciembre todavía en la mano. Es el emparejamiento del Cuadre (`efePareo`: lo que se retiró después ya no cuenta), sin los
+   meses cerrados (`efeCerrado`). `tot`, `cobrado`, `retirado`, `viejo` y `pend` siguen siendo solo del mes. `dia`: el de la foto de los lunes (la
+   que sale a la madrugada del 1° se juzga con el mes de ese lunes). */
+function misEfectivoAnt(v, ym){
+  var A={ mes:efeMesAnt(ym), tot:0, viejo:'', pend:[] };
+  try{
+    var C=efePareo().cob;
+    Object.keys(C).forEach(function(k){ C[k].forEach(function(c){
+      var fa=r2(c.m-c.cub); if(fa<=0.005 || c.f.slice(0,7)!==A.mes || efeCerrado(c.f) || !mismoVendedor(c.q, v)) return;
+      A.tot=r2(A.tot+fa); A.pend.push({ p:c.p, f:c.f, m:c.m, fa:fa, cub:c.cub, ref:'' });
+    }); });
+    A.pend.sort(function(a,b){ return a.f<b.f?-1:(a.f>b.f?1:0); });
+    A.viejo=(A.pend[0]||{}).f||'';
+  }catch(e){ A.tot=0; A.viejo=''; A.pend=[]; }
+  return A;
+}
+/* «+ Bs 500 de diciembre sin entregar», '' si no le quedó nada */
+function misEfeAntTxt(E){ var a=E && E.ant; return (a && a.tot>0.005) ? ('+ '+fmtBs0(a.tot)+' de '+mesNombre(a.mes).replace(/ de \d{4}$/,'')+' sin entregar') : ''; }
+function misEfectivoDatos(v, dia){
+  var pe={ modo:'mes', val:(dia||diaNegocio()).slice(0,7) };
   var cob=cuadrePagos(pe, '').filter(function(c){ return c.metodo==='Efectivo' && !c.dev && mismoVendedor(pagoRecibio(c, c.p), v); })
     .map(function(c){ return { f:c.fecha||'', m:Number(c.monto)||0, p:c.p, envio:!!c.envio }; });
   var ret=retirosDe(pe, '').filter(function(r){ return mismoVendedor(r.entrega, v); }).sort(function(a,b){ return a.fecha<b.fecha?-1:(a.fecha>b.fecha?1:0); });
@@ -51717,13 +51783,20 @@ function misEfectivoDatos(v){
       pend.sort(function(a,b){ return a.f<b.f?-1:(a.f>b.f?1:0); });
     }
   }catch(e){ viejo=null; pend=null; }
-  return { pend:pend, tot:tot, deMas:deMas, cobrado:cobrado, retirado:retirado, mes:pe.val, viejo:viejo,
+  return { ant:misEfectivoAnt(v, pe.val), pend:pend, tot:tot, deMas:deMas, cobrado:cobrado, retirado:retirado, mes:pe.val, viejo:viejo,
            nuevos:cob.sort(function(a,b){ return a.f<b.f?-1:(a.f>b.f?1:0); }), retiros:ret, ult:ret[ret.length-1]||null };
 }
 var MIS_EF_ABIERTO=false;
 /* 🧾📄 (28/12) De qué ventas es el efectivo que tiene en la mano: la vista de Jarvis (`VistaPendientesME`) con SOLO lo que sigue sin rendir. Lo que
    falta anotar se abre donde se anota la factura o remisión (la ficha de Contabilidad de esa venta); lo demás, en su ficha de siempre. */
 function misEfePendHtml(E){ return (E.pend && E.pend.length) ? '<div id="mis-efe-vista" data-h="'+esc(E.pend.map(function(x){ return [x.p.id, x.f, x.fa, docVentaDe(x.p), docNumDe(x.p), x.p.nota, x.p.cliente].join('~'); }).join('|'))+'"></div>' : ''; }
+/* De qué ventas es lo del mes anterior (02/01) */
+function misEfeAntHtml(E){
+  var t=misEfeAntTxt(E); if(!t) return '';
+  return '<div id="mis-efe-ant"><div class="t2-cab" style="margin-top:10px">⚠️ '+esc(t)+'</div>'+
+    E.ant.pend.map(function(x){ return '<div class="t2-f" onclick="showMisModal(\''+esc(String(x.p.id))+'\')"><span>'+esc(fmtFechaCorta(x.f))+'</span><b>'+esc(x.p.cliente||'—')+'</b><span style="color:var(--muted)">'+
+      esc([ocEtiq(x.p.oc||''), x.p.nota?('nota '+x.p.nota):'', x.cub>0.005?('ya rendiste '+fmtBs(x.cub)):''].filter(Boolean).join(' · '))+'</span><span class="t2-m">'+fmtBs(x.fa)+'</span></div>'; }).join('')+'</div>';
+}
 var MIS_EFE_EST={};
 function misEfeVista(v, E){
   var box=document.getElementById('mis-efe-vista'); if(!box || box.firstChild) return;
@@ -52212,7 +52285,8 @@ function misTopPintar(v, mine){
         (!E.cobrado && !E.retirado ? ('sin efectivo en '+esc(mesN(E.mes)))
           : ('de '+esc(mesN(E.mes))+': recibiste '+fmtBs0(E.cobrado)+', rendiste '+fmtBs0(E.retirado)+
              (E.deMas ? (' · <em>'+fmtBs0(E.deMas)+' eran de lo cobrado el mes pasado</em>') : (E.tot ? '' : ' · todo rendido'))))+
-      '</small>'+((E.pend && E.pend.length) ? ('<small class="td-docs">'+esc(efeDocTxt(E.pend))+' <u>'+(MIS_EF_ABIERTO?'▴ cerrar':'▾ ver de qué ventas')+'</u></small>') : '')+'</span><b>'+fmtBs0(E.tot)+'</b></div>'+
+      '</small>'+((E.pend && E.pend.length) ? ('<small class="td-docs">'+esc(efeDocTxt(E.pend))+' <u>'+(MIS_EF_ABIERTO?'▴ cerrar':'▾ ver de qué ventas')+'</u></small>') : '')+
+        (misEfeAntTxt(E) ? ('<small class="td-docs" id="td-efe-ant"><em>'+esc(misEfeAntTxt(E))+'</em> <u>'+(MIS_EF_ABIERTO?'▴ cerrar':'▾ ver de qué ventas')+'</u></small>') : '')+'</span><b>'+fmtBs0(E.tot)+'</b></div>'+   // 🗓️ (02/01) lo del mes anterior, aparte
       (esVendedorLite(v) ? '' : misTiendaFila(misTiendaDatos(mine), false))+   // 🏪 (§4nn) sus ventas de tienda del mes
       visTuDiaHtml(v)+                                 // 🚶 (29/12) las personas que atiende hoy en Ventura
       mallTuDiaHtml(v)+                                // 🎡 (14/11, 252) en el mall: a cuántos atendió hoy y cuántos compraron
@@ -52226,8 +52300,8 @@ function misTopPintar(v, mine){
     '<div class="td-acc"><button type="button" class="ah-go ah-go-p" onclick="tabNuevoPedido()">＋ Nuevo pedido</button>'+
       '<button type="button" class="ah-go" onclick="NX_M1_ABIERTA=true;renderMis();misIrA(\'nx-m1\')">🔔 Avisar a los del '+esc(nxDiaTxt(prox).split(' ')[0])+'</button>'+
       '<button type="button" class="ah-go" onclick="setMisFiltro(\'pend\');misIrA(\'mis-chips\')">⏳ Mis pendientes</button>'+cajaBotonesHtml('ah-go', true)+antesIrteBotonHtml(v)+midiaBotonHtml(v)+'</div></div>';   // 🌙 (15/11, 310) «Me voy»   // 🏬 (254) «Caja de hoy» en el aparato del mall
-  var det=(MIS_EF_ABIERTO && (E.nuevos.length || E.retiros.length)) ? ('<div class="t2-det" style="grid-column:1/-1"><div class="t2-cab">💵 Tu efectivo de '+esc(mesN(E.mes))+' · '+fmtBs0(E.tot)+' para rendir a Contabilidad</div>'+
-      misEfePendHtml(E)+
+  var det=(MIS_EF_ABIERTO && (E.nuevos.length || E.retiros.length || misEfeAntTxt(E))) ? ('<div class="t2-det" style="grid-column:1/-1"><div class="t2-cab">💵 Tu efectivo de '+esc(mesN(E.mes))+' · '+fmtBs0(E.tot)+' para rendir a Contabilidad</div>'+
+      misEfePendHtml(E)+misEfeAntHtml(E)+
       '<details class="t2-todo"'+((E.pend && E.pend.length)?'':' open')+'><summary>Todo lo recibido y rendido en '+esc(mesN(E.mes))+'</summary>'+
       E.nuevos.slice().reverse().map(function(c){ return '<div class="t2-f" onclick="showMisModal(\''+esc(String(c.p.id))+'\')"><span>'+esc(fmtFechaCorta(c.f))+'</span><b>'+esc(c.p.cliente||'—')+(c.envio?' · 🚚 flete':'')+'</b><span class="t2-m">'+fmtBs(c.m)+'</span></div>'; }).join('')+
       E.retiros.slice().reverse().map(function(r){ return '<div class="t2-f"><span>'+esc(fmtFechaCorta(r.fecha))+'</span><b>'+(retEsDeposito(r.retira) ? '🏦 Depositaste al banco' : ('↩ Rendiste'+(r.retira?(' a '+esc(r.retira)):'')))+'</b><span class="t2-m">− '+fmtBs(r.monto)+'</span></div>'; }).join('')+'</details>'+
@@ -52474,7 +52548,7 @@ function borrBandejaCompacta(lista, todos){
    ya calculan `misHacerDatos`, `misAnilloDatos`, `misComisionDatos`, `metaDiaDatos` y `alDiaDatos`: solo presentación, con los botones de siempre; los campos se
    mudan, no se copian. Mientras baja (hasta `M25_TOPE_MS`) se ve la forma de lo que viene y no la versión vieja; si no baja o falla, queda la de antes.
    ⚠️ Al cambiar algo de esa carpeta, subir `M25_V`. En Playwright apagado salvo `MIS25_PRUEBA`. `tests/test_mis25.js`. */
-var M25_V='20261231c', M25_PIDE=0, M25_TOPE_MS=4000, M25_MAL=false;
+var M25_V='20270102a', M25_PIDE=0, M25_TOPE_MS=4000, M25_MAL=false;
 function m25Va(){ try{ return !M25_MAL && vdVa('MIS25_PRUEBA'); }catch(e){ return false; } }
 function m25On(){ return !!window.M25 && m25Va(); }
 function m25Armado(){ return !!window.M25 && M25.armado(); }
@@ -53314,7 +53388,7 @@ function alDiaCorto(d){
   if(d.k==='av') return d.n+' aviso'+(d.n===1?'':'s')+' de Contabilidad';
   if(d.k==='ub') return d.n+' entrega'+(d.n===1?'':'s')+' sin ubicación';
   if(d.k==='ko') return d.n+' venta'+(d.n===1?'':'s')+' para completar';
-  if(d.k==='ef') return fmtBs0(d.bs)+' sin entregar · '+(d.dias>0 ? (d.dias+' día'+(d.dias===1?'':'s')) : 'de hoy');
+  if(d.k==='ef') return fmtBs0(d.bs)+' sin entregar · '+(d.dias>0 ? (d.dias+' día'+(d.dias===1?'':'s')) : 'de hoy')+(d.ant ? (', desde el '+fmtFechaCorta(d.desde)) : '');
   return d.s;
 }
 function alDiaCasillerosHtml(v){
@@ -53864,6 +53938,7 @@ function envioTitulo(txt){ var r='━━━━━━━━━━━━━━━'
 function envioParaCargar(list){
   var m={}, orden=[];
   (list||[]).forEach(function(p){
+    if(cargaFuera(p)) return;   // 🔁🏬 (02/01) el recojo de una ATC se TRAE y lo que retira el cliente no viaja
     (p.productos||[]).forEach(function(x){
       var k=(String(x.desc||'').trim()+(x.medida?(' '+String(x.medida).trim()):'')).trim()||'(sin detalle)';
       if(m[k]==null){ m[k]=0; orden.push(k); }
@@ -53964,9 +54039,16 @@ function envioTexto(modo){
   if(modo!=='hoy'){
     var car=envioParaCargar(d.list);
     if(car.length){
-      L.push.apply(L, envioTitulo('🛏️ *TOTAL A CARGAR*  ·  '+t.unid+(t.unid===1?' unidad':' unidades')));
+      var uc=0; car.forEach(function(c){ uc+=c.cant; });
+      L.push.apply(L, envioTitulo('🛏️ *TOTAL A CARGAR*  ·  '+uc+(uc===1?' unidad':' unidades')));
       car.forEach(function(c){ L.push('    '+c.desc+'  ×'+c.cant); });
     }
+    /* 🔁🏬 (02/01, el dueño) aparte, lo que no se carga: lo que el camión trae de la casa del cliente y lo que el cliente retira */
+    [['rec','🔁 *TRAER DEL CLIENTE*'],['ret','🏬 *LO RETIRA EL CLIENTE*']].forEach(function(g){
+      var ps=d.list.filter(function(p){ return cargaFuera(p)===g[0]; }); if(!ps.length) return;
+      L.push.apply(L, envioTitulo(g[1]+'  ·  no se carga'));
+      ps.forEach(function(p){ L.push('    '+envioCliente(p)+': '+cargaFueraProds(p)+(g[0]==='rec' ? ('  ·  🚛 '+(vehiculoDe(p)||'sin camión')) : '')); });
+    });
   }
   return L.join('\n');
 }
@@ -75205,7 +75287,7 @@ function depPendientes(mine){
    lugar). Un tilde es del producto en ese camión ese día: si está, ese renglón está cargado. */
 function depCargado(p, x){
   var v=vehiculoDe(p)||'Sin vehículo', f=String(p.fecha||''), kk=cargaProdKey(x)||'(sin detalle)', c=Number(x.cant)||0, sm={}, en=0, car=0, t=normTurno(p.turno);
-  if(!f || c<=0) return { u:0, v:v };
+  if(!f || c<=0 || cargaFuera(p)) return { u:0, v:v };   // 🔁🏬 (02/01) lo que no se carga no figura cargado por la tilde de otro pedido igual
   try{ sm=cargaSaleDe(x)||{}; }catch(e){ sm={}; }
   Object.keys(sm).forEach(function(n){ en+=sm[n]; if(isCargaChk(cargaChkKey(f,v,kk,n,t))) car+=sm[n]; });   // 🌅🌆 (14/10) el tilde de su turno
   var cf=Math.max(0, c-en); if(cf>0 && isCargaChk(cargaChkKey(f,v,kk,'',t))) car+=cf;
@@ -76751,14 +76833,15 @@ function cv3dColsPintar(D){
       h+='<div class="cvc-turno '+(t==='PM'?'pm':'am')+'" data-turno="'+t+'">'+(t==='PM'?'🌆 Tarde':'🌅 Mañana')+
         '<span>'+(tot && den>=tot ? '✅ cargado' : (den+' de '+cvU(tot)+' en el camión'))+'</span></div>'+ls.map(linHtml).join('');
     });
-    if(!c.sin && !c.total) h+='<div class="dep-leyc">Ningún pedido de '+dia+' tiene este camión.</div>';
+    if(!c.sin && !c.total) h+='<div class="dep-leyc">'+(c.paradas ? 'Nada para cargar.' : ('Ningún pedido de '+dia+' tiene este camión.'))+'</div>';
+    if(!CV_VISTA) h+=cargaFueraHtml(c.traer, 'rec', 'showPedidoModal');   // 🔁 (02/01) lo que trae de la casa del cliente
     h+=cvSalioHtml(D, c);
     if(!c.sin && c.stops.length) h+='<details class="cvc-paradas"><summary>📍 '+c.paradas+' parada'+(c.paradas===1?'':'s')+'</summary>'+c.stops.map(function(p){
       return '<button type="button" class="dep-ped" data-id="'+esc(p.id)+'" onclick="showPedidoModal(this.dataset.id)"><b>'+esc(p.cliente||'(sin cliente)')+'</b> · '+esc([ocEtiq(p.oc), turnoDe(p), p.zona].filter(Boolean).join(' · '))+'</button>'; }).join('')+'</details>';
     return h+'</article>';
   }).join('');
   var abiertos=[].map.call(el.querySelectorAll('.cvc-paradas[open]'), function(d){ return d.parentNode.getAttribute('data-k'); });
-  el.innerHTML=arriba+'<div class="cvc-grid">'+cols+'</div>';
+  el.innerHTML=arriba+'<div class="cvc-grid">'+cols+'</div>'+(CV_VISTA ? '' : cargaFueraHtml(D.retira, 'ret', 'showPedidoModal'));
   abiertos.forEach(function(k){ var a=el.querySelector('.cvc[data-k="'+CSS.escape(k)+'"] .cvc-paradas'); if(a) a.open=true; });
 }
 /* 🛣️ «Ya salió» en la ficha del camión: solo hoy y con pedidos (§ salió, 12/10).
@@ -76799,7 +76882,7 @@ function cv3dLugarPanel(v){
   D.cams.forEach(function(c){
     var ls=c.lineas.filter(function(l){ return v==='bz' ? l.lugar!=='fabrica' : l.rec>0; });
     ls.forEach(function(l){ kks[l.kk]=1; });
-    c.stops.forEach(function(p){ if(!vistos[p.id] && (p.productos||[]).some(function(x){ return ls.some(function(l){ return cargaProdKey(x)===l.kk; }); })){ vistos[p.id]=1; peds.push(p); } });
+    c.stops.forEach(function(p){ if(!vistos[p.id] && !cargaFuera(p) && (p.productos||[]).some(function(x){ return ls.some(function(l){ return cargaProdKey(x)===l.kk; }); })){ vistos[p.id]=1; peds.push(p); } });
   });
   var alm=Object.keys(D.im.alm).join(' + ')||'Moreno';
   cv3dAbrir({ peds:peds, tit:v==='bz'?'🏪 Banzer':('📥 Ir a buscar a '+esc(alm)),
@@ -76808,7 +76891,7 @@ function cv3dLugarPanel(v){
 }
 /* la ventana de pedidos (la de Mis pedidos, §4jm) con los de ESE camión que llevan ese producto */
 function cv3dPedidos(c, l){
-  var peds=c.stops.filter(function(p){ return (!l.t || normTurno(p.turno)===l.t) && (p.productos||[]).some(function(x){ return cargaProdKey(x)===l.kk; }); });   // (14/10) los de su turno
+  var peds=c.stops.filter(function(p){ return !cargaFuera(p) && (!l.t || normTurno(p.turno)===l.t) && (p.productos||[]).some(function(x){ return cargaProdKey(x)===l.kk; }); });   // (14/10) los de su turno
   cv3dAbrir({ peds:peds, tit:'🚚 '+esc(c.sin?'Sin vehículo':c.k), sub:esc(l.kk)+' · '+l.u+(l.on?' ya en el camión':' por cargar')+(l.no?(' · ⛔ '+l.no+' sin stock'):'')+(l.rec?(' · 📥 '+l.rec+' traer de '+esc(l.alm)):'')+' · ',
     es:function(x){ return cargaProdKey(x)===l.kk; }, abrir:'showPedidoModal' });
 }
@@ -89023,9 +89106,11 @@ function blokiEfectivo(o){
   if(v){
     var E=misEfectivoDatos(v); mesN=blokiMesN(E.mes);
     var yo=Q.S.yo && mismoVendedor(v, Q.S.yo);
-    var a={ h:(E.tot>0.005 ? '💵 '+(yo ? 'Tenés' : (esc(v.split(' ')[0])+' tiene'))+' <b>'+esc(fmtBs(E.tot))+'</b> de efectivo sin rendir.' : ('✅ '+(yo ? 'No tenés' : (esc(v.split(' ')[0])+' no tiene'))+' efectivo sin rendir.')),
+    var conAnt=r2(E.tot+((E.ant && E.ant.tot)||0));   // 🗓️ (02/01) con lo del mes anterior sin entregar
+    var a={ h:(conAnt>0.005 ? '💵 '+(yo ? 'Tenés' : (esc(v.split(' ')[0])+' tiene'))+' <b>'+esc(fmtBs(conAnt))+'</b> de efectivo sin rendir.' : ('✅ '+(yo ? 'No tenés' : (esc(v.split(' ')[0])+' no tiene'))+' efectivo sin rendir.')),
       nums:[{ n:fmtBs0(E.tot), l:'en la mano', cls:E.tot>0.005 ? 'am' : 'ok' }, { n:fmtBs0(E.cobrado), l:'recibido en '+mesN }, { n:fmtBs0(E.retirado), l:'rendido en '+mesN }], sub:[], btns:[] };
     a.sub.push('De '+esc(mesN)+': recibió '+esc(fmtBs0(E.cobrado))+' en efectivo y rindió '+esc(fmtBs0(E.retirado))+'. Es lo mismo que «Efectivo en tu mano» de Tu día y que el Cuadre del mes.');
+    if(misEfeAntTxt(E)) a.sub.unshift('De eso, '+esc(fmtBs0(E.ant.tot))+' son de '+esc(blokiMesN(E.ant.mes))+' (desde el '+esc(fmtFechaCorta(E.ant.viejo))+').');
     if(E.deMas) a.sub.push(esc(fmtBs0(E.deMas))+' de lo rendido eran de lo cobrado el mes pasado.');
     if(E.ult) a.sub.push('Último retiro: '+esc(fmtBs(E.ult.monto))+' el '+esc(saldoDiaTxt(E.ult.fecha))+(E.ult.retira ? (' ('+esc(E.ult.retira)+')') : '')+'.');
     if(yo) a.btns.push(['💵 Ver los cobros', function(){ asisCerrar(); try{ showView('mis'); MIS_EF_ABIERTO=true; renderMis(); }catch(e){} }]);
@@ -89301,6 +89386,9 @@ function blokiCargar(o){
   if(!filas.length) a.h='📭 '+esc(blokiCap(dn))+' no hay nada para cargar.';
   else if(falta) a.h='📦 '+esc(blokiCap(dn))+' falta cargar <b>'+falta+'</b> producto'+(falta===1?'':'s')+' en '+nCam+(nCam===1 ? ' camión' : ' camiones')+':';
   else a.h='✅ '+esc(blokiCap(dn))+' está todo cargado.';
+  var tr=[]; D.cams.forEach(function(c){ tr=tr.concat(c.traer); });
+  if(tr.length) a.sub.push('🔁 Y hay que traer del cliente (no se carga): '+esc(tr.map(function(p){ return p.cliente||'—'; }).join(', '))+'.');
+  if(D.retira.length) a.sub.push('🏬 Lo retira el cliente (no se carga): '+esc(D.retira.map(function(p){ return p.cliente||'—'; }).join(', '))+'.');
   a.sub.push('Los tildes de la Lista de carga (los mismos de los camiones de Administración). 📥 = hay que traerlo de Moreno primero.');
   try{ if(asisVeAdm()) a.btns.push(['📋 Abrir la Lista de carga', function(){ asisCerrar(); try{ showView('admin'); setTimeout(function(){ try{ abrirCarga(); }catch(e){} }, 150); }catch(e){} }]); }catch(e){}
   return a;
@@ -93152,15 +93240,16 @@ function alDiaCalcular(v){
   var br=[]; try{ br=borrPendientes(borradoresDe(v)).filter(function(b){ var t=Number(b && b.ts)||0; return !t || isoDeTsBolivia(t)>=AL_DIA_DESDE; }); }catch(e){ br=[]; }   // 🗓️ desde AL_DIA_DESDE
   D.push({ k:'ko', ic:'📥', t:'Kommo', n:br.length, sev:!br.length ? 'v' : (br.some(function(b){ var t=Number(b && b.ts)||0; return !!t && Math.floor((hasta-t)/86400000)>AL_DIA_VIEJO; }) ? 'r' : 'a'),
     s:br.length ? (br.length+(br.length===1?' venta':' ventas')+' de Kommo para completar') : 'sin ventas de Kommo pendientes' });
-  var E=null; try{ E=misEfectivoDatos(v); }catch(e){ E=null; }
-  var tot=E ? (Number(E.tot)||0) : 0, viejo='';
+  var E=null; try{ E=misEfectivoDatos(v, hoy); }catch(e){ E=null; }
+  var tot=E ? (Number(E.tot)||0) : 0, viejo='', ant=(E && E.ant && E.ant.tot>0.005) ? E.ant : null;   // 🗓️ (02/01) lo del mes anterior sin entregar, también
   if(E && tot>0.005){
     if(E.viejo!=null) viejo=E.viejo;   // 🗓️ (23/11) el cobro más viejo que ningún retiro tapó, como «Efectivo por retirar»
     else { var ult=E.ult ? String(E.ult.fecha||'') : ''; var pend=(E.nuevos||[]).filter(function(c){ return !ult || c.f>ult; }); viejo=((pend[0]||(E.nuevos||[])[0])||{}).f||''; }
   }
+  if(ant){ tot=r2(tot+ant.tot); viejo=ant.viejo||viejo; }
   var dEf=viejo ? diasEntre(viejo, hoy) : 0;
-  D.push({ k:'ef', ic:'💵', t:'Efectivo', n:tot>0.005 ? 1 : 0, bs:tot, dias:dEf, sev:!(tot>0.005) ? 'v' : (dEf>AL_DIA_VIEJO ? 'r' : 'a'),
-    s:tot>0.005 ? (fmtBs0(tot)+' en efectivo sin entregar'+(viejo ? (' (desde el '+fmtFechaCorta(viejo)+')') : '')) : 'todo el efectivo entregado' });
+  D.push({ k:'ef', ic:'💵', t:'Efectivo', n:tot>0.005 ? 1 : 0, bs:tot, dias:dEf, desde:viejo, ant:ant, sev:!(tot>0.005) ? 'v' : (dEf>AL_DIA_VIEJO ? 'r' : 'a'),
+    s:tot>0.005 ? (fmtBs0(tot)+' en efectivo sin entregar'+(viejo ? (' (desde el '+fmtFechaCorta(viejo)+(ant ? ('; '+fmtBs0(ant.tot)+' de '+mesNombre(ant.mes).replace(/ de \d{4}$/,'')) : '')+')') : '')) : 'todo el efectivo entregado' });
   var ok=D.filter(function(d){ return d.sev==='v'; }).length;
   return { v:v, D:D, pct:Math.round(ok/D.length*100) };
 }
@@ -93198,7 +93287,13 @@ function alDiaTocar(el){
   if(k==='ub'){ MIS_LISTAS.adUb={ t:'📍 '+v+' · entregas sin ubicación', s:'Pedísela al cliente por WhatsApp (en la ficha del pedido).', L:d.L, m:function(p){ return esc(p.fecha ? fmtFechaCorta(p.fecha) : ''); } }; misVerLista('adUb'); return; }
   if(k==='av'){ ctaAvVer(v); return; }
   if(k==='ko'){ if(!yo) misEqElegir(v); setTimeout(function(){ misIrA('mis-borradores'); }, 80); return; }
-  if(k==='ef'){ if(yo){ MIS_EF_ABIERTO=true; renderMis(); misIrA('mis-top'); } else { try{ misEqEfectivoVer(); }catch(e){} } return; }
+  if(k==='ef'){ if(yo){ MIS_EF_ABIERTO=true; renderMis(); misIrA('mis-top'); return; }
+    if(d.ant){   // 🗓️ (02/01) con plata del mes anterior: de qué ventas es (la lista del equipo es solo del mes)
+      var E=misEfectivoDatos(v), por={}, L=[]; E.ant.pend.concat(E.pend||[]).forEach(function(x){ var k=String(x.p.id); if(!por[k]){ por[k]={ t:0, f:x.f }; L.push(x.p); } por[k].t=r2(por[k].t+x.fa); });
+      MIS_LISTAS.adEf={ t:'💵 '+v+' · efectivo sin entregar', s:d.s+'.', L:L, m:function(p){ var o=por[String(p.id)]; return esc('cobrado el '+fmtFechaCorta(o.f)+' · '+fmtBs(o.t)); } };
+      misVerLista('adEf'); return;
+    }
+    try{ misEqEfectivoVer(); }catch(e){} return; }
 }
 /* ---------------------------------------------------------------------------
    🏆 (16/11, regla del dueño para el BONO TITANIO de la 376: «1A, 2B») LA FOTO DEL LUNES Y EL BONO. La vendedora cobra el bono Titanio de un
