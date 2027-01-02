@@ -33696,6 +33696,7 @@ function setDocTipo(){
      cargar, la cotización no va: el botón vuelve al tipo que estaba y NO se toca nada (antes volvía a 📄 OC y repintaba limpiando). */
   if(docTipoSel()==='COT' && DOC_TIPO_PINTADO!=='COT' && !cotPuedeEmpezar()){ segSet('f-doc-tipo', DOC_TIPO_PINTADO||'OC'); return; }
   if(!docTipoBorraPregunta()) return;
+  if(VENTA_TIENDA && !EDIT_ID){ VENTA_TIENDA=false; pintarModoTienda(); }   // 🛍️ (02/01) de «Venta de tienda» a otro tipo: lo escrito queda
   pintarCampoOc(esRoho(document.getElementById('f-vendedor').value)); pintarDocTipo(true); try{ lpProgramar(); }catch(e){}   // 🧾 (30/12) la cotización lleva precios de lista; el pedido de Eduardo, no
 }
 /* (01/01) Un pedido NUEVO (o un borrador de Kommo que se completa): todavía no hay nada guardado de lo que se escribió. */
@@ -37988,7 +37989,7 @@ function fpArmar(){
    (los campos se mudan, no se copian), dibuja los costados y agrega UNA cosa: la ficha «Revisar pedido» antes de guardar (`NP26.revisar`, desde `submitPedido`).
    Las reglas, las preguntas y el guardado son los de siempre. Si no baja o falla, queda el formulario de antes y se guarda sin ficha.
    ⚠️ Al cambiar algo de esa carpeta, subir `NP26_V`. En Playwright apagado salvo `NP26_PRUEBA`. `tests/test_np26.js`. */
-var NP26_V='20270102a', NP26_PIDE=0, NP26_MAL=false;
+var NP26_V='20270102f', NP26_PIDE=0, NP26_MAL=false;
 function np26Va(){ try{ return !NP26_MAL && fpActivo() && vdVa('NP26_PRUEBA'); }catch(e){ return false; } }
 function np26On(){ return !!window.NP26 && np26Va(); }
 function np26Listo(){ return np26On() && NP26.armado(); }

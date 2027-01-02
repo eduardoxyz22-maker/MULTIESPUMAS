@@ -314,3 +314,16 @@ html.np-abierta{overflow:hidden}
 .np26 #fx-izq .np-t.r{--c:#fff;--b:#fff;background:linear-gradient(135deg,#d81e3a,#a50f2b);box-shadow:inset 0 1px #ffffff4d,0 2px 0 #7d0a20}.np26 #fx-izq .np-t.r:hover{background:linear-gradient(135deg,#c61834,#930c25)}.np26 #fx-izq .np-t.r>i{background:#ffffff4d}.np26 #fx-izq .np-t.r.on{outline:3px solid #7d0a20;outline-offset:1px}
 .np26 .fx-dia.off{background:linear-gradient(160deg,#d81e3a,#a50f2b)!important;border-color:#a50f2b!important;color:#fff!important;opacity:1!important}.np26 .fx-dia.off :is(.d,.n,.q){color:#fff!important;opacity:1!important}.np26 .fx-dia.off .b{background:#ffffff4d!important}
 .np26 :is(#fx-izq,#fx-der){scrollbar-width:thin;scrollbar-color:#8fb5bd transparent}
+/* 🎨 (02/01/2027) cada tipo de carga con su color, también sin elegir; «Cotizar» con el suyo */
+.np26 #view-form #f-doc-tipo.seg.seg button[hidden]{display:none!important}.np26 #view-form #f-doc-tipo.tres:not([style*="display: none"]){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.np26 #view-form #f-doc-tipo.seg.seg button{--t:#007868;--t2:#004f47;--tl:#e0f5f0;--tb:#7fcabd;min-height:54px!important;background:var(--tl)!important;border:2px solid var(--tb)!important;color:var(--t2)!important;font-weight:740!important;box-shadow:0 2px 0 var(--tb)!important}
+.np26 #view-form #f-doc-tipo.seg.seg button[data-val=ATC]{--t:#b3157f;--t2:#7d0b58;--tl:#fde8f5;--tb:#eda3d3}
+.np26 #view-form #f-doc-tipo.seg.seg button[data-val=RPT]{--t:#a34e06;--t2:#743403;--tl:#fff0de;--tb:#eebb82}
+.np26 #view-form #f-doc-tipo.seg.seg button[data-val=TIENDA]{--t:#1361c4;--t2:#0b4189;--tl:#e5f0ff;--tb:#97c0f4}
+.np26 #view-form #f-doc-tipo.seg.seg button[data-val=COT]{--t:#6b3fd1;--t2:#472592;--tl:#efe9ff;--tb:#bda7f2}
+.np26 #view-form #f-doc-tipo.seg.seg button .np-i{width:22px;height:22px;color:var(--t)!important}
+.np26 #view-form #f-doc-tipo.seg.seg button:hover:not([aria-pressed=true]){border-color:var(--t)!important}
+.np26 #view-form #f-doc-tipo.seg.seg button[aria-pressed=true]{background:linear-gradient(140deg,color-mix(in srgb,var(--t) 88%,#fff),var(--t) 55%)!important;border-color:var(--t2)!important;color:#fff!important;box-shadow:0 3px 0 var(--t2),0 8px 16px -6px var(--t)!important}
+.np26 #view-form #f-doc-tipo.seg.seg button[aria-pressed=true] .np-i{color:#fff!important}
+.np26 .np-bar .np-cotz{background:linear-gradient(135deg,#8a5cf0,#6434cf);box-shadow:inset 0 1px 0 #ffffff4d,0 2px 0 #3d1c8c,0 6px 16px -6px #000a}.np26 .np-bar .np-cotz:hover{background:linear-gradient(135deg,#7f50ea,#5a2cc4)}
+.np26 #view-form #f-doc-tipo.seg.seg button{white-space:normal;line-height:1.12;gap:8px;min-width:0}.np26 #view-form #f-doc-tipo.seg.seg button .np-i{flex:none}

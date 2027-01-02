@@ -65,10 +65,25 @@ function armar(){
   vestir(); if(vacio) FORM_NUEVO_BASE=formNuevoHuella(); ARMADO=true; return true;
 }
 /* Dibujos en vez de emojis en los botones fijos y en los nombres de los campos (mismo texto, mismo data-val). */
-var ICB={ 'f-doc-tipo':{OC:'FileText',ATC:'Headphones',RPT:'Store',COT:'Tag'}, 'f-metodo':{Efectivo:'Banknote',QR:'QrCode',Tarjeta:'CreditCard'}, 'f-metodo2':{Efectivo:'Banknote',QR:'QrCode',Tarjeta:'CreditCard'}, 'f-pcob':{E:'Banknote',Q:'QrCode',T:'CreditCard'}, 'f-atc-tipo':{gar:'ShieldCheck',stc:'Wrench'} };
+var ICB={ 'f-doc-tipo':{OC:'Truck',ATC:'Headphones',RPT:'PackagePlus',COT:'Tag',TIENDA:'ShoppingBag'}, 'f-metodo':{Efectivo:'Banknote',QR:'QrCode',Tarjeta:'CreditCard'}, 'f-metodo2':{Efectivo:'Banknote',QR:'QrCode',Tarjeta:'CreditCard'}, 'f-pcob':{E:'Banknote',Q:'QrCode',T:'CreditCard'}, 'f-atc-tipo':{gar:'ShieldCheck',stc:'Wrench'} };
 var EMO=/^[\s\u200d\ufe0f\u{1F000}-\u{1FAFF}\u2190-\u21ff\u2300-\u27bf\u2b00-\u2bff]+/u;
 function limpio(n){ if(n && n.nodeType===3 && EMO.test(n.nodeValue) && n.nodeValue.trim()){ var t=n.nodeValue.replace(EMO,''); if(t!==n.nodeValue) n.nodeValue=t; } }
+/* 🛍️ (02/01/2027, dueño: «cotizar ya está arriba… en vez de cotizar, abajo pongamos botón venta de tienda» y «a esos botones les falta color, para distinguir
+   rápido») El 4º botón es «Venta de tienda»; «Cotización» aparece en su lugar solo mientras se cotiza (se entra por «Cotizar», arriba). Cada uno con su color.
+   Lo escrito queda: pasar de OC a tienda (o volver) no borra nada; lo de la entrega se esconde y una venta de tienda no lo guarda. */
+function aTienda(){
+  if(VENTA_TIENDA || EDIT_ID) return; var b=$('f-submit'); if(b && b.disabled){ toast('Hay un pedido enviándose. Esperá el resultado.','err',5000); return; }
+  if(docTipoSel()!=='OC' || COT_VENTA){ abrirVentaTienda(); return; }   // de una ATC o RPT, o de una cotización: la pregunta de siempre
+  VENTA_TIENDA=true; sugerirTiendaSuc(); pintarModoTienda(); try{ fxFormPintar(); }catch(e){} pintar();
+}
+function tipos(){
+  var c=$('f-doc-tipo'); if(!c) return; var t=c.querySelector('[data-val="TIENDA"]'), q=c.querySelector('[data-val="COT"]'), cot=docTipoSel()==='COT', ti=!!VENTA_TIENDA;
+  if(!t){ t=document.createElement('button'); t.type='button'; t.setAttribute('data-val','TIENDA'); t.title='El cliente se lo lleva del local: sin fecha de entrega ni cupo'; t.textContent='Venta de tienda'; t.addEventListener('click', aTienda); c.appendChild(t); }
+  if(q) q.hidden=!cot; t.hidden=cot || (!!EDIT_ID && !ti); c.classList.toggle('es-tienda', ti); c.classList.toggle('tres', t.hidden && !cot);
+  [].forEach.call(c.querySelectorAll('button'), function(b){ var on=b===t ? ti : (!ti && b.classList.contains('active')); b.setAttribute('aria-pressed', on?'true':'false'); });
+}
 function vestir(){
+  tipos();
   Object.keys(ICB).forEach(function(id){ [].forEach.call(document.querySelectorAll('#'+id+' button'), function(b){ var i=ICB[id][b.getAttribute('data-val')]; if(!i || b.querySelector('.np-i')) return; limpio(b.firstChild); b.insertBefore(mk(ic(i)), b.firstChild); }); });
   [].forEach.call(document.querySelectorAll('#f-banco button,#f-banco2 button'), function(b){ if(!b.querySelector('.np-i')){ limpio(b.firstChild); b.insertBefore(mk(ic('Landmark')), b.firstChild); } });
   var IF={ una:'Phone', media:'Clock', edif:'Building2', paga:'HandCoins', bolsa:'ShoppingBag' }; [].forEach.call(document.querySelectorAll('#frq .frq-i'), function(e,i){ if(!e.querySelector('.np-i')) e.innerHTML=ic([IF.una,IF.media,IF.edif,IF.paga,IF.bolsa][i]||'Plus'); });
@@ -237,7 +252,7 @@ function barra(){
   var h='<h2>'+(EDIT_ID ? 'Editar pedido' : TIT[t])+'</h2>'+(v ? '<span class="np-yo"><i>'+esc(ini(v))+'</i>'+esc(v)+'</span>' : '')+
     '<span class="np-vivo'+(ok?'':' mal')+'" title="'+(ok?'Conectado con la planilla del equipo':'Sin conexión con la planilla: lo que guardes queda en este equipo hasta que vuelva')+'"><i></i>'+(ok?'En línea':'Sin conexión')+'</span><span class="np-sp"></span>'+
     (puedePegar() ? '<button type="button" class="np-magia" onclick="NP26.pegar()">'+ic('Sparkles')+'Pegar mensaje</button>' : '')+
-    (cot ? (t==='COT' ? '<button type="button" onclick="cotSalir()">'+ic('Undo2')+'Volver a pedido</button><button type="button" id="fh-cot-mis" onclick="cotMisAbrir()">'+ic('Files')+'Mis cotizaciones</button>' : '<button type="button" onclick="cotEmpezar()">'+ic('FileText')+'Cotizar</button>') : '')+
+    (cot ? (t==='COT' ? '<button type="button" onclick="cotSalir()">'+ic('Undo2')+'Volver a pedido</button><button type="button" id="fh-cot-mis" onclick="cotMisAbrir()">'+ic('Files')+'Mis cotizaciones</button>' : '<button type="button" class="np-cotz" onclick="cotEmpezar()">'+ic('Tag')+'Cotizar</button>') : '')+
     (EDIT_ID ? '' : '<button type="button" onclick="NP26.cero()">'+ic('RotateCcw')+'Desde cero</button>')+
     '<button type="button" class="np-aa" aria-expanded="false" onclick="NP26.lectura(this)" title="Letra grande y movimiento"><b>Aa</b><span>Lectura</span></button><a href="tutorial.html" target="_blank" rel="noopener">'+ic('CircleHelp')+'Guía</a>';
   html($('np-bar'), h);
