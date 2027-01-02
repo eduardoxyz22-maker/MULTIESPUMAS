@@ -1,7 +1,9 @@
 /* MULTIESPUMAS · ENERO · «Vuelta a ruta» (diseño de Jarvis, 02/01/2027, Drive «27 · Enero · Vuelta a ruta»): Santa Cruz al amanecer, con la catedral,
    las palmeras y los edificios, y el camión de la marca que entra por la derecha, frena en el medio y sigue (14 s). Solo dibuja: sin clics, sin red
    y sin datos del panel. `EneroRuta.montar(header)` pone una capa detrás de la barra de arriba; si la imagen del camión no carga, se saca sola y queda
-   la calle de siempre. Quieta con «reducir movimiento», en una compu lenta (`html.liviano`), con la pestaña escondida o el encabezado chico.
+   la calle de siempre. Se detiene con la pestaña escondida, el encabezado chico o «Sin movimiento» (Aa Lectura, `html.np-quieto`).
+   🐢 (02/01, dueño, con su compu: «está estático todo arriba») En una compu lenta (`html.liviano`) o con las animaciones del sistema apagadas, la ciudad
+   se pinta UNA vez y el camión va en un lienzo chico aparte que mueve la placa de video (`ligero`): anda igual y no cuesta casi nada.
    El camión es el MISMO archivo de Año Nuevo (`ano2027/arte/camion.webp`). Cambiar este archivo = subir `ENERO_V` en pedidos.html. */
 (function(global){
 'use strict';
@@ -267,8 +269,12 @@ function montar(h,op={}){
  sky.className='ene-capa no-print';sky.setAttribute('aria-hidden','true');sky.append(canvas);h.insertBefore(sky,barra);
  const c=canvas.getContext('2d',{alpha:false}),pref=matchMedia('(prefers-reduced-motion:reduce)');
  const calma=()=>pref.matches||doc.documentElement.classList.contains('liviano');
- const H=176;let W=0,f=1,back,front,t=5.52,visible=true,pausa=false,fin=false,loaded=false,raf=0,last=0,ro,io;
- const anda=()=>!fin&&!pausa&&loaded&&visible&&!doc.hidden&&!sky.hidden&&!calma();
+ const quieto=()=>doc.documentElement.classList.contains('np-quieto');
+ const movil=doc.createElement('canvas'),mc=movil.getContext('2d');movil.className='ene-camion';movil.hidden=true;sky.append(movil);
+ let viaje=null,rueda10=0,ultimoCuadro=-1;
+ const H=176;let W=0,f=1,back,front,t=5.52,visible=true,pausa=false,fin=false,loaded=false,raf=0,last=0,ro,io,ob;
+ const puede=()=>!fin&&!pausa&&loaded&&visible&&!doc.hidden&&!sky.hidden&&!quieto();
+ const anda=()=>puede()&&!calma();
  function ajustar(){
   if(fin)return;
   const alto=calle.offsetTop+calle.offsetHeight,w=h.clientWidth;
@@ -278,7 +284,7 @@ function montar(h,op={}){
   const nw=w*H/alto,nf=Math.min(2.5,Math.max(global.devicePixelRatio||1,1.25))*alto/H;
   if(back&&Math.abs(nw-W)<.5&&Math.abs(nf-f)<.005){arrancar();return}
   W=nw;f=nf;canvas.width=Math.round(W*f);canvas.height=Math.round(H*f);
-  back=capa(W,H,f);front=capa(W,H,f);cielo(back,W);jardin(front,W);pintar();arrancar()
+  back=capa(W,H,f);front=capa(W,H,f);cielo(back,W);jardin(front,W);soltar();pintar();arrancar()
  }
  function pintar(){
   if(!W||fin)return;
@@ -292,17 +298,30 @@ function montar(h,op={}){
   c.setTransform(1,0,0,1,0,0);c.drawImage(front.canvas,0,0);
   c.setTransform(f,0,0,f,0,0);c.imageSmoothingQuality='high';
   const tw=min(W*.335,174),v=posicion(t,W,tw,W/2);
-  if(loaded)camion(c,{camion:img},v.x,H-8,tw,t,v.avance,false,v.freno)
+  if(loaded&&!viaje)camion(c,{camion:img},v.x,H-8,tw,t,v.avance,false,v.freno)
  }
  function tick(now){
   raf=0;if(!anda()){last=0;return}
   if(!last||now-last>=1000/33){t=mod(t+(last?Math.min(140,now-last)/1000:0),14);last=now;pintar()}
   raf=requestAnimationFrame(tick)
  }
- function arrancar(){if(!raf&&anda())raf=requestAnimationFrame(tick)}
- function estado(){last=0;if(calma()&&loaded&&!fin){t=5.52;pintar()}arrancar()}
+ function arrancar(){if(anda()){if(viaje)soltar();if(!raf)raf=requestAnimationFrame(tick)}else if(puede()&&calma())ligero();else if(viaje)soltar()}
+ /* 🐢 el camión solo, en su lienzo: la posición la lleva la animación del navegador; acá solo giran las ruedas (10 veces por segundo, y nada parado) */
+ function soltar(){if(!viaje)return;t=mod((viaje.currentTime||0)/1000,14);viaje.cancel();viaje=null;clearInterval(rueda10);movil.hidden=true;ultimoCuadro=-1}
+ function ligero(){
+  if(viaje||!W||typeof movil.animate!=='function')return;
+  const k=sky.clientHeight/H,tw=min(W*.335,174),aw=tw*2.3,ah=tw*.62,px=x=>((x-aw*.62)*k).toFixed(1)+'px';
+  movil.width=Math.round(aw*f);movil.height=Math.round(ah*f);movil.style.width=aw*k+'px';movil.style.height=ah*k+'px';movil.style.top=((H-ah)*k)+'px';movil.hidden=false;
+  const X=s=>px(posicion(s,W,tw,W/2).x),E='cubic-bezier(.42,0,.58,1)';
+  viaje=movil.animate([{transform:'translate3d('+px(W+tw*.62)+',0,0)',easing:E},{transform:'translate3d('+X(5)+',0,0)',offset:.3},{transform:'translate3d('+X(5)+',0,0)',offset:.62,easing:E},{transform:'translate3d('+px(-tw*.62)+',0,0)'}],{duration:14000,iterations:Infinity});
+  viaje.currentTime=t*1000;
+  const girar=()=>{if(!viaje)return;const s=mod((viaje.currentTime||0)/1000,14),v=posicion(s,W,tw,W/2),n=floor(48*v.avance)+(v.freno>.5?.5:0);if(n===ultimoCuadro)return;ultimoCuadro=n;
+   mc.setTransform(1,0,0,1,0,0);mc.clearRect(0,0,movil.width,movil.height);mc.setTransform(f,0,0,f,0,0);mc.imageSmoothingQuality='high';camion(mc,{camion:img},aw*.62,ah-8,tw,s,v.avance,false,v.freno)};
+  girar();rueda10=setInterval(girar,100);pintar()
+ }
+ function estado(){last=0;arrancar();if(loaded&&!fin&&!raf&&!viaje){if(quieto())t=5.52;pintar()}}
  function cerrar(){
-  if(fin)return;fin=true;cancelAnimationFrame(raf);ro&&ro.disconnect();io&&io.disconnect();
+  if(fin)return;soltar();fin=true;cancelAnimationFrame(raf);ob&&ob.disconnect();ro&&ro.disconnect();io&&io.disconnect();
   doc.removeEventListener('visibilitychange',estado);doc.removeEventListener('liviano',estado);pref.removeEventListener&&pref.removeEventListener('change',estado);
   sky.remove();h.classList.remove('ene-ok');back=front=null
  }
@@ -312,13 +331,14 @@ function montar(h,op={}){
    loaded=true;h.classList.add('ene-ok');ajustar();
    if(global.ResizeObserver){ro=new ResizeObserver(ajustar);[h,calle,barra].forEach(x=>ro.observe(x))}
    if(global.IntersectionObserver){io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;estado()});io.observe(h)}
+   ob=new MutationObserver(estado);ob.observe(doc.documentElement,{attributes:true,attributeFilter:['class']});
    doc.addEventListener('visibilitychange',estado);doc.addEventListener('liviano',estado);pref.addEventListener&&pref.addEventListener('change',estado);
    estado();si(true)
   };
   img.onerror=()=>{cerrar();si(false)};
   img.src=op.camion||'ano2027/arte/camion.webp'
  });
- return {listo,cerrar,ajustar,pausar(p=true){pausa=!!p;estado()},mostrar(s){pausa=true;t=s;pintar()},get tiempo(){return t},get lienzo(){return canvas}}
+ return {listo,cerrar,ajustar,pausar(p=true){pausa=!!p;estado()},mostrar(s){pausa=true;soltar();t=s;pintar()},get tiempo(){return viaje?mod((viaje.currentTime||0)/1000,14):t},get ligero(){return !!viaje},get lienzo(){return canvas}}
 }
 global.EneroRuta={montar};
 })(window);

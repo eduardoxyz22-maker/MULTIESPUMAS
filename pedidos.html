@@ -4082,6 +4082,7 @@ html:is(#_,.cab3d).v-noche-dic.tema-enero{ --p1:#1d3654eb; --p2:#0f2138fa; --p3:
 @media(min-width:561px){ html:is(#_,.cab3d).tema-enero .logo{ position:relative; padding-left:42px; } html:is(#_,.cab3d).tema-enero .logo::before{ content:''; position:absolute; left:0; top:1px; width:35px; height:25px; background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2042%2029'%3E%3Cpath%20fill='%23ffcf56'%20d='M1%202Q14%202%2020%207T31%2017C18%2010%2010%2017%201%202'/%3E%3Cpath%20fill='%23ff9871'%20d='M0%2011C10%2020%2025%208%2038%2023C26%2016%2010%2029%200%2011'/%3E%3Cpath%20fill='%23f35e8b'%20d='M1%2020C14%2029%2031%2015%2042%2029C28%2023%209%2035%201%2020'/%3E%3C/svg%3E") center/contain no-repeat; } }
 html.tema-enero .np-cam .np-esc > svg path:not(.np-ruta), html.tema-enero .np-cam .np-esc > svg rect[y="97"]{ display:none; }
 html.tema-enero .np-cam .np-esc{ background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20400%20140'%20preserveAspectRatio='xMidYMax%20slice'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%238fd3dc'/%3E%3Cstop%20offset='.55'%20stop-color='%23ffe2a6'/%3E%3Cstop%20offset='.8'%20stop-color='%23ffb98a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill='url%28%23g%29'%20d='M0%200h400v140H0z'/%3E%3Ccircle%20cx='40'%20cy='34'%20r='17'%20fill='%23fff6cf'/%3E%3Cg%20fill='%232c6f88'%20opacity='.55'%3E%3Cpath%20d='M0%2074h16v40H0zM20%2060h14v54H20zM350%2066h16v48h-16zM370%2052h13v62h-13zM386%2072h14v42h-14zM326%2082h18v32h-18z'/%3E%3C/g%3E%3Cg%20fill='%2314635c'%3E%3Cpath%20d='M0%20104q12-14%2026%200t26%200%2030%200%2030%200h176q14-14%2028%200t28%200%2028%200%2028%200v20H0z'/%3E%3C/g%3E%3Cg%20stroke='%23643f38'%20stroke-width='3'%3E%3Cpath%20d='M14%20116V66M382%20116V62'/%3E%3C/g%3E%3Cg%20fill='none'%20stroke='%230b4a4d'%20stroke-width='4'%20stroke-linecap='round'%3E%3Cpath%20d='M14%2066q-12-10-22%202M14%2066q12-10%2022%202M14%2066q-6-16-18-14M14%2066q6-16%2018-14M382%2062q-12-10-22%202M382%2062q12-10%2022%202M382%2062q-6-16-18-14M382%2062q6-16%2018-14'/%3E%3C/g%3E%3C/svg%3E") center bottom/cover no-repeat; }
+html.v-osc-franjas.v-noche-dic.tema-enero .hdr-meta{ background:#0a2a3f; border-color:#1c5566; } html.v-osc-franjas.v-noche-dic.tema-enero .hdr-meta:hover{ background:#0d354d; }
 html.tema-enero.np26 .np-bar{ background:none; box-shadow:none; border:0; padding-inline:4px; }
 /* ❄️ (27/11, dueño: «¡Que haya nieve en todo!») LA NIEVE EN TODO, en diciembre (tema de Navidad): cae por ENCIMA de toda la pantalla
    — tarjetas, tablas, ventanas — sin tapar nada para tocar (pointer-events:none) y con un montoncito abajo. Copos blancos con borde gris
@@ -79164,7 +79165,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2027-01-02-d';
+var PANEL_V='2027-01-02-e';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -94841,7 +94842,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
    Año Nuevo) se baja SOLO con el tema de enero: Santa Cruz al amanecer y el camión que entra, frena en el medio y sigue. Solo dibuja; si algo no carga queda la
    calle de siempre. Cambiar los archivos = subir `ENERO_V`. Playwright: solo con `ENERO_PRUEBA`. `tests/test_enero.js`. */
 (function(){
-  var ENERO_V='20270102a', R=null;
+  var ENERO_V='20270102b', R=null;
   function va(){ try{ if(navigator.webdriver && !window.ENERO_PRUEBA) return false; }catch(e){} return document.documentElement.classList.contains('tema-enero'); }
   function montar(){ if(R || !va() || !window.EneroRuta) return; try{ R=window.EneroRuta.montar(document.querySelector('.header')); if(R) R.listo.then(function(ok){ if(!ok) R=null; }); }catch(e){ R=null; } }
   window.eneroRuta=function(){ return R; };
