@@ -3824,6 +3824,8 @@ function idsFotoEnUso_() {
     if (pj.indexOf('"crv"') >= 0) { try { (JSON.parse(pj) || []).forEach(function (x) { ((x && x.crv && x.crv.fot) || []).forEach(function (f) { if (f) set[String(f)] = 1; }); }); } catch (e) {} }
     /* 📷 (2026-12-14-a, revisión de Fable) las fotos del producto de una ATC (`atc.fot`) y la de la nota de venta (`nfot`) también cuentan:
        si una página sin F5 las sacó de la columna de fotos, el barrido no se las lleva */
+    /* ❌ (2027-01-02-a) las fotos de lo que era una venta anulada (`anu.ps`): si se deshace, vuelven */
+    if (pj.indexOf('"anu"') >= 0) { try { (JSON.parse(pj) || []).forEach(function (x) { ((x && x.anu && x.anu.ps) || []).forEach(function (y) { ((y && y.crv && y.crv.fot) || []).concat((y && y.atc && y.atc.fot) || [], (y && y.nfot) || []).forEach(function (f) { if (f) set[String(f)] = 1; }); }); }); } catch (e8) {} }
     /* ↩️ (2027-01-02-a) la constancia de lo que se le devolvió a un cliente (`dvl[].c`) */
     if (pj.indexOf('"dvl"') >= 0) { try { (JSON.parse(pj) || []).forEach(function (x) { ((x && x.dvl) || []).forEach(function (d) { ((d && d.c) || []).forEach(function (f) { if (f) set[String(f)] = 1; }); }); }); } catch (e9) {} }
     if (pj.indexOf('"fot"') >= 0 || pj.indexOf('"nfot"') >= 0) { try { (JSON.parse(pj) || []).forEach(function (x) { ((x && x.atc && x.atc.fot) || []).concat((x && x.nfot) || []).forEach(function (f) { if (f) set[String(f)] = 1; }); }); } catch (e) {} }
@@ -4322,6 +4324,7 @@ function waSinUnidad_(p, recs, B) {
 function waNoCliente_(p, hoy) {
   if (!waEsEntrega_(p)) return { m:'no es una entrega pendiente', anotar:false };
   if (/^(ATC|RPT)\b/i.test(String(p.oc || '').trim())) return { m:'ATC o RPT', anotar:false };
+  if (p.productos && p.productos[0] && p.productos[0].anu) return { m:'venta anulada', anotar:false };   // ❌ (2027-01-02-a)
   var v = waNorm_(p.vendedor);
   if (v.indexOf('eduardo') >= 0) return { m:'cliente de Eduardo', anotar:false };   // (dueño, 11/10)
   if (v.indexOf('roho') >= 0) return { m:'pedido de ROHO', anotar:false };

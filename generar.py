@@ -407,6 +407,8 @@ def _panel_dia_entrega(p, hoy, carga):
 def _panel_clasificar(p, hoy, ym):
     """(mes 'AAAA-MM', día del mes para su semana, cierre True/False) de una venta del panel sin ficha, o None si no es de ningún
     mes que se mire. Ver la regla arriba (🧾 15/11)."""
+    if any(isinstance(x, dict) and x.get("anu") for x in _panel_prods(p)):
+        return None                                 # ❌ (02/01/2027) venta anulada: se le devolvió la plata al cliente
     carga = _panel_dia(p)
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", carga or ""):
         return None

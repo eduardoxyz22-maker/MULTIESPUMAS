@@ -203,6 +203,7 @@ function chips(mine){
   poner('mis-chips', o.join('')); el.className='qchips m25-fs'+(S.masf?' m25-todosf':''); el.setAttribute('role','group'); el.setAttribute('aria-label','Filtrar pedidos');
 }
 function estado(p){
+  if(ventaAnulada(p)) return ['n','CircleAlert','Anulada'];
   if(p.entregado) return ['g','PackageCheck', esVentaTienda(p) ? 'Venta de tienda' : entMarcaNombre(p)];
   if(entregaAConfirmar(p)) return ['v','PhoneCall','Avisa cuándo'];
   var t=''; try{ t=textoAtraso(p); }catch(e){} var J=pedidoViajeDatos(p), s=J.pasos||J;
@@ -212,12 +213,13 @@ function estado(p){
   var m=s[1].lbl; return m==='Sin stock' ? ['r','PackageOpen','No hay stock'] : m==='En producción' ? ['a','Factory',m] : m==='A recoger' ? ['a','PackageOpen','Se trae del depósito'] : m==='Lista' || m==='Mercadería' ? ['g','CheckCheck','Mercadería lista'] : m==='Sin revisar' ? ['n','CalendarClock','Agendado'] : ['a','CircleAlert',m];
 }
 function pago(p){
+  if(ventaAnulada(p)) return '<span class="m25-pg m25-pg-n">Se le devolvió la plata</span>';
   var f=Number(p.saldo)||0; if(noSeCobra(p)) return '<span class="m25-pg m25-pg-n">No se cobra</span>';
   if(!p.pagado && f>0.005) return '<span class="m25-pg m25-pg-d">Debe <b>'+bs(f,1)+'</b></span>'+excesoBadge(p);
   if(p.pagado || cobrosVisibles(p).length) return crsBadge(p, '<span class="m25-pg m25-pg-ok">'+ico('CheckCheck')+'Pagado</span>')+excesoBadge(p);
   return sinMontoAnotado(p) ? badgeSinMonto() : '<span class="m25-pg m25-pg-n">Sin saldo</span>';
 }
-function doc(p){ if(noSeCobra(p)) return ''; var d=docVentaDe(p), n=docNumDe(p); if(d && n) return (d==='F'?'Factura ':'Remisión ')+esc(n); return docVentaFalta(p) ? '<em>Falta el N° de factura o remisión</em>' : 'Documento por emitir'; }
+function doc(p){ if(noSeCobra(p) || ventaAnulada(p)) return ''; var d=docVentaDe(p), n=docNumDe(p); if(d && n) return (d==='F'?'Factura ':'Remisión ')+esc(n); return docVentaFalta(p) ? '<em>Falta el N° de factura o remisión</em>' : 'Documento por emitir'; }
 function total(p){ return noSeCobra(p) ? 0 : (Number(ventaTotal(p))||0); }
 var ACE={ colchon:'colchón', ortopedico:'ortopédico', semiortopedico:'semiortopédico', anatomico:'anatómico', antialergico:'antialérgico', viscoelastico:'viscoelástico', viscolastico:'viscolástico' };
 function prodT(x){ return esc(String(x.desc||'').trim().split(/\s+/).map(function(w, i){ var k=w.toLowerCase(); if(/\d|[()\/+.]/.test(w)) return w; k=ACE[k]||k; return i && /^(de|del|con|y|para|a|en|la|el)$/.test(k) ? k : cap(k); }).join(' ')); }
@@ -229,6 +231,7 @@ function cuando(p, G){
   return entregaAConfirmar(p) ? { r:'Sin día', f:'', t:'' } : { r:r, f:f ? (f.slice(8,10)+'/'+f.slice(5,7)) : '', d:f ? (MIS_DIA_SEM[dowDe(f)]||'').slice(0,3) : '', t:esVentaTienda(p)?'':t };
 }
 function acciones(p){
+  if(ventaAnulada(p)) return '';
   var i=iid(p), wa=misWaCliente(p.celular), tel=String(p.celular||'').replace(/[^0-9+]/g,'');
   var co=misCobrarBtnHtml(p, 'm25-a m25-a-1', 'tarjeta').replace('💵 ', ico('HandCoins')).replace(/,00(?!\d)/g,'');
   return '<div class="m25-as">'+co+'<button type="button" class="m25-a" onclick="editarDesdeMis(\''+i+'\')">'+ico('Pencil')+'Editar</button>'+

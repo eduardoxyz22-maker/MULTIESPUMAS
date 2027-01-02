@@ -15279,6 +15279,7 @@ function teniaRevision(p){
 function heredarMarcas(nuevos, viejos){
   var porClave={};
   (viejos||[]).forEach(function(x){ if(x) porClave[prodClave(x)]=x; });
+  if(viejos && viejos[0] && viejos[0].anu && nuevos && nuevos[0] && nuevos[0].desc===ANU_TXT && !nuevos[0].anu) nuevos[0].anu=JSON.parse(JSON.stringify(viejos[0].anu));   // ❌ venta anulada
   /* ✅ (16/10, §4lo) El registro del cierre de entregas (`eF` día de la entrega, `eT` cuándo se confirmó, `eQ` quién) es del
      PEDIDO, aunque viaje adentro de cada producto: corregir un pedido entregado desde ✏️ Editar lo borraba, y con eso «quién
      confirmó» y el día real de la entrega (que manda en las salidas del stock, §4iz). Va a todos los renglones —también a uno
@@ -17274,6 +17275,9 @@ function devolucionesDe(p){
 var ANU_TXT='VENTA ANULADA';
 function anuDe(p){ var x=((p && p.productos)||[])[0]; return (x && x.anu && x.desc===ANU_TXT) ? x.anu : null; }
 function ventaAnulada(p){ return !!anuDe(p); }
+/* (02/01, revisión de Fable) Una venta anulada no se edita, no se agenda, no se marca ni se le tocan los pagos: lo único que se puede es deshacer la devolución
+   que la anuló. Editarla le ponía día («VENTA ANULADA» en un camión) y perdía lo que era. */
+function anuFrena(id){ var p=(id && typeof id==='object') ? id : findById(id); if(!ventaAnulada(p)) return false; toast('❌ Esta venta está anulada: se le devolvió la plata al cliente. Para volver atrás, en Contabilidad tocá 🗑 en la devolución.','err',8000); return true; }
 /* La devolución la pagó una persona con la plata que tenía cobrada (`h:1`) y no la caja: se le descuenta de su efectivo (`efePareo`). */
 function devDeLaMano(d){ return !!(d && d.h && d.m==='Efectivo' && String(d.e||'').trim()); }
 function devueltoDe(p){ var t=0; devolucionesDe(p).forEach(function(d){ t+=Number(d.bs)||0; }); return r2(t); }
@@ -26559,7 +26563,7 @@ function cuadreEfectivo(pe, vend){
       var _fa=(pc ? Math.max(0, r2(pc.m-pc.cub)) : c.monto);
       /* 🔒 (07/11) lo de octubre que nadie cargó como retiro está cerrado: no se le pide a nadie */
       if(efeCerrado(c.fecha)) o.cerrado=r2(o.cerrado+_fa); else o.falta=r2(o.falta+_fa);
-      if(pc) pc.de.forEach(function(d){ if(d.x.f>LIM.d1){ o.despues=r2(o.despues+d.u); o.despuesM[d.x.f.slice(0,7)]=1; } });
+      if(pc) pc.de.forEach(function(d){ if(d.x.f>LIM.d1 && !d.x.dev){ o.despues=r2(o.despues+d.u); o.despuesM[d.x.f.slice(0,7)]=1; } });
     }
   });
   retirosDe(pe, vend).forEach(function(r){
@@ -26574,6 +26578,7 @@ function cuadreEfectivo(pe, vend){
     }
   });
   /* ↩️ (02/01/2027) lo que devolvió con su plata: `dev` (salió de lo que tenía) y `repo` (lo puso de su bolsillo: se le debe) */
+  if(!PAR) STATE.forEach(function(p){ if(fueraDeCaja(p)) return; devolucionesDe(p).forEach(function(d){ if(!devDeLaMano(d) || !enPeriodoCuadre(d.f, pe) || (vend && !mismoVendedor(d.e, vend))) return; var o=meter(d.e); o.dev=r2((o.dev||0)+(Number(d.bs)||0)); }); });
   if(PAR) PAR.dev.forEach(function(x){
     if(LIM && (x.f<LIM.d0 || x.f>LIM.d1)) return; if(vend && !mismoVendedor(x.q, vend)) return;
     var o=meter(x.q); o.dev=r2((o.dev||0)+x.m-x.sobra); o.repo=r2((o.repo||0)+x.sobra);
@@ -26590,7 +26595,7 @@ function cuadreEfectivo(pe, vend){
       }); });
     }
   }
-  var filas=lista.map(function(k){ var o=m[k]; if(!PAR) o.falta=r2(o.cobrado-o.ret); return o; })
+  var filas=lista.map(function(k){ var o=m[k]; if(!PAR) o.falta=r2(o.cobrado-o.ret-(o.dev||0)); return o; })
     .sort(function(a,b){ return (a.chofer?1:0)-(b.chofer?1:0) || b.cobrado-a.cobrado || a.nombre.localeCompare(b.nombre,'es'); });
   return { filas:filas, fuera:fueraOrden.map(function(k){ return fuera[k]; }), pareo:!!PAR };
 }
@@ -28222,7 +28227,7 @@ function ctaEdVal(id, k){
   if(el) return String(el.value||'');
   return (CTA_EDIT_V && CTA_EDIT_V[k]!=null) ? String(CTA_EDIT_V[k]) : null;
 }
-function ctaGuardarPago(id, i, igual){
+function ctaGuardarPago(id, i, igual){ if(anuFrena(id)) return; 
   try{ pagDonde('Contabilidad · ✏️ Corregir este pago'); }catch(e){}   // 💵 (mejora 386)
   var p=findById(id); if(!p) return;
   var _prG=null;   // §4ok-92 el guardado (para el arreglo de un toque de los avisos)
@@ -28468,7 +28473,7 @@ function ctaBorrarEnvio(id){
    El pago de MENTIRA de una «PAGADA sin monto» (§4fg) no se borra: no existe en la planilla; para eso está «💵 Anotar el
    monto» o editar la venta como NO pagada. La marca ✅ REGISTRADO no se toca: si ese pago ya se cargó en el sistema
    contable, hay que corregirlo allá, y la pregunta lo dice. No se puede deshacer: habría que volver a registrarlo. */
-function ctaBorrarPago(id, i){
+function ctaBorrarPago(id, i){ if(anuFrena(id)) return; 
   try{ pagDonde('Contabilidad · 🗑 Borrar este pago'); }catch(e){}   // 💵 (mejora 386)
   var p=findById(id); if(!p) return;
   var c=contaPagos(p)[i]; if(!c) return;
@@ -28541,7 +28546,7 @@ function ctaBorrarPago(id, i){
    «✏️ Corregir precios y montos».
    Solo un recargo YA COBRADO: uno pactado no es plata que entró — ese se saca con «✏️ Cambiar lo que falta cobrar» → 0.
    `e` es la posición en `enviosDe(p)` (`ctaIdxEnvio`: trae también los pactados). */
-function ctaEnvioAPago(id, e){
+function ctaEnvioAPago(id, e){ if(anuFrena(id)) return; 
   var p=findById(id); if(!p) return;
   var ae=enviosDe(p); e=Number(e);
   if(!(e>=0 && e<ae.length) || !envioYaCobrado(ae[e])) return;
@@ -28779,7 +28784,7 @@ function ctaCambiarProdHtml(p){
   return '<div class="cta-cprod"><button type="button" class="btn btn-sm cta-cprod-b" onclick="ctaCambiarProductos(\''+esc(String(p.id))+'\')">✏️ Cambiar productos</button>'+
     '<small>cambio, error o devolución · sin tocar la entrega</small></div>';
 }
-function ctaCambiarProductos(id){
+function ctaCambiarProductos(id){ if(anuFrena(id)) return; 
   if(!findById(id)) return;
   /* (04/12, dueño: «¿por qué manda a Pedidos? por error podrían mover la entrega») se edita AHÍ, en «Corregir precios y montos» */
   var e=document.getElementById('cta-edit'); if(!e) return;
@@ -28816,7 +28821,7 @@ function ctaAnchaHtml(p, o){
   var regH=regPide ? ('<div class="cta-reg-pend" id="cta-reg-pend"><div class="cta-reg-t"><b>⚠️ Todavía NO está registrada en el sistema contable</b>'+
       '<span>'+(ctaRegDiasTxt(p)||'Cargala en el sistema y marcala acá')+': mientras no la marques, sigue en «📥 Por cargar».</span></div>'+
       (regBox || ('<button type="button" class="btn btn-sm cta-reg-btn" onclick="ctaToggleRegistrado(\''+esc(String(p.id))+'\')">✅ Ya la registré en el sistema</button>'))+'</div>') : '';
-  var der='<div class="cta-t">💵 Pagos</div><div class="cta-pagos">'+contaPagosHtml(p)+ctaDevHtml(p)+'</div>'+o.formPago;
+  var der='<div class="cta-t">💵 Pagos</div><div class="cta-pagos">'+contaPagosHtml(p)+ctaDevHtml(p)+'</div>'+o.formPago+ctaDevAbreHtml(p);
   izq=izq.replace('@@REG@@', regH);   // arriba de la columna de la izquierda: «Registrar pago» (derecha) sigue a la vista en 1366 × 768
   var mas=ctaMasHtml(p.id, '<b>Más:</b> ✏️ corregir precios y montos · '+(reg ? '↺ quitar de registrado · ' : '')+'📲 reenviar · 🗑 eliminar',
     ctaEditHtml(p)+acc, !!(CTA_MONTOS_V && CTA_MONTOS_V.id===String(p.id)));
@@ -28986,13 +28991,14 @@ function showContaModal(id){
       (_stc ? '' : row('🚚 Recargo por entrega', envioResumenHtml(p, true)))+   // 🔧 (20/11) contra costo: lo que pagó entra por «Registrar el pago»
       row('Fecha de entrega', esc(fmtFecha(p.fecha))+(p.turno?(' · '+esc(normTurno(p.turno))):''))+
       row('Observaciones', esc(p.observaciones))+
-      formPago+
+      formPago+ctaDevAbreHtml(p)+
       ctaEditHtml(p)+
       acciones+
     '</div>');
   openModal(html);
   if(_ancha) document.getElementById('modal-box').classList.add('cta-ancha');
   try{ if(_ancha && v23On()) V23.ficha(p, falta); }catch(e){ if(window.console) console.warn('v23', e); }   // 📋✨ (diseño 23) la ficha, con otra ropa
+  if(ventaAnulada(p)) try{ anuSoloLeer(); }catch(e){}
   ctaRecalc();                      // pinta los subtotales y el aviso apenas abre
   try{ iasPintarConta(); }catch(e){}   // 🔎 (§78) lo que dice la foto del pago que se está por registrar
 }
@@ -29072,10 +29078,16 @@ function ctaProdsLeer(p){
 /* ↩️ La devolución en la ficha: lo ya devuelto (con 🗑 para anularlo) y, si lo cobrado pasa a lo que suman los productos, el botón. */
 var CTA_DEV_AB='', CDV={ id:'', comps:[], v:{}, sube:0 };
 function ctaDevDif(p){ if(!preciosCompletos(p) || fueraDeCaja(p)) return 0; var d=r2(contaCobrado(p)-prodTotal(p)); return d>0.005 ? d : 0; }
+/* La ficha de una venta anulada es solo para leer: quedan la ✕, lo de la devolución, las fotos y las historias que se despliegan. */
+function anuSoloLeer(){
+  var m=document.getElementById('modal-box'); if(!m) return;
+  [].slice.call(m.querySelectorAll('button,input,select,textarea')).forEach(function(b){ if(b.closest('.cdv') || b.classList.contains('modal-x') || /closeModal|porCobrarVolver|VOLVER|Volver/.test((b.getAttribute('onclick')||'')+b.textContent)) return; b.remove(); });
+  [].slice.call(m.querySelectorAll('details')).forEach(function(d){ if(!d.closest('.cdv') && /corregir|eliminar/i.test((d.querySelector('summary')||{}).textContent||'')) d.remove(); });
+}
 /* Quién pudo haberla entregado: la caja, la vendedora de la venta, los choferes y los demás vendedores. */
 function cdvQuienes(p){
   var L=['Contabilidad'], add=function(n){ n=String(n||'').trim(); if(n && !L.some(function(x){ return normNombre(x)===normNombre(n); })) L.push(n); };
-  add(nombreCanonico(p.vendedor)||p.vendedor); add(p.chofer); try{ choferesConocidos().forEach(add); }catch(e){} try{ VENDEDORES.forEach(add); }catch(e){}
+  add(nombreCanonico(p.vendedor)||p.vendedor); add(p.chofer); try{ choferesConocidos().forEach(add); }catch(e){} try{ VENDEDORES.forEach(function(n){ if(!contaExcluido(n)) add(n); }); }catch(e){}
   return L;
 }
 function cdvAbrir(id, todo){ CTA_DEV_AB=String(id); CDV={ id:String(id), comps:[], v:{ todo:!!todo }, sube:0 }; reabrirFicha(id); setTimeout(function(){ var e=document.getElementById('cdv-f'); if(e) try{ e.scrollIntoView({ block:'center' }); }catch(x){} }, 60); }
@@ -29103,7 +29115,7 @@ function ctaDevHtml(p){
   L.forEach(function(d, k){
     h+='<div class="cdv-r">↩️ <b>'+esc(fmtFechaCorta(d.f)||d.f||'')+'</b> · Devolución al cliente · <b class="cdv-m">−'+fmtBs(d.bs)+'</b>'+
       (d.m?(' · '+esc(d.m+(d.b?(' '+d.b):''))):'')+(d.e?(' · la entregó '+esc(d.e)+(devDeLaMano(d)?' (de lo que tenía cobrado)':'')):'')+(d.n?(' · '+esc(d.n)):'')+
-      ' <button type="button" class="cdv-x" title="Anular esta devolución" onclick="ctaDevAnular(\''+pid+'\','+k+')">🗑</button>'+
+      ' <button type="button" class="cdv-x" title="Anular esta devolución" onclick="ctaDevAnular(\''+pid+'\','+k+')"'+(A && Number(d.t)!==Number(A.t) ? ' hidden' : '')+'>🗑</button>'+
       ((d.c||[]).length ? ('<div class="cdv-ims">'+cdvFotosHtml(d.c)+'</div>') : '<div class="cdv-sin">📷 sin constancia</div>')+'</div>';
   });
   if(CTA_DEV_AB===String(p.id) && cob>0.005){
@@ -29127,9 +29139,13 @@ function ctaDevHtml(p){
   } else if(cob>0.005){
     if(dif>0.005) h+='<div class="cdv-av">⚠️ Lo cobrado ('+fmtBs(cob)+') pasa lo que suman los productos ('+fmtBs(prodTotal(p))+') por <b>'+fmtBs(dif)+'</b>. '+
         '<button type="button" class="btn btn-sm cdv-b" onclick="cdvAbrir(\''+pid+'\')">↩️ Se devolvió la diferencia</button></div>';
-    else h+='<div class="cdv-abre"><button type="button" class="btn btn-ghost btn-sm" onclick="cdvAbrir(\''+pid+'\',true)">↩️ Devolver dinero al cliente</button></div>';
   }
   return h ? ('<div class="cdv">'+h+'</div>') : '';
+}
+/* El botón va DEBAJO de «Registrar pago»: arriba lo empujaba fuera de la pantalla en una compu de 768 de alto. */
+function ctaDevAbreHtml(p){
+  if(!p || atcCobra(p) || fueraDeCaja(p) || CTA_DEV_AB===String(p.id) || ventaAnulada(p) || !(contaCobrado(p)>0.005) || ctaDevDif(p)>0.005) return '';
+  return '<div class="cdv cdv-abre"><button type="button" class="btn btn-ghost btn-sm" onclick="cdvAbrir(\''+esc(String(p.id))+'\',true)">↩️ Devolver dinero al cliente</button></div>';
 }
 function ctaDevGuardar(id){
   var p=findById(id); if(!p) return; cdvLeer();
@@ -29138,15 +29154,18 @@ function ctaDevGuardar(id){
   if((!todo && err) || !(bs>0.005)){ toast('El monto devuelto no se entiende: escribilo como 600 o 600,50.','err',7000); return; }
   if(!todo && bs-dif>0.005){ toast('No se puede devolver más de lo cobrado de más ('+fmtBs(dif)+'). Si cambió el precio, corregilo primero en «Corregir precios y montos».','err',9000); return; }
   if(f>diaNegocio()){ toast('La fecha de la devolución no puede ser después de hoy.','err',6000); return; }
+  if(anuFrena(p)) return;
+  if(contaPagos(p).some(function(c){ return c.sinMonto; })){ toast('Esta venta está PAGADA sin el monto anotado: primero anotá cuánto entró y después la devolución.','err',9000); return; }
   if(CDV.sube>0){ toast('⏳ La constancia todavía se está subiendo.','err',5000); return; }
   if(!CDV.comps.length){ toast('📷 Falta la constancia: subí el recibo firmado o la captura de la devolución.','err',7000); return; }
   var ok=ctaProdsClave(p, function(){ ctaDevGuardar(id); }, '↩️ Anotar una devolución al cliente pide la contraseña'); if(ok===null || !ok) return;
   var quien=g('cdv-e')||'Contabilidad', m=g('cdv-m')||'Efectivo', yo=(function(){ try{ return quienEdita(); }catch(e){ return ''; } })();
-  var d={ t:Date.now(), f:f, bs:r2(bs), m:m, e:quien, q:yo, n:g('cdv-n'), c:CDV.comps.slice() };
+  var tU=0; devolucionesDe(p).forEach(function(x){ tU=Math.max(tU, Number(x.t)||0); });
+  var d={ t:Math.max(Date.now(), tU+1), f:f, bs:r2(bs), m:m, e:quien, q:yo, n:g('cdv-n'), c:CDV.comps.slice() };
   var b=g('cdv-b'); if(b && m!=='Efectivo') d.b=b;
   if(m==='Efectivo' && normNombre(quien)!==normNombre('Contabilidad')) d.h=1;
   if(todo){ var si=preguntaYa('¿Anular la venta de '+(p.cliente||'este cliente')+' y anotar que se le devolvieron '+fmtBs(d.bs)+'?', { icono:'↩️', peligro:true, titulo:'¿Anular la venta y devolver '+fmtBs(d.bs)+'?', sub:(p.cliente||'')+(p.oc?(' · '+(ocEtiq(p.oc)||p.oc)):''),
-      lineas:['La venta queda en Bs 0 y no se entrega.','Los pagos no se borran: la devolución sale el '+fmtFecha(f)+'.', d.h ? ('La entregó '+quien+' de su efectivo: se le descuenta.') : 'La entregó la caja.'], no:'No, volver', si:'↩️ Sí, anular y devolver' }, function(){ ctaDevGuardar(id); });
+      lineas:['La venta queda en Bs 0 y no se entrega.','Los pagos no se borran: la devolución sale el '+fmtFecha(f)+'.', d.h ? ('La entregó '+quien+' de su efectivo: se le descuenta.') : 'La entregó la caja.'].concat(docNumDe(p) ? ['Tiene '+(docVentaDe(p)==='F'?'la factura ':'la remisión ')+docNumDe(p)+': en el sistema hay que anularla aparte.'] : [], envioCobrado(p)>0.005 ? ['El recargo por entrega ('+fmtBs(envioCobrado(p))+') NO está incluido en la devolución.'] : []), no:'No, volver', si:'↩️ Sí, anular y devolver' }, function(){ ctaDevGuardar(id); });
     if(si===null || !si) return; }
   var L=devolucionesDe(p).map(function(x){ return Object.assign({}, x); }).concat([d]);
   if(todo){
@@ -29154,7 +29173,7 @@ function ctaDevGuardar(id){
     ['nfot','nfia','klead','fdoc','fdocn','fdocT','tr4c','pH','eH','fH','prH','vmes','dsc'].forEach(function(k){ if(v0[k]!=null) x0[k]=v0[k]; });
     x0.dvl=JSON.parse(JSON.stringify(L));
     try{ fhDonde('Contabilidad · ↩️ venta anulada'); }catch(e){} try{ entDonde('Contabilidad · ↩️ venta anulada'); }catch(e){}
-    p.productos=[x0]; p.fecha=''; p.turno=''; p.entregado=true; p.saldo=0; p.pagado=true;
+    p.productos=[x0]; if(!(p.fecha && p.fecha<todayStr())){ p.fecha=''; p.turno=''; } p.entregado=true;   /* con el día ya pasado queda su fecha: no ocupa cupo y no la cambia de mes */ p.saldo=0; p.pagado=true;
   } else p.productos=(p.productos||[]).map(function(x){ var q=Object.assign({}, x); q.dvl=JSON.parse(JSON.stringify(L)); return q; });
   try{ pagDonde('Contabilidad · ↩️ Devolución al cliente'); }catch(e){}
   persistPedido(p);
@@ -29166,18 +29185,18 @@ function ctaDevGuardar(id){
 function ctaDevAnular(id, k){
   var p=findById(id); if(!p) return;
   var L=devolucionesDe(p), d=L[k]; if(!d) return;
+  if(anuDe(p) && Number(d.t)!==Number(anuDe(p).t)){ toast('Primero anulá la devolución que anuló la venta (la última).','err',7000); return; }
   var ok=ctaProdsClave(p, function(){ ctaDevAnular(id, k); }, '🗑 Anular una devolución pide la contraseña'); if(ok===null || !ok) return;
   var si=preguntaYa('¿Anular la devolución de '+fmtBs(d.bs)+' del '+fmtFechaCorta(d.f)+'?', { icono:'🗑', peligro:true, titulo:'¿Anular la devolución?',
     lineas:['La venta vuelve a contar como cobrado lo que se había devuelto, y el Cuadre de ese día deja de restarlo.'], no:'No, dejarla', si:'🗑 Anularla' }, function(){ ctaDevAnular(id, k); });
   if(si===null || !si) return;
   var N=L.filter(function(x, i){ return i!==k; }), A=anuDe(p);
   /* ❌ si con esa devolución se había anulado la venta, vuelve como estaba (sin el día de entrega si ya pasó: hay que elegirlo de nuevo) */
-  if(A && Number(d.t)===Number(A.t)){ p.productos=JSON.parse(JSON.stringify(A.ps||[])); p.saldo=A.sal; p.pagado=!!A.pag; p.entregado=!!A.en; var _f=String(A.f||''); p.fecha=(A.en || _f>=todayStr()) ? _f : ''; p.turno=p.fecha ? String(A.tu||'') : '';
-    if(_f && !p.fecha) toast('📅 La venta volvió sin día de entrega: elegile uno nuevo.','err',9000); }
+  if(A && Number(d.t)===Number(A.t)){ p.productos=JSON.parse(JSON.stringify(A.ps||[])); p.saldo=A.sal; p.pagado=!!A.pag; p.entregado=!!A.en; p.fecha=String(A.f||''); p.turno=String(A.tu||''); }
   p.productos=(p.productos||[]).map(function(x){ var q=Object.assign({}, x); if(N.length) q.dvl=JSON.parse(JSON.stringify(N)); else delete q.dvl; return q; });
-  persistPedido(p);
+  persistPedido(p, A ? { forzar:true } : undefined);
   renderCuadreSiActivo(); renderContaSiActiva();
-  toast('Devolución anulada.','ok');
+  toast('Devolución anulada.'+(A ? (' La venta volvió como estaba'+(p.fecha && p.fecha<todayStr() && !p.entregado ? ': ojo, su entrega era el '+fmtFecha(p.fecha)+'.' : '.')) : ''),'ok',7000);
   reabrirFicha(id);
 }
 function ctaProdsClave(p, otraVez, titulo){
@@ -29299,7 +29318,7 @@ function ctaRecalc(){
   }
   a.innerHTML=txt;
 }
-function ctaGuardarMontos(id){
+function ctaGuardarMontos(id){ if(anuFrena(id)) return; 
   var p=findById(id); if(!p) return;
   var acuEl=document.getElementById('cta-acuenta'), salEl=document.getElementById('cta-saldo');
   if(!acuEl||!salEl) return;
@@ -29676,7 +29695,7 @@ function ctaSacarComp(id, i){
   CTA_PAGO.comps=a; showContaModal(id);
 }
 function ctaSetBanco(id,b){ ctaPagoRecordar(); CTA_PAGO.banco=b; showContaModal(id); }
-function ctaRegistrarPago(id){
+function ctaRegistrarPago(id){ if(anuFrena(id)) return; 
   var p=findById(id); if(!p) return;
   // 26/09: sin total anotado, «💵 Pago» no va al flete ni a un «cobro de más»: primero el total (ver showContaModal).
   if(!(CTA_TIPO==='envio' || CTA_FORM_ENV) && sinMontoAnotado(p) && !noSeCobra(p)){
@@ -35311,7 +35330,7 @@ function resetForm(){
   FORM_NUEVO_BASE=formNuevoHuella();
 }
 
-function editPedido(id){
+function editPedido(id){ if(anuFrena(id)) return; 
   var rec=null; for(var i=0;i<STATE.length;i++) if(STATE[i].id===id){ rec=STATE[i]; break; }
   if(!rec) return;
   if(!confirmarReemplazoForm(function(){ editPedido(id); })) return;   // ❓ (16/11) la ventana del panel: al contestar, vuelve a abrir
@@ -44848,7 +44867,7 @@ function diaSemanaCorto(d){ return ['dom','lun','mar','mié','jue','vie','sáb']
    pasarse una entrega a HOY. Las reglas del negocio (domingo, sábado PM, turno
    lleno) ya no bloquean: AVISAN y se confirman — el que entró con la clave decide. */
 var REPRO={ id:null, kind:'admin', fecha:'', turno:'' };
-function reprogramarPedido(id){
+function reprogramarPedido(id){ if(anuFrena(id)) return;
   var p=findById(id); if(!p) return;
   REPRO.id=id;
   if(MODAL_KIND!=='repro') REPRO.kind=MODAL_KIND;   // a qué ficha hay que volver
@@ -50196,7 +50215,7 @@ function misMesPintar(mine, v, todos){
   var h='<option value="">📅 Todos los meses</option>'+Object.keys(M).sort().reverse().map(function(m){ return '<option value="'+m+'"'+(m===MIS_VM?' selected':'')+'>'+esc(misMesTxt(m))+' ('+M[m]+')</option>'; }).join('');
   if(s._h!==h){ s.innerHTML=h; s._h=h; } s.value=MIS_VM; s.classList.toggle('on', !!MIS_VM);
   box.hidden=!MIS_VM && !MIS_CLI; if(box.hidden){ box.innerHTML=''; return; }
-  var bs=0, n=0, tie=0, deb=0; mine.forEach(function(p){ if(esFilaSistema(p) || esBorrador(p) || esATC(p.oc) || esRPT(p.oc) || (todos && contaExcluido(p.vendedor)) || !misFiltroPasa(p)) return; var t=ventaTotal(p)||0; n++; bs=r2(bs+t); if(esVentaTienda(p)) tie=r2(tie+t); deb=r2(deb+contaFaltaCobrar(p)); });
+  var bs=0, n=0, tie=0, deb=0; mine.forEach(function(p){ if(esFilaSistema(p) || esBorrador(p) || esATC(p.oc) || esRPT(p.oc) || ventaAnulada(p) || (todos && contaExcluido(p.vendedor)) || !misFiltroPasa(p)) return; var t=ventaTotal(p)||0; n++; bs=r2(bs+t); if(esVentaTienda(p)) tie=r2(tie+t); deb=r2(deb+contaFaltaCobrar(p)); });
   var bo=''; if(!todos && MIS_VM && !MIS_CLI) try{ var B=bonoTitDatos(MIS_VM).filter(function(x){ return mismoVendedor(x.v, v); })[0]; if(B) bo='<span class="mmr-bo mmr-'+B.est+'">🏆 Bono Titanio: '+esc(bonoTitTxt(B))+'</span>'; }catch(e){}
   box.innerHTML='<div class="mmr"><b class="mmr-t">'+esc([MIS_CLI, MIS_VM ? misMesTxt(MIS_VM) : ''].filter(Boolean).join(' · '))+'</b><span>'+(todos?'El equipo vendió':'Vendido')+' <b>'+fmtBs0(bs)+'</b> en '+n+(n===1?' venta':' ventas')+(tie>0.005?(' (tienda '+fmtBs0(tie)+')'):'')+'</span>'+(deb>0.005?('<span>Falta cobrar <b>'+fmtBs0(deb)+'</b></span>'):'')+bo+
     '<button type="button" class="mmr-x" onclick="MIS_CLI=\'\';misMesElegir(\'\')">'+(MIS_CLI?'Quitar el filtro':'Ver todos los meses')+'</button></div>';
@@ -50254,7 +50273,7 @@ function sinUnidadMapa(){
     var m={}, hoy=todayStr(), pon=function(l, nofab){ if(!l.p || !(String(l.p.fecha||'')>=hoy) || l.p.entregado || l.x.chk==='no' || enProduccion(l.x)) return; (m[l.p.id]=m[l.p.id]||[]).push({ x:l.x, i:l.i, u:l.u, nofab:nofab }); };
     /* 📥 Lo que está en Moreno (o ya marcado «📥 recoger») lo resuelve logística trayéndolo: no es «avisale al cliente» (regla de siempre de `misPendientes`) */
     var mor={}; (saldoDatos().d.lista||[]).forEach(function(o){ mor[o.k]=Number(o.enOtros)||0; });
-    (P.lineas||[]).slice().sort(function(a,b){ return a.d<b.d?-1:a.d>b.d?1:0; }).forEach(function(l){ if(l.ult || l.esp) return; if(l.x.chk==='im') return;
+    (P.lineas||[]).slice().sort(function(a,b){ return a.d<b.d?-1:a.d>b.d?1:0; }).forEach(function(l){ if(l.ult || l.esp) return; if(l.x.chk==='im' || (l.x.chk==='ok' && l.d<=hoy)) return;   // ✔ lo de HOY que logística ya marcó está en el camión: el Excel ya no lo tiene y no es que falte
       var k=stockClave(l.x), u=Number(l.u)||1; if((mor[k]||0)>=u){ mor[k]-=u; return; } pon(l, false); }); (P.nfL||[]).forEach(function(l){ pon(l, true); });
     SINU={ d:P, m:m }; return m;
   }catch(e){ return {}; }
@@ -51550,7 +51569,7 @@ function choQuitarCobro(id, idx){
   aplicarCobros(p, arr); renderChofer();
   toast('Cobro quitado','ok');
 }
-function choEntregado(id){
+function choEntregado(id){ if(anuFrena(id)) return; 
   var p=findById(id); if(!p) return;
   /* (26/09) Destildar PREGUNTA. Con un doble toque la tarjeta se repintaba entre los dos y el
      segundo caía en «✓ Entregado»: la entrega volvía a «pendiente» en la planilla sin que el
@@ -52931,7 +52950,7 @@ function tr4VeVend(v){
   return true;
 }
 function tr4EsVenta(p){
-  if(!p) return false;
+  if(!p || ventaAnulada(p)) return false;
   try{ if(esFilaSistema(p) || esBorrador(p) || esATC(p.oc) || esRPT(p.oc)) return false; }catch(e){ return false; }
   try{ if(cliEsInterno(p.cliente) || cliEsInterno(p.vendedor)) return false; }catch(e){}
   return !!(p.productos||[]).length;
@@ -53734,7 +53753,7 @@ function editarUbicacionMis(id){ editarUbicacion(id, showMisModal, true); }
    cantidad mal, la dirección. Ahora lo abre ella misma en el formulario de siempre.
    Lo único que se le avisa antes es la consecuencia: si logística ya lo revisó, el
    cambio les va a llegar como «PEDIDO MODIFICADO» y tienen que revisar el stock otra vez. */
-function editarDesdeMis(id){
+function editarDesdeMis(id){ if(anuFrena(id)) return; 
   var p=findById(id); if(!p) return;
   EDIT_DESDE='mis';
   var avisos=[];
@@ -54625,7 +54644,7 @@ function closeBusca(){ var ov=document.getElementById('busca-overlay'); if(ov) o
    ========================================================================== */
 var CLIX={ alc:'mes', modo:'cliente', vend:null, vista:200 };
 function cliEsInterno(v){ for(var i=0;i<CONTA_INTERNOS.length;i++) if(mismoVendedor(CONTA_INTERNOS[i], v)) return true; return false; }
-function cliEntra(p){
+function cliEntra(p){ if(ventaAnulada(p)) return false; 
   return !!p && !esFilaSistema(p) && !esBorrador(p) && String(p.id||'').indexOf('__')!==0 && !esATC(p.oc) && !esRPT(p.oc) && !cliEsInterno(p.vendedor);
 }
 function cliValor(p){ var v=Number(ventaTotal(p))||0; if(!(v>0) && tienePrecios(p)) v=prodTotal(p); return r2(v); }
@@ -55171,7 +55190,7 @@ function repetirBtnHtml(p, cls){
   return '<button type="button" class="'+(cls||'btn btn-ghost btn-sm')+' rep-btn" title="Abrir un pedido NUEVO con los mismos productos y los datos de este cliente (sin fecha, nota ni pagos)" '+
     'onclick="'+esc("event.stopPropagation();repetirPedido('"+String(p.id).replace(/'/g,"\\'")+"')")+'">🔁 Repetir</button>';
 }
-function repetirPedido(id){
+function repetirPedido(id){ if(anuFrena(id)) return; 
   var p=findById(id);
   if(!repetirPuede(p)){ toast('Este pedido no se puede repetir (ya no está en la lista, o es una ATC, una RPT o una venta de tienda).','err'); return; }
   var b=document.getElementById('f-submit');
@@ -55436,7 +55455,7 @@ function copiarBusca(){
 /* ---- Acciones rápidas de fila: verificado / entregado / cobrado ---- */
 function quickVerificado(id){ obsAntesDeListo(id, function(){ quickVerificadoYa(id); }); }   // 📝 (23/10) con observaciones, primero se leen
 function quickVerificadoYa(id){ var p=findById(id); if(!p) return; p.verificado=!p.verificado; persistPedido(p); toast(p.verificado?'Verificado ✓ · listo para cargar':'Verificación deshecha','ok'); }
-function quickEntregado(id){ var p=findById(id); if(!p) return; if(salioPreguntaAntes(p, 'quick')) return; /* 🚚 (mejora 312) sin camión: primero «¿en qué camión salió?» */ var foto=deshFotoEntrega(p); entDonde('Administración (botón Entregó)'); p.entregado=!p.entregado; atcAlMarcarEntregado(p); if(!p.entregado) entregaRegistroBorrar(p); else entregaAdelantadaAnotar(p); var pr=persistPedido(p); var _mk=entMarcaNombre(p); toast(p.entregado?(_mk+' ✓'):(_mk==='Entregado'?'Entrega deshecha':('Se sacó «'+_mk+'»')),'ok'); deshEntregaOfrecer(id, foto, false, pr); atcTrasRecoger(p, 'quick');   // ↩️ (§4ni, 7) · (§4nl, A01) con el guardado, por si vuelve con un «no»
+function quickEntregado(id){ if(anuFrena(id)) return;  var p=findById(id); if(!p) return; if(salioPreguntaAntes(p, 'quick')) return; /* 🚚 (mejora 312) sin camión: primero «¿en qué camión salió?» */ var foto=deshFotoEntrega(p); entDonde('Administración (botón Entregó)'); p.entregado=!p.entregado; atcAlMarcarEntregado(p); if(!p.entregado) entregaRegistroBorrar(p); else entregaAdelantadaAnotar(p); var pr=persistPedido(p); var _mk=entMarcaNombre(p); toast(p.entregado?(_mk+' ✓'):(_mk==='Entregado'?'Entrega deshecha':('Se sacó «'+_mk+'»')),'ok'); deshEntregaOfrecer(id, foto, false, pr); atcTrasRecoger(p, 'quick');   // ↩️ (§4ni, 7) · (§4nl, A01) con el guardado, por si vuelve con un «no»
   rptFaltaAlEntregar(p, false); }   // 🏪 (30/10, propuesta 83) una RPT con ✗ o 🏭 sin llegar: ¿armamos la de lo que faltó?
 /* ============================================================================
    COBROS — el chofer puede registrar VARIOS pagos en un mismo pedido (efectivo +
@@ -69191,7 +69210,7 @@ function turnoBotonesHtml(p){
       (x==='AM'?'🌅 AM':'🌆 PM')+'</button>';
   }).join('')+'</span>';
 }
-function cambiarTurno(id, turno, sinDeshacer, otraVez){
+function cambiarTurno(id, turno, sinDeshacer, otraVez){ if(anuFrena(id)) return; 
   var p=findById(id); if(!p) return;
   var _otra=(typeof otraVez==='function') ? otraVez : function(){ cambiarTurno(id, turno, sinDeshacer); };
   turno=normTurno(turno);
@@ -70400,7 +70419,7 @@ function setEstado(id,val){
   guardarDurable(p);   // (25/10, auditoría ORD-1) la intención queda en este aparato ANTES de mandarla: recargar o perder la señal no la pierde
   reabrirFicha(id);
 }
-function toggleEntregado(id, donde){
+function toggleEntregado(id, donde){ if(anuFrena(id)) return; 
   var p=findById(id); if(!p) return;
   if(salioPreguntaAntes(p, 'ficha')) return;   // 🚚 (mejora 312) sin camión: primero «¿en qué camión salió?»
   var foto=deshFotoEntrega(p);                  // ↩️ (§4ni, 7) para «Deshacer»
@@ -75456,7 +75475,7 @@ function misAnilloDatos(mine, conTienda){
   var ant=isoLocal(d).slice(0,7);
   var R={ mes:mes, ant:ant, bs:0, bsAnt:0, n:0, ent:0, cobrar:0, bsCer:0, nCer:0, ids:[] };   // `ids`: las ventas de «Vendido en» (04/12: se tocan y se listan)
   mine.forEach(function(p){
-    if(!p || esFilaSistema(p) || esBorrador(p) || esATC(p.oc) || esRPT(p.oc)) return;
+    if(!p || esFilaSistema(p) || esBorrador(p) || esATC(p.oc) || esRPT(p.oc) || ventaAnulada(p)) return;
     /* 📅 (08/11) el mes de la entrega, o el que marcó Contabilidad. (17/11, auditoría con la planilla real) Una venta SIN fecha («el cliente
        avisa cuándo») entra en el mes en que se cargó, como en Proyección y en la comisión (`ventaMes` → `fechaSalida`): con «sin fecha no
        entra», a Jonathan le faltaban Bs 6.510 y a Mauricio Bs 4.785 contra su comisión. La venta de tienda va aparte (`misTiendaDatos`). */

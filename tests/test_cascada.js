@@ -91,6 +91,7 @@ const PREPARAR = _src.slice(_src.indexOf('function PREPARAR(){'), _src.indexOf('
     var m=function(id){ var cs=getComputedStyle(document.getElementById(id)); return cs.maskImage||cs.webkitMaskImage||''; };
     return { corre:m('cc-c1'), quieta:m('cc-c2') }; });
   chk('6a la que corre se desvanece en los bordes; la que no corre, no', /linear-gradient/.test(r.corre) && !/linear-gradient/.test(r.quieta), r);
+  await page.evaluate(()=>{ try{ closeModal(); }catch(e){} });   // (02/01) la ventana de «no hay stock» que se abre sola una vez por día: acá 12 clientes piden lo mismo
   await page.hover('#cc-c1'); await page.waitForTimeout(100);
   r = await page.evaluate(() => getComputedStyle(document.querySelector('#cc-c1 .ci-van')).animationPlayState);
   chk('6b con el mouse encima de la cinta, se frena', r==='paused', r);
