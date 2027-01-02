@@ -4314,7 +4314,7 @@ function waSinUnidad_(p, recs, B) {
     PL = waPlogLeer_(recs && recs[WA_PLOG_ID]); if (!PL || PL.f !== B.hoy) return '';
     for (var j = 0; j < PL.L.length; j++) {
       var l = PL.L[j], k = l[0].split('|'); if (k[0] !== String(p.id) || l[4] || l[3] !== String(p.fecha)) continue;
-      var x = P[Number(k[1])]; if (x && !x.enProd && x.chk !== 'ok') return nom(x);
+      var x = P[Number(k[1])]; if (x && !x.enProd && x.chk !== 'ok' && x.chk !== 'im') return nom(x);   // 📥 lo marcado «recoger» ya lo trae logística
     }
   } catch (err) {}
   return '';
@@ -8715,7 +8715,7 @@ function waArmar_(m, recs, cfg, B) {
   }
   if ((m.k === 'camb' || m.k === 'lc') && (String(p.fecha) + '|' + turnoNorm_(p.turno)) === m.de) return { saltar:'volvió al día de antes', anotar:false, p:p };
   if (m.k === 'rec' && String(p.fecha) !== m.dia) return { saltar:'cambió de día', anotar:false, p:p };
-  if (m.k === 'rec') { var su = waSinUnidad_(p, recs, B); if (su) return { saltar:'falta ' + su + ': no se le confirma al cliente hasta que logística lo resuelva', anotar:true, p:p }; }   // 🛑 (2027-01-02-a)
+  if (m.k === 'rec') { var su = waSinUnidad_(p, recs, B); if (su) { var esp = (Number(B.hora) || 0) < 20; return { saltar:'falta ' + su + ': no se le confirma al cliente hasta que logística lo resuelva', anotar:!esp, espera:esp, p:p }; } }   // hasta las 20 h vuelve a mirar: si logística lo resuelve, sale   // 🛑 (2027-01-02-a)
   if (m.k === 'enc' && (String(p.fecha) !== B.hoy || waTurno_(p) !== 'AM')) return { saltar:'ya no va hoy por la mañana', anotar:false, p:p };   // (2026-10-14-a)
   var N = waParamDe_(m.k), marca = p ? waMarca_(p.vendedor) : '';   // 📋 (revisión del 01/01) el efectivo, hasta WA_EFE_LISTA_MAX: con 250 se perdían nombres
   if (m.k === 'conf') out.params = [waNombre_(p.cliente), waOc_(p.oc), marca, waProds_(p), String(p.direccion || '').trim() || 'la dirección que nos diste', waSaldo_(p), waCuandoTxt_(p), waHorasTxt_(p), waContactoVend_(p.vendedor)];
@@ -9210,7 +9210,7 @@ function waRepasoBot_() {
     var base = [B.txt, m.id || '', p ? String(p.oc || '') : (a.num || ''), T.txt];   // 🧾 (2026-11-14-b) una cotización: su número en «N° OC»
     if (a.saltar) {
       res.saltados++;
-      if (m.k === 'rec') recHechos.push(m.id);
+      if (m.k === 'rec' && !a.espera) recHechos.push(m.id);
       if (a.anotar) filas.push(base.concat([p ? String(p.cliente || '') : (m.a || ''), '', T.plantilla, '⏭️ no se manda', a.saltar]));
       continue;
     }

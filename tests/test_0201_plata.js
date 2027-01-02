@@ -70,11 +70,18 @@ const G=(()=>{ const c={console,Date,Math,JSON,PropertiesService:{getScriptPrope
   chk('3c. ni la que no llegó a la mínima', r.B['Midori Saavedra'][0]==='no' && /no llegó a su mínima/.test(r.B['Midori Saavedra'][1]), r.B['Midori Saavedra']);
   chk('3d. la caja está en «Ver todos», con diciembre puesto, y no sin la contraseña', /Diciembre de 2026/.test(r.caja) && /Lo cobran 1 de 3/.test(r.caja) && r.sinClave==='', r.caja.slice(0,160));
   chk('3e. en Mis pedidos se elige el mes: solo lo de diciembre, con lo vendido y su bono', r.op.length===3 && /Bs 5\.000/.test(r.res) && /no cobra/.test(r.res) && /CLIENTE S1/i.test(r.lista) && !/CLIENTE S2/i.test(r.lista) && /CLIENTE S2/i.test(r.lista2), [r.op, r.res]);
+  r=await p.evaluate(async()=>{ UNLOCKED=true; MIS_TODOS=false; var E=(id,c,f,o)=>V(id,'Eduardo Añez',f,1000,Object.assign({ cliente:c },o||{}));
+    await poner([ E('k1','MULTICENTER','2026-12-10',{ pagado:false, saldo:1000, metodoPago:'' }), E('k2','Multicenter.','2027-01-04'), E('k3','TIENDA AMIGA ER S.A.','2026-12-11'), E('k4','Roho','2026-12-12'), V('k5','Maria Flores','2026-12-12',500) ]);
+    var mv=document.getElementById('mis-vendedor'), S=document.getElementById('mis-cli'), n=()=>document.getElementById('mis-lista').children.length, o={}; mv.value='Eduardo Añez'; renderMis(); await W(200); o.op=[...S.options].map(x=>x.text); o.ve=!S.hidden;
+    misCliElegir('Multicenter'); await W(200); o.multi=document.getElementById('mis-lista').innerText; o.res=document.getElementById('mis-mes-res').innerText; misMesElegir('2026-12'); await W(200); o.dic=STATE.filter(misFiltroPasa).filter(x=>mismoVendedor(x.vendedor,'Eduardo Añez')).map(x=>x.id); mv.value='Maria Flores'; renderMis(); await W(200); o.maria=S.hidden; o.cli=MIS_CLI; return o; });
+  chk('3f. Eduardo filtra por cliente (los nombres escritos distinto van juntos) y ve cuánto debe', r.ve && r.op.length===4 && /^Multicenter \(2\) · debe Bs 1\.000/.test(r.op[1]) && !/TIENDA AMIGA/i.test(r.multi) && /Multicenter/.test(r.res) && /Falta cobrar Bs 1\.000/.test(r.res), [r.op, r.res]);
+  chk('3g. se combina con el mes, y las demás vendedoras no lo tienen', JSON.stringify(r.dic)==='["k1"]' && r.maria && r.cli==='', r);
   console.log('\n── 4. El bot no confirma lo que no hay ──');
   const P=(x,o)=>Object.assign({ id:'q1', fecha:'2027-01-04', oc:'01-001', vendedor:'Maria Flores', productos:[Object.assign({ desc:'TITANIO ICE', medida:'160x190', codigo:'CH1201', cant:1 }, x)] }, o), B={ hoy:'2027-01-02', hora:17 };
   const log=(f,l)=>({ [G.WA_PLOG_ID||'__prod_log__']:{ observaciones:JSON.stringify({ v:2, f, h:'15:10', t:1, L:[l], Ln:1 }) } }), l=['q1|0','TITANIO ICE 160×190',1,'2027-01-04','','ta'];
   chk('4a. marcado ✗: no sale; marcado ✔ o sin marcar: sale', !!G.waSinUnidad_(P({ chk:'no' }),{},B) && !G.waSinUnidad_(P({ chk:'ok' }),{},B) && !G.waSinUnidad_(P({}),{},B));
   chk('4b. el Excel de hoy lo dejó sin unidad: no sale (salvo que logística lo marcó ✔)', !!G.waSinUnidad_(P({}),log('2027-01-02',l),B) && !G.waSinUnidad_(P({ chk:'ok' }),log('2027-01-02',l),B) && !G.waSinUnidad_(P({}),log('2027-01-01',l),B));
+  chk('4d. lo marcado «📥 recoger» lo trae logística: no lo frena', !G.waSinUnidad_(P({ chk:'im' }),log('2027-01-02',l),B));
   chk('4c. un protector o una sábana no lo frenan', !G.waSinUnidad_(P({ desc:'PROTECTOR', codigo:'', chk:'no' }),{},B));
   chk('5. sin errores en la página', !er.length, er); console.log('\n'+PASS+' bien · '+FAIL+' mal'); await b.close(); process.exit(FAIL?1:0);
 })();
