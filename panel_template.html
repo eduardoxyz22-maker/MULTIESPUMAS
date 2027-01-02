@@ -1421,7 +1421,7 @@ html.tema-black-friday .rail .ni.active::before{ background:#facc15; box-shadow:
 (function(){ try{
   /* 🌼🎭💐🇧🇴💚🎆🫧 (27/10, §4ni) Y el resto del año, UN tema según la fecha de Bolivia (dueño: «Quiero las mejoras: … 14, 15»):
      · octubre → Halloween · noviembre → Todos Santos (estilo Coco) · 1 al 30 de diciembre → Navidad (§4nc)
-     · 31/12 al 2/1 → Año Nuevo · de jueves de comadres al martes de Carnaval (52 a 47 días antes de la Pascua de cada año) → Carnaval
+     · 31/12 al 1/1 → Año Nuevo · de jueves de comadres al martes de Carnaval (52 a 47 días antes de la Pascua de cada año) → Carnaval
      · 20 al 27 de mayo → Día de la Madre · 1 al 7 de agosto → 6 de Agosto · 18 al 24 de septiembre → 24 de Septiembre
      · los demás días → Espuma. Para ver uno cualquier día: `?tema=todos-santos` (o carnaval, madre, patria, santa-cruz, anio-nuevo,
        halloween, navidad, espuma) al final de la dirección. Para otro año no hay que tocar nada. */
@@ -1429,7 +1429,7 @@ html.tema-black-friday .rail .ni.active::before{ background:#facc15; box-shadow:
   var pascua=function(a){ var b=a%19,c=Math.floor(a/100),e=a%100,f=Math.floor(c/4),g=c%4,h=Math.floor((c+8)/25),i=Math.floor((c-h+1)/3),
     k=(19*b+c-f-i+15)%30,l=Math.floor(e/4),n=e%4,o=(32+2*g+2*l-k-n)%7,p=Math.floor((b+11*k+2*o)/451),r=k+o-7*p+114; return Date.UTC(a,Math.floor(r/31)-1,r%31+1); };
   var antesPascua=Math.round((pascua(y)-Date.UTC(y,m,dd))/864e5);
-  var t = m===9 ? 'halloween' : m===10 ? 'todos-santos' : ((m===11&&dd===31)||(m===0&&dd<=2)) ? 'anio-nuevo' : m===11 ? 'navidad'
+  var t = m===9 ? 'halloween' : m===10 ? 'todos-santos' : ((m===11&&dd===31)||(m===0&&dd<=1)) ? 'anio-nuevo' : m===11 ? 'navidad'
         : (antesPascua>=47&&antesPascua<=52) ? 'carnaval' : (m===4&&dd>=20&&dd<=27) ? 'madre' : (m===7&&dd<=7) ? 'patria'
         : (m===8&&dd>=18&&dd<=24) ? 'santa-cruz' : 'espuma';
   /* 🛍️ BLACK FRIDAY: la MISMA regla que pedidos.html (13/11, el dueño eligió la «C» y también en el dashboard: del viernes de la semana

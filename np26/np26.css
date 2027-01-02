@@ -307,3 +307,10 @@ html.np-abierta{overflow:hidden}
 .np-dl-l{scroll-snap-type:y proximity}.np-dl-l .np-d{scroll-snap-align:start}
 .np-cobrar.sinm{background:#fff2dc!important;color:#7a3706!important;box-shadow:inset 0 0 0 1px #f0cf93!important}
 @media(max-width:480px){.np-ov .np-x{margin-left:auto}}
+/* 🔒 CERRADO y LLENO se ven de lejos (dueño, 02/01: «no resalta, le falta color, IMPACTO») */
+.np26 #fx-izq .np-dc{justify-content:flex-start;gap:11px;min-height:54px;padding:6px 14px;border-radius:12px;color:#fff;text-align:left;background:repeating-linear-gradient(135deg,#ffffff14 0 9px,transparent 9px 18px),linear-gradient(135deg,#d81e3a,#a50f2b);box-shadow:inset 0 1px #ffffff4d,0 2px 0 #7d0a20}
+.np-dc>i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff;color:#b5122f}.np-dc>i .np-i{width:19px;height:19px;stroke-width:2.6}.np-dc b{display:block;font:850 1.06rem/1.1 var(--ui);letter-spacing:.05em}.np-dc small{display:block;margin-top:3px;font:650 .8rem/1.2 var(--ui);color:#fff}
+.np26 #fx-izq .np-d.off .np-df,.np26 #fx-izq .np-d.off .np-df b{color:#b5122f}
+.np26 #fx-izq .np-t.r{--c:#fff;--b:#fff;background:linear-gradient(135deg,#d81e3a,#a50f2b);box-shadow:inset 0 1px #ffffff4d,0 2px 0 #7d0a20}.np26 #fx-izq .np-t.r:hover{background:linear-gradient(135deg,#c61834,#930c25)}.np26 #fx-izq .np-t.r>i{background:#ffffff4d}.np26 #fx-izq .np-t.r.on{outline:3px solid #7d0a20;outline-offset:1px}
+.np26 .fx-dia.off{background:linear-gradient(160deg,#d81e3a,#a50f2b)!important;border-color:#a50f2b!important;color:#fff!important;opacity:1!important}.np26 .fx-dia.off :is(.d,.n,.q){color:#fff!important;opacity:1!important}.np26 .fx-dia.off .b{background:#ffffff4d!important}
+.np26 :is(#fx-izq,#fx-der){scrollbar-width:thin;scrollbar-color:#8fb5bd transparent}

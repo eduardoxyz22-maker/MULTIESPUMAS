@@ -2074,7 +2074,7 @@ html.tema-patria .logo-s{ color:#fde68a; }
 html.tema-santa-cruz .logo-s{ color:#d1fae5; }
 html.tema-patria .nav button.active{ background:#b91c1c; border-color:#b91c1c; }
 html.tema-santa-cruz .nav button.active{ background:#047857; border-color:#047857; }
-/* 🎆 Año Nuevo (31/12 al 2/1): de noche, con fuegos artificiales. */
+/* 🎆 Año Nuevo (31/12 al 1/1): de noche, con fuegos artificiales. */
 /* 💬 (28/12, dueño: «si publica y quita el botón chat») El botón Chat de la cabecera no se muestra. El chat sigue: se abre desde 🔍 Buscar, Bloki o un
    aviso. Para volver a ponerlo, borrar esta regla. En Playwright sigue (`con-chat`) salvo `CHAT_BTN_PRUEBA`: lo usan las pruebas del chat. */
 html:not(.con-chat) .header-in > #cht-btn{ display:none!important; }
@@ -3488,7 +3488,7 @@ body.bkg-tiembla > .header, body.bkg-tiembla > .nav, body.bkg-tiembla > .wrap{an
 (function(){ try{
   /* 🌼🎭💐🇧🇴💚🎆🫧 (27/10, §4ni) Y el resto del año, UN tema según la fecha de Bolivia (dueño: «Quiero las mejoras: … 14, 15»):
      · octubre → Halloween · noviembre → Todos Santos (estilo Coco) · 1 al 30 de diciembre → Navidad (§4nc)
-     · 31/12 al 2/1 → Año Nuevo · de jueves de comadres al martes de Carnaval (52 a 47 días antes de la Pascua de cada año) → Carnaval
+     · 31/12 al 1/1 → Año Nuevo (02/01/2027, dueño: «YA ESTAMOS EN ENERO y sigue en festejo») · de jueves de comadres al martes de Carnaval (52 a 47 días antes de la Pascua de cada año) → Carnaval
      · 20 al 27 de mayo → Día de la Madre · 1 al 7 de agosto → 6 de Agosto · 18 al 24 de septiembre → 24 de Septiembre
      · los demás días → Espuma. Para ver uno cualquier día: `?tema=todos-santos` (o carnaval, madre, patria, santa-cruz, anio-nuevo,
        halloween, navidad, espuma) al final de la dirección. Para otro año no hay que tocar nada. */
@@ -3499,7 +3499,7 @@ body.bkg-tiembla > .header, body.bkg-tiembla > .nav, body.bkg-tiembla > .wrap{an
   var temaMes=function(d){
     var y=d.getUTCFullYear(), m=d.getUTCMonth(), dd=d.getUTCDate();
   var antesPascua=Math.round((pascua(y)-Date.UTC(y,m,dd))/864e5);
-    var t = m===9 ? 'halloween' : m===10 ? 'todos-santos' : ((m===11&&(dd===31||(y===2026&&dd>=28)))||(m===0&&dd<=2)) ? 'anio-nuevo' : m===11 ? 'navidad'
+    var t = m===9 ? 'halloween' : m===10 ? 'todos-santos' : ((m===11&&(dd===31||(y===2026&&dd>=28)))||(m===0&&dd<=1)) ? 'anio-nuevo' : m===11 ? 'navidad'
           : (antesPascua>=47&&antesPascua<=52) ? 'carnaval' : (m===4&&dd>=20&&dd<=27) ? 'madre' : (m===7&&dd<=7) ? 'patria'
           : (m===8&&dd>=18&&dd<=24) ? 'santa-cruz' : 'espuma';
     return t;
@@ -37845,7 +37845,7 @@ function fpArmar(){
    (los campos se mudan, no se copian), dibuja los costados y agrega UNA cosa: la ficha «Revisar pedido» antes de guardar (`NP26.revisar`, desde `submitPedido`).
    Las reglas, las preguntas y el guardado son los de siempre. Si no baja o falla, queda el formulario de antes y se guarda sin ficha.
    ⚠️ Al cambiar algo de esa carpeta, subir `NP26_V`. En Playwright apagado salvo `NP26_PRUEBA`. `tests/test_np26.js`. */
-var NP26_V='20270101a', NP26_PIDE=0, NP26_MAL=false;
+var NP26_V='20270102a', NP26_PIDE=0, NP26_MAL=false;
 function np26Va(){ try{ return !NP26_MAL && fpActivo() && vdVa('NP26_PRUEBA'); }catch(e){ return false; } }
 function np26On(){ return !!window.NP26 && np26Va(); }
 function np26Listo(){ return np26On() && NP26.armado(); }
@@ -52557,7 +52557,7 @@ function borrBandejaCompacta(lista, todos){
    ya calculan `misHacerDatos`, `misAnilloDatos`, `misComisionDatos`, `metaDiaDatos` y `alDiaDatos`: solo presentación, con los botones de siempre; los campos se
    mudan, no se copian. Mientras baja (hasta `M25_TOPE_MS`) se ve la forma de lo que viene y no la versión vieja; si no baja o falla, queda la de antes.
    ⚠️ Al cambiar algo de esa carpeta, subir `M25_V`. En Playwright apagado salvo `MIS25_PRUEBA`. `tests/test_mis25.js`. */
-var M25_V='20270102a', M25_PIDE=0, M25_TOPE_MS=4000, M25_MAL=false;
+var M25_V='20270102b', M25_PIDE=0, M25_TOPE_MS=4000, M25_MAL=false;
 function m25Va(){ try{ return !M25_MAL && vdVa('MIS25_PRUEBA'); }catch(e){ return false; } }
 function m25On(){ return !!window.M25 && m25Va(); }
 function m25Armado(){ return !!window.M25 && M25.armado(); }
@@ -79143,7 +79143,7 @@ window.addEventListener('beforeunload', function(e){
       `tests/test_version_nueva.js` §1 compara los dos. Si se olvida subirlos, no pasa nada malo: el cartel no sale.
    No mira la fecha ni el ETag del archivo: cada corrida del dashboard vuelve a publicar todo el sitio y los cambiaría.
    ========================================================================== */
-var PANEL_V='2027-01-02-b';
+var PANEL_V='2027-01-02-c';
 var VER_CADA_MS=5*60000, VER_MIN_MS=60000, VER_DESPUES_MS=30*60000;
 var VER={ nueva:'', ult:0, despues:{}, corre:false };
 /* La dirección de la recarga lleva `?nv=<versión>` para que GitHub no conteste con una copia guardada de la vieja; se saca
@@ -87536,11 +87536,15 @@ var BLOKI_GESTOS={
    · «Todo en orden» en la ventana de Bloki = el del pulgar arriba (`blokiAprobadoHtml`).
    Son las de Navidad: para enero hacen falta sin gorro ni acebo. Si una foto no carga, vuelve el dibujo (`BLOKI_FOTO_MAL`). En Playwright
    sigue el dibujo salvo `BLOKI_FOTO_PRUEBA`. Cambiar una foto = subir `BLOKI_FOTO_V`. */
-var BLOKI_FOTO_V='20261219d', BLOKI_FOTO_MAL=false;
+var BLOKI_FOTO_V='20270102a', BLOKI_FOTO_MAL=false;
 var BLOKI_FOTOS={ bloki:'vendedor', vendedor:'vendedor', logistica:'logistica', conta:'conta', anuncio:'anuncio', bot:'bot' };
 /* 🤖 (19/12, dueño: «falta bloki bot») el traje de la pestaña Bot (auriculares y celular con el chat) existe solo con las fotos; tiene su
    versión SIN gorro ni acebo, que sale fuera de la Navidad. Una foto nueva de enero para otro traje se agrega acá. */
-var BLOKI_FOTO_ENERO={ bot:'bot-enero' };
+/* 💙 (02/01/2027, dueño: «YA ESTAMOS EN ENERO y sigue en festejo») fuera de la Navidad, TODOS los trajes y momentos: las mismas animaciones con el gorro,
+   el acebo y la bufanda en los colores de la marca (`-enero`). En diciembre vuelven solas las de Navidad. Una foto nueva lleva las dos. */
+var BLOKI_FOTO_ENERO={ bot:'bot-enero-azul', vendedor:'vendedor-enero', logistica:'logistica-enero', conta:'conta-enero', anuncio:'anuncio-enero', festeja:'festeja-enero',
+  mira:'mira-enero', senala:'senala-enero', aprobado:'aprobado-enero', grito:'grito-enero' };
+function blokiEpoca(f){ var tm=''; try{ tm=blokiTema(); }catch(e){} return tm!=='navidad' && BLOKI_FOTO_ENERO[f] || f; }
 var BLOKI_FOTO_GESTO={ festeja:'festeja', senala:'senala', mira:'mira' };
 var BLOKI_NAVIDAD=['regalo','campana','arbol'];
 function blokiFotoVa(){
@@ -87555,24 +87559,24 @@ function blokiFotoVa(){
    árbol pasaron a ser animadas (352 px, 28 cuadros, 36 los bots, 5 s en bucle, < 500 KB). Su movimiento ya trae las pausas: la caja no
    se mece encima (CSS `:has(img[src*="bloki-3d"])`). 🤖 El bot se mueve con su animación Y ENCIMA siguen las burbujas de CSS que salen del
    celular (dueño, con la captura: «me gusta el celular de Bloki de ahora pero él debe animarse también»). */
-var BLOKI_FOTO_ANIM={ vendedor:1, logistica:1, conta:1, anuncio:1, aprobado:1, senala:1, regalo:1, campana:1, arbol:1, bot:1, 'bot-enero':1, festeja:1, mira:1 };
-var BLOKI_FOTO_QUIETA={ grito:'anuncio-quieto' };
+var BLOKI_FOTO_ANIM={ vendedor:1, logistica:1, conta:1, anuncio:1, aprobado:1, senala:1, regalo:1, campana:1, arbol:1, bot:1, festeja:1, mira:1 };
+Object.keys(BLOKI_FOTO_ENERO).forEach(function(k){ if(k!=='grito') BLOKI_FOTO_ANIM[BLOKI_FOTO_ENERO[k]]=1; });
+var BLOKI_FOTO_QUIETA={ grito:'anuncio-quieto', 'grito-enero':'anuncio-enero-quieto' };
 function blokiSinMovimiento(){ try{ return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } }
 function blokiFotoUrl(f){ if(blokiSinMovimiento()){ if(BLOKI_FOTO_QUIETA[f]) f=BLOKI_FOTO_QUIETA[f]; else if(BLOKI_FOTO_ANIM[f]) f=f+'-quieto'; } return 'asistente/bloki-3d-'+f+'.webp?v='+BLOKI_FOTO_V; }
 function blokiFoto(traje, gesto){
   if(!blokiFotoVa() || !BLOKI_FOTOS[traje]) return '';
   var f=BLOKI_FOTOS[traje];
-  if(BLOKI_FOTO_ENERO[f]){ var tm=''; try{ tm=blokiTema(); }catch(e){} if(tm!=='navidad') f=BLOKI_FOTO_ENERO[f]; }
   if(traje!=='anuncio'){
     if(gesto==='navidad') f=ASIS.navidadFoto||BLOKI_NAVIDAD[0];
     else if(BLOKI_FOTO_GESTO[gesto]) f=BLOKI_FOTO_GESTO[gesto];
   }
-  return blokiFotoUrl(f);
+  return blokiFotoUrl(blokiEpoca(f));
 }
 /* el grito a pantalla completa: la animación «gritando 3D»; sin fotos, el dibujo de siempre */
-function blokiGritoSrc(){ return blokiFotoVa() ? blokiFotoUrl('grito') : blokiSrc('anuncio'); }
+function blokiGritoSrc(){ return blokiFotoVa() ? blokiFotoUrl(blokiEpoca('grito')) : blokiSrc('anuncio'); }
 /* «Todo en orden»: el del pulgar arriba (vacío sin fotos) */
-function blokiAprobadoHtml(){ return blokiFotoVa() ? '<img class="asis-ok-img" src="'+blokiFotoUrl('aprobado')+'" alt="" width="84" height="84">' : ''; }
+function blokiAprobadoHtml(){ return blokiFotoVa() ? '<img class="asis-ok-img" src="'+blokiFotoUrl(blokiEpoca('aprobado'))+'" alt="" width="84" height="84">' : ''; }
 /* 🎄 de vez en cuando, en diciembre y sin nada que decir, Bloki sale un rato con un regalo, la campana o el árbol */
 var BLOKI_NAVIDAD_CADA_MS=240000, BLOKI_NAVIDAD_ULT=Date.now();
 function blokiNavidadTic(){
@@ -87594,7 +87598,7 @@ try{ document.addEventListener('error', function(ev){ var t=ev.target;
 try{ setTimeout(function(){ if(!blokiFotoVa()) return;
   try{ if(navigator.connection && navigator.connection.saveData) return; }catch(e){}
   var L=['festeja','mira','senala','vendedor','logistica','conta','aprobado','anuncio','bot'], i=0;
-  (function sig(){ if(i>=L.length) return; var u=blokiFotoUrl(L[i++]), im=new Image(); im.onload=function(){ BLOKI_YA[u]=1; setTimeout(sig, 400); }; im.onerror=function(){ setTimeout(sig, 400); }; im.src=u; })();
+  (function sig(){ if(i>=L.length) return; var u=blokiFotoUrl(blokiEpoca(L[i++])), im=new Image(); im.onload=function(){ BLOKI_YA[u]=1; setTimeout(sig, 400); }; im.onerror=function(){ setTimeout(sig, 400); }; im.src=u; })();
 }, 4000); }catch(e){}
 function blokiSrc(traje, gesto){
   var foto=blokiFoto(traje, gesto); if(foto) return foto;

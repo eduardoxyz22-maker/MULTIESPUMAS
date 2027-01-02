@@ -18,24 +18,25 @@ const esAnim = f => { try { const b=fs.readFileSync(f); return b.indexOf(Buffer.
 
 (async () => {
   console.log('\n── 1. Los archivos ──');
-  const ANIM=['vendedor','logistica','conta','anuncio','aprobado','senala','regalo','campana','arbol','bot','bot-enero','festeja','mira','grito'];
+  const ANIM=['vendedor','logistica','conta','anuncio','aprobado','senala','regalo','campana','arbol','bot','bot-enero','festeja','mira','grito',
+    'vendedor-enero','logistica-enero','conta-enero','anuncio-enero','aprobado-enero','senala-enero','bot-enero-azul','festeja-enero','mira-enero','grito-enero'];
   for (const n of ANIM) {
     const f=path.join(DIR,'asistente','bloki-3d-'+n+'.webp');
     const sz=fs.existsSync(f)?fs.statSync(f).size:0;
     chk(n+': animada y de menos de 500 KB', esAnim(f)===true && sz>0 && sz<500000, sz);
-    if (n!=='grito') { const q=path.join(DIR,'asistente','bloki-3d-'+n+'-quieto.webp'); chk(n+': tiene su quieta de un cuadro', fs.existsSync(q) && esAnim(q)===false); }
+    if (!/^grito/.test(n)) { const q=path.join(DIR,'asistente','bloki-3d-'+n+'-quieto.webp'); chk(n+': tiene su quieta de un cuadro', fs.existsSync(q) && esAnim(q)===false); }
   }
 
   const browser = await chromium.launch({ executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args:['--no-sandbox'] });
   const errores=[];
-  const abrir = async (reducido) => {
+  const abrir = async (reducido, dia) => {
     const ctx = await browser.newContext({ viewport:{ width:1280, height:860 }, timezoneId:'America/La_Paz', reducedMotion: reducido?'reduce':'no-preference' });
     const page = await ctx.newPage();
     page.on('pageerror', e => errores.push(e.message));
     page.on('dialog', d => d.accept());
     await ctx.route(/^https?:/, r => r.abort());
     await page.addInitScript(() => { window.ASIS_PRUEBA=1; window.BLOKI_FOTO_PRUEBA=1; try{ localStorage.clear(); sessionStorage.clear(); }catch(e){} });
-    await page.clock.setFixedTime(new Date('2026-12-19T10:00:00-04:00'));
+    await page.clock.setFixedTime(new Date((dia||'2026-12-19')+'T10:00:00-04:00'));
     await page.goto('file://' + PEDIDOS, { waitUntil:'load' });
     await page.waitForTimeout(1500);
     await page.evaluate(() => { CARGA_GEN++; CARGA_ESTADO='ok'; ULTIMO_ERROR=''; try{ clearTimeout(CARGA_TIMER); clearInterval(CARGA_TIC); }catch(e){}
@@ -75,6 +76,12 @@ const esAnim = f => { try { const b=fs.readFileSync(f); return b.indexOf(Buffer.
     const gr=await page.evaluate(() => blokiGritoSrc()); chk('el grito, quieto', gr.indexOf('bloki-3d-anuncio-quieto.webp')>=0, gr);
     const ok=await page.evaluate(() => blokiAprobadoHtml()); chk('«Todo en orden», quieto', ok.indexOf('aprobado-quieto')>=0, ok.slice(0,120));
     await ctx.close(); }
+
+  console.log('\n── 7. Fuera de diciembre, nada de Navidad (02/01/2027) ──');
+  for (const red of [false,true]) { const { ctx, page } = await abrir(red, '2027-01-02'), q=red?'-quieto':'';
+    for (const [v,f] of [['form','vendedor-enero'],['conta','conta-enero'],['admin','logistica-enero'],['bot','bot-enero-azul']]) { const s=await srcEn(page, v); chk(v+' → '+f+q, s.indexOf('bloki-3d-'+f+q+'.webp')>=0, s); }
+    const o=await page.evaluate(() => [blokiGritoSrc(), blokiAprobadoHtml(), blokiFoto('vendedor','festeja'), blokiFoto('vendedor','mira'), blokiFoto('vendedor','senala'), blokiFoto('anuncio','')]);
+    chk('grito, «Todo en orden» y gestos sin Navidad', o.every(x => /-enero/.test(x)), o); await ctx.close(); }
 
   chk('sin errores de la página', errores.length===0, errores.slice(0,3));
   await browser.close();
